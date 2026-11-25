@@ -85,21 +85,39 @@ async function main() {
   const timestamp = Date.now();
   const testRestId = `test_rest_paysafe_${timestamp}`;
   const testOrderId = `00000000-0000-4000-a000-${String(timestamp).slice(-12)}`;
+  let customerUserId = '';
 
   try {
     // ------------------------------------------------------------------------
-    // Setup test restaurant and order
+    // Setup test customer, restaurant and order
     // ------------------------------------------------------------------------
-    console.log('--- Setup: Test Restaurant & Order ---');
+    console.log('--- Setup: Test Customer, Restaurant & Order ---');
+    const customerEmail = `paysafe_cust_${timestamp}@mlohub.test`;
+    const customerPassword = `SecurePaysafe123!@#_${timestamp}`;
+    const { data: custAuth, error: custAuthErr } = await adminClient.auth.admin.createUser({
+      email: customerEmail,
+      password: customerPassword,
+      email_confirm: true,
+      user_metadata: { role: 'customer' },
+    });
+    if (custAuthErr || !custAuth?.user) throw new Error(`Customer creation failed: ${custAuthErr?.message}`);
+    customerUserId = custAuth.user.id;
+
     await adminClient.from('restaurants').insert({
       id: testRestId,
       name: 'Payment Safety Test Diner',
+      slug: `payment-safety-test-diner-${timestamp}`,
+      cuisine: 'Swahili',
+      address: '123 Test St, Mikocheni',
+      owner_id: customerUserId,
       is_active: true,
       verification_status: 'VERIFIED',
     });
 
     await adminClient.from('orders').insert({
       id: testOrderId,
+      order_number: `ORD_${timestamp}_1`,
+      user_id: customerUserId,
       restaurant_id: testRestId,
       status: 'PENDING',
       payment_status: 'PENDING',
@@ -107,7 +125,7 @@ async function main() {
       delivery_fee_tzs: 2000,
       service_fee_tzs: 450,
       total_tzs: 17450,
-      fulfillment_type: 'Delivery',
+      dining_option: 'Delivery',
     });
     console.log(`  ✓ Test order ${testOrderId} created (Total: 17,450 TZS)`);
 
@@ -123,10 +141,14 @@ async function main() {
       id: selcomPayId,
       order_id: testOrderId,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: selcomRef,
       provider_reference: `SEL_GW_${timestamp}`,
       amount_tzs: 17450,
+      net_restaurant_payout_tzs: 15000,
       status: 'PENDING',
     });
 
@@ -148,10 +170,14 @@ async function main() {
       id: usdPayId,
       order_id: testOrderId,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: usdRef,
       provider_reference: `SEL_USD_${timestamp}`,
       amount_tzs: 17450,
+      net_restaurant_payout_tzs: 15000,
       status: 'PENDING',
     });
 
@@ -171,6 +197,8 @@ async function main() {
     const testOrder2Id = `00000000-0002-4000-a000-${String(timestamp).slice(-12)}`;
     await adminClient.from('orders').insert({
       id: testOrder2Id,
+      order_number: `ORD_${timestamp}_2`,
+      user_id: customerUserId,
       restaurant_id: testRestId,
       status: 'PENDING',
       payment_status: 'PENDING',
@@ -178,17 +206,21 @@ async function main() {
       delivery_fee_tzs: 2000,
       service_fee_tzs: 300,
       total_tzs: 12300,
-      fulfillment_type: 'Delivery',
+      dining_option: 'Delivery',
     });
 
     await adminClient.from('payments').insert({
       id: stuckPayId,
       order_id: testOrder2Id,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: stuckRef,
       provider_reference: `SEL_STUCK_${timestamp}`,
       amount_tzs: 12300,
+      net_restaurant_payout_tzs: 10000,
       status: 'PENDING',
     });
 
@@ -213,6 +245,8 @@ async function main() {
 
     await adminClient.from('orders').insert({
       id: lateOrderId,
+      order_number: `ORD_${timestamp}_3`,
+      user_id: customerUserId,
       restaurant_id: testRestId,
       status: 'PENDING',
       payment_status: 'PENDING',
@@ -220,17 +254,21 @@ async function main() {
       delivery_fee_tzs: 1500,
       service_fee_tzs: 240,
       total_tzs: 9740,
-      fulfillment_type: 'Delivery',
+      dining_option: 'Delivery',
     });
 
     await adminClient.from('payments').insert({
       id: latePayId,
       order_id: lateOrderId,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: lateRef,
       provider_reference: `SEL_LATE_${timestamp}`,
       amount_tzs: 9740,
+      net_restaurant_payout_tzs: 8000,
       status: 'EXPIRED', // Payment expired earlier
       failure_reason: 'Payment expired after timeout.',
     });
@@ -261,10 +299,14 @@ async function main() {
       id: dupPayId,
       order_id: testOrderId,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: dupRef,
       provider_reference: `SEL_DUP_${timestamp}`,
       amount_tzs: 17450,
+      net_restaurant_payout_tzs: 15000,
       status: 'PENDING',
     });
 
@@ -325,6 +367,8 @@ async function main() {
 
     await adminClient.from('orders').insert({
       id: mismatchOrderId,
+      order_number: `ORD_${timestamp}_4`,
+      user_id: customerUserId,
       restaurant_id: testRestId,
       status: 'PENDING',
       payment_status: 'PENDING',
@@ -332,17 +376,21 @@ async function main() {
       delivery_fee_tzs: 2000,
       service_fee_tzs: 450,
       total_tzs: 17450,
-      fulfillment_type: 'Delivery',
+      dining_option: 'Delivery',
     });
 
     await adminClient.from('payments').insert({
       id: mismatchPayId,
       order_id: mismatchOrderId,
       restaurant_id: testRestId,
+      user_id: customerUserId,
       provider: 'selcom',
+      payment_method: 'AIRTEL_MONEY',
+      phone_number: '255712345678',
       merchant_reference: mismatchRef,
       provider_reference: `SEL_MIS_${timestamp}`,
       amount_tzs: 17450,
+      net_restaurant_payout_tzs: 15000,
       status: 'PENDING',
     });
 
@@ -381,10 +429,11 @@ async function main() {
   } finally {
     // Teardown test records
     console.log('\n--- Cleanup ---');
-    await adminClient.from('payment_review_cases').delete().like('payment_id', `00000000-%-${String(timestamp).slice(-12)}`);
-    await adminClient.from('payments').delete().like('id', `00000000-%-${String(timestamp).slice(-12)}`);
-    await adminClient.from('orders').delete().like('id', `00000000-%-${String(timestamp).slice(-12)}`);
-    await adminClient.from('restaurants').delete().eq('id', testRestId);
+    try { await adminClient.from('payment_review_cases').delete().like('payment_id', `00000000-%-${String(timestamp).slice(-12)}`); } catch {}
+    try { await adminClient.from('payments').delete().like('id', `00000000-%-${String(timestamp).slice(-12)}`); } catch {}
+    try { await adminClient.from('orders').delete().like('id', `00000000-%-${String(timestamp).slice(-12)}`); } catch {}
+    try { await adminClient.from('restaurants').delete().eq('id', testRestId); } catch {}
+    try { if (customerUserId) await adminClient.auth.admin.deleteUser(customerUserId); } catch {}
     console.log('  ✓ Test fixtures cleaned up successfully');
   }
 

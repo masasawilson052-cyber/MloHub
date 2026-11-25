@@ -23,11 +23,10 @@ END $$;
 INSERT INTO public.notification_templates (
     event_type,
     channel,
-    language,
-    subject_template,
+    locale,
+    title_template,
     body_template,
-    cta_type,
-    cta_target_template,
+    allowlisted_keys,
     is_active
 ) VALUES
 (
@@ -36,8 +35,7 @@ INSERT INTO public.notification_templates (
     'en',
     'Payment confirmed for order #{{order_number}}',
     'Customer paid TSh {{customer_paid}} • Restaurant earning TSh {{restaurant_earning}} • Platform fee TSh {{platform_fee}}',
-    'DEEP_LINK',
-    'mlohub://restaurant-portal?tab=earnings',
+    ARRAY['order_number', 'customer_paid', 'restaurant_earning', 'platform_fee'],
     TRUE
 ),
 (
@@ -46,8 +44,7 @@ INSERT INTO public.notification_templates (
     'sw',
     'Malipo yamethibitishwa kwa oda #{{order_number}}',
     'Mteja amelipa TSh {{customer_paid}} • Mapato ya mgahawa TSh {{restaurant_earning}} • Makato ya jukwaa TSh {{platform_fee}}',
-    'DEEP_LINK',
-    'mlohub://restaurant-portal?tab=earnings',
+    ARRAY['order_number', 'customer_paid', 'restaurant_earning', 'platform_fee'],
     TRUE
 ),
 (
@@ -56,8 +53,7 @@ INSERT INTO public.notification_templates (
     'en',
     'Payment confirmed for order #{{order_number}}',
     'Customer paid TSh {{customer_paid}} • Restaurant earning TSh {{restaurant_earning}} • Platform fee TSh {{platform_fee}}',
-    'DEEP_LINK',
-    'mlohub://restaurant-portal?tab=earnings',
+    ARRAY['order_number', 'customer_paid', 'restaurant_earning', 'platform_fee'],
     TRUE
 ),
 (
@@ -66,13 +62,13 @@ INSERT INTO public.notification_templates (
     'sw',
     'Malipo yamethibitishwa kwa oda #{{order_number}}',
     'Mteja amelipa TSh {{customer_paid}} • Mapato ya mgahawa TSh {{restaurant_earning}} • Makato ya jukwaa TSh {{platform_fee}}',
-    'DEEP_LINK',
-    'mlohub://restaurant-portal?tab=earnings',
+    ARRAY['order_number', 'customer_paid', 'restaurant_earning', 'platform_fee'],
     TRUE
 )
-ON CONFLICT (event_type, channel, language) DO UPDATE SET
-    subject_template = EXCLUDED.subject_template,
+ON CONFLICT (event_type, channel, locale) DO UPDATE SET
+    title_template = EXCLUDED.title_template,
     body_template = EXCLUDED.body_template,
+    allowlisted_keys = EXCLUDED.allowlisted_keys,
     is_active = TRUE;
 
 -- ----------------------------------------------------------------------------

@@ -66,6 +66,7 @@ import { runFeeRulesTests } from './feeRules.test';
 import { runCheckoutExperienceTestSuite } from './checkoutExperience.test';
 import { runPaymentJourneyTestSuite } from './paymentJourney.test';
 import { runPaymentSafetyTestSuite } from './paymentSafety.test';
+import { runDirectWriteLockdownTestSuite } from './directWriteLockdown.test';
 
 
 let passed = 0;
@@ -840,6 +841,9 @@ async function runMasterTestSuite() {
 
   // Payment Safety, Authoritative Duplicate Defense & Stuck Recovery Suite
   await runPaymentSafetyTestSuite();
+
+  // Direct Write Lockdown, Custom Meals & Merchant Fee Privacy Suite
+  await runDirectWriteLockdownTestSuite();
 
   // Final Results
   console.log('\n================================================================');

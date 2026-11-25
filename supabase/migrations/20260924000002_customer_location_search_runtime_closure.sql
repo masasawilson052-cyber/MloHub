@@ -98,6 +98,7 @@ GRANT EXECUTE ON FUNCTION public.update_service_city_market_status_secure(UUID, 
 -- 2. DIETARY-BOOSTED FOOD DISCOVERY ENGINE (Phase 21)
 -- Incorporates dietary ranking boost and optional strict filter
 -- ----------------------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.search_food_discovery(TEXT, NUMERIC, NUMERIC, TEXT, NUMERIC, INTEGER, INTEGER, NUMERIC, BOOLEAN, BOOLEAN, TEXT[], TEXT[], TEXT, INTEGER, INTEGER);
 
 CREATE OR REPLACE FUNCTION public.search_food_discovery(
     p_query TEXT DEFAULT NULL,

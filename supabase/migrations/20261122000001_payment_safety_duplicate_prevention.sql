@@ -18,6 +18,11 @@
 BEGIN;
 
 -- ----------------------------------------------------------------------------
+-- 0. EXTEND PAYMENT STATUS ENUM: Support EXPIRED for late approvals
+-- ----------------------------------------------------------------------------
+ALTER TYPE public.payment_status_enum ADD VALUE IF NOT EXISTS 'EXPIRED';
+
+-- ----------------------------------------------------------------------------
 -- 1. SCHEMA EXTENSION: duplicate_of_payment_id on public.payments
 -- ----------------------------------------------------------------------------
 ALTER TABLE public.payments
@@ -143,7 +148,7 @@ SET search_path = public, pg_temp
 AS $func$
 DECLARE
   v_payment RECORD;
-  v_existing_success_payment RECORD;
+  v_existing_success_payment_id VARCHAR(80);
 BEGIN
   IF auth.role() IS DISTINCT FROM 'service_role' THEN
     RAISE EXCEPTION 'Service role required';
@@ -217,9 +222,9 @@ BEGIN
   END IF;
 
   -- 4. Duplicate Check: Has another payment for this order/reservation already succeeded?
-  v_existing_success_payment := NULL;
+  v_existing_success_payment_id := NULL;
   IF v_payment.order_id IS NOT NULL THEN
-    SELECT * INTO v_existing_success_payment
+    SELECT id INTO v_existing_success_payment_id
     FROM public.payments
     WHERE order_id = v_payment.order_id
       AND status = 'SUCCESS'
@@ -227,7 +232,7 @@ BEGIN
       AND duplicate_of_payment_id IS NULL
     LIMIT 1;
   ELSIF v_payment.reservation_id IS NOT NULL THEN
-    SELECT * INTO v_existing_success_payment
+    SELECT id INTO v_existing_success_payment_id
     FROM public.payments
     WHERE reservation_id = v_payment.reservation_id
       AND status = 'SUCCESS'
@@ -236,12 +241,12 @@ BEGIN
     LIMIT 1;
   END IF;
 
-  IF v_existing_success_payment IS NOT NULL THEN
+  IF v_existing_success_payment_id IS NOT NULL THEN
     -- Gateway really collected funds, but order was already paid by earlier transaction!
     -- Record duplicate pointer, create review case, do NOT credit order/subledger.
     UPDATE public.payments
     SET status = 'SUCCESS',
-        duplicate_of_payment_id = v_existing_success_payment.id,
+        duplicate_of_payment_id = v_existing_success_payment_id,
         provider_transaction_id = COALESCE(p_gateway_reference, provider_transaction_id),
         confirmed_at = clock_timestamp(),
         paid_at = clock_timestamp(),
@@ -268,7 +273,7 @@ BEGIN
       'success', true,
       'duplicate', true,
       'payment_id', v_payment.id,
-      'original_payment_id', v_existing_success_payment.id,
+      'original_payment_id', v_existing_success_payment_id,
       'message', 'DUPLICATE_PAYMENT'
     );
   END IF;

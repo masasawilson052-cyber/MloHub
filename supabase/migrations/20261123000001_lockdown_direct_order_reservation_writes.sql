@@ -58,7 +58,8 @@ DROP POLICY IF EXISTS "Customers can insert own reservations" ON public.reservat
 DROP POLICY IF EXISTS "Reservations update policy" ON public.reservations;
 
 -- Verify SELECT read policy remains in effect for authorized parties
-DROP POLICY IF EXISTS "Reservations read policy" ON public.reservations
+DROP POLICY IF EXISTS "Reservations read policy" ON public.reservations;
+CREATE POLICY "Reservations read policy" ON public.reservations
     FOR SELECT
     TO authenticated
     USING (
@@ -262,6 +263,35 @@ DROP TRIGGER IF EXISTS trg_protect_restaurant_quotes_direct_write ON public.rest
 CREATE TRIGGER trg_protect_restaurant_quotes_direct_write
 BEFORE INSERT OR UPDATE ON public.restaurant_quotes
 FOR EACH ROW EXECUTE FUNCTION public.protect_restaurant_quotes_direct_write();
+
+-- ----------------------------------------------------------------------------
+-- 7. RESTRICT MERCHANT FEE POLICIES ACCESS (PREVENT COMMISSION DEAL LEAKS)
+-- ----------------------------------------------------------------------------
+-- Drop wide-open read policy from 20260918000003 line 1658
+DROP POLICY IF EXISTS "Anyone can view fee policies" ON public.merchant_fee_policies;
+DROP POLICY IF EXISTS "Admins can manage fee policies" ON public.merchant_fee_policies;
+DROP POLICY IF EXISTS "Restaurant members can view own fee policies" ON public.merchant_fee_policies;
+
+-- Admins can view and manage all merchant fee policies
+CREATE POLICY "Admins can manage fee policies"
+  ON public.merchant_fee_policies
+  FOR ALL
+  TO authenticated
+  USING (public.is_admin(auth.uid()))
+  WITH CHECK (public.is_admin(auth.uid()));
+
+-- Restaurant members can view only their own restaurant's fee policies
+CREATE POLICY "Restaurant members can view own fee policies"
+  ON public.merchant_fee_policies
+  FOR SELECT
+  TO authenticated
+  USING (
+    public.is_admin(auth.uid())
+    OR (
+      restaurant_id IS NOT NULL
+      AND public.has_restaurant_permission(auth.uid(), restaurant_id, 'VIEW_FINANCE')
+    )
+  );
 
 COMMIT;
 

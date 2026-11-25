@@ -875,7 +875,7 @@ BEGIN
 
     -- 5. Calculate platform fee based on fulfillment mode
     v_effective_mode := CASE
-        WHEN upper(trim(COALESCE(v_quote.fulfillment_mode, v_req.fulfillment_mode, ''))) = 'PICKUP' THEN 'Takeaway'
+        WHEN upper(trim(COALESCE(v_quote.fulfillment_mode::text, v_req.fulfillment_mode::text, ''))) = 'PICKUP' THEN 'Takeaway'
         ELSE 'Delivery'
     END;
 

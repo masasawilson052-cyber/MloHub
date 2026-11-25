@@ -465,7 +465,7 @@ RETURNS TABLE (
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_temp
-AS $
+AS $$
 DECLARE
     v_clean_query TEXT := NULLIF(trim(p_query), '');
     v_max_dist NUMERIC := COALESCE(p_max_distance_km, 25.0);
@@ -641,11 +641,11 @@ BEGIN
     LIMIT v_limit
     OFFSET v_offset;
 END;
-$;
+$$;
 
 -- Shared customer launch gate: match_and_invite_restaurants
 CREATE OR REPLACE FUNCTION public.match_and_invite_restaurants(p_request_id VARCHAR(80))
-RETURNS JSONB AS $
+RETURNS JSONB AS $$
 DECLARE
     v_req RECORD;
     v_matched RECORD;
@@ -709,7 +709,7 @@ BEGIN
         'invited_count', v_invited_count
     );
 END;
-$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Shared customer launch gate: is_restaurant_customer_visible
 CREATE OR REPLACE FUNCTION public.is_restaurant_customer_visible(p_restaurant_id VARCHAR(80))
@@ -718,7 +718,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
-AS $
+AS $$
     SELECT EXISTS (
         SELECT 1 FROM public.restaurants r
         WHERE r.id = p_restaurant_id
@@ -729,6 +729,6 @@ AS $
           AND r.archived_at IS NULL
           AND r.name NOT LIKE '[DELETED]%'
     );
-$;
+$$;
 
 COMMIT;

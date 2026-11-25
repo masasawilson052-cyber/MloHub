@@ -425,7 +425,7 @@ BEGIN
         EXCEPTION WHEN OTHERS THEN
             -- Log but proceed with order status update
             v_refund_id := NULL;
-        END IF;
+        END;
     END IF;
 
     -- Cancel the order

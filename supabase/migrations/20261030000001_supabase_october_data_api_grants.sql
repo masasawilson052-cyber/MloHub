@@ -166,6 +166,7 @@ $$;
 GRANT EXECUTE ON FUNCTION public.unarchive_restaurant_secure(VARCHAR, TEXT) TO authenticated, service_role;
 
 -- 11. RPC: Secure Restaurant Suspension
+DROP FUNCTION IF EXISTS public.suspend_restaurant_secure;
 CREATE OR REPLACE FUNCTION public.suspend_restaurant_secure(
     p_restaurant_id VARCHAR(80),
     p_reason TEXT
@@ -200,6 +201,7 @@ $$;
 GRANT EXECUTE ON FUNCTION public.suspend_restaurant_secure(VARCHAR, TEXT) TO authenticated, service_role;
 
 -- 12. RPC: Secure Restaurant Reactivation
+DROP FUNCTION IF EXISTS public.reactivate_restaurant_secure;
 CREATE OR REPLACE FUNCTION public.reactivate_restaurant_secure(
     p_restaurant_id VARCHAR(80)
 )
