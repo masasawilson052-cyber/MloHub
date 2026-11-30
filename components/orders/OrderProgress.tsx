@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Order, OrderStatus } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
@@ -20,9 +20,10 @@ interface StepDef {
 
 export interface OrderProgressProps {
   order: Order;
+  onOpenHelp?: (order: Order) => void;
 }
 
-export const OrderProgress: React.FC<OrderProgressProps> = ({ order }) => {
+export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -92,6 +93,19 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order }) => {
               <Text style={styles.refundAmount}>{formatTzs(order.totalTzs)}</Text>
             )}
           </View>
+        ) : null}
+
+        {onOpenHelp ? (
+          <TouchableOpacity
+            style={styles.helpButton}
+            onPress={() => onOpenHelp(order)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
+            <Text style={styles.helpButtonText}>
+              {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
+            </Text>
+          </TouchableOpacity>
         ) : null}
       </View>
     );
@@ -285,6 +299,19 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order }) => {
           </View>
         );
       })}
+
+      {onOpenHelp ? (
+        <TouchableOpacity
+          style={styles.helpButton}
+          onPress={() => onOpenHelp(order)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
+          <Text style={styles.helpButtonText}>
+            {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 };

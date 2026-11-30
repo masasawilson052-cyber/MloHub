@@ -174,4 +174,23 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
       marginTop: 4,
     },
+    helpButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.primary + '10',
+      marginTop: Spacing.md,
+      gap: Spacing.xs,
+    },
+    helpButtonText: {
+      ...Typography.Body,
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.primary,
+    },
   });

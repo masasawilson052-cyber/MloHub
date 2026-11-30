@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,9 @@ import { RestaurantRole } from '../../types/auth';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
+import { OrderIssueResponseCard } from './OrderIssueResponseCard';
+import { OrderIssue } from '../../repositories/orderIssues.repository';
+import { supabase } from '../../lib/supabase';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -46,6 +49,30 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'PREPARING' | 'READY' | 'OUT_FOR_DELIVERY' | 'COMPLETED'>('ALL');
+  const [orderIssues, setOrderIssues] = useState<Record<string, OrderIssue>>({});
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadIssues = async () => {
+      const orderIds = orders.map((o) => o.id);
+      if (orderIds.length === 0) return;
+      const { data } = await supabase
+        .from('order_issues')
+        .select('*')
+        .in('order_id', orderIds);
+      if (isMounted && data) {
+        const map: Record<string, OrderIssue> = {};
+        for (const row of data) {
+          map[row.order_id] = row as OrderIssue;
+        }
+        setOrderIssues(map);
+      }
+    };
+    loadIssues();
+    return () => {
+      isMounted = false;
+    };
+  }, [orders]);
 
   // Accept Modal State
   const [acceptingOrder, setAcceptingOrder] = useState<Order | null>(null);
@@ -273,6 +300,24 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                   <Text style={styles.notesText}>{order.specialInstructions}</Text>
                 </View>
               )}
+
+              {/* Customer Reported Issue Card */}
+              {orderIssues[order.id] ? (
+                <OrderIssueResponseCard
+                  issue={orderIssues[order.id]}
+                  onResponded={async () => {
+                    const { data } = await supabase
+                      .from('order_issues')
+                      .select('*')
+                      .eq('order_id', order.id)
+                      .maybeSingle();
+                    if (data) {
+                      setOrderIssues((prev) => ({ ...prev, [order.id]: data as OrderIssue }));
+                    }
+                  }}
+                  language={language}
+                />
+              ) : null}
 
               {/* Bill & Actions */}
               <View style={styles.orderFooter}>

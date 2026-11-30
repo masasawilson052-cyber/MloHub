@@ -26,6 +26,7 @@ export interface OrderDetailSheetProps {
   visible: boolean;
   onClose: () => void;
   onCancelOrder?: (orderId: string) => Promise<void>;
+  onOpenHelp?: (order: Order) => void;
   onRefresh?: () => Promise<void>;
   isRefreshing?: boolean;
 }
@@ -35,6 +36,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
   visible,
   onClose,
   onCancelOrder,
+  onOpenHelp,
   onRefresh,
   isRefreshing = false,
 }) => {
@@ -112,10 +114,10 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             showsVerticalScrollIndicator={false}
           >
             {/* Arrival & Countdown */}
-            <ArrivalCard order={order} />
+            <ArrivalCard order={order} onOpenHelp={onOpenHelp} />
 
             {/* Step Milestones */}
-            <OrderProgress order={order} />
+            <OrderProgress order={order} onOpenHelp={onOpenHelp} />
 
             {/* Delivery Destination (if present) */}
             {order.deliveryAddress ? (
@@ -142,6 +144,23 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
               <Ionicons name="logo-whatsapp" size={16} color={colors.white} />
               <Text style={styles.shareBtnText}>{t('orderShareWhatsAppButton')}</Text>
             </TouchableOpacity>
+
+            {/* Help / Msaada Button */}
+            {onOpenHelp && order ? (
+              <TouchableOpacity
+                style={styles.helpBtn}
+                onPress={() => {
+                  onClose();
+                  onOpenHelp(order);
+                }}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
+                <Text style={styles.helpBtnText}>
+                  {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
 
             {/* Cancel Button if order is still PENDING */}
             {isPending && onCancelOrder ? (
@@ -279,6 +298,25 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 14,
       fontWeight: '700',
       color: colors.white,
+    },
+    helpBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.primary + '10',
+      marginTop: Spacing.sm,
+      gap: Spacing.xs,
+    },
+    helpBtnText: {
+      ...Typography.Body,
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.primary,
     },
     cancelOrderBtn: {
       alignItems: 'center',

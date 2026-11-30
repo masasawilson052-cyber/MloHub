@@ -619,6 +619,53 @@ export class StorageService {
   }
 
   /**
+   * Upload Order Issue Evidence Photo:
+   * Object path: {userId}/{uuid}.{ext} in private bucket order-issue-photos
+   * Max 2 MB, jpeg/png/webp
+   */
+  static async uploadOrderIssuePhoto(params: {
+    userId: string;
+    fileUri: string;
+    mimeType?: string;
+    width?: number;
+    height?: number;
+    language?: 'en' | 'sw';
+  }): Promise<{ storagePath: string }> {
+    const optimized = await optimizeAndResizeImage({
+      uri: params.fileUri,
+      targetKind: 'menu',
+      maxDim: 1200,
+      quality: 0.8,
+      width: params.width,
+      height: params.height,
+      language: params.language,
+    });
+    const ext = getExtension(optimized.mimeType || params.mimeType, optimized.uri);
+    const uuid = generateUuid();
+    const storagePath = `${params.userId}/${uuid}.${ext}`;
+
+    const response = await fetch(optimized.uri);
+    const blob = await response.blob();
+
+    if (blob.size > 2 * 1024 * 1024) {
+      throw new Error(params.language === 'sw' ? 'Picha lazima iwe chini ya MB 2.' : 'Photo must be under 2 MB.');
+    }
+
+    const { error } = await supabase.storage
+      .from('order-issue-photos')
+      .upload(storagePath, blob, {
+        contentType: optimized.mimeType || 'image/jpeg',
+        upsert: false,
+      });
+
+    if (error) {
+      throw new Error(`Upload error: ${error.message}`);
+    }
+
+    return { storagePath };
+  }
+
+  /**
    * Cleanup orphan object if subsequent database save fails
    */
   static async cleanupOrphan(storagePathOrUrl?: string | null): Promise<void> {

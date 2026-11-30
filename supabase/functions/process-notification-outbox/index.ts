@@ -86,20 +86,33 @@ Deno.serve(async (req: Request) => {
       const templates = new Map((templateRows || []).map((t) => [t.locale, t]));
 
       for (const recipient of recipients || []) {
+        // Fetch recipient profile for verified phone and language
+        const { data: profile, error: profileErr } = await admin
+          .from('profiles')
+          .select('id, phone, is_phone_verified, language')
+          .eq('id', recipient.recipient_user_id)
+          .maybeSingle();
+
+        if (profileErr) {
+          console.error(`[Worker] Error fetching profile for user ${recipient.recipient_user_id}:`, profileErr);
+        }
+
+        const userLocale = profile?.language || (recipient as any).preferred_locale || (recipient as any).preferred_language || 'sw';
+
         // Preference check for IN_APP
         const { data: inAppPref } = await admin
           .from('notification_preferences')
           .select('enabled')
           .eq('user_id', recipient.recipient_user_id)
           .eq('channel', 'IN_APP')
-          .eq('category', 'ORDERS')
+          .eq('category', 'ORDER')
           .maybeSingle();
 
         if (inAppPref && inAppPref.enabled === false) {
           continue;
         }
 
-        const template = templates.get(recipient.preferred_locale) || templates.get('en') || templates.get('sw');
+        const template = templates.get(userLocale) || templates.get('en') || templates.get('sw');
         if (template) {
           const dedupeKey = `${event.id}:${recipient.recipient_user_id}:IN_APP`;
           const title = render(template.title_template, payload);
@@ -117,7 +130,7 @@ Deno.serve(async (req: Request) => {
               event_id: event.id,
               communication_class: event.communication_class,
               priority: event.priority,
-              locale: recipient.preferred_locale,
+              locale: userLocale,
               dedupe_key: dedupeKey,
               data: payload,
               created_at: new Date().toISOString(),
@@ -133,7 +146,7 @@ Deno.serve(async (req: Request) => {
             .select('enabled')
             .eq('user_id', recipient.recipient_user_id)
             .eq('channel', 'PUSH')
-            .eq('category', 'ORDERS')
+            .eq('category', 'ORDER')
             .maybeSingle();
 
           if (!pushPref || pushPref.enabled !== false) {
@@ -186,13 +199,6 @@ Deno.serve(async (req: Request) => {
             .in('status', ['SENDING', 'SENT']);
 
           if ((smsCount || 0) < 3) {
-            // Fetch recipient profile
-            const { data: profile } = await admin
-              .from('profiles')
-              .select('id, phone, is_phone_verified, language_preference')
-              .eq('id', recipient.recipient_user_id)
-              .maybeSingle();
-
             if (profile?.is_phone_verified && profile.phone) {
               const norm = normalizePhone(profile.phone);
               if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
@@ -208,7 +214,7 @@ Deno.serve(async (req: Request) => {
                       .select('enabled')
                       .eq('user_id', recipient.recipient_user_id)
                       .eq('channel', 'SMS')
-                      .eq('category', 'ORDERS')
+                      .eq('category', 'ORDER')
                       .maybeSingle();
                     if (smsPref && smsPref.enabled === false) {
                       smsAllowed = false;
@@ -230,7 +236,7 @@ Deno.serve(async (req: Request) => {
                         (order.restaurant_branches as any)?.restaurant?.name ||
                         (order.restaurant_branches as any)?.name ||
                         'MloHub';
-                      const lang = profile.language_preference || recipient.preferred_locale || 'sw';
+                      const lang = userLocale;
                       let smsText = '';
 
                       if (event.event_type === 'ORDER_ACCEPTED') {

@@ -17,3 +17,4 @@ export * from './StaffManager';
 export * from './RestaurantSettings';
 export * from './CustomMealQuotesPanel';
 export * from './CustomerReportsPanel';
+export * from './OrderIssueResponseCard';

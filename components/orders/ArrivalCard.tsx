@@ -12,9 +12,10 @@ import { ThemeColors } from '../../theme/palettes';
 
 export interface ArrivalCardProps {
   order: Order;
+  onOpenHelp?: (order: Order) => void;
 }
 
-export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order }) => {
+export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -113,7 +114,12 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order }) => {
             </TouchableOpacity>
           ) : null}
 
-          {supportWhatsApp ? (
+          {onOpenHelp ? (
+            <TouchableOpacity style={styles.helpBtn} onPress={() => onOpenHelp(order)} activeOpacity={0.8}>
+              <Ionicons name="help-buoy-outline" size={15} color={colors.textPrimary} />
+              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (language === 'sw' ? 'Pata Msaada' : 'Get Help')}</Text>
+            </TouchableOpacity>
+          ) : supportWhatsApp ? (
             <TouchableOpacity style={styles.helpBtn} onPress={handleHelp} activeOpacity={0.8}>
               <Ionicons name="logo-whatsapp" size={15} color={colors.textPrimary} />
               <Text style={styles.helpBtnText}>{t('trackingGetHelp')}</Text>

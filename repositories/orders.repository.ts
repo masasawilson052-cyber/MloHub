@@ -307,6 +307,7 @@ export class OrderRepository {
     status: OrderStatus;
     orderId: string;
     refundRequestId?: string | null;
+    refundStatus?: string | null;
   }> {
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
@@ -327,6 +328,7 @@ export class OrderRepository {
       status: (data?.status || 'CANCELLED') as OrderStatus,
       orderId: data?.order_id || orderId,
       refundRequestId: data?.refund_request_id || null,
+      refundStatus: data?.refund_status || null,
     };
   }
 

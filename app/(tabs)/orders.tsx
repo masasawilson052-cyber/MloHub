@@ -31,6 +31,8 @@ import { useActiveOrders, ACTIVE_STATUSES, PAST_STATUSES } from '../../hooks/use
 import { OrderCard } from '../../components/orders/OrderCard';
 import { OrderDetailSheet } from '../../components/orders/OrderDetailSheet';
 import { PaymentRetryModal } from '../../components/checkout/PaymentRetryModal';
+import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
+import { OrderHelpModal } from '../../components/orders/help/OrderHelpModal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
@@ -47,7 +49,7 @@ export default function OrdersScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ orderId?: string }>();
   const { t, language } = useLanguage();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { setIsCartOpen } = useCart();
   const { requestAddToCart } = useCartInteraction();
 
@@ -63,6 +65,11 @@ export default function OrdersScreen() {
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+
+  // Help & Cancel states
+  const [orderToCancelId, setOrderToCancelId] = useState<string | null>(null);
+  const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
+  const [helpOrder, setHelpOrder] = useState<Order | null>(null);
 
   // Review & Payment states
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
@@ -89,31 +96,31 @@ export default function OrdersScreen() {
   }, [allOrders]);
 
   const handleCancelOrder = async (orderId: string) => {
-    Alert.alert(
-      language === 'sw' ? 'Ghairi Oda' : 'Cancel Order',
-      language === 'sw'
-        ? 'Je, una uhakika unataka kughairi oda hii?'
-        : 'Are you sure you want to cancel this order?',
-      [
-        { text: language === 'sw' ? 'Hapana' : 'Keep Order', style: 'cancel' },
-        {
-          text: language === 'sw' ? 'Ndio, Ghairi' : 'Yes, Cancel',
-          style: 'destructive',
-          onPress: async () => {
-            setIsActionLoading(true);
-            try {
-              await OrderRepository.cancelCustomerOrder(orderId, 'Cancelled by customer');
-              setSelectedOrder(null);
-              await refreshOrders();
-            } catch (err: any) {
-              Alert.alert(language === 'sw' ? 'Hitilafu' : 'Error', err.message);
-            } finally {
-              setIsActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
+    setOrderToCancelId(orderId);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!orderToCancelId) return;
+    setIsActionLoading(true);
+    try {
+      const orderObj = allOrders.find((o) => o.id === orderToCancelId) || selectedOrder;
+      const res = await OrderRepository.cancelCustomerOrder(orderToCancelId, 'Cancelled by customer');
+      setOrderToCancelId(null);
+      setSelectedOrder(null);
+      await refreshOrders();
+      if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
+        const amount = orderObj?.totalTzs || 0;
+        setCancelSuccessMsg(
+          language === 'sw'
+            ? `Marejesho yameombwa. Tutarudisha TZS ${amount.toLocaleString()} kwenye namba uliyolipia. Unaweza kuyafuatilia hapa.`
+            : `Refund requested. We'll send TZS ${amount.toLocaleString()} back to the number you paid with. You can follow it here.`
+        );
+      }
+    } catch (err: any) {
+      Alert.alert(language === 'sw' ? 'Hitilafu' : 'Error', err.message);
+    } finally {
+      setIsActionLoading(false);
+    }
   };
 
   const handleReorder = async (order: Order) => {
@@ -317,9 +324,56 @@ export default function OrdersScreen() {
         visible={Boolean(selectedOrder)}
         onClose={() => setSelectedOrder(null)}
         onCancelOrder={handleCancelOrder}
+        onOpenHelp={(ord) => setHelpOrder(ord)}
         onRefresh={refreshOrders}
         isRefreshing={isRefreshing}
       />
+
+      {/* Confirmation Sheet for Order Cancellation */}
+      <ConfirmSheet
+        visible={Boolean(orderToCancelId)}
+        title={language === 'sw' ? 'Ghairi Oda' : 'Cancel Order'}
+        message={
+          language === 'sw'
+            ? 'Je, una uhakika unataka kughairi oda hii?'
+            : 'Are you sure you want to cancel this order?'
+        }
+        confirmLabel={language === 'sw' ? 'Ndio, Ghairi' : 'Yes, Cancel'}
+        cancelLabel={language === 'sw' ? 'Hapana' : 'Keep Order'}
+        confirmVariant="danger"
+        isLoading={isActionLoading}
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setOrderToCancelId(null)}
+      />
+
+      {/* Refund Requested Notice Sheet */}
+      <ConfirmSheet
+        visible={Boolean(cancelSuccessMsg)}
+        title={language === 'sw' ? 'Marejesho Yameombwa' : 'Refund Requested'}
+        message={cancelSuccessMsg || ''}
+        confirmLabel={language === 'sw' ? 'Sawa' : 'OK'}
+        cancelLabel={language === 'sw' ? 'Funga' : 'Close'}
+        onConfirm={() => setCancelSuccessMsg(null)}
+        onCancel={() => setCancelSuccessMsg(null)}
+      />
+
+      {/* Order Help & Support Modal */}
+      {helpOrder && user?.id ? (
+        <OrderHelpModal
+          visible={Boolean(helpOrder)}
+          onClose={() => setHelpOrder(null)}
+          order={{
+            id: helpOrder.id,
+            orderNumber: helpOrder.orderNumber,
+            restaurantName: helpOrder.restaurantName,
+            subtotalTzs: helpOrder.subtotalTzs,
+            totalTzs: helpOrder.totalTzs,
+            items: helpOrder.items as any,
+            userId: user.id,
+          }}
+          userId={user.id}
+        />
+      ) : null}
 
       {/* Retry Payment Modal */}
       {retryPaymentOrder ? (
