@@ -17,6 +17,7 @@ import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AdminPreviewProvider } from '../context/AdminPreviewContext';
 import { CustomerLocationProvider } from '../context/CustomerLocationContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
+import { PushNotificationService } from '../services/pushNotifications.service';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
@@ -31,6 +32,13 @@ function RootNavigationLayout() {
   const { isAuthLoading, isAuthenticated, currentRole, activeWorkspace, user } = useAuth();
   const { isDark, resolvedMode, isThemeHydrated, colors } = useTheme();
   const [splashFallbackReady, setSplashFallbackReady] = useState(Platform.OS === 'web');
+
+  useEffect(() => {
+    const cleanup = PushNotificationService.initNotificationListeners();
+    return () => {
+      cleanup?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;

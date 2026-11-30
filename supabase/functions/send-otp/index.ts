@@ -5,6 +5,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.8';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
 import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
+import { normalizePhone, sendSms } from '../_shared/sms.ts';
 
 export const ALLOWED_OTP_PURPOSES = [
   'CUSTOMER_VERIFICATION',
@@ -15,41 +16,6 @@ export const ALLOWED_OTP_PURPOSES = [
 ] as const;
 
 export type OtpPurpose = typeof ALLOWED_OTP_PURPOSES[number];
-
-// Tanzanian Telecom Prefixes & Carrier Detection
-function detectCarrier(subscriber9: string): string {
-  const p = subscriber9.substring(0, 2);
-  if (['74', '75', '76'].includes(p)) return 'Vodacom M-Pesa';
-  if (['68', '69', '78', '79'].includes(p)) return 'Airtel Money';
-  if (['65', '67', '71'].includes(p)) return 'Mixx by Yas (Tigo)';
-  if (['61', '62'].includes(p)) return 'HaloPesa (Halotel)';
-  if (p === '73') return 'TTCL';
-  if (p === '77') return 'Zantel';
-  return 'Unknown';
-}
-
-function normalizePhone(raw: string) {
-  const digits = (raw || '').replace(/[^0-9]/g, '');
-  let sub9 = '';
-  if (digits.startsWith('255') && digits.length === 12) {
-    sub9 = digits.substring(3);
-  } else if (digits.startsWith('0') && digits.length === 10) {
-    sub9 = digits.substring(1);
-  } else if (digits.length === 9 && (digits.startsWith('6') || digits.startsWith('7'))) {
-    sub9 = digits;
-  } else {
-    return { valid: false, error: 'Invalid Tanzanian phone length' };
-  }
-
-  const carrier = detectCarrier(sub9);
-  return {
-    valid: carrier !== 'Unknown',
-    e164: `+255${sub9}`,
-    carrierDigits: `255${sub9}`,
-    carrier,
-    masked: `+255 ${sub9.substring(0, 2)} ••• ${sub9.substring(5)}`,
-  };
-}
 
 async function hmacSha256(message: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
@@ -258,67 +224,19 @@ serve(async (req: Request) => {
     }
 
     // 10. Deliver via configured SMS Gateway
-    let messageId = '';
-    let deliveryStatus = 'SENT';
-
     const smsText =
       language === 'sw'
         ? `Habari! Namba yako ya uthibitisho ya MloHub (${purpose}) ni [ ${rawOtp} ]. Inatumika kwa dakika 5 tu. Usitoe kwa mtu yeyote.`
         : `Hello! Your MloHub verification code (${purpose}) is [ ${rawOtp} ]. Valid for 5 minutes only. Do not share with anyone.`;
 
-    if (smsProvider === 'nextsms') {
-      // @ts-ignore
-      const username = Deno.env.get('NEXTSMS_USERNAME');
-      // @ts-ignore
-      const password = Deno.env.get('NEXTSMS_PASSWORD');
-      // @ts-ignore
-      const senderId = Deno.env.get('NEXTSMS_SENDER_ID') || 'MLOHUB';
+    const smsRes = await sendSms({
+      to: norm.e164,
+      text: smsText,
+    });
 
-      if (username && password) {
-        const auth = btoa(`${username}:${password}`);
-        const res = await fetch('https://messaging-service.co.tz/api/sms/v1/text/single', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ from: senderId, to: norm.carrierDigits, text: smsText }),
-        });
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok || d?.messages?.[0]?.status?.groupId !== 1 || !d?.messages?.[0]?.messageId) throw new Error('SMS provider rejected the request. Please retry later.');
-        messageId = d.messages[0].messageId;
-      }
-    } else if (smsProvider === 'beem') {
-      // @ts-ignore
-      const apiKey = Deno.env.get('BEEM_API_KEY');
-      // @ts-ignore
-      const secretKey = Deno.env.get('BEEM_SECRET_KEY');
-      // @ts-ignore
-      const senderId = Deno.env.get('BEEM_SENDER_ID') || 'INFO';
-
-      if (apiKey && secretKey) {
-        const auth = btoa(`${apiKey}:${secretKey}`);
-        const res = await fetch('https://apisms.beem.africa/v1/send', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Basic ${auth}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            source_addr: senderId,
-            schedule_time: '',
-            encoding: 0,
-            message: smsText,
-            recipients: [{ recipient_id: '1', dest_addr: norm.carrierDigits }],
-          }),
-        });
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok || !(d?.code === 100 || d?.successful === true || d?.data?.valid > 0) || !(d?.request_id || d?.message_id)) throw new Error('SMS provider rejected the request. Please retry later.');
-        messageId = String(d.request_id || d.message_id);
-      }
+    if (!smsRes.success || !smsRes.messageId) {
+      throw new Error(smsRes.error || 'SMS was not accepted by the provider.');
     }
-
-    if (!messageId) throw new Error('SMS was not accepted by the provider.');
 
     // 11. Log to sms_logs
     await supabase.from('sms_logs').insert({
@@ -326,9 +244,9 @@ serve(async (req: Request) => {
       recipient: norm.e164,
       carrier: norm.carrier,
       template_id: `OTP_${purpose}`,
-      provider: smsProvider.toUpperCase(),
-      provider_message_id: messageId,
-      status: deliveryStatus,
+      provider: smsRes.provider,
+      provider_message_id: smsRes.messageId,
+      status: 'SENT',
     });
 
     return new Response(

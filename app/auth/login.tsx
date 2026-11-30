@@ -24,6 +24,7 @@ import { runtimeConfig } from '../../lib/runtimeConfig';
 import DemoAccountsQuickFill from '../../demo/DemoAccountsQuickFill';
 import { ApplicationRepository } from '../../repositories/applications.repository';
 import { getAppPlatformVariant } from '../../lib/appVariant';
+import { authStorage } from '../../lib/authStorage';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -166,6 +167,12 @@ export default function LoginScreen() {
         }
         if (isRestaurantLogin) {
           router.replace('/restaurant-portal');
+          return;
+        }
+        const pendingOrder = await authStorage.getItem('PENDING_ORDER_TRACKING');
+        if (pendingOrder) {
+          await authStorage.removeItem('PENDING_ORDER_TRACKING');
+          router.replace(`/(tabs)/orders?order=${pendingOrder}` as any);
           return;
         }
         router.replace('/(tabs)');

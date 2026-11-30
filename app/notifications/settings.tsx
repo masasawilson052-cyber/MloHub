@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Switch,
-  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,17 +14,15 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useNotifications } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
-
+import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { ThemeColors } from '../../theme/palettes';
 
 export default function NotificationSettingsScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const router = useRouter();
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const { preferences, updatePreference } = useNotifications();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
@@ -50,8 +47,12 @@ export default function NotificationSettingsScreen() {
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.titleWrap}>
-          <Text style={styles.headerTitle}>{t('notifSettingsTitle')}</Text>
-          <Text style={styles.headerSub}>{t('notifSettingsSub')}</Text>
+          <Text style={styles.headerTitle}>
+            {language === 'sw' ? 'Mipangilio ya Taarifa' : 'Notification Preferences'}
+          </Text>
+          <Text style={styles.headerSub}>
+            {language === 'sw' ? 'Chagua jinsi ya kupokea taarifa za oda zako' : 'Choose how you receive order updates'}
+          </Text>
         </View>
       </View>
 
@@ -59,7 +60,7 @@ export default function NotificationSettingsScreen() {
       {savedToast && (
         <View style={styles.toastBanner}>
           <Text style={styles.toastText}>
-            {language === 'sw' ? '✓ Mipangilio imesasishwa kiotomatiki' : '✓ Preferences saved automatically'}
+            {language === 'sw' ? '✓ Mipangilio imehifadhiwa' : '✓ Preferences saved'}
           </Text>
         </View>
       )}
@@ -71,20 +72,83 @@ export default function NotificationSettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* SECTION 1: RESERVATIONS */}
+        {/* SECTION 1: DELIVERY CHANNELS */}
         <Text style={styles.sectionHeader}>
-          {language === 'sw' ? 'Nafasi za Meza' : 'Table Reservations'}
+          {language === 'sw' ? 'NJIA ZA TAARIFA' : 'NOTIFICATION CHANNELS'}
         </Text>
         <View style={styles.groupCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Uthibitisho wa Nafasi ya Meza' : 'Reservation Confirmations'}
+                {language === 'sw' ? 'Ujumbe Mfupi (SMS)' : 'SMS Messages'}
               </Text>
               <Text style={styles.settingSub}>
                 {language === 'sw'
-                  ? 'Pokea ujumbe wakati mgahawa unakubali au kubadili meza yako'
-                  : 'Get notified when restaurants accept or modify your reservation'}
+                  ? 'Taarifa za oda kwa njia ya SMS hata ukiwa nje ya mtandao'
+                  : 'Receive SMS alerts for order confirmation, arrival, and ready times'}
+              </Text>
+            </View>
+            <Switch
+              value={preferences.smsEnabled}
+              onValueChange={(val) => handleToggle('smsEnabled', val)}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+            />
+          </View>
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextWrap}>
+              <Text style={styles.settingLabel}>
+                {language === 'sw' ? 'Taarifa za Simu (Push)' : 'Push Notifications'}
+              </Text>
+              <Text style={styles.settingSub}>
+                {language === 'sw'
+                  ? 'Pokea arifa za haraka kwenye skrini ya simu yako'
+                  : 'Receive instant push updates when the food is out for delivery'}
+              </Text>
+            </View>
+            <Switch
+              value={preferences.pushEnabled}
+              onValueChange={(val) => handleToggle('pushEnabled', val)}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+            />
+          </View>
+        </View>
+
+        {/* SECTION 2: ORDER & DINING UPDATES */}
+        <Text style={styles.sectionHeader}>
+          {language === 'sw' ? 'AINA ZA TAARIFA' : 'NOTIFICATION CATEGORIES'}
+        </Text>
+        <View style={styles.groupCard}>
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextWrap}>
+              <Text style={styles.settingLabel}>
+                {language === 'sw' ? 'Taarifa za Malipo' : 'Payment Confirmations'}
+              </Text>
+              <Text style={styles.settingSub}>
+                {language === 'sw'
+                  ? 'Uthibitisho wa malipo na marejesho ya fedha'
+                  : 'Payment receipts and refund status notifications'}
+              </Text>
+            </View>
+            <Switch
+              value={preferences.paymentNotifications}
+              onValueChange={(val) => handleToggle('paymentNotifications', val)}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+            />
+          </View>
+
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextWrap}>
+              <Text style={styles.settingLabel}>
+                {language === 'sw' ? 'Taarifa za Meza' : 'Reservation Updates'}
+              </Text>
+              <Text style={styles.settingSub}>
+                {language === 'sw'
+                  ? 'Pokea taarifa mgahawa unapothibitisha nafasi yako'
+                  : 'Table booking confirmations and reservation updates'}
               </Text>
             </View>
             <Switch
@@ -98,185 +162,17 @@ export default function NotificationSettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Kumbusho la Saa 1 Kabla' : '1-Hour Arrival Reminders'}
+                {language === 'sw' ? 'Punguzo na Matoleo' : 'Offers & Promotions'}
               </Text>
               <Text style={styles.settingSub}>
                 {language === 'sw'
-                  ? 'Kumbusho na maelekezo ya kufika kabla ya muda wa meza'
-                  : 'Helpful reminder and directions before your scheduled dining time'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.reservationReminders}
-              onValueChange={(val) => handleToggle('reservationReminders', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 2: CUSTOM MEALS */}
-        <Text style={[styles.sectionHeader, { marginTop: Spacing.xl }]}>
-          {language === 'sw' ? 'Milo na Maagizo Maalum' : 'Custom Meal Requests'}
-        </Text>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Ofa za Wapishi & Uandaaji Jikoni' : 'Chef Quotes & Kitchen Updates'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pata taarifa pindi mpishi anapokubali ombi lako au kuanza kupika'
-                  : 'Receive real-time alerts when chefs bid, accept, or begin cooking'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.customMealUpdates}
-              onValueChange={(val) => handleToggle('customMealUpdates', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 3: PAYMENTS & RECEIPTS */}
-        <Text style={[styles.sectionHeader, { marginTop: Spacing.xl }]}>
-          {language === 'sw' ? 'Malipo na Risiti' : 'Payments & Invoices'}
-        </Text>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <View style={styles.lockedRow}>
-                <Text style={styles.settingLabel}>
-                  {language === 'sw' ? 'Risiti za Malipo ya M-Pesa & Kadi' : 'Payment Confirmations & Receipts'}
-                </Text>
-                <View style={styles.requiredBadge}>
-                  <Text style={styles.requiredText}>REQUIRED</Text>
-                </View>
-              </View>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Taarifa muhimu za usalama wa akaunti na kumbukumbu za kisheria'
-                  : 'Essential transaction records and verified receipts for your account safety'}
-              </Text>
-            </View>
-            <Switch
-              value={true}
-              disabled
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 4: RATINGS & REVIEWS */}
-        <Text style={[styles.sectionHeader, { marginTop: Spacing.xl }]}>
-          {language === 'sw' ? 'Tathmini na Maoni' : 'Feedback & Reviews'}
-        </Text>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Kumbusho la Kutathmini Mgahawa' : 'Rate Your Dining Experience'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Kumbusho fupi baada ya kula kusaidia walaji wengine Dar es Salaam'
-                  : 'Short prompt after dining to help other local food lovers in Dar'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.ratingReminders}
-              onValueChange={(val) => handleToggle('ratingReminders', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 5: OFFERS & RECOMMENDATIONS */}
-        <Text style={[styles.sectionHeader, { marginTop: Spacing.xl }]}>
-          {language === 'sw' ? 'Ofa na Punguzo' : 'Offers & Recommendations'}
-        </Text>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Punguzo la Bei na Ofa za Siku' : 'Discounts & Daily Promotions'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pokea ofa za vyakula vya bei nafuu kutoka migahawa unayoipenda'
-                  : 'Exclusive deals, meal vouchers, and discounts from top restaurants'}
+                  ? 'Pata punguzo maalum na chakula kipya kwenye mikahawa unayopenda'
+                  : 'Deals, coupons, and newly added menus near you'}
               </Text>
             </View>
             <Switch
               value={preferences.offersPromotions}
               onValueChange={(val) => handleToggle('offersPromotions', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Migahawa Mipya ya Karibu' : 'Nearby Restaurant Suggestions'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Mapendekezo ya maeneo mapya yaliyothibitishwa ndani ya mtaa wako'
-                  : 'Discover verified dining spots in your neighborhood as new branches go live'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.nearbySuggestions}
-              onValueChange={(val) => handleToggle('nearbySuggestions', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 6: CHANNELS */}
-        <Text style={[styles.sectionHeader, { marginTop: Spacing.xl }]}>
-          {language === 'sw' ? 'Njia za Ujumbe' : 'Delivery Channels'}
-        </Text>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Taarifa za Skrini (Push Notifications)' : 'Push Notifications'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pata taarifa moja kwa moja kwenye simu yako hata app ikiwa imefungwa'
-                  : 'Instant alerts on your device lock screen even when app is closed'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.pushEnabled}
-              onValueChange={(val) => handleToggle('pushEnabled', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Ujumbe wa SMS & WhatsApp' : 'SMS & WhatsApp Booking Alerts'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Taarifa za meza kwa nambari yako ya simu ya Tanzania (+255)'
-                  : 'Table confirmations and alerts to your local Tanzanian number'}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.smsEnabled}
-              onValueChange={(val) => handleToggle('smsEnabled', val)}
               trackColor={{ false: colors.border, true: colors.primary }}
               thumbColor={colors.white}
             />
@@ -287,122 +183,104 @@ export default function NotificationSettingsScreen() {
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.appBackground,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-    backgroundColor: colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-    gap: Spacing.md,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: Radii.full,
-    backgroundColor: colors.appBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  titleWrap: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: colors.textPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
-  },
-  headerSub: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    marginTop: 1,
-  },
-  toastBanner: {
-    backgroundColor: colors.primaryDark,
-    paddingVertical: 8,
-    paddingHorizontal: Spacing.md,
-  },
-  toastText: {
-    color: colors.lime,
-    fontSize: 11,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  scrollContent: {
-    padding: Spacing.lg,
-    paddingBottom: 50,
-  },
-  largeScreenContainer: {
-    maxWidth: 780,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  sectionHeader: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: colors.primaryLight,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: Spacing.xs,
-  },
-  groupCard: {
-    backgroundColor: colors.card,
-    borderRadius: Radii.xxl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    ...Shadows.sm,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: Spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-    gap: Spacing.md,
-  },
-  settingTextWrap: {
-    flex: 1,
-  },
-  settingLabel: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    marginBottom: 2,
-  },
-  settingSub: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    lineHeight: 15,
-  },
-  lockedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    flexWrap: 'wrap',
-    marginBottom: 2,
-  },
-  requiredBadge: {
-    backgroundColor: colors.primarySoft,
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: Radii.sm,
-  },
-  requiredText: {
-    fontSize: 8,
-    fontWeight: '900',
-    color: colors.primary,
-    letterSpacing: 0.5,
-  },
-});
-let styles = createStyles(lightColors);
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.appBackground,
+    },
+    topHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: Spacing.lg,
+      paddingVertical: Spacing.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderLight,
+      gap: Spacing.md,
+    },
+    backBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: Radii.full,
+      backgroundColor: colors.surfaceInteractive,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    titleWrap: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    headerSub: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    toastBanner: {
+      backgroundColor: colors.successSoft,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.lg,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.success,
+    },
+    toastText: {
+      color: colors.success,
+      fontSize: 13,
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+    scrollContent: {
+      padding: Spacing.lg,
+    },
+    largeScreenContainer: {
+      maxWidth: 720,
+      alignSelf: 'center',
+      width: '100%',
+    },
+    sectionHeader: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textSecondary,
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+      marginBottom: Spacing.sm,
+      marginTop: Spacing.md,
+    },
+    groupCard: {
+      backgroundColor: colors.surface,
+      borderRadius: Radii.lg,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      paddingHorizontal: Spacing.md,
+      marginBottom: Spacing.md,
+      ...Shadows.sm,
+    },
+    settingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: Spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.borderLight,
+    },
+    settingTextWrap: {
+      flex: 1,
+      marginRight: Spacing.md,
+    },
+    settingLabel: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    settingSub: {
+      fontSize: 12,
+      color: colors.textMuted,
+      lineHeight: 16,
+      marginTop: 2,
+    },
+  });
+}

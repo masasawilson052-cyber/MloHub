@@ -56,11 +56,14 @@ export interface Notification {
     | 'view_reservation'
     | 'view_receipt'
     | 'rate_restaurant'
+    | 'rate_order'
     | 'view_order'
     | 'retry_payment'
     | 'get_directions'
     | 'find_restaurant'
     | 'edit_request';
+  data?: Record<string, any>;
+  actionRoute?: string;
 }
 
 export interface NotificationPreferences {

@@ -23,6 +23,7 @@ import { PaymentResult } from './payment/PaymentResult';
 import { PaymentSummaryCard } from './payment/PaymentSummaryCard';
 import { createCheckoutModalStyles } from './payment/checkoutModalStyles';
 import { usePaymentFlow } from './payment/usePaymentFlow';
+import { PushNotificationService } from '../services/pushNotifications.service';
 
 export interface PaymentCheckoutModalProps {
   visible: boolean;
@@ -72,7 +73,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = createCheckoutModalStyles(colors);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const isCustomMeal = !!customMealRequestId;
   const subtotal = Math.max(0, amountTzs ?? 0);
@@ -128,6 +129,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
       } else {
         onPaymentSuccess?.(verifiedPayment);
       }
+      PushNotificationService.promptPushPermissionsAfterPayment(language === 'sw');
     }
     clearTimers();
     onClose();

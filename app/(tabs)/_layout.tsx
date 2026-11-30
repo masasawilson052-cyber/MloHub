@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useNotifications } from '../../context/NotificationContext';
 import { AdminPreviewBanner } from '../../components/navigation/AdminPreviewBanner';
 import { PlatformAnnouncementBanner } from '../../components/announcements/PlatformAnnouncementBanner';
 import { CustomerDesktopNav } from '../../components/navigation/CustomerDesktopNav';
@@ -20,6 +21,7 @@ let colors: ThemeColors = lightColors;
 export default function TabLayout() {
   const { t, language } = useLanguage();
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const segments = useSegments();
@@ -109,6 +111,7 @@ export default function TabLayout() {
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />
             ),
+            tabBarBadge: unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount) : undefined,
           }}
         />
         <Tabs.Screen

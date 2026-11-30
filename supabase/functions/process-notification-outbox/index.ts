@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { normalizePhone, sendSms, sanitizeGsm7 } from '../_shared/sms.ts';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 const response = (status: number, body: Record<string, unknown>) =>
@@ -7,6 +8,25 @@ const response = (status: number, body: Record<string, unknown>) =>
 function render(template: string, payload: Record<string, unknown>): string {
   return template.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_, key: string) => String(payload[key] ?? ''));
 }
+
+export function formatEATTime(isoString?: string | null): string {
+  if (!isoString) return '--:--';
+  const d = new Date(isoString);
+  return d.toLocaleTimeString('en-GB', {
+    timeZone: 'Africa/Dar_es_Salaam',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+const SMS_ORDER_EVENTS = [
+  'ORDER_ACCEPTED',
+  'ORDER_OUT_FOR_DELIVERY',
+  'ORDER_READY',
+  'ORDER_REJECTED',
+  'ORDER_CANCELLED',
+];
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
@@ -33,16 +53,28 @@ Deno.serve(async (req: Request) => {
 
   let processed = 0;
   let failed = 0;
+  const appHost = Deno.env.get('APP_HOST') || 'mlohub.expo.app';
+  const smsUpdatesEnabled = Deno.env.get('SMS_ORDER_UPDATES_ENABLED') === 'true';
+  const rawAllowlist = Deno.env.get('SMS_TEST_ALLOWLIST') || '';
+  const allowlist = rawAllowlist
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => normalizePhone(p).carrierDigits)
+    .filter(Boolean);
+
   for (const event of events || []) {
     try {
+      const payload = event.payload || {};
       const { data: recipients, error: recipientError } = await admin.rpc('resolve_event_recipients', {
         p_event_type: event.event_type,
         p_aggregate_type: event.aggregate_type,
         p_aggregate_id: event.aggregate_id,
-        p_payload: event.payload || {},
+        p_payload: payload,
       });
       if (recipientError) throw recipientError;
 
+      // 1. IN_APP NOTIFICATIONS
       const { data: templateRows, error: templateError } = await admin
         .from('notification_templates')
         .select('event_type, locale, title_template, body_template, version')
@@ -51,50 +83,284 @@ Deno.serve(async (req: Request) => {
         .eq('is_active', true);
       if (templateError) throw templateError;
 
-      const templates = new Map((templateRows || []).map((template) => [template.locale, template]));
+      const templates = new Map((templateRows || []).map((t) => [t.locale, t]));
+
       for (const recipient of recipients || []) {
+        // Preference check for IN_APP
+        const { data: inAppPref } = await admin
+          .from('notification_preferences')
+          .select('enabled')
+          .eq('user_id', recipient.recipient_user_id)
+          .eq('channel', 'IN_APP')
+          .eq('category', 'ORDERS')
+          .maybeSingle();
+
+        if (inAppPref && inAppPref.enabled === false) {
+          continue;
+        }
+
         const template = templates.get(recipient.preferred_locale) || templates.get('en') || templates.get('sw');
-        if (!template) continue;
-        const payload = event.payload || {};
-        const dedupeKey = `${event.id}:${recipient.recipient_user_id}:IN_APP`;
-        const title = render(template.title_template, payload);
-        const message = render(template.body_template, payload);
-        const { error: notificationError } = await admin.from('notifications').upsert({
-          id: `notif_${crypto.randomUUID()}`,
-          user_id: recipient.recipient_user_id,
-          type: event.event_type,
-          category: 'SYSTEM',
-          title_en: title,
-          title_sw: title,
-          message_en: message,
-          message_sw: message,
-          event_id: event.id,
-          communication_class: event.communication_class,
-          priority: event.priority,
-          locale: recipient.preferred_locale,
-          dedupe_key: dedupeKey,
-          data: payload,
-          created_at: new Date().toISOString(),
-        }, { onConflict: 'user_id,dedupe_key' });
-        if (notificationError) throw notificationError;
+        if (template) {
+          const dedupeKey = `${event.id}:${recipient.recipient_user_id}:IN_APP`;
+          const title = render(template.title_template, payload);
+          const message = render(template.body_template, payload);
+          await admin.from('notifications').upsert(
+            {
+              id: `notif_${crypto.randomUUID()}`,
+              user_id: recipient.recipient_user_id,
+              type: event.event_type,
+              category: 'ORDER',
+              title_en: title,
+              title_sw: title,
+              message_en: message,
+              message_sw: message,
+              event_id: event.id,
+              communication_class: event.communication_class,
+              priority: event.priority,
+              locale: recipient.preferred_locale,
+              dedupe_key: dedupeKey,
+              data: payload,
+              created_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id,dedupe_key' }
+          );
+        }
+
+        // 2. EXPO PUSH NOTIFICATIONS
+        if (['HIGH', 'NORMAL'].includes(event.priority)) {
+          const { data: pushPref } = await admin
+            .from('notification_preferences')
+            .select('enabled')
+            .eq('user_id', recipient.recipient_user_id)
+            .eq('channel', 'PUSH')
+            .eq('category', 'ORDERS')
+            .maybeSingle();
+
+          if (!pushPref || pushPref.enabled !== false) {
+            const { data: pushTokens } = await admin
+              .from('push_tokens')
+              .select('id, expo_token, platform')
+              .eq('user_id', recipient.recipient_user_id)
+              .is('revoked_at', null);
+
+            for (const pt of pushTokens || []) {
+              try {
+                const pushTitle = template ? render(template.title_template, payload) : 'MloHub Order Update';
+                const pushBody = template ? render(template.body_template, payload) : 'Update on your order';
+                const pushRes = await fetch('https://exp.host/--/api/v2/push/send', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                  body: JSON.stringify({
+                    to: pt.expo_token,
+                    title: pushTitle,
+                    body: pushBody,
+                    data: {
+                      orderId: event.aggregate_id,
+                      orderNumber: payload.order_number,
+                      eventType: event.event_type,
+                    },
+                    channelId: 'orders',
+                    sound: 'default',
+                    priority: event.priority === 'HIGH' ? 'high' : 'default',
+                  }),
+                });
+                const pushJson = await pushRes.json().catch(() => ({}));
+                const ticket = pushJson?.data;
+                if (ticket?.details?.error === 'DeviceNotRegistered') {
+                  await admin.rpc('revoke_push_token', { p_token: pt.expo_token });
+                }
+              } catch (pushErr) {
+                console.error('[PUSH] Failed dispatching push notification:', pushErr);
+              }
+            }
+          }
+        }
+
+        // 3. SMS NOTIFICATIONS
+        if (smsUpdatesEnabled && SMS_ORDER_EVENTS.includes(event.event_type) && event.aggregate_id) {
+          // Check: At most 3 SMS per order
+          const { count: smsCount } = await admin
+            .from('sms_logs')
+            .select('*', { count: 'exact', head: true })
+            .eq('order_id', event.aggregate_id)
+            .in('status', ['SENDING', 'SENT']);
+
+          if ((smsCount || 0) < 3) {
+            // Fetch recipient profile
+            const { data: profile } = await admin
+              .from('profiles')
+              .select('id, phone, is_phone_verified, language_preference')
+              .eq('id', recipient.recipient_user_id)
+              .maybeSingle();
+
+            if (profile?.is_phone_verified && profile.phone) {
+              const norm = normalizePhone(profile.phone);
+              if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
+                // Check allowlist if configured
+                const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
+                if (allowed) {
+                  // Check preferences: ORDER_REJECTED and ORDER_CANCELLED ALWAYS send
+                  const isExempt = ['ORDER_REJECTED', 'ORDER_CANCELLED'].includes(event.event_type);
+                  let smsAllowed = true;
+                  if (!isExempt) {
+                    const { data: smsPref } = await admin
+                      .from('notification_preferences')
+                      .select('enabled')
+                      .eq('user_id', recipient.recipient_user_id)
+                      .eq('channel', 'SMS')
+                      .eq('category', 'ORDERS')
+                      .maybeSingle();
+                    if (smsPref && smsPref.enabled === false) {
+                      smsAllowed = false;
+                    }
+                  }
+
+                  if (smsAllowed) {
+                    // Fetch order details for SMS rendering
+                    const { data: order } = await admin
+                      .from('orders')
+                      .select('id, order_number, order_type, branch_id, status, promised_at, estimated_ready_at, total_amount_tzs, paid_at, payment_status, cancellation_reason, restaurant_branches(name, restaurant:restaurants(name))')
+                      .eq('id', event.aggregate_id)
+                      .maybeSingle();
+
+                    if (order) {
+                      const orderNum = order.order_number || event.aggregate_id.substring(0, 8);
+                      const shortLink = `${appHost}/o/${orderNum}`;
+                      const rName =
+                        (order.restaurant_branches as any)?.restaurant?.name ||
+                        (order.restaurant_branches as any)?.name ||
+                        'MloHub';
+                      const lang = profile.language_preference || recipient.preferred_locale || 'sw';
+                      let smsText = '';
+
+                      if (event.event_type === 'ORDER_ACCEPTED') {
+                        if (order.order_type === 'DELIVERY') {
+                          const arrivalTime = formatEATTime(order.promised_at || order.estimated_ready_at);
+                          smsText =
+                            lang === 'en'
+                              ? `MloHub: Order ${orderNum} accepted by ${rName}. Food arrives by ${arrivalTime}. Track: ${shortLink}`
+                              : `MloHub: Oda ${orderNum} imekubaliwa na ${rName}. Chakula kitafika saa ${arrivalTime}. Fuatilia: ${shortLink}`;
+                        } else {
+                          const readyTime = formatEATTime(order.estimated_ready_at || order.promised_at);
+                          smsText =
+                            lang === 'en'
+                              ? `MloHub: Order ${orderNum} accepted by ${rName}. Ready by ${readyTime}. Track: ${shortLink}`
+                              : `MloHub: Oda ${orderNum} imekubaliwa na ${rName}. Itakuwa tayari saa ${readyTime}. Fuatilia: ${shortLink}`;
+                        }
+                      } else if (event.event_type === 'ORDER_OUT_FOR_DELIVERY') {
+                        smsText =
+                          lang === 'en'
+                            ? `MloHub: Order ${orderNum} is on the way. Track: ${shortLink}`
+                            : `MloHub: Oda ${orderNum} iko njiani inaletwa kwako. Fuatilia: ${shortLink}`;
+                      } else if (event.event_type === 'ORDER_READY') {
+                        smsText =
+                          lang === 'en'
+                            ? `MloHub: Order ${orderNum} is ready for pickup at ${rName}. Track: ${shortLink}`
+                            : `MloHub: Oda ${orderNum} iko tayari kuchukuliwa ${rName}. Fuatilia: ${shortLink}`;
+                      } else if (event.event_type === 'ORDER_REJECTED') {
+                        const isPaid = order.paid_at || order.payment_status === 'PAID';
+                        const amount = Number(order.total_amount_tzs || 0).toLocaleString();
+                        const refundNotice = isPaid
+                          ? lang === 'en'
+                            ? ` Refund of TZS ${amount} is being processed.`
+                            : ` Marejesho ya TZS ${amount} yanashughulikiwa.`
+                          : '';
+                        smsText =
+                          lang === 'en'
+                            ? `MloHub: Order ${orderNum} was rejected by restaurant.${refundNotice} Track: ${shortLink}`
+                            : `MloHub: Oda ${orderNum} imekataliwa na mkahawa.${refundNotice} Fuatilia: ${shortLink}`;
+                      } else if (event.event_type === 'ORDER_CANCELLED') {
+                        const isPaid = order.paid_at || order.payment_status === 'PAID';
+                        const amount = Number(order.total_amount_tzs || 0).toLocaleString();
+                        const refundNotice = isPaid
+                          ? lang === 'en'
+                            ? ` Refund of TZS ${amount} is being processed.`
+                            : ` Marejesho ya TZS ${amount} yanashughulikiwa.`
+                          : '';
+                        smsText =
+                          lang === 'en'
+                            ? `MloHub: Order ${orderNum} cancelled.${refundNotice} Track: ${shortLink}`
+                            : `MloHub: Oda ${orderNum} imefutwa.${refundNotice} Fuatilia: ${shortLink}`;
+                      }
+
+                      if (smsText) {
+                        const { sanitized } = sanitizeGsm7(smsText);
+                        const smsDedupeKey = `${event.id}:${recipient.recipient_user_id}:SMS`;
+                        const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+                        const providerName = (Deno.env.get('SMS_PROVIDER') || 'BEEM').toUpperCase();
+
+                        // Pre-insert with SENDING to protect against concurrency duplicate charges
+                        const { error: insertErr } = await admin.from('sms_logs').insert({
+                          id: smsLogId,
+                          order_id: event.aggregate_id,
+                          recipient: norm.e164,
+                          carrier: norm.carrier,
+                          template_id: event.event_type,
+                          provider: providerName,
+                          status: 'SENDING',
+                          dedupe_key: smsDedupeKey,
+                        });
+
+                        if (!insertErr) {
+                          try {
+                            const sendRes = await sendSms({
+                              to: norm.e164,
+                              text: sanitized,
+                            });
+                            if (sendRes.success) {
+                              await admin
+                                .from('sms_logs')
+                                .update({
+                                  status: 'SENT',
+                                  provider_message_id: sendRes.messageId,
+                                  provider: sendRes.provider,
+                                })
+                                .eq('id', smsLogId);
+                            } else {
+                              await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+                            }
+                          } catch (smsErr) {
+                            console.error('[SMS] Send failure:', smsErr);
+                            await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+                          }
+                        } else {
+                          console.log('[SMS] Skipped duplicate dispatch via dedupe_key');
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
 
       const { error: processedError } = await admin
         .from('notification_event_outbox')
-        .update({ processing_status: 'PROCESSED', processed_at: new Date().toISOString(), lease_until: null, last_error: null })
+        .update({
+          processing_status: 'PROCESSED',
+          processed_at: new Date().toISOString(),
+          lease_until: null,
+          last_error: null,
+        })
         .eq('id', event.id)
         .eq('worker_id', workerId);
       if (processedError) throw processedError;
       processed += 1;
     } catch (error) {
       failed += 1;
-      await admin.from('notification_event_outbox').update({
-        processing_status: event.retry_count + 1 >= event.max_retries ? 'DEAD_LETTER' : 'FAILED',
-        retry_count: event.retry_count + 1,
-        next_retry_at: new Date(Date.now() + Math.min(300000, 30000 * (event.retry_count + 1))).toISOString(),
-        last_error: error instanceof Error ? error.message : String(error),
-        lease_until: null,
-      }).eq('id', event.id).eq('worker_id', workerId);
+      await admin
+        .from('notification_event_outbox')
+        .update({
+          processing_status: event.retry_count + 1 >= event.max_retries ? 'DEAD_LETTER' : 'FAILED',
+          retry_count: event.retry_count + 1,
+          next_retry_at: new Date(Date.now() + Math.min(300000, 30000 * (event.retry_count + 1))).toISOString(),
+          last_error: error instanceof Error ? error.message : String(error),
+          lease_until: null,
+        })
+        .eq('id', event.id)
+        .eq('worker_id', workerId);
     }
   }
 
@@ -113,4 +379,3 @@ Deno.serve(async (req: Request) => {
 
   return response(200, { success: true, workerId, claimed: (events || []).length, processed, failed });
 });
-
