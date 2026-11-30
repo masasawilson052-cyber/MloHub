@@ -37,7 +37,7 @@ export class RestaurantRepository {
       launchStatus: row.launch_status || (row.is_published && row.is_verified ? 'PUBLISHED' : 'SETUP_REQUIRED'),
       tinNumber: row.tin_number,
       businessLicenseNumber: row.business_license_number,
-      phone: row.phone || row.payout_phone_number || '',
+      phone: '',
       payoutPhoneNumber: row.payout_phone_number,
       payoutProvider: row.payout_provider,
       openingHours: row.opening_hours ?? '',

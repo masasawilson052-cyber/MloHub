@@ -358,10 +358,15 @@ export interface Order {
   deliveryAddress?: string;
   specialInstructions?: string;
   estimatedPrepMinutes?: number;
+  estimatedReadyAt?: string;
+  promisedAt?: string;
+  preparingAt?: string;
   acceptedAt?: string;
   confirmedAt?: string;
   readyAt?: string;
+  outForDeliveryAt?: string;
   completedAt?: string;
+  restaurantContactPhone?: string;
   deliveryQuoteId?: string;
   deliveryDistanceMeters?: number;
   deliveryDurationSeconds?: number;

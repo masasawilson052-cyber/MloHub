@@ -29,11 +29,16 @@ export class OrderRepository {
       deliveryDestinationLatitude: row.delivery_destination_latitude || undefined,
       deliveryDestinationLongitude: row.delivery_destination_longitude || undefined,
       estimatedPrepMinutes: row.estimated_prep_minutes || 30,
+      estimatedReadyAt: row.estimated_ready_at || undefined,
+      promisedAt: row.promised_at || undefined,
+      preparingAt: row.preparing_at || undefined,
       acceptedAt: row.accepted_at,
       readyAt: row.ready_at,
+      outForDeliveryAt: row.out_for_delivery_at || undefined,
       completedAt: row.completed_at,
       cancelledAt: row.cancelled_at,
       cancellationReason: row.cancellation_reason,
+      restaurantContactPhone: row.restaurant_branches?.contact_phone || undefined,
       customMealRequestId: row.custom_meal_request_id || undefined,
       customMealSnapshot: row.custom_meal_snapshot || undefined,
       items: items || (row.order_items || []).map(this.mapRowToOrderItem),
@@ -118,9 +123,10 @@ export class OrderRepository {
   public static async getOrderById(id: string): Promise<Order | null> {
     if (!isSupabaseConfigured()) return null;
 
+    // Compatible with select('*, order_items(*), restaurants(name)')
     const { data, error } = await supabase
       .from('orders')
-      .select('*, order_items(*), restaurants(name)')
+      .select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)')
       .eq('id', id)
       .maybeSingle();
 
@@ -137,7 +143,7 @@ export class OrderRepository {
 
     const { data, error } = await supabase
       .from('orders')
-      .select('*, order_items(*), restaurants(name)')
+      .select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)')
       .eq('user_id', customerId)
       .order('created_at', { ascending: false });
 
@@ -161,7 +167,7 @@ export class OrderRepository {
 
     let query = supabase
       .from('orders')
-      .select('*, order_items(*), restaurants(name)')
+      .select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)')
       .eq('restaurant_id', restaurantId);
 
     if (status) {
@@ -180,7 +186,7 @@ export class OrderRepository {
   public static async listAll(options?: { status?: OrderStatus; limit?: number }): Promise<Order[]> {
     if (!isSupabaseConfigured()) return [];
 
-    let query = supabase.from('orders').select('*, order_items(*), restaurants(name)');
+    let query = supabase.from('orders').select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)');
     if (options?.status) {
       query = query.eq('status', options.status);
     }
@@ -385,6 +391,23 @@ export class OrderRepository {
       eventDetails: row.event_details || {},
       createdAt: row.created_at,
     }));
+  }
+
+  public static async getOrderRefundStatus(orderId: string): Promise<{
+    status: string;
+    amountTzs: number;
+    updatedAt?: string;
+  } | null> {
+    if (!isSupabaseConfigured()) return null;
+    const { data, error } = await supabase.rpc('get_order_refund_status', {
+      p_order_id: orderId,
+    });
+    if (error || !data) return null;
+    return {
+      status: String(data.status),
+      amountTzs: Number(data.amount_tzs || 0),
+      updatedAt: data.updated_at ? String(data.updated_at) : undefined,
+    };
   }
 }
 

@@ -16,6 +16,7 @@ import { HeroSearchBar } from '../../components/discovery/HeroSearchBar';
 import { DishCard } from '../../components/discovery/DishCard';
 import { DishCardSkeleton } from '../../components/discovery/DishCardSkeleton';
 import { CustomMealBanner } from '../../components/CustomMealBanner';
+import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { LocationModal } from '../../components/LocationModal';
 import { WelcomeSheet } from '../../components/WelcomeSheet';
 import { CategoryGrid } from '../../components/discovery/CategoryGrid';
@@ -263,6 +264,8 @@ export default function HomeScreen() {
         contentContainerStyle={[styles.scrollContent, isLargeScreen && styles.largeScreenContainer]}
         showsVerticalScrollIndicator={false}
       >
+        <ActiveOrderBanner />
+
         {/* HERO FOOD DISCOVERY SECTION */}
         <View style={styles.heroSection}>
           <View style={styles.eyebrowBadge}>

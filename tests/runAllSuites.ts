@@ -67,6 +67,7 @@ import { runCheckoutExperienceTestSuite } from './checkoutExperience.test';
 import { runPaymentJourneyTestSuite } from './paymentJourney.test';
 import { runPaymentSafetyTestSuite } from './paymentSafety.test';
 import { runDirectWriteLockdownTestSuite } from './directWriteLockdown.test';
+import { runOrderTrackingTestSuite } from './orderTracking.test';
 
 
 let passed = 0;
@@ -844,6 +845,9 @@ async function runMasterTestSuite() {
 
   // Direct Write Lockdown, Custom Meals & Merchant Fee Privacy Suite
   await runDirectWriteLockdownTestSuite();
+
+  // Honest Live Tracking, Arrival Estimates & Phone Mapping Suite
+  await runOrderTrackingTestSuite();
 
   // Final Results
   console.log('\n================================================================');

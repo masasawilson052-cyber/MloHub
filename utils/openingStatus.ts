@@ -82,6 +82,17 @@ export function formatTime24(timeStr: string): string {
   return `${parts[0].padStart(2, '0')}:${(parts[1] || '00').padStart(2, '0')}`;
 }
 
+/**
+ * Formats any ISO string or Date into 24-hour "HH:mm" in Africa/Dar_es_Salaam timezone.
+ * Returns empty string ('') if null, undefined, or invalid date, preventing "Invalid date".
+ */
+export function formatDarTime(isoOrDate: string | Date | null | undefined): string {
+  if (!isoOrDate) return '';
+  const d = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate;
+  if (isNaN(d.getTime())) return '';
+  return getDarEsSalaamTime(d).timeStr;
+}
+
 export function evaluateOpeningStatus(
   isRestaurantOpenFlag: boolean = true,
   operatingHours: OperatingHoursRow[] = [],

@@ -494,6 +494,31 @@ export interface Translations {
   earningsCommissionAmount: string;
   earningsDeliveryShare: string;
   earningsNetToReceive: string;
+
+  // Order Tracking, Milestones & Live Status
+  trackingStepReceived: string;
+  trackingStepAccepted: string;
+  trackingStepCooking: string;
+  trackingStepOnTheWay: string;
+  trackingStepDelivered: string;
+  trackingStepReadyForPickup: string;
+  trackingStepPickedUp: string;
+  trackingStepServed: string;
+  trackingWaitingForRestaurant: string;
+  trackingArrivesBy: string;
+  trackingReadyBy: string;
+  trackingInMinutes: string;
+  trackingRunningLate: string;
+  trackingCallRestaurant: string;
+  trackingGetHelp: string;
+  trackingUpdatedJustNow: string;
+  trackingOrderRejected: string;
+  trackingOrderCancelled: string;
+  trackingReasonLabel: string;
+  trackingRefundStatusLabel: string;
+  trackingActiveBannerPrefix: string;
+  trackingActiveBannerArrives: string;
+  trackingActiveBannerReady: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -988,6 +1013,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     earningsCommissionAmount: 'Platform Commission',
     earningsDeliveryShare: 'Delivery fee (paid to you)',
     earningsNetToReceive: 'Net to Receive',
+
+    // Order Tracking, Milestones & Live Status
+    trackingStepReceived: 'Received',
+    trackingStepAccepted: 'Accepted',
+    trackingStepCooking: 'Cooking',
+    trackingStepOnTheWay: 'On the way',
+    trackingStepDelivered: 'Delivered',
+    trackingStepReadyForPickup: 'Ready for pickup',
+    trackingStepPickedUp: 'Picked up',
+    trackingStepServed: 'Served',
+    trackingWaitingForRestaurant: 'Waiting for the restaurant to confirm',
+    trackingArrivesBy: 'Arrives by',
+    trackingReadyBy: 'Ready by',
+    trackingInMinutes: 'in {min} min',
+    trackingRunningLate: 'Running a bit late',
+    trackingCallRestaurant: 'Call restaurant',
+    trackingGetHelp: 'Get help',
+    trackingUpdatedJustNow: 'Updated just now',
+    trackingOrderRejected: 'Order Rejected',
+    trackingOrderCancelled: 'Order Cancelled',
+    trackingReasonLabel: 'Reason',
+    trackingRefundStatusLabel: 'Refund Status',
+    trackingActiveBannerPrefix: 'Your order from',
+    trackingActiveBannerArrives: 'arrives by',
+    trackingActiveBannerReady: 'ready by',
   },
   sw: {
     // Tabs
@@ -1480,6 +1530,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     earningsCommissionAmount: 'Kamisheni ya Mfumo',
     earningsDeliveryShare: 'Ada ya usafirishaji (unalipwa wewe)',
     earningsNetToReceive: 'Kiasi cha Kupokea',
+
+    // Order Tracking, Milestones & Live Status
+    trackingStepReceived: 'Imepokelewa',
+    trackingStepAccepted: 'Imekubaliwa',
+    trackingStepCooking: 'Inapikwa',
+    trackingStepOnTheWay: 'Iko njiani',
+    trackingStepDelivered: 'Imefika',
+    trackingStepReadyForPickup: 'Tayari kuchukuliwa',
+    trackingStepPickedUp: 'Imechukuliwa',
+    trackingStepServed: 'Imehudumiwa',
+    trackingWaitingForRestaurant: 'Tunasubiri mgahawa uthibitishe',
+    trackingArrivesBy: 'Itafika kabla ya',
+    trackingReadyBy: 'Itakuwa tayari kabla ya',
+    trackingInMinutes: 'baada ya dakika {min}',
+    trackingRunningLate: 'Imechelewa kidogo',
+    trackingCallRestaurant: 'Pigia mgahawa simu',
+    trackingGetHelp: 'Pata msaada',
+    trackingUpdatedJustNow: 'Imesasishwa sasa hivi',
+    trackingOrderRejected: 'Agizo Limekataliwa',
+    trackingOrderCancelled: 'Agizo Limeghairiwa',
+    trackingReasonLabel: 'Sababu',
+    trackingRefundStatusLabel: 'Hali ya Marejesho',
+    trackingActiveBannerPrefix: 'Agizo lako kutoka',
+    trackingActiveBannerArrives: 'litafika kabla ya',
+    trackingActiveBannerReady: 'litakuwa tayari kabla ya',
   },
 };
 
