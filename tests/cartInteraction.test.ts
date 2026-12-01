@@ -809,7 +809,7 @@ export async function runCartInteractionTestSuite(): Promise<{
         )
       ) === false &&
       !ordersScreenSource.includes('skipModifierLookup') &&
-      ordersScreenSource.includes('prepareReorderItemWithCurrentMenu'),
+      (ordersScreenSource.includes('executeOrderAgain') || ordersScreenSource.includes('prepareReorderItemWithCurrentMenu')),
     'AB3: Reordering a dish with modifiers routes through customization with reconciled historical options, blocks removed required choices until re-selected, and never uses skipModifierLookup'
   );
 

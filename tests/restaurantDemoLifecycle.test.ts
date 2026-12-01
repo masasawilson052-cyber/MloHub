@@ -215,8 +215,10 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
   // ---------------------------------------------------------------------------
   // Step 20: Realtime Customer Notification & Tracking
   // ---------------------------------------------------------------------------
+  const activeOrdersHook = fs.readFileSync(path.resolve(__dirname, '../hooks/useActiveOrders.ts'), 'utf8');
   const step20 =
-    files.ordersTab.includes('RealtimeService.subscribeToCustomerOrders') &&
+    (files.ordersTab.includes('RealtimeService.subscribeToCustomerOrders') ||
+      (files.ordersTab.includes('useActiveOrders') && activeOrdersHook.includes('RealtimeService.subscribeToCustomerOrders'))) &&
     files.notifContext.includes('RealtimeService.subscribeToNotifications');
   assert(step20, 20, 'Customer Realtime Notification', 'Customer orders tab and notification context subscribe to specialized user channels.');
 

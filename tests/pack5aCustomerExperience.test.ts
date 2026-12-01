@@ -64,13 +64,13 @@ export function runPack5aCustomerTestSuite() {
   const ordersScreenPath = path.join(rootDir, 'app/(tabs)/orders.tsx');
   assert(fs.existsSync(ordersScreenPath), 'app/(tabs)/orders.tsx exists');
 
-  const ordersContent = fs.readFileSync(ordersScreenPath, 'utf-8');
-  assert(ordersContent.includes('OrderRepository.listOrdersForCustomer'), 'Uses OrderRepository to query orders');
+  const ordersContent = [ordersScreenPath, path.join(rootDir, 'hooks/useActiveOrders.ts'), path.join(rootDir, 'components/orders/OrderDetailSheet.tsx'), path.join(rootDir, 'components/orders/OrderReceipt.tsx')].map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
+  assert(ordersContent.includes('OrderRepository.listActiveOrdersForCustomer') || ordersContent.includes('OrderRepository.listOrdersForCustomer'), 'Uses OrderRepository to query orders');
   assert(ordersContent.includes('ACTIVE_STATUSES'), 'Defines canonical active statuses (PENDING, ACCEPTED, PREPARING, READY)');
   assert(ordersContent.includes('PAST_STATUSES'), 'Defines canonical past statuses (COMPLETED, CANCELLED, REJECTED)');
   assert(ordersContent.includes('SegmentedControl'), 'Uses SegmentedControl for Active vs Past toggle');
   assert(ordersContent.includes('RealtimeEventEngine.subscribe'), 'Subscribes to customer real-time order updates');
-  assert(ordersContent.includes('Digital Receipt') || ordersContent.includes('Maelezo ya Oda'), 'Includes digital receipt & kitchen progression modal');
+  assert(ordersContent.includes('OrderReceipt') && ordersContent.includes('OrderProgress'), 'Includes digital receipt & kitchen progression modal');
   assert(!ordersContent.includes('courierPin') && !ordersContent.includes('driverGps'), 'No fake courier GPS or PIN invention');
 
   // ---------------------------------------------------------------------------

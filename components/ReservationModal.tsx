@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Platform,
-  Alert,
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
@@ -14,6 +13,7 @@ import { Restaurant, ReservationSlot, AreaPreference } from '../types/domain';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { ReservationRepository } from '../repositories/reservations.repository';
 import { BranchRepository } from '../repositories/branches.repository';
 import { PaymentCheckoutModal } from './PaymentCheckoutModal';
@@ -38,6 +38,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const { showToast } = useToast();
 
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
@@ -128,19 +129,19 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
   const handleProceed = async () => {
     if (!user?.id) {
-      Alert.alert(
-        language === 'sw' ? 'Ingia Kwanza' : 'Sign In Required',
+      showToast(
         language === 'sw'
           ? 'Tafadhali ingia au jisajili ili kukamilisha uhifadhi wa meza.'
-          : 'Please sign in or register to complete your table reservation.'
+          : 'Please sign in or register to complete your table reservation.',
+        'warning'
       );
       return;
     }
 
     if (!selectedBranchId || !selectedSlot) {
-      Alert.alert(
-        language === 'sw' ? 'Chagua Muda' : 'Select Time Slot',
-        language === 'sw' ? 'Tafadhali chagua muda unaopatikana.' : 'Please select an available time slot.'
+      showToast(
+        language === 'sw' ? 'Tafadhali chagua muda unaopatikana.' : 'Please select an available time slot.',
+        'warning'
       );
       return;
     }
@@ -170,7 +171,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       }
     } catch (e: any) {
       console.error('Reservation creation error', e);
-      Alert.alert('Reservation Error', e?.message || 'Failed to create reservation');
+      showToast(e?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi meza.' : 'Failed to create reservation.'), 'error');
     } finally {
       setSubmitting(false);
     }

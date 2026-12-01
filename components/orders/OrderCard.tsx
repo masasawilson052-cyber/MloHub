@@ -15,6 +15,7 @@ export interface OrderCardProps {
   order: Order;
   onPress: () => void;
   onReorder?: () => void;
+  onRate?: () => void;
   onPayNow?: () => void;
 }
 
@@ -22,6 +23,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   order,
   onPress,
   onReorder,
+  onRate,
   onPayNow,
 }) => {
   const { t, language } = useLanguage();
@@ -150,11 +152,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           </TouchableOpacity>
         ) : null}
 
+        {order.status === 'COMPLETED' && onRate ? (
+          <TouchableOpacity style={styles.reorderBtn} onPress={onRate} activeOpacity={0.7}>
+            <Ionicons name="star-outline" size={14} color={colors.warning} />
+            <Text style={styles.reorderBtnText}>
+              {language === 'sw' ? 'Kadiria' : 'Rate'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+
         {order.status === 'COMPLETED' && onReorder ? (
           <TouchableOpacity style={styles.reorderBtn} onPress={onReorder} activeOpacity={0.7}>
             <Ionicons name="repeat-outline" size={14} color={colors.textSecondary} />
             <Text style={styles.reorderBtnText}>
-              {language === 'sw' ? 'Agiza Tena' : 'Reorder'}
+              {language === 'sw' ? 'Agiza Tena' : 'Order again'}
             </Text>
           </TouchableOpacity>
         ) : null}

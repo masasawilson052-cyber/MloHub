@@ -4,8 +4,48 @@ import { Order, OrderItem, OrderStatus, PaymentStatus, OrderOperationalEvent } f
 import { NotificationService } from '../services/NotificationService';
 import { computeServiceFeeTzs, DEFAULT_FEE_RULES } from '../config/platformFees';
 
+export const ORDER_HISTORY_PAGE_SIZE = 20;
+
+export interface PaginatedOrdersResult {
+  orders: Order[];
+  hasMore: boolean;
+}
+
+const CUSTOMER_ORDER_SELECT =
+  '*, order_items(*), restaurants(name), restaurant_branches(contact_phone), payments(payment_method, method_code, merchant_reference, provider_reference, paid_at, status, created_at)';
+
 export class OrderRepository {
+  private static extractPaymentSummary(row: any): {
+    paymentMethod?: string;
+    paymentReference?: string;
+    paidAt?: string;
+  } {
+    const rawPayments = Array.isArray(row.payments)
+      ? row.payments
+      : row.payments
+      ? [row.payments]
+      : [];
+    if (rawPayments.length === 0) return {};
+
+    const sorted = [...rawPayments].sort((a, b) => {
+      const aSuccess = String(a?.status || '').toUpperCase() === 'SUCCESS' ? 1 : 0;
+      const bSuccess = String(b?.status || '').toUpperCase() === 'SUCCESS' ? 1 : 0;
+      if (aSuccess !== bSuccess) return bSuccess - aSuccess;
+      const aTime = new Date(a?.paid_at || a?.created_at || 0).getTime();
+      const bTime = new Date(b?.paid_at || b?.created_at || 0).getTime();
+      return bTime - aTime;
+    });
+
+    const primary = sorted[0];
+    return {
+      paymentMethod: primary?.method_code || primary?.payment_method || undefined,
+      paymentReference: primary?.provider_reference || primary?.merchant_reference || undefined,
+      paidAt: primary?.paid_at || undefined,
+    };
+  }
+
   private static mapRowToOrder(row: any, items?: OrderItem[]): Order {
+    const paymentSummary = this.extractPaymentSummary(row);
     return {
       id: row.id,
       orderNumber: row.order_number,
@@ -38,6 +78,9 @@ export class OrderRepository {
       completedAt: row.completed_at,
       cancelledAt: row.cancelled_at,
       cancellationReason: row.cancellation_reason,
+      paymentMethod: paymentSummary.paymentMethod,
+      paymentReference: paymentSummary.paymentReference,
+      paidAt: paymentSummary.paidAt,
       restaurantContactPhone: row.restaurant_branches?.contact_phone || undefined,
       customMealRequestId: row.custom_meal_request_id || undefined,
       customMealSnapshot: row.custom_meal_snapshot || undefined,
@@ -126,7 +169,7 @@ export class OrderRepository {
     // Compatible with select('*, order_items(*), restaurants(name)')
     const { data, error } = await supabase
       .from('orders')
-      .select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)')
+      .select(CUSTOMER_ORDER_SELECT)
       .eq('id', id)
       .maybeSingle();
 
@@ -143,9 +186,10 @@ export class OrderRepository {
 
     const { data, error } = await supabase
       .from('orders')
-      .select('*, order_items(*), restaurants(name), restaurant_branches(contact_phone)')
+      .select(CUSTOMER_ORDER_SELECT)
       .eq('user_id', customerId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
 
     if (error) {
       console.error(`OrderRepository.listOrdersForCustomer error:`, error.message);
@@ -153,6 +197,61 @@ export class OrderRepository {
     }
 
     return (data || []).map((row) => this.mapRowToOrder(row));
+  }
+
+  public static async listActiveOrdersForCustomer(customerId: string): Promise<Order[]> {
+    if (!isSupabaseConfigured()) return [];
+
+    const { data, error } = await supabase
+      .from('orders')
+      .select(CUSTOMER_ORDER_SELECT)
+      .eq('user_id', customerId)
+      .in('status', ['PENDING', 'ACCEPTED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'])
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+
+    if (error) {
+      console.error(`OrderRepository.listActiveOrdersForCustomer error:`, error.message);
+      throw new Error(`Failed to list active orders: ${error.message}`);
+    }
+
+    return (data || []).map((row) => this.mapRowToOrder(row));
+  }
+
+  /**
+   * Paginated past orders using limit + 1 lookahead (no count: 'exact'),
+   * strictly ordered by created_at DESC, id DESC so pages never repeat or skip.
+   */
+  public static async listPastOrdersForCustomerPage(
+    customerId: string,
+    options?: { limit?: number; offset?: number }
+  ): Promise<PaginatedOrdersResult> {
+    if (!isSupabaseConfigured()) return { orders: [], hasMore: false };
+
+    const limit = Math.max(1, options?.limit ?? ORDER_HISTORY_PAGE_SIZE);
+    const offset = Math.max(0, options?.offset ?? 0);
+
+    const { data, error } = await supabase
+      .from('orders')
+      .select(CUSTOMER_ORDER_SELECT)
+      .eq('user_id', customerId)
+      .in('status', ['COMPLETED', 'CANCELLED'])
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + limit); // requests limit + 1 rows for lookahead
+
+    if (error) {
+      console.error(`OrderRepository.listPastOrdersForCustomerPage error:`, error.message);
+      throw new Error(`Failed to list past orders: ${error.message}`);
+    }
+
+    const rows = data || [];
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    return {
+      orders: pageRows.map((row) => this.mapRowToOrder(row)),
+      hasMore,
+    };
   }
 
   public static async listByCustomer(customerId: string): Promise<Order[]> {

@@ -68,6 +68,7 @@ import { runPaymentJourneyTestSuite } from './paymentJourney.test';
 import { runPaymentSafetyTestSuite } from './paymentSafety.test';
 import { runDirectWriteLockdownTestSuite } from './directWriteLockdown.test';
 import { runOrderTrackingTestSuite } from './orderTracking.test';
+import { runCustomerUxFlowsTestSuite } from './customerUxFlows.test';
 
 
 let passed = 0;
@@ -848,6 +849,11 @@ async function runMasterTestSuite() {
 
   // Honest Live Tracking, Arrival Estimates & Phone Mapping Suite
   await runOrderTrackingTestSuite();
+
+  // Customer UX Flows: ScreenState, Rating Sheet, Reorder, Receipts, Pagination
+  const uxRes = await runCustomerUxFlowsTestSuite();
+  passed += uxRes.passed;
+  failed += uxRes.failed;
 
   // Final Results
   console.log('\n================================================================');

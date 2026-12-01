@@ -8,12 +8,12 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { FavoritesRepository } from '../../repositories/favorites.repository';
 import { RestaurantRepository } from '../../repositories/restaurants.repository';
 import { Restaurant } from '../../types/domain';
@@ -35,6 +35,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const router = useRouter();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [favoriteRestaurants, setFavoriteRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -71,7 +72,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
       await FavoritesRepository.removeFavorite(user.id, restId);
       setFavoriteRestaurants((prev) => prev.filter((r) => r.id !== restId));
     } catch (err: any) {
-      Alert.alert('Error', err.message);
+      showToast(err?.message || 'Could not remove favorite.', 'error');
     }
   };
 

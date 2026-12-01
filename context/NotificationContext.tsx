@@ -284,6 +284,8 @@ function mapDomainNotificationToContext(dn: any): Notification {
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
+  isLoading: boolean;
+  error: string | null;
   preferences: NotificationPreferences;
   refreshNotifications: () => Promise<void>;
   markAsRead: (id: string) => Promise<void> | void;
@@ -302,19 +304,28 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   const [notifications, setNotifications] = useState<Notification[]>(() =>
     runtimeConfig.allowLocalDataFallbacks ? INITIAL_NOTIFICATIONS : []
   );
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<NotificationPreferences>(INITIAL_PREFERENCES);
 
   const refreshNotifications = useCallback(async () => {
     if (!runtimeConfig.allowLocalDataFallbacks) {
       if (user?.id) {
+        setIsLoading(true);
+        setError(null);
         try {
           const list = await NotificationRepository.listForUser(user.id);
           setNotifications((list || []).map(mapDomainNotificationToContext));
-        } catch (e) {
+        } catch (e: any) {
           console.warn('[NotificationContext] Failed to load canonical notifications:', e);
+          setError(e?.message || 'Failed to load notifications.');
+        } finally {
+          setIsLoading(false);
         }
       } else {
         setNotifications([]);
+        setIsLoading(false);
+        setError(null);
       }
     }
   }, [user?.id]);
@@ -571,6 +582,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
       value={{
         notifications,
         unreadCount,
+        isLoading,
+        error,
         preferences,
         refreshNotifications,
         markAsRead,

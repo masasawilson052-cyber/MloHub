@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -17,6 +16,8 @@ import {
 } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { NotificationCard } from '../../components/notifications/NotificationCard';
 import { NotificationFilterTabs, TabItem } from '../../components/notifications/NotificationFilterTabs';
 import { NotificationActionModals } from '../../components/notifications/NotificationActionModals';
@@ -31,10 +32,14 @@ export default function NotificationsScreen() {
   const {
     notifications,
     unreadCount,
+    isLoading,
+    error,
+    refreshNotifications,
     markAsRead,
     markAllAsRead,
     deleteNotification,
   } = useNotifications();
+  const { showToast } = useToast();
 
   // Active Category Filter Tab
   const [selectedCategory, setSelectedCategory] = useState<NotificationCategory>('all');
@@ -129,13 +134,13 @@ export default function NotificationsScreen() {
     }
   };
 
-  const handleRatingSubmit = (stars: number, comment: string) => {
+  const handleRatingSubmit = (stars: number, _comment: string) => {
     setSelectedRatingNotif(null);
-    Alert.alert(
-      language === 'sw' ? 'Asante!' : 'Thank you!',
+    showToast(
       language === 'sw'
-        ? `Tathmini yako ya nyota ${stars} imepokelewa.`
-        : `Your ${stars}-star rating has been submitted.`
+        ? `Asante! Tathmini yako ya nyota ${stars} imepokelewa.`
+        : `Thank you! Your ${stars}-star rating has been submitted.`,
+      'success'
     );
   };
 
@@ -186,19 +191,23 @@ export default function NotificationsScreen() {
 
       {/* Notification Lists with Today & Earlier Grouping */}
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {filteredNotifications.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Ionicons name="notifications-off-outline" size={56} color={colors.textMuted} />
-            <Text style={styles.emptyTitle}>
-              {language === 'sw' ? 'Hakuna Taarifa Bado' : 'No Notifications Yet'}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {language === 'sw'
-                ? 'Utapata taarifa hapa oda yako inaposafirishwa au iko tayari.'
-                : 'You will receive updates here when your order is confirmed, prepared, and ready.'}
-            </Text>
-          </View>
-        ) : (
+        <ScreenState
+          variant="notifications"
+          isLoading={isLoading && notifications.length === 0}
+          error={notifications.length === 0 ? error : null}
+          isEmpty={filteredNotifications.length === 0}
+          hasData={filteredNotifications.length > 0}
+          onRetry={refreshNotifications}
+          emptyIcon="notifications-off-outline"
+          emptyTitle={language === 'sw' ? 'Hakuna Taarifa Bado' : 'No Notifications Yet'}
+          emptyMessage={
+            language === 'sw'
+              ? 'Utapata taarifa hapa oda yako inaposafirishwa au iko tayari.'
+              : 'You will receive updates here when your order is confirmed, prepared, and ready.'
+          }
+          emptyActionTitle={language === 'sw' ? 'Tafuta chakula' : 'Find food'}
+          onEmptyAction={() => router.push('/(tabs)')}
+        >
           <>
             {todayList.length > 0 && (
               <>
@@ -234,7 +243,7 @@ export default function NotificationsScreen() {
               </>
             )}
           </>
-        )}
+        </ScreenState>
       </ScrollView>
 
       {/* Action Modals */}

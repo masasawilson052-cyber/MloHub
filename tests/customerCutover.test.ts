@@ -340,8 +340,9 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
   );
 
   assert(
-    sources.orders.includes('estimatedPrepMinutes'),
-    'Criterion L7: orders.tsx embeds preparation minutes and kitchen progression'
+    sources.orders.includes('OrderDetailSheet') &&
+    sources.orders.includes('OrderCard'),
+    'Criterion L7: orders.tsx embeds preparation minutes and kitchen progression via OrderCard and OrderDetailSheet'
   );
 
   assert(

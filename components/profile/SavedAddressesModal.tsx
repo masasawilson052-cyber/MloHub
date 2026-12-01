@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +15,8 @@ import { useAuth } from '../../context/AuthContext';
 import { CustomerSavedAddress, ServiceArea } from '../../types/domain';
 import { CustomerAddressesRepository } from '../../repositories/customerAddresses.repository';
 import { Button } from '../ui/Button';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { useToast } from '../../context/ToastContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -35,7 +36,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [addresses, setAddresses] = useState<CustomerSavedAddress[]>([]);
+  const [addressToDeleteId, setAddressToDeleteId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -76,7 +80,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
 
   const handleCreate = async () => {
     if (!streetAddress.trim()) {
-      Alert.alert('Address Required', 'Please enter your street address or landmark.');
+      showToast('Please enter your street address or landmark.', 'warning');
       return;
     }
     if (!user?.id) return;
@@ -94,9 +98,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
       setIsAddingNew(false);
       setStreetAddress('');
       setDeliveryInstructions('');
+      showToast('Address saved.', 'success');
       await loadData();
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to save address.');
+      showToast(err?.message || 'Failed to save address.', 'error');
     } finally {
       setSaving(false);
     }
@@ -108,27 +113,28 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
       await CustomerAddressesRepository.setDefault(addrId, user.id);
       await loadData();
     } catch (err: any) {
-      Alert.alert('Error', err.message);
+      showToast(err?.message || 'Failed to set default address.', 'error');
     }
   };
 
-  const handleDelete = async (addrId: string) => {
+  const handleDelete = (addrId: string) => {
     if (!user?.id) return;
-    Alert.alert('Delete Address', 'Are you sure you want to remove this saved address?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await CustomerAddressesRepository.delete(addrId, user.id);
-            await loadData();
-          } catch (err: any) {
-            Alert.alert('Error', err.message);
-          }
-        },
-      },
-    ]);
+    setAddressToDeleteId(addrId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!user?.id || !addressToDeleteId) return;
+    setIsDeleting(true);
+    try {
+      await CustomerAddressesRepository.delete(addressToDeleteId, user.id);
+      setAddressToDeleteId(null);
+      showToast('Address removed.', 'info');
+      await loadData();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to delete address.', 'error');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (!visible) return null;
@@ -314,6 +320,17 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
           </ScrollView>
         </View>
       </View>
+      <ConfirmSheet
+        visible={Boolean(addressToDeleteId)}
+        title="Delete Address"
+        message="Are you sure you want to remove this saved address?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        confirmVariant="danger"
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setAddressToDeleteId(null)}
+      />
     </Modal>
   );
 };

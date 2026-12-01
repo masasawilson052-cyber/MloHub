@@ -374,6 +374,9 @@ export interface Order {
   deliveryDestinationLongitude?: number;
   cancelledAt?: string;
   cancellationReason?: string;
+  paymentMethod?: string;
+  paymentReference?: string;
+  paidAt?: string;
   customMealRequestId?: string;
   customMealSnapshot?: any;
   items?: OrderItem[];
@@ -1277,6 +1280,7 @@ export type ReviewModerationStatus =
 
 export type ReviewAspectType =
   | 'FOOD_QUALITY'
+  | 'TEMPERATURE'
   | 'ORDER_ACCURACY'
   | 'VALUE_FOR_MONEY'
   | 'PACKAGING'
@@ -1290,6 +1294,8 @@ export type ReviewAspectType =
 export type ReviewTagCode =
   | 'GREAT_FLAVOR'
   | 'FRESH_FOOD'
+  | 'FOOD_HOT'
+  | 'FOOD_COLD'
   | 'GOOD_PORTION'
   | 'GOOD_VALUE'
   | 'ACCURATE_ORDER'

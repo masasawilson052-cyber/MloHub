@@ -17,6 +17,7 @@ import { DishCard } from '../../components/discovery/DishCard';
 import { DishCardSkeleton } from '../../components/discovery/DishCardSkeleton';
 import { DiscoveryFilters } from '../../components/discovery/DiscoveryFilters';
 import { NoResultsView } from '../../components/discovery/NoResultsView';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { GoogleMapView } from '../../components/GoogleMapView';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
@@ -91,6 +92,7 @@ export default function ExploreScreen() {
   const [matchedCuisines, setMatchedCuisines] = useState<string[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [similarDishes, setSimilarDishes] = useState<DishDiscoveryResult[]>([]);
   const [comparedDishes, setComparedDishes] = useState<DishDiscoveryResult[]>([]);
 
@@ -108,6 +110,7 @@ export default function ExploreScreen() {
       activeCategory?: FoodCategory
     ) => {
       setIsLoading(true);
+      setSearchError(null);
       try {
         if (activeCategory && !currentFilters.query) {
           // Parallel multi-channel category search: cuisineTypes + top 3 keywords, de-duplicated & sorted
@@ -180,8 +183,9 @@ export default function ExploreScreen() {
         } else {
           setSimilarDishes([]);
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('ExploreScreen: Discovery query failed:', err);
+        setSearchError(err?.message || 'Could not load dishes.');
       } finally {
         setIsLoading(false);
       }
@@ -350,13 +354,14 @@ export default function ExploreScreen() {
           </View>
         ) : (
           <ScrollView contentContainerStyle={styles.scrollList} showsVerticalScrollIndicator={false}>
-            {isLoading ? (
-              <View>
-                <DishCardSkeleton />
-                <DishCardSkeleton />
-                <DishCardSkeleton />
-              </View>
-            ) : (
+            <ScreenState
+              variant="explore"
+              isLoading={isLoading && results.length === 0}
+              error={results.length === 0 ? searchError : null}
+              isEmpty={false}
+              hasData={results.length > 0 || !searchError}
+              onRetry={() => executeSearch(filters, activeSort, selectedCategory)}
+            >
               <>
                 {/* MATCHING CUISINES SECTION */}
                 {matchedCuisines.length > 0 && (
@@ -449,7 +454,7 @@ export default function ExploreScreen() {
                   />
                 )}
               </>
-            )}
+            </ScreenState>
           </ScrollView>
         )}
 

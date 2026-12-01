@@ -2,13 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   RefreshControl,
-  ActivityIndicator,
-  Alert,
-  Modal,
-  TextInput,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
@@ -20,27 +15,23 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
 import { Order } from '../../types/domain';
 import { OrderRepository } from '../../repositories/orders.repository';
-import { ReviewRepository } from '../../repositories/reviews.repository';
-import { prepareReorderItemWithCurrentMenu } from '../../services/cart/cartCore';
-import { useActiveOrders, ACTIVE_STATUSES, PAST_STATUSES } from '../../hooks/useActiveOrders';
+import { executeOrderAgain } from '../../services/cart/reorderOrder';
+import { markRatingOrderHandled } from '../../services/reviews/ratingTags';
+import { useActiveOrders } from '../../hooks/useActiveOrders';
 
-// Architecture: Queries via OrderRepository.listOrdersForCustomer & RealtimeEventEngine.subscribe / RealtimeService.subscribeToCustomerOrders
-// Displays estimatedPrepMinutes, kitchen progression and Digital Receipt modal via OrderDetailSheet
 import { OrderCard } from '../../components/orders/OrderCard';
 import { OrderDetailSheet } from '../../components/orders/OrderDetailSheet';
+import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
 import { PaymentRetryModal } from '../../components/checkout/PaymentRetryModal';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
 import { OrderHelpModal } from '../../components/orders/help/OrderHelpModal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { EmptyState } from '../../components/ui/EmptyState';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { Button } from '../../components/ui/Button';
 import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Typography } from '../../theme/typography';
-import { ThemeColors } from '../../theme/palettes';
-
 import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
 
 export default function OrdersScreen() {
@@ -52,14 +43,20 @@ export default function OrdersScreen() {
   const { isAuthenticated, user } = useAuth();
   const { setIsCartOpen } = useCart();
   const { requestAddToCart } = useCartInteraction();
+  const { showToast } = useToast();
+  const isSw = language === 'sw';
 
   const {
     allOrders,
     activeOrders,
     pastOrders,
+    hasMorePastOrders,
     isLoading,
     isRefreshing,
+    isLoadingMorePast,
+    error,
     refreshOrders,
+    loadMorePastOrders,
   } = useActiveOrders();
 
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
@@ -71,23 +68,17 @@ export default function OrdersScreen() {
   const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
   const [helpOrder, setHelpOrder] = useState<Order | null>(null);
 
-  // Review & Payment states
+  // Rating & Payment states
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
   const [retryPaymentOrder, setRetryPaymentOrder] = useState<Order | null>(null);
 
-  // Auto-select order if orderId passed via router params
   useEffect(() => {
     if (params.orderId && allOrders.length > 0) {
       const match = allOrders.find((o) => o.id === params.orderId);
-      if (match) {
-        setSelectedOrder(match);
-      }
+      if (match) setSelectedOrder(match);
     }
   }, [params.orderId, allOrders]);
 
-  // Keep selected order updated with live stream
   useEffect(() => {
     if (selectedOrder) {
       const fresh = allOrders.find((o) => o.id === selectedOrder.id);
@@ -111,13 +102,15 @@ export default function OrdersScreen() {
       if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
         const amount = orderObj?.totalTzs || 0;
         setCancelSuccessMsg(
-          language === 'sw'
+          isSw
             ? `Marejesho yameombwa. Tutarudisha TZS ${amount.toLocaleString()} kwenye namba uliyolipia. Unaweza kuyafuatilia hapa.`
             : `Refund requested. We'll send TZS ${amount.toLocaleString()} back to the number you paid with. You can follow it here.`
         );
+      } else {
+        showToast(isSw ? 'Oda imeghairiwa.' : 'Order cancelled.', 'info');
       }
     } catch (err: any) {
-      Alert.alert(language === 'sw' ? 'Hitilafu' : 'Error', err.message);
+      showToast(err?.message || (isSw ? 'Imeshindikana kughairi oda.' : 'Could not cancel order.'), 'error');
     } finally {
       setIsActionLoading(false);
     }
@@ -127,76 +120,73 @@ export default function OrdersScreen() {
     if (!order.items || order.items.length === 0 || isActionLoading) return;
     setIsActionLoading(true);
     try {
-      for (const it of order.items) {
-        const prep = await prepareReorderItemWithCurrentMenu({
-          menuItemId: it.menuItemId,
-          historicalModifiers: it.selectedModifiers,
+      const result = await executeOrderAgain({
+        order,
+        addToCart: requestAddToCart,
+      });
+
+      if (result.status === 'LOOKUP_FAILED') {
+        showToast({
+          type: 'error',
+          message: isSw
+            ? 'Imeshindikana kuhakiki bei za sasa za menyu. Hakuna kilichoongezwa kwenye kikapu.'
+            : 'Could not verify today\'s menu prices. Nothing was added to your cart.',
+          actionText: isSw ? 'Jaribu Tena' : 'Retry',
+          onAction: () => handleReorder(order),
+          duration: 6000,
         });
-        if (prep.status === 'UNAVAILABLE') {
-          Alert.alert(language === 'sw' ? 'Chakula Hakipatikani' : 'Item Unavailable', prep.reason);
-          return;
-        }
-
-        const qty = Math.max(1, it.quantity || 1);
-        const price = it.priceSnapshot || it.priceTzsSnapshot || 10000;
-
-        if (prep.status === 'LOOKUP_FAILED') {
-          await requestAddToCart({
-            dishId: it.menuItemId || `dish-${Date.now()}`,
-            dishName: it.itemNameSnapshot || 'Menu Item',
-            priceTzs: price,
-            basePriceTzs: price,
-            restaurantId: order.restaurantId,
-            restaurantName: order.restaurantName || 'Restaurant',
-            branchId: order.branchId,
-            quantity: qty,
-            notes: it.specialNotes,
-          });
-          continue;
-        }
-
-        const currentItem = prep.currentItem;
-        await requestAddToCart({
-          dishId: currentItem.id,
-          dishName: currentItem.nameEn || currentItem.name || it.itemNameSnapshot || 'Menu Item',
-          dishNameSwahili: currentItem.nameSw,
-          description: currentItem.description,
-          priceTzs: currentItem.basePrice,
-          basePriceTzs: currentItem.basePrice,
-          imageUrl: currentItem.imageUrl,
-          restaurantId: order.restaurantId,
-          restaurantName: order.restaurantName || 'Restaurant',
-          branchId: order.branchId,
-          quantity: qty,
-          notes: it.specialNotes,
-        });
+        return;
       }
+
+      if (result.status === 'ALL_UNAVAILABLE') {
+        showToast({
+          type: 'warning',
+          message: isSw
+            ? 'Vyakula vyote vya oda hii havipatikani leo.'
+            : 'All dishes from this order are currently unavailable.',
+          duration: 5000,
+        });
+        return;
+      }
+
       setIsCartOpen(true);
+      if (result.unavailableItemNames.length > 0) {
+        const skippedList = result.unavailableItemNames.join(', ');
+        showToast({
+          type: 'warning',
+          message: isSw
+            ? `Vyakula vinavyopatikana vimeongezwa kwa bei ya leo. Havipatikani leo: ${skippedList}`
+            : `Available dishes added at today's prices. Unavailable today: ${skippedList}`,
+          duration: 6000,
+        });
+      } else {
+        showToast(
+          isSw ? 'Vyakula vimeongezwa kwenye kikapu kwa bei ya leo.' : "Added to cart at today's prices.",
+          'success'
+        );
+      }
     } catch (err: any) {
-      Alert.alert(language === 'sw' ? 'Hitilafu' : 'Error', err?.message || 'Could not reorder');
+      showToast({
+        type: 'error',
+        message: err?.message || (isSw ? 'Imeshindikana kuagiza tena.' : 'Could not reorder.'),
+        actionText: isSw ? 'Jaribu Tena' : 'Retry',
+        onAction: () => handleReorder(order),
+      });
     } finally {
       setIsActionLoading(false);
     }
   };
 
-  const submitReview = async () => {
-    if (!reviewOrder) return;
-    setIsActionLoading(true);
+  const handleLoadMore = async () => {
     try {
-      await ReviewRepository.submitVerifiedReview({
-        sourceType: 'ORDER',
-        sourceId: reviewOrder.id,
-        overallRating: reviewRating,
-        comment: reviewComment.trim() || undefined,
+      await loadMorePastOrders();
+    } catch {
+      showToast({
+        type: 'error',
+        message: isSw ? 'Imeshindikana kupakia oda zaidi.' : 'Could not load more orders.',
+        actionText: isSw ? 'Jaribu Tena' : 'Retry',
+        onAction: handleLoadMore,
       });
-      Alert.alert(language === 'sw' ? 'Maoni Yametumwa' : 'Review Submitted');
-      setReviewOrder(null);
-      setReviewComment('');
-      setReviewRating(5);
-    } catch (error: any) {
-      Alert.alert('Review failed', error?.message || 'Could not submit review.');
-    } finally {
-      setIsActionLoading(false);
     }
   };
 
@@ -206,15 +196,15 @@ export default function OrdersScreen() {
         <View style={styles.unauthContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.primary} />
           <Text style={styles.unauthTitle}>
-            {language === 'sw' ? 'Tafadhali Ingia Kwanza' : 'Sign In Required'}
+            {isSw ? 'Tafadhali Ingia Kwanza' : 'Sign In Required'}
           </Text>
           <Text style={styles.unauthSub}>
-            {language === 'sw'
+            {isSw
               ? 'Ingia kwenye akaunti yako kuona maendeleo ya maagizo na stakabadhi.'
               : 'Sign in to view real-time kitchen progress, order history, and receipts.'}
           </Text>
           <Button
-            title={language === 'sw' ? 'Ingia kwenye Akaunti' : 'Sign In'}
+            title={isSw ? 'Ingia kwenye Akaunti' : 'Sign In'}
             onPress={() => router.push('/auth/login?type=customer')}
             variant="primary"
             size="lg"
@@ -235,9 +225,7 @@ export default function OrdersScreen() {
         <View>
           <Text style={styles.headerTitle}>{t('tabOrders')}</Text>
           <Text style={styles.headerSub}>
-            {language === 'sw'
-              ? 'Maagizo ya jikoni na historia ya oda'
-              : 'Live kitchen tracking & order history'}
+            {isSw ? 'Maagizo ya jikoni na historia ya oda' : 'Live kitchen tracking & order history'}
           </Text>
         </View>
         <TouchableOpacity
@@ -255,13 +243,13 @@ export default function OrdersScreen() {
           options={[
             {
               value: 'active',
-              label: `${language === 'sw' ? 'Zinazoendelea' : 'Active Orders'}${
+              label: `${isSw ? 'Zinazoendelea' : 'Active Orders'}${
                 activeOrders.length > 0 ? ` (${activeOrders.length})` : ''
               }`,
             },
             {
               value: 'past',
-              label: `${language === 'sw' ? 'Zilizopita' : 'Past Orders'}${
+              label: `${isSw ? 'Zilizopita' : 'Past Orders'}${
                 pastOrders.length > 0 ? ` (${pastOrders.length})` : ''
               }`,
             },
@@ -271,37 +259,33 @@ export default function OrdersScreen() {
         />
       </View>
 
-      {/* Main Content Area */}
-      {isLoading && allOrders.length === 0 ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      ) : displayedOrders.length === 0 ? (
-        <ScrollView
-          contentContainerStyle={styles.emptyScroll}
-          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refreshOrders} />}
-        >
-          <EmptyState
-            icon={activeTab === 'active' ? 'restaurant-outline' : 'receipt-outline'}
-            title={
-              activeTab === 'active'
-                ? language === 'sw' ? 'Hakuna oda inayoendelea' : 'No Active Orders'
-                : language === 'sw' ? 'Hakuna historia ya oda' : 'No Order History'
-            }
-            message={
-              activeTab === 'active'
-                ? language === 'sw'
-                  ? 'Gundua vyakula halisi kutoka kwa migahawa iliyo karibu nawe.'
-                  : 'Hungry? Discover authentic dishes prepared fresh by local verified kitchens.'
-                : language === 'sw'
-                ? 'Utakapokamilisha maagizo yako, stakabadhi na maelezo yataonekana hapa.'
-                : 'Completed orders and digital receipts will appear here.'
-            }
-            actionTitle={language === 'sw' ? 'Gundua Vyakula' : 'Explore Dishes'}
-            onAction={() => router.push('/(tabs)')}
-          />
-        </ScrollView>
-      ) : (
+      {/* Main Content Area via ScreenState (failed request NEVER falls through to empty) */}
+      <ScreenState
+        variant="orders"
+        isLoading={isLoading && allOrders.length === 0}
+        error={allOrders.length === 0 ? error : null}
+        isEmpty={displayedOrders.length === 0}
+        hasData={displayedOrders.length > 0}
+        onRetry={refreshOrders}
+        emptyIcon={activeTab === 'active' ? 'restaurant-outline' : 'receipt-outline'}
+        emptyTitle={
+          activeTab === 'active'
+            ? isSw ? 'Hakuna oda inayoendelea' : 'No Active Orders'
+            : isSw ? 'Hakuna historia ya oda' : 'No Order History'
+        }
+        emptyMessage={
+          activeTab === 'active'
+            ? isSw
+              ? 'Gundua vyakula halisi kutoka kwa migahawa iliyo karibu nawe.'
+              : 'Hungry? Discover authentic dishes prepared fresh by local verified kitchens.'
+            : isSw
+            ? 'Utakapokamilisha maagizo yako, stakabadhi na maelezo yataonekana hapa.'
+            : 'Completed orders and digital receipts will appear here.'
+        }
+        emptyActionTitle={isSw ? 'Tafuta chakula' : 'Find food'}
+        onEmptyAction={() => router.push('/(tabs)')}
+        style={{ flex: 1 }}
+      >
         <FlatList
           data={displayedOrders}
           keyExtractor={(item) => item.id}
@@ -311,12 +295,26 @@ export default function OrdersScreen() {
             <OrderCard
               order={item}
               onPress={() => setSelectedOrder(item)}
-              onReorder={() => handleReorder(item)}
+              onRate={item.status === 'COMPLETED' ? () => setReviewOrder(item) : undefined}
+              onReorder={item.status === 'COMPLETED' ? () => handleReorder(item) : undefined}
               onPayNow={() => setRetryPaymentOrder(item)}
             />
           )}
+          ListFooterComponent={
+            activeTab === 'past' && hasMorePastOrders ? (
+              <View style={{ paddingVertical: Spacing.md }}>
+                <Button
+                  title={isSw ? 'Pakia zaidi' : 'Load more'}
+                  variant="outline"
+                  loading={isLoadingMorePast}
+                  onPress={handleLoadMore}
+                  fullWidth
+                />
+              </View>
+            ) : null
+          }
         />
-      )}
+      </ScreenState>
 
       {/* Order Detail Sheet */}
       <OrderDetailSheet
@@ -332,14 +330,14 @@ export default function OrdersScreen() {
       {/* Confirmation Sheet for Order Cancellation */}
       <ConfirmSheet
         visible={Boolean(orderToCancelId)}
-        title={language === 'sw' ? 'Ghairi Oda' : 'Cancel Order'}
+        title={isSw ? 'Ghairi Oda' : 'Cancel Order'}
         message={
-          language === 'sw'
+          isSw
             ? 'Je, una uhakika unataka kughairi oda hii?'
             : 'Are you sure you want to cancel this order?'
         }
-        confirmLabel={language === 'sw' ? 'Ndio, Ghairi' : 'Yes, Cancel'}
-        cancelLabel={language === 'sw' ? 'Hapana' : 'Keep Order'}
+        confirmLabel={isSw ? 'Ndio, Ghairi' : 'Yes, Cancel'}
+        cancelLabel={isSw ? 'Hapana' : 'Keep Order'}
         confirmVariant="danger"
         isLoading={isActionLoading}
         onConfirm={handleConfirmCancel}
@@ -349,10 +347,10 @@ export default function OrdersScreen() {
       {/* Refund Requested Notice Sheet */}
       <ConfirmSheet
         visible={Boolean(cancelSuccessMsg)}
-        title={language === 'sw' ? 'Marejesho Yameombwa' : 'Refund Requested'}
+        title={isSw ? 'Marejesho Yameombwa' : 'Refund Requested'}
         message={cancelSuccessMsg || ''}
-        confirmLabel={language === 'sw' ? 'Sawa' : 'OK'}
-        cancelLabel={language === 'sw' ? 'Funga' : 'Close'}
+        confirmLabel={isSw ? 'Sawa' : 'OK'}
+        cancelLabel={isSw ? 'Funga' : 'Close'}
         onConfirm={() => setCancelSuccessMsg(null)}
         onCancel={() => setCancelSuccessMsg(null)}
       />
@@ -388,57 +386,17 @@ export default function OrdersScreen() {
         />
       ) : null}
 
-      {/* Review Modal */}
-      {reviewOrder ? (
-        <Modal
-          visible={Boolean(reviewOrder)}
-          animationType="fade"
-          transparent={true}
-          onRequestClose={() => setReviewOrder(null)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.reviewModalBox}>
-              <Text style={styles.reviewModalTitle}>
-                {language === 'sw' ? 'Weka Maoni' : 'Write a Review'}
-              </Text>
-              <View style={styles.starRow}>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <TouchableOpacity key={star} onPress={() => setReviewRating(star)}>
-                    <Ionicons
-                      name={star <= reviewRating ? 'star' : 'star-outline'}
-                      size={28}
-                      color={colors.warning}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TextInput
-                style={styles.reviewInput}
-                multiline={true}
-                placeholder={language === 'sw' ? 'Eleza uzoefu wako...' : 'Share your experience...'}
-                placeholderTextColor={colors.textMuted}
-                value={reviewComment}
-                onChangeText={setReviewComment}
-              />
-              <View style={styles.reviewActionRow}>
-                <Button
-                  title={language === 'sw' ? 'Ghairi' : 'Cancel'}
-                  variant="outline"
-                  onPress={() => setReviewOrder(null)}
-                  style={{ flex: 1, marginRight: Spacing.sm }}
-                />
-                <Button
-                  title={language === 'sw' ? 'Tuma' : 'Submit'}
-                  variant="primary"
-                  onPress={submitReview}
-                  loading={isActionLoading}
-                  style={{ flex: 1 }}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
-      ) : null}
+      {/* One-Tap Order Rating Sheet */}
+      <OrderRatingSheet
+        order={reviewOrder}
+        visible={Boolean(reviewOrder)}
+        onDismissNotNow={() => setReviewOrder(null)}
+        onSubmitted={async (orderId) => {
+          if (user?.id) await markRatingOrderHandled(user.id, orderId);
+          setReviewOrder(null);
+        }}
+        onOpenHelp={(ord) => setHelpOrder(ord)}
+      />
     </SafeAreaView>
   );
 }

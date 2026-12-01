@@ -19,9 +19,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useMloHubDB } from '../../context/DbContext';
 import { useTheme } from '../../context/ThemeContext';
 import { RestaurantRepository } from '../../repositories/restaurants.repository';
-import { EmptyState } from '../../components/ui/EmptyState';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
 import { BookingCard } from '../../components/bookings';
+import { ReservationRepository } from '../../repositories/reservations.repository';
+import { useAuth } from '../../context/AuthContext';
 
 type BookingStatusTab = 'UPCOMING' | 'PAST' | 'CANCELLED';
 
@@ -30,11 +32,14 @@ export default function BookingsScreen() {
   const { language } = useLanguage();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
-  const { reservations, restaurants, cancelReservation } = useMloHubDB();
+  const { reservations, restaurants, cancelReservation, loading: dbLoading } = useMloHubDB();
+  const { user } = useAuth();
 
   const [activeTab, setActiveTab] = useState<BookingStatusTab>('UPCOMING');
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [bookableRestaurants, setBookableRestaurants] = useState<Restaurant[]>([]);
+  const [isLoadingList, setIsLoadingList] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Cancellation Sheet State
   const [cancelModalBooking, setCancelModalBooking] = useState<any | null>(null);
@@ -44,11 +49,26 @@ export default function BookingsScreen() {
   // Pay Deposit Modal State
   const [paymentBooking, setPaymentBooking] = useState<any | null>(null);
 
+  const loadBookingsData = async () => {
+    setIsLoadingList(true);
+    setLoadError(null);
+    try {
+      const [res] = await Promise.all([
+        RestaurantRepository.listBookable(),
+        user?.id ? ReservationRepository.listByCustomer(user.id) : Promise.resolve([]),
+      ]);
+      setBookableRestaurants(res && res.length > 0 ? res : (restaurants || []).slice(0, 6) as any);
+    } catch (err: any) {
+      setLoadError(err?.message || 'Failed to load bookings.');
+      setBookableRestaurants((restaurants || []).slice(0, 6) as any);
+    } finally {
+      setIsLoadingList(false);
+    }
+  };
+
   useEffect(() => {
-    RestaurantRepository.listBookable()
-      .then((res) => setBookableRestaurants(res && res.length > 0 ? res : (restaurants || []).slice(0, 6) as any))
-      .catch(() => setBookableRestaurants((restaurants || []).slice(0, 6) as any));
-  }, [restaurants]);
+    loadBookingsData();
+  }, [user?.id]);
 
   const filteredReservations = reservations.filter((r) => {
     const st = (r.status || '').toLowerCase();
@@ -137,39 +157,43 @@ export default function BookingsScreen() {
         ) : null}
 
         {/* Bookings List */}
-        <View style={styles.list}>
-          {filteredReservations.map((b) => (
-            <BookingCard
-              key={b.id}
-              booking={b}
-              onRequestCancel={(booking) => setCancelModalBooking(booking)}
-              onPayDeposit={(booking) => setPaymentBooking(booking)}
-              language={language as 'en' | 'sw'}
-            />
-          ))}
-
-          {filteredReservations.length === 0 && (
-            <EmptyState
-              title={
-                activeTab === 'UPCOMING'
-                  ? language === 'sw' ? 'Hakuna nafasi inayokuja' : 'No upcoming reservations'
-                  : activeTab === 'PAST'
-                  ? language === 'sw' ? 'Hakuna historia ya meza' : 'No past reservations'
-                  : language === 'sw' ? 'Hakuna meza zilizositishwa' : 'No cancelled reservations'
-              }
-              message={
-                activeTab === 'UPCOMING'
-                  ? language === 'sw' ? 'Huna nafasi ya meza iliyohifadhiwa. Weka meza sasa.' : 'Book a table for your next meal or special occasion.'
-                  : language === 'sw' ? 'Historia yako ya meza zilizopita itaonekana hapa.' : 'Your completed dining table history will be listed here.'
-              }
-              icon="calendar-outline"
-              actionTitle={language === 'sw' ? 'Weka Meza Sasa' : 'Book a Table'}
-              onAction={() => {
-                if (bookableRestaurants.length > 0) setSelectedRestaurant(bookableRestaurants[0]);
-              }}
-            />
-          )}
-        </View>
+        <ScreenState
+          variant="bookings"
+          isLoading={(isLoadingList || dbLoading) && reservations.length === 0}
+          error={reservations.length === 0 ? loadError : null}
+          isEmpty={filteredReservations.length === 0}
+          hasData={filteredReservations.length > 0}
+          onRetry={loadBookingsData}
+          emptyIcon="calendar-outline"
+          emptyTitle={
+            activeTab === 'UPCOMING'
+              ? language === 'sw' ? 'Hakuna nafasi inayokuja' : 'No upcoming reservations'
+              : activeTab === 'PAST'
+              ? language === 'sw' ? 'Hakuna historia ya meza' : 'No past reservations'
+              : language === 'sw' ? 'Hakuna meza zilizositishwa' : 'No cancelled reservations'
+          }
+          emptyMessage={
+            activeTab === 'UPCOMING'
+              ? language === 'sw' ? 'Huna nafasi ya meza iliyohifadhiwa. Weka meza sasa.' : 'Book a table for your next meal or special occasion.'
+              : language === 'sw' ? 'Historia yako ya meza zilizopita itaonekana hapa.' : 'Your completed dining table history will be listed here.'
+          }
+          emptyActionTitle={language === 'sw' ? 'Weka Meza Sasa' : 'Book a Table'}
+          onEmptyAction={() => {
+            if (bookableRestaurants.length > 0) setSelectedRestaurant(bookableRestaurants[0]);
+          }}
+        >
+          <View style={styles.list}>
+            {filteredReservations.map((b) => (
+              <BookingCard
+                key={b.id}
+                booking={b}
+                onRequestCancel={(booking) => setCancelModalBooking(booking)}
+                onPayDeposit={(booking) => setPaymentBooking(booking)}
+                language={language as 'en' | 'sw'}
+              />
+            ))}
+          </View>
+        </ScreenState>
 
         {/* Book Nearby Restaurants Section */}
         <View style={styles.nearbySection}>

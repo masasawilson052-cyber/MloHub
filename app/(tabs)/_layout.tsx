@@ -11,6 +11,7 @@ import { PlatformAnnouncementBanner } from '../../components/announcements/Platf
 import { CustomerDesktopNav } from '../../components/navigation/CustomerDesktopNav';
 import { ThemeQuickSwitcher } from '../../components/theme/ThemeQuickSwitcher';
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
+import { CompletedOrderRatingHost } from '../../components/orders/CompletedOrderRatingHost';
 import { Spacing } from '../../constants/theme';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 
@@ -122,6 +123,7 @@ export default function TabLayout() {
         />
         </Tabs>
         <CustomerCartHost showWhenEmpty={isCommerceTab} />
+        <CompletedOrderRatingHost />
       </View>
     </View>
   );

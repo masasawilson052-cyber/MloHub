@@ -11,6 +11,7 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { NotificationProvider } from '../context/NotificationContext';
 import { CartProvider } from '../context/CartContext';
 import { CartInteractionProvider } from '../context/CartInteractionContext';
+import { ToastProvider } from '../context/ToastContext';
 import { ConnectionNotice } from '../components/ConnectionNotice';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
@@ -242,7 +243,9 @@ export default function RootLayout() {
                   <CustomerLocationProvider>
                     <CartProvider>
                       <CartInteractionProvider>
-                        <RootNavigationLayout />
+                        <ToastProvider>
+                          <RootNavigationLayout />
+                        </ToastProvider>
                       </CartInteractionProvider>
                     </CartProvider>
                   </CustomerLocationProvider>

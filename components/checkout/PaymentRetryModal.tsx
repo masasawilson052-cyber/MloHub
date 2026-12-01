@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
-  Alert,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { PaymentRepository } from '../../repositories/payments.repository';
 import { Order, Payment } from '../../types/domain';
 import { formatTzs } from '../../utils/formatters';
@@ -52,6 +52,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
   const styles = createStyles(colors);
   const { language } = useLanguage();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
 
@@ -105,21 +106,14 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
         ) || order.paymentStatus === 'SUCCESS' || (order.paymentStatus as any) === 'PAID';
 
       if (isAlreadyPaid) {
-        Alert.alert(
-          language === 'sw' ? 'Agizo Limekwishalipwa' : 'Order Already Paid',
+        showToast(
           language === 'sw'
-            ? 'Malipo ya agizo hili tayari yamethibitishwa. Hakuna haja ya kulipa tena.'
-            : 'This order has already been successfully paid. No additional payment is required.',
-          [
-            {
-              text: language === 'sw' ? 'Sawa' : 'OK',
-              onPress: () => {
-                onClose();
-                if (onPaymentSuccess) onPaymentSuccess();
-              },
-            },
-          ]
+            ? 'Malipo ya agizo hili tayari yamethibitishwa.'
+            : 'This order has already been successfully paid.',
+          'info'
         );
+        onClose();
+        if (onPaymentSuccess) onPaymentSuccess();
         return;
       }
 
@@ -137,21 +131,16 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
         throw new Error(result.error || 'Payment request was not accepted by payment gateway.');
       }
 
-      Alert.alert(
-        language === 'sw' ? 'Ombi la Malipo Limetumwa' : 'Payment Prompt Sent',
-        language === 'sw'
-          ? `Ombi la malipo la ${formatTzs(order.totalTzs)} limetumwa kwenye namba ${formatTanzaniaPhoneDisplay(normalizedPhone)} kupitia ${selectedMethod.displayName}.\n\n${selectedMethod.ussdGuidanceSw}\n\nUsalama: MloHub haitakuomba au kuhifadhi PIN yako ya mtandao wa simu.`
-          : `A payment prompt of ${formatTzs(order.totalTzs)} was sent to ${formatTanzaniaPhoneDisplay(normalizedPhone)} via ${selectedMethod.displayName}.\n\n${selectedMethod.ussdGuidanceEn}\n\nSecurity Notice: MloHub will never ask for or store your mobile-money PIN.`,
-        [
-          {
-            text: language === 'sw' ? 'Sawa, Nimeelewa' : 'OK, Understood',
-            onPress: () => {
-              onClose();
-              if (onPaymentSuccess) onPaymentSuccess();
-            },
-          },
-        ]
-      );
+      showToast({
+        type: 'success',
+        duration: 6000,
+        message:
+          language === 'sw'
+            ? `Ombi la malipo la ${formatTzs(order.totalTzs)} limetumwa kwa ${formatTanzaniaPhoneDisplay(normalizedPhone)} (${selectedMethod.displayName}).`
+            : `Payment prompt of ${formatTzs(order.totalTzs)} sent to ${formatTanzaniaPhoneDisplay(normalizedPhone)} (${selectedMethod.displayName}).`,
+      });
+      onClose();
+      if (onPaymentSuccess) onPaymentSuccess();
     } catch (err: any) {
       console.error('Payment retry error:', err);
       setErrorMessage(err.message || 'Payment initiation failed. Please try again.');

@@ -9,12 +9,12 @@ import {
   TextInput,
   ActivityIndicator,
   Platform,
-  Alert,
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { MenuRepository } from '../../repositories/menus.repository';
 import { MenuModifierGroup } from '../../types/domain';
 
@@ -164,6 +164,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const { language } = useLanguage();
+  const { showToast } = useToast();
   const [modifierGroups, setModifierGroups] = useState<MenuModifierGroup[]>([]);
   const [selectedOptionIds, setSelectedOptionIds] = useState<Record<string, string[]>>({});
   const [quantity, setQuantity] = useState(initialQuantity > 0 ? initialQuantity : 1);
@@ -272,11 +273,11 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
         return { ...prev, [groupId]: current.filter((id) => id !== optionId) };
       } else {
         if (current.length >= maxSelections) {
-          Alert.alert(
-            language === 'sw' ? 'Kikomo Kimefikiwa' : 'Selection Limit',
+          showToast(
             language === 'sw'
               ? `Unaweza kuchagua hadi machaguo ${maxSelections} pekee kwa kundi hili.`
-              : `You can only select up to ${maxSelections} options for this group.`
+              : `You can only select up to ${maxSelections} options for this group.`,
+            'warning'
           );
           return prev;
         }
@@ -320,11 +321,11 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
     }
 
     if (!isSatisfied) {
-      Alert.alert(
-        language === 'sw' ? 'Chagua Machaguo Muhimu' : 'Required Choices',
+      showToast(
         language === 'sw'
           ? 'Tafadhali kamilisha machaguo yote yaliyowekwa alama ya lazima.'
-          : 'Please select all required options before adding to cart.'
+          : 'Please select all required options before adding to cart.',
+        'warning'
       );
       return;
     }

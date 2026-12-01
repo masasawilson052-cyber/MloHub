@@ -9,7 +9,7 @@ import { Typography } from '../../theme/typography';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { EmptyState } from '../../components/ui/EmptyState';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { RealtimeService } from '../../services/RealtimeService';
 import { CustomMealRepository } from '../../repositories/customMeals.repository';
 import { CustomerAddressesRepository } from '../../repositories/customerAddresses.repository';
@@ -44,6 +44,7 @@ export default function CustomMealScreen() {
   const [activeRequest, setActiveRequest] = useState<CustomMealRequest | null>(null);
   const [quotes, setQuotes] = useState<RestaurantQuote[]>([]);
   const [isLoadingQuotes, setIsLoadingQuotes] = useState(false);
+  const [quotesError, setQuotesError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLockingQuote, setIsLockingQuote] = useState(false);
 
@@ -72,16 +73,23 @@ export default function CustomMealScreen() {
 
   const loadUserRequests = useCallback(async () => {
     if (!user?.id) return;
+    setIsLoadingQuotes(true);
+    setQuotesError(null);
     try {
       const reqs = await CustomMealRepository.listUserRequests(user.id);
       if (reqs.length > 0) {
         const latest = reqs[0];
         setActiveRequestId(latest.id);
         setActiveRequest(latest);
-        setIsLoadingQuotes(true);
         setQuotes(await CustomMealRepository.listQuotesForRequest(latest.id));
+      } else {
+        setQuotes([]);
       }
-    } catch {} finally { setIsLoadingQuotes(false); }
+    } catch (err: any) {
+      setQuotesError(err?.message || 'Failed to load chef quotes.');
+    } finally {
+      setIsLoadingQuotes(false);
+    }
   }, [user?.id]);
 
   useEffect(() => { loadUserRequests(); }, [loadUserRequests]);
@@ -236,19 +244,23 @@ export default function CustomMealScreen() {
             </View>
           </View>
         ) : (
-          <View style={{ gap: Spacing.sm }}>
-            {isLoadingQuotes && <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: Spacing.md }} />}
-            {quotes.map((q) => <QuoteCard key={q.id} quote={q} isLocking={isLockingQuote} onAccept={handleSelectQuote} language={language as any} />)}
-            {quotes.length === 0 && !isLoadingQuotes && (
-              <EmptyState
-                title={language === 'sw' ? 'Hakuna ofa zilizopokelewa bado' : 'No quotes received yet'}
-                message={language === 'sw' ? 'Ombi lako limepelekwa kwa wapishi walio karibu. Subiri ofa zao hapa.' : 'Your request is being reviewed by kitchens. Check back shortly.'}
-                icon="flame-outline"
-                actionTitle={language === 'sw' ? 'Unda Ombi Jipya' : 'Create Request'}
-                onAction={() => setActiveTab('REQUEST')}
-              />
-            )}
-          </View>
+          <ScreenState
+            variant="quotes"
+            isLoading={isLoadingQuotes && quotes.length === 0}
+            error={quotes.length === 0 ? quotesError : null}
+            isEmpty={quotes.length === 0}
+            hasData={quotes.length > 0}
+            onRetry={loadUserRequests}
+            emptyIcon="flame-outline"
+            emptyTitle={language === 'sw' ? 'Hakuna ofa zilizopokelewa bado' : 'No quotes received yet'}
+            emptyMessage={language === 'sw' ? 'Ombi lako limepelekwa kwa wapishi walio karibu. Subiri ofa zao hapa.' : 'Your request is being reviewed by kitchens. Check back shortly.'}
+            emptyActionTitle={language === 'sw' ? 'Unda Ombi Jipya' : 'Create Request'}
+            onEmptyAction={() => setActiveTab('REQUEST')}
+          >
+            <View style={{ gap: Spacing.sm }}>
+              {quotes.map((q) => <QuoteCard key={q.id} quote={q} isLocking={isLockingQuote} onAccept={handleSelectQuote} language={language as any} />)}
+            </View>
+          </ScreenState>
         )}
       </ScrollView>
 

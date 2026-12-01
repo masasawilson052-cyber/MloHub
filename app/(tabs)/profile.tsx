@@ -5,8 +5,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Alert,
-  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +15,9 @@ import { Spacing, Radii } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMloHubDB } from '../../context/DbContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
+import { ScreenState } from '../../components/ui/ScreenState';
 import { hasAdminAccess } from '../../db/types';
 
 import { ProfileHeader } from '../../components/profile/ProfileHeader';
@@ -44,9 +45,10 @@ export default function ProfileScreen() {
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
 
-  const { logout, user: authUser } = useAuth();
-  const { user: dbUser, updateUser } = useMloHubDB();
+  const { logout, user: authUser, isAuthLoading } = useAuth();
+  const { user: dbUser, updateUser, loading: dbLoading } = useMloHubDB();
   const { location: customerLocation } = useCustomerLocation();
+  const { showToast } = useToast();
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const user = authUser || dbUser;
 
@@ -58,6 +60,9 @@ export default function ProfileScreen() {
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   // Profile data
   const [fullName, setFullName] = useState(user?.fullName || '');
@@ -146,17 +151,28 @@ export default function ProfileScreen() {
       if (data.email && data.email !== email && isSupabaseConfigured()) {
         const { error: emailErr } = await supabase.auth.updateUser({ email: data.email });
         if (emailErr) {
-          Alert.alert('Email Notice', emailErr.message);
+          showToast(emailErr.message, 'warning');
         } else {
-          Alert.alert('Verification Sent', 'A verification email has been sent to confirm your new email address.');
+          showToast(
+            language === 'sw'
+              ? 'Barua pepe ya uthibitisho imetumwa kwa anwani yako mpya.'
+              : 'A verification email has been sent to confirm your new email address.',
+            'info'
+          );
         }
       } else {
         setEmail(data.email);
       }
 
-      Alert.alert('Profile Updated', 'Your account information has been saved.');
+      showToast(
+        language === 'sw' ? 'Taarifa za akaunti zimehifadhiwa.' : 'Your account information has been saved.',
+        'success'
+      );
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to update account information.');
+      showToast(
+        err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi taarifa.' : 'Failed to update account information.'),
+        'error'
+      );
     }
   };
 
@@ -174,47 +190,37 @@ export default function ProfileScreen() {
           allergies: [],
         });
       }
-      Alert.alert('Preferences Saved', 'Your dietary preferences have been updated.');
+      showToast(
+        language === 'sw' ? 'Mapendeleo ya chakula yamehifadhiwa.' : 'Your dietary preferences have been updated.',
+        'success'
+      );
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to update preferences.');
+      showToast(
+        err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi mapendeleo.' : 'Failed to update preferences.'),
+        'error'
+      );
     }
   };
 
-  const handleLogout = async () => {
-    const title = language === 'sw' ? 'Ondoka kwenye Akaunti' : 'Sign Out';
-    const message =
-      language === 'sw'
-        ? 'Je, una uhakika unataka kuondoka kwenye MloHub?'
-        : 'Are you sure you want to sign out of MloHub?';
+  const handleLogout = () => {
+    setIsLogoutConfirmOpen(true);
+  };
 
-    const performLogout = async () => {
-      try {
-        await logout();
-        router.replace('/auth');
-      } catch (err: any) {
-        console.error('[Profile] Sign out error:', err);
-      }
-    };
-
-    if (Platform.OS === 'web') {
-      const confirmed =
-        typeof window !== 'undefined' && typeof window.confirm === 'function'
-          ? window.confirm(`${title}\n\n${message}`)
-          : true;
-      if (confirmed) {
-        await performLogout();
-      }
-      return;
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setIsLogoutConfirmOpen(false);
+      router.replace('/auth');
+    } catch (err: any) {
+      console.error('[Profile] Sign out error:', err);
+      showToast(
+        err?.message || (language === 'sw' ? 'Imeshindikana kuondoka.' : 'Failed to sign out.'),
+        'error'
+      );
+    } finally {
+      setIsLoggingOut(false);
     }
-
-    Alert.alert(title, message, [
-      { text: language === 'sw' ? 'Hapana' : 'Cancel', style: 'cancel' },
-      {
-        text: language === 'sw' ? 'Ndio, Ondoka' : 'Sign Out',
-        style: 'destructive',
-        onPress: performLogout,
-      },
-    ]);
   };
 
   const isAdmin = hasAdminAccess((user as any)?.role);
@@ -227,6 +233,14 @@ export default function ProfileScreen() {
       style={[styles.safeArea, { backgroundColor: colors.appBackground }]}
       edges={['top']}
     >
+      <ScreenState
+        variant="profile"
+        isLoading={(isAuthLoading || dbLoading) && !user && !fullName}
+        error={profileError}
+        hasData={!isAuthLoading || Boolean(user) || Boolean(fullName)}
+        onRetry={() => setProfileError(null)}
+        style={{ flex: 1 }}
+      >
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -600,6 +614,23 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      </ScreenState>
+
+      <ConfirmSheet
+        visible={isLogoutConfirmOpen}
+        title={language === 'sw' ? 'Ondoka kwenye Akaunti' : 'Sign Out'}
+        message={
+          language === 'sw'
+            ? 'Je, una uhakika unataka kuondoka kwenye MloHub?'
+            : 'Are you sure you want to sign out of MloHub?'
+        }
+        confirmLabel={language === 'sw' ? 'Ndio, Ondoka' : 'Sign Out'}
+        cancelLabel={language === 'sw' ? 'Hapana' : 'Cancel'}
+        confirmVariant="danger"
+        isLoading={isLoggingOut}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setIsLogoutConfirmOpen(false)}
+      />
 
       {/* Modals */}
       <SavedAddressesModal
