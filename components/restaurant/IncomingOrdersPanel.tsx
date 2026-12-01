@@ -22,6 +22,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
 import { OrderIssueResponseCard } from './OrderIssueResponseCard';
+import { OrderAcceptCountdown } from './alerts/OrderAcceptCountdown';
 import { OrderIssue } from '../../repositories/orderIssues.repository';
 import { supabase } from '../../lib/supabase';
 
@@ -85,9 +86,16 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
 
   // Reject Modal State
   const [rejectingOrder, setRejectingOrder] = useState<Order | null>(null);
-  const [rejectionReason, setRejectionReason] = useState('Item unavailable');
+  const [rejectionReason, setRejectionReason] = useState('Sold out');
   const [customReason, setCustomReason] = useState('');
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+
+  const rejectReasonOptions = [
+    { value: 'Sold out', labelEn: 'Sold out', labelSw: 'Chakula kimeisha' },
+    { value: 'Too busy', labelEn: 'Too busy', labelSw: 'Jiko lina shughuli nyingi' },
+    { value: 'Closing', labelEn: 'Closing', labelSw: 'Tunafunga' },
+    { value: 'Other', labelEn: 'Other', labelSw: 'Sababu nyingine' },
+  ];
 
   const openAcceptModal = (order: Order) => {
     onOpenOrder?.(order.id);
@@ -125,7 +133,8 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
 
   const handleConfirmReject = async () => {
     if (!rejectingOrder) return;
-    const finalReason = rejectionReason === 'Other' && customReason ? customReason : rejectionReason;
+    if (rejectionReason === 'Other' && !customReason.trim()) return;
+    const finalReason = rejectionReason === 'Other' ? customReason.trim() : rejectionReason;
     try {
       setIsSubmittingReject(true);
       await onRejectOrder(rejectingOrder.id, finalReason);
@@ -221,6 +230,11 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                   <Text style={styles.orderFulfillment}>
                     {order.fulfillmentType === 'Delivery' ? '🛵 Delivery' : order.fulfillmentType === 'Takeaway' ? '🥡 Takeaway' : '🍽️ Dine-In'}
                   </Text>
+                  {order.status === 'PENDING' && order.paymentStatus === 'SUCCESS' && order.acceptByAt ? (
+                    <View style={{ marginTop: 6 }}>
+                      <OrderAcceptCountdown acceptByAt={order.acceptByAt} language={language} />
+                    </View>
+                  ) : null}
                 </View>
                 <View style={styles.orderMetaRight}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -343,20 +357,26 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                             style={styles.rejectBtn}
                             onPress={() => {
                               onOpenOrder?.(order.id);
+                              setRejectionReason('Sold out');
+                              setCustomReason('');
                               setRejectingOrder(order);
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel="Reject"
+                            accessibilityLabel={language === 'sw' ? 'Kataa agizo' : 'Reject'}
                           >
-                            <Text style={styles.rejectBtnText}>Reject</Text>
+                            <Text style={styles.rejectBtnText}>
+                              {language === 'sw' ? 'Kataa' : 'Reject'}
+                            </Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.acceptBtn}
                             onPress={() => openAcceptModal(order)}
                             accessibilityRole="button"
-                            accessibilityLabel="Accept & Set Prep Time"
+                            accessibilityLabel={language === 'sw' ? 'Kubali agizo' : 'Accept & Set Prep Time'}
                           >
-                            <Text style={styles.acceptBtnText}>Accept & Set Prep Time</Text>
+                            <Text style={styles.acceptBtnText}>
+                              {language === 'sw' ? 'Kubali agizo' : 'Accept Order'}
+                            </Text>
                           </TouchableOpacity>
                         </>
                       ) : (
@@ -537,24 +557,26 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             </View>
 
             <Text style={styles.modalPrompt}>
-              Select reason for rejecting this order (customer will be notified):
+              {language === 'sw'
+                ? 'Chagua sababu ya kukataa agizo hili (mteja atajulishwa):'
+                : 'Select reason for rejecting this order (customer will be notified):'}
             </Text>
 
-            {['Item unavailable', 'Kitchen closed', 'Capacity full', 'Unable to fulfill', 'Other'].map((reason) => (
+            {rejectReasonOptions.map((opt) => (
               <TouchableOpacity
-                key={reason}
-                style={[styles.reasonOption, rejectionReason === reason && styles.reasonOptionSelected]}
-                onPress={() => setRejectionReason(reason)}
+                key={opt.value}
+                style={[styles.reasonOption, rejectionReason === opt.value && styles.reasonOptionSelected]}
+                onPress={() => setRejectionReason(opt.value)}
               >
-                <View style={[styles.radioDot, rejectionReason === reason && styles.radioDotActive]} />
-                <Text style={styles.reasonText}>{reason}</Text>
+                <View style={[styles.radioDot, rejectionReason === opt.value && styles.radioDotActive]} />
+                <Text style={styles.reasonText}>{language === 'sw' ? opt.labelSw : opt.labelEn}</Text>
               </TouchableOpacity>
             ))}
 
             {rejectionReason === 'Other' && (
               <TextInput
                 style={styles.customReasonInput}
-                placeholder="Specify rejection reason..."
+                placeholder={language === 'sw' ? 'Andika sababu ya kukataa...' : 'Specify rejection reason...'}
                 value={customReason}
                 onChangeText={setCustomReason}
               />
@@ -562,15 +584,24 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
 
             <View style={styles.modalActionsRow}>
               <Button
-                title="Keep Order"
+                title={language === 'sw' ? 'Weka Agizo' : 'Keep Order'}
                 onPress={() => setRejectingOrder(null)}
                 variant="outline"
                 style={{ flex: 1 }}
               />
               <Button
-                title={isSubmittingReject ? 'Rejecting...' : 'Confirm Rejection'}
+                title={
+                  isSubmittingReject
+                    ? language === 'sw'
+                      ? 'Inakataa...'
+                      : 'Rejecting...'
+                    : language === 'sw'
+                    ? 'Thibitisha Kukataa'
+                    : 'Confirm Rejection'
+                }
                 onPress={handleConfirmReject}
                 loading={isSubmittingReject}
+                disabled={rejectionReason === 'Other' && !customReason.trim()}
                 variant="danger"
                 style={{ flex: 2 }}
               />
@@ -750,25 +781,35 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   acceptBtn: {
     backgroundColor: colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
+    minHeight: 48,
+    minWidth: 132,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: Radii.md,
   },
   acceptBtnText: {
-    ...Typography.Caption,
+    ...Typography.BodyMedium,
     color: colors.onPrimary,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   rejectBtn: {
     backgroundColor: colors.dangerSoft,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderWidth: 1.5,
+    borderColor: colors.danger,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    minHeight: 48,
+    minWidth: 100,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: Radii.md,
   },
   rejectBtnText: {
-    ...Typography.Caption,
+    ...Typography.BodyMedium,
     color: colors.danger,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   actionTransitionBtn: {
     flexDirection: 'row',

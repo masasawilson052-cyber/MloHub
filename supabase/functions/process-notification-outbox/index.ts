@@ -118,20 +118,37 @@ Deno.serve(async (req: Request) => {
         }
 
         const template = templates.get(userLocale) || templates.get('en') || templates.get('sw');
-        if (template) {
+        const isNotAcceptedTimeout =
+          event.event_type === 'ORDER_CANCELLED' &&
+          payload.cancellation_reason === 'NOT_ACCEPTED_IN_TIME';
+        const timeoutAmountStr = Number(payload.total_tzs || 0).toLocaleString('en-US');
+
+        if (template || isNotAcceptedTimeout) {
           const dedupeKey = `${event.id}:${recipient.recipient_user_id}:IN_APP`;
-          const title = render(template.title_template, payload);
-          const message = render(template.body_template, payload);
+          const title = isNotAcceptedTimeout
+            ? userLocale === 'en'
+              ? `Order #${payload.order_number || ''} cancelled`
+              : `Oda #${payload.order_number || ''} imefutwa`
+            : render(template!.title_template, payload);
+          const message = isNotAcceptedTimeout
+            ? userLocale === 'en'
+              ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
+              : `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
+            : render(template!.body_template, payload);
           await admin.from('notifications').upsert(
             {
               id: `notif_${crypto.randomUUID()}`,
               user_id: recipient.recipient_user_id,
               type: event.event_type,
               category: 'ORDER',
-              title_en: title,
-              title_sw: title,
-              message_en: message,
-              message_sw: message,
+              title_en: isNotAcceptedTimeout ? `Order #${payload.order_number || ''} cancelled` : title,
+              title_sw: isNotAcceptedTimeout ? `Oda #${payload.order_number || ''} imefutwa` : title,
+              message_en: isNotAcceptedTimeout
+                ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
+                : message,
+              message_sw: isNotAcceptedTimeout
+                ? `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
+                : message,
               event_id: event.id,
               communication_class: event.communication_class,
               priority: event.priority,
@@ -169,10 +186,18 @@ Deno.serve(async (req: Request) => {
 
             for (const pt of pushTokens || []) {
               try {
-                const pushTitle = pushTemplate
+                const pushTitle = isNotAcceptedTimeout
+                  ? userLocale === 'en'
+                    ? `Order #${payload.order_number || ''} cancelled`
+                    : `Oda #${payload.order_number || ''} imefutwa`
+                  : pushTemplate
                   ? render(pushTemplate.title_template, payload)
                   : 'MloHub Order Update';
-                const pushBody = pushTemplate
+                const pushBody = isNotAcceptedTimeout
+                  ? userLocale === 'en'
+                    ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
+                    : `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
+                  : pushTemplate
                   ? render(pushTemplate.body_template, payload)
                   : 'Update on your order';
                 const pushRes = await fetch('https://exp.host/--/api/v2/push/send', {
@@ -240,7 +265,7 @@ Deno.serve(async (req: Request) => {
                     // Fetch order details for SMS rendering
                     const { data: order } = await admin
                       .from('orders')
-                      .select('id, order_number, order_type, branch_id, status, promised_at, estimated_ready_at, total_amount_tzs, paid_at, payment_status, cancellation_reason, restaurant_branches(name, restaurant:restaurants(name))')
+                      .select('id, order_number, dining_option, branch_id, status, promised_at, estimated_ready_at, total_tzs, payment_status, cancellation_reason, restaurant_branches(name, restaurant:restaurants(name))')
                       .eq('id', event.aggregate_id)
                       .maybeSingle();
 
@@ -255,7 +280,7 @@ Deno.serve(async (req: Request) => {
                       let smsText = '';
 
                       if (event.event_type === 'ORDER_ACCEPTED') {
-                        if (order.order_type === 'DELIVERY') {
+                        if (String(order.dining_option || '').toLowerCase() === 'delivery') {
                           const arrivalTime = formatEATTime(order.promised_at || order.estimated_ready_at);
                           smsText =
                             lang === 'en'
@@ -279,8 +304,8 @@ Deno.serve(async (req: Request) => {
                             ? `MloHub: Order ${orderNum} is ready for pickup at ${rName}. Track: ${shortLink}`
                             : `MloHub: Oda ${orderNum} iko tayari kuchukuliwa ${rName}. Fuatilia: ${shortLink}`;
                       } else if (event.event_type === 'ORDER_REJECTED') {
-                        const isPaid = order.paid_at || order.payment_status === 'PAID';
-                        const amount = Number(order.total_amount_tzs || 0).toLocaleString();
+                        const isPaid = order.payment_status === 'SUCCESS';
+                        const amount = Number(order.total_tzs || 0).toLocaleString('en-US');
                         const refundNotice = isPaid
                           ? lang === 'en'
                             ? ` Refund of TZS ${amount} is being processed.`
@@ -291,17 +316,24 @@ Deno.serve(async (req: Request) => {
                             ? `MloHub: Order ${orderNum} was rejected by restaurant.${refundNotice} Track: ${shortLink}`
                             : `MloHub: Oda ${orderNum} imekataliwa na mkahawa.${refundNotice} Fuatilia: ${shortLink}`;
                       } else if (event.event_type === 'ORDER_CANCELLED') {
-                        const isPaid = order.paid_at || order.payment_status === 'PAID';
-                        const amount = Number(order.total_amount_tzs || 0).toLocaleString();
-                        const refundNotice = isPaid
-                          ? lang === 'en'
-                            ? ` Refund of TZS ${amount} is being processed.`
-                            : ` Marejesho ya TZS ${amount} yanashughulikiwa.`
-                          : '';
-                        smsText =
-                          lang === 'en'
-                            ? `MloHub: Order ${orderNum} cancelled.${refundNotice} Track: ${shortLink}`
-                            : `MloHub: Oda ${orderNum} imefutwa.${refundNotice} Fuatilia: ${shortLink}`;
+                        const isPaid = order.payment_status === 'SUCCESS';
+                        const amount = Number(order.total_tzs || 0).toLocaleString('en-US');
+                        if (order.cancellation_reason === 'NOT_ACCEPTED_IN_TIME') {
+                          smsText =
+                            lang === 'en'
+                              ? `MloHub: The restaurant didn't confirm order ${orderNum} in time. Your TZS ${amount} is being refunded. ${shortLink}`
+                              : `MloHub: Mgahawa haukuthibitisha oda ${orderNum} kwa wakati. TZS ${amount} yako inarejeshwa. ${shortLink}`;
+                        } else {
+                          const refundNotice = isPaid
+                            ? lang === 'en'
+                              ? ` Refund of TZS ${amount} is being processed.`
+                              : ` Marejesho ya TZS ${amount} yanashughulikiwa.`
+                            : '';
+                          smsText =
+                            lang === 'en'
+                              ? `MloHub: Order ${orderNum} cancelled.${refundNotice} Track: ${shortLink}`
+                              : `MloHub: Oda ${orderNum} imefutwa.${refundNotice} Fuatilia: ${shortLink}`;
+                        }
                       }
 
                       if (smsText) {
@@ -350,6 +382,56 @@ Deno.serve(async (req: Request) => {
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+        // 3b. BRANCH_AUTO_PAUSED OWNER SMS
+        if (smsUpdatesEnabled && event.event_type === 'BRANCH_AUTO_PAUSED' && profile?.is_phone_verified && profile.phone) {
+          const norm = normalizePhone(profile.phone);
+          if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
+            const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
+            if (allowed) {
+              const missedCount = Number(payload.missed_count || 2);
+              const rawText =
+                userLocale === 'en'
+                  ? `MloHub: Your store was paused after ${missedCount} missed orders. Resume in the portal.`
+                  : `Duka limesimamishwa kwa sababu ya maagizo ${missedCount} yaliyokosekana. Fungua tena kwenye portal.`;
+              const { sanitized } = sanitizeGsm7(rawText);
+              const smsDedupeKey = `${event.id}:${recipient.recipient_user_id}:SMS`;
+              const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+              const providerName = (Deno.env.get('SMS_PROVIDER') || 'BEEM').toUpperCase();
+
+              const { error: insertErr } = await admin.from('sms_logs').insert({
+                id: smsLogId,
+                order_id: payload.order_id || null,
+                recipient: norm.e164,
+                carrier: norm.carrier,
+                template_id: 'BRANCH_AUTO_PAUSED',
+                provider: providerName,
+                status: 'SENDING',
+                dedupe_key: smsDedupeKey,
+              });
+
+              if (!insertErr) {
+                try {
+                  const sendRes = await sendSms({ to: norm.e164, text: sanitized });
+                  if (sendRes.success) {
+                    await admin
+                      .from('sms_logs')
+                      .update({
+                        status: 'SENT',
+                        provider_message_id: sendRes.messageId,
+                        provider: sendRes.provider,
+                      })
+                      .eq('id', smsLogId);
+                  } else {
+                    await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+                  }
+                } catch (smsErr) {
+                  console.error('[SMS] Auto-pause send failure:', smsErr);
+                  await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
                 }
               }
             }

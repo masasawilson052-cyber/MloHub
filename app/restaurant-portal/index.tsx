@@ -2020,10 +2020,11 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         language={portalLang}
       />
 
-      {/* Shift Gate, Offline Warning & Unmissable New-Order Alert Banner */}
+      {/* Shift Gate, Offline Warning, Auto-Pause Banner & Unmissable New-Order Alert Banner */}
       <PortalAlertsLayer
         restaurantName={activeRestaurant.name}
         branchName={branches.find((b) => b.id === selectedBranchId)?.name}
+        activeBranch={branches.find((b) => b.id === selectedBranchId) || branches[0] || null}
         language={portalLang}
         shift={shiftSession}
         alerts={orderAlerts}
@@ -2033,6 +2034,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           if (allowedTabs.includes('orders')) {
             setActiveTab('orders');
           }
+        }}
+        onResumeAutoPausedBranch={async () => {
+          const targetBranchId = selectedBranchId || branches[0]?.id;
+          if (!targetBranchId) return;
+          await BranchOperationsRepository.setBranchOperationalMode(targetBranchId, 'OPEN');
+          await loadRestaurantWorkspace();
         }}
       />
 

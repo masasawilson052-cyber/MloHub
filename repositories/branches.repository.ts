@@ -16,6 +16,10 @@ export class BranchRepository {
       phone: row.phone,
       openingHours: row.opening_hours || {},
       isActive: row.is_active ?? true,
+      operationalMode: row.operational_mode || 'OPEN',
+      pauseReason: row.pause_reason || undefined,
+      pausedUntil: row.paused_until || undefined,
+      consecutiveMissedOrders: row.consecutive_missed_orders ?? 0,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),
     };

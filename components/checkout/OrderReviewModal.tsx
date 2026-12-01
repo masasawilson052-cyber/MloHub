@@ -21,6 +21,8 @@ import { FulfillmentSelector, FulfillmentType } from './FulfillmentSelector';
 import { DeliveryMinimumNudge } from './DeliveryMinimumNudge';
 import { CheckoutSignInPanel } from './CheckoutSignInPanel';
 import { CheckoutErrorBanner } from './CheckoutErrorBanner';
+import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
+import { translateCheckoutError } from '../../utils/branchOrderErrors';
 import { FeeBreakdown } from './FeeBreakdown';
 import { OrderConfirmationView } from './OrderConfirmationView';
 import { CheckoutAddressSection } from './CheckoutAddressSection';
@@ -100,6 +102,14 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   const paymentAttemptIdRef = useRef<string>(generatePaymentAttemptId());
 
   const effectiveBranchId = branchId || (items.length > 0 ? items[0].branchId : null);
+  const checkoutLang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
+  const branchAvailability = useBranchAvailabilityCheck({
+    visible,
+    branchId: effectiveBranchId,
+    restaurantName,
+    fulfillmentType: fulfillment,
+    language: checkoutLang,
+  });
 
   // Load branch delivery zones
   const {
@@ -170,6 +180,11 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
 
     if (!effectiveBranchId) {
       setCheckoutError(t('branchRequired'));
+      return;
+    }
+
+    if (branchAvailability.isUnavailable && branchAvailability.unavailableMessage) {
+      setCheckoutError(branchAvailability.unavailableMessage);
       return;
     }
 
@@ -247,7 +262,8 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     } catch (err: any) {
       console.error('Failed to submit standard menu order:', err);
       setStep('REVIEW');
-      setCheckoutError(err?.message || t('orderFailed'));
+      const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
+      setCheckoutError(friendly || t('orderFailed'));
     } finally {
       setIsSubmitting(false);
       isSubmittingRef.current = false;
@@ -306,11 +322,12 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
               contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}
             >
-              {/* Inline Error Banner */}
+              {/* Inline Error Banner (shows friendly paused/closed branch banner when unavailable) */}
               <CheckoutErrorBanner
                 colors={colors}
-                message={checkoutError}
-                onDismiss={() => setCheckoutError(null)}
+                message={checkoutError || branchAvailability.unavailableMessage}
+                variant={!checkoutError && branchAvailability.isUnavailable ? 'warning' : 'error'}
+                onDismiss={checkoutError ? () => setCheckoutError(null) : undefined}
               />
 
               {/* Inline Sign-In / Quick Sign-Up Panel */}

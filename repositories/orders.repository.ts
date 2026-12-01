@@ -70,6 +70,7 @@ export class OrderRepository {
       deliveryDestinationLongitude: row.delivery_destination_longitude || undefined,
       estimatedPrepMinutes: row.estimated_prep_minutes || 30,
       estimatedReadyAt: row.estimated_ready_at || undefined,
+      acceptByAt: row.accept_by_at || undefined,
       promisedAt: row.promised_at || undefined,
       preparingAt: row.preparing_at || undefined,
       acceptedAt: row.accepted_at,

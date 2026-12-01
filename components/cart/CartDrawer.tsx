@@ -19,6 +19,8 @@ import { Button } from '../ui/Button';
 import { PriceText } from '../ui/PriceText';
 import { EmptyState } from '../ui/EmptyState';
 import { FeeBreakdown } from '../checkout/FeeBreakdown';
+import { CheckoutErrorBanner } from '../checkout/CheckoutErrorBanner';
+import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
 
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage, formatItemCount } from '../../context/LanguageContext';
@@ -43,6 +45,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const {
     items,
     restaurantName,
+    branchId,
     updateQuantity,
     removeFromCart,
     clearCart,
@@ -55,6 +58,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     clearCartUpdatedNotice,
   } = useCart();
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const effectiveBranchId = branchId || (items.length > 0 ? items[0].branchId : null);
+  const branchAvailability = useBranchAvailabilityCheck({
+    visible: visible && items.length > 0,
+    branchId: effectiveBranchId,
+    restaurantName,
+    language: language === 'sw' ? 'sw' : 'en',
+  });
 
   if (!visible) return null;
 
@@ -214,6 +224,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               {/* Fee Breakdown & Checkout Footer */}
               <View style={styles.footer}>
+                {branchAvailability.isUnavailable && branchAvailability.unavailableMessage ? (
+                  <View style={{ marginBottom: Spacing.sm }}>
+                    <CheckoutErrorBanner
+                      colors={colors}
+                      message={branchAvailability.unavailableMessage}
+                      variant="warning"
+                    />
+                  </View>
+                ) : null}
+
                 <FeeBreakdown
                   foodSubtotalTzs={subtotalTzs}
                   deliveryFeePending={true}
@@ -231,6 +251,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onClose();
                     onProceedToCheckout();
                   }}
+                  disabled={branchAvailability.isUnavailable}
                   variant="primary"
                   size="lg"
                   fullWidth={true}

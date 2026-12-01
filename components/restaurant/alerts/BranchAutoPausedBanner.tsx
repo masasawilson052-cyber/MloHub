@@ -1,0 +1,126 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Spacing } from '../../../theme/spacing';
+import { Radii } from '../../../theme/radius';
+
+export interface BranchAutoPausedBannerProps {
+  visible: boolean;
+  branchName?: string;
+  missedCount?: number;
+  language: 'en' | 'sw';
+  onResume: () => Promise<void>;
+}
+
+export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
+  visible,
+  branchName,
+  missedCount = 2,
+  language,
+  onResume,
+}) => {
+  const [resuming, setResuming] = useState(false);
+
+  if (!visible) return null;
+
+  const isSw = language === 'sw';
+  const count = Math.max(1, missedCount || 2);
+
+  const handleResume = async () => {
+    try {
+      setResuming(true);
+      await onResume();
+    } finally {
+      setResuming(false);
+    }
+  };
+
+  return (
+    <View style={styles.banner} accessibilityRole="alert" testID="branch-auto-paused-banner">
+      <View style={styles.leftRow}>
+        <Ionicons name="pause-circle" size={22} color="#FFFFFF" />
+        <View style={styles.textWrap}>
+          <Text style={styles.title}>
+            {isSw
+              ? `Duka limesimamishwa kwa sababu ya maagizo ${count} yaliyokosekana.`
+              : `Store paused after ${count} missed orders.`}
+          </Text>
+          <Text style={styles.subtitle}>
+            {isSw
+              ? `${branchName ? `${branchName} • ` : ''}Wateja hawawezi kuagiza mpaka ufungue tena.`
+              : `${branchName ? `${branchName} • ` : ''}Customers cannot place orders until you resume.`}
+          </Text>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={styles.resumeBtn}
+        onPress={handleResume}
+        disabled={resuming}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={isSw ? 'Fungua tena duka' : 'Resume taking orders'}
+        testID="resume-auto-paused-branch-button"
+      >
+        {resuming ? (
+          <ActivityIndicator size="small" color="#991B1B" />
+        ) : (
+          <Text style={styles.resumeBtnText}>
+            {isSw ? 'Fungua tena duka' : 'Resume taking orders'}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  banner: {
+    width: '100%',
+    backgroundColor: '#991B1B',
+    borderBottomWidth: 2,
+    borderBottomColor: '#7F1D1D',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  leftRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+    minWidth: 220,
+  },
+  textWrap: {
+    flex: 1,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: '#FECACA',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  resumeBtn: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: Radii.md,
+    minHeight: 38,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  resumeBtnText: {
+    color: '#991B1B',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+});
