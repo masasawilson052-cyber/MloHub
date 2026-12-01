@@ -8,6 +8,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { OrderService } from '../services/OrderService';
+import {
+  validateStep1,
+  validateStep2,
+  validateStep3,
+  validateCustomMealForm,
+  MIN_BUDGET_TZS,
+} from '../components/custom-meal/validation';
 
 let passed = 0;
 let failed = 0;
@@ -102,9 +109,9 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
   );
 
   // ==========================================================================
-  // Criterion D: app/(tabs)/custom.tsx
+  // Criterion D: app/(tabs)/custom.tsx & components/custom-meal/
   // ==========================================================================
-  console.log('\n  --- Criterion D: CustomMealScreen Production Cutover ---');
+  console.log('\n  --- Criterion D: CustomMeal Production Behavioural Validation ---');
   assert(
     sources.custom.includes("import { useAuth } from '../../context/AuthContext'"),
     'Criterion D1: custom.tsx uses useAuth() for user identity'
@@ -113,13 +120,56 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     !sources.custom.includes("useState('Zanzibar Spiced Beef Pilau") && !sources.custom.includes("useState('Mikocheni, Dar es Salaam')"),
     'Criterion D2: custom.tsx does not default to hardcoded meal or location'
   );
+
+  // Behavioural validation: Step 1 (dish and servings)
+  const emptyDish = validateStep1({ dishTitle: '  ', servings: '2' }, 'en');
   assert(
-    sources.custom.includes('placeholder="e.g. Mikocheni B, Mtaa wa Chuo"'),
-    'Criterion D3: custom.tsx uses updated neutral placeholder'
+    !emptyDish.isValid && Boolean(emptyDish.errors.dishTitle),
+    'Criterion D3a: validateStep1 rejects empty or whitespace dish title'
   );
+  const zeroServings = validateStep1({ dishTitle: 'Pilau', servings: '0' }, 'en');
   assert(
-    sources.custom.includes('!location.trim()'),
-    'Criterion D4: custom.tsx validates location requirement'
+    !zeroServings.isValid && Boolean(zeroServings.errors.servings),
+    'Criterion D3b: validateStep1 rejects 0 servings'
+  );
+  const validStep1 = validateStep1({ dishTitle: 'Pilau ya Mbuzi', servings: '4' }, 'en');
+  assert(
+    validStep1.isValid && !validStep1.errors.dishTitle && !validStep1.errors.servings,
+    'Criterion D3c: validateStep1 accepts valid dish title and positive servings'
+  );
+
+  // Behavioural validation: Step 2 (location requirement)
+  const emptyLocation = validateStep2({ customerArea: '   ' }, 'en');
+  assert(
+    !emptyLocation.isValid && Boolean(emptyLocation.errors.customerArea),
+    'Criterion D4a: validateStep2 rejects empty or whitespace location'
+  );
+  const validLocation = validateStep2({ customerArea: 'Mikocheni B' }, 'en');
+  assert(
+    validLocation.isValid && !validLocation.errors.customerArea,
+    'Criterion D4b: validateStep2 accepts valid neighborhood area'
+  );
+
+  // Behavioural validation: Step 3 (budget constraints)
+  const lowBudget = validateStep3({ budgetType: 'FIXED', budgetTzs: '4500' }, 'en');
+  assert(
+    !lowBudget.isValid && Boolean(lowBudget.errors.budgetTzs),
+    'Criterion D5a: validateStep3 rejects fixed budget below TZS 5,000'
+  );
+  const validBudget = validateStep3({ budgetType: 'FIXED', budgetTzs: '5000' }, 'en');
+  assert(
+    validBudget.isValid && !validBudget.errors.budgetTzs,
+    'Criterion D5b: validateStep3 accepts fixed budget of TZS 5,000 or more'
+  );
+  const invalidRange = validateStep3({ budgetType: 'RANGE', budgetTzs: '10000', budgetMaxTzs: '8000' }, 'en');
+  assert(
+    !invalidRange.isValid && Boolean(invalidRange.errors.budgetMaxTzs),
+    'Criterion D5c: validateStep3 rejects max budget lower than min budget'
+  );
+  const openQuotes = validateStep3({ budgetType: 'OPEN_TO_QUOTES' }, 'en');
+  assert(
+    openQuotes.isValid && Object.keys(openQuotes.errors).length === 0,
+    'Criterion D5d: validateStep3 accepts OPEN_TO_QUOTES without budget constraint'
   );
 
   // ==========================================================================

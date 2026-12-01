@@ -344,6 +344,10 @@ export interface ReservationEntity {
   remainingBalanceTzs?: number;
   isDepositPaid?: boolean;
   paymentId?: string;
+  depositDueAt?: string;
+  areaPreference?: string;
+  tableName?: string;
+  refundEligibility?: string;
   createdAt: string;
 }
 

@@ -5,34 +5,29 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
-  Platform,
-  Alert,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Restaurant } from '../../types/domain';
 import { ReservationModal } from '../../components/ReservationModal';
-import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
+import { PaymentCheckoutModal } from '../../components/PaymentCheckoutModal';
+import { Spacing } from '../../theme/spacing';
+import { Radii } from '../../theme/radius';
+import { Typography } from '../../theme/typography';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMloHubDB } from '../../context/DbContext';
-import { RestaurantRepository } from '../../repositories/restaurants.repository';
-import { Badge } from '../../components/ui/Badge';
-import { EmptyState } from '../../components/ui/EmptyState';
-
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { RestaurantRepository } from '../../repositories/restaurants.repository';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
+import { BookingCard } from '../../components/bookings';
 
 type BookingStatusTab = 'UPCOMING' | 'PAST' | 'CANCELLED';
 
 export default function BookingsScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
-  const router = useRouter();
-  const { t, language } = useLanguage();
+  const { colors } = useTheme();
+  const { language } = useLanguage();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
   const { reservations, restaurants, cancelReservation } = useMloHubDB();
@@ -40,30 +35,19 @@ export default function BookingsScreen() {
   const [activeTab, setActiveTab] = useState<BookingStatusTab>('UPCOMING');
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [bookableRestaurants, setBookableRestaurants] = useState<Restaurant[]>([]);
-  const [loadingBookable, setLoadingBookable] = useState(false);
+
+  // Cancellation Sheet State
+  const [cancelModalBooking, setCancelModalBooking] = useState<any | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+
+  // Pay Deposit Modal State
+  const [paymentBooking, setPaymentBooking] = useState<any | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-    setLoadingBookable(true);
     RestaurantRepository.listBookable()
-      .then((res) => {
-        if (!isMounted) return;
-        if (res && res.length > 0) {
-          setBookableRestaurants(res);
-        } else {
-          setBookableRestaurants((restaurants || []).slice(0, 6) as any);
-        }
-      })
-      .catch((err) => {
-        console.warn('Failed to load bookable restaurants:', err);
-        if (isMounted) setBookableRestaurants((restaurants || []).slice(0, 6) as any);
-      })
-      .finally(() => {
-        if (isMounted) setLoadingBookable(false);
-      });
-    return () => {
-      isMounted = false;
-    };
+      .then((res) => setBookableRestaurants(res && res.length > 0 ? res : (restaurants || []).slice(0, 6) as any))
+      .catch(() => setBookableRestaurants((restaurants || []).slice(0, 6) as any));
   }, [restaurants]);
 
   const filteredReservations = reservations.filter((r) => {
@@ -84,163 +68,85 @@ export default function BookingsScreen() {
     return false;
   });
 
-  const handleDirections = (address: string) => {
-    const cleanAddress = address.trim();
-    if (!cleanAddress) return;
-    const encoded = encodeURIComponent(cleanAddress);
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encoded}`);
-  };
-
-  const handleCancelBooking = (id: string) => {
-    Alert.alert(
-      language === 'sw' ? 'Sitisha Uhifadhi' : 'Cancel Reservation',
-      language === 'sw'
-        ? 'Je, una uhakika unataka kusitisha uhifadhi huu?'
-        : 'Are you sure you want to cancel this table reservation?',
-      [
-        { text: language === 'sw' ? 'Hapana' : 'Keep', style: 'cancel' },
-        {
-          text: language === 'sw' ? 'Ndio, Sitisha' : 'Yes, Cancel',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await cancelReservation(id);
-              Alert.alert(
-                language === 'sw' ? 'Uhifadhi Umesitishwa' : 'Reservation Cancelled',
-                language === 'sw' ? 'Nafasi yako imesitishwa kikamilifu.' : 'Your reservation was cancelled successfully.'
-              );
-            } catch (err: any) {
-              Alert.alert('Error', err?.message || 'Failed to cancel reservation');
-            }
-          },
-        },
-      ]
-    );
+  const handleConfirmCancel = async () => {
+    if (!cancelModalBooking) return;
+    setIsCancelling(true);
+    const wasPaid = Boolean(cancelModalBooking.isDepositPaid && (cancelModalBooking.depositAmountTzs || 0) > 0);
+    try {
+      await cancelReservation(cancelModalBooking.id);
+      setNoticeMessage(
+        wasPaid
+          ? language === 'sw'
+            ? 'Uhifadhi umesitishwa. Marejesho ya amana yatakaguliwa.'
+            : 'Reservation cancelled. Deposit refund will be reviewed.'
+          : language === 'sw'
+          ? 'Uhifadhi wako umesitishwa kikamilifu.'
+          : 'Your reservation was cancelled successfully.'
+      );
+    } catch (err: any) {
+      setNoticeMessage(err?.message || 'Failed to cancel reservation');
+    } finally {
+      setIsCancelling(false);
+      setCancelModalBooking(null);
+    }
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          isLargeScreen && styles.largeScreenContainer,
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.appBackground }]} edges={['top']}>
+      <ScrollView contentContainerStyle={[styles.content, isLargeScreen && styles.largeContainer]} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>
+          <Text style={[styles.title, { color: colors.text }]}>
             {language === 'sw' ? 'Nafasi za Meza' : 'Table Bookings'}
           </Text>
-          <Text style={styles.subtitle}>
-            {language === 'sw'
-              ? 'Dhibiti nafasi zako za meza zilizothibitishwa migahawani'
-              : 'Manage your dining reservations and table bookings'}
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            {language === 'sw' ? 'Dhibiti nafasi zako za meza zilizothibitishwa migahawani' : 'Manage your dining reservations and table bookings'}
           </Text>
         </View>
 
-        {/* Reservation Segmented Control: Upcoming | Past | Cancelled */}
-        <View style={styles.segmentedContainer}>
-          <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === 'UPCOMING' && styles.segmentBtnActive]}
-            onPress={() => setActiveTab('UPCOMING')}
-            accessible={true}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'UPCOMING' }}
-          >
-            <Text style={[styles.segmentText, activeTab === 'UPCOMING' && styles.segmentTextActive]}>
-              {language === 'sw' ? 'Zinazokuja' : 'Upcoming'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === 'PAST' && styles.segmentBtnActive]}
-            onPress={() => setActiveTab('PAST')}
-            accessible={true}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'PAST' }}
-          >
-            <Text style={[styles.segmentText, activeTab === 'PAST' && styles.segmentTextActive]}>
-              {language === 'sw' ? 'Zilizopita' : 'Past'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === 'CANCELLED' && styles.segmentBtnActive]}
-            onPress={() => setActiveTab('CANCELLED')}
-            accessible={true}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'CANCELLED' }}
-          >
-            <Text style={[styles.segmentText, activeTab === 'CANCELLED' && styles.segmentTextActive]}>
-              {language === 'sw' ? 'Zilizositishwa' : 'Cancelled'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* CONTENT: TABLE RESERVATIONS */}
-        <View style={styles.contentSection}>
-          {filteredReservations.map((b) => {
-            const st = (b.status || '').toLowerCase();
-            const isConfirmed = st === 'confirmed';
-            const isPending = st === 'pending' || st === 'pending_restaurant_approval';
-            const isCompleted = st === 'completed';
-
+        {/* Segmented Control */}
+        <View style={[styles.tabs, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {(['UPCOMING', 'PAST', 'CANCELLED'] as BookingStatusTab[]).map((tabKey) => {
+            const isSelected = activeTab === tabKey;
+            const tabTitle =
+              tabKey === 'UPCOMING'
+                ? language === 'sw' ? 'Zinazokuja' : 'Upcoming'
+                : tabKey === 'PAST'
+                ? language === 'sw' ? 'Zilizopita' : 'Past'
+                : language === 'sw' ? 'Zilizositishwa' : 'Cancelled';
             return (
-              <View key={b.id} style={styles.bookingCard}>
-                <View style={styles.bookingHeader}>
-                  <View style={styles.emojiBadge}>
-                    <Ionicons name="restaurant" size={20} color={colors.primary} />
-                  </View>
-                  <View style={styles.bookingInfo}>
-                    <Text style={styles.restaurantName}>{b.restaurantName || 'Restaurant'}</Text>
-                    <Text style={styles.addressText}>{b.specialNotes || b.address || 'Table Reservation'}</Text>
-                  </View>
-                  <Badge
-                    label={isConfirmed ? 'Confirmed' : isPending ? 'Pending' : isCompleted ? 'Completed' : 'Cancelled'}
-                    variant={isConfirmed ? 'success' : isPending ? 'warning' : 'neutral'}
-                    size="sm"
-                  />
-                </View>
-
-                <View style={styles.bookingMeta}>
-                  <View style={styles.metaRow}>
-                    <Ionicons name="calendar-outline" size={15} color={colors.muted} />
-                    <Text style={styles.metaVal}>{b.reservationDate} at {b.timeSlot}</Text>
-                  </View>
-                  <View style={styles.metaRow}>
-                    <Ionicons name="people-outline" size={15} color={colors.muted} />
-                    <Text style={styles.metaVal}>{b.guestsCount} {language === 'sw' ? 'Watu' : 'Guests'}</Text>
-                  </View>
-                </View>
-
-                {/* Actions Row */}
-                <View style={styles.bookingActionsRow}>
-                  {b.address ? (
-                    <TouchableOpacity
-                      style={styles.actionPillBtn}
-                      onPress={() => handleDirections(b.address || '')}
-                    >
-                      <Ionicons name="navigate-outline" size={14} color={colors.brandInk} style={{ marginRight: 4 }} />
-                      <Text style={styles.actionPillText}>{language === 'sw' ? 'Mwelekeo' : 'Directions'}</Text>
-                    </TouchableOpacity>
-                  ) : null}
-
-                  {(isConfirmed || isPending) && (
-                    <TouchableOpacity
-                      style={[styles.actionPillBtn, styles.cancelPillBtn]}
-                      onPress={() => handleCancelBooking(b.id)}
-                    >
-                      <Ionicons name="close-outline" size={14} color={colors.error} style={{ marginRight: 4 }} />
-                      <Text style={[styles.actionPillText, styles.cancelPillText]}>
-                        {language === 'sw' ? 'Sitisha' : 'Cancel'}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
+              <TouchableOpacity
+                key={tabKey}
+                style={[styles.tab, isSelected && { backgroundColor: colors.primary }]}
+                onPress={() => setActiveTab(tabKey)}
+              >
+                <Text style={[styles.tabText, { color: isSelected ? colors.textInverse : colors.text }]}>
+                  {tabTitle}
+                </Text>
+              </TouchableOpacity>
             );
           })}
+        </View>
+
+        {/* Notice Banner */}
+        {noticeMessage ? (
+          <View style={[styles.notice, { backgroundColor: `${colors.primary}12`, borderColor: colors.primary }]}>
+            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+            <Text style={[styles.noticeText, { color: colors.text }]}>{noticeMessage}</Text>
+          </View>
+        ) : null}
+
+        {/* Bookings List */}
+        <View style={styles.list}>
+          {filteredReservations.map((b) => (
+            <BookingCard
+              key={b.id}
+              booking={b}
+              onRequestCancel={(booking) => setCancelModalBooking(booking)}
+              onPayDeposit={(booking) => setPaymentBooking(booking)}
+              language={language as 'en' | 'sw'}
+            />
+          ))}
 
           {filteredReservations.length === 0 && (
             <EmptyState
@@ -251,271 +157,113 @@ export default function BookingsScreen() {
                   ? language === 'sw' ? 'Hakuna historia ya meza' : 'No past reservations'
                   : language === 'sw' ? 'Hakuna meza zilizositishwa' : 'No cancelled reservations'
               }
-              description={
+              message={
                 activeTab === 'UPCOMING'
-                  ? language === 'sw'
-                    ? 'Huna nafasi ya meza iliyohifadhiwa. Weka meza kwenye mgahawa unaoupenda sasa.'
-                    : 'Book a table for your next meal, family dinner or special occasion.'
-                  : language === 'sw'
-                  ? 'Historia yako ya meza zilizopita itaonekana hapa.'
-                  : 'Your completed dining table history will be listed here.'
+                  ? language === 'sw' ? 'Huna nafasi ya meza iliyohifadhiwa. Weka meza sasa.' : 'Book a table for your next meal or special occasion.'
+                  : language === 'sw' ? 'Historia yako ya meza zilizopita itaonekana hapa.' : 'Your completed dining table history will be listed here.'
               }
               icon="calendar-outline"
-              actionLabel={language === 'sw' ? 'Weka Meza Sasa' : 'Book a Table'}
+              actionTitle={language === 'sw' ? 'Weka Meza Sasa' : 'Book a Table'}
               onAction={() => {
-                if (bookableRestaurants && bookableRestaurants.length > 0) {
-                  setSelectedRestaurant(bookableRestaurants[0] as any);
-                } else if (restaurants && restaurants.length > 0) {
-                  setSelectedRestaurant(restaurants[0] as any);
-                }
+                if (bookableRestaurants.length > 0) setSelectedRestaurant(bookableRestaurants[0]);
               }}
-              style={styles.emptyStateContainer}
             />
           )}
+        </View>
 
-          {/* Book Nearby Restaurants Section */}
-          <View style={styles.nearbySection}>
-            <Text style={styles.sectionHeading}>
-              {language === 'sw' ? 'Weka Meza Kwenye Migahawa Hii' : 'Book a Table Nearby'}
-            </Text>
-            <View style={styles.restaurantList}>
-              {bookableRestaurants.length > 0 ? (
-                bookableRestaurants.slice(0, 6).map((r) => (
-                  <View key={r.id} style={styles.restaurantRow}>
-                    <View style={styles.restaurantInfo}>
-                      <Text style={styles.rName}>{r.emoji || '🍽️'} {r.name}</Text>
-                      <Text style={styles.rSub}>
-                        {r.cuisine || 'Restaurant'}{r.neighborhood ? ` • ${r.neighborhood}` : (r.regionCity ? ` • ${r.regionCity}` : '')}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.bookNowBtn}
-                      onPress={() => setSelectedRestaurant(r as any)}
-                      activeOpacity={0.85}
-                      accessible={true}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Book table at ${r.name}`}
-                    >
-                      <Text style={styles.bookNowText}>
-                        {language === 'sw' ? 'Weka Meza' : 'Book Table'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ))
-              ) : (
-                <Text style={{ fontSize: 13, color: colors.textSecondary, paddingVertical: 8 }}>
-                  {language === 'sw' ? 'Inatafuta migahawa inayopatikana...' : 'Looking for available restaurants...'}
-                </Text>
-              )}
-            </View>
+        {/* Book Nearby Restaurants Section */}
+        <View style={styles.nearbySection}>
+          <Text style={[styles.nearbyHeading, { color: colors.text }]}>
+            {language === 'sw' ? 'Weka Meza Kwenye Migahawa Hii' : 'Book a Table Nearby'}
+          </Text>
+          <View style={styles.restaurantList}>
+            {bookableRestaurants.slice(0, 6).map((r) => (
+              <View key={r.id} style={[styles.restaurantRow, { borderColor: colors.border }]}>
+                <View style={styles.restaurantInfo}>
+                  <Text style={[styles.rName, { color: colors.text }]}>{r.emoji || '🍽️'} {r.name}</Text>
+                  <Text style={[styles.rSub, { color: colors.textSecondary }]}>{r.cuisine || 'Restaurant'}</Text>
+                </View>
+                <TouchableOpacity
+                  style={[styles.bookBtn, { backgroundColor: colors.primary }]}
+                  onPress={() => setSelectedRestaurant(r)}
+                >
+                  <Text style={[styles.bookBtnText, { color: colors.textInverse }]}>{language === 'sw' ? 'Weka Meza' : 'Book Table'}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
           </View>
         </View>
       </ScrollView>
 
+      {/* Cross-Platform Confirm Cancellation Sheet */}
+      <ConfirmSheet
+        visible={cancelModalBooking !== null}
+        title={language === 'sw' ? 'Sitisha Uhifadhi wa Meza' : 'Cancel Reservation'}
+        message={
+          cancelModalBooking?.isDepositPaid
+            ? language === 'sw'
+              ? 'Je, una uhakika unataka kusitisha uhifadhi huu? Amana uliyolipa itakaguliwa kwa marejesho.'
+              : 'Are you sure you want to cancel? Your paid deposit will be submitted for refund review.'
+            : language === 'sw'
+            ? 'Je, una uhakika unataka kusitisha uhifadhi huu wa meza?'
+            : 'Are you sure you want to cancel this reservation?'
+        }
+        confirmLabel={language === 'sw' ? 'Ndio, Sitisha' : 'Yes, Cancel'}
+        cancelLabel={language === 'sw' ? 'Baki Nayo' : 'Keep'}
+        confirmVariant="danger"
+        isLoading={isCancelling}
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setCancelModalBooking(null)}
+      />
+
+      {/* Reservation Booking Modal */}
       <ReservationModal
         visible={selectedRestaurant !== null}
         restaurant={selectedRestaurant}
         onClose={() => setSelectedRestaurant(null)}
       />
+
+      {/* Pay Deposit Modal */}
+      {paymentBooking && (
+        <PaymentCheckoutModal
+          visible={paymentBooking !== null}
+          onClose={() => setPaymentBooking(null)}
+          onPaymentSuccess={() => {
+            setPaymentBooking(null);
+            setNoticeMessage(language === 'sw' ? 'Amana imelipwa kikamilifu!' : 'Deposit paid successfully!');
+          }}
+          restaurantName={paymentBooking.restaurantName || 'Restaurant'}
+          restaurantId={paymentBooking.restaurantId}
+          reservationId={paymentBooking.id}
+          amountTzs={paymentBooking.depositAmountTzs || 0}
+          paymentTypeOverride="RESERVATION_DEPOSIT_50"
+          title={language === 'sw' ? 'Lipa Amana ya Meza' : 'Table Reservation Deposit'}
+        />
+      )}
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.appBackground,
-  },
-  scrollContent: {
-    padding: Spacing.lg,
-    paddingBottom: 100,
-  },
-  largeScreenContainer: {
-    maxWidth: 680,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  header: {
-    marginBottom: Spacing.lg,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: colors.textPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
-  },
-  subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 4,
-  },
-  segmentedContainer: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: Radii.xl,
-    padding: 4,
-    marginBottom: Spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.divider,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderRadius: Radii.lg,
-  },
-  segmentBtnActive: {
-    backgroundColor: colors.card,
-    ...Shadows.sm,
-  },
-  segmentText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  segmentTextActive: {
-    color: colors.textPrimary,
-    fontWeight: '800',
-  },
-  contentSection: {
-    gap: Spacing.md,
-  },
-  bookingCard: {
-    backgroundColor: colors.card,
-    borderRadius: Radii.xl,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.divider,
-    ...Shadows.sm,
-  },
-  bookingHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
-  emojiBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceInteractive,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: Spacing.md,
-  },
-  bookingInfo: {
-    flex: 1,
-  },
-  restaurantName: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.textPrimary,
-  },
-  addressText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  bookingMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.divider,
-    marginBottom: Spacing.md,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  metaVal: {
-    fontSize: 13,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  bookingActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: Spacing.sm,
-  },
-  actionPillBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: Radii.full,
-    backgroundColor: colors.surfaceInteractive,
-    borderWidth: 1,
-    borderColor: colors.divider,
-  },
-  actionPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  cancelPillBtn: {
-    backgroundColor: colors.dangerSoft,
-    borderColor: colors.danger,
-  },
-  cancelPillText: {
-    color: colors.danger,
-  },
-  emptyStateContainer: {
-    backgroundColor: colors.card,
-    borderRadius: Radii.xl,
-    paddingVertical: Spacing.xxl,
-    borderWidth: 1,
-    borderColor: colors.divider,
-  },
-  nearbySection: {
-    marginTop: Spacing.xl,
-  },
-  sectionHeading: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    marginBottom: Spacing.md,
-  },
-  restaurantList: {
-    gap: Spacing.sm,
-  },
-  restaurantRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.card,
-    padding: Spacing.md,
-    borderRadius: Radii.xl,
-    borderWidth: 1,
-    borderColor: colors.divider,
-    ...Shadows.sm,
-  },
-  restaurantInfo: {
-    flex: 1,
-  },
-  rName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  rSub: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  bookNowBtn: {
-    backgroundColor: colors.primary,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: Radii.full,
-  },
-  bookNowText: {
-    color: colors.onPrimary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
+const styles = StyleSheet.create({
+  safeArea: { flex: 1 },
+  content: { padding: Spacing.md, paddingBottom: 100 },
+  largeContainer: { maxWidth: 760, width: '100%', alignSelf: 'center' },
+  header: { marginBottom: Spacing.md },
+  title: { ...Typography.heading1, fontWeight: '800' },
+  subtitle: { ...Typography.bodySmall, marginTop: 4 },
+  tabs: { flexDirection: 'row', borderRadius: Radii.lg, padding: 4, borderWidth: 1, marginBottom: Spacing.md },
+  tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: Radii.md },
+  tabText: { ...Typography.bodySmall, fontWeight: '700' },
+  list: { gap: Spacing.md },
+  notice: { flexDirection: 'row', alignItems: 'center', padding: Spacing.md, borderRadius: Radii.md, borderWidth: 1, gap: Spacing.xs, marginBottom: Spacing.md },
+  noticeText: { ...Typography.bodySmall, flex: 1, fontWeight: '600' },
+  nearbySection: { marginTop: Spacing.xl },
+  nearbyHeading: { ...Typography.heading3, fontWeight: '700', marginBottom: Spacing.md },
+  restaurantList: { gap: Spacing.sm },
+  restaurantRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, borderRadius: Radii.lg, borderWidth: 1 },
+  restaurantInfo: { flex: 1 },
+  rName: { ...Typography.bodySemiBold, fontWeight: '700' },
+  rSub: { ...Typography.caption, marginTop: 2 },
+  bookBtn: { paddingVertical: Spacing.xs + 4, paddingHorizontal: Spacing.md, borderRadius: Radii.md },
+  bookBtnText: { ...Typography.bodySmall, fontWeight: '700' },
 });
-let styles = createStyles(lightColors);
