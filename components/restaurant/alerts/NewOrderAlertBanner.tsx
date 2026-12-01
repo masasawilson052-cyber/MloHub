@@ -1,0 +1,215 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Order } from '../../../types/domain';
+import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
+import { Spacing } from '../../../theme/spacing';
+import { Radii } from '../../../theme/radius';
+
+export interface NewOrderAlertBannerProps {
+  unacknowledgedCount: number;
+  oldestOrder: Order | null;
+  nowMs: number;
+  isMuted: boolean;
+  muteRemainingSeconds: number;
+  language: 'en' | 'sw';
+  onOpenOrder: (order: Order) => void;
+  onMuteTwoMinutes: () => void;
+}
+
+export function buildBannerHeadline(params: {
+  count: number;
+  oldestOrder: Order;
+  nowMs: number;
+  language: 'en' | 'sw';
+}): string {
+  const { count, oldestOrder, nowMs, language } = params;
+  const orderAny = oldestOrder as any;
+  const deadlineRaw: string | undefined =
+    orderAny.acceptByAt || orderAny.acceptanceDeadlineAt || orderAny.accept_by_at;
+
+  if (deadlineRaw) {
+    const remainingSec = Math.max(0, Math.floor((new Date(deadlineRaw).getTime() - nowMs) / 1000));
+    const timer = formatAlertDurationMmSs(remainingSec);
+    if (language === 'sw') {
+      return count === 1
+        ? `Agizo 1 jipya, kubali ndani ya ${timer}`
+        : `Maagizo ${count} mapya, kubali ndani ya ${timer}`;
+    }
+    return count === 1
+      ? `1 new order, accept within ${timer}`
+      : `${count} new orders, accept within ${timer}`;
+  }
+
+  const createdMs = new Date(oldestOrder.createdAt).getTime();
+  const elapsedSec = Number.isFinite(createdMs) ? Math.max(0, Math.floor((nowMs - createdMs) / 1000)) : 0;
+  const elapsed = formatAlertDurationMmSs(elapsedSec);
+  if (language === 'sw') {
+    return count === 1
+      ? `Agizo 1 jipya • limefika ${elapsed} iliyopita`
+      : `Maagizo ${count} mapya • la kwanza ${elapsed} iliyopita`;
+  }
+  return count === 1
+    ? `1 new order • waiting ${elapsed}`
+    : `${count} new orders • oldest waiting ${elapsed}`;
+}
+
+export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
+  unacknowledgedCount,
+  oldestOrder,
+  nowMs,
+  isMuted,
+  muteRemainingSeconds,
+  language,
+  onOpenOrder,
+  onMuteTwoMinutes,
+}) => {
+  if (unacknowledgedCount === 0 || !oldestOrder) return null;
+
+  const isSw = language === 'sw';
+  const headline = buildBannerHeadline({
+    count: unacknowledgedCount,
+    oldestOrder,
+    nowMs,
+    language,
+  });
+
+  const muteLabel = isMuted
+    ? isSw
+      ? `Kimya ${formatAlertDurationMmSs(muteRemainingSeconds)}`
+      : `Muted ${formatAlertDurationMmSs(muteRemainingSeconds)}`
+    : isSw
+    ? 'Nyamazisha dak 2'
+    : 'Mute 2 minutes';
+
+  return (
+    <View style={styles.banner} accessibilityRole="alert" testID="new-order-alert-banner">
+      <View style={styles.leftBlock}>
+        <View style={styles.pulseDot}>
+          <Ionicons name="notifications" size={18} color="#991B1B" />
+        </View>
+        <View style={styles.textWrap}>
+          <Text style={styles.headline} numberOfLines={2}>
+            {headline}
+          </Text>
+          <Text style={styles.subline} numberOfLines={1}>
+            {isSw
+              ? `#${oldestOrder.orderNumber} • TZS ${oldestOrder.totalTzs.toLocaleString()}`
+              : `#${oldestOrder.orderNumber} • TZS ${oldestOrder.totalTzs.toLocaleString()}`}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.actions}>
+        <TouchableOpacity
+          style={styles.openBtn}
+          onPress={() => onOpenOrder(oldestOrder)}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={isSw ? 'Fungua agizo' : 'Open order'}
+          testID="open-new-order-button"
+        >
+          <Text style={styles.openBtnText}>{isSw ? 'Fungua agizo' : 'Open order'}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.muteBtn, isMuted && styles.muteBtnActive]}
+          onPress={onMuteTwoMinutes}
+          disabled={isMuted}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={muteLabel}
+          testID="mute-2m-button"
+        >
+          <Ionicons
+            name={isMuted ? 'volume-mute' : 'volume-off-outline'}
+            size={15}
+            color="#FFFFFF"
+          />
+          <Text style={styles.muteBtnText}>{muteLabel}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  banner: {
+    width: '100%',
+    backgroundColor: '#C2410C',
+    borderBottomWidth: 2,
+    borderBottomColor: '#7C2D12',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  leftBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flex: 1,
+    minWidth: 200,
+  },
+  pulseDot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textWrap: {
+    flex: 1,
+  },
+  headline: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  subline: {
+    color: '#FFEDD5',
+    fontSize: 12.5,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+    flexWrap: 'wrap',
+  },
+  openBtn: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: Radii.md,
+  },
+  openBtnText: {
+    color: '#9A3412',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  muteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+  },
+  muteBtnActive: {
+    backgroundColor: 'rgba(0, 0, 0, 0.42)',
+  },
+  muteBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+});

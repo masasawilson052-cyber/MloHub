@@ -25,6 +25,9 @@ export interface RestaurantPortalHeaderProps {
   branches?: { id: string; name: string }[];
   activeBranchId?: string;
   onSelectBranch?: (branchId: string) => void;
+  isShiftActive?: boolean;
+  onEndShift?: () => void;
+  language?: 'en' | 'sw';
 }
 
 export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
@@ -37,6 +40,9 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
   branches = [],
   activeBranchId,
   onSelectBranch,
+  isShiftActive = false,
+  onEndShift,
+  language = 'en',
 }) => {
   const router = useRouter();
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
@@ -156,6 +162,28 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
             {statusTone.label}
           </Text>
         </View>
+
+        {/* Active Shift / End Shift Control */}
+        {isShiftActive && onEndShift && (
+          <TouchableOpacity
+            style={[
+              styles.branchPill,
+              {
+                backgroundColor: colors.warningSoft,
+                borderColor: colors.warning,
+              },
+            ]}
+            onPress={onEndShift}
+            accessibilityRole="button"
+            accessibilityLabel={language === 'sw' ? 'Maliza zamu' : 'End shift'}
+            testID="end-shift-button"
+          >
+            <Ionicons name="stop-circle-outline" size={14} color={colors.warning} />
+            <Text style={[styles.branchPillText, { color: colors.warning }]} numberOfLines={1}>
+              {language === 'sw' ? 'Maliza zamu' : 'End shift'}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {/* Top-Right Theme Quick Switcher */}
         <ThemeQuickSwitcher />
@@ -301,6 +329,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   rightRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
   branchPill: {

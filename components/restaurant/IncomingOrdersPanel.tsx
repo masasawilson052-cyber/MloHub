@@ -35,6 +35,7 @@ export interface IncomingOrdersPanelProps {
   onAcceptOrder: (orderId: string, estimatedPrepMinutes: number) => Promise<void>;
   onRejectOrder: (orderId: string, reason: string) => Promise<void>;
   onUpdateStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
+  onOpenOrder?: (orderId: string) => void;
   language?: 'en' | 'sw';
   userRole?: RestaurantRole;
 }
@@ -44,6 +45,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   onAcceptOrder,
   onRejectOrder,
   onUpdateStatus,
+  onOpenOrder,
   language = 'en',
   userRole,
 }) => {
@@ -88,6 +90,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
 
   const openAcceptModal = (order: Order) => {
+    onOpenOrder?.(order.id);
     setAcceptingOrder(order);
     setPrepMinutes(25);
     setIsCustomPrep(false);
@@ -338,7 +341,10 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                         <>
                           <TouchableOpacity
                             style={styles.rejectBtn}
-                            onPress={() => setRejectingOrder(order)}
+                            onPress={() => {
+                              onOpenOrder?.(order.id);
+                              setRejectingOrder(order);
+                            }}
                             accessibilityRole="button"
                             accessibilityLabel="Reject"
                           >

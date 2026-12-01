@@ -17,6 +17,7 @@ Notifications.setNotificationHandler({
 });
 
 const PROMPTED_KEY = 'PUSH_NOTIFICATION_PROMPTED';
+const RESTAURANT_SHIFT_PROMPTED_KEY = 'RESTAURANT_SHIFT_PUSH_PROMPTED';
 
 export const PushNotificationService = {
   /**
@@ -112,13 +113,57 @@ export const PushNotificationService = {
       const data = response.notification.request.content.data;
       if (data && (data.orderNumber || data.orderId)) {
         const orderParam = data.orderNumber || data.orderId;
-        router.push(`/(tabs)/orders?order=${orderParam}` as any);
+        if (data.eventType === 'RESTAURANT_NEW_PAID_ORDER') {
+          router.push(`/restaurant-portal?order=${encodeURIComponent(String(orderParam))}` as any);
+        } else {
+          router.push(`/(tabs)/orders?order=${encodeURIComponent(String(orderParam))}` as any);
+        }
       }
     });
 
     return () => {
       responseListener.remove();
     };
+  },
+
+  /**
+   * Prompts restaurant staff for push permissions right after Start shift (never at login).
+   */
+  async promptRestaurantPushAfterShiftStart(isSwahili: boolean = false): Promise<void> {
+    if (Platform.OS === 'web') return;
+    try {
+      await this.setupNotificationChannels();
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status === 'granted') {
+        await this.registerForPushNotificationsAsync();
+        return;
+      }
+
+      const alreadyPrompted = await authStorage.getItem(RESTAURANT_SHIFT_PROMPTED_KEY);
+      if (alreadyPrompted === 'true') return;
+      await authStorage.setItem(RESTAURANT_SHIFT_PROMPTED_KEY, 'true');
+
+      Alert.alert(
+        isSwahili ? 'Washa Arifa za Maagizo Mapya' : 'Enable New-Order Push Alerts',
+        isSwahili
+          ? 'Ruhusu arifa za simu ili jiko na wafanyakazi wapate kengele ya agizo jipya hata skrini ikiwa imefungwa.'
+          : 'Allow phone notifications so kitchen staff hear every new paid order even when the app is in the background.',
+        [
+          {
+            text: isSwahili ? 'Baadaye' : 'Not Now',
+            style: 'cancel',
+          },
+          {
+            text: isSwahili ? 'Ruhusu Arifa' : 'Enable Alerts',
+            onPress: () => {
+              void this.registerForPushNotificationsAsync();
+            },
+          },
+        ]
+      );
+    } catch (err) {
+      console.warn('[Push] Restaurant shift push prompt error:', err);
+    }
   },
 
   /**

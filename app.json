@@ -43,7 +43,8 @@
           "locationWhenInUsePermission": "Allow MloHub to access your location to discover nearby restaurants and deliver food to your door."
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true

@@ -74,16 +74,21 @@ Deno.serve(async (req: Request) => {
       });
       if (recipientError) throw recipientError;
 
-      // 1. IN_APP NOTIFICATIONS
+      // 1. IN_APP & PUSH TEMPLATES
       const { data: templateRows, error: templateError } = await admin
         .from('notification_templates')
-        .select('event_type, locale, title_template, body_template, version')
+        .select('event_type, channel, locale, title_template, body_template, version')
         .eq('event_type', event.event_type)
-        .eq('channel', 'IN_APP')
+        .in('channel', ['IN_APP', 'PUSH'])
         .eq('is_active', true);
       if (templateError) throw templateError;
 
-      const templates = new Map((templateRows || []).map((t) => [t.locale, t]));
+      const templates = new Map(
+        (templateRows || []).filter((t) => t.channel === 'IN_APP').map((t) => [t.locale, t])
+      );
+      const pushTemplates = new Map(
+        (templateRows || []).filter((t) => t.channel === 'PUSH').map((t) => [t.locale, t])
+      );
 
       for (const recipient of recipients || []) {
         // Fetch recipient profile for verified phone and language
@@ -156,10 +161,20 @@ Deno.serve(async (req: Request) => {
               .eq('user_id', recipient.recipient_user_id)
               .is('revoked_at', null);
 
+            const pushTemplate =
+              pushTemplates.get(userLocale) ||
+              pushTemplates.get('en') ||
+              pushTemplates.get('sw') ||
+              template;
+
             for (const pt of pushTokens || []) {
               try {
-                const pushTitle = template ? render(template.title_template, payload) : 'MloHub Order Update';
-                const pushBody = template ? render(template.body_template, payload) : 'Update on your order';
+                const pushTitle = pushTemplate
+                  ? render(pushTemplate.title_template, payload)
+                  : 'MloHub Order Update';
+                const pushBody = pushTemplate
+                  ? render(pushTemplate.body_template, payload)
+                  : 'Update on your order';
                 const pushRes = await fetch('https://exp.host/--/api/v2/push/send', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -370,12 +385,97 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // 4. 3-MINUTE IGNORED PAID ORDER SMS FALLBACK TO VERIFIED RESTAURANT OWNER
+  let ignoredSmsSent = 0;
+  if (smsUpdatesEnabled) {
+    try {
+      const { data: ignoredOrders, error: ignoredErr } = await admin.rpc('get_unaccepted_paid_orders_for_sms', {
+        p_min_age_minutes: 3,
+      });
+      if (ignoredErr) {
+        console.error('[SMS Fallback] RPC get_unaccepted_paid_orders_for_sms error:', ignoredErr);
+      } else {
+        for (const row of ignoredOrders || []) {
+          if (!row.owner_phone_verified || !row.owner_phone) continue;
+          const norm = normalizePhone(row.owner_phone);
+          if (!norm.valid || !norm.carrierDigits || !norm.e164 || !norm.carrier) continue;
+
+          const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
+          if (!allowed) continue;
+
+          // Shared 3 SMS per order cap
+          const { count: smsCount } = await admin
+            .from('sms_logs')
+            .select('*', { count: 'exact', head: true })
+            .eq('order_id', row.order_id)
+            .in('status', ['SENDING', 'SENT']);
+          if ((smsCount || 0) >= 3) continue;
+
+          const orderNum = String(row.order_number || row.order_id).replace(/^#/, '');
+          const amount = Number(row.total_tzs || 0).toLocaleString('en-US');
+          const portalLink = `https://${appHost.replace(/^https?:\/\//, '')}/restaurant-portal?order=${encodeURIComponent(orderNum)}`;
+          const ownerLang = row.owner_language === 'en' ? 'en' : 'sw';
+          const rawText =
+            ownerLang === 'en'
+              ? `MloHub: New order #${orderNum} TZS ${amount} is waiting. Accept within 5 min: ${portalLink}`
+              : `MloHub: Agizo jipya #${orderNum} TZS ${amount} linasubiri. Kubali ndani ya dakika 5: ${portalLink}`;
+
+          const { sanitized } = sanitizeGsm7(rawText);
+          const dedupeKey = `order_ignored_3m:${row.order_id}`;
+          const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+          const providerName = (Deno.env.get('SMS_PROVIDER') || 'BEEM').toUpperCase();
+
+          const { error: insertErr } = await admin.from('sms_logs').insert({
+            id: smsLogId,
+            order_id: row.order_id,
+            recipient: norm.e164,
+            carrier: norm.carrier,
+            template_id: 'ORDER_UNACCEPTED_3M_OWNER_SMS',
+            provider: providerName,
+            status: 'SENDING',
+            dedupe_key: dedupeKey,
+          });
+
+          if (!insertErr) {
+            try {
+              const sendRes = await sendSms({ to: norm.e164, text: sanitized });
+              if (sendRes.success) {
+                ignoredSmsSent += 1;
+                await admin
+                  .from('sms_logs')
+                  .update({
+                    status: 'SENT',
+                    provider_message_id: sendRes.messageId,
+                    provider: sendRes.provider,
+                  })
+                  .eq('id', smsLogId);
+              } else {
+                await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+              }
+            } catch (sendErr) {
+              console.error('[SMS Fallback] Send failure:', sendErr);
+              await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+            }
+          }
+        }
+      }
+    } catch (fallbackErr) {
+      console.error('[SMS Fallback] Unexpected error:', fallbackErr);
+    }
+  }
+
   try {
     await admin.from('system_worker_heartbeats').upsert({
       worker_name: 'process-notification-outbox',
       last_heartbeat: new Date().toISOString(),
       status: failed > 0 && processed === 0 ? 'DEGRADED' : 'HEALTHY',
-      details: { claimed: (events || []).length, processed, failed, lastRun: new Date().toISOString() },
+      details: {
+        claimed: (events || []).length,
+        processed,
+        failed,
+        ignoredSmsSent,
+        lastRun: new Date().toISOString(),
+      },
       error_count_last_hour: failed,
       updated_at: new Date().toISOString(),
     });
@@ -383,5 +483,12 @@ Deno.serve(async (req: Request) => {
     // best-effort heartbeat
   }
 
-  return response(200, { success: true, workerId, claimed: (events || []).length, processed, failed });
+  return response(200, {
+    success: true,
+    workerId,
+    claimed: (events || []).length,
+    processed,
+    failed,
+    ignoredSmsSent,
+  });
 });

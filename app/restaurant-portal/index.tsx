@@ -11,7 +11,7 @@ import {
   Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Colors } from '../../theme/colors';
@@ -110,7 +110,10 @@ import {
   OperatingOverride,
 } from '../../components/restaurant';
 
-import { OrderNotificationSoundService } from '../../services/OrderNotificationSoundService';
+import { useShiftSession } from '../../hooks/useShiftSession';
+import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
+import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
+import { PortalAlertsLayer } from '../../components/restaurant/alerts/PortalAlertsLayer';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
@@ -1072,16 +1075,6 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     const handleRealtimeEvent = (payload?: any) => {
       if (isMounted) {
         loadRestaurantWorkspace();
-        if (
-          payload?.eventType === 'RESTAURANT_NEW_PAID_ORDER' ||
-          payload?.event === 'order:paid' ||
-          payload?.data?.paymentStatus === 'SUCCESS' ||
-          payload?.data?.payment_status === 'SUCCESS' ||
-          payload?.eventType === 'CUSTOM_MEAL_CREATED' ||
-          payload?.eventType === 'CUSTOM_MEAL_INVITATION'
-        ) {
-          OrderNotificationSoundService.playNewPaidOrderAlert().catch(() => undefined);
-        }
         if (payload?.eventType === 'CUSTOM_MEAL_CREATED') {
           Alert.alert(
             language === 'sw' ? '🍲 Ombi Jipya la Chakula Maalum!' : '🍲 New Custom Meal Request!',
@@ -1149,6 +1142,29 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       unsubscribeCustomMeals();
     };
   }, [activeRestaurant.id, loadRestaurantWorkspace]);
+
+  const portalLang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
+  const searchParams = useLocalSearchParams<{ order?: string }>();
+
+  useEffect(() => {
+    if (searchParams?.order && allowedTabs.includes('orders')) {
+      setActiveTab('orders');
+    }
+  }, [searchParams?.order, allowedTabs]);
+
+  const shiftSession = useShiftSession(activeRestaurant.id, portalLang);
+  const orderAlerts = useNewOrderAlert({
+    orders: domainOrders,
+    selectedBranchId: selectedBranchId || undefined,
+    isShiftActive: shiftSession.isShiftActive,
+    language: portalLang,
+  });
+  const connectionSafety = usePortalConnectionSafety({
+    realtimeStatus,
+    isShiftActive: shiftSession.isShiftActive,
+    onSyncOrders: loadRestaurantWorkspace,
+    onReconnectRealtime: () => RealtimeService.reconnect(),
+  });
 
   // 8. Order Filtering
   const pendingOrders = useMemo(() => domainOrders.filter((o) => o.status === 'PENDING'), [domainOrders]);
@@ -1475,36 +1491,39 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
 
   const handleLogout = useCallback(async () => {
     try {
+      await shiftSession.endShift();
       await logout();
       router.replace('/');
     } catch (e: any) {
       Alert.alert('Hitilafu', e?.message || 'Imeshindikana kutoka.');
     }
-  }, [logout, router]);
+  }, [logout, router, shiftSession]);
 
   // Order Handlers
   const handleAcceptOrder = useCallback(
     async (orderId: string, estimatedPrepMinutes: number) => {
       try {
+        orderAlerts.acknowledgeOrder(orderId);
         await OrderPipelineService.acceptOrder(orderId, estimatedPrepMinutes, activeRestaurant.id);
         await loadRestaurantWorkspace();
       } catch (e: any) {
         Alert.alert('Hitilafu', e?.message || 'Imeshindikana kukubali agizo.');
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, orderAlerts]
   );
 
   const handleRejectOrder = useCallback(
     async (orderId: string, reason: string) => {
       try {
+        orderAlerts.acknowledgeOrder(orderId);
         await OrderPipelineService.rejectOrder(orderId, reason);
         await loadRestaurantWorkspace();
       } catch (e: any) {
         Alert.alert('Hitilafu', e?.message || 'Imeshindikana kusitisha agizo.');
       }
     },
-    [loadRestaurantWorkspace]
+    [loadRestaurantWorkspace, orderAlerts]
   );
 
   const handleAdvanceKitchenStatus = useCallback(
@@ -1994,6 +2013,27 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         branches={branches}
         activeBranchId={selectedBranchId}
         onSelectBranch={setSelectedBranchId}
+        isShiftActive={shiftSession.isShiftActive}
+        onEndShift={() => {
+          void shiftSession.endShift();
+        }}
+        language={portalLang}
+      />
+
+      {/* Shift Gate, Offline Warning & Unmissable New-Order Alert Banner */}
+      <PortalAlertsLayer
+        restaurantName={activeRestaurant.name}
+        branchName={branches.find((b) => b.id === selectedBranchId)?.name}
+        language={portalLang}
+        shift={shiftSession}
+        alerts={orderAlerts}
+        connection={connectionSafety}
+        onOpenOrder={(order) => {
+          orderAlerts.acknowledgeOrder(order.id);
+          if (allowedTabs.includes('orders')) {
+            setActiveTab('orders');
+          }
+        }}
       />
 
       {/* Platform Announcements for Restaurants */}
@@ -2368,6 +2408,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 onUpdateStatus={async (orderId, nextStatus) => {
                   await handleAdvanceKitchenStatus(orderId, nextStatus);
                 }}
+                onOpenOrder={orderAlerts.acknowledgeOrder}
                 language={language as any}
                 userRole={userRole}
               />
