@@ -57,8 +57,15 @@ export class BranchOperationsRepository {
     mode: BranchOperationalMode,
     pauseDurationMinutes: number | null = null,
     pauseReason: string | null = null,
-    busyDelayMinutes: number | null = null
-  ): Promise<{ success: boolean; operationalMode: BranchOperationalMode; pausedUntil?: string }> {
+    busyDelayMinutes: number | null = null,
+    busyDurationMinutes: number | null = 60
+  ): Promise<{
+    success: boolean;
+    operationalMode: BranchOperationalMode;
+    pausedUntil?: string;
+    busyDelayMinutes?: number;
+    busyUntil?: string;
+  }> {
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
     }
@@ -69,6 +76,7 @@ export class BranchOperationsRepository {
       p_pause_duration_minutes: pauseDurationMinutes,
       p_pause_reason: pauseReason,
       p_busy_delay_minutes: busyDelayMinutes,
+      p_busy_duration_minutes: busyDurationMinutes,
     });
 
     if (error) {
@@ -80,6 +88,8 @@ export class BranchOperationsRepository {
       success: data?.success ?? true,
       operationalMode: data?.operational_mode ?? mode,
       pausedUntil: data?.paused_until,
+      busyDelayMinutes: data?.busy_delay_minutes,
+      busyUntil: data?.busy_until,
     };
   }
 

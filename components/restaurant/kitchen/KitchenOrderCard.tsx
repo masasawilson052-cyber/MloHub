@@ -1,0 +1,243 @@
+import React from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Order, OrderStatus } from '../../../types/domain';
+import { getHonestKitchenTimer, getReadyUnlockRemainingSeconds } from '../../../utils/kitchenTimers';
+import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
+import { OrderAcceptCountdown } from '../alerts/OrderAcceptCountdown';
+import { useTheme } from '../../../context/ThemeContext';
+import { kitchenCardStyles as styles } from './kitchenBoardStyles';
+
+export interface KitchenOrderCardProps {
+  order: Order;
+  currentTime: number;
+  language: 'en' | 'sw';
+  onRequestAccept?: (order: Order) => void;
+  onRequestReject?: (order: Order) => void;
+  onAdvanceStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
+  onRequestDelay?: (order: Order) => void;
+  onPrintTicket: (order: Order) => void;
+}
+
+export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
+  order,
+  currentTime,
+  language,
+  onRequestAccept,
+  onRequestReject,
+  onAdvanceStatus,
+  onRequestDelay,
+  onPrintTicket,
+}) => {
+  const { colors } = useTheme();
+  const isSw = language === 'sw';
+
+  const timer = getHonestKitchenTimer(order, currentTime);
+  const isLate = timer.category === 'LATE';
+  const isAttention = timer.category === 'ATTENTION';
+  const timerColor = isLate ? colors.danger : isAttention ? '#B45309' : colors.success;
+  const timerBg = isLate ? colors.dangerSoft : isAttention ? '#FEF3C7' : colors.successSoft;
+
+  const readyLockRemaining = getReadyUnlockRemainingSeconds(order.acceptedAt, currentTime);
+  const isReadyLocked = order.status === 'PREPARING' && readyLockRemaining > 0;
+  const canDelay =
+    (order.status === 'ACCEPTED' || order.status === 'PREPARING') &&
+    !order.delayedAt &&
+    Boolean(onRequestDelay);
+
+  const typeBadgeText =
+    order.fulfillmentType === 'Delivery'
+      ? isSw ? '🛵 USAFIRISHAJI' : '🛵 DELIVERY'
+      : order.fulfillmentType === 'Takeaway'
+      ? isSw ? '🥡 BEBA' : '🥡 TAKEAWAY'
+      : isSw ? '🍽️ HAPAHAPA' : '🍽️ DINE-IN';
+
+  return (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: colors.card,
+          borderColor: isLate && order.status !== 'PENDING' ? colors.danger : colors.border,
+          borderWidth: isLate && order.status !== 'PENDING' ? 2.5 : 1.5,
+        },
+      ]}
+      testID={`kitchen-card-${order.id}`}
+    >
+      <View style={styles.header}>
+        <View style={styles.titleCluster}>
+          <Text style={[styles.orderNumber, { color: colors.textPrimary }]}>#{order.orderNumber}</Text>
+          <View style={[styles.typeBadge, { backgroundColor: colors.surfaceInteractive }]}>
+            <Text style={[styles.typeBadgeText, { color: colors.textPrimary }]}>{typeBadgeText}</Text>
+          </View>
+        </View>
+
+        {order.status === 'PENDING' ? (
+          <OrderAcceptCountdown acceptByAt={order.acceptByAt} language={language} />
+        ) : (
+          <View style={[styles.timerPill, { backgroundColor: timerBg }]} testID="kitchen-honest-timer">
+            <Ionicons name="time-outline" size={16} color={timerColor} />
+            <Text style={[styles.timerText, { color: timerColor }]}>
+              {isLate ? (isSw ? 'IMECHELEWA • ' : 'LATE • ') : isAttention ? (isSw ? 'KARIBU • ' : 'DUE • ') : ''}
+              {timer.formattedCountdown}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.itemsList}>
+        {(order.items || []).map((item, idx) => {
+          const mods = Array.isArray((item as any).selectedModifiers)
+            ? (item as any).selectedModifiers
+            : Array.isArray((item as any).selected_modifiers)
+            ? (item as any).selected_modifiers
+            : [];
+          return (
+            <View key={item.id || idx} style={styles.itemBlock}>
+              <View style={styles.itemRow}>
+                <View style={[styles.qtyBox, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.qtyText}>{item.quantity}</Text>
+                </View>
+                <Text style={[styles.itemName, { color: colors.textPrimary }]}>{item.itemNameSnapshot}</Text>
+              </View>
+              {mods.map((mod: any, mIdx: number) => {
+                const label = mod.option_name || mod.optionName || mod.name || '';
+                const grp = mod.group_name || mod.groupName || '';
+                if (!label) return null;
+                return (
+                  <Text key={mod.option_id || mod.optionId || mIdx} style={[styles.modText, { color: colors.textSecondary }]}>
+                    + {grp ? `${grp}: ` : ''}{label}
+                  </Text>
+                );
+              })}
+              {item.specialNotes ? <Text style={[styles.itemNote, { color: '#B45309' }]}>! {item.specialNotes}</Text> : null}
+            </View>
+          );
+        })}
+      </View>
+
+      {order.specialInstructions ? (
+        <View style={[styles.notesBox, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}>
+          <Ionicons name="warning-outline" size={18} color="#92400E" />
+          <Text style={styles.notesText}>{order.specialInstructions}</Text>
+        </View>
+      ) : null}
+
+      {order.delayedAt && order.delayMinutes ? (
+        <Text style={[styles.delayedTag, { color: '#B45309' }]}>
+          {isSw ? `Imechelewa +${order.delayMinutes} dak (mteja amejulishwa)` : `Delayed +${order.delayMinutes}m (customer notified)`}
+        </Text>
+      ) : null}
+
+      <View style={styles.utilityRow}>
+        <TouchableOpacity
+          style={[styles.utilBtn, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}
+          onPress={() => onPrintTicket(order)}
+          accessibilityRole="button"
+          accessibilityLabel={isSw ? `Chapisha tiketi ${order.orderNumber}` : `Print ticket ${order.orderNumber}`}
+          testID={`kitchen-print-${order.id}`}
+        >
+          <Ionicons name="print-outline" size={20} color={colors.textPrimary} />
+          <Text style={[styles.utilText, { color: colors.textPrimary }]}>{isSw ? 'Chapisha' : 'Print'}</Text>
+        </TouchableOpacity>
+
+        {canDelay && (
+          <TouchableOpacity
+            style={[styles.utilBtn, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}
+            onPress={() => onRequestDelay?.(order)}
+            accessibilityRole="button"
+            accessibilityLabel={isSw ? 'Ongeza muda' : 'Delay order'}
+            testID={`kitchen-delay-${order.id}`}
+          >
+            <Ionicons name="hourglass-outline" size={20} color="#92400E" />
+            <Text style={[styles.utilText, { color: '#92400E' }]}>{isSw ? 'Ongeza muda' : 'Delay'}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <View style={styles.footer}>
+        {order.status === 'PENDING' && (
+          <View style={styles.pendingActions}>
+            {onRequestReject && (
+              <TouchableOpacity
+                style={[styles.rejectBtn, { backgroundColor: colors.dangerSoft, borderColor: colors.danger }]}
+                onPress={() => onRequestReject(order)}
+                accessibilityRole="button"
+                testID={`kitchen-reject-${order.id}`}
+              >
+                <Text style={[styles.rejectText, { color: colors.danger }]}>{isSw ? 'Kataa' : 'Reject'}</Text>
+              </TouchableOpacity>
+            )}
+            {onRequestAccept && (
+              <TouchableOpacity
+                style={[styles.primaryBtn, { flex: 2, backgroundColor: colors.success }]}
+                onPress={() => onRequestAccept(order)}
+                accessibilityRole="button"
+                testID={`kitchen-accept-${order.id}`}
+              >
+                <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
+                <Text style={styles.primaryText}>{isSw ? 'Kubali' : 'Accept'}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
+        {order.status === 'ACCEPTED' && (
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+            onPress={() => void onAdvanceStatus(order.id, 'PREPARING')}
+            accessibilityRole="button"
+            testID={`kitchen-start-${order.id}`}
+          >
+            <Ionicons name="flame" size={22} color="#FFFFFF" />
+            <Text style={styles.primaryText}>{isSw ? 'Anza Kupika' : 'Start Cooking'}</Text>
+          </TouchableOpacity>
+        )}
+
+        {order.status === 'PREPARING' && (
+          <TouchableOpacity
+            style={[
+              styles.primaryBtn,
+              {
+                backgroundColor: isReadyLocked ? colors.surfaceMuted : colors.success,
+                borderWidth: isReadyLocked ? 1.5 : 0,
+                borderColor: colors.border,
+              },
+            ]}
+            disabled={isReadyLocked}
+            onPress={() => void onAdvanceStatus(order.id, 'READY')}
+            accessibilityRole="button"
+            testID={`kitchen-ready-${order.id}`}
+          >
+            <Ionicons
+              name={isReadyLocked ? 'lock-closed-outline' : 'bag-check'}
+              size={22}
+              color={isReadyLocked ? colors.textSecondary : '#FFFFFF'}
+            />
+            <Text style={[styles.primaryText, isReadyLocked && { color: colors.textSecondary }]}>
+              {isReadyLocked
+                ? isSw ? `Tayari baada ya ${formatAlertDurationMmSs(readyLockRemaining)}` : `Ready in ${formatAlertDurationMmSs(readyLockRemaining)}`
+                : isSw ? 'Weka Tayari' : 'Mark Ready'}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {order.status === 'READY' && (
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: order.fulfillmentType === 'Delivery' ? colors.info : colors.primaryDark }]}
+            onPress={() => void onAdvanceStatus(order.id, order.fulfillmentType === 'Delivery' ? 'OUT_FOR_DELIVERY' : 'COMPLETED')}
+            accessibilityRole="button"
+            testID={`kitchen-handoff-${order.id}`}
+          >
+            <Ionicons name={order.fulfillmentType === 'Delivery' ? 'bicycle' : 'checkmark-done'} size={22} color="#FFFFFF" />
+            <Text style={styles.primaryText}>
+              {order.fulfillmentType === 'Delivery'
+                ? isSw ? 'Tuma kwa Dereva' : 'Dispatch Order'
+                : isSw ? 'Mkabidhi Mteja' : 'Hand to Customer'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+};

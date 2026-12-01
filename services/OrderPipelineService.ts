@@ -385,6 +385,31 @@ export class OrderPipelineServiceImpl {
     return this.acceptOrder(orderId, prepTimeMinutes, restaurantId);
   }
 
+  async delayOrder(orderId: string, minutes: 5 | 10 | 15): Promise<{
+    estimatedReadyAt?: string;
+    promisedAt?: string;
+    delayedAt?: string;
+    delayMinutes: number;
+  }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { supabase } = require('../lib/supabase');
+    const { data, error } = await supabase.rpc('delay_restaurant_order_secure', {
+      p_order_id: orderId,
+      p_minutes: minutes,
+    });
+    if (error) {
+      throw new Error(error.message || 'Failed to delay order.');
+    }
+    return {
+      estimatedReadyAt: data?.estimated_ready_at,
+      promisedAt: data?.promised_at,
+      delayedAt: data?.delayed_at,
+      delayMinutes: data?.delay_minutes ?? minutes,
+    };
+  }
+
   /**
    * Helper: Subscribe to incoming restaurant orders
    */

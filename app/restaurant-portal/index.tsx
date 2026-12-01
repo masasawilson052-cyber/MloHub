@@ -2423,9 +2423,45 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
 
             {activeTab === 'kitchen' && (
               <KitchenBoard
-                orders={kitchenOrders}
+                orders={domainOrders}
+                restaurantName={activeRestaurant.name}
+                activeBranch={branches.find((b) => b.id === selectedBranchId) || branches[0] || null}
                 onAdvanceStatus={handleAdvanceKitchenStatus}
-                language={language as any}
+                onAcceptOrder={handleAcceptOrder}
+                onRejectOrder={handleRejectOrder}
+                onDelayOrder={async (orderId, minutes) => {
+                  try {
+                    await OrderPipelineService.delayOrder(orderId, minutes);
+                    await loadRestaurantWorkspace();
+                  } catch (e: any) {
+                    Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuongeza muda wa agizo.');
+                  }
+                }}
+                onSetBusyMode={async (delayMinutes) => {
+                  const targetBranchId = selectedBranchId || branches[0]?.id;
+                  if (!targetBranchId) return;
+                  if (delayMinutes > 0) {
+                    await BranchOperationsRepository.setBranchOperationalMode(
+                      targetBranchId,
+                      'BUSY',
+                      null,
+                      null,
+                      delayMinutes,
+                      60
+                    );
+                  } else {
+                    await BranchOperationsRepository.setBranchOperationalMode(
+                      targetBranchId,
+                      'OPEN',
+                      null,
+                      null,
+                      0,
+                      60
+                    );
+                  }
+                  await loadRestaurantWorkspace();
+                }}
+                language={portalLang}
               />
             )}
 

@@ -219,10 +219,10 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   // --------------------------------------------------------------------------
   console.log('\n--- Scenario 6: Kitchen Board Status Transitions ---');
 
-  const kitchenBoardSource = fs.readFileSync(
-    path.join(rootDir, 'components', 'restaurant', 'KitchenBoard.tsx'),
-    'utf8'
-  );
+  const kitchenBoardSource =
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'KitchenBoard.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'kitchen', 'KitchenOrderCard.tsx'), 'utf8');
 
   assert(
     kitchenBoardSource.includes("onAdvanceStatus(order.id, 'PREPARING')"),

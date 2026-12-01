@@ -94,6 +94,7 @@ export interface RestaurantBranch {
   pausedUntil?: string;
   consecutiveMissedOrders?: number;
   busyDelayMinutes?: number;
+  busyUntil?: string;
   basePrepMinutes?: number;
   minPrepMinutes?: number;
   maxPrepMinutes?: number;
@@ -362,6 +363,8 @@ export interface Order {
   estimatedReadyAt?: string;
   acceptByAt?: string;
   promisedAt?: string;
+  delayedAt?: string;
+  delayMinutes?: number;
   preparingAt?: string;
   acceptedAt?: string;
   confirmedAt?: string;

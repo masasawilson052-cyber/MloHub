@@ -72,6 +72,8 @@ export class OrderRepository {
       estimatedReadyAt: row.estimated_ready_at || undefined,
       acceptByAt: row.accept_by_at || undefined,
       promisedAt: row.promised_at || undefined,
+      delayedAt: row.delayed_at || undefined,
+      delayMinutes: row.delay_minutes ?? undefined,
       preparingAt: row.preparing_at || undefined,
       acceptedAt: row.accepted_at,
       readyAt: row.ready_at,
