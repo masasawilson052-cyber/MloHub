@@ -302,6 +302,47 @@ export interface BranchMenuItem {
   updatedAt: string;
 }
 
+export interface RestaurantDailyPerformance {
+  restaurantId: string;
+  date: string;
+  ordersCount: number;
+  completedOrdersCount: number;
+  cancelledOrdersCount: number;
+  missedOrdersCount: number;
+  delayedCount: number;
+  medianAcceptSeconds: number | null;
+  readyEvaluatedCount: number;
+  readyOnTimeCount: number;
+  onTimeReadyRatePct: number | null;
+  averageRatingToday: number | null;
+  reviewsCountToday: number;
+  canViewFinance: boolean;
+  foodSalesTzs: number | null;
+  mlohubCommissionTzs: number | null;
+  refundDeductionsTzs: number | null;
+  deliveryShareTzs: number | null;
+  adjustmentsTzs: number | null;
+  netEarningsTzs: number | null;
+}
+
+export interface ServerEarningsRow {
+  orderId: string;
+  orderNumber: string;
+  createdAt: string;
+  orderStatus: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentProvider: string;
+  grossAmountTzs: number;
+  foodSalesTzs: number;
+  deliveryShareTzs: number;
+  commissionBps?: number;
+  commissionReason?: string;
+  platformCommissionTzs: number;
+  refundDeductionTzs: number;
+  netPayoutTzs: number;
+  isCancelled: boolean;
+}
+
 export interface TodayItemAvailabilityPublic {
   menuItemId: string;
   isSoldOutToday: boolean;

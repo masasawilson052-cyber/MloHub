@@ -18,6 +18,7 @@ export interface KitchenTopBarProps {
   onDisableBusy: () => void;
   onToggleAutoPrint: (next: boolean) => void;
   onToggleFullscreen: () => void;
+  onOpenSoldOutToday?: () => void;
 }
 
 export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
@@ -31,6 +32,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
   onDisableBusy,
   onToggleAutoPrint,
   onToggleFullscreen,
+  onOpenSoldOutToday,
 }) => {
   const { colors } = useTheme();
   const isSw = language === 'sw';
@@ -99,6 +101,27 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
               {isSw ? 'Msongamano +20' : 'Busy +20'}
             </Text>
           </TouchableOpacity>
+          {onOpenSoldOutToday && (
+            <TouchableOpacity
+              style={[
+                styles.busyBtn,
+                {
+                  backgroundColor: colors.dangerSoft,
+                  borderColor: colors.danger,
+                },
+              ]}
+              onPress={onOpenSoldOutToday}
+              disabled={!branch}
+              accessibilityRole="button"
+              accessibilityLabel={isSw ? 'Vimeisha leo' : 'Sold out today'}
+              testID="kitchen-sold-out-today-btn"
+            >
+              <Ionicons name="ban-outline" size={18} color={colors.danger} />
+              <Text style={[styles.busyBtnText, { color: colors.danger }]}>
+                {isSw ? 'Vimeisha leo' : 'Sold out today'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <View style={styles.rightControls}>

@@ -8,6 +8,8 @@ import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { AttentionCenter, AttentionAlert } from './AttentionCenter';
 import { RestaurantTab } from './RestaurantSidebar';
+import { DailySummaryCard } from './overview/DailySummaryCard';
+import { RestaurantDailyPerformance } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
@@ -32,6 +34,8 @@ export interface DashboardMetrics {
 export interface DashboardOverviewProps {
   restaurantName: string;
   metrics: DashboardMetrics;
+  dailyPerformance?: RestaurantDailyPerformance | null;
+  canViewEarnings?: boolean;
   alerts: AttentionAlert[];
   onNavigateTab: (tab: RestaurantTab) => void;
   onQuickVerifyMenu?: () => void;
@@ -44,6 +48,8 @@ export interface DashboardOverviewProps {
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   restaurantName,
   metrics,
+  dailyPerformance = null,
+  canViewEarnings = false,
   alerts,
   onNavigateTab,
   onQuickVerifyMenu,
@@ -63,10 +69,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     return language === 'sw' ? 'Habari za Jioni' : 'Good Evening';
   };
 
-  const ordersToday = metrics.ordersTodayCount ?? metrics.openOrdersCount;
-  const foodSales = metrics.foodSalesTzs ?? metrics.todaySalesTzs;
-  const restaurantNet =
-    metrics.restaurantNetTzs ?? Math.round((metrics.foodSalesTzs ?? metrics.todaySalesTzs) * 0.9);
+  const ordersToday = dailyPerformance?.ordersCount ?? metrics.ordersTodayCount ?? metrics.openOrdersCount;
+  const showFinanceMetrics = Boolean(dailyPerformance?.canViewFinance && dailyPerformance.foodSalesTzs !== null);
+  const foodSales = dailyPerformance?.foodSalesTzs ?? 0;
+  const restaurantNet = dailyPerformance?.netEarningsTzs ?? 0;
   const prepTime = metrics.averagePrepTimeMinutes ?? 25;
 
   return (
@@ -171,23 +177,28 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </Text>
           </TouchableOpacity>
 
-          {/* Action 4: View Earnings */}
-          <TouchableOpacity
-            style={styles.quickActionBtn}
-            onPress={() => onNavigateTab('earnings')}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="View Earnings"
-          >
-            <View style={[styles.quickActionIconWrap, { backgroundColor: colors.infoSoft }]}>
-              <Ionicons name="cash-outline" size={18} color={colors.info} />
-            </View>
-            <Text style={styles.quickActionLabel}>
-              {language === 'sw' ? 'Tazama Mapato' : 'View Earnings'}
-            </Text>
-          </TouchableOpacity>
+          {/* Action 4: View Earnings (Owner only) */}
+          {canViewEarnings && (
+            <TouchableOpacity
+              style={styles.quickActionBtn}
+              onPress={() => onNavigateTab('earnings')}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="View Earnings"
+            >
+              <View style={[styles.quickActionIconWrap, { backgroundColor: colors.infoSoft }]}>
+                <Ionicons name="cash-outline" size={18} color={colors.info} />
+              </View>
+              <Text style={styles.quickActionLabel}>
+                {language === 'sw' ? 'Tazama Mapato' : 'View Earnings'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
+
+      {/* Authoritative Daily Performance Summary Card ("Today" / "Leo") */}
+      <DailySummaryCard summary={dailyPerformance} language={language} />
 
       {/* Actionable Attention Center (Priorities 1 - 4) */}
       <AttentionCenter alerts={alerts} onNavigateTab={onNavigateTab} language={language} />
@@ -224,47 +235,51 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </Text>
         </TouchableOpacity>
 
-        {/* Metric 2: Food Sales */}
-        <TouchableOpacity
-          style={styles.metricCard}
-          onPress={() => onNavigateTab('earnings')}
-          activeOpacity={0.8}
-        >
-          <View style={styles.metricTop}>
-            <Text style={styles.metricLabel}>
-              {language === 'sw' ? 'Mauzo ya Vyakula' : 'Food Sales'}
-            </Text>
-            <View style={[styles.iconPill, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="restaurant-outline" size={18} color={colors.primary} />
+        {/* Metric 2: Food Sales (visible only when authorized for finance) */}
+        {showFinanceMetrics && (
+          <TouchableOpacity
+            style={styles.metricCard}
+            onPress={() => canViewEarnings && onNavigateTab('earnings')}
+            activeOpacity={canViewEarnings ? 0.8 : 1}
+          >
+            <View style={styles.metricTop}>
+              <Text style={styles.metricLabel}>
+                {language === 'sw' ? 'Mauzo ya Vyakula' : 'Food Sales'}
+              </Text>
+              <View style={[styles.iconPill, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="restaurant-outline" size={18} color={colors.primary} />
+              </View>
             </View>
-          </View>
-          <Text style={styles.metricValue}>{formatTzs(foodSales)}</Text>
-          <Text style={styles.metricSub}>
-            {language === 'sw' ? 'Jumla ya mauzo ya chakula leo' : 'Gross food billings today'}
-          </Text>
-        </TouchableOpacity>
+            <Text style={styles.metricValue}>{formatTzs(foodSales)}</Text>
+            <Text style={styles.metricSub}>
+              {language === 'sw' ? 'Jumla ya mauzo ya chakula leo' : 'Gross food billings today'}
+            </Text>
+          </TouchableOpacity>
+        )}
 
-        {/* Metric 3: Restaurant Net */}
-        <TouchableOpacity
-          style={styles.metricCard}
-          onPress={() => onNavigateTab('earnings')}
-          activeOpacity={0.8}
-        >
-          <View style={styles.metricTop}>
-            <Text style={styles.metricLabel}>
-              {language === 'sw' ? 'Kiasi Halisi cha Mgahawa' : 'Restaurant Net'}
-            </Text>
-            <View style={[styles.iconPill, { backgroundColor: colors.successSoft }]}>
-              <Ionicons name="cash-outline" size={18} color={colors.success} />
+        {/* Metric 3: Restaurant Net (visible only when authorized for finance) */}
+        {showFinanceMetrics && (
+          <TouchableOpacity
+            style={styles.metricCard}
+            onPress={() => canViewEarnings && onNavigateTab('earnings')}
+            activeOpacity={canViewEarnings ? 0.8 : 1}
+          >
+            <View style={styles.metricTop}>
+              <Text style={styles.metricLabel}>
+                {language === 'sw' ? 'Mapato Halisi' : 'Net Earnings'}
+              </Text>
+              <View style={[styles.iconPill, { backgroundColor: colors.successSoft }]}>
+                <Ionicons name="cash-outline" size={18} color={colors.success} />
+              </View>
             </View>
-          </View>
-          <Text style={[styles.metricValue, { color: colors.success }]}>
-            {formatTzs(restaurantNet)}
-          </Text>
-          <Text style={styles.metricSub}>
-            {language === 'sw' ? 'Malipo baada ya makato ya jukwaa' : 'Net payout after commission'}
-          </Text>
-        </TouchableOpacity>
+            <Text style={[styles.metricValue, { color: colors.success }]}>
+              {formatTzs(restaurantNet)}
+            </Text>
+            <Text style={styles.metricSub}>
+              {language === 'sw' ? 'Malipo baada ya makato ya jukwaa' : 'Net payout after commission'}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         {/* Metric 4: Average Prep Time */}
         <TouchableOpacity

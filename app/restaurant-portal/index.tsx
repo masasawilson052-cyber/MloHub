@@ -44,6 +44,8 @@ import {
   RefundRequest,
   FinancialDispute,
   RestaurantFinancialSummary,
+  RestaurantDailyPerformance,
+  ServerEarningsRow,
   RestaurantLaunchReadiness,
   VerificationDocumentType,
   RestaurantVerificationDocument,
@@ -111,6 +113,7 @@ import {
 } from '../../components/restaurant';
 
 import { useShiftSession } from '../../hooks/useShiftSession';
+import { getAllowedPortalTabs, resolveSafePortalTab } from '../../constants/restaurantPortal';
 import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
 import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
 import { useOpenShopChecklist } from '../../hooks/useOpenShopChecklist';
@@ -889,6 +892,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const [customMealInvitations, setCustomMealInvitations] = useState<any[]>([]);
   const [branchPrices, setBranchPrices] = useState<{ branchId: string; menuItemId: string; priceTzs: number }[]>([]);
   const [financialSummary, setFinancialSummary] = useState<RestaurantFinancialSummary | undefined>(undefined);
+  const [dailyPerformance, setDailyPerformance] = useState<RestaurantDailyPerformance | null>(null);
+  const [serverEarningsRows, setServerEarningsRows] = useState<ServerEarningsRow[]>([]);
   const [settlements, setSettlements] = useState<MerchantSettlement[]>([]);
   const [payouts, setPayouts] = useState<MerchantPayout[]>([]);
   const [payoutDestinations, setPayoutDestinations] = useState<MerchantPayoutDestination[]>([]);
@@ -932,19 +937,33 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     return 'STAFF';
   }, [userMembership, activeRestaurant.ownerId, authUser?.id]);
 
-  // 3. Determine Allowed Tabs
-  const allowedTabs = useMemo(() => {
-    return RESTAURANT_NAV_ITEMS.filter((item) => item.allowedRoles.includes(userRole)).map((item) => item.id);
-  }, [userRole]);
+  // 3. Determine Allowed Tabs (enforced in navigation AND ?tab= deep links)
+  const allowedTabs = useMemo(() => getAllowedPortalTabs(userRole), [userRole]);
 
   // 4. Navigation State
-  const initialTab: RestaurantTab = allowedTabs.includes('overview')
-    ? 'overview'
-    : allowedTabs.includes('kitchen')
-    ? 'kitchen'
-    : allowedTabs[0] || 'orders';
+  const searchParams = useLocalSearchParams<{ order?: string; tab?: string }>();
+  const [activeTab, setActiveTabState] = useState<RestaurantTab>(() =>
+    resolveSafePortalTab(searchParams?.tab, allowedTabs)
+  );
 
-  const [activeTab, setActiveTab] = useState<RestaurantTab>(initialTab);
+  const setActiveTab = useCallback(
+    (next: RestaurantTab) => {
+      setActiveTabState(resolveSafePortalTab(next, allowedTabs));
+    },
+    [allowedTabs]
+  );
+
+  useEffect(() => {
+    if (!allowedTabs.includes(activeTab)) {
+      setActiveTabState(resolveSafePortalTab(undefined, allowedTabs));
+    }
+  }, [allowedTabs, activeTab]);
+
+  useEffect(() => {
+    if (searchParams?.tab) {
+      setActiveTabState(resolveSafePortalTab(searchParams.tab, allowedTabs));
+    }
+  }, [searchParams?.tab, allowedTabs]);
 
   // 5. Menu Modals State
   const [isEditorVisible, setIsEditorVisible] = useState(false);
@@ -992,6 +1011,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         fetchedRefunds,
         fetchedDisputes,
         fetchedSnapshots,
+        fetchedDailyPerf,
+        fetchedEarningsRows,
       ] = await Promise.all([
         RestaurantRepository.getById(activeRestaurant.id).catch(() => null),
         BranchRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
@@ -1010,6 +1031,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         RefundsRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         DisputesRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         FinancialLedgerRepository.getRestaurantOrderSnapshots(activeRestaurant.id).catch(() => []),
+        FinancialLedgerRepository.getDailyPerformance(activeRestaurant.id).catch(() => null),
+        FinancialLedgerRepository.getEarningsRows(activeRestaurant.id).catch(() => []),
       ]);
 
       if (fetchedRest) {
@@ -1035,6 +1058,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       setRefundRequests(fetchedRefunds);
       setFinancialDisputes(fetchedDisputes);
       setOrderSnapshots(fetchedSnapshots || []);
+      setDailyPerformance(fetchedDailyPerf ?? null);
+      setServerEarningsRows(fetchedEarningsRows || []);
 
       if (selectedBranchId || fetchedBranches.length > 0) {
         const branchToQuery = selectedBranchId || fetchedBranches[0].id;
@@ -1145,13 +1170,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   }, [activeRestaurant.id, loadRestaurantWorkspace]);
 
   const portalLang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
-  const searchParams = useLocalSearchParams<{ order?: string }>();
 
   useEffect(() => {
     if (searchParams?.order && allowedTabs.includes('orders')) {
       setActiveTab('orders');
     }
-  }, [searchParams?.order, allowedTabs]);
+  }, [searchParams?.order, allowedTabs, setActiveTab]);
 
   const shiftSession = useShiftSession(activeRestaurant.id, portalLang);
   const orderAlerts = useNewOrderAlert({
@@ -1307,43 +1331,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     return list;
   }, [pendingOrders, domainOrders, menuItems, reservations, language]);
 
-  // 11. Financial Totals & Metrics strictly from public.payments
-  const financialTotals = useMemo(() => {
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const sevenDaysAgo = todayStart - 7 * 24 * 60 * 60 * 1000;
-    const thirtyDaysAgo = todayStart - 30 * 24 * 60 * 60 * 1000;
-
-    let todayGross = 0;
-    let todayNet = 0;
-    let weekGross = 0;
-    let monthGross = 0;
-
-    for (const p of payments) {
-      if (p.duplicateOfPaymentId) continue;
-      // Only SUCCESS counts as revenue; REFUNDED, FAILED, PENDING, CANCELLED do NOT count as retained revenue
-      if (p.status === 'SUCCESS') {
-        const pTime = new Date(p.createdAt).getTime();
-        const gross = p.amountTzs || 0;
-        const net = p.netRestaurantPayoutTzs || (gross - (p.platformCommissionTzs || 0));
-
-        if (pTime >= todayStart) {
-          todayGross += gross;
-          todayNet += net;
-        }
-        if (pTime >= sevenDaysAgo) {
-          weekGross += gross;
-        }
-        if (pTime >= thirtyDaysAgo) {
-          monthGross += gross;
-        }
-      }
-    }
-
-    return { todayGross, todayNet, weekGross, monthGross };
-  }, [payments]);
-
-  // Dashboard Metrics (4 Canonical: Orders today, Food sales, Net payout, Prep time)
+  // Dashboard Metrics (money strictly from authoritative server dailyPerformance)
   const metrics: DashboardMetrics = useMemo(() => {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -1369,64 +1357,44 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         : 25;
 
     return {
-      ordersTodayCount: ordersToday.length,
-      foodSalesTzs: financialTotals.todayGross,
-      restaurantNetTzs: financialTotals.todayNet,
+      ordersTodayCount: dailyPerformance?.ordersCount ?? ordersToday.length,
+      foodSalesTzs: dailyPerformance?.foodSalesTzs ?? 0,
+      restaurantNetTzs: dailyPerformance?.netEarningsTzs ?? 0,
       averagePrepTimeMinutes: avgPrep,
       openOrdersCount: pendingOrders.length,
       cookingOrdersCount: cookingCount,
       reservationsTodayCount: reservationsToday,
       itemsNeedingVerificationCount: needingVerifyCount,
       unavailableItemsCount: unavailableCount,
-      todaySalesTzs: financialTotals.todayGross,
-      averageRating: activeRestaurant.rating || 0,
+      todaySalesTzs: dailyPerformance?.foodSalesTzs ?? 0,
+      averageRating: dailyPerformance?.averageRatingToday ?? activeRestaurant.rating ?? 0,
       totalReviewsCount: reviews.length || activeRestaurant.reviewsCount || 0,
     };
-  }, [domainOrders, pendingOrders.length, menuItems, reservations, reviews.length, activeRestaurant, financialTotals]);
+  }, [domainOrders, pendingOrders.length, menuItems, reservations, reviews.length, activeRestaurant, dailyPerformance]);
 
-  // 12. Financial Transactions strictly from public.payments (no completed order fallback)
+  // 12. Authoritative per-order earnings rows from server RPC get_restaurant_earnings_rows
   const earningsTransactions: EarningsRecord[] = useMemo(() => {
-    const results: EarningsRecord[] = [];
-    const snapshotsMap = new Map<string, OrderFinancialSnapshot>();
-    orderSnapshots.forEach((s) => {
-      snapshotsMap.set(s.orderId, s);
-      if (s.paymentId) snapshotsMap.set(s.paymentId, s);
-    });
-
     const freeMonthEnd = activeRestaurant?.launchedAt
       ? new Date(new Date(activeRestaurant.launchedAt).getTime() + (activeRestaurant.newRestaurantFreeDays || 30) * 24 * 60 * 60 * 1000).toLocaleDateString()
       : undefined;
 
-    payments.map((p) => {
-      if (!p.duplicateOfPaymentId) {
-        const snap = (p.orderId ? snapshotsMap.get(p.orderId) : null) || snapshotsMap.get(p.id);
-        const foodTotal = snap ? Number(snap.grossFoodSalesTzs) : undefined;
-        const deliveryFee = snap ? Number(snap.restaurantDeliveryFeeTzs) : undefined;
-        const commBps = snap ? snap.commissionBasisPointsSnapshot : undefined;
-        const commReason = snap ? snap.commissionReason : undefined;
-        const platformFee = snap ? Number(snap.platformCommissionTzs) : (p.platformCommissionTzs || 0);
-        const netPayout = snap ? Number(snap.restaurantNetPayableTzs) : (p.netRestaurantPayoutTzs || (p.amountTzs - platformFee));
-
-        results.push({
-          orderId: p.orderId || p.id,
-          orderNumber: p.orderId ? `MLO-${p.orderId.slice(-4)}` : p.id.slice(0, 8),
-          createdAt: p.createdAt,
-          grossAmountTzs: p.amountTzs || 0,
-          foodTotalTzs: foodTotal,
-          deliveryFeeTzs: deliveryFee,
-          commissionBps: commBps,
-          commissionReason: commReason,
-          freeMonthEndDate: freeMonthEnd,
-          platformFeeTzs: platformFee,
-          netPayoutTzs: netPayout,
-          paymentStatus: p.status,
-          paymentProvider: p.provider || 'Mobile Money',
-        });
-      }
-      return null;
-    });
-    return results;
-  }, [payments, orderSnapshots, activeRestaurant?.launchedAt, activeRestaurant?.newRestaurantFreeDays]);
+    return serverEarningsRows.map((row) => ({
+      orderId: row.orderId,
+      orderNumber: row.orderNumber,
+      createdAt: row.createdAt,
+      grossAmountTzs: row.grossAmountTzs,
+      foodTotalTzs: row.foodSalesTzs,
+      deliveryFeeTzs: row.deliveryShareTzs,
+      commissionBps: row.commissionBps,
+      commissionReason: row.commissionReason,
+      freeMonthEndDate: freeMonthEnd,
+      platformFeeTzs: row.platformCommissionTzs,
+      refundTzs: row.refundDeductionTzs,
+      netPayoutTzs: row.netPayoutTzs,
+      paymentStatus: row.isCancelled ? 'CANCELLED' : row.paymentStatus,
+      paymentProvider: row.paymentProvider,
+    }));
+  }, [serverEarningsRows, activeRestaurant?.launchedAt, activeRestaurant?.newRestaurantFreeDays]);
 
   // 13. Discovery Analytics Data
   const discoveryAnalytics: DiscoveryAnalyticsData = useMemo(() => {
@@ -1492,8 +1460,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const handleFinanceDateFilterChange = useCallback(
     async (_preset: any, from?: string, to?: string) => {
       try {
-        const updatedSummary = await PayoutsRepository.getFinancialSummary(activeRestaurant.id, from, to);
+        const [updatedSummary, updatedRows] = await Promise.all([
+          PayoutsRepository.getFinancialSummary(activeRestaurant.id, from, to),
+          FinancialLedgerRepository.getEarningsRows(activeRestaurant.id, from, to),
+        ]);
         setFinancialSummary(updatedSummary);
+        setServerEarningsRows(updatedRows || []);
       } catch (e) {
         console.warn('[RestaurantPortal] Financial date filter warning:', e);
       }
@@ -2408,6 +2380,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 <DashboardOverview
                   restaurantName={activeRestaurant.name}
                   metrics={metrics}
+                  dailyPerformance={dailyPerformance}
+                  canViewEarnings={allowedTabs.includes('earnings')}
                   alerts={alerts}
                   onNavigateTab={setActiveTab}
                   onQuickVerifyMenu={handleVerifyFullMenu}
@@ -2476,6 +2450,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                   }
                   await loadRestaurantWorkspace();
                 }}
+                menuItems={menuItems as any}
+                onMenuUpdated={loadRestaurantWorkspace}
                 language={portalLang}
               />
             )}
@@ -2569,14 +2545,10 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
               />
             )}
 
-            {activeTab === 'earnings' && (
+            {activeTab === 'earnings' && allowedTabs.includes('earnings') && (
               <EarningsOverview
                 restaurantId={activeRestaurant.id}
                 summary={financialSummary}
-                todayGrossTzs={financialTotals.todayGross}
-                todayNetTzs={financialTotals.todayNet}
-                weekGrossTzs={financialTotals.weekGross}
-                monthGrossTzs={financialTotals.monthGross}
                 transactions={earningsTransactions}
                 settlements={settlements}
                 payouts={payouts}
@@ -2603,7 +2575,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
               />
             )}
 
-            {activeTab === 'staff' && (
+            {activeTab === 'staff' && allowedTabs.includes('staff') && (
               <StaffManager
                 staffList={staffList}
                 currentUserId={authUser?.id || ''}

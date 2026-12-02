@@ -162,10 +162,10 @@ export async function runRestaurantFinancePhase3Tests(): Promise<{ passed: numbe
   assert(
     Boolean(earningsNav) &&
       earningsNav!.allowedRoles.includes('OWNER') &&
-      earningsNav!.allowedRoles.includes('MANAGER') &&
+      !earningsNav!.allowedRoles.includes('MANAGER') &&
       !earningsNav!.allowedRoles.includes('CHEF') &&
       !earningsNav!.allowedRoles.includes('STAFF'),
-    '4.1: Earnings navigation tab is restricted strictly to OWNER and MANAGER (CHEF and STAFF blocked)'
+    '4.1: Earnings navigation tab is restricted strictly to OWNER (MANAGER, CHEF, STAFF blocked)'
   );
   assert(
     Boolean(analyticsNav) &&
@@ -180,8 +180,8 @@ export async function runRestaurantFinancePhase3Tests(): Promise<{ passed: numbe
     '4.3: Database RLS and financial RPCs forbid CHEF and STAFF from accessing payouts or destinations'
   );
   assert(
-    earningsSource.includes("userRole === 'OWNER' || userRole === 'MANAGER'"),
-    '4.4: EarningsOverview component gates destination mutations to OWNER/MANAGER'
+    earningsSource.includes("userRole === 'OWNER'"),
+    '4.4: EarningsOverview component gates destination mutations to OWNER'
   );
 
   // --------------------------------------------------------------------------

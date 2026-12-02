@@ -114,20 +114,18 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   // High-risk replacement confirmation modal state
   const [replacingDest, setReplacingDest] = useState<MerchantPayoutDestination | null>(null);
 
-  const isOwnerOrFinance = userRole === 'OWNER' || userRole === 'MANAGER';
+  const isOwnerOrFinance = userRole === 'OWNER';
 
-  // Authoritative figures from summary (never guess percentages)
-  const availableToSettle = summary ? summary.restaurantPayable - summary.settledAmount : (todayNetTzs ?? todayGrossTzs);
+  // Authoritative figures strictly from get_restaurant_financial_summary (zero client money math)
+  const availableToSettle = summary ? Math.max(0, summary.restaurantPayable - summary.settledAmount) : 0;
   const pendingAmount = summary ? summary.pendingAmount : 0;
   const settledAmount = summary ? summary.settledAmount : 0;
-  const grossFoodSales = summary ? summary.grossFoodSales : todayGrossTzs;
-  const platformCommission = summary
-    ? summary.platformCommission
-    : Math.max(0, todayGrossTzs - (todayNetTzs ?? todayGrossTzs));
+  const grossFoodSales = summary ? summary.grossFoodSales : 0;
+  const platformCommission = summary ? summary.platformCommission : 0;
   const refundDeductions = summary ? summary.refundDeductions : 0;
   const adjustments = summary ? summary.adjustments : 0;
   const deliveryShare = summary ? summary.deliveryRestaurantShare : 0;
-  const netPayable = summary ? summary.restaurantPayable : (todayNetTzs ?? todayGrossTzs);
+  const netPayable = summary ? summary.restaurantPayable : 0;
 
   const handleDateFilterSelect = (preset: DateFilterPreset) => {
     setDateFilter(preset);

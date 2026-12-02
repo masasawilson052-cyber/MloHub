@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, useWindowDimensions, Platform } from 'react-native';
-import { Order, OrderStatus, RestaurantBranch } from '../../types/domain';
+import { MenuItem, Order, OrderStatus, RestaurantBranch } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { KitchenTimerCategory, getKitchenTimerCategory, isKitchenOrderLate } from '../../utils/kitchenTimers';
 import { KitchenTopBar } from './kitchen/KitchenTopBar';
 import { KitchenOrderCard } from './kitchen/KitchenOrderCard';
 import { KitchenPrepAcceptSheet } from './kitchen/KitchenPrepAcceptSheet';
 import { KitchenDelaySheet } from './kitchen/KitchenDelaySheet';
+import { KitchenSoldOutModal } from './kitchen/KitchenSoldOutModal';
 import { kitchenBoardStyles as styles } from './kitchen/kitchenBoardStyles';
 import { printKitchenTicket, getAutoPrintEnabled, setAutoPrintEnabled } from './kitchen/KitchenTicketPrinter';
 
@@ -21,6 +22,8 @@ export interface KitchenBoardProps {
   onRejectOrder?: (orderId: string, reason: string) => Promise<void>;
   onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15) => Promise<void>;
   onSetBusyMode?: (delayMinutes: 10 | 20 | 0) => Promise<void>;
+  menuItems?: MenuItem[];
+  onMenuUpdated?: () => Promise<void>;
   language?: 'en' | 'sw';
 }
 
@@ -35,6 +38,8 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   onRejectOrder,
   onDelayOrder,
   onSetBusyMode,
+  menuItems = [],
+  onMenuUpdated,
   language = 'en',
 }) => {
   const { colors } = useTheme();
@@ -49,6 +54,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   const [busyUpdating, setBusyUpdating] = useState(false);
   const [autoPrintEnabled, setAutoPrintState] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isSoldOutModalOpen, setIsSoldOutModalOpen] = useState(false);
 
   const printedOrderIdsRef = useRef<Set<string>>(new Set());
   const hydratedRef = useRef(false);
@@ -181,6 +187,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
           void setAutoPrintEnabled(next);
         }}
         onToggleFullscreen={() => void handleToggleFullscreen()}
+        onOpenSoldOutToday={menuItems.length > 0 && activeBranch?.id ? () => setIsSoldOutModalOpen(true) : undefined}
       />
 
       {!isTablet && (
@@ -227,6 +234,15 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
         onConfirmDelay={async (orderId, mins) => {
           if (onDelayOrder) await onDelayOrder(orderId, mins);
         }}
+      />
+
+      <KitchenSoldOutModal
+        visible={isSoldOutModalOpen}
+        branchId={activeBranch?.id}
+        menuItems={menuItems}
+        language={language}
+        onClose={() => setIsSoldOutModalOpen(false)}
+        onChanged={onMenuUpdated}
       />
     </View>
   );

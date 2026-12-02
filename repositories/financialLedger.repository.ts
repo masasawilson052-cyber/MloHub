@@ -4,6 +4,8 @@ import {
   OrderFinancialSnapshot,
   FinancialPostingBatch,
   RestaurantFinancialSummary,
+  RestaurantDailyPerformance,
+  ServerEarningsRow,
 } from '../types/domain';
 
 export class FinancialLedgerRepository {
@@ -284,5 +286,98 @@ export class FinancialLedgerRepository {
       idempotencyKey: data.idempotency_key,
       createdAt: data.created_at,
     };
+  }
+
+  /**
+   * Authoritative daily performance summary in Africa/Dar_es_Salaam.
+   * Returns operational metrics for OWNER/MANAGER/admin; money fields are populated
+   * ONLY when caller passes get_restaurant_financial_summary authorization.
+   */
+  public static async getDailyPerformance(
+    restaurantId: string,
+    date?: string
+  ): Promise<RestaurantDailyPerformance | null> {
+    if (!isSupabaseConfigured()) return null;
+
+    const { data, error } = await supabase.rpc('get_restaurant_daily_performance', {
+      p_restaurant_id: restaurantId,
+      p_date: date ?? null,
+    });
+
+    if (error || !data) {
+      if (error && !String(error.message).includes('403')) {
+        console.warn('[FinancialLedgerRepository.getDailyPerformance] Warning:', error.message);
+      }
+      return null;
+    }
+
+    const toNumOrNull = (v: any): number | null =>
+      v === null || v === undefined ? null : Number(v);
+
+    return {
+      restaurantId: data.restaurant_id ?? restaurantId,
+      date: data.date ?? '',
+      ordersCount: Number(data.orders_count ?? 0),
+      completedOrdersCount: Number(data.completed_orders_count ?? 0),
+      cancelledOrdersCount: Number(data.cancelled_orders_count ?? 0),
+      missedOrdersCount: Number(data.missed_orders_count ?? 0),
+      delayedCount: Number(data.delayed_count ?? 0),
+      medianAcceptSeconds: toNumOrNull(data.median_accept_seconds),
+      readyEvaluatedCount: Number(data.ready_evaluated_count ?? 0),
+      readyOnTimeCount: Number(data.ready_on_time_count ?? 0),
+      onTimeReadyRatePct: toNumOrNull(data.on_time_ready_rate_pct),
+      averageRatingToday: toNumOrNull(data.average_rating_today),
+      reviewsCountToday: Number(data.reviews_count_today ?? 0),
+      canViewFinance: Boolean(data.can_view_finance),
+      foodSalesTzs: toNumOrNull(data.food_sales_tzs),
+      mlohubCommissionTzs: toNumOrNull(data.mlohub_commission_tzs),
+      refundDeductionsTzs: toNumOrNull(data.refund_deductions_tzs),
+      deliveryShareTzs: toNumOrNull(data.delivery_share_tzs),
+      adjustmentsTzs: toNumOrNull(data.adjustments_tzs),
+      netEarningsTzs: toNumOrNull(data.net_earnings_tzs),
+    };
+  }
+
+  /**
+   * Authoritative per-order earnings rows from the server (zero client money math).
+   * Cancelled orders = 0, RESTAURANT refunds deducted, PLATFORM refunds not deducted.
+   */
+  public static async getEarningsRows(
+    restaurantId: string,
+    from?: string,
+    to?: string
+  ): Promise<ServerEarningsRow[]> {
+    if (!isSupabaseConfigured()) return [];
+
+    const { data, error } = await supabase.rpc('get_restaurant_earnings_rows', {
+      p_restaurant_id: restaurantId,
+      p_from: from ?? null,
+      p_to: to ?? null,
+    });
+
+    if (error || !data) {
+      if (error && !String(error.message).includes('403')) {
+        console.warn('[FinancialLedgerRepository.getEarningsRows] Warning:', error.message);
+      }
+      return [];
+    }
+
+    return (data || []).map((row: any) => ({
+      orderId: row.order_id,
+      orderNumber: row.order_number || `MLO-${String(row.order_id).slice(-4)}`,
+      createdAt: row.created_at,
+      orderStatus: row.order_status,
+      paymentStatus: row.payment_status,
+      paymentProvider: row.payment_provider || 'Mobile Money',
+      grossAmountTzs: Number(row.gross_amount_tzs ?? 0),
+      foodSalesTzs: Number(row.food_sales_tzs ?? 0),
+      deliveryShareTzs: Number(row.delivery_share_tzs ?? 0),
+      commissionBps: row.commission_bps ?? undefined,
+      commissionReason: row.commission_reason ?? undefined,
+      platformCommissionTzs: Number(row.platform_commission_tzs ?? 0),
+      refundDeductionTzs: Number(row.refund_deduction_tzs ?? 0),
+      netPayoutTzs: Number(row.net_payout_tzs ?? 0),
+      isCancelled: Boolean(row.is_cancelled),
+    }));
   }
 }

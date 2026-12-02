@@ -61,13 +61,13 @@ export async function runRestaurantPortalTestSuite(): Promise<{ passedCount: num
   assert(managerTabs.includes('orders'), 'MANAGER can view Orders');
   assert(managerTabs.includes('kitchen'), 'MANAGER can view Kitchen Board');
   assert(managerTabs.includes('menu'), 'MANAGER can view Menu & Prices');
-  assert(managerTabs.includes('earnings'), 'MANAGER can view Earnings');
+  assert(!managerTabs.includes('earnings'), 'MANAGER is restricted from Earnings & Payouts');
   assert(!managerTabs.includes('staff'), 'MANAGER is restricted from Staff Management');
 
   const chefTabs = getVisibleTabs('CHEF');
   assert(chefTabs.includes('orders'), 'CHEF can view Orders');
   assert(chefTabs.includes('kitchen'), 'CHEF can view Kitchen Board');
-  assert(chefTabs.includes('menu'), 'CHEF can view Menu availability');
+  assert(!chefTabs.includes('menu'), 'CHEF is restricted from Menu & Prices tab (uses sold-out-today inside Kitchen Board)');
   assert(!chefTabs.includes('overview'), 'CHEF is restricted from Financial Overview');
   assert(!chefTabs.includes('earnings'), 'CHEF is restricted from Earnings');
   assert(!chefTabs.includes('staff'), 'CHEF is restricted from Staff Management');
