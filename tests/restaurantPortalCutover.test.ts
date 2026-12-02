@@ -30,8 +30,26 @@ export async function runRestaurantPortalCutoverTests(): Promise<{ passed: numbe
     }
   }
 
+  const readDirSources = (dirPath: string): string => {
+    if (!fs.existsSync(dirPath)) return '';
+    return fs
+      .readdirSync(dirPath, { withFileTypes: true })
+      .map((entry) => {
+        const full = path.join(dirPath, entry.name);
+        if (entry.isDirectory()) return readDirSources(full);
+        if (/\.(ts|tsx)$/.test(entry.name)) return fs.readFileSync(full, 'utf8');
+        return '';
+      })
+      .join('\n');
+  };
+
   const portalPath = path.join(__dirname, '..', 'app', 'restaurant-portal', 'index.tsx');
-  const portalContent = fs.readFileSync(portalPath, 'utf8');
+  const portalContent =
+    fs.readFileSync(portalPath, 'utf8') +
+    '\n' +
+    readDirSources(path.join(__dirname, '..', 'hooks', 'restaurant')) +
+    '\n' +
+    readDirSources(path.join(__dirname, '..', 'components', 'restaurant', 'sections'));
 
   // --------------------------------------------------------------------------
   // Criterion A: DbContext & MloHubDB Decoupling
@@ -215,7 +233,10 @@ export async function runRestaurantPortalCutoverTests(): Promise<{ passed: numbe
   console.log('\n--- Criterion H: Pack 3E.1 Finance & Staff Safety Closure ---');
 
   const earningsCompPath = path.join(__dirname, '..', 'components', 'restaurant', 'EarningsOverview.tsx');
-  const earningsCompContent = fs.readFileSync(earningsCompPath, 'utf8');
+  const earningsCompContent =
+    fs.readFileSync(earningsCompPath, 'utf8') +
+    '\n' +
+    readDirSources(path.join(__dirname, '..', 'components', 'restaurant', 'earnings'));
   const memberRepoPath = path.join(__dirname, '..', 'repositories', 'restaurantMembers.repository.ts');
   const memberRepoContent = fs.readFileSync(memberRepoPath, 'utf8');
   const paymentRepoPath = path.join(__dirname, '..', 'repositories', 'payments.repository.ts');

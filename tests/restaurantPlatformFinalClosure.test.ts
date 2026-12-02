@@ -78,7 +78,24 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n[3-4] Gate B Launch Review, Publish Security & Customer Visibility');
   const restRepoSrc = readRel('repositories/restaurants.repository.ts');
-  const portalIndexSrc = readRel('app/restaurant-portal/index.tsx');
+  const readDirRel = (relDir: string): string => {
+    const abs = path.join(__dirname, '..', relDir);
+    if (!fs.existsSync(abs)) return '';
+    return fs
+      .readdirSync(abs, { withFileTypes: true })
+      .map((e) => {
+        const nextRel = path.join(relDir, e.name);
+        if (e.isDirectory()) return readDirRel(nextRel);
+        return /\.(ts|tsx)$/.test(e.name) ? readRel(nextRel) : '';
+      })
+      .join('\n');
+  };
+  const portalIndexSrc =
+    readRel('app/restaurant-portal/index.tsx') +
+    '\n' +
+    readDirRel('hooks/restaurant') +
+    '\n' +
+    readDirRel('components/restaurant/sections');
   const discoveryRepoSrc = readRel('repositories/discovery.repository.ts');
   const customerStorefrontSrc = readRel('app/restaurant/[id].tsx');
 

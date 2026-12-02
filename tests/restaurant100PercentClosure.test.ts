@@ -97,7 +97,24 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
   console.log('\n--- 2. Private Setup: Branch, GPS, Hours, Media, Menu, Modifiers, Delivery & Payout ---');
 
   const modifiersSql = readRel('supabase/migrations/20260923000005_customer_marketplace_truth_closure.sql');
-  const restaurantPortalSrc = readRel('app/restaurant-portal/index.tsx');
+  const readDirRel = (relDir: string): string => {
+    const abs = path.join(__dirname, '..', relDir);
+    if (!fs.existsSync(abs)) return '';
+    return fs
+      .readdirSync(abs, { withFileTypes: true })
+      .map((e) => {
+        const nextRel = path.join(relDir, e.name);
+        if (e.isDirectory()) return readDirRel(nextRel);
+        return /\.(ts|tsx)$/.test(e.name) ? readRel(nextRel) : '';
+      })
+      .join('\n');
+  };
+  const restaurantPortalSrc =
+    readRel('app/restaurant-portal/index.tsx') +
+    '\n' +
+    readDirRel('hooks/restaurant') +
+    '\n' +
+    readDirRel('components/restaurant/sections');
 
   // 2.1: Operating hours must be merchant-configured, not invented defaults (no 08:00 -> 22:00 auto-creation)
   assert(
@@ -134,7 +151,10 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
   console.log('\n--- 3. Payout Verification: PENDING_VERIFICATION -> admin VERIFIED ---');
 
   const payoutPanelSrc = readRel('components/admin/RestaurantPayoutVerificationPanel.tsx');
-  const earningsOverviewSrc = readRel('components/restaurant/EarningsOverview.tsx');
+  const earningsOverviewSrc =
+    readRel('components/restaurant/EarningsOverview.tsx') +
+    '\n' +
+    readDirRel('components/restaurant/earnings');
 
   // 3.1: Admin Payout Verification Panel renders masked identifier, never raw secret
   assert(

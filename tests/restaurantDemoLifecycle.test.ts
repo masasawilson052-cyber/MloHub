@@ -34,10 +34,26 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
 
   // Load key source files for lifecycle analysis
   const projectRoot = path.resolve(__dirname, '..');
+  const readDirSrc = (dir: string): string =>
+    fs.existsSync(dir)
+      ? fs
+          .readdirSync(dir, { withFileTypes: true })
+          .map((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) return readDirSrc(p);
+            return /\.(ts|tsx)$/.test(e.name) ? fs.readFileSync(p, 'utf8') : '';
+          })
+          .join('\n')
+      : '';
   const files = {
     regRestaurant: fs.readFileSync(path.join(projectRoot, 'app/auth/register-restaurant.tsx'), 'utf8'),
     adminPortal: fs.readFileSync(path.join(projectRoot, 'app/admin/index.tsx'), 'utf8'),
-    portalIndex: fs.readFileSync(path.join(projectRoot, 'app/restaurant-portal/index.tsx'), 'utf8'),
+    portalIndex:
+      fs.readFileSync(path.join(projectRoot, 'app/restaurant-portal/index.tsx'), 'utf8') +
+      '\n' +
+      readDirSrc(path.join(projectRoot, 'hooks/restaurant')) +
+      '\n' +
+      readDirSrc(path.join(projectRoot, 'components/restaurant/sections')),
     branchManager: fs.readFileSync(path.join(projectRoot, 'components/restaurant/BranchManager.tsx'), 'utf8'),
     restaurantSettings: fs.readFileSync(path.join(projectRoot, 'components/restaurant/RestaurantSettings.tsx'), 'utf8'),
     menuItemEditor: fs.readFileSync(path.join(projectRoot, 'components/restaurant/MenuItemEditor.tsx'), 'utf8'),

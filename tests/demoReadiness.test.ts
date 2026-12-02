@@ -68,10 +68,23 @@ export async function runDemoReadinessTestSuite(
   );
 
   // 5. P6: Restaurant Analytics Formula Audit
-  const portalCode = fs.readFileSync(
-    path.join(__dirname, '..', 'app/restaurant-portal/index.tsx'),
-    'utf8'
-  );
+  const readDirSrc = (dir: string): string =>
+    fs.existsSync(dir)
+      ? fs
+          .readdirSync(dir, { withFileTypes: true })
+          .map((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) return readDirSrc(p);
+            return /\.(ts|tsx)$/.test(e.name) ? fs.readFileSync(p, 'utf8') : '';
+          })
+          .join('\n')
+      : '';
+  const portalCode =
+    fs.readFileSync(path.join(__dirname, '..', 'app/restaurant-portal/index.tsx'), 'utf8') +
+    '\n' +
+    readDirSrc(path.join(__dirname, '..', 'hooks/restaurant')) +
+    '\n' +
+    readDirSrc(path.join(__dirname, '..', 'components/restaurant/sections'));
   assert(
     !portalCode.includes('domainOrders.length * 15'),
     'P6: Zero fabricated search appearances formula (orders * 15 purged)'
