@@ -2,15 +2,20 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { ApplicationRepository } from '../repositories/applications.repository';
 import { listDocumentsForApplication } from '../services/MerchantVerificationService';
-import { RestaurantApplication, RestaurantBusinessType } from '../types/domain';
+import { listStoreEvidenceForApplication } from '../services/StoreEvidenceService';
+import { RestaurantApplication, RestaurantBusinessType, StoreEvidenceKind } from '../types/domain';
 import {
   SignupStep,
   SignupDraftState,
   SignupDocMap,
   RequiredDocType,
+  StoreEvidenceSlotMap,
+  StoreEvidenceSlotStatus,
   INITIAL_SIGNUP_DRAFT,
   EMPTY_DOC_MAP,
+  EMPTY_EVIDENCE_MAP,
   REQUIRED_SIGNUP_DOCS,
+  STORE_EVIDENCE_SPECS,
 } from '../components/restaurant-signup/signupTypes';
 
 function appToDraftState(app: RestaurantApplication): SignupDraftState {
@@ -43,6 +48,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
   const [step, setStep] = useState<SignupStep>(1);
   const [draft, setDraft] = useState<SignupDraftState>(INITIAL_SIGNUP_DRAFT);
   const [docs, setDocs] = useState<SignupDocMap>(EMPTY_DOC_MAP);
+  const [evidence, setEvidence] = useState<StoreEvidenceSlotMap>(EMPTY_EVIDENCE_MAP);
   const [isLoadingDraft, setIsLoadingDraft] = useState(true);
   const [hasResumableDraft, setHasResumableDraft] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -51,15 +57,23 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
 
   const hydrateDocs = useCallback(async (applicationId: string) => {
     try {
-      const existing = await listDocumentsForApplication(applicationId);
-      const next: SignupDocMap = { ...EMPTY_DOC_MAP };
+      const [existingDocs, existingEvidence] = await Promise.all([
+        listDocumentsForApplication(applicationId).catch(() => []),
+        listStoreEvidenceForApplication(applicationId).catch(() => []),
+      ]);
+      const nextDocs: SignupDocMap = { ...EMPTY_DOC_MAP };
       for (const spec of REQUIRED_SIGNUP_DOCS) {
-        const match = [...existing].reverse().find((d) => d.documentType === spec.type);
-        if (match) {
-          next[spec.type] = { state: 'UPLOADED', doc: match };
-        }
+        const match = [...existingDocs].reverse().find((d) => d.documentType === spec.type);
+        if (match) nextDocs[spec.type] = { state: 'UPLOADED', doc: match };
       }
-      setDocs(next);
+      setDocs(nextDocs);
+
+      const nextEvidence: StoreEvidenceSlotMap = { ...EMPTY_EVIDENCE_MAP };
+      for (const spec of STORE_EVIDENCE_SPECS) {
+        const match = [...existingEvidence].reverse().find((e) => e.kind === spec.kind);
+        if (match) nextEvidence[spec.kind] = { state: 'UPLOADED', progress: 100, evidence: match };
+      }
+      setEvidence(nextEvidence);
     } catch {
       // Leave slots in IDLE so user can upload/retry
     }
@@ -80,7 +94,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
         if (editable) {
           setDraft(appToDraftState(editable));
           setHasResumableDraft(true);
-          const targetStep = Math.min(5, Math.max(1, editable.currentStep || 2)) as SignupStep;
+          const targetStep = Math.min(6, Math.max(1, editable.currentStep || 2)) as SignupStep;
           setStep(editable.phoneVerifiedAt ? targetStep : 1);
           await hydrateDocs(editable.id);
         } else {
@@ -114,6 +128,10 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
 
   const onUpdateDocSlot = useCallback((docType: RequiredDocType, patch: SignupDocMap[RequiredDocType]) => {
     setDocs((prev) => ({ ...prev, [docType]: patch }));
+  }, []);
+
+  const onUpdateEvidenceSlot = useCallback((kind: StoreEvidenceKind, patch: StoreEvidenceSlotStatus) => {
+    setEvidence((prev) => ({ ...prev, [kind]: patch }));
   }, []);
 
   const persistServerDraft = useCallback(
@@ -204,6 +222,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
     setStep,
     draft,
     docs,
+    evidence,
     isLoadingDraft,
     hasResumableDraft,
     isSaving,
@@ -211,6 +230,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
     savedIndicator,
     onChangeDraft,
     onUpdateDocSlot,
+    onUpdateEvidenceSlot,
     persistServerDraft,
     handleCreateAccountAndDraft,
     handleContinueAuthenticated,

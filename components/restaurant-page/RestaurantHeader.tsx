@@ -35,6 +35,8 @@ interface RestaurantHeaderProps {
   };
   supportsReservations: boolean;
   onOpenReserveModal: () => void;
+  kitchenVerified?: boolean;
+  approvedStorefrontUrl?: string;
 }
 
 import { getRestaurantInitials } from '../../utils/deliveryZoneMatcher';
@@ -45,6 +47,8 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
   restaurant,
   supportsReservations,
   onOpenReserveModal,
+  kitchenVerified = false,
+  approvedStorefrontUrl,
 }) => {
   const router = useRouter();
   const { t, language } = useLanguage();
@@ -53,6 +57,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
   const styles = createStyles(colors);
 
   const coverImage =
+    approvedStorefrontUrl ||
     restaurant.coverImageUrl ||
     restaurant.cover_image_url ||
     restaurant.foodSpotPhotos?.[0];
@@ -107,7 +112,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
       {/* Main Header Info Card */}
       <View style={styles.infoCard}>
         {/* Verification Badge */}
-        <View style={styles.badgeRow}>
+        <View style={[styles.badgeRow, { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }]}>
           <Badge
             label={
               isBasicSeller
@@ -119,6 +124,13 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
             variant={isBasicSeller ? 'neutral' : 'success'}
             size="sm"
           />
+          {kitchenVerified && (
+            <Badge
+              label={t('kitchenVerifiedBadge')}
+              variant="success"
+              size="sm"
+            />
+          )}
         </View>
 
         {/* Restaurant Name & Cuisine/Location */}

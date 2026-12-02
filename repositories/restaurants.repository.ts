@@ -58,6 +58,9 @@ export class RestaurantRepository {
       archivedReason: row.archive_reason ?? row.archived_reason ?? null,
       isSuspended: row.verification_status === 'SUSPENDED' || row.is_suspended === true,
       suspensionReason: row.suspension_reason ?? row.archive_reason ?? row.archived_reason ?? null,
+      kitchenVerified: row.kitchen_verified === true,
+      kitchenVerifiedAt: row.kitchen_verified_at ?? null,
+      approvedStorefrontUrl: row.approved_storefront_url ?? null,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),
     };

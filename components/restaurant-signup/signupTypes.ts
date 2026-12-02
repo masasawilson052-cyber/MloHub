@@ -3,9 +3,11 @@ import {
   RestaurantServiceOffering,
   VerificationDocumentType,
   RestaurantVerificationDocument,
+  StoreEvidenceKind,
+  RestaurantStoreEvidence,
 } from '../../types/domain';
 
-export type SignupStep = 1 | 2 | 3 | 4 | 5;
+export type SignupStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface SignupDraftState {
   applicationId: string | null;
@@ -134,5 +136,51 @@ export const EMPTY_DOC_MAP: SignupDocMap = {
   TIN_DOCUMENT: { state: 'IDLE' },
   FOOD_OPERATION_DOCUMENT: { state: 'IDLE' },
 };
+
+export interface StoreEvidenceSlotStatus {
+  state: DocUploadState;
+  progress?: number;
+  evidence?: RestaurantStoreEvidence;
+  fileName?: string;
+  error?: string;
+}
+
+export type StoreEvidenceSlotMap = Record<StoreEvidenceKind, StoreEvidenceSlotStatus>;
+
+export const EMPTY_EVIDENCE_MAP: StoreEvidenceSlotMap = {
+  STOREFRONT: { state: 'IDLE' },
+  KITCHEN: { state: 'IDLE' },
+  VIDEO: { state: 'IDLE' },
+};
+
+export const STORE_EVIDENCE_SPECS: {
+  kind: StoreEvidenceKind;
+  required: boolean;
+  titleKey: 'signupEvidenceStorefrontTitle' | 'signupEvidenceKitchenTitle' | 'signupEvidenceVideoTitle';
+  descKey: 'signupEvidenceStorefrontDesc' | 'signupEvidenceKitchenDesc' | 'signupEvidenceVideoDesc';
+  icon: 'storefront-outline' | 'flame-outline' | 'videocam-outline';
+}[] = [
+  {
+    kind: 'STOREFRONT',
+    required: true,
+    titleKey: 'signupEvidenceStorefrontTitle',
+    descKey: 'signupEvidenceStorefrontDesc',
+    icon: 'storefront-outline',
+  },
+  {
+    kind: 'KITCHEN',
+    required: true,
+    titleKey: 'signupEvidenceKitchenTitle',
+    descKey: 'signupEvidenceKitchenDesc',
+    icon: 'flame-outline',
+  },
+  {
+    kind: 'VIDEO',
+    required: false,
+    titleKey: 'signupEvidenceVideoTitle',
+    descKey: 'signupEvidenceVideoDesc',
+    icon: 'videocam-outline',
+  },
+];
 
 export type VerificationDocTypeGuard = VerificationDocumentType;

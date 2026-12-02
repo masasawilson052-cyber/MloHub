@@ -20,6 +20,7 @@ import {
   createTemporaryDocumentAccessUrl,
   reviewVerificationDocument,
 } from '../../services/MerchantVerificationService';
+import { ApplicationStoreEvidenceSection } from './ApplicationStoreEvidenceSection';
 
 import { useTheme } from '../../context/ThemeContext';
 
@@ -509,6 +510,10 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
                   })}
                 </View>
               )}
+              <ApplicationStoreEvidenceSection
+                applicationId={application.id}
+                initialDuplicateFlags={(application as any).duplicateFlags || []}
+              />
             </View>
 
             {/* Reject Form Input */}

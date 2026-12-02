@@ -21,6 +21,8 @@ import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
 import { CART_BAR_BASE_HEIGHT } from '../../components/cart/FloatingCartButton';
 import { TrustService } from '../../services/TrustService';
+import { getPublicRestaurantVerification } from '../../services/StoreEvidenceService';
+import { PublicRestaurantVerification } from '../../types/domain';
 import { TrustExplanationModal } from '../../components/trust/TrustExplanationModal';
 import { ReportDiscrepancyModal } from '../../components/trust/ReportDiscrepancyModal';
 import { useTheme } from '../../context/ThemeContext';
@@ -183,6 +185,15 @@ export default function RestaurantDetailScreen() {
   const [selectedBranch, setSelectedBranch] = useState<any | null>(null);
   const [operatingHours, setOperatingHours] = useState<any[]>([]);
   const [deliveryZones, setDeliveryZones] = useState<any[]>([]);
+  const [publicVerification, setPublicVerification] = useState<PublicRestaurantVerification | null>(null);
+
+  useEffect(() => {
+    if (id) {
+      getPublicRestaurantVerification(id)
+        .then(setPublicVerification)
+        .catch(() => setPublicVerification(null));
+    }
+  }, [id]);
 
   useEffect(() => {
     if (id) {
@@ -439,6 +450,8 @@ export default function RestaurantDetailScreen() {
             restaurant={restaurant}
             supportsReservations={supportsReservations}
             onOpenReserveModal={() => setIsReserveModalOpen(true)}
+            kitchenVerified={publicVerification?.kitchenVerified === true}
+            approvedStorefrontUrl={publicVerification?.approvedStorefrontUrl || undefined}
           />
 
           {/* 2. Decision Facts Row: Open/Opens At/Closed, Delivery fee & time, Min order, Distance, Services */}

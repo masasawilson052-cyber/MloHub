@@ -5,6 +5,7 @@ import { ThemeColors } from '../../theme/palettes';
 import {
   SignupDraftState,
   SignupDocMap,
+  StoreEvidenceSlotMap,
   SignupStep,
   REQUIRED_SIGNUP_DOCS,
   BUSINESS_TYPE_OPTIONS,
@@ -15,6 +16,7 @@ import { SignupStyles } from './signupStyles';
 interface Props {
   draft: SignupDraftState;
   docs: SignupDocMap;
+  evidence: StoreEvidenceSlotMap;
   isSubmitting: boolean;
   t: (key: any) => string;
   colors: ThemeColors;
@@ -27,6 +29,7 @@ interface Props {
 export const Step5ReviewSubmit: React.FC<Props> = ({
   draft,
   docs,
+  evidence,
   isSubmitting,
   t,
   colors,
@@ -38,6 +41,10 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
   const [submitError, setSubmitError] = useState('');
 
   const uploadedCount = REQUIRED_SIGNUP_DOCS.filter((d) => docs[d.type]?.state === 'UPLOADED').length;
+  const storePhotoCount =
+    (evidence.STOREFRONT?.state === 'UPLOADED' ? 1 : 0) +
+    (evidence.KITCHEN?.state === 'UPLOADED' ? 1 : 0);
+  const hasVideo = evidence.VIDEO?.state === 'UPLOADED';
   const typeOpt = BUSINESS_TYPE_OPTIONS.find((b) => b.id === draft.businessType);
   const offeringsLabel = draft.serviceOfferings
     .map((id) => {
@@ -103,7 +110,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
         </Text>
       </View>
 
-      <View style={[styles.reviewRow, { borderBottomWidth: 0, paddingBottom: 0 }]}>
+      <View style={styles.reviewRow}>
         <View style={styles.reviewHeader}>
           <Text style={styles.reviewLabel}>{t('signupReviewDocs')}</Text>
           <TouchableOpacity onPress={() => onJumpToStep(4)}>
@@ -118,6 +125,21 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
             <Text style={styles.warningText}>{t('signupReviewDocsLaterNote')}</Text>
           </View>
         )}
+      </View>
+
+      <View style={[styles.reviewRow, { borderBottomWidth: 0, paddingBottom: 0 }]}>
+        <View style={styles.reviewHeader}>
+          <Text style={styles.reviewLabel}>{t('signupReviewStoreEvidence')}</Text>
+          <TouchableOpacity onPress={() => onJumpToStep(5)}>
+            <Text style={styles.editLink}>{t('signupEdit')}</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.reviewValue}>
+          {storePhotoCount} {t('signupReviewStoreEvidenceCount')}
+        </Text>
+        <Text style={styles.helperText}>
+          {hasVideo ? `✓ ${t('signupReviewVideoIncluded')}` : t('signupReviewVideoLater')}
+        </Text>
       </View>
 
       {!!submitError && <Text style={styles.errorText}>{submitError}</Text>}

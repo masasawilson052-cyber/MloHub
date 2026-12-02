@@ -72,6 +72,9 @@ export interface Restaurant {
   archivedReason?: string | null;
   isSuspended?: boolean;
   suspensionReason?: string | null;
+  kitchenVerified?: boolean;
+  kitchenVerifiedAt?: string | null;
+  approvedStorefrontUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -219,6 +222,59 @@ export interface RestaurantLaunchReadiness {
 export type RestaurantBusinessType = 'MAMA_LISHE' | 'RESTAURANT' | 'CAFE' | 'FAST_FOOD' | 'BAKERY';
 export type RestaurantServiceOffering = 'DELIVERY' | 'PICKUP' | 'DINE_IN';
 
+export type StoreEvidenceKind = 'STOREFRONT' | 'KITCHEN' | 'VIDEO';
+export type StoreEvidenceStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
+
+export interface RestaurantStoreEvidence {
+  id: string;
+  applicationId: string;
+  restaurantId?: string | null;
+  ownerUserId: string;
+  kind: StoreEvidenceKind;
+  storagePath: string;
+  fileSha256?: string | null;
+  fileSizeBytes?: number | null;
+  durationSeconds?: number | null;
+  capturedLat?: number | null;
+  capturedLng?: number | null;
+  accuracyM?: number | null;
+  capturedAt?: string | null;
+  liveCapture: boolean;
+  distanceFromPinM?: number | null;
+  status: StoreEvidenceStatus;
+  rejectReason?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ApplicationDuplicateFlag {
+  type: 'DUPLICATE_PHONE' | 'DUPLICATE_TIN' | 'SIMILAR_BUSINESS_NAME' | 'NEARBY_PIN_30M' | 'REUSED_PHOTO_HASH';
+  source: string;
+  match_id: string;
+  match_name: string;
+  similarity?: number;
+  distance_m?: number;
+  kind?: StoreEvidenceKind;
+  file_sha256?: string;
+  detail: string;
+}
+
+export interface PublicRestaurantVerification {
+  restaurantId: string;
+  kitchenVerified: boolean;
+  kitchenVerifiedAt?: string | null;
+  storefrontAccepted: boolean;
+  kitchenAccepted: boolean;
+  videoAccepted: boolean;
+  approvedStorefrontUrl?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  address?: string | null;
+  neighborhood?: string | null;
+}
+
 export interface RestaurantApplication {
   id: string;
   applicantUserId?: string;
@@ -249,6 +305,8 @@ export interface RestaurantApplication {
   submittedAt?: string;
   currentStep?: number;
   uploadDocsLater?: boolean;
+  duplicateFlags?: ApplicationDuplicateFlag[];
+  duplicateCheckedAt?: string | null;
   /** Populated after approval — the ID of the restaurant record created by the server RPC. */
   restaurantId?: string;
   createdAt: string;

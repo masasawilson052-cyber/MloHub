@@ -9,19 +9,21 @@ import { useTheme } from '../../context/ThemeContext';
 import { isPartnerOnlyApp } from '../../lib/appVariant';
 import { ApplicationRepository } from '../../repositories/applications.repository';
 import { listDocumentsForApplication } from '../../services/MerchantVerificationService';
-import { RestaurantApplication, RestaurantVerificationDocument } from '../../types/domain';
+import { listStoreEvidenceForApplication } from '../../services/StoreEvidenceService';
+import {
+  RestaurantApplication,
+  RestaurantVerificationDocument,
+  StoreEvidenceKind,
+} from '../../types/domain';
 import { createSignupStyles } from '../../components/restaurant-signup/signupStyles';
-
-const TIMELINE_ORDER = ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'CHANGES_REQUESTED', 'APPROVED'] as const;
-
-function resolveStepIndex(status: string): number {
-  if (status === 'DRAFT') return 0;
-  if (status === 'SUBMITTED' || status === 'PENDING') return 1;
-  if (status === 'UNDER_REVIEW') return 2;
-  if (status === 'CHANGES_REQUESTED') return 3;
-  if (status === 'APPROVED') return 4;
-  return 1;
-}
+import { Step5StoreEvidence } from '../../components/restaurant-signup/Step5StoreEvidence';
+import { ApplicationTimelineCard } from '../../components/restaurant-signup/ApplicationTimelineCard';
+import {
+  StoreEvidenceSlotMap,
+  StoreEvidenceSlotStatus,
+  EMPTY_EVIDENCE_MAP,
+  STORE_EVIDENCE_SPECS,
+} from '../../components/restaurant-signup/signupTypes';
 
 export default function PartnerApplicationStatusScreen() {
   const router = useRouter();
@@ -35,7 +37,15 @@ export default function PartnerApplicationStatusScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [app, setApp] = useState<RestaurantApplication | null>(null);
   const [docs, setDocs] = useState<RestaurantVerificationDocument[]>([]);
+  const [evidence, setEvidence] = useState<StoreEvidenceSlotMap>(EMPTY_EVIDENCE_MAP);
   const [loadError, setLoadError] = useState('');
+
+  const handleUpdateEvidenceSlot = useCallback(
+    (kind: StoreEvidenceKind, patch: StoreEvidenceSlotStatus) => {
+      setEvidence((prev) => ({ ...prev, [kind]: patch }));
+    },
+    []
+  );
 
   const loadStatus = useCallback(
     async (isManual = false) => {
@@ -51,10 +61,20 @@ export default function PartnerApplicationStatusScreen() {
         const latest = myApps[0] || null;
         setApp(latest);
         if (latest) {
-          const fetchedDocs = await listDocumentsForApplication(latest.id).catch(() => []);
+          const [fetchedDocs, fetchedEv] = await Promise.all([
+            listDocumentsForApplication(latest.id).catch(() => []),
+            listStoreEvidenceForApplication(latest.id).catch(() => []),
+          ]);
           setDocs(fetchedDocs);
+          const nextEv: StoreEvidenceSlotMap = { ...EMPTY_EVIDENCE_MAP };
+          for (const spec of STORE_EVIDENCE_SPECS) {
+            const match = [...fetchedEv].reverse().find((e) => e.kind === spec.kind);
+            if (match) nextEv[spec.kind] = { state: 'UPLOADED', progress: 100, evidence: match };
+          }
+          setEvidence(nextEv);
         } else {
           setDocs([]);
+          setEvidence(EMPTY_EVIDENCE_MAP);
         }
       } catch (err: any) {
         setLoadError(err?.message || t('portalErrorTitle'));
@@ -94,16 +114,7 @@ export default function PartnerApplicationStatusScreen() {
     );
   }
 
-  const activeIdx = app ? resolveStepIndex(app.status) : 0;
   const rejectedDocs = docs.filter((d) => d.verificationStatus === 'REJECTED');
-
-  const timelineItems = [
-    { key: 'DRAFT', title: t('appStatusStepDraft'), desc: t('appStatusStepDraftDesc') },
-    { key: 'SUBMITTED', title: t('appStatusStepSubmitted'), desc: t('appStatusStepSubmittedDesc') },
-    { key: 'UNDER_REVIEW', title: t('appStatusStepUnderReview'), desc: t('appStatusStepUnderReviewDesc') },
-    { key: 'CHANGES_REQUESTED', title: t('appStatusStepChanges'), desc: t('appStatusStepChangesDesc') },
-    { key: 'APPROVED', title: t('appStatusStepApproved'), desc: t('appStatusStepApprovedDesc') },
-  ];
 
   const handleOpenPortal = async () => {
     if (app?.restaurantId && switchWorkspace) {
@@ -178,43 +189,20 @@ export default function PartnerApplicationStatusScreen() {
               )}
             </View>
 
-            <View style={styles.card}>
-              <Text style={styles.label}>{t('appStatusTimelineTitle')}</Text>
-              {timelineItems.map((item, idx) => {
-                if (item.key === 'CHANGES_REQUESTED' && app.status !== 'CHANGES_REQUESTED') return null;
-                const isDone =
-                  app.status === 'APPROVED'
-                    ? true
-                    : item.key === 'CHANGES_REQUESTED'
-                    ? app.status === 'CHANGES_REQUESTED'
-                    : idx < activeIdx;
-                const isCurrent = TIMELINE_ORDER[activeIdx] === item.key;
+            <ApplicationTimelineCard status={app.status} t={t} colors={colors} styles={styles} />
 
-                return (
-                  <View key={item.key} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-                    <Ionicons
-                      name={isDone ? 'checkmark-circle' : isCurrent ? 'radio-button-on' : 'ellipse-outline'}
-                      size={22}
-                      color={
-                        item.key === 'CHANGES_REQUESTED' && isCurrent
-                          ? colors.warning
-                          : isDone
-                          ? colors.success
-                          : isCurrent
-                          ? colors.primary
-                          : colors.textMuted
-                      }
-                    />
-                    <View style={{ flex: 1, gap: 2, paddingBottom: 10 }}>
-                      <Text style={[styles.label, (isDone || isCurrent) && { color: colors.textPrimary }]}>
-                        {item.title}
-                      </Text>
-                      <Text style={styles.helperText}>{item.desc}</Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
+            {app.status !== 'REJECTED' && (
+              <Step5StoreEvidence
+                applicationId={app.id}
+                userId={user?.id || ''}
+                evidence={evidence}
+                embedded={true}
+                t={t}
+                colors={colors}
+                styles={styles}
+                onUpdateSlot={handleUpdateEvidenceSlot}
+              />
+            )}
 
             {app.status === 'APPROVED' && (
               <View style={styles.card}>

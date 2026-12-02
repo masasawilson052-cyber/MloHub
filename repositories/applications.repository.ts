@@ -68,6 +68,8 @@ export class ApplicationRepository {
       submittedAt: row.submitted_at || undefined,
       currentStep: typeof row.current_step === 'number' ? row.current_step : 1,
       uploadDocsLater: Boolean(row.upload_docs_later),
+      duplicateFlags: Array.isArray(row.duplicate_flags) ? row.duplicate_flags : [],
+      duplicateCheckedAt: row.duplicate_checked_at || null,
       restaurantId: row.restaurant_id || row.restaurantId || undefined,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),

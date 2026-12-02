@@ -12,6 +12,7 @@ import { Step1PhoneAndOwner } from '../../components/restaurant-signup/Step1Phon
 import { Step2BusinessDetails } from '../../components/restaurant-signup/Step2BusinessDetails';
 import { Step3LocationPin } from '../../components/restaurant-signup/Step3LocationPin';
 import { Step4DocumentsUpload } from '../../components/restaurant-signup/Step4DocumentsUpload';
+import { Step5StoreEvidence } from '../../components/restaurant-signup/Step5StoreEvidence';
 import { Step5ReviewSubmit } from '../../components/restaurant-signup/Step5ReviewSubmit';
 
 export default function RegisterRestaurantScreen() {
@@ -65,10 +66,10 @@ export default function RegisterRestaurantScreen() {
 
         <View style={styles.progressRow}>
           <Text style={styles.progressLabel}>
-            {t('signupStepOf')} {flow.step} / 5
+            {t('signupStepOf')} {flow.step} / 6
           </Text>
           <View style={styles.progressBarTrack}>
-            <View style={[styles.progressBarFill, { width: `${(flow.step / 5) * 100}%` }]} />
+            <View style={[styles.progressBarFill, { width: `${(flow.step / 6) * 100}%` }]} />
           </View>
           {flow.isSaving ? (
             <Text style={styles.savedBadge}>{t('signupSavingDraft')}</Text>
@@ -145,15 +146,31 @@ export default function RegisterRestaurantScreen() {
         )}
 
         {flow.step === 5 && (
+          <Step5StoreEvidence
+            applicationId={flow.draft.applicationId}
+            userId={flow.userId}
+            evidence={flow.evidence}
+            isSaving={flow.isSaving}
+            t={t}
+            colors={colors}
+            styles={styles}
+            onUpdateSlot={flow.onUpdateEvidenceSlot}
+            onBack={() => flow.setStep(4)}
+            onNext={() => flow.persistServerDraft(6)}
+          />
+        )}
+
+        {flow.step === 6 && (
           <Step5ReviewSubmit
             draft={flow.draft}
             docs={flow.docs}
+            evidence={flow.evidence}
             isSubmitting={flow.isSubmitting}
             t={t}
             colors={colors}
             styles={styles}
             onJumpToStep={flow.setStep}
-            onBack={() => flow.setStep(4)}
+            onBack={() => flow.setStep(5)}
             onSubmit={flow.handleSubmitApplication}
           />
         )}
