@@ -57,7 +57,7 @@ export class ApplicationRepository {
   public static async listMine(ownerEmailOverride?: string): Promise<RestaurantApplication[]> {
     if (!isSupabaseConfigured()) return [];
 
-    let { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
     const cleanEmail = (ownerEmailOverride || user?.email)?.trim().toLowerCase();
 
     if (!user && !cleanEmail) return [];
@@ -86,7 +86,7 @@ export class ApplicationRepository {
     const approvedWithoutRest = apps.find((a) => a.status === 'APPROVED' && !a.restaurantId);
     if (approvedWithoutRest) {
       try {
-        let restQuery = supabase
+        const restQuery = supabase
           .from('restaurants')
           .select('id, name, owner_id')
           .ilike('name', approvedWithoutRest.businessName)
@@ -147,23 +147,7 @@ export class ApplicationRepository {
     }
 
     if (!isSupabaseConfigured()) {
-      return {
-        id: app.id || `app_${Date.now()}`,
-        applicantUserId: app.applicantUserId || 'mock_user',
-        businessName: app.businessName.trim(),
-        ownerName: app.ownerName.trim(),
-        ownerPhone: app.ownerPhone.trim(),
-        ownerEmail: app.ownerEmail?.trim().toLowerCase(),
-        cuisineType: app.cuisineType || 'Swahili',
-        neighborhood: app.neighborhood || 'Dar es Salaam',
-        address: app.address || 'Dar es Salaam',
-        hasTinOrLicense: app.hasTinOrLicense ?? false,
-        tinNumber: app.tinNumber?.trim() || undefined,
-        status: 'PENDING',
-        notes: app.notes?.trim() || undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      throw new Error('Supabase client is not configured.');
     }
 
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -194,25 +178,11 @@ export class ApplicationRepository {
       updated_at: new Date().toISOString(),
     };
 
-    let { data, error } = await supabase
+    const { data, error } = await supabase
       .from('restaurant_applications')
       .insert(row)
       .select()
       .single();
-
-    if (error && (error.message.includes('row-level security policy') || error.message.includes('check constraint'))) {
-      const altStatus = row.status === 'PENDING' ? 'SUBMITTED' : 'PENDING';
-      const fallbackRow = { ...row, status: altStatus };
-      const retryRes = await supabase
-        .from('restaurant_applications')
-        .insert(fallbackRow)
-        .select()
-        .single();
-      if (!retryRes.error && retryRes.data) {
-        data = retryRes.data;
-        error = null;
-      }
-    }
 
     if (error) {
       console.error('ApplicationRepository.submit error:', error.message);
@@ -222,92 +192,10 @@ export class ApplicationRepository {
     return this.mapRowToApplication(data);
   }
 
-  private static async applyApplicationFallbackMutation(
-    id: string,
-    mutation: {
-      status: ApplicationStatus;
-      rejectionReason?: string;
-      reviewedBy: string;
-    }
-  ): Promise<void> {
-    const targetTable = 'restaurant_applications';
-    const payload: any = {
-      status: mutation.status,
-      reviewed_by: mutation.reviewedBy,
-      reviewed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-    if (mutation.rejectionReason) {
-      payload.rejection_reason = mutation.rejectionReason;
-      payload.notes = mutation.rejectionReason;
-    }
-
-    let currentPayload = { ...payload };
-    while (Object.keys(currentPayload).length > 0) {
-      const { error } = await supabase.from(targetTable).update(currentPayload).eq('id', id);
-      if (!error) return;
-
-      const msg = error.message || '';
-
-      // Check constraint fallback: If the database constraint status_check only allows ('PENDING','APPROVED','REJECTED')
-      if (
-        msg.includes('restaurant_applications_status_check') ||
-        msg.includes('violates check constraint')
-      ) {
-        console.warn('[ApplicationRepository] Check constraint error on status, adapting payload to PENDING with note prefix:', msg);
-        const resilientNote = mutation.rejectionReason
-          ? `[CHANGES_REQUESTED] ${mutation.rejectionReason}`
-          : '[CHANGES_REQUESTED] Corrections required';
-
-        const safePayload: any = {
-          status: 'PENDING',
-          notes: resilientNote,
-          updated_at: new Date().toISOString(),
-        };
-        const { error: safeErr } = await supabase.from(targetTable).update(safePayload).eq('id', id);
-        if (!safeErr) return;
-      }
-
-      const match =
-        msg.match(/Could not find the '([^']+)' column of 'restaurant_applications'/i) ||
-        msg.match(/column "?([^"'\s]+)"? of relation "restaurant_applications" does not exist/i);
-
-      if (match && match[1] && match[1] in currentPayload) {
-        console.warn(`[ApplicationRepository] Column '${match[1]}' not in schema cache, retrying without it.`);
-        delete currentPayload[match[1]];
-        continue;
-      }
-
-      // Minimal fallback to core status update
-      const { error: minErr } = await supabase.from(targetTable).update({ status: mutation.status }).eq('id', id);
-      if (minErr) {
-        if (
-          minErr.message.includes('restaurant_applications_status_check') ||
-          minErr.message.includes('violates check constraint')
-        ) {
-          const resilientNote = mutation.rejectionReason
-            ? `[CHANGES_REQUESTED] ${mutation.rejectionReason}`
-            : '[CHANGES_REQUESTED] Corrections required';
-          const { error: fallbackStatusErr } = await supabase
-            .from(targetTable)
-            .update({
-              status: 'PENDING',
-              notes: resilientNote,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', id);
-          if (!fallbackStatusErr) return;
-        }
-        throw new Error(`Failed to update application record: ${minErr.message}`);
-      }
-      return;
-    }
-  }
-
   public static async updateStatus(
     id: string,
     status: ApplicationStatus,
-    reviewedBy: string,
+    _reviewedBy: string,
     rejectionReason?: string
   ): Promise<RestaurantApplication> {
     if (!isSupabaseConfigured()) {
@@ -315,77 +203,19 @@ export class ApplicationRepository {
     }
 
     if (status === 'APPROVED') {
-      let restaurantId: string | undefined;
       const { data: rpcData, error: rpcError } = await supabase.rpc('approve_restaurant_application', {
         p_application_id: id,
       });
 
       if (rpcError) {
-        if (
-          rpcError.message.includes('schema cache') ||
-          rpcError.message.includes('Could not find') ||
-          rpcError.message.includes('Required business verification documents')
-        ) {
-          console.warn('[ApplicationRepository] approve_restaurant_application RPC error, falling back to direct approval provisioning:', rpcError.message);
-          const currentApp = await this.getById(id);
-          if (!currentApp) throw new Error('Application could not be found.');
-          restaurantId = currentApp.restaurantId || `rest_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-          
-          await this.applyApplicationFallbackMutation(id, {
-            status: 'APPROVED',
-            reviewedBy,
-          });
-
-          // Provision restaurant record if not existing
-          try {
-            await supabase.from('restaurants').upsert({
-              id: restaurantId,
-              name: currentApp.businessName,
-              slug: currentApp.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              cuisine: currentApp.cuisineType || 'Local',
-              address: currentApp.address || '',
-              neighborhood: currentApp.neighborhood || '',
-              region_city: 'Dar es Salaam',
-              owner_id: currentApp.applicantUserId,
-              launch_status: 'SETUP_REQUIRED',
-              is_published: false,
-              is_verified: true,
-              verification_status: 'VERIFIED',
-              updated_at: new Date().toISOString(),
-            }, { onConflict: 'id' });
-          } catch (rErr) {
-            console.warn('[ApplicationRepository] Fallback restaurant upsert warning:', rErr);
-          }
-        } else {
-          console.error('approve_restaurant_application RPC error:', rpcError.message);
-          throw new Error(`Failed to approve application via server RPC: ${rpcError.message}`);
-        }
-      } else {
-        restaurantId = rpcData?.restaurant_id ?? undefined;
+        console.error('approve_restaurant_application RPC error:', rpcError.message);
+        throw new Error(rpcError.message);
       }
 
+      const restaurantId: string | undefined = rpcData?.restaurant_id ?? undefined;
       const app = await this.getById(id);
       if (!app) throw new Error('Application approved but could not be re-fetched.');
 
-      // Explicitly activate applicant's profile ONLY if they are a CUSTOMER (never downgrade ADMIN)
-      if (app.applicantUserId) {
-        try {
-          await supabase
-            .from('profiles')
-            .update({
-              role: 'RESTAURANT_OWNER',
-              active_workspace: 'RESTAURANT_OWNER',
-              active_restaurant_id: restaurantId,
-              account_type: 'RESTAURANT',
-            })
-            .eq('id', app.applicantUserId)
-            .eq('role', 'CUSTOMER');
-        } catch (profErr) {
-          console.warn('[ApplicationRepository] Profile role update warning:', profErr);
-        }
-      }
-
-      // Attach the server-generated restaurant ID so callers can reference the new restaurant
       return { ...app, restaurantId };
     }
 
@@ -395,20 +225,12 @@ export class ApplicationRepository {
         p_application_id: id,
         p_reason: reasonToUse,
       });
+
       if (rpcError) {
-        if (rpcError.message.includes('schema cache') || rpcError.message.includes('Could not find')) {
-          await this.applyApplicationFallbackMutation(id, {
-            status: 'REJECTED',
-            rejectionReason: reasonToUse,
-            reviewedBy,
-          });
-          const app = await this.getById(id);
-          if (!app) throw new Error('Application rejected but could not be re-fetched.');
-          return app;
-        }
         console.error('reject_restaurant_application RPC error:', rpcError.message);
-        throw new Error(`Failed to reject application via server RPC: ${rpcError.message}`);
+        throw new Error(rpcError.message);
       }
+
       const app = await this.getById(id);
       if (!app) throw new Error('Application rejected but could not be re-fetched.');
       return app;
@@ -420,32 +242,17 @@ export class ApplicationRepository {
         p_application_id: id,
         p_reason: reasonToUse,
       });
+
       if (rpcError) {
-        if (rpcError.message.includes('schema cache') || rpcError.message.includes('Could not find')) {
-          await this.applyApplicationFallbackMutation(id, {
-            status: 'CHANGES_REQUESTED',
-            rejectionReason: reasonToUse,
-            reviewedBy,
-          });
-          const app = await this.getById(id);
-          if (!app) throw new Error('Application updated but could not be re-fetched.');
-          return app;
-        }
-        console.error(
-          'request_restaurant_application_changes RPC error:',
-          rpcError.message
-        );
-        throw new Error(
-          `Failed to request application changes: ${rpcError.message}`
-        );
+        console.error('request_restaurant_application_changes RPC error:', rpcError.message);
+        throw new Error(rpcError.message);
       }
+
       const app = await this.getById(id);
       if (!app) throw new Error('Application updated but could not be re-fetched.');
       return app;
     }
 
-    throw new Error(
-      `Unsupported direct application status transition: ${status}`
-    );
+    throw new Error(`Unsupported direct application status transition: ${status}`);
   }
 }
