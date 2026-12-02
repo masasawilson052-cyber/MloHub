@@ -42,8 +42,27 @@ export async function runStage3OnboardingTestSuite(): Promise<{ passed: number; 
     assert(fs.existsSync(filePath), `Target file exists: ${name} (${path.basename(filePath)})`);
   }
 
+  const readDirFiles = (relDir: string): string => {
+    const abs = path.resolve(__dirname, '..', relDir);
+    if (!fs.existsSync(abs)) return '';
+    return fs
+      .readdirSync(abs)
+      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .map((f) => fs.readFileSync(path.join(abs, f), 'utf8'))
+      .join('\n');
+  };
+
   const sources = {
-    registerRestaurant: fs.readFileSync(files.registerRestaurant, 'utf8'),
+    registerRestaurant:
+      fs.readFileSync(files.registerRestaurant, 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(__dirname, '../hooks/useRestaurantSignupFlow.ts'), 'utf8') +
+      '\n' +
+      readDirFiles('components/restaurant-signup') +
+      '\n' +
+      fs.readFileSync(path.resolve(__dirname, '../app/partner/application.tsx'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(__dirname, '../i18n/signup.en.ts'), 'utf8'),
     restaurantPortal: fs.readFileSync(files.restaurantPortal, 'utf8'),
     applicationsRepo: fs.readFileSync(files.applicationsRepo, 'utf8'),
     restaurantsRepo: fs.readFileSync(files.restaurantsRepo, 'utf8'),
@@ -66,9 +85,10 @@ export async function runStage3OnboardingTestSuite(): Promise<{ passed: number; 
     'register-restaurant.tsx has ZERO MloHubDB imports or references'
   );
 
-  // Calls ApplicationRepository.submit
+  // Calls ApplicationRepository.submit or submitDraft
   assert(
-    sources.registerRestaurant.includes('ApplicationRepository.submit'),
+    sources.registerRestaurant.includes('ApplicationRepository.submit') ||
+    sources.registerRestaurant.includes('ApplicationRepository.submitDraft'),
     'register-restaurant.tsx delegates application persistence to ApplicationRepository.submit'
   );
 
@@ -89,7 +109,8 @@ export async function runStage3OnboardingTestSuite(): Promise<{ passed: number; 
   assert(
     sources.registerRestaurant.includes('UNDER ADMIN REVIEW') ||
     sources.registerRestaurant.includes('submitted for administrator review') ||
-    sources.registerRestaurant.includes('Application Submitted Successfully'),
+    sources.registerRestaurant.includes('Application Submitted Successfully') ||
+    sources.registerRestaurant.includes('Under review'),
     'register-restaurant.tsx presents truthful under-review state'
   );
 

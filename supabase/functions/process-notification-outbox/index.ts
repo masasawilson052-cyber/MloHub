@@ -437,6 +437,62 @@ Deno.serve(async (req: Request) => {
             }
           }
         }
+        // 3c. APPLICATION_SUBMITTED APPLICANT SMS (behind SMS_ORDER_UPDATES_ENABLED + SMS_TEST_ALLOWLIST)
+        if (smsUpdatesEnabled && event.event_type === 'APPLICATION_SUBMITTED') {
+          const targetPhone = payload.owner_phone || profile?.phone;
+          if (targetPhone && (profile?.is_phone_verified || payload.owner_phone)) {
+            const norm = normalizePhone(String(targetPhone));
+            if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
+              const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
+              if (allowed) {
+                const rawText =
+                  userLocale === 'en'
+                    ? 'We have received your application. We will get back to you within 1 working day.'
+                    : 'Tumepokea ombi lako. Tutakujibu ndani ya siku 1 ya kazi.';
+                const { sanitized } = sanitizeGsm7(rawText);
+                const smsDedupeKey = `app_submitted:${event.aggregate_id}`;
+                const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+                const providerName = (Deno.env.get('SMS_PROVIDER') || 'BEEM').toUpperCase();
+
+                const { error: insertErr } = await admin.from('sms_logs').insert({
+                  id: smsLogId,
+                  order_id: null,
+                  recipient: norm.e164,
+                  carrier: norm.carrier,
+                  template_id: 'APPLICATION_SUBMITTED',
+                  provider: providerName,
+                  status: 'SENDING',
+                  dedupe_key: smsDedupeKey,
+                });
+
+                if (!insertErr) {
+                  try {
+                    const sendRes = await sendSms({ to: norm.e164, text: sanitized });
+                    if (sendRes.success) {
+                      await admin
+                        .from('sms_logs')
+                        .update({
+                          status: 'SENT',
+                          provider_message_id: sendRes.messageId,
+                          provider: sendRes.provider,
+                        })
+                        .eq('id', smsLogId);
+                      await admin
+                        .from('notification_deliveries')
+                        .update({ status: 'SENT', sent_at: new Date().toISOString() })
+                        .eq('idempotency_key', smsDedupeKey);
+                    } else {
+                      await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+                    }
+                  } catch (smsErr) {
+                    console.error('[SMS] Application submitted send failure:', smsErr);
+                    await admin.from('sms_logs').update({ status: 'FAILED' }).eq('id', smsLogId);
+                  }
+                }
+              }
+            }
+          }
+        }
       }
 
       const { error: processedError } = await admin

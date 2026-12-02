@@ -1,5 +1,7 @@
 import { portalEn } from '../i18n/portal.en';
 import { portalSw } from '../i18n/portal.sw';
+import { SIGNUP_EN } from '../i18n/signup.en';
+import { SIGNUP_SW } from '../i18n/signup.sw';
 
 export function runPortalI18nParityTests(): { passed: number; failed: number } {
   console.log('\n================================================================');
@@ -42,7 +44,24 @@ export function runPortalI18nParityTests(): { passed: number; failed: number } {
   check(portalSw.portalReady === 'Tayari', 'SW Ready === Tayari');
   check(portalSw.portalEarnings === 'Mapato', 'SW Earnings === Mapato');
 
-  console.log(`  ✓ Checked ${enKeys.length} portal EN/SW keys (${passed} passed, ${failed} failed)\n`);
+  // Verify restaurant signup & application status EN/SW key parity
+  const signupEnKeys = Object.keys(SIGNUP_EN).sort();
+  const signupSwKeys = Object.keys(SIGNUP_SW).sort();
+  check(
+    signupEnKeys.length === signupSwKeys.length && signupEnKeys.every((k, i) => k === signupSwKeys[i]),
+    `Exact key parity between signup.en.ts (${signupEnKeys.length}) and signup.sw.ts (${signupSwKeys.length})`
+  );
+  for (const key of signupEnKeys as (keyof typeof SIGNUP_EN)[]) {
+    const enVal = SIGNUP_EN[key];
+    const swVal = SIGNUP_SW[key];
+    check(typeof enVal === 'string' && enVal.trim().length > 0, `Signup EN key ${key} is non-empty`);
+    check(typeof swVal === 'string' && swVal.trim().length > 0, `Signup SW key ${key} is non-empty`);
+  }
+  check(SIGNUP_SW.appStatusPageTitle === 'Hali ya ombi', 'SW appStatusPageTitle === Hali ya ombi');
+
+  console.log(
+    `  ✓ Checked ${enKeys.length} portal + ${signupEnKeys.length} signup EN/SW keys (${passed} passed, ${failed} failed)\n`
+  );
   return { passed, failed };
 }
 

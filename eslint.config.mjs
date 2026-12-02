@@ -6,6 +6,10 @@ export default [
       'app/restaurant-portal/**/*.{ts,tsx}',
       'components/restaurant/**/*.{ts,tsx}',
       'hooks/restaurant/**/*.{ts,tsx}',
+      'components/restaurant-signup/**/*.{ts,tsx}',
+      'app/auth/register-restaurant.tsx',
+      'app/partner/**/*.{ts,tsx}',
+      'hooks/useRestaurantSignupFlow.ts',
     ],
     languageOptions: {
       parser: tsParser,

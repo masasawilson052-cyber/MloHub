@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "build": "expo export --platform web",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint --no-error-on-unmatched-pattern \"app/restaurant-portal/**/*.{ts,tsx}\" \"components/restaurant/**/*.{ts,tsx}\" \"hooks/restaurant/**/*.{ts,tsx}\" && tsx scripts/check-file-size.ts && tsc --noEmit",
+    "lint": "eslint --no-error-on-unmatched-pattern \"app/restaurant-portal/**/*.{ts,tsx}\" \"components/restaurant/**/*.{ts,tsx}\" \"hooks/restaurant/**/*.{ts,tsx}\" \"components/restaurant-signup/**/*.{ts,tsx}\" \"app/auth/register-restaurant.tsx\" \"app/partner/**/*.{ts,tsx}\" \"hooks/useRestaurantSignupFlow.ts\" && tsx scripts/check-file-size.ts && tsc --noEmit",
     "demo:audit": "tsx --require ./lib/e2eBootstrap.js scripts/demo-readiness-audit.ts",
     "test": "tsx tests/runAllSuites.ts",
     "test:repairs": "tsx tests/finalRepairBehavior.test.ts",

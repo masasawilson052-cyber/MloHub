@@ -41,7 +41,10 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n[1-2] Merchant Onboarding & Gate A Approval');
   const twoGateSql = readRel('supabase/migrations/20260928000100_restaurant_two_gate_lifecycle.sql');
-  const registerVendorSrc = readRel('app/auth/register-restaurant.tsx');
+  const registerVendorSrc =
+    readRel('app/auth/register-restaurant.tsx') +
+    '\n' +
+    readRel('hooks/useRestaurantSignupFlow.ts');
   const appRepoSrc = readRel('repositories/applications.repository.ts');
 
   for (const state of [

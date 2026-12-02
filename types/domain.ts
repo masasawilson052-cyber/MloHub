@@ -216,6 +216,9 @@ export interface RestaurantLaunchReadiness {
   criteria?: RestaurantLaunchReadinessCriteria;
 }
 
+export type RestaurantBusinessType = 'MAMA_LISHE' | 'RESTAURANT' | 'CAFE' | 'FAST_FOOD' | 'BAKERY';
+export type RestaurantServiceOffering = 'DELIVERY' | 'PICKUP' | 'DINE_IN';
+
 export interface RestaurantApplication {
   id: string;
   applicantUserId?: string;
@@ -226,7 +229,14 @@ export interface RestaurantApplication {
   cuisineType: string;
   neighborhood: string;
   address: string;
-  businessType?: string;
+  landmark?: string;
+  region?: string;
+  district?: string;
+  ward?: string;
+  latitude?: number;
+  longitude?: number;
+  businessType?: RestaurantBusinessType | string;
+  serviceOfferings?: RestaurantServiceOffering[];
   hasTinOrLicense: boolean;
   tinNumber?: string;
   licenseNumber?: string;
@@ -235,6 +245,10 @@ export interface RestaurantApplication {
   notes?: string;
   reviewedBy?: string;
   reviewedAt?: string;
+  phoneVerifiedAt?: string;
+  submittedAt?: string;
+  currentStep?: number;
+  uploadDocsLater?: boolean;
   /** Populated after approval — the ID of the restaurant record created by the server RPC. */
   restaurantId?: string;
   createdAt: string;

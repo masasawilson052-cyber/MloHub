@@ -46,7 +46,14 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
           .join('\n')
       : '';
   const files = {
-    regRestaurant: fs.readFileSync(path.join(projectRoot, 'app/auth/register-restaurant.tsx'), 'utf8'),
+    regRestaurant:
+      fs.readFileSync(path.join(projectRoot, 'app/auth/register-restaurant.tsx'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.join(projectRoot, 'hooks/useRestaurantSignupFlow.ts'), 'utf8') +
+      '\n' +
+      readDirSrc(path.join(projectRoot, 'components/restaurant-signup')) +
+      '\n' +
+      fs.readFileSync(path.join(projectRoot, 'i18n/signup.en.ts'), 'utf8'),
     adminPortal: fs.readFileSync(path.join(projectRoot, 'app/admin/index.tsx'), 'utf8'),
     portalIndex:
       fs.readFileSync(path.join(projectRoot, 'app/restaurant-portal/index.tsx'), 'utf8') +
@@ -78,8 +85,10 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
   // Step 2: Restaurant Application Submission
   // ---------------------------------------------------------------------------
   const step2 =
-    files.regRestaurant.includes('ApplicationRepository.submit') &&
-    files.regRestaurant.includes('Contact Phone Number') &&
+    (files.regRestaurant.includes('ApplicationRepository.submit') ||
+      files.regRestaurant.includes('ApplicationRepository.submitDraft')) &&
+    (files.regRestaurant.includes('Contact Phone Number') ||
+      files.regRestaurant.includes('Phone number')) &&
     !files.regRestaurant.includes('Reach thousands of diners');
   assert(step2, 2, 'Restaurant Application Submission', 'Application collected with truthful contact information and no exaggerated claims.');
 

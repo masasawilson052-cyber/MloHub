@@ -9,6 +9,7 @@ import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
 export const ALLOWED_OTP_PURPOSES = [
   'CUSTOMER_VERIFICATION',
   'CUSTOMER_REGISTRATION',
+  'RESTAURANT_SIGNUP',
   'PASSWORD_RESET',
   'LOGIN',
   'VENDOR_ACTIVATION',
@@ -16,7 +17,7 @@ export const ALLOWED_OTP_PURPOSES = [
 
 export type OtpPurpose = typeof ALLOWED_OTP_PURPOSES[number];
 const ALLOWED_PURPOSES_SET = new Set<string>(ALLOWED_OTP_PURPOSES);
-const PHONE_VERIFY_PURPOSES = new Set(['CUSTOMER_VERIFICATION', 'CUSTOMER_REGISTRATION']);
+const PHONE_VERIFY_PURPOSES = new Set(['CUSTOMER_VERIFICATION', 'CUSTOMER_REGISTRATION', 'RESTAURANT_SIGNUP']);
 
 function normalizePhone(raw: string): string {
   const digits = (raw || '').replace(/[^0-9]/g, '');
@@ -268,14 +269,26 @@ serve(async (req: Request) => {
 
     // 9. Update profiles with phone_verified_at ONLY for verification/registration purposes
     const nowIso = new Date().toISOString();
+    let accountExists = false;
     if (PHONE_VERIFY_PURPOSES.has(purpose)) {
-      const { error: profileError } = await supabase
+      const { data: existingProfile } = await supabase
         .from('profiles')
-        .update({ is_phone_verified: true, phone_verified_at: nowIso })
-        .eq('phone', normPhone);
+        .select('id')
+        .eq('phone', normPhone)
+        .limit(1)
+        .maybeSingle();
 
-      if (profileError) {
-        console.warn('Phone profile update notice:', profileError.message);
+      accountExists = Boolean(existingProfile?.id);
+
+      if (accountExists) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({ is_phone_verified: true, phone_verified_at: nowIso })
+          .eq('phone', normPhone);
+
+        if (profileError) {
+          console.warn('Phone profile update notice:', profileError.message);
+        }
       }
     }
 
@@ -285,6 +298,7 @@ serve(async (req: Request) => {
         message: 'Phone number verified successfully.',
         phoneVerifiedAt: nowIso,
         purpose: challenge.purpose,
+        accountExists,
       }),
       { status: 200, headers: { ...headers, 'Content-Type': 'application/json' } }
     );

@@ -10,6 +10,7 @@ import { normalizePhone, sendSms } from '../_shared/sms.ts';
 export const ALLOWED_OTP_PURPOSES = [
   'CUSTOMER_VERIFICATION',
   'CUSTOMER_REGISTRATION',
+  'RESTAURANT_SIGNUP',
   'PASSWORD_RESET',
   'LOGIN',
   'VENDOR_ACTIVATION',

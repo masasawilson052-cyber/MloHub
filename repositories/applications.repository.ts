@@ -1,5 +1,32 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { RestaurantApplication, ApplicationStatus } from '../types/domain';
+import {
+  RestaurantApplication,
+  ApplicationStatus,
+  RestaurantServiceOffering,
+} from '../types/domain';
+
+export interface ApplicationDraftFields {
+  owner_name?: string;
+  owner_phone?: string;
+  owner_email?: string;
+  business_name?: string;
+  business_type?: string;
+  cuisine_type?: string;
+  service_offerings?: RestaurantServiceOffering[];
+  neighborhood?: string;
+  address?: string;
+  landmark?: string;
+  region?: string;
+  district?: string;
+  ward?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  has_tin_or_license?: boolean;
+  tin_number?: string;
+  notes?: string;
+  current_step?: number;
+  upload_docs_later?: boolean;
+}
 
 export class ApplicationRepository {
   private static mapRowToApplication(row: any): RestaurantApplication {
@@ -14,23 +41,34 @@ export class ApplicationRepository {
     return {
       id: row.id,
       applicantUserId: row.applicant_user_id,
-      businessName: row.business_name,
-      ownerName: row.owner_name,
-      ownerPhone: row.owner_phone,
-      ownerEmail: row.owner_email,
+      businessName: row.business_name || '',
+      ownerName: row.owner_name || '',
+      ownerPhone: row.owner_phone || '',
+      ownerEmail: row.owner_email || undefined,
       cuisineType: row.cuisine_type || '',
       neighborhood: row.neighborhood || '',
       address: row.address || '',
-      businessType: row.business_type,
+      landmark: row.landmark || undefined,
+      region: row.region || undefined,
+      district: row.district || undefined,
+      ward: row.ward || undefined,
+      latitude: row.latitude !== null && row.latitude !== undefined ? Number(row.latitude) : undefined,
+      longitude: row.longitude !== null && row.longitude !== undefined ? Number(row.longitude) : undefined,
+      businessType: row.business_type || 'RESTAURANT',
+      serviceOfferings: Array.isArray(row.service_offerings) ? row.service_offerings : ['DELIVERY', 'PICKUP'],
       hasTinOrLicense: row.has_tin_or_license ?? false,
-      tinNumber: row.tin_number,
-      licenseNumber: row.business_license_number,
+      tinNumber: row.tin_number || undefined,
+      licenseNumber: row.business_license_number || undefined,
       status,
       rejectionReason,
       notes: row.notes || undefined,
-      reviewedBy: row.reviewed_by,
-      reviewedAt: row.reviewed_at,
-      restaurantId: row.restaurant_id || row.restaurantId,
+      reviewedBy: row.reviewed_by || undefined,
+      reviewedAt: row.reviewed_at || undefined,
+      phoneVerifiedAt: row.phone_verified_at || undefined,
+      submittedAt: row.submitted_at || undefined,
+      currentStep: typeof row.current_step === 'number' ? row.current_step : 1,
+      uploadDocsLater: Boolean(row.upload_docs_later),
+      restaurantId: row.restaurant_id || row.restaurantId || undefined,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),
     };
@@ -74,7 +112,7 @@ export class ApplicationRepository {
       query = query.ilike('owner_email', cleanEmail);
     }
 
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query.order('updated_at', { ascending: false });
     if (error) {
       console.error('ApplicationRepository.listMine error:', error.message);
       return [];
@@ -82,7 +120,6 @@ export class ApplicationRepository {
 
     const apps = (data || []).map((r) => this.mapRowToApplication(r));
 
-    // Resolve restaurant ID for approved applications if missing on row
     const approvedWithoutRest = apps.find((a) => a.status === 'APPROVED' && !a.restaurantId);
     if (approvedWithoutRest) {
       try {
@@ -133,22 +170,71 @@ export class ApplicationRepository {
     return data ? this.mapRowToApplication(data) : null;
   }
 
-  public static async submit(
-    app: Partial<RestaurantApplication>
+  /**
+   * Saves a server-side application draft via save_restaurant_application_draft RPC.
+   * Only callable by the applicant while status is DRAFT or CHANGES_REQUESTED.
+   */
+  public static async saveDraft(
+    applicationId: string | null,
+    fields: ApplicationDraftFields
   ): Promise<RestaurantApplication> {
-    if (!app.businessName?.trim()) {
-      throw new Error('Business name is required.');
-    }
-    if (!app.ownerName?.trim()) {
-      throw new Error('Owner name is required.');
-    }
-    if (!app.ownerPhone?.trim()) {
-      throw new Error('Owner phone number is required.');
-    }
-
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
     }
+
+    const { data, error } = await supabase.rpc('save_restaurant_application_draft', {
+      p_application_id: applicationId,
+      p_fields: fields,
+    });
+
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to save application draft.');
+    }
+
+    return this.mapRowToApplication(data);
+  }
+
+  /**
+   * Submits a server-side draft via submit_restaurant_application RPC.
+   * Server validates verified phone, map pin inside service area, and required fields.
+   */
+  public static async submitDraft(applicationId: string): Promise<{
+    success: boolean;
+    alreadySubmitted: boolean;
+    applicationId: string;
+    status: ApplicationStatus;
+    submittedAt?: string;
+    dedupeKey?: string;
+  }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+
+    const { data, error } = await supabase.rpc('submit_restaurant_application', {
+      p_application_id: applicationId,
+    });
+
+    if (error || !data?.success) {
+      throw new Error(error?.message || 'Failed to submit application.');
+    }
+
+    return {
+      success: true,
+      alreadySubmitted: Boolean(data.already_submitted),
+      applicationId: data.application_id,
+      status: (data.status || 'SUBMITTED') as ApplicationStatus,
+      submittedAt: data.submitted_at,
+      dedupeKey: data.dedupe_key,
+    };
+  }
+
+  public static async submit(
+    app: Partial<RestaurantApplication>
+  ): Promise<RestaurantApplication> {
+    if (!app.businessName?.trim()) throw new Error('Business name is required.');
+    if (!app.ownerName?.trim()) throw new Error('Owner name is required.');
+    if (!app.ownerPhone?.trim()) throw new Error('Owner phone number is required.');
+    if (!isSupabaseConfigured()) throw new Error('Supabase client is not configured.');
 
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) {
@@ -159,15 +245,13 @@ export class ApplicationRepository {
     }
 
     const appId = app.id || `app_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const cleanEmail = app.ownerEmail?.trim().toLowerCase() || null;
-
     const row = {
       id: appId,
       applicant_user_id: user.id,
       business_name: app.businessName.trim(),
       owner_name: app.ownerName.trim(),
       owner_phone: app.ownerPhone.trim(),
-      owner_email: cleanEmail,
+      owner_email: app.ownerEmail?.trim().toLowerCase() || null,
       cuisine_type: app.cuisineType?.trim() || null,
       neighborhood: app.neighborhood?.trim() || null,
       address: app.address?.trim() || null,

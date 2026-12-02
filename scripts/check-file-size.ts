@@ -14,6 +14,12 @@ const TARGET_DIRS = [
   'hooks/restaurant',
 ];
 
+const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
+  { path: 'components/restaurant-signup', maxLines: 300, isDir: true },
+  { path: 'app/auth/register-restaurant.tsx', maxLines: 200 },
+  { path: 'app/partner/application.tsx', maxLines: 300 },
+];
+
 // Explicitly documented untouched legacy files (see docs/tech-debt.md)
 const LEGACY_ALLOWLIST = new Set<string>([
   'components/restaurant/IncomingOrdersPanel.tsx',
@@ -46,7 +52,7 @@ function countLines(relPath: string): number {
 }
 
 const files = TARGET_DIRS.flatMap(walkTsFiles).sort();
-const violations: { file: string; lines: number }[] = [];
+const violations: { file: string; lines: number; limit: number }[] = [];
 const legacyOver: { file: string; lines: number }[] = [];
 
 for (const file of files) {
@@ -55,19 +61,31 @@ for (const file of files) {
     if (LEGACY_ALLOWLIST.has(file)) {
       legacyOver.push({ file, lines });
     } else {
-      violations.push({ file, lines });
+      violations.push({ file, lines, limit: MAX_LINES });
+    }
+  }
+}
+
+let signupFileCount = 0;
+for (const rule of SIGNUP_LIMITS) {
+  const targets = rule.isDir ? walkTsFiles(rule.path) : [rule.path];
+  for (const file of targets) {
+    signupFileCount++;
+    const lines = countLines(file);
+    if (lines > rule.maxLines) {
+      violations.push({ file, lines, limit: rule.maxLines });
     }
   }
 }
 
 if (violations.length > 0) {
-  console.error(`File-size check FAILED (limit: ${MAX_LINES} lines):`);
+  console.error('File-size check FAILED:');
   for (const v of violations) {
-    console.error(`  - ${v.file}: ${v.lines} lines`);
+    console.error(`  - ${v.file}: ${v.lines} lines (limit: ${v.limit})`);
   }
   process.exit(1);
 }
 
 console.log(
-  `File-size check PASSED: ${files.length - legacyOver.length} governed files <= ${MAX_LINES} lines (${legacyOver.length} legacy files tracked in docs/tech-debt.md).`
+  `File-size check PASSED: ${files.length - legacyOver.length} portal files <= ${MAX_LINES} lines, ${signupFileCount} signup files within 200/300 limits (${legacyOver.length} legacy files tracked in docs/tech-debt.md).`
 );

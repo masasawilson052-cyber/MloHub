@@ -2,10 +2,13 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { DishTrustBadgeCode } from '../types/trust';
 import { portalEn, PortalTranslations } from '../i18n/portal.en';
 import { portalSw } from '../i18n/portal.sw';
+import { SIGNUP_EN } from '../i18n/signup.en';
+import { SIGNUP_SW } from '../i18n/signup.sw';
 
+export type SignupTranslations = Record<keyof typeof SIGNUP_EN, string>;
 export type Language = 'en' | 'sw';
 
-export interface Translations extends PortalTranslations {
+export interface Translations extends PortalTranslations, SignupTranslations {
   // Tabs
   tabHome: string;
   tabExplore: string;
@@ -526,6 +529,7 @@ export interface Translations extends PortalTranslations {
 export const TRANSLATIONS: Record<Language, Translations> = {
   en: {
     ...portalEn,
+    ...SIGNUP_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',
@@ -1044,6 +1048,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   },
   sw: {
     ...portalSw,
+    ...SIGNUP_SW,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',
