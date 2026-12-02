@@ -1,133 +1,188 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
   ScrollView,
   TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
-import { RestaurantApplicationEntity } from '../../db/types';
-import { ApplicationDetail } from './ApplicationDetail';
-
+import { Spacing, Radii, Shadows } from '../../constants/theme';
+import { RestaurantApplication, RequestedChangeItem } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
+import { ApplicationDetail } from './ApplicationDetail';
+import { computeApplicationWaitSla } from './application-review/reviewReasons';
 
-import { ThemeColors, lightColors } from '../../theme/palettes';
-let colors: ThemeColors = lightColors;
-
-type AppFilterStatus = 'ALL' | 'PENDING' | 'CHANGES_REQUESTED' | 'APPROVED' | 'REJECTED';
+type QueueFilter = 'NEW' | 'CHANGES_REQUESTED' | 'FLAGGED' | 'APPROVED' | 'REJECTED' | 'ALL';
 
 interface ApplicationsQueueProps {
-  applications: RestaurantApplicationEntity[];
+  applications: RestaurantApplication[];
   onApprove: (appId: string) => Promise<void>;
   onReject: (appId: string, reason: string) => Promise<void>;
-  onRequestChanges?: (appId: string, note: string) => Promise<void>;
+  onRequestChanges?: (appId: string, note: string, items?: RequestedChangeItem[]) => Promise<void>;
+  onInspectRestaurant?: (restaurantId: string) => void;
   language?: 'en' | 'sw';
 }
+
+const isNewWaiting = (status: string) =>
+  status === 'PENDING' || status === 'SUBMITTED' || status === 'UNDER_REVIEW';
 
 export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
   applications,
   onApprove,
   onReject,
   onRequestChanges,
+  onInspectRestaurant,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
-  const [selectedFilter, setSelectedFilter] = useState<AppFilterStatus>('PENDING');
+  const { colors } = useTheme();
+  const [selectedFilter, setSelectedFilter] = useState<QueueFilter>('NEW');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeApp, setActiveApp] = useState<RestaurantApplicationEntity | null>(null);
+  const [activeAppId, setActiveAppId] = useState<string | null>(null);
 
-  const filteredApps = applications.filter((app) => {
-    const isPending = app.status === 'PENDING' || app.status === 'SUBMITTED' || app.status === 'UNDER_REVIEW';
-    const matchesFilter =
-      selectedFilter === 'ALL' ||
-      (selectedFilter === 'PENDING' && isPending) ||
-      app.status === selectedFilter;
+  const activeApp = useMemo(
+    () => (activeAppId ? applications.find((a) => a.id === activeAppId) || null : null),
+    [applications, activeAppId]
+  );
 
+  const counts = useMemo(
+    () => ({
+      NEW: applications.filter((a) => isNewWaiting(a.status)).length,
+      CHANGES_REQUESTED: applications.filter((a) => a.status === 'CHANGES_REQUESTED').length,
+      FLAGGED: applications.filter((a) => (a.duplicateFlags?.length || 0) > 0).length,
+      APPROVED: applications.filter((a) => a.status === 'APPROVED').length,
+      REJECTED: applications.filter((a) => a.status === 'REJECTED').length,
+      ALL: applications.length,
+    }),
+    [applications]
+  );
+
+  // Oldest first (SLA review priority)
+  const filteredApps = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
-    const matchesSearch =
-      !query ||
-      app.businessName.toLowerCase().includes(query) ||
-      app.ownerName.toLowerCase().includes(query) ||
-      app.ownerPhone.includes(query) ||
-      app.neighborhood.toLowerCase().includes(query);
+    return applications
+      .filter((app) => {
+        const matchesFilter =
+          selectedFilter === 'ALL' ||
+          (selectedFilter === 'NEW' && isNewWaiting(app.status)) ||
+          (selectedFilter === 'FLAGGED' && (app.duplicateFlags?.length || 0) > 0) ||
+          app.status === selectedFilter;
 
-    return matchesFilter && matchesSearch;
-  });
+        if (!matchesFilter) return false;
+        if (!query) return true;
+        return (
+          (app.businessName || '').toLowerCase().includes(query) ||
+          (app.ownerName || '').toLowerCase().includes(query) ||
+          (app.ownerPhone || '').includes(query) ||
+          (app.neighborhood || '').toLowerCase().includes(query)
+        );
+      })
+      .sort((a, b) => {
+        const ta = new Date(a.submittedAt || a.createdAt).getTime();
+        const tb = new Date(b.submittedAt || b.createdAt).getTime();
+        return ta - tb;
+      });
+  }, [applications, selectedFilter, searchQuery]);
 
-  const pendingCount = applications.filter(
-    (a) => a.status === 'PENDING' || a.status === 'SUBMITTED' || a.status === 'UNDER_REVIEW'
-  ).length;
-  const changesRequestedCount = applications.filter((a) => a.status === 'CHANGES_REQUESTED').length;
-  const approvedCount = applications.filter((a) => a.status === 'APPROVED').length;
-  const rejectedCount = applications.filter((a) => a.status === 'REJECTED').length;
+  const filterTabs: { id: QueueFilter; labelEn: string; labelSw: string; count: number }[] = [
+    { id: 'NEW', labelEn: 'New', labelSw: 'Mpya', count: counts.NEW },
+    { id: 'CHANGES_REQUESTED', labelEn: 'Changes sent back', labelSw: 'Yaliyorudishwa', count: counts.CHANGES_REQUESTED },
+    { id: 'FLAGGED', labelEn: 'Flagged duplicates', labelSw: 'Alama za nakala', count: counts.FLAGGED },
+    { id: 'APPROVED', labelEn: 'Approved', labelSw: 'Yaliyoidhinishwa', count: counts.APPROVED },
+    { id: 'REJECTED', labelEn: 'Rejected', labelSw: 'Yaliyokataliwa', count: counts.REJECTED },
+    { id: 'ALL', labelEn: 'All', labelSw: 'Yote', count: counts.ALL },
+  ];
 
   return (
-    <View style={styles.container}>
-      {/* Header & Stats */}
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.title}>
-            {language === 'sw' ? 'Maombi ya Migahawa na Vibanda' : 'Restaurant Applications Queue (Gate A)'}
-          </Text>
-          <Text style={styles.subtitle}>
-            Review registration submissions, verify TIN credentials, and provision owner access.
-          </Text>
-        </View>
+    <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
+      <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.sm }}>
+        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.textPrimary }}>
+          {language === 'sw' ? 'Foleni ya Ukaguzi wa Maombi' : 'Application Review Queue'}
+        </Text>
+        <Text style={{ fontSize: 12.5, color: colors.textSecondary, marginTop: 2 }}>
+          {language === 'sw'
+            ? 'Ya zamani zaidi kwanza • Lengo: uamuzi ndani ya siku 1 ya kazi'
+            : 'Oldest first • SLA target: decision within 1 working day'}
+        </Text>
       </View>
 
-      {/* Filter Tabs & Search */}
-      <View style={styles.controlsRow}>
-        <View style={styles.filterPills}>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedFilter === 'PENDING' && styles.filterPillActive]}
-            onPress={() => setSelectedFilter('PENDING')}
-          >
-            <Text style={[styles.filterPillText, selectedFilter === 'PENDING' && styles.filterPillTextActive]}>
-              Pending ({pendingCount})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedFilter === 'CHANGES_REQUESTED' && styles.filterPillActive]}
-            onPress={() => setSelectedFilter('CHANGES_REQUESTED')}
-          >
-            <Text style={[styles.filterPillText, selectedFilter === 'CHANGES_REQUESTED' && styles.filterPillTextActive]}>
-              Changes Requested ({changesRequestedCount})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedFilter === 'ALL' && styles.filterPillActive]}
-            onPress={() => setSelectedFilter('ALL')}
-          >
-            <Text style={[styles.filterPillText, selectedFilter === 'ALL' && styles.filterPillTextActive]}>
-              All ({applications.length})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedFilter === 'APPROVED' && styles.filterPillActive]}
-            onPress={() => setSelectedFilter('APPROVED')}
-          >
-            <Text style={[styles.filterPillText, selectedFilter === 'APPROVED' && styles.filterPillTextActive]}>
-              Approved ({approvedCount})
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.filterPill, selectedFilter === 'REJECTED' && styles.filterPillActive]}
-            onPress={() => setSelectedFilter('REJECTED')}
-          >
-            <Text style={[styles.filterPillText, selectedFilter === 'REJECTED' && styles.filterPillTextActive]}>
-              Rejected ({rejectedCount})
-            </Text>
-          </TouchableOpacity>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: Spacing.lg,
+          paddingBottom: Spacing.sm,
+          gap: 8,
+        }}
+      >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {filterTabs.map((tab) => {
+            const active = selectedFilter === tab.id;
+            const isFlagTab = tab.id === 'FLAGGED' && tab.count > 0;
+            return (
+              <TouchableOpacity
+                key={tab.id}
+                style={{
+                  paddingHorizontal: 11,
+                  paddingVertical: 6,
+                  borderRadius: Radii.full,
+                  backgroundColor: active
+                    ? isFlagTab
+                      ? colors.danger
+                      : colors.primary
+                    : isFlagTab
+                    ? colors.dangerSoft
+                    : colors.card,
+                  borderWidth: 1,
+                  borderColor: active
+                    ? isFlagTab
+                      ? colors.danger
+                      : colors.primary
+                    : isFlagTab
+                    ? colors.danger
+                    : colors.border,
+                }}
+                onPress={() => setSelectedFilter(tab.id)}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: '700',
+                    color: active
+                      ? colors.onPrimary
+                      : isFlagTab
+                      ? colors.danger
+                      : colors.textSecondary,
+                  }}
+                >
+                  {language === 'sw' ? tab.labelSw : tab.labelEn} ({tab.count})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <View style={styles.searchBar}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: colors.card,
+            borderRadius: Radii.md,
+            borderWidth: 1,
+            borderColor: colors.border,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            minWidth: 210,
+            gap: 6,
+          }}
+        >
           <Ionicons name="search" size={16} color={colors.textMuted} />
           <TextInput
-            style={styles.searchInput}
-            placeholder="Search business, owner, phone..."
+            style={{ flex: 1, fontSize: 12.5, color: colors.textPrimary, padding: 0 }}
+            placeholder={language === 'sw' ? 'Tafuta mgahawa, mmiliki, simu...' : 'Search restaurant, owner, phone...'}
+            placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -139,83 +194,72 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
         </View>
       </View>
 
-      {/* Applications List */}
-      <ScrollView contentContainerStyle={styles.listContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: Spacing.lg, gap: 12 }}>
         {filteredApps.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="documents-outline" size={48} color={colors.textMuted} />
-            <Text style={styles.emptyTitle}>No Applications Found</Text>
-            <Text style={styles.emptySubtitle}>
-              {selectedFilter === 'PENDING'
-                ? 'All pending restaurant applications have been resolved!'
-                : 'No records matching the selected filter or search term.'}
+          <View style={{ alignItems: 'center', paddingVertical: 48, gap: 8 }}>
+            <Ionicons name="documents-outline" size={44} color={colors.textMuted} />
+            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.textSecondary }}>
+              {language === 'sw' ? 'Hakuna maombi kwenye kichujio hiki' : 'No applications in this view'}
             </Text>
           </View>
         ) : (
-          <View style={styles.cardsGrid}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
             {filteredApps.map((app) => {
-              const isPending = app.status === 'PENDING';
-              const isApproved = app.status === 'APPROVED';
-              const isRejected = app.status === 'REJECTED';
+              const sla = computeApplicationWaitSla(app.submittedAt || app.createdAt);
+              const slaColor = sla.severity === 'danger' ? colors.danger : sla.severity === 'warning' ? colors.warning : colors.textSecondary;
+              const slaBg = sla.severity === 'danger' ? colors.dangerSoft : sla.severity === 'warning' ? colors.warningSoft : colors.surface;
+              const flagCount = app.duplicateFlags?.length || 0;
 
               return (
                 <TouchableOpacity
                   key={app.id}
-                  style={styles.appCard}
-                  onPress={() => setActiveApp(app)}
+                  style={{ flex: 1, minWidth: 290, backgroundColor: colors.card, borderRadius: Radii.lg, borderWidth: 1, borderColor: flagCount > 0 ? colors.danger : colors.border, padding: 14, gap: 8, ...Shadows.sm }}
+                  onPress={() => setActiveAppId(app.id)}
                 >
-                  <View style={styles.cardHeader}>
-                    <View style={styles.titleArea}>
-                      <Text style={styles.businessName} numberOfLines={1}>
-                        {app.businessName}
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
+                        {app.businessName || app.id}
                       </Text>
-                      <Text style={styles.cuisineText}>{app.cuisineType} • {app.neighborhood}</Text>
+                      <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                        {[app.businessType, app.cuisineType, app.neighborhood].filter(Boolean).join(' • ')}
+                      </Text>
                     </View>
-                    <View
-                      style={[
-                        styles.cardStatusBadge,
-                        isApproved
-                          ? styles.badgeApproved
-                          : isRejected
-                          ? styles.badgeRejected
-                          : styles.badgePending,
-                      ]}
-                    >
-                      <Text style={styles.cardStatusText}>{app.status}</Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.cardDivider} />
-
-                  <View style={styles.cardBody}>
-                    <View style={styles.metaRow}>
-                      <Ionicons name="person-outline" size={14} color={colors.textSecondary} />
-                      <Text style={styles.metaText}>{app.ownerName}</Text>
-                    </View>
-                    <View style={styles.metaRow}>
-                      <Ionicons name="call-outline" size={14} color={colors.textSecondary} />
-                      <Text style={styles.metaText}>{app.ownerPhone}</Text>
-                    </View>
-                    <View style={styles.metaRow}>
-                      <Ionicons
-                        name={app.hasTinOrLicense ? 'shield-checkmark' : 'shield-outline'}
-                        size={14}
-                        color={app.hasTinOrLicense ? '#059669' : colors.textMuted}
-                      />
-                      <Text style={styles.metaText}>
-                        {app.hasTinOrLicense ? 'TIN / Official License On File' : 'Informal / Basic Vendor'}
+                    <View style={{ backgroundColor: isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED' ? slaBg : colors.surface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED' ? slaColor : colors.textSecondary }}>
+                        {isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED'
+                          ? language === 'sw' ? sla.labelSw : sla.labelEn
+                          : app.status}
                       </Text>
                     </View>
                   </View>
 
-                  <View style={styles.cardFooter}>
-                    <Text style={styles.dateText}>
-                      Submitted {new Date(app.createdAt).toLocaleDateString()}
+                  {flagCount > 0 && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.dangerSoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radii.sm }}>
+                      <Ionicons name="warning" size={14} color={colors.danger} />
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+                        {flagCount} {language === 'sw' ? 'alama za nakala' : 'duplicate flag(s)'}
+                      </Text>
+                    </View>
+                  )}
+
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Ionicons name="person-outline" size={14} color={colors.textSecondary} />
+                    <Text style={{ fontSize: 12.5, color: colors.textPrimary, fontWeight: '600' }}>
+                      {app.ownerName} • {app.ownerPhone}
                     </Text>
-                    <View style={styles.viewAction}>
-                      <Text style={styles.viewActionText}>Inspect</Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.primary} />
-                    </View>
+                    {app.phoneVerifiedAt ? (
+                      <Ionicons name="checkmark-circle" size={14} color={colors.success} />
+                    ) : null}
+                  </View>
+
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                    <Text style={{ fontSize: 11, color: colors.textMuted }}>
+                      {new Date(app.submittedAt || app.createdAt).toLocaleDateString()}
+                    </Text>
+                    <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
+                      {language === 'sw' ? 'Kagua →' : 'Review →'}
+                    </Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -224,203 +268,20 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
         )}
       </ScrollView>
 
-      {/* Detail Modal */}
       <ApplicationDetail
         application={activeApp}
-        visible={!!activeApp}
-        onClose={() => setActiveApp(null)}
+        visible={Boolean(activeApp)}
+        onClose={() => setActiveAppId(null)}
         onApprove={onApprove}
         onReject={onReject}
         onRequestChanges={onRequestChanges}
+        onInspectApplication={(targetAppId) => setActiveAppId(targetAppId)}
+        onInspectRestaurant={(restId) => {
+          setActiveAppId(null);
+          onInspectRestaurant?.(restId);
+        }}
         language={language}
       />
     </View>
   );
 };
-
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.appBackground,
-  },
-  headerRow: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.sm,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  controlsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    gap: Spacing.sm,
-  },
-  filterPills: {
-    flexDirection: 'row',
-    gap: Spacing.xs,
-    flexWrap: 'wrap',
-  },
-  filterPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: Radii.full,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  filterPillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  filterPillTextActive: {
-    color: colors.onPrimary,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 6,
-    minWidth: 220,
-    gap: 6,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 12,
-    color: colors.textPrimary,
-    padding: 0,
-  },
-  listContainer: {
-    padding: Spacing.lg,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.xxl * 2,
-    gap: Spacing.sm,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: colors.textMuted,
-    textAlign: 'center',
-    maxWidth: 320,
-  },
-  cardsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.md,
-  },
-  appCard: {
-    flex: 1,
-    minWidth: 300,
-    backgroundColor: colors.card,
-    borderRadius: Radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: Spacing.md,
-    gap: Spacing.sm,
-    ...Shadows.sm,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: Spacing.xs,
-  },
-  titleArea: {
-    flex: 1,
-  },
-  businessName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  cuisineText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  cardStatusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radii.full,
-  },
-  badgePending: {
-    backgroundColor: colors.warningSoft,
-  },
-  badgeApproved: {
-    backgroundColor: colors.successSoft,
-  },
-  badgeRejected: {
-    backgroundColor: colors.dangerSoft,
-  },
-  cardStatusText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    color: colors.textPrimary,
-  },
-  cardDivider: {
-    height: 1,
-    backgroundColor: colors.surfaceInteractive,
-  },
-  cardBody: {
-    gap: 4,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  metaText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
-  cardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  dateText: {
-    fontSize: 11,
-    color: colors.textMuted,
-  },
-  viewAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  viewActionText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-});
-let styles = createStyles(lightColors);

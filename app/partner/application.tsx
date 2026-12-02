@@ -18,6 +18,7 @@ import {
 import { createSignupStyles } from '../../components/restaurant-signup/signupStyles';
 import { Step5StoreEvidence } from '../../components/restaurant-signup/Step5StoreEvidence';
 import { ApplicationTimelineCard } from '../../components/restaurant-signup/ApplicationTimelineCard';
+import { PartnerChangesFixCard } from '../../components/restaurant-signup/PartnerChangesFixCard';
 import {
   StoreEvidenceSlotMap,
   StoreEvidenceSlotStatus,
@@ -164,21 +165,27 @@ export default function PartnerApplicationStatusScreen() {
               )}
 
               {app.status === 'CHANGES_REQUESTED' && (
-                <View style={styles.warningBox}>
-                  <Text style={styles.bannerTitle}>{t('appStatusChangesBoxTitle')}</Text>
-                  {app.rejectionReason ? <Text style={styles.warningText}>• {app.rejectionReason}</Text> : null}
-                  {rejectedDocs.map((d) => (
-                    <Text key={d.id} style={styles.warningText}>
-                      • {d.documentType}: {d.rejectionReason || t('appStatusStepChangesDesc')}
-                    </Text>
-                  ))}
-                  <TouchableOpacity
-                    style={[styles.primaryBtn, { marginTop: 6 }]}
-                    onPress={() => router.replace('/auth/register-restaurant')}
-                  >
-                    <Text style={styles.primaryBtnText}>{t('appStatusFixAndContinueBtn')}</Text>
-                  </TouchableOpacity>
-                </View>
+                <PartnerChangesFixCard
+                  applicationId={app.id}
+                  userId={user?.id || ''}
+                  items={
+                    (app.requestedChangeItems && app.requestedChangeItems.length > 0)
+                      ? app.requestedChangeItems
+                      : rejectedDocs.map((d) => ({
+                          kind: 'DOCUMENT' as const,
+                          key: d.documentType,
+                          item_id: d.id,
+                          reason: d.rejectionReason || t('appStatusStepChangesDesc'),
+                        }))
+                  }
+                  fallbackReason={app.rejectionReason}
+                  language={lang}
+                  t={t}
+                  colors={colors}
+                  styles={styles}
+                  onResubmitted={() => loadStatus(true)}
+                  onOpenFullForm={() => router.replace('/auth/register-restaurant')}
+                />
               )}
 
               {app.status === 'REJECTED' && (

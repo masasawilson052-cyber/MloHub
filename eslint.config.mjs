@@ -10,6 +10,9 @@ export default [
       'app/auth/register-restaurant.tsx',
       'app/partner/**/*.{ts,tsx}',
       'hooks/useRestaurantSignupFlow.ts',
+      'components/admin/ApplicationDetail.tsx',
+      'components/admin/ApplicationsQueue.tsx',
+      'components/admin/application-review/**/*.{ts,tsx}',
     ],
     languageOptions: {
       parser: tsParser,

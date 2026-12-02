@@ -437,8 +437,16 @@ Deno.serve(async (req: Request) => {
             }
           }
         }
-        // 3c. APPLICATION_SUBMITTED APPLICANT SMS (behind SMS_ORDER_UPDATES_ENABLED + SMS_TEST_ALLOWLIST)
-        if (smsUpdatesEnabled && event.event_type === 'APPLICATION_SUBMITTED') {
+        // 3c. APPLICATION LIFECYCLE APPLICANT SMS (behind SMS_ORDER_UPDATES_ENABLED + SMS_TEST_ALLOWLIST)
+        if (
+          smsUpdatesEnabled &&
+          [
+            'APPLICATION_SUBMITTED',
+            'APPLICATION_APPROVED',
+            'APPLICATION_CHANGES_REQUESTED',
+            'APPLICATION_REJECTED',
+          ].includes(event.event_type)
+        ) {
           const targetPhone = payload.owner_phone || profile?.phone;
           if (targetPhone && (profile?.is_phone_verified || payload.owner_phone)) {
             const norm = normalizePhone(String(targetPhone));
@@ -446,11 +454,16 @@ Deno.serve(async (req: Request) => {
               const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
               if (allowed) {
                 const rawText =
-                  userLocale === 'en'
-                    ? 'We have received your application. We will get back to you within 1 working day.'
-                    : 'Tumepokea ombi lako. Tutakujibu ndani ya siku 1 ya kazi.';
+                  event.event_type === 'APPLICATION_SUBMITTED'
+                    ? userLocale === 'en'
+                      ? 'We have received your application. We will get back to you within 1 working day.'
+                      : 'Tumepokea ombi lako. Tutakujibu ndani ya siku 1 ya kazi.'
+                    : userLocale === 'en'
+                    ? String(payload.body_en || payload.body_sw || 'Your MloHub application has an update.')
+                    : String(payload.body_sw || payload.body_en || 'Kuna taarifa mpya kuhusu ombi lako la MloHub.');
                 const { sanitized } = sanitizeGsm7(rawText);
-                const smsDedupeKey = `app_submitted:${event.aggregate_id}`;
+                const smsDedupeKey =
+                  String(payload.dedupe_key || '').trim() || `app_submitted:${event.aggregate_id}`;
                 const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
                 const providerName = (Deno.env.get('SMS_PROVIDER') || 'BEEM').toUpperCase();
 
@@ -459,7 +472,7 @@ Deno.serve(async (req: Request) => {
                   order_id: null,
                   recipient: norm.e164,
                   carrier: norm.carrier,
-                  template_id: 'APPLICATION_SUBMITTED',
+                  template_id: event.event_type,
                   provider: providerName,
                   status: 'SENDING',
                   dedupe_key: smsDedupeKey,

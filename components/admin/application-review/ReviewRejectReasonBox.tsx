@@ -1,0 +1,98 @@
+import React from 'react';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { Radii } from '../../../constants/theme';
+import { ThemeColors } from '../../../theme/palettes';
+import { REVIEW_REJECT_REASONS } from './reviewReasons';
+
+interface Props {
+  selectedCode: string;
+  customNote: string;
+  busy: boolean;
+  language: 'en' | 'sw';
+  colors: ThemeColors;
+  onSelectCode: (code: string) => void;
+  onChangeNote: (val: string) => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+export const ReviewRejectReasonBox: React.FC<Props> = ({
+  selectedCode,
+  customNote,
+  busy,
+  language,
+  colors,
+  onSelectCode,
+  onChangeNote,
+  onCancel,
+  onConfirm,
+}) => (
+  <View
+    style={{
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.danger,
+      borderRadius: Radii.sm,
+      padding: 10,
+      gap: 8,
+    }}
+  >
+    <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+      {language === 'sw' ? 'Chagua sababu ya kukataa:' : 'Choose rejection reason:'}
+    </Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {REVIEW_REJECT_REASONS.map((r) => {
+        const active = selectedCode === r.code;
+        return (
+          <TouchableOpacity
+            key={r.code}
+            style={{
+              paddingHorizontal: 9,
+              paddingVertical: 5,
+              borderRadius: Radii.full,
+              borderWidth: 1,
+              borderColor: active ? colors.danger : colors.border,
+              backgroundColor: active ? colors.dangerSoft : colors.surface,
+            }}
+            onPress={() => onSelectCode(r.code)}
+          >
+            <Text style={{ fontSize: 11, fontWeight: '700', color: active ? colors.danger : colors.textPrimary }}>
+              {language === 'sw' ? r.labelSw : r.labelEn}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+    <TextInput
+      style={{
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: Radii.sm,
+        padding: 8,
+        fontSize: 12,
+        color: colors.textPrimary,
+        backgroundColor: colors.appBackground,
+      }}
+      value={customNote}
+      onChangeText={onChangeNote}
+      placeholder={language === 'sw' ? 'Maelezo ya ziada (hiari)...' : 'Optional note...'}
+      placeholderTextColor={colors.textMuted}
+    />
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+      <TouchableOpacity onPress={onCancel} style={{ padding: 6 }}>
+        <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+          {language === 'sw' ? 'Ghairi' : 'Cancel'}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={{ backgroundColor: colors.danger, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radii.sm }}
+        onPress={onConfirm}
+        disabled={busy}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
+          {language === 'sw' ? 'Thibitisha Kukataa' : 'Confirm Reject'}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+);

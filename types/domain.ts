@@ -275,6 +275,19 @@ export interface PublicRestaurantVerification {
   neighborhood?: string | null;
 }
 
+export interface RequestedChangeItem {
+  kind: 'DOCUMENT' | 'EVIDENCE';
+  key: string;
+  item_id?: string;
+  label_en?: string;
+  label_sw?: string;
+  reason_code?: string;
+  reason_en?: string;
+  reason_sw?: string;
+  reason?: string;
+  note?: string;
+}
+
 export interface RestaurantApplication {
   id: string;
   applicantUserId?: string;
@@ -307,6 +320,7 @@ export interface RestaurantApplication {
   uploadDocsLater?: boolean;
   duplicateFlags?: ApplicationDuplicateFlag[];
   duplicateCheckedAt?: string | null;
+  requestedChangeItems?: RequestedChangeItem[];
   /** Populated after approval — the ID of the restaurant record created by the server RPC. */
   restaurantId?: string;
   createdAt: string;

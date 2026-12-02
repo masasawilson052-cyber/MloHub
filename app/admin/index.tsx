@@ -453,11 +453,11 @@ export default function AdminPortalScreen() {
   };
 
   // 3. Request Changes on Application
-  const handleRequestAppChanges = async (appId: string, note: string) => {
+  const handleRequestAppChanges = async (appId: string, note: string, items?: any[]) => {
     if (!activeUser?.id) {
       throw new Error('Authenticated administrator is required.');
     }
-    await ApplicationRepository.updateStatus(appId, 'CHANGES_REQUESTED', activeUser.id, note);
+    await ApplicationRepository.updateStatus(appId, 'CHANGES_REQUESTED', activeUser.id, note, items);
     await loadPlatformData();
   };
 
@@ -712,7 +712,9 @@ export default function AdminPortalScreen() {
 
   // --- STATS & ATTENTION CENTER COMPUTATION (AUTHORITATIVE) ---
 
-  const pendingAppsCount = attentionSummary ? attentionSummary.pendingApplications : applications.filter((a) => a.status === 'PENDING').length;
+  const pendingAppsCount = applications.filter((a) =>
+    ['PENDING', 'SUBMITTED', 'UNDER_REVIEW'].includes(a.status)
+  ).length;
   const openReportsCount = attentionSummary ? attentionSummary.openDataReports : reports.filter((r) => r.status === 'OPEN').length;
   const suspendedCount = restaurants.filter(
     (r) => r.isSuspended || r.verificationStatus === 'SUSPENDED'
@@ -941,6 +943,7 @@ export default function AdminPortalScreen() {
               onApprove={handleApproveApp}
               onReject={handleRejectApp}
               onRequestChanges={handleRequestAppChanges}
+              onInspectRestaurant={() => selectAdminTab('RESTAURANTS')}
               language={language}
             />
           )}

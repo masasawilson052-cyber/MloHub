@@ -18,6 +18,9 @@ const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
   { path: 'components/restaurant-signup', maxLines: 300, isDir: true },
   { path: 'app/auth/register-restaurant.tsx', maxLines: 200 },
   { path: 'app/partner/application.tsx', maxLines: 300 },
+  { path: 'components/admin/ApplicationDetail.tsx', maxLines: 300 },
+  { path: 'components/admin/ApplicationsQueue.tsx', maxLines: 300 },
+  { path: 'components/admin/application-review', maxLines: 300, isDir: true },
 ];
 
 // Explicitly documented untouched legacy files (see docs/tech-debt.md)

@@ -70,6 +70,7 @@ export class ApplicationRepository {
       uploadDocsLater: Boolean(row.upload_docs_later),
       duplicateFlags: Array.isArray(row.duplicate_flags) ? row.duplicate_flags : [],
       duplicateCheckedAt: row.duplicate_checked_at || null,
+      requestedChangeItems: Array.isArray(row.requested_change_items) ? row.requested_change_items : [],
       restaurantId: row.restaurant_id || row.restaurantId || undefined,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),
@@ -282,7 +283,8 @@ export class ApplicationRepository {
     id: string,
     status: ApplicationStatus,
     _reviewedBy: string,
-    rejectionReason?: string
+    rejectionReason?: string,
+    items?: any[]
   ): Promise<RestaurantApplication> {
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
@@ -327,6 +329,7 @@ export class ApplicationRepository {
       const { error: rpcError } = await supabase.rpc('request_restaurant_application_changes', {
         p_application_id: id,
         p_reason: reasonToUse,
+        p_items: items && items.length > 0 ? items : null,
       });
 
       if (rpcError) {

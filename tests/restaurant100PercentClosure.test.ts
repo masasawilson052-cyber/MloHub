@@ -46,16 +46,23 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n--- 1. Gate A: Application, Documents, Admin Review & Merchant Approval ---');
 
-  const appDetailSrc = readRel('components/admin/ApplicationDetail.tsx');
+  const appDetailSrc =
+    readRel('components/admin/ApplicationDetail.tsx') +
+    '\n' +
+    fs
+      .readdirSync(path.join(ROOT, 'components/admin/application-review'))
+      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .map((f) => readRel(`components/admin/application-review/${f}`))
+      .join('\n');
   const merchantVerifServiceSrc = readRel('services/MerchantVerificationService.ts');
   const twoGateSql = readRel('supabase/migrations/20260928000100_restaurant_two_gate_lifecycle.sql');
   const authorityClosureSql = readRel('supabase/migrations/20260928000600_restaurant_authority_verification_closure.sql');
   const finalClosureSql = readRel('supabase/migrations/20260928000500_final_restaurant_closure.sql');
 
-  // 1.1: Document Review UI provides [View], [Verify], [Reject] actions
+  // 1.1: Document Review UI provides [View], [Verify/Accept], [Reject] actions
   assert(
-    appDetailSrc.includes('handleVerifyDocument') &&
-      appDetailSrc.includes('handleRejectDocument') &&
+    (appDetailSrc.includes('handleVerifyDocument') || appDetailSrc.includes('handleItemDecision')) &&
+      (appDetailSrc.includes('handleRejectDocument') || appDetailSrc.includes('onRejectItem')) &&
       appDetailSrc.includes('reviewVerificationDocument'),
     '1.1: ApplicationDetail UI wires authoritative document review actions (View, Verify, Reject)'
   );
@@ -76,10 +83,12 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
     '1.3: Document rejection strictly requires a non-empty reason'
   );
 
-  // 1.4: Gate A approval button disabled when mandatory documents are not all verified
+  // 1.4: Gate A approval button disabled when mandatory documents/photos are not all verified
   assert(
-    appDetailSrc.includes('requiredDocumentsVerified') &&
-      appDetailSrc.includes('disabled={isProcessing || !requiredDocumentsVerified}'),
+    (appDetailSrc.includes('requiredDocumentsVerified') &&
+      appDetailSrc.includes('disabled={isProcessing || !requiredDocumentsVerified}')) ||
+      (appDetailSrc.includes('canApprove') &&
+        appDetailSrc.includes('disabled={!canApprove || isSelfApplication || isProcessing}')),
     '1.4: Gate A approval button is disabled until all mandatory documents are verified'
   );
 

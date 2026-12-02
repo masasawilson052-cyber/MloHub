@@ -323,7 +323,7 @@ async function main() {
     );
 
     // -------------------------------------------------------------------------
-    // TEST 4: Full approval with 3 of 3 verified documents
+    // TEST 4: Full approval with 3 of 3 verified documents + 2 accepted store photos
     // -------------------------------------------------------------------------
     console.log('\nTEST 4: Good approval creates 1 restaurant, 1 OWNER member, links docs, writes audit');
     const rev3 = await admin.client.rpc('review_restaurant_verification_document', {
@@ -331,6 +331,27 @@ async function main() {
       p_decision: 'VERIFIED',
     });
     check(!rev3.error, 'Admin AAL2 verified 3rd document (FOOD_OPERATION_DOCUMENT)', rev3.error?.message);
+
+    // Seed and accept both required store photos (STOREFRONT + KITCHEN) per Prompt 28 guard
+    for (const kind of ['STOREFRONT', 'KITCHEN'] as const) {
+      const { data: evRow, error: evErr } = await serviceClient
+        .from('restaurant_store_evidence')
+        .insert({
+          application_id: appId,
+          owner_user_id: customer.id,
+          kind,
+          storage_path: `${customer.id}/${appId}/${kind}/guard.jpg`,
+          live_capture: true,
+        })
+        .select('id')
+        .single();
+      if (evErr || !evRow) throw new Error(`Seed ${kind} failed: ${evErr?.message}`);
+      const evRev = await admin.client.rpc('review_restaurant_store_evidence', {
+        p_evidence_id: evRow.id,
+        p_decision: 'ACCEPTED',
+      });
+      if (evRev.error) throw new Error(`Accept ${kind} failed: ${evRev.error.message}`);
+    }
 
     const goodApprove = await admin.client.rpc('approve_restaurant_application', {
       p_application_id: appId,
