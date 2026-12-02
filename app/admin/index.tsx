@@ -31,6 +31,7 @@ import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { RealtimeService } from '../../services/RealtimeService';
 import {
   ApplicationRepository,
+  BranchRepository,
   RestaurantRepository,
   OrderRepository,
   PaymentRepository,
@@ -216,6 +217,7 @@ export default function AdminPortalScreen() {
         finSummary,
         metrics,
         inboxItems,
+        pricesConfirmedByRest,
       ] = await Promise.all([
         ApplicationRepository.listAll().then((apps) => { setApplications(apps); return apps; }),
         DataReportsRepository.listAll(),
@@ -229,6 +231,7 @@ export default function AdminPortalScreen() {
         AdminFinanceRepository.getSummary().catch(() => null),
         AdminOverviewRepository.getMetrics().catch(() => null),
         AdminActionInboxRepository.list(50).catch(() => []),
+        BranchRepository.getLatestPricesConfirmedByRestaurant().catch(() => ({} as Record<string, string | null>)),
       ]);
 
       setApplications(apps);
@@ -293,6 +296,7 @@ export default function AdminPortalScreen() {
           ownerEmail: r.ownerEmail || matchedApp?.ownerEmail || matchedOwner?.email || undefined,
           isSuspended,
           suspensionReason: r.suspensionReason || r.archivedReason || undefined,
+          pricesConfirmedAt: pricesConfirmedByRest[r.id] ?? null,
         };
       });
 

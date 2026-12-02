@@ -25,6 +25,7 @@ export class BranchRepository {
       minPrepMinutes: row.min_prep_minutes ?? 15,
       maxPrepMinutes: row.max_prep_minutes ?? 90,
       consecutiveMissedOrders: row.consecutive_missed_orders ?? 0,
+      pricesConfirmedAt: row.prices_confirmed_at ?? null,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),
     };
@@ -131,5 +132,83 @@ export class BranchRepository {
     }
 
     return this.mapRowToBranch(data);
+  }
+
+  /**
+   * Records that an authorized member (MANAGE_MENU or admin) confirmed today's branch prices.
+   */
+  public static async confirmBranchPrices(
+    branchId: string
+  ): Promise<{ success: boolean; branchId: string; pricesConfirmedAt: string }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+
+    const { data, error } = await supabase.rpc('confirm_branch_prices_secure', {
+      p_branch_id: branchId,
+    });
+
+    if (error) {
+      console.error(`BranchRepository.confirmBranchPrices(${branchId}) error:`, error.message);
+      throw new Error(`Failed to confirm branch prices: ${error.message}`);
+    }
+
+    return {
+      success: data?.success ?? true,
+      branchId: data?.branch_id ?? branchId,
+      pricesConfirmedAt: data?.prices_confirmed_at ?? new Date().toISOString(),
+    };
+  }
+
+  /**
+   * Computes the branch's next opening timestamp in Africa/Dar_es_Salaam
+   * so "Sold out today" items return automatically tomorrow.
+   */
+  public static async getNextOpeningTime(branchId: string): Promise<string> {
+    if (!isSupabaseConfigured()) {
+      const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
+      return tomorrow.toISOString();
+    }
+
+    const { data, error } = await supabase.rpc('get_branch_next_opening_time', {
+      p_branch_id: branchId,
+    });
+
+    if (error || !data) {
+      console.warn(`BranchRepository.getNextOpeningTime(${branchId}) fallback:`, error?.message);
+      const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
+      return tomorrow.toISOString();
+    }
+
+    return String(data);
+  }
+
+  /**
+   * Fetches latest prices_confirmed_at across active branches for each restaurant (for Admin view).
+   */
+  public static async getLatestPricesConfirmedByRestaurant(): Promise<Record<string, string | null>> {
+    if (!isSupabaseConfigured()) return {};
+
+    const { data, error } = await supabase
+      .from('restaurant_branches')
+      .select('restaurant_id, prices_confirmed_at')
+      .eq('is_active', true);
+
+    if (error) {
+      console.warn('BranchRepository.getLatestPricesConfirmedByRestaurant error:', error.message);
+      return {};
+    }
+
+    const latestByRest: Record<string, string | null> = {};
+    for (const row of data || []) {
+      const rid = row.restaurant_id as string;
+      const ts = (row.prices_confirmed_at as string | null) ?? null;
+      if (!(rid in latestByRest)) {
+        latestByRest[rid] = ts;
+      } else if (ts && (!latestByRest[rid] || new Date(ts).getTime() > new Date(latestByRest[rid]!).getTime())) {
+        latestByRest[rid] = ts;
+      }
+    }
+    return latestByRest;
   }
 }

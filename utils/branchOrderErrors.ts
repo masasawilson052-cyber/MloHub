@@ -61,5 +61,11 @@ export function translateCheckoutError(
     });
   }
 
+  if (msg.includes('DAILY_LIMIT_REACHED')) {
+    return language === 'sw'
+      ? 'Samahani, sehemu za leo za chakula hiki zimeisha au hazitoshi kwa idadi uliyochagua.'
+      : 'Sorry, this dish has reached its daily portion limit for today.';
+  }
+
   return msg;
 }

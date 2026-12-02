@@ -30,6 +30,8 @@ export interface MenuItem {
   photoCardUrl?: string;
   imageCardUrl?: string;
   isAvailable?: boolean;
+  isSoldOutToday?: boolean;
+  remainingToday?: number | null;
   freshnessTier?: string;
   verificationTier?: string;
 }
@@ -139,7 +141,12 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                     const cartQty = getItemCartQuantity(dish.id);
                     const inCart = cartQty > 0;
                     const isPending = isDishAddPending(dish.id);
-                    const isSoldOut = dish.isAvailable === false;
+                    const isSoldOut = dish.isSoldOutToday === true || dish.isAvailable === false;
+                    const showLowPortions =
+                      !isSoldOut &&
+                      dish.remainingToday != null &&
+                      dish.remainingToday > 0 &&
+                      dish.remainingToday <= 3;
                     const itemRef = getImageRef(dish.id);
 
                     return (
@@ -184,10 +191,19 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             )}
                             {isSoldOut && (
                               <Badge
-                                label={language === 'sw' ? 'Imeisha' : 'Sold Out'}
+                                label={language === 'sw' ? 'Imeisha leo' : 'Sold out today'}
                                 variant="error"
                                 size="sm"
                               />
+                            )}
+                            {showLowPortions && (
+                              <View style={styles.lowPortionsBadge}>
+                                <Text style={styles.lowPortionsText}>
+                                  {language === 'sw'
+                                    ? `Zimebaki ${dish.remainingToday} tu leo`
+                                    : `Only ${dish.remainingToday} left today`}
+                                </Text>
+                              </View>
                             )}
                           </View>
 
@@ -229,8 +245,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                           >
                             {isSoldOut
                               ? language === 'sw'
-                                ? 'Imeisha'
-                                : 'Sold Out'
+                                ? 'Imeisha leo'
+                                : 'Sold out today'
                               : isPending
                               ? '...'
                               : inCart
@@ -348,6 +364,19 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 10,
       fontWeight: '700',
       color: colors.accentDark,
+    },
+    lowPortionsBadge: {
+      backgroundColor: colors.warningSoft,
+      borderWidth: 1,
+      borderColor: colors.warning,
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+      borderRadius: Radii.full,
+    },
+    lowPortionsText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.warning,
     },
     dishDesc: {
       fontSize: 12,

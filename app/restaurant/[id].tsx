@@ -215,6 +215,9 @@ export default function RestaurantDetailScreen() {
   const [dbCategories, setDbCategories] = useState<CategoryItem[]>([]);
   const [branchPrices, setBranchPrices] = useState<any[]>([]);
   const [branchItemStates, setBranchItemStates] = useState<any[]>([]);
+  const [todayPublicAvailability, setTodayPublicAvailability] = useState<
+    { menuItemId: string; isSoldOutToday: boolean; remainingToday: number | null }[]
+  >([]);
 
   useEffect(() => {
     if (id) {
@@ -234,9 +237,11 @@ export default function RestaurantDetailScreen() {
       Promise.all([
         MenuRepository.listBranchPrices(branchIdToQuery).catch(() => []),
         MenuRepository.getBranchMenuItems(branchIdToQuery).catch(() => []),
-      ]).then(([prices, itemStates]) => {
+        MenuRepository.getTodayItemAvailabilityPublic(branchIdToQuery).catch(() => []),
+      ]).then(([prices, itemStates, pubAvail]) => {
         setBranchPrices(prices || []);
         setBranchItemStates(itemStates || []);
+        setTodayPublicAvailability(pubAvail || []);
       });
     }
   }, [selectedBranch?.id, branches]);
@@ -256,16 +261,29 @@ export default function RestaurantDetailScreen() {
         .map((item) => {
           const bp = branchPrices.find((p: any) => p.menuItemId === item.id);
           const bs = branchItemStates.find((s: any) => s.menuItemId === item.id);
+          const pubAvail = todayPublicAvailability.find((a) => a.menuItemId === item.id);
           const effectivePrice =
             bp?.priceTzs && bp.priceTzs > 0
               ? bp.priceTzs
               : bs?.priceOverrideTzs && bs.priceOverrideTzs > 0
               ? bs.priceOverrideTzs
               : item.basePrice;
-          const isBranchAvail =
+          const unavailMs = bs?.unavailableUntil ? Date.parse(bs.unavailableUntil) : NaN;
+          const isExpiredTemp =
+            Number.isFinite(unavailMs) &&
+            unavailMs <= Date.now() &&
+            (bs?.operationalStatus === 'SOLD_OUT_TEMPORARILY' ||
+              bs?.operationalStatus === 'TEMPORARILY_UNAVAILABLE');
+          const fallbackBranchAvail =
             (bp ? bp.isAvailable !== false : true) &&
-            (bs ? bs.isAvailable !== false && bs.operationalStatus !== 'SOLD_OUT_TODAY' : true);
-          const isAvailable = item.isAvailable !== false && isBranchAvail;
+            (bs
+              ? isExpiredTemp || (bs.isAvailable !== false && bs.operationalStatus !== 'SOLD_OUT_TODAY')
+              : true);
+          const isSoldOutToday = pubAvail
+            ? pubAvail.isSoldOutToday
+            : item.isAvailable === false || !fallbackBranchAvail;
+          const isAvailable = !isSoldOutToday;
+          const remainingToday = pubAvail ? pubAvail.remainingToday : null;
           const resolvedCat =
             (item.categoryId && catMap.get(item.categoryId)) ||
             item.categoryName ||
@@ -285,6 +303,8 @@ export default function RestaurantDetailScreen() {
             imageUrl: item.imageUrl,
             photoUrl: item.imageUrl,
             isAvailable,
+            isSoldOutToday,
+            remainingToday,
           };
         });
     }
@@ -294,7 +314,7 @@ export default function RestaurantDetailScreen() {
       isAvailable: m.isAvailable !== false,
       category: m.category || (language === 'sw' ? 'Vyakula' : 'Dishes'),
     }));
-  }, [dbMenuItems, dbCategories, branchPrices, branchItemStates, restaurant?.menu, language]);
+  }, [dbMenuItems, dbCategories, branchPrices, branchItemStates, todayPublicAvailability, restaurant?.menu, language]);
 
   const categories = useMemo(() => {
     const cats = ['All'];

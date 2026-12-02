@@ -113,6 +113,7 @@ import {
 import { useShiftSession } from '../../hooks/useShiftSession';
 import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
 import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
+import { useOpenShopChecklist } from '../../hooks/useOpenShopChecklist';
 import { PortalAlertsLayer } from '../../components/restaurant/alerts/PortalAlertsLayer';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -1165,6 +1166,17 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     onSyncOrders: loadRestaurantWorkspace,
     onReconnectRealtime: () => RealtimeService.reconnect(),
   });
+  const activeBranchObj = useMemo(
+    () => branches.find((b) => b.id === selectedBranchId) || branches[0] || null,
+    [branches, selectedBranchId]
+  );
+  const openShopChecklist = useOpenShopChecklist({
+    branchId: activeBranchObj?.id,
+    pricesConfirmedAt: activeBranchObj?.pricesConfirmedAt,
+    isShiftReady: shiftSession.isHydrated && shiftSession.isShiftActive && !shiftSession.isConfirmingSound,
+    hasMenuItems: menuItems.length > 0,
+    canManageMenu: userRole === 'OWNER' || userRole === 'MANAGER',
+  });
 
   // 8. Order Filtering
   const pendingOrders = useMemo(() => domainOrders.filter((o) => o.status === 'PENDING'), [domainOrders]);
@@ -2023,12 +2035,14 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       {/* Shift Gate, Offline Warning, Auto-Pause Banner & Unmissable New-Order Alert Banner */}
       <PortalAlertsLayer
         restaurantName={activeRestaurant.name}
-        branchName={branches.find((b) => b.id === selectedBranchId)?.name}
-        activeBranch={branches.find((b) => b.id === selectedBranchId) || branches[0] || null}
+        branchName={activeBranchObj?.name}
+        activeBranch={activeBranchObj}
+        menuItems={menuItems as any}
         language={portalLang}
         shift={shiftSession}
         alerts={orderAlerts}
         connection={connectionSafety}
+        openShop={openShopChecklist}
         onOpenOrder={(order) => {
           orderAlerts.acknowledgeOrder(order.id);
           if (allowedTabs.includes('orders')) {
@@ -2041,6 +2055,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           await BranchOperationsRepository.setBranchOperationalMode(targetBranchId, 'OPEN');
           await loadRestaurantWorkspace();
         }}
+        onWorkspaceRefresh={loadRestaurantWorkspace}
       />
 
       {/* Platform Announcements for Restaurants */}

@@ -1,5 +1,14 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { MenuCategory, MenuItem, BranchMenuItem, ItemStockStatus, MenuModifierGroup, MenuModifierOption } from '../types/domain';
+import {
+  MenuCategory,
+  MenuItem,
+  BranchMenuItem,
+  ItemStockStatus,
+  MenuModifierGroup,
+  MenuModifierOption,
+  TodayItemAvailabilityPublic,
+  TodayItemAvailabilityStaff,
+} from '../types/domain';
 
 export class MenuRepository {
   private static mapRowToCategory(row: any): MenuCategory {
@@ -552,11 +561,142 @@ export class MenuRepository {
       unavailableUntil: row.unavailable_until,
       unavailableReason: row.unavailable_reason,
       prepTimeMinutes: row.prep_time_minutes,
+      dailyLimit: row.daily_limit ?? null,
       daypartStart: row.daypart_start,
       daypartEnd: row.daypart_end,
       lastPriceVerifiedAt: row.last_price_verified_at,
       lastAvailabilityVerifiedAt: row.last_availability_verified_at,
       updatedAt: row.updated_at,
+    }));
+  }
+
+  /**
+   * Securely updates a branch dish price via MANAGE_MENU RPC with an audit row in menu_verifications.
+   * For single-branch restaurants, also syncs menu_items.price_tzs server-side.
+   */
+  public static async updateBranchItemPriceSecure(
+    branchId: string,
+    menuItemId: string,
+    priceTzs: number
+  ): Promise<{
+    success: boolean;
+    previousPriceTzs: number;
+    priceTzs: number;
+    syncedBaseMenuItem: boolean;
+  }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+
+    const { data, error } = await supabase.rpc('update_branch_item_price_secure', {
+      p_branch_id: branchId,
+      p_menu_item_id: menuItemId,
+      p_price_tzs: Math.round(priceTzs),
+    });
+
+    if (error) {
+      console.error('MenuRepository.updateBranchItemPriceSecure error:', error.message);
+      throw new Error(`Failed to update item price: ${error.message}`);
+    }
+
+    return {
+      success: data?.success ?? true,
+      previousPriceTzs: Number(data?.previous_price_tzs ?? 0),
+      priceTzs: Number(data?.price_tzs ?? priceTzs),
+      syncedBaseMenuItem: Boolean(data?.synced_base_menu_item),
+    };
+  }
+
+  /**
+   * Bulk-sets per-dish daily portion limits (null clears limit) for a branch.
+   */
+  public static async setBranchItemsDailyLimits(
+    branchId: string,
+    limits: { menuItemId: string; dailyLimit: number | null }[]
+  ): Promise<{ success: boolean; updatedCount: number }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    if (!limits || limits.length === 0) {
+      return { success: true, updatedCount: 0 };
+    }
+
+    const payload = limits.map((entry) => ({
+      menu_item_id: entry.menuItemId,
+      daily_limit: entry.dailyLimit,
+    }));
+
+    const { data, error } = await supabase.rpc('set_branch_items_daily_limits_secure', {
+      p_branch_id: branchId,
+      p_limits: payload,
+    });
+
+    if (error) {
+      console.error('MenuRepository.setBranchItemsDailyLimits error:', error.message);
+      throw new Error(`Failed to save daily portion limits: ${error.message}`);
+    }
+
+    return {
+      success: data?.success ?? true,
+      updatedCount: Number(data?.updated_count ?? limits.length),
+    };
+  }
+
+  /**
+   * Public customer-safe availability: exposes NO sales counts or daily limits,
+   * and only returns remainingToday when <= 3 (NULL otherwise).
+   */
+  public static async getTodayItemAvailabilityPublic(
+    branchId: string
+  ): Promise<TodayItemAvailabilityPublic[]> {
+    if (!isSupabaseConfigured()) return [];
+
+    const { data, error } = await supabase.rpc('get_today_item_availability_public', {
+      p_branch_id: branchId,
+    });
+
+    if (error) {
+      console.warn(`MenuRepository.getTodayItemAvailabilityPublic(${branchId}) warning:`, error.message);
+      return [];
+    }
+
+    return (data || []).map((row: any) => ({
+      menuItemId: row.menu_item_id,
+      isSoldOutToday: Boolean(row.is_sold_out_today),
+      remainingToday: row.remaining_today === null || row.remaining_today === undefined
+        ? null
+        : Number(row.remaining_today),
+    }));
+  }
+
+  /**
+   * Staff/admin availability including soldToday and dailyLimit.
+   * Requires MANAGE_MENU, VIEW_ORDERS, or platform admin role.
+   */
+  public static async getTodayItemAvailability(
+    branchId: string
+  ): Promise<TodayItemAvailabilityStaff[]> {
+    if (!isSupabaseConfigured()) return [];
+
+    const { data, error } = await supabase.rpc('get_today_item_availability', {
+      p_branch_id: branchId,
+    });
+
+    if (error) {
+      console.warn(`MenuRepository.getTodayItemAvailability(${branchId}) warning:`, error.message);
+      return [];
+    }
+
+    return (data || []).map((row: any) => ({
+      menuItemId: row.menu_item_id,
+      dailyLimit: row.daily_limit === null || row.daily_limit === undefined ? null : Number(row.daily_limit),
+      soldToday: Number(row.sold_today ?? 0),
+      remainingToday: row.remaining_today === null || row.remaining_today === undefined
+        ? null
+        : Number(row.remaining_today),
+      isSoldOutToday: Boolean(row.is_sold_out_today),
+      isTemporarilySoldOut: Boolean(row.is_temporarily_sold_out),
+      unavailableUntil: row.unavailable_until ?? null,
     }));
   }
 

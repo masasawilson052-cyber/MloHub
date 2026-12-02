@@ -306,10 +306,47 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                     </View>
                     {r.tinNumber && (
                       <View style={styles.metaRow}>
-                        <Ionicons name="document-text-outline" size={13} color="#059669" />
+                        <Ionicons name="document-text-outline" size={13} color={colors.success} />
                         <Text style={styles.metaText}>TIN: {r.tinNumber}</Text>
                       </View>
                     )}
+                    {(() => {
+                      const confirmedAt = (r as any).pricesConfirmedAt as string | null | undefined;
+                      const parsedMs = confirmedAt ? Date.parse(confirmedAt) : NaN;
+                      const daysAgo = Number.isFinite(parsedMs)
+                        ? Math.max(0, Math.floor((Date.now() - parsedMs) / (24 * 3600 * 1000)))
+                        : null;
+                      const isStale = daysAgo === null || daysAgo > 7;
+                      const label =
+                        daysAgo === null
+                          ? language === 'sw'
+                            ? 'Bei: Hazijathibitishwa'
+                            : 'Prices: Never confirmed'
+                          : daysAgo === 0
+                          ? language === 'sw'
+                            ? 'Bei: Zimethibitishwa leo'
+                            : 'Prices: Confirmed today'
+                          : language === 'sw'
+                          ? `Bei: Siku ${daysAgo} zilizopita`
+                          : `Prices: Confirmed ${daysAgo}d ago`;
+                      return (
+                        <View style={styles.metaRow}>
+                          <Ionicons
+                            name="pricetag-outline"
+                            size={13}
+                            color={isStale ? colors.warning : colors.success}
+                          />
+                          <Text
+                            style={[
+                              styles.metaText,
+                              { color: isStale ? colors.warning : colors.textSecondary, fontWeight: isStale ? '700' : '500' },
+                            ]}
+                          >
+                            {label}
+                          </Text>
+                        </View>
+                      );
+                    })()}
                   </View>
 
                   <View style={styles.cardFooter}>

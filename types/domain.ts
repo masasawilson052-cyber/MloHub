@@ -111,6 +111,7 @@ export interface RestaurantBranch {
   baseDeliveryFeeTzs?: number;
   estimatedDeliveryMinutes?: number;
   timezone?: string;
+  pricesConfirmedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -293,11 +294,29 @@ export interface BranchMenuItem {
   unavailableUntil?: string;
   unavailableReason?: string;
   prepTimeMinutes?: number;
+  dailyLimit?: number | null;
   daypartStart?: string;
   daypartEnd?: string;
   lastPriceVerifiedAt?: string;
   lastAvailabilityVerifiedAt?: string;
   updatedAt: string;
+}
+
+export interface TodayItemAvailabilityPublic {
+  menuItemId: string;
+  isSoldOutToday: boolean;
+  /** Only populated when <= 3 (NULL otherwise) to avoid leaking sales volume. */
+  remainingToday: number | null;
+}
+
+export interface TodayItemAvailabilityStaff {
+  menuItemId: string;
+  dailyLimit: number | null;
+  soldToday: number;
+  remainingToday: number | null;
+  isSoldOutToday: boolean;
+  isTemporarilySoldOut: boolean;
+  unavailableUntil: string | null;
 }
 
 export type VerificationType = 'MENU' | 'PRICE' | 'AVAILABILITY' | 'HOURS';
