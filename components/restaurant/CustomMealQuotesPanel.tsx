@@ -7,7 +7,6 @@ import {
   ScrollView,
   TextInput,
   Modal,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
@@ -20,6 +19,8 @@ import { CustomMealRequest } from '../../types/domain';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { Badge } from '../ui/Badge';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -40,11 +41,17 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
   const [quotingRequest, setQuotingRequest] = useState<CustomMealRequest | null>(null);
   const [quotedPrice, setQuotedPrice] = useState('15000');
   const [quotedDeliveryFee, setQuotedDeliveryFee] = useState('3000');
   const [quotedPrepMins, setQuotedPrepMins] = useState('35');
-  const [quotedMessage, setQuotedMessage] = useState('We can prepare this fresh for you with authentic spices.');
+  const [quotedMessage, setQuotedMessage] = useState(
+    language === 'sw'
+      ? 'Tunaweza kukuandalia chakula hiki kikiwa moto na viungo halisi.'
+      : 'We can prepare this fresh for you with authentic spices.'
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleOpenQuote = (req: CustomMealRequest) => {
@@ -61,7 +68,10 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
     const deliveryFeeNum = isDelivery ? parseInt(quotedDeliveryFee.replace(/[^0-9]/g, ''), 10) || 0 : 0;
 
     if (isNaN(priceNum) || priceNum <= 0) {
-      Alert.alert('Validation', 'Please enter a valid quoted price.');
+      showToast({
+        message: language === 'sw' ? 'Tafadhali weka bei halali ya ofa.' : 'Please enter a valid quoted price.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -74,9 +84,9 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
         message: quotedMessage.trim() || undefined,
       });
       setQuotingRequest(null);
-      Alert.alert('Quote Dispatched', 'Your quote has been transmitted to the customer for review.');
+      showToast({ message: t('portalQuoteSubmitted'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to submit quote.');
+      showToast({ message: err?.message || t('portalQuoteFailed'), type: 'error' });
     } finally {
       setIsSubmitting(false);
     }
@@ -86,9 +96,11 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.title}>Custom Meal Inquiries & Chef Quotes</Text>
+          <Text style={styles.title}>{t('portalCustomMeals')}</Text>
           <Text style={styles.sub}>
-            Review customer dietary requests, formulated budgets, and submit custom pricing.
+            {language === 'sw'
+              ? 'Kagua maombi maalum ya wateja na tuma ofa yako ya bei.'
+              : 'Review customer dietary requests, budgets, and submit custom pricing.'}
           </Text>
         </View>
       </View>

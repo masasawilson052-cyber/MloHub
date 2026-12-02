@@ -5,6 +5,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Button } from './Button';
 
 export interface ConfirmSheetProps {
@@ -23,14 +24,17 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
   visible,
   title,
   message,
-  confirmLabel = 'Thibitisha / Confirm',
-  cancelLabel = 'Ghairi / Cancel',
+  confirmLabel,
+  cancelLabel,
   confirmVariant = 'primary',
   isLoading = false,
   onConfirm,
   onCancel,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
+  const resolvedConfirmLabel = confirmLabel ?? t('portalConfirm');
+  const resolvedCancelLabel = cancelLabel ?? t('portalCancel');
 
   if (!visible) return null;
 
@@ -59,14 +63,14 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
 
               <View style={styles.actions}>
                 <Button
-                  title={cancelLabel}
+                  title={resolvedCancelLabel}
                   variant="outline"
                   onPress={onCancel}
                   disabled={isLoading}
                   style={styles.actionBtn}
                 />
                 <Button
-                  title={confirmLabel}
+                  title={resolvedConfirmLabel}
                   variant={confirmVariant}
                   onPress={onConfirm}
                   loading={isLoading}

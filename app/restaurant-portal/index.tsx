@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Alert,
   useWindowDimensions,
   ActivityIndicator,
   ScrollView,
@@ -19,6 +18,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Shadows } from '../../theme/shadows';
 import { useLanguage } from '../../context/LanguageContext';
+import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { OrderPipelineService } from '../../services/OrderPipelineService';
 import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
@@ -126,6 +126,8 @@ let colors: ThemeColors = lightColors;
 export default function RestaurantPortalScreen() {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const router = useRouter();
+  const { language, t } = useLanguage();
+  const { showToast } = useToast();
   const {
     user: authUser,
     isAuthLoading,
@@ -159,7 +161,7 @@ export default function RestaurantPortalScreen() {
 
   const handleUploadPortalDoc = async (docType: VerificationDocumentType) => {
     if (!userApp?.id || !authUser?.id) {
-      Alert.alert('Hitilafu', 'Tafadhali ingia upya kwenye akaunti yako.');
+      showToast({ message: t('portalErrorTitle'), type: 'error' });
       return;
     }
     try {
@@ -183,9 +185,9 @@ export default function RestaurantPortalScreen() {
       });
 
       await fetchPortalDocs(userApp.id);
-      Alert.alert('Imefanikiwa', 'Nyaraka imepakiwa na kurekodiwa kikamilifu!');
+      showToast({ message: t('portalDocUploaded'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Hitilafu ya Kupakia', err?.message || 'Imeshindikana kupakia nyaraka.');
+      showToast({ message: err?.message || t('portalDocUploadFailed'), type: 'error' });
     } finally {
       setIsUploadingDocType(null);
     }
@@ -312,7 +314,7 @@ export default function RestaurantPortalScreen() {
             </Text>
             <View style={{ width: '100%', backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.danger, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
-                Sababu kutoka kwa Msimamizi / Administrator Feedback:
+                {language === 'sw' ? 'Sababu kutoka kwa Msimamizi:' : 'Administrator Feedback:'}
               </Text>
               <Text style={{ fontSize: 13, color: colors.danger, lineHeight: 19, fontWeight: '600' }}>
                 {userApp.rejectionReason || 'Taarifa za biashara hazijakidhi vigezo vya usajili wa MloHub.'}
@@ -342,7 +344,7 @@ export default function RestaurantPortalScreen() {
                 } catch {}
               }}
             >
-              <Text style={styles.gateSecondaryBtnText}>Angalia Tena / Refresh Status</Text>
+              <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.gateSecondaryBtn}
@@ -408,7 +410,7 @@ export default function RestaurantPortalScreen() {
               }}
             >
               <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#b45309', marginBottom: 4 }}>
-                Maagizo ya Msimamizi / Administrator Feedback:
+                {language === 'sw' ? 'Maagizo ya Msimamizi:' : 'Administrator Feedback:'}
               </Text>
               <Text style={{ fontSize: 13, color: '#92400e', lineHeight: 19, fontWeight: '700' }}>
                 {feedbackNotes}
@@ -541,7 +543,7 @@ export default function RestaurantPortalScreen() {
                 } catch {}
               }}
             >
-              <Text style={styles.gateSecondaryBtnText}>Angalia Tena / Refresh Status</Text>
+              <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.gateSecondaryBtn}
@@ -699,20 +701,20 @@ export default function RestaurantPortalScreen() {
                 } else if (app?.status === 'REJECTED' || app?.status === 'CHANGES_REQUESTED') {
                   setUserApp(app);
                 } else {
-                  Alert.alert('Hali ya Ombi', 'Ombi lako bado linakaguliwa na msimamizi.');
+                  showToast({ message: t('portalAppStillUnderReview'), type: 'info' });
                 }
               } catch (e: any) {
-                Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuangalia upya.');
+                showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
               }
             }}
           >
-            <Text style={styles.gatePrimaryBtnText}>Angalia Tena / Refresh Status</Text>
+            <Text style={styles.gatePrimaryBtnText}>{t('portalRefreshStatus')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.gateSecondaryBtn}
             onPress={() => router.replace('/')}
           >
-            <Text style={styles.gateSecondaryBtnText}>Rudi Nyumbani</Text>
+            <Text style={styles.gateSecondaryBtnText}>{t('portalGoHome')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -740,7 +742,7 @@ export default function RestaurantPortalScreen() {
             }}
           >
             <Text style={styles.gatePrimaryBtnText}>
-              {isPartnerOnlyApp() ? 'Badili Akaunti / Sign Out' : 'Rudi Nyumbani'}
+              {isPartnerOnlyApp() ? t('portalSignOut') : t('portalGoHome')}
             </Text>
           </TouchableOpacity>
           {!isPartnerOnlyApp() && (
@@ -773,7 +775,7 @@ export default function RestaurantPortalScreen() {
                 try {
                   await switchWorkspace('RESTAURANT_OWNER', r.id);
                 } catch (e: any) {
-                  Alert.alert('Hitilafu', e?.message || 'Imeshindikana kubadili mazingira.');
+                  showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
                 }
               }}
             >
@@ -872,7 +874,8 @@ function mapDomainRestaurantToEntity(rest: any): RestaurantEntity {
 
 function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: RestaurantEntity }) {
   const router = useRouter();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const { showToast } = useToast();
   const { user: authUser, memberships, logout } = useAuth();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 900;
@@ -1102,12 +1105,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       if (isMounted) {
         loadRestaurantWorkspace();
         if (payload?.eventType === 'CUSTOM_MEAL_CREATED') {
-          Alert.alert(
-            language === 'sw' ? '🍲 Ombi Jipya la Chakula Maalum!' : '🍲 New Custom Meal Request!',
-            language === 'sw'
-              ? `Mteja ameomba chakula maalum "${payload?.data?.title || ''}". Fungua tab ya Chakula Maalum kutuma ofa yako!`
-              : `A customer requested custom meal "${payload?.data?.title || ''}". Check the Custom Meals tab to view requirements and submit your quote!`
-          );
+          showToast({ message: t('portalNewCustomMealToast'), type: 'info' });
         }
         if (
           payload?.action === 'PUBLISHED' ||
@@ -1115,12 +1113,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           payload?.data?.launch_status === 'PUBLISHED'
         ) {
           refreshLaunchReadiness().catch(() => {});
-          Alert.alert(
-            language === 'sw' ? '🎉 Mgahawa Umeidhinishwa & Kuzinduliwa!' : '🎉 Store Approved & Live!',
-            language === 'sw'
-              ? 'Hongera sana! Mgahawa wako umeidhinishwa na Msimamizi Mkuu (Gate B) na sasa upo rasmi hewani kwa wateja wote Dar es Salaam.'
-              : 'Congratulations! Your store has been approved for launch (Gate B) and is now officially live for customers across Dar es Salaam!'
-          );
+          showToast({ message: t('portalStoreApprovedLive'), type: 'success' });
         }
       }
     };
@@ -1479,9 +1472,9 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       await logout();
       router.replace('/');
     } catch (e: any) {
-      Alert.alert('Hitilafu', e?.message || 'Imeshindikana kutoka.');
+      showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
     }
-  }, [logout, router, shiftSession]);
+  }, [logout, router, shiftSession, showToast, t]);
 
   // Order Handlers
   const handleAcceptOrder = useCallback(
@@ -1490,11 +1483,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         orderAlerts.acknowledgeOrder(orderId);
         await OrderPipelineService.acceptOrder(orderId, estimatedPrepMinutes, activeRestaurant.id);
         await loadRestaurantWorkspace();
+        showToast({ message: t('portalOrderAccepted'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kukubali agizo.');
+        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace, orderAlerts]
+    [activeRestaurant.id, loadRestaurantWorkspace, orderAlerts, showToast, t]
   );
 
   const handleRejectOrder = useCallback(
@@ -1503,11 +1497,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         orderAlerts.acknowledgeOrder(orderId);
         await OrderPipelineService.rejectOrder(orderId, reason);
         await loadRestaurantWorkspace();
+        showToast({ message: t('portalOrderRejected'), type: 'info' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kusitisha agizo.');
+        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
       }
     },
-    [loadRestaurantWorkspace, orderAlerts]
+    [loadRestaurantWorkspace, orderAlerts, showToast, t]
   );
 
   const handleAdvanceKitchenStatus = useCallback(
@@ -1515,11 +1510,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       try {
         await OrderPipelineService.updateFulfillmentStatus(orderId, nextStatus);
         await loadRestaurantWorkspace();
+        showToast({ message: t('portalOrderStatusUpdated'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kusasisha hali ya jikoni.');
+        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
       }
     },
-    [loadRestaurantWorkspace]
+    [loadRestaurantWorkspace, showToast, t]
   );
 
   // Menu Handlers
@@ -1532,11 +1528,15 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           data: { itemId, isAvailable },
         });
         await loadRestaurantWorkspace();
+        showToast({
+          message: isAvailable ? t('portalDishAvailable') : t('portalDishSoldOut'),
+          type: 'success',
+        });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kubadili upatikanaji.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleBulkSetAvailability = useCallback(
@@ -1549,10 +1549,10 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         });
         await loadRestaurantWorkspace();
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kubadili upatikanaji kwa wingi.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleVerifyFullMenu = useCallback(async () => {
@@ -1566,16 +1566,11 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         data: { verifiedAt: now },
       });
       await loadRestaurantWorkspace();
-      Alert.alert(
-        language === 'sw' ? 'Menyu Imethibitishwa!' : 'Menu Verified!',
-        language === 'sw'
-          ? 'Bei na upatikanaji wote sasa ni FRESH na vinapewa kipaumbele kwenye utafutaji.'
-          : 'All prices and availability are marked FRESH. Your dishes now rank higher in discovery.'
-      );
+      showToast({ message: t('portalMenuVerified'), type: 'success' });
     } catch (e: any) {
-      Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuthibitisha menyu.');
+      showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
     }
-  }, [activeRestaurant.id, menuItems, loadRestaurantWorkspace, language]);
+  }, [activeRestaurant.id, menuItems, loadRestaurantWorkspace, showToast, t]);
 
   const handleVerifySingleDish = useCallback(
     async (itemId: string) => {
@@ -1588,12 +1583,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
             data: { itemId, verifiedAt: new Date().toISOString() },
           });
           await loadRestaurantWorkspace();
+          showToast({ message: t('portalMenuVerified'), type: 'success' });
         }
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuthibitisha chakula.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, authUser?.id, menuItems, loadRestaurantWorkspace]
+    [activeRestaurant.id, authUser?.id, menuItems, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleSaveMenuItem = useCallback(
@@ -1631,12 +1627,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         await loadRestaurantWorkspace();
         setIsEditorVisible(false);
         setEditingItem(null);
+        showToast({ message: t('portalMenuSaved'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuhifadhi chakula.');
+        showToast({ message: e?.message || t('portalMenuSaveFailed'), type: 'error' });
         throw e;
       }
     },
-    [activeRestaurant.id, editingItem, loadRestaurantWorkspace]
+    [activeRestaurant.id, editingItem, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleArchiveDish = useCallback(
@@ -1645,11 +1642,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         await MenuRepository.archiveItem(itemId);
         RealtimeEventEngine.publish('menu:updated', { restaurantId: activeRestaurant.id });
         await loadRestaurantWorkspace();
+        showToast({ message: t('portalMenuArchived'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuondoa chakula.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, showToast, t]
   );
 
   // Category Handlers
@@ -1662,12 +1660,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           nameSw,
         });
         await loadRestaurantWorkspace();
-        Alert.alert('Category Added', `${nameEn} has been added.`);
+        showToast({ message: t('portalCategoryAdded'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuongeza kategoria.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleArchiveCategory = useCallback(
@@ -1675,12 +1673,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       try {
         await MenuRepository.archiveCategory(categoryId);
         await loadRestaurantWorkspace();
-        Alert.alert('Category Archived', 'Category has been archived.');
+        showToast({ message: t('portalCategoryDeleted'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuweka kategoria kwenye kumbukumbu.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [loadRestaurantWorkspace]
+    [loadRestaurantWorkspace, showToast, t]
   );
 
   // Reservation Handlers
@@ -1704,12 +1702,12 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           await ReservationRepository.cancelSecure(resId, 'Cancelled by restaurant operator');
         }
         await loadRestaurantWorkspace();
-        Alert.alert('Reservation Updated', `Reservation marked as ${nextStatus}.`);
+        showToast({ message: t('portalReservationUpdated'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kusasisha meza.');
+        showToast({ message: e?.message || t('portalReservationFailed'), type: 'error' });
       }
     },
-    [loadRestaurantWorkspace]
+    [loadRestaurantWorkspace, showToast, t]
   );
 
   // Review Handlers
@@ -1717,18 +1715,18 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     async (reviewId: string, responseText: string) => {
       const trimmed = responseText?.trim();
       if (!trimmed) {
-        Alert.alert('Validation Error', 'Response text cannot be empty.');
+        showToast({ message: t('portalReviewResponseEmpty'), type: 'warning' });
         return;
       }
       try {
         await ReviewResponsesRepository.respond(reviewId, trimmed);
         await loadRestaurantWorkspace();
-        Alert.alert('Response Posted', 'Your response to the customer was saved.');
+        showToast({ message: t('portalReviewResponseSaved'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Response Error', e?.message || 'Failed to submit response.');
+        showToast({ message: e?.message || t('portalReviewResponseFailed'), type: 'error' });
       }
     },
-    [loadRestaurantWorkspace]
+    [loadRestaurantWorkspace, showToast, t]
   );
 
   // Staff Handlers with Last-Owner Protection
@@ -1744,13 +1742,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         if (invitationLink) {
           await Share.share({ message: `MloHub restaurant invitation for ${email}: ${invitationLink}` });
         } else {
-          Alert.alert('Mwaliko Umetumwa', `Mwaliko umetumwa kwa ${email} kama ${role}.`);
+          showToast({ message: t('portalStaffInvited'), type: 'success' });
         }
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kualika mfanyakazi.');
+        showToast({ message: e?.message || t('portalStaffInviteFailed'), type: 'error' });
       }
     },
-    [activeRestaurant.id, loadRestaurantWorkspace]
+    [activeRestaurant.id, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleChangeStaffRole = useCallback(
@@ -1759,10 +1757,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       if (target && target.role === 'OWNER' && newRole !== 'OWNER') {
         const activeOwners = staffList.filter((m) => m.role === 'OWNER' && m.isActive);
         if (activeOwners.length <= 1) {
-          Alert.alert(
-            'Ulinzi wa Mmiliki',
-            'Huwezi kubadilisha jukumu la mmiliki wa pekee wa mgahawa huu.'
-          );
+          showToast({ message: t('portalStaffLastOwnerGuard'), type: 'warning' });
           return;
         }
       }
@@ -1770,10 +1765,10 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         await RestaurantMemberRepository.updateRole(activeRestaurant.id, membershipId, newRole);
         await loadRestaurantWorkspace();
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kubadili jukumu.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, staffList, loadRestaurantWorkspace]
+    [activeRestaurant.id, staffList, loadRestaurantWorkspace, showToast, t]
   );
 
   const handleDeactivateStaff = useCallback(
@@ -1782,22 +1777,19 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       if (target && target.role === 'OWNER') {
         const activeOwners = staffList.filter((m) => m.role === 'OWNER' && m.isActive);
         if (activeOwners.length <= 1) {
-          Alert.alert(
-            'Ulinzi wa Mmiliki',
-            'Huwezi kumwondoa mmiliki wa pekee wa mgahawa huu. Lazima ateuliwe mmiliki mwingine kwanza.'
-          );
+          showToast({ message: t('portalStaffLastOwnerGuard'), type: 'warning' });
           return;
         }
       }
       try {
         await RestaurantMemberRepository.deactivateMember(activeRestaurant.id, membershipId);
         await loadRestaurantWorkspace();
-        Alert.alert('Staff Removed', 'Team member has been removed.');
+        showToast({ message: t('portalStaffRemoved'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuondoa mfanyakazi.');
+        showToast({ message: e?.message || t('portalErrorTitle'), type: 'error' });
       }
     },
-    [activeRestaurant.id, staffList, loadRestaurantWorkspace]
+    [activeRestaurant.id, staffList, loadRestaurantWorkspace, showToast, t]
   );
 
   // Settings Handlers
@@ -1811,13 +1803,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
           });
         }
         await loadRestaurantWorkspace();
-        Alert.alert('Profile Saved', 'Restaurant profile details updated.');
+        showToast({ message: t('portalSettingsSaved'), type: 'success' });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuhifadhi maelezo.');
+        showToast({ message: e?.message || t('portalSettingsSaveFailed'), type: 'error' });
         throw e;
       }
     },
-    [activeRestaurant.id, selectedBranchId, loadRestaurantWorkspace]
+    [activeRestaurant.id, selectedBranchId, loadRestaurantWorkspace, showToast, t]
   );
 
   const hasActiveBranch = branches.some((b) => b.isActive);
@@ -1838,12 +1830,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const handleUpdateOperatingStatus = useCallback(
     async (status: OperatingOverride) => {
       if (!selectedBranchId) {
-        Alert.alert(
-          language === 'sw' ? 'Chagua Tawi' : 'Select Branch',
-          language === 'sw'
-            ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kubadili hali ya uendeshaji.'
-            : 'Select a branch before changing operating status.'
-        );
+        showToast({
+          message:
+            language === 'sw'
+              ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kubadili hali ya uendeshaji.'
+              : 'Select a branch before changing operating status.',
+          type: 'warning',
+        });
         return;
       }
       try {
@@ -1851,47 +1844,46 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         await BranchOperationsRepository.setBranchOperationalMode(selectedBranchId, mode);
         await loadRestaurantWorkspace();
         await refreshLaunchReadiness();
-        Alert.alert(
-          language === 'sw' ? 'Hali Imesasishwa' : 'Operating Status Updated',
-          language === 'sw'
-            ? `Hali ya jikoni ya tawi sasa ni: ${status}`
-            : `Branch kitchen operational mode set to: ${status}.`
-        );
+        showToast({
+          message: status === 'OPEN' ? t('portalStoreOpened') : t('portalStorePaused'),
+          type: 'success',
+        });
       } catch (e: any) {
-        Alert.alert('Hitilafu', e?.message || 'Imeshindikana kusasisha hali ya kufungua.');
+        showToast({ message: e?.message || t('portalSettingsSaveFailed'), type: 'error' });
       }
     },
-    [selectedBranchId, loadRestaurantWorkspace, refreshLaunchReadiness, language]
+    [selectedBranchId, loadRestaurantWorkspace, refreshLaunchReadiness, language, showToast, t]
   );
 
   const handlePublishRestaurant = useCallback(async () => {
     if (!hasActiveBranch) {
-      Alert.alert(
-        language === 'sw' ? 'Tawi Linahitajika' : 'Active Branch Required',
-        language === 'sw'
-          ? 'Mgahawa lazima uwe na angalau tawi 1 hai kabla ya kuzinduliwa.'
-          : 'Your restaurant must have at least one active branch before publishing.'
-      );
+      showToast({
+        message:
+          language === 'sw'
+            ? 'Mgahawa lazima uwe na angalau tawi 1 hai kabla ya kuzinduliwa.'
+            : 'Your restaurant must have at least one active branch before publishing.',
+        type: 'warning',
+      });
       return;
     }
     if (!hasValidMenuItem) {
-      Alert.alert(
-        language === 'sw' ? 'Chakula Kinahitajika' : 'Valid Menu Item Required',
-        language === 'sw'
-          ? 'Mgahawa lazima uwe na angalau chakula 1 chenye bei halali kabla ya kuzinduliwa.'
-          : 'Your restaurant must have at least one available menu item with price > 0 before publishing.'
-      );
+      showToast({
+        message:
+          language === 'sw'
+            ? 'Mgahawa lazima uwe na angalau chakula 1 chenye bei halali kabla ya kuzinduliwa.'
+            : 'Your restaurant must have at least one available menu item with price > 0 before publishing.',
+        type: 'warning',
+      });
       return;
     }
     if (!hasConfiguredHours) {
-      Alert.alert(
-        language === 'sw'
-          ? 'Saa za Kufungua Zinahitajika'
-          : 'Opening Hours Required',
-        language === 'sw'
-          ? 'Weka saa halisi za kufungua na kufunga kabla ya kutuma ombi la uzinduzi.'
-          : 'Set and confirm your real operating hours before submitting your restaurant for launch review.'
-      );
+      showToast({
+        message:
+          language === 'sw'
+            ? 'Weka saa halisi za kufungua na kufunga kabla ya kutuma ombi la uzinduzi.'
+            : 'Set and confirm your real operating hours before submitting your restaurant for launch review.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -1928,26 +1920,17 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         throw new Error(blockerMsg);
       }
 
-      // Legacy compatibility: RestaurantRepository.publishRestaurant is deprecated in favor of submitForLaunchReview
       await RestaurantRepository.submitForLaunchReview(activeRestaurant.id);
       setActiveRestaurant((prev) => ({
         ...prev,
         launchStatus: 'GO_LIVE_REVIEW',
         isPublished: false,
       }));
-      Alert.alert(
-        language === 'sw' ? 'Ombi la Kuzindua Limetumwa!' : 'Launch Review Submitted!',
-        language === 'sw'
-          ? 'Vigezo vyako vimehakikiwa na ombi lako la kuzindua mgahawa limetumwa kwa timu ya usimamizi (Gate B). Utaarifiwa pindi mgahawa wako utakapoidhinishwa rasmi kuzinduliwa mtandaoni.'
-          : 'Your setup has been verified and your store launch review has been submitted to MloHub Administrators (Gate B). Once approved, your restaurant will be live and discoverable to customers.'
-      );
+      showToast({ message: t('portalLaunchSubmitted'), type: 'success' });
       await loadRestaurantWorkspace();
       await refreshLaunchReadiness();
     } catch (err: any) {
-      Alert.alert(
-        language === 'sw' ? 'Hauwezi Kuzindua' : 'Cannot Publish',
-        err.message || 'Prerequisites not met. Please review blockers and retry.'
-      );
+      showToast({ message: err?.message || t('portalLaunchFailed'), type: 'error' });
     }
   }, [
     activeRestaurant.id,
@@ -1963,6 +1946,8 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     loadRestaurantWorkspace,
     refreshLaunchReadiness,
     language,
+    showToast,
+    t,
   ]);
 
   const handleToggleStoreStatus = useCallback(async () => {
@@ -1974,16 +1959,14 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         restaurantId: activeRestaurant.id,
         data: { isOpen: nextOpen },
       });
-      Alert.alert(
-        language === 'sw' ? 'Hali Imesasishwa' : 'Store Status Updated',
-        nextOpen
-          ? language === 'sw' ? 'Mgahawa unafunguliwa na kupokea oda.' : 'Restaurant is now accepting orders.'
-          : language === 'sw' ? 'Oda zimesitishwa kwa muda.' : 'Incoming orders are paused temporarily.'
-      );
+      showToast({
+        message: nextOpen ? t('portalStoreOpened') : t('portalStorePaused'),
+        type: 'success',
+      });
     } catch (e: any) {
-      Alert.alert('Hitilafu', e?.message || 'Imeshindikana kubadili hali ya mgahawa.');
+      showToast({ message: e?.message || t('portalSettingsSaveFailed'), type: 'error' });
     }
-  }, [activeRestaurant.id, activeRestaurant.isOpen, language]);
+  }, [activeRestaurant.id, activeRestaurant.isOpen, showToast, t]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -2423,7 +2406,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                     await OrderPipelineService.delayOrder(orderId, minutes);
                     await loadRestaurantWorkspace();
                   } catch (e: any) {
-                    Alert.alert('Hitilafu', e?.message || 'Imeshindikana kuongeza muda wa agizo.');
+                    showToast({ message: e?.message || t('portalOrderDelayFailed'), type: 'error' });
                   }
                 }}
                 onSetBusyMode={async (delayMinutes) => {

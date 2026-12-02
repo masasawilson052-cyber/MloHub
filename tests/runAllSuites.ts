@@ -69,6 +69,7 @@ import { runPaymentSafetyTestSuite } from './paymentSafety.test';
 import { runDirectWriteLockdownTestSuite } from './directWriteLockdown.test';
 import { runOrderTrackingTestSuite } from './orderTracking.test';
 import { runCustomerUxFlowsTestSuite } from './customerUxFlows.test';
+import { runPortalI18nParityTests } from './portalI18nParity.test';
 
 
 let passed = 0;
@@ -854,6 +855,11 @@ async function runMasterTestSuite() {
   const uxRes = await runCustomerUxFlowsTestSuite();
   passed += uxRes.passed;
   failed += uxRes.failed;
+
+  // Portal EN/SW i18n Key Parity Suite
+  const i18nRes = runPortalI18nParityTests();
+  passed += i18nRes.passed;
+  failed += i18nRes.failed;
 
   // Final Results
   console.log('\n================================================================');

@@ -7,7 +7,6 @@ import {
   ScrollView,
   TextInput,
   Image,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
@@ -18,8 +17,11 @@ import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { MenuItem, MenuCategory } from '../../types/domain';
 import { Button } from '../ui/Button';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
 import { FreshnessBadge } from '../ui/FreshnessBadge';
 import { EmptyState } from '../ui/EmptyState';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -54,10 +56,13 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [isVerifyingFull, setIsVerifyingFull] = useState(false);
+  const [pendingArchiveDish, setPendingArchiveDish] = useState<MenuItem | null>(null);
 
   const filteredItems = items.filter((item) => {
     if (selectedCategory !== 'ALL' && item.categoryId !== selectedCategory) {
@@ -91,8 +96,12 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
     try {
       await onBulkSetAvailability(selectedItemIds, isAvailable);
       setSelectedItemIds([]);
+      showToast({
+        message: isAvailable ? t('portalDishAvailable') : t('portalDishSoldOut'),
+        type: 'success',
+      });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to update availability.');
+      showToast({ message: err?.message || t('portalErrorTitle'), type: 'error' });
     }
   };
 
@@ -100,14 +109,9 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
     try {
       setIsVerifyingFull(true);
       await onVerifyFullMenu();
-      Alert.alert(
-        language === 'sw' ? 'Menyu Imethibitishwa! ✓' : 'Menu Verified Fresh! ✓',
-        language === 'sw'
-          ? 'Bei na vyakula vyote vimesasishwa kuwa FRESH kwenye utafutaji wa wateja wa MloHub.'
-          : 'All menu items and prices have been verified and marked FRESH in MloHub customer discovery.'
-      );
+      showToast({ message: t('portalMenuVerified'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Verification Failed', err?.message || 'Failed to verify menu.');
+      showToast({ message: err?.message || t('portalErrorTitle'), type: 'error' });
     } finally {
       setIsVerifyingFull(false);
     }
@@ -317,16 +321,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
 
                     <TouchableOpacity
                       style={styles.archiveBtn}
-                      onPress={() =>
-                        Alert.alert(
-                          'Archive Dish?',
-                          `Are you sure you want to archive ${dish.name}? It will no longer appear in customer discovery.`,
-                          [
-                            { text: 'Cancel', style: 'cancel' },
-                            { text: 'Archive', style: 'destructive', onPress: () => onArchiveDish(dish.id) },
-                          ]
-                        )
-                      }
+                      onPress={() => setPendingArchiveDish(dish)}
                       activeOpacity={0.8}
                     >
                       <Ionicons name="trash-outline" size={15} color={colors.error} />
@@ -338,6 +333,21 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           })
         )}
       </ScrollView>
+
+      <ConfirmSheet
+        visible={Boolean(pendingArchiveDish)}
+        title={t('portalMenuArchiveTitle')}
+        message={t('portalMenuArchiveMsg')}
+        confirmLabel={t('portalArchive')}
+        cancelLabel={t('portalCancel')}
+        confirmVariant="danger"
+        onCancel={() => setPendingArchiveDish(null)}
+        onConfirm={() => {
+          const target = pendingArchiveDish;
+          setPendingArchiveDish(null);
+          if (target) void onArchiveDish(target.id);
+        }}
+      />
     </View>
   );
 };

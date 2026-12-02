@@ -7,7 +7,6 @@ import {
   ScrollView,
   TextInput,
   Switch,
-  Alert,
   Image,
   ActivityIndicator,
 } from 'react-native';
@@ -24,6 +23,8 @@ import { BranchOperationsRepository } from '../../repositories/branchOperations.
 import { BranchRepository } from '../../repositories/branches.repository';
 import { BranchManager } from './BranchManager';
 import { RestaurantBranch } from '../../types/domain';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -71,6 +72,8 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
   const activeBranch = branches.find(b => b.id === selectedBranchId) || null;
   const activeBranchId = activeBranch?.id;
 
@@ -175,9 +178,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       if (oldLogo) {
         await StorageService.deleteMedia(oldLogo);
       }
-      Alert.alert('Logo Updated', 'Restaurant logo has been successfully updated.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Upload Error', err?.message || 'Failed to upload logo.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -191,9 +194,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       setLogoUrl('');
       await onSaveProfile({ logoUrl: '' });
       await StorageService.deleteMedia(oldLogo);
-      Alert.alert('Logo Removed', 'Restaurant logo has been removed.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to remove logo.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -221,9 +224,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       if (oldCover) {
         await StorageService.deleteMedia(oldCover);
       }
-      Alert.alert('Cover Banner Updated', 'Restaurant cover banner has been successfully updated.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Upload Error', err?.message || 'Failed to upload cover banner.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -237,9 +240,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       setCoverImageUrl('');
       await onSaveProfile({ coverImageUrl: '' });
       await StorageService.deleteMedia(oldCover);
-      Alert.alert('Cover Removed', 'Restaurant cover image has been removed.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to remove cover image.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -247,7 +250,10 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
 
   const handleAddGalleryPhoto = async () => {
     if (foodSpotPhotos.length >= 12) {
-      Alert.alert('Gallery Limit Reached', 'A maximum of 12 food spot photos is allowed.');
+      showToast({
+        message: language === 'sw' ? 'Kikomo cha picha 12 kimefikiwa.' : 'A maximum of 12 food spot photos is allowed.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -265,9 +271,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       const updated = [...foodSpotPhotos, uploaded.publicUrl];
       setFoodSpotPhotos(updated);
       await onSaveProfile({ foodSpotPhotos: updated });
-      Alert.alert('Photo Added', 'Food spot gallery photo has been added.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Upload Error', err?.message || 'Failed to upload gallery photo.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -283,9 +289,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       setFoodSpotPhotos(updated);
       await onSaveProfile({ foodSpotPhotos: updated });
       await StorageService.deleteMedia(photoToRemove);
-      Alert.alert('Photo Removed', 'Gallery photo removed.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to remove gallery photo.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setUploadingTarget(null);
     }
@@ -294,7 +300,10 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
   const handleStatusChange = async (newStatus: OperatingOverride) => {
     setOperatingStatus(newStatus);
     await onUpdateOperatingStatus(newStatus);
-    Alert.alert('Status Updated', `Operational state set to: ${newStatus}`);
+    showToast({
+      message: newStatus === 'OPEN' ? t('portalStoreOpened') : t('portalStorePaused'),
+      type: 'success',
+    });
   };
 
   const handleSaveAll = async () => {
@@ -344,9 +353,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         await onBranchUpdated();
       }
 
-      Alert.alert('Settings Saved', 'Restaurant profile and operational settings saved.');
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to save settings.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setIsSaving(false);
     }
@@ -354,12 +363,13 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
 
   const handleSaveHoursOnly = async () => {
     if (!activeBranchId) {
-      Alert.alert(
-        language === 'sw' ? 'Tawi Linahitajika' : 'Branch Required',
-        language === 'sw'
-          ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kuhifadhi masaa.'
-          : 'Please select or add a branch before saving hours.'
-      );
+      showToast({
+        message:
+          language === 'sw'
+            ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kuhifadhi saa.'
+            : 'Please select or add a branch before saving hours.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -396,14 +406,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         await onBranchUpdated();
       }
 
-      Alert.alert(
-        language === 'sw' ? 'Masaa Yamehifadhiwa!' : 'Hours Saved!',
-        language === 'sw'
-          ? 'Masaa ya kazi ya tawi yamehifadhiwa kikamilifu. Hatua ya 3 sasa imekamilika!'
-          : 'Branch operating hours saved successfully. Step 3 is now complete!'
-      );
+      showToast({ message: t('portalHoursSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to save hours.');
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setIsSavingHours(false);
     }
@@ -428,17 +433,9 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         await onBranchUpdated();
       }
 
-      Alert.alert(
-        language === 'sw' ? 'Taarifa Zimehifadhiwa' : 'Information Saved',
-        language === 'sw'
-          ? 'Jina la mgahawa, namba ya simu/WhatsApp, na eneo vimehifadhiwa kikamilifu.'
-          : 'Restaurant name, contact phone/WhatsApp, and neighborhood saved successfully.'
-      );
+      showToast({ message: t('portalSettingsSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert(
-        language === 'sw' ? 'Hitilafu' : 'Error',
-        err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi taarifa.' : 'Failed to save information.')
-      );
+      showToast({ message: err?.message || t('portalSettingsSaveFailed'), type: 'error' });
     } finally {
       setIsSavingInfo(false);
     }

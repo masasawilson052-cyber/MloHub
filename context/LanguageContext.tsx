@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { DishTrustBadgeCode } from '../types/trust';
+import { portalEn, PortalTranslations } from '../i18n/portal.en';
+import { portalSw } from '../i18n/portal.sw';
 
 export type Language = 'en' | 'sw';
 
-export interface Translations {
+export interface Translations extends PortalTranslations {
   // Tabs
   tabHome: string;
   tabExplore: string;
@@ -523,6 +525,7 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<Language, Translations> = {
   en: {
+    ...portalEn,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',
@@ -1040,6 +1043,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     trackingActiveBannerReady: 'ready by',
   },
   sw: {
+    ...portalSw,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',

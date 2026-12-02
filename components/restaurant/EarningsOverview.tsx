@@ -8,7 +8,6 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
-  Alert,
   Share,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +18,9 @@ import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   MerchantPayoutDestination,
   MerchantPayout,
@@ -111,8 +113,11 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   const [isDefaultDest, setIsDefaultDest] = useState(false);
   const [isSavingDest, setIsSavingDest] = useState(false);
 
-  // High-risk replacement confirmation modal state
+  // High-risk replacement & disable confirmation state
   const [replacingDest, setReplacingDest] = useState<MerchantPayoutDestination | null>(null);
+  const [pendingDisableDestId, setPendingDisableDestId] = useState<string | null>(null);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const isOwnerOrFinance = userRole === 'OWNER';
 
@@ -179,20 +184,17 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
         message: csvContent,
       });
     } catch {
-      Alert.alert(
-        language === 'sw' ? 'Taarifa ya Mauzo (CSV)' : 'Merchant Statement (CSV)',
-        csvContent.slice(0, 400) + '...'
-      );
+      showToast({ message: t('portalExportFailed'), type: 'warning' });
     }
   };
 
   // Handle Save Destination
   const handleSaveDestination = async () => {
     if (!accountName.trim() || !rawAccountIdentifier.trim()) {
-      Alert.alert(
-        language === 'sw' ? 'Hitilafu' : 'Validation Error',
-        language === 'sw' ? 'Tafadhali jaza taarifa zote za akaunti.' : 'Please enter all account details.'
-      );
+      showToast({
+        message: language === 'sw' ? 'Tafadhali jaza taarifa zote za akaunti.' : 'Please enter all account details.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -208,19 +210,14 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
       });
 
       if (res.success) {
-        Alert.alert(
-          language === 'sw' ? 'Akaunti Imehifadhiwa' : 'Destination Saved',
-          language === 'sw'
-            ? 'Akaunti ya malipo imehifadhiwa kwa usalama.\nUthibitisho wa MloHub bado unahitajika kabla ya kuwezesha malipo.'
-            : 'Payout destination saved securely.\nMloHub verification is still required before payouts can be enabled.'
-        );
+        showToast({ message: t('portalPayoutDestSaved'), type: 'success' });
         setIsAddDestModalVisible(false);
         setAccountName('');
         setRawAccountIdentifier('');
         setIsDefaultDest(false);
         if (onRefresh) await onRefresh();
       } else {
-        Alert.alert('Error', res.error || 'Failed to save payout destination');
+        showToast({ message: res.error || t('portalPayoutDestFailed'), type: 'error' });
       }
     } finally {
       setIsSavingDest(false);
@@ -231,29 +228,16 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   const handleSetDefault = async (destId: string) => {
     const res = await PayoutsRepository.setDefaultDestination(restaurantId, destId);
     if (res.success) {
+      showToast({ message: t('portalPayoutDestDefaultSet'), type: 'success' });
       if (onRefresh) await onRefresh();
     } else {
-      Alert.alert('Error', res.error || 'Failed to set default destination');
+      showToast({ message: res.error || t('portalPayoutDestFailed'), type: 'error' });
     }
   };
 
   // Handle Disable
-  const handleDisable = async (destId: string) => {
-    Alert.alert(
-      language === 'sw' ? 'Zima Akaunti' : 'Disable Destination',
-      language === 'sw' ? 'Una uhakika unataka kuzima akaunti hii ya malipo?' : 'Are you sure you want to disable this payout destination?',
-      [
-        { text: language === 'sw' ? 'Ghairi' : 'Cancel', style: 'cancel' },
-        {
-          text: language === 'sw' ? 'Zima' : 'Disable',
-          style: 'destructive',
-          onPress: async () => {
-            const res = await PayoutsRepository.disableDestination(restaurantId, destId);
-            if (res.success && onRefresh) await onRefresh();
-          },
-        },
-      ]
-    );
+  const handleDisable = (destId: string) => {
+    setPendingDisableDestId(destId);
   };
 
   // Handle Replace (High Risk Action)
@@ -901,6 +885,30 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
           </View>
         </Modal>
       )}
+
+      <ConfirmSheet
+        visible={Boolean(pendingDisableDestId)}
+        title={t('portalPayoutDestRemoveTitle')}
+        message={t('portalPayoutDestRemoveMsg')}
+        confirmLabel={t('portalConfirm')}
+        cancelLabel={t('portalCancel')}
+        confirmVariant="danger"
+        onCancel={() => setPendingDisableDestId(null)}
+        onConfirm={() => {
+          const targetId = pendingDisableDestId;
+          setPendingDisableDestId(null);
+          if (!targetId) return;
+          void (async () => {
+            const res = await PayoutsRepository.disableDestination(restaurantId, targetId);
+            if (res.success) {
+              showToast({ message: t('portalPayoutDestRemoved'), type: 'success' });
+              if (onRefresh) await onRefresh();
+            } else {
+              showToast({ message: res.error || t('portalPayoutDestFailed'), type: 'error' });
+            }
+          })();
+        }}
+      />
     </View>
   );
 };

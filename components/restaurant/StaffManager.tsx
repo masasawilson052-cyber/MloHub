@@ -7,7 +7,6 @@ import {
   ScrollView,
   Modal,
   TextInput,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
@@ -17,6 +16,9 @@ import { Shadows } from '../../theme/shadows';
 import { Typography } from '../../theme/typography';
 import { RestaurantRole } from '../../types/auth';
 import { Button } from '../ui/Button';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -60,16 +62,19 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
   const [inviteRole, setInviteRole] = useState<RestaurantRole>('STAFF');
   const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
 
-  // Role Edit Modal
+  // Role Edit Modal & Remove ConfirmSheet
   const [editingMember, setEditingMember] = useState<StaffMember | null>(null);
   const [selectedNewRole, setSelectedNewRole] = useState<RestaurantRole>('STAFF');
   const [isSubmittingRole, setIsSubmittingRole] = useState(false);
+  const [pendingDeactivate, setPendingDeactivate] = useState<StaffMember | null>(null);
 
   const activeOwnersCount = staffList.filter((m) => m.role === 'OWNER' && m.isActive).length;
 
@@ -81,10 +86,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
   const handleConfirmRoleChange = async () => {
     if (!editingMember) return;
     if (editingMember.role === 'OWNER' && selectedNewRole !== 'OWNER' && activeOwnersCount <= 1) {
-      Alert.alert(
-        'Owner Protection',
-        'You cannot demote the last active owner of this restaurant. Please assign another owner first.'
-      );
+      showToast({ message: t('portalStaffLastOwnerGuard'), type: 'warning' });
       return;
     }
 
@@ -92,8 +94,9 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
       setIsSubmittingRole(true);
       await onChangeRole(editingMember.id, selectedNewRole);
       setEditingMember(null);
+      showToast({ message: t('portalStaffRoleUpdated'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to update staff role.');
+      showToast({ message: err?.message || t('portalErrorTitle'), type: 'error' });
     } finally {
       setIsSubmittingRole(false);
     }
@@ -101,27 +104,19 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
 
   const handleDeactivate = (member: StaffMember) => {
     if (member.role === 'OWNER' && activeOwnersCount <= 1) {
-      Alert.alert(
-        'Action Blocked (Last Owner)',
-        'This restaurant must have at least one active Owner. Assign another owner before removing this account.'
-      );
+      showToast({ message: t('portalStaffLastOwnerGuard'), type: 'warning' });
       return;
     }
-
-    Alert.alert(
-      'Deactivate Staff Member?',
-      `Are you sure you want to deactivate ${member.fullName}? They will immediately lose access to this restaurant portal.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Deactivate', style: 'destructive', onPress: () => onDeactivateStaff(member.id) },
-      ]
-    );
+    setPendingDeactivate(member);
   };
 
   const handleConfirmInvite = async () => {
     if (!onInviteStaff) return;
     if (!inviteEmail.trim() || !inviteName.trim()) {
-      Alert.alert('Validation', 'Please provide staff full name and email address.');
+      showToast({
+        message: language === 'sw' ? 'Tafadhali weka jina kamili na barua pepe ya mfanyakazi.' : 'Please provide staff full name and email address.',
+        type: 'warning',
+      });
       return;
     }
     try {
@@ -130,9 +125,9 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
       setInviteModalVisible(false);
       setInviteEmail('');
       setInviteName('');
-      Alert.alert('Invitation Sent', `An invitation to join as ${inviteRole} has been dispatched.`);
+      showToast({ message: t('portalStaffInvited'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Invite Failed', err?.message || 'Could not invite staff member.');
+      showToast({ message: err?.message || t('portalStaffInviteFailed'), type: 'error' });
     } finally {
       setIsSubmittingInvite(false);
     }
@@ -143,15 +138,17 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
       {/* Top Header */}
       <View style={styles.topRow}>
         <View>
-          <Text style={styles.title}>Staff & Permissions</Text>
+          <Text style={styles.title}>{t('portalStaff')}</Text>
           <Text style={styles.sub}>
-            Manage team members and grant role-based access for kitchen, front-of-house, and management.
+            {language === 'sw'
+              ? 'Simamia timu ya mgahawa na majukumu yao jikoni na dukani.'
+              : 'Manage team members and grant role-based access for kitchen, front-of-house, and management.'}
           </Text>
         </View>
 
         {Boolean(onInviteStaff) && (
           <Button
-            title="+ Invite Staff"
+            title={language === 'sw' ? '+ Alika Mfanyakazi' : '+ Invite Staff'}
             onPress={() => setInviteModalVisible(true)}
             variant="primary"
             size="sm"
@@ -323,6 +320,21 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
           </View>
         </View>
       </Modal>
+
+      <ConfirmSheet
+        visible={Boolean(pendingDeactivate)}
+        title={t('portalStaffRemoveTitle')}
+        message={t('portalStaffRemoveMsg')}
+        confirmLabel={t('portalConfirm')}
+        cancelLabel={t('portalCancel')}
+        confirmVariant="danger"
+        onCancel={() => setPendingDeactivate(null)}
+        onConfirm={() => {
+          const target = pendingDeactivate;
+          setPendingDeactivate(null);
+          if (target) void onDeactivateStaff(target.id);
+        }}
+      />
     </View>
   );
 };

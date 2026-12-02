@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { RestaurantDailyPerformance } from '../../../types/domain';
 import { formatTzs } from '../../../utils/formatters';
 import { useTheme } from '../../../context/ThemeContext';
+import { useLanguage } from '../../../context/LanguageContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
@@ -25,6 +26,7 @@ function formatAcceptSeconds(seconds: number | null, isSw: boolean): string {
 
 export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, language }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isSw = language === 'sw';
 
@@ -50,7 +52,7 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, lan
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Ionicons name="today-outline" size={20} color={colors.primary} />
-          <Text style={styles.title}>{isSw ? 'Leo' : 'Today'}</Text>
+          <Text style={styles.title}>{t('portalToday')}</Text>
         </View>
         {summary.date ? <Text style={styles.dateLabel}>{summary.date}</Text> : null}
       </View>
@@ -58,15 +60,15 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, lan
       {showFinance && (
         <View style={styles.financeGrid}>
           <View style={styles.metricTile}>
-            <Text style={styles.metricLabel}>{isSw ? 'Mauzo ya chakula' : 'Food sales'}</Text>
+            <Text style={styles.metricLabel}>{t('portalFoodSales')}</Text>
             <Text style={styles.metricValue}>{formatTzs(summary.foodSalesTzs || 0)}</Text>
           </View>
           <View style={styles.metricTile}>
-            <Text style={styles.metricLabel}>{isSw ? 'Kamisheni ya MloHub' : 'MloHub commission'}</Text>
+            <Text style={styles.metricLabel}>{t('portalMloHubCommission')}</Text>
             <Text style={styles.metricValue}>{formatTzs(summary.mlohubCommissionTzs || 0)}</Text>
           </View>
           <View style={[styles.metricTile, styles.netTile]}>
-            <Text style={styles.metricLabel}>{isSw ? 'Mapato halisi' : 'Net earnings'}</Text>
+            <Text style={styles.metricLabel}>{t('portalNetEarnings')}</Text>
             <Text style={[styles.metricValue, styles.netValue]}>
               {formatTzs(summary.netEarningsTzs || 0)}
             </Text>
@@ -76,32 +78,32 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, lan
 
       <View style={styles.opsGrid}>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>{isSw ? 'Maagizo' : 'Orders'}</Text>
+          <Text style={styles.metricLabel}>{t('portalOrders')}</Text>
           <Text style={styles.metricValue}>{summary.ordersCount}</Text>
         </View>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>{isSw ? 'Yaliyokosekana' : 'Missed'}</Text>
+          <Text style={styles.metricLabel}>{t('portalMissedOrders')}</Text>
           <Text style={[styles.metricValue, summary.missedOrdersCount > 0 && styles.dangerValue]}>
             {summary.missedOrdersCount}
           </Text>
         </View>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>{isSw ? 'Muda wa kukubali' : 'Median accept'}</Text>
+          <Text style={styles.metricLabel}>{t('portalMedianAccept')}</Text>
           <Text style={styles.metricValue}>
             {formatAcceptSeconds(summary.medianAcceptSeconds, isSw)}
           </Text>
         </View>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>{isSw ? 'Tayari kwa wakati' : 'On-time ready'}</Text>
+          <Text style={styles.metricLabel}>{t('portalOnTimeReady')}</Text>
           <Text style={styles.metricValue}>{onTimeLabel}</Text>
           {summary.delayedCount > 0 && (
             <Text style={styles.subNote}>
-              {isSw ? `Yaliyochelewa: ${summary.delayedCount}` : `Delayed: ${summary.delayedCount}`}
+              {`${t('portalDelayedOrders')}: ${summary.delayedCount}`}
             </Text>
           )}
         </View>
         <View style={styles.metricTile}>
-          <Text style={styles.metricLabel}>{isSw ? 'Tathmini ya leo' : 'Rating today'}</Text>
+          <Text style={styles.metricLabel}>{t('portalRatingToday')}</Text>
           <Text style={styles.metricValue}>{ratingLabel}</Text>
         </View>
       </View>

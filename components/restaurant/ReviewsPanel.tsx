@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
@@ -17,6 +16,8 @@ import { Typography } from '../../theme/typography';
 import { Review, ReviewResponse } from '../../types/domain';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -43,6 +44,8 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { showToast } = useToast();
+  const { t } = useLanguage();
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,14 +57,9 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
       await onRespondToReview(reviewId, replyText.trim());
       setActiveReplyId(null);
       setReplyText('');
-      Alert.alert(
-        language === 'sw' ? 'Jibu Limetumwa!' : 'Response Published!',
-        language === 'sw'
-          ? 'Jibu lako litaonekana hadharani chini ya maoni ya mteja.'
-          : 'Your response is now visible publicly under the customer review.'
-      );
+      showToast({ message: t('portalReviewResponseSaved'), type: 'success' });
     } catch (err: any) {
-      Alert.alert('Error', err?.message || 'Failed to submit response.');
+      showToast({ message: err?.message || t('portalReviewResponseFailed'), type: 'error' });
     } finally {
       setIsSubmitting(false);
     }

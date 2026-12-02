@@ -8,7 +8,6 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
@@ -22,6 +21,8 @@ import { RefundRequest, FinancialDispute } from '../../types/domain';
 import { DisputesRepository } from '../../repositories/disputes.repository';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 let colors: ThemeColors = lightColors;
 
@@ -48,15 +49,12 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
   const [evidenceUrl, setEvidenceUrl] = useState('');
   const [isSubmittingEvidence, setIsSubmittingEvidence] = useState(false);
   const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(new Set());
+  const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const handleAcknowledge = (id: string) => {
     setAcknowledgedIds((prev) => new Set([...prev, id]));
-    Alert.alert(
-      language === 'sw' ? 'Imethibitishwa' : 'Acknowledged',
-      language === 'sw'
-        ? 'Umethibitisha kupokea taarifa ya ombi hili.'
-        : 'You have acknowledged this financial notification.'
-    );
+    showToast({ message: t('portalRefundApproved'), type: 'success' });
   };
 
   const handleOpenEvidenceModal = (dispute: FinancialDispute) => {
@@ -68,10 +66,10 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
   const handleSubmitEvidence = async () => {
     if (!selectedDispute) return;
     if (!evidenceDescription.trim()) {
-      Alert.alert(
-        language === 'sw' ? 'Hitilafu' : 'Validation Error',
-        language === 'sw' ? 'Tafadhali eleza ushahidi wako.' : 'Please provide an explanation of the evidence.'
-      );
+      showToast({
+        message: language === 'sw' ? 'Tafadhali eleza ushahidi wako.' : 'Please provide an explanation of the evidence.',
+        type: 'warning',
+      });
       return;
     }
 
@@ -85,16 +83,11 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
       });
 
       if (res.success) {
-        Alert.alert(
-          language === 'sw' ? 'Ushahidi Umewasilishwa' : 'Evidence Submitted',
-          language === 'sw'
-            ? 'Ushahidi umepokelewa na timu ya usuluhishi ya jukwaa.'
-            : 'Your documentation has been attached for platform resolution.'
-        );
+        showToast({ message: t('portalDisputeSubmitted'), type: 'success' });
         setSelectedDispute(null);
         if (onRefresh) await onRefresh();
       } else {
-        Alert.alert('Error', res.error || 'Failed to submit evidence');
+        showToast({ message: res.error || t('portalDisputeFailed'), type: 'error' });
       }
     } finally {
       setIsSubmittingEvidence(false);

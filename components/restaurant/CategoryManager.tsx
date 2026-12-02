@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
@@ -17,6 +16,8 @@ import { Shadows } from '../../theme/shadows';
 import { Typography } from '../../theme/typography';
 import { MenuCategory } from '../../types/domain';
 import { Button } from '../ui/Button';
+import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -41,10 +42,12 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
   language = 'en',
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { t } = useLanguage();
   const [newCatNameEn, setNewCatNameEn] = useState('');
   const [newCatNameSw, setNewCatNameSw] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pendingArchiveCat, setPendingArchiveCat] = useState<MenuCategory | null>(null);
 
   if (!visible) return null;
 
@@ -135,16 +138,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
 
                 <TouchableOpacity
                   style={styles.trashBtn}
-                  onPress={() =>
-                    Alert.alert(
-                      'Archive Category?',
-                      `Are you sure you want to archive "${cat.nameEn}"? Dishes in this category will remain available under other specials.`,
-                      [
-                        { text: 'Cancel', style: 'cancel' },
-                        { text: 'Archive', style: 'destructive', onPress: () => onArchiveCategory(cat.id) },
-                      ]
-                    )
-                  }
+                  onPress={() => setPendingArchiveCat(cat)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <Ionicons name="trash-outline" size={18} color={colors.error} />
@@ -153,8 +147,23 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
             ))}
           </ScrollView>
 
+          <ConfirmSheet
+            visible={Boolean(pendingArchiveCat)}
+            title={t('portalCategoryDeleteTitle')}
+            message={t('portalCategoryDeleteMsg')}
+            confirmLabel={t('portalArchive')}
+            cancelLabel={t('portalCancel')}
+            confirmVariant="danger"
+            onCancel={() => setPendingArchiveCat(null)}
+            onConfirm={() => {
+              const target = pendingArchiveCat;
+              setPendingArchiveCat(null);
+              if (target) void onArchiveCategory(target.id);
+            }}
+          />
+
           <View style={styles.modalFooter}>
-            <Button title="Done" onPress={onClose} variant="secondary" size="md" fullWidth={true} />
+            <Button title={t('portalClose')} onPress={onClose} variant="secondary" size="md" fullWidth={true} />
           </View>
         </View>
       </View>
