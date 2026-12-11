@@ -42,3 +42,4 @@ export * from './adminActionInbox.repository';
 export * from './adminOverview.repository';
 export * from './growth.repository';
 export * from './adminLiveOps.repository';
+export * from './moneyControl.repository';

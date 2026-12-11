@@ -17,6 +17,8 @@ export default [
       'components/admin/NewRestaurantsCohortPanel.tsx',
       'components/admin/live-ops/**/*.{ts,tsx}',
       'components/admin/OrdersMonitor.tsx',
+      'components/admin/money-control/**/*.{ts,tsx}',
+      'components/orders/RefundTimelineCard.tsx',
     ],
     languageOptions: {
       parser: tsParser,

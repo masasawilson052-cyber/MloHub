@@ -18,6 +18,7 @@ import { RefundsRepository } from '../../repositories/refunds.repository';
 import { DisputesRepository } from '../../repositories/disputes.repository';
 import { RefundRequest, FinancialDispute, FinancialDisputeStatus, RefundResponsibility } from '../../types/domain';
 import { formatTzs } from '../../config/platformFees';
+import { RefundTrackerPanel } from './money-control/RefundTrackerPanel';
 
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -35,6 +36,7 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = ({
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN' || (Array.isArray(user?.roles) && user.roles.includes('SUPER_ADMIN' as any));
+  const [viewMode, setViewMode] = useState<'TRACKER' | 'MANAGE'>('TRACKER');
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -214,6 +216,37 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = ({
         </TouchableOpacity>
       </View>
 
+      {/* Mode switcher: Traceable Refund Tracker vs Super-Admin Approvals & Disputes */}
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+        {([
+          { key: 'TRACKER', label: language === 'sw' ? 'Ufuatiliaji wa Marejesho' : 'Refund Tracker & Recovery' },
+          { key: 'MANAGE', label: language === 'sw' ? 'Idhini na Migogoro' : 'Approvals & Disputes' },
+        ] as const).map((tab) => (
+          <TouchableOpacity
+            key={tab.key}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: viewMode === tab.key ? colors.primary : colors.border,
+              backgroundColor: viewMode === tab.key ? colors.primary : colors.card,
+            }}
+            onPress={() => setViewMode(tab.key)}
+          >
+            <Text style={{ color: viewMode === tab.key ? '#FFF' : colors.textPrimary, fontWeight: '800', fontSize: 12 }}>
+              {tab.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {viewMode === 'TRACKER' ? (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+          <RefundTrackerPanel language={language} />
+        </ScrollView>
+      ) : (
+      <>
       {/* KPI Cards */}
       <View style={styles.kpiRow}>
         <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -624,6 +657,8 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = ({
           </View>
         </View>
       </Modal>
+      </>
+      )}
     </View>
   );
 };

@@ -21,6 +21,8 @@ import { AdminFinanceRepository } from '../../repositories/adminFinance.reposito
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { formatTzs } from '../../config/platformFees';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { PaymentQueuePanel } from './money-control/PaymentQueuePanel';
+import { DailyReconciliationPanel } from './money-control/DailyReconciliationPanel';
 
 let colors: ThemeColors = lightColors;
 
@@ -42,6 +44,7 @@ export const PaymentsMonitor: React.FC<PaymentsMonitorProps> = ({
   styles = createStyles(colors);
 
   // Filter & Pagination State
+  const [viewMode, setViewMode] = useState<'QUEUE' | 'RECON' | 'ALL'>('QUEUE');
   const [statusFilter, setStatusFilter] = useState<PaymentFilter>('ALL');
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>('ALL');
   const [dateRange, setDateRange] = useState<DateRangeFilter>('ALL');
@@ -266,6 +269,46 @@ export const PaymentsMonitor: React.FC<PaymentsMonitorProps> = ({
         </TouchableOpacity>
       </View>
 
+      {/* Money Control Sub-View Switcher */}
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+        {([
+          { key: 'QUEUE', label: language === 'sw' ? 'Foleni ya Malipo (>10 dk)' : 'Payment Queue (>10m)' },
+          { key: 'RECON', label: language === 'sw' ? 'Uhakiki wa Kila Siku + CSV' : 'Daily Money Check + CSV' },
+          { key: 'ALL', label: language === 'sw' ? 'Malipo Yote' : 'All Payments' },
+        ] as const).map((tab) => (
+          <TouchableOpacity
+            key={tab.key}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: viewMode === tab.key ? colors.primary : colors.border,
+              backgroundColor: viewMode === tab.key ? colors.primary : colors.card,
+            }}
+            onPress={() => setViewMode(tab.key)}
+          >
+            <Text style={{ color: viewMode === tab.key ? '#FFF' : colors.textPrimary, fontWeight: '800', fontSize: 12 }}>
+              {tab.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {viewMode === 'QUEUE' && (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+          <PaymentQueuePanel language={language} />
+        </ScrollView>
+      )}
+
+      {viewMode === 'RECON' && (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+          <DailyReconciliationPanel language={language} />
+        </ScrollView>
+      )}
+
+      {viewMode === 'ALL' && (
+      <>
       {/* Financial Volume KPI Cards */}
       <View style={styles.kpiRow}>
         <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -823,6 +866,8 @@ export const PaymentsMonitor: React.FC<PaymentsMonitorProps> = ({
             </View>
           </View>
         </Modal>
+      )}
+      </>
       )}
     </View>
   );

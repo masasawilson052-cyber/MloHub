@@ -498,8 +498,16 @@ export class OrderRepository {
   }
 
   public static async getOrderRefundStatus(orderId: string): Promise<{
+    id?: string;
     status: string;
     amountTzs: number;
+    requestedAt?: string;
+    approvedAt?: string;
+    sentToProviderAt?: string;
+    confirmedAt?: string;
+    providerRefundReference?: string;
+    failureReason?: string;
+    expectedArrivalHours: number;
     updatedAt?: string;
   } | null> {
     if (!isSupabaseConfigured()) return null;
@@ -508,8 +516,16 @@ export class OrderRepository {
     });
     if (error || !data) return null;
     return {
+      id: data.id ? String(data.id) : undefined,
       status: String(data.status),
       amountTzs: Number(data.amount_tzs || 0),
+      requestedAt: data.requested_at ? String(data.requested_at) : undefined,
+      approvedAt: data.approved_at ? String(data.approved_at) : undefined,
+      sentToProviderAt: data.sent_to_provider_at ? String(data.sent_to_provider_at) : undefined,
+      confirmedAt: data.confirmed_at ? String(data.confirmed_at) : undefined,
+      providerRefundReference: data.provider_refund_reference ? String(data.provider_refund_reference) : undefined,
+      failureReason: data.failure_reason ? String(data.failure_reason) : undefined,
+      expectedArrivalHours: Number(data.expected_arrival_hours ?? 24),
       updatedAt: data.updated_at ? String(data.updated_at) : undefined,
     };
   }

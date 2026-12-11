@@ -8,6 +8,8 @@ import { formatDarTime } from '../../utils/openingStatus';
 import { formatTzs } from '../../utils/formatters';
 import { OrderRepository } from '../../repositories/orders.repository';
 import { createOrderProgressStyles as createStyles } from './orderProgressStyles';
+import { RefundTimelineCard } from './RefundTimelineCard';
+import type { CustomerOrderRefundTimeline } from '../../types/moneyControl';
 
 interface StepDef {
   key: string;
@@ -28,11 +30,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [refundStatus, setRefundStatus] = useState<{
-    status: string;
-    amountTzs: number;
-    updatedAt?: string;
-  } | null>(null);
+  const [refundStatus, setRefundStatus] = useState<CustomerOrderRefundTimeline | null>(null);
 
   const isTerminalFailure = order.status === 'CANCELLED' || order.status === 'REJECTED';
 
@@ -77,22 +75,11 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
         ) : null}
 
         {order.paymentStatus === 'SUCCESS' ? (
-          <View style={styles.refundBox}>
-            <View style={styles.refundRow}>
-              <Ionicons name="card-outline" size={16} color={colors.primary} />
-              <Text style={styles.refundLabel}>{t('trackingRefundStatusLabel')}:</Text>
-              <Text style={styles.refundBadge}>
-                {refundStatus?.status || (language === 'sw' ? 'Inashughulikiwa' : 'Processing')}
-              </Text>
-            </View>
-            {refundStatus?.amountTzs ? (
-              <Text style={styles.refundAmount}>
-                {formatTzs(refundStatus.amountTzs)}
-              </Text>
-            ) : (
-              <Text style={styles.refundAmount}>{formatTzs(order.totalTzs)}</Text>
-            )}
-          </View>
+          <RefundTimelineCard
+            refund={refundStatus}
+            fallbackAmountTzs={order.totalTzs}
+            language={language}
+          />
         ) : null}
 
         {onOpenHelp ? (
