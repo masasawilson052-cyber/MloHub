@@ -145,6 +145,7 @@ export class OrderRepository {
         p_delivery_quote_id: order.fulfillmentType === 'Delivery' ? (order.deliveryQuoteId || null) : null,
         p_delivery_address: order.fulfillmentType === 'Delivery' ? (order.deliveryAddress?.trim() || null) : null,
         p_special_instructions: order.specialInstructions?.trim() || null,
+        p_idempotency_key: (order as any).idempotencyKey || null,
       };
 
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_order_secure', rpcPayload);
@@ -182,6 +183,25 @@ export class OrderRepository {
     }
 
     return data ? this.mapRowToOrder(data) : null;
+  }
+
+  public static async findOrderByIdempotencyKey(
+    customerId: string,
+    idempotencyKey: string
+  ): Promise<Order | null> {
+    if (!isSupabaseConfigured() || !customerId || !idempotencyKey) return null;
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .select(CUSTOMER_ORDER_SELECT)
+        .eq('user_id', customerId)
+        .eq('idempotency_key', idempotencyKey)
+        .maybeSingle();
+      if (error || !data) return null;
+      return this.mapRowToOrder(data);
+    } catch {
+      return null;
+    }
   }
 
   public static async listOrdersForCustomer(customerId: string): Promise<Order[]> {

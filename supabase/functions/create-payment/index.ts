@@ -150,7 +150,8 @@ Deno.serve(async (req: Request) => {
       methodCode,
       paymentType = 'ORDER_FULL',
       payerPhone,
-      idempotencyKey,
+      idempotencyKey: bodyIdemKey,
+      idempotency_key: bodySnakeIdemKey,
     } = body as {
       orderId?: string;
       reservationId?: string;
@@ -160,7 +161,9 @@ Deno.serve(async (req: Request) => {
       paymentType?: PaymentType;
       payerPhone?: string;
       idempotencyKey?: string;
+      idempotency_key?: string;
     };
+    const idempotencyKey = (bodyIdemKey || bodySnakeIdemKey || req.headers.get('Idempotency-Key') || req.headers.get('idempotency-key') || '').trim() || undefined;
 
     if (!methodCode || !payerPhone) {
       return response(400, {
@@ -725,6 +728,20 @@ Deno.serve(async (req: Request) => {
       });
 
     if (insertError) {
+      if ((insertError as any)?.code === '23505' && idempotencyKey) {
+        const { data: raceExisting } = await adminClient.from('payments').select('*').eq('user_id', user.id).eq('idempotency_key', idempotencyKey).maybeSingle();
+        if (raceExisting) {
+          return response(200, {
+            success: true,
+            idempotentReplay: true,
+            paymentId: raceExisting.id,
+            providerReference: raceExisting.provider_reference,
+            merchantReference: raceExisting.merchant_reference,
+            status: raceExisting.status,
+            amountTzs: raceExisting.amount_tzs,
+          });
+        }
+      }
       console.error(insertError);
       return response(500, {
         success: false,

@@ -1,0 +1,90 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../../context/ThemeContext';
+import { useLanguage } from '../../../context/LanguageContext';
+import { ClientErrorSummary } from '../../../types/platformSwitches';
+
+interface ClientErrorsHealthCardProps {
+  total24h: number;
+  topErrors: ClientErrorSummary[];
+}
+
+export const ClientErrorsHealthCard: React.FC<ClientErrorsHealthCardProps> = ({
+  total24h,
+  topErrors,
+}) => {
+  const { colors } = useTheme();
+  const { language } = useLanguage();
+  const isSw = language === 'sw';
+
+  return (
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={styles.headerRow}>
+        <Ionicons
+          name="bug-outline"
+          size={18}
+          color={total24h > 0 ? colors.danger : colors.success}
+        />
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          {isSw ? 'Hitilafu Kuu za Programu (Saa 24)' : 'Top Client Errors (Last 24h)'}
+        </Text>
+        <View
+          style={[
+            styles.badge,
+            { backgroundColor: total24h > 0 ? colors.dangerSoft : colors.successSoft },
+          ]}
+        >
+          <Text
+            style={[
+              styles.badgeText,
+              { color: total24h > 0 ? colors.danger : colors.success },
+            ]}
+          >
+            {total24h}
+          </Text>
+        </View>
+      </View>
+
+      {topErrors.length === 0 ? (
+        <Text style={[styles.empty, { color: colors.textSecondary }]}>
+          {isSw
+            ? 'Hakuna hitilafu za watumiaji zilizorekodiwa katika saa 24 zilizopita.'
+            : 'No client errors recorded in the last 24 hours.'}
+        </Text>
+      ) : (
+        topErrors.map((err) => (
+          <View key={err.fingerprint} style={[styles.row, { borderTopColor: colors.border }]}>
+            <View style={styles.flex}>
+              <Text style={[styles.msg, { color: colors.textPrimary }]} numberOfLines={2}>
+                {err.message}
+              </Text>
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                {err.route} • {err.platform} •{' '}
+                {isSw ? `Vifaa ${err.affectedDevices}` : `${err.affectedDevices} devices`}
+              </Text>
+            </View>
+            <View style={[styles.countPill, { backgroundColor: colors.dangerSoft }]}>
+              <Text style={[styles.countText, { color: colors.danger }]}>×{err.occurrences}</Text>
+            </View>
+          </View>
+        ))
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { flex: 1, fontSize: 15, fontWeight: '800' },
+  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
+  badgeText: { fontSize: 12, fontWeight: '800' },
+  empty: { fontSize: 12.5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 1 },
+  flex: { flex: 1 },
+  msg: { fontSize: 12.5, fontWeight: '700' },
+  meta: { fontSize: 11.5, marginTop: 2 },
+  countPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  countText: { fontSize: 12, fontWeight: '800' },
+});

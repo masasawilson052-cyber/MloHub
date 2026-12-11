@@ -40,7 +40,7 @@ export const PlatformSwitchesPanel: React.FC = () => {
   const [busy, setBusy] = useState(false);
 
   const [reason, setReason] = useState('');
-  const [zoneInput, setZoneInput] = useState('');
+  const [availableZones, setAvailableZones] = useState<string[]>([]);
   const [bannerEn, setBannerEn] = useState('');
   const [bannerSw, setBannerSw] = useState('');
   const [bannerHours, setBannerHours] = useState('2');
@@ -48,12 +48,14 @@ export const PlatformSwitchesPanel: React.FC = () => {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [sw, incs] = await Promise.all([
+      const [sw, incs, zonesList] = await Promise.all([
         PlatformSwitchesRepository.getPublicSwitches(true),
         PlatformSwitchesRepository.listIncidents('ALL', 30),
+        PlatformSwitchesRepository.listDeliveryZones(),
       ]);
       setSwitches(sw);
       setIncidents(incs);
+      setAvailableZones(zonesList);
       setBannerEn(sw.customerBanner.textEn || '');
       setBannerSw(sw.customerBanner.textSw || '');
     } catch (e: any) {
@@ -85,7 +87,6 @@ export const PlatformSwitchesPanel: React.FC = () => {
       }
       showToast({ message: t('adminActionSuccess'), type: 'success' });
       setReason('');
-      setZoneInput('');
       await loadAll();
     } finally {
       setBusy(false);
@@ -183,44 +184,55 @@ export const PlatformSwitchesPanel: React.FC = () => {
         </View>
       </View>
 
-      {/* Paused Neighbourhoods / Zones */}
+      {/* Paused Neighbourhoods / Zones (Exact match from real delivery zones & wards) */}
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
           {t('adminSwitchPausedZones')}
         </Text>
-        <View style={styles.inlineRow}>
-          <TextInput
-            style={[
-              styles.input,
-              styles.flex,
-              { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary },
-            ]}
-            value={zoneInput}
-            onChangeText={setZoneInput}
-            placeholder={t('adminSwitchPausedZonesPlaceholder')}
-            placeholderTextColor={colors.inputPlaceholder}
-          />
-          <TouchableOpacity
-            disabled={busy || zoneInput.trim().length < 2}
-            style={[styles.btn, { backgroundColor: colors.danger }]}
-            onPress={() => applySwitch('PAUSED_ZONES', true, { zone: zoneInput.trim() })}
-          >
-            <Text style={styles.btnText}>{t('adminSwitchPauseZoneBtn')}</Text>
-          </TouchableOpacity>
-        </View>
+        <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+          {language === 'sw'
+            ? 'Chagua kata au eneo halisi kutoka orodha ya maeneo yaliyosajiliwa.'
+            : 'Select an exact delivery zone or ward from registered areas.'}
+        </Text>
         <View style={styles.chipsWrap}>
-          {(switches?.pausedZones || []).map((z) => (
-            <TouchableOpacity
-              key={z}
-              disabled={busy}
-              style={[styles.chip, { backgroundColor: colors.dangerSoft, borderColor: colors.danger }]}
-              onPress={() => applySwitch('PAUSED_ZONES', false, { zone: z })}
-            >
-              <Text style={[styles.chipText, { color: colors.danger }]}>
-                {z} × ({t('adminSwitchResumeZoneBtn')})
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {availableZones.map((z) => {
+            const isPaused = (switches?.pausedZones || []).some(
+              (pz) => pz.toLowerCase() === z.toLowerCase()
+            );
+            return (
+              <TouchableOpacity
+                key={z}
+                disabled={busy}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: isPaused ? colors.dangerSoft : colors.surfaceMuted,
+                    borderColor: isPaused ? colors.danger : colors.border,
+                  },
+                ]}
+                onPress={() => applySwitch('PAUSED_ZONES', !isPaused, { zone: z })}
+              >
+                <Ionicons
+                  name={isPaused ? 'pause-circle' : 'location-outline'}
+                  size={14}
+                  color={isPaused ? colors.danger : colors.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.chipText,
+                    { color: isPaused ? colors.danger : colors.textPrimary },
+                  ]}
+                >
+                  {z} {isPaused ? `(${t('adminSwitchResumeZoneBtn')})` : ''}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+          {availableZones.length === 0 && (
+            <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+              {language === 'sw' ? 'Hakuna maeneo yaliyosajiliwa bado.' : 'No delivery zones registered yet.'}
+            </Text>
+          )}
         </View>
       </View>
 

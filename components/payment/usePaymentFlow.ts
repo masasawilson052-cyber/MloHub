@@ -73,6 +73,8 @@ export function usePaymentFlow({
 
   const pollIntervalRef = useRef<any>(null);
   const countdownTimerRef = useRef<any>(null);
+  const inFlightRequestRef = useRef<boolean>(false);
+  const stableIdempotencyKeyRef = useRef<string>('');
 
   // Load server-enabled payment methods
   useEffect(() => {
@@ -187,6 +189,8 @@ export function usePaymentFlow({
   }, [step, initiationResult?.paymentId, visible, clearTimers, performStatusQuery]);
 
   const handleTriggerPaymentRequest = async () => {
+    // Keep Pay button disabled / non-reentrant while a request is already in flight
+    if (inFlightRequestRef.current) return;
     if (!payerPhone.trim()) {
       setPhoneError(t('paymentPhoneEmpty'));
       return;
@@ -201,19 +205,22 @@ export function usePaymentFlow({
       return;
     }
 
+    inFlightRequestRef.current = true;
     setPhoneError(null);
     setStep('REQUESTING');
 
-    const attemptId = generatePaymentAttemptId();
-    setCurrentAttemptId(attemptId);
-
     const targetIdentifier =
       orderId || reservationId || customMealRequestId || quoteId || `cart_${Date.now()}`;
-    const idempotencyKey = generatePaymentIdempotencyKey(
-      user?.id || 'guest',
-      targetIdentifier,
-      attemptId
-    );
+    if (!stableIdempotencyKeyRef.current) {
+      const attemptId = generatePaymentAttemptId();
+      setCurrentAttemptId(attemptId);
+      stableIdempotencyKeyRef.current = generatePaymentIdempotencyKey(
+        user?.id || 'guest',
+        targetIdentifier,
+        attemptId
+      );
+    }
+    const idempotencyKey = stableIdempotencyKeyRef.current;
 
     try {
       const res = await PaymentApi.createPayment({
@@ -230,6 +237,9 @@ export function usePaymentFlow({
       setInitiationResult(res);
 
       if (!res.success) {
+        if (res.error === 'PAYMENT_ATTEMPT_TERMINAL') {
+          stableIdempotencyKeyRef.current = '';
+        }
         setStep('FAILED');
         setClassifiedFailure(
           classifyPaymentFailure(res.error || 'Payment initiation failed.', 'FAILED')
@@ -239,10 +249,19 @@ export function usePaymentFlow({
 
       setStep('AWAITING_APPROVAL');
     } catch (err: any) {
+      // After a timeout / network drop, check existing payment status before allowing retry
+      if (initiationResult?.paymentId) {
+        const checked = await performStatusQuery(initiationResult.paymentId);
+        if (checked?.status === 'PAID' || checked?.status === 'PENDING') {
+          return;
+        }
+      }
       setStep('FAILED');
       setClassifiedFailure(
         classifyPaymentFailure(err?.message || 'Payment network error.', 'NETWORK_ERROR')
       );
+    } finally {
+      inFlightRequestRef.current = false;
     }
   };
 

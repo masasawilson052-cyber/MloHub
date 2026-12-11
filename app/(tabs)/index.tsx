@@ -37,6 +37,8 @@ import { useMloHubDB } from '../../context/DbContext';
 import { DiscoveryService } from '../../services/DiscoveryService';
 import { DishDiscoveryResult } from '../../types/discovery';
 import { AnalyticsService } from '../../services/AnalyticsService';
+import { OfflineCacheService } from '../../services/offlineCache.service';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 
 import { useTheme } from '../../context/ThemeContext';
@@ -117,6 +119,36 @@ export default function HomeScreen() {
   const [newNearYou, setNewNearYou] = useState<NewRestaurantNearYou[]>([]);
   const [isLoadingDishes, setIsLoadingDishes] = useState(true);
   const [comparedDishes, setComparedDishes] = useState<DishDiscoveryResult[]>([]);
+  const { isOnline } = useNetworkStatus();
+  const [cachedRestaurants, setCachedRestaurants] = useState<Restaurant[]>([]);
+  const [restaurantsCachedAt, setRestaurantsCachedAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    OfflineCacheService.getRestaurants<Restaurant>().then((cached) => {
+      if (active && cached && cached.data.length > 0) {
+        setCachedRestaurants(cached.data);
+        setRestaurantsCachedAt(cached.updatedAt);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (dbRestaurants && dbRestaurants.length > 0) {
+      setRestaurantsCachedAt(Date.now());
+      void OfflineCacheService.saveRestaurants(dbRestaurants);
+    }
+  }, [dbRestaurants]);
+
+  const effectiveRestaurants =
+    dbRestaurants && dbRestaurants.length > 0 ? dbRestaurants : cachedRestaurants;
+  const showingCachedRestaurants =
+    (!isOnline || !dbRestaurants || dbRestaurants.length === 0) &&
+    cachedRestaurants.length > 0 &&
+    restaurantsCachedAt !== null;
 
   // Authoritative Customer Location
   const {
@@ -435,13 +467,31 @@ export default function HomeScreen() {
           <View>
             <Text style={styles.sectionEyebrow}>{t('popularEyebrow')}</Text>
             <Text style={styles.sectionTitle}>{t('popularTitle')}</Text>
+            {showingCachedRestaurants && restaurantsCachedAt ? (
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.warning, marginTop: 2 }}>
+                {OfflineCacheService.formatUpdatedAgo(restaurantsCachedAt, language)}
+              </Text>
+            ) : null}
           </View>
         </View>
 
-        {loading ? (
+        {loading && effectiveRestaurants.length === 0 ? (
           <DishCardSkeleton />
         ) : dbRestaurants && dbRestaurants.length > 0 ? (
           dbRestaurants.slice(0, 3).map((restaurant) => (
+            <RestaurantCard
+              key={restaurant.id}
+              restaurant={restaurant as any}
+              isFavorite={favorites.includes(restaurant.id)}
+              onToggleFavorite={() => toggleFavorite(restaurant.id)}
+              onViewMenu={() => router.push(`/restaurant/${restaurant.id}`)}
+              onReserve={() => setSelectedReserveRestaurant(restaurant as any)}
+              priority="low"
+              isAboveFold={false}
+            />
+          ))
+        ) : cachedRestaurants.length > 0 ? (
+          cachedRestaurants.slice(0, 3).map((restaurant) => (
             <RestaurantCard
               key={restaurant.id}
               restaurant={restaurant as any}

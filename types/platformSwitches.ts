@@ -80,6 +80,16 @@ export interface Payments30mTelemetry {
   byMethod: PaymentMethodErrorRate[];
 }
 
+export interface ClientErrorSummary {
+  fingerprint: string;
+  message: string;
+  route: string;
+  platform: string;
+  occurrences: number;
+  affectedDevices: number;
+  lastSeenAt: string;
+}
+
 export interface SystemHealthTelemetry {
   checkedAt: string;
   hasCronRed: boolean;
@@ -87,4 +97,6 @@ export interface SystemHealthTelemetry {
   outbox: OutboxHealthTelemetry;
   payments30m: Payments30mTelemetry;
   openIncidents: PlatformIncident[];
+  clientErrors24hTotal: number;
+  topClientErrors24h: ClientErrorSummary[];
 }

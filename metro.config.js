@@ -5,6 +5,7 @@ const config = getDefaultConfig(__dirname);
 
 const isProduction =
   process.env.EXPO_PUBLIC_APP_ENV === 'production' ||
+  process.env.EXPO_PUBLIC_APP_ENV === 'staging' ||
   (!['demo', 'test'].includes(process.env.EXPO_PUBLIC_APP_ENV || '') &&
     process.env.NODE_ENV === 'production');
 

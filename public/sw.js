@@ -51,19 +51,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static app shell assets: stale-while-revalidate
-  if (url.origin === self.location.origin && (url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/icons/'))) {
+  // Static hashed app shell assets & icons: cache-first for instant Slow 3G loads
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/_expo/static/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/assets/'))
+  ) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        const net = fetch(req)
-          .then((res) => {
-            if (res && res.ok) {
-              caches.open(CACHE_NAME).then((c) => c.put(req, res.clone())).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || net;
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            caches.open(CACHE_NAME).then((c) => c.put(req, res.clone())).catch(() => {});
+          }
+          return res;
+        });
       })
     );
   }

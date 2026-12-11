@@ -17,6 +17,7 @@ import {
 } from '../../services/AdminSystemHealthService';
 import { CronHealthSection } from './health/CronHealthSection';
 import { OutboxPaymentsHealthCard } from './health/OutboxPaymentsHealthCard';
+import { ClientErrorsHealthCard } from './health/ClientErrorsHealthCard';
 
 interface SystemHealthProps {
   language?: 'en' | 'sw';
@@ -112,6 +113,10 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
                 outbox={report.telemetry.outbox}
                 payments30m={report.telemetry.payments30m}
                 edgeFunctionErrorsLastHour={report.edgeFunctionErrorsLastHour || 0}
+              />
+              <ClientErrorsHealthCard
+                total24h={report.telemetry.clientErrors24hTotal}
+                topErrors={report.telemetry.topClientErrors24h}
               />
             </>
           )}

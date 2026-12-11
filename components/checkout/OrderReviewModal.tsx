@@ -9,6 +9,8 @@ import { useLanguage, formatItemCount } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useFeeRules } from '../../hooks/useFeeRules';
 import { OrderService } from '../../services/OrderService';
+import { OrderRepository } from '../../repositories/orders.repository';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { PaymentMethodCode, PaymentTransactionEntity } from '../../db/types';
@@ -97,9 +99,27 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   const [showSignInPanel, setShowSignInPanel] = useState(false);
 
   // Double-tap & idempotency defense
+  const { isOnline } = useNetworkStatus();
   const isSubmittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const paymentAttemptIdRef = useRef<string>(generatePaymentAttemptId());
+  const cartSignature = useMemo(
+    () =>
+      `${restaurantId || ''}:${branchId || ''}:${fulfillment}:${items
+        .map((i) => `${i.dishId}x${i.quantity}`)
+        .sort()
+        .join(',')}`,
+    [restaurantId, branchId, fulfillment, items]
+  );
+  const orderIdempotencyKeyRef = useRef<string>(`ord_${generatePaymentAttemptId()}`);
+  const lastCartSignatureRef = useRef<string>(cartSignature);
+  useEffect(() => {
+    if (lastCartSignatureRef.current !== cartSignature) {
+      lastCartSignatureRef.current = cartSignature;
+      orderIdempotencyKeyRef.current = `ord_${generatePaymentAttemptId()}`;
+      setCreatedOrder(null);
+    }
+  }, [cartSignature]);
 
   const effectiveBranchId = branchId || (items.length > 0 ? items[0].branchId : null);
   const checkoutLang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
@@ -171,6 +191,16 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
 
   const handleProceedToPayment = async () => {
     setCheckoutError(null);
+
+    // 0. Network guard (never fail silently while offline)
+    if (!isOnline) {
+      setCheckoutError(
+        checkoutLang === 'sw'
+          ? 'Hakuna mtandao — unganisha data kwanza ili kuweka agizo.'
+          : 'No internet connection — reconnect before placing your order.'
+      );
+      return;
+    }
 
     // 1. Authenticated user required before order placement
     if (!user?.id) {
@@ -252,6 +282,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
         deliveryQuoteId: fulfillment === 'Delivery' ? deliveryQuote?.id : undefined,
         deliveryZoneId: fulfillment === 'Delivery' ? selectedDeliveryZone?.id : undefined,
         specialInstructions: items.map((it) => it.notes).filter(Boolean).join('; ') || undefined,
+        idempotencyKey: orderIdempotencyKeyRef.current,
       });
 
       setCreatedOrder(order);
@@ -260,6 +291,21 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
       setStep('REVIEW');
       setShowPaymentModal(true);
     } catch (err: any) {
+      // After a network timeout, check if the server actually created the order before allowing retry
+      if (user?.id && orderIdempotencyKeyRef.current) {
+        const recovered = await OrderRepository.findOrderByIdempotencyKey(
+          user.id,
+          orderIdempotencyKeyRef.current
+        );
+        if (recovered) {
+          setCreatedOrder(recovered);
+          setConfirmedOrderId(recovered.id);
+          setConfirmedOrderNumber(recovered.orderNumber || recovered.id);
+          setStep('REVIEW');
+          setShowPaymentModal(true);
+          return;
+        }
+      }
       console.error('Failed to submit standard menu order:', err);
       setStep('REVIEW');
       const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
@@ -475,7 +521,11 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
             <View style={styles.footer}>
               <Button
                 title={
-                  isDeliveryUnderMinimum
+                  !isOnline
+                    ? checkoutLang === 'sw'
+                      ? 'Hakuna mtandao — unganisha data kwanza'
+                      : 'Offline — reconnect to place order'
+                    : isDeliveryUnderMinimum
                     ? `${t('deliveryMinimumNotMet')}`
                     : `${t('checkoutContinuePayment')} (${formatItemCount(totalItems, language)})`
                 }
@@ -483,7 +533,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
                 variant="primary"
                 size="lg"
                 fullWidth={true}
-                disabled={isSubmitting || isDeliveryUnderMinimum}
+                disabled={!isOnline || isSubmitting || isDeliveryUnderMinimum}
               />
             </View>
           )}

@@ -21,6 +21,7 @@ import { CustomerLocationProvider } from '../context/CustomerLocationContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
+import { ClientErrorLogger } from '../services/clientErrorLogger';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
@@ -38,6 +39,7 @@ function RootNavigationLayout() {
 
   useEffect(() => {
     PwaService.init();
+    ClientErrorLogger.initGlobalHandlers();
     const cleanup = PushNotificationService.initNotificationListeners();
     return () => {
       cleanup?.();

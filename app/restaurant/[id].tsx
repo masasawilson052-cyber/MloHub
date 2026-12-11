@@ -26,6 +26,8 @@ import { getPublicRestaurantVerification } from '../../services/StoreEvidenceSer
 import { PublicRestaurantVerification } from '../../types/domain';
 import { TrustExplanationModal } from '../../components/trust/TrustExplanationModal';
 import { ReportDiscrepancyModal } from '../../components/trust/ReportDiscrepancyModal';
+import { OfflineCacheService } from '../../services/offlineCache.service';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
@@ -234,18 +236,46 @@ export default function RestaurantDetailScreen() {
   const [todayPublicAvailability, setTodayPublicAvailability] = useState<
     { menuItemId: string; isSoldOutToday: boolean; remainingToday: number | null }[]
   >([]);
+  const { isOnline } = useNetworkStatus();
+  const [cachedMenuUpdatedAt, setCachedMenuUpdatedAt] = useState<number | null>(null);
+  const [isUsingCachedMenu, setIsUsingCachedMenu] = useState(false);
 
   useEffect(() => {
-    if (id) {
-      Promise.all([
-        MenuRepository.listItems(id),
-        MenuRepository.listCategories(id).catch(() => []),
-      ]).then(([mItems, mCats]: [any, any]) => {
-        setDbMenuItems(mItems || []);
-        setDbCategories(mCats || []);
+    if (!id) return;
+    let active = true;
+    // Hydrate immediately from cached menu for instant Slow 3G / offline display
+    OfflineCacheService.getMenu<{ items: any[]; categories: CategoryItem[] }>(id).then((cached) => {
+      if (active && cached && cached.data.items.length > 0) {
+        setDbMenuItems((prev) => (prev.length === 0 ? cached.data.items : prev));
+        setDbCategories((prev) => (prev.length === 0 ? cached.data.categories : prev));
+        setCachedMenuUpdatedAt(cached.updatedAt);
+        if (!isOnline) setIsUsingCachedMenu(true);
+      }
+    });
+
+    Promise.all([
+      MenuRepository.listItems(id),
+      MenuRepository.listCategories(id).catch(() => []),
+    ])
+      .then(([mItems, mCats]: [any, any]) => {
+        if (!active) return;
+        const itemsList = mItems || [];
+        const catsList = mCats || [];
+        if (itemsList.length > 0) {
+          setDbMenuItems(itemsList);
+          setDbCategories(catsList);
+          setIsUsingCachedMenu(false);
+          setCachedMenuUpdatedAt(Date.now());
+          void OfflineCacheService.saveMenu(id, { items: itemsList, categories: catsList });
+        }
+      })
+      .catch(() => {
+        if (active) setIsUsingCachedMenu(true);
       });
-    }
-  }, [id]);
+    return () => {
+      active = false;
+    };
+  }, [id, isOnline]);
 
   useEffect(() => {
     const branchIdToQuery = selectedBranch?.id || branches[0]?.id;
@@ -439,6 +469,27 @@ export default function RestaurantDetailScreen() {
           <View style={styles.favBtn} />
         )}
       </View>
+
+      {(isUsingCachedMenu || !isOnline) && cachedMenuUpdatedAt ? (
+        <View
+          style={{
+            backgroundColor: colors.warningSoft,
+            paddingHorizontal: 14,
+            paddingVertical: 6,
+            borderBottomWidth: 1,
+            borderBottomColor: colors.warning,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.warning }}>
+            {OfflineCacheService.formatUpdatedAgo(cachedMenuUpdatedAt, language)}
+            {!isOnline
+              ? language === 'sw'
+                ? ' • Hakuna mtandao'
+                : ' • Offline cached menu'
+              : ''}
+          </Text>
+        </View>
+      ) : null}
 
       <ScrollView
         ref={scrollViewRef}

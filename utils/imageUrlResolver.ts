@@ -13,7 +13,7 @@
 import { runtimeConfig } from '../lib/runtimeConfig';
 
 export const IMAGE_SIZES = {
-  THUMBNAIL: 200,
+  THUMBNAIL: 180,
   CARD: 400,
   HEADER: 1200,
 } as const;
@@ -56,7 +56,7 @@ export function resolveSizedImageUrl(
   }
 
   const targetWidth = options?.width || IMAGE_SIZES.CARD;
-  const targetQuality = options?.quality || 75;
+  const targetQuality = options?.quality || 65;
 
   // 2. Supabase Storage transformation syntax
   // Replaces /storage/v1/object/public/ with /storage/v1/render/image/public/

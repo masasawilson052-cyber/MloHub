@@ -29,6 +29,7 @@ export interface SubmitMenuOrderDTO {
   deliveryZoneId?: string;
   deliveryQuoteId?: string;
   specialInstructions?: string;
+  idempotencyKey?: string;
 }
 
 export interface SubmitCustomOrderDTO {
@@ -119,7 +120,7 @@ export class OrderService {
     const orderNumber = `MLO-${Date.now().toString().slice(-4)}`;
 
     if (isSupabaseConfigured()) {
-      const orderData: Partial<Order> = {
+      const orderData: Partial<Order> & { idempotencyKey?: string } = {
         customerId: dto.userId,
         restaurantId: dto.restaurantId,
         branchId: dto.branchId,
@@ -131,6 +132,7 @@ export class OrderService {
         fulfillmentType: dto.diningOption,
         deliveryAddress: dto.diningOption === 'Delivery' ? dto.deliveryAddress?.trim() : undefined,
         specialInstructions: dto.specialInstructions?.trim() || undefined,
+        idempotencyKey: dto.idempotencyKey?.trim() || undefined,
       };
 
       const itemsData: (Partial<OrderItem> & { selectedModifiers?: any; selected_modifiers?: any })[] = dto.items.map((it) => ({

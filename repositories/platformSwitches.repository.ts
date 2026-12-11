@@ -179,7 +179,30 @@ export class PlatformSwitchesRepository {
           : [],
       },
       openIncidents: Array.isArray(data.open_incidents) ? data.open_incidents.map(mapIncident) : [],
+      clientErrors24hTotal: Number(data.client_errors_24h_total || 0),
+      topClientErrors24h: Array.isArray(data.top_client_errors_24h)
+        ? data.top_client_errors_24h.map((e: any) => ({
+            fingerprint: String(e.fingerprint || ''),
+            message: String(e.message || ''),
+            route: String(e.route || '/'),
+            platform: String(e.platform || 'web'),
+            occurrences: Number(e.occurrences || 0),
+            affectedDevices: Number(e.affected_devices || 0),
+            lastSeenAt: String(e.last_seen_at || ''),
+          }))
+        : [],
     };
+  }
+
+  public static async listDeliveryZones(): Promise<string[]> {
+    if (!isSupabaseConfigured()) return [];
+    try {
+      const { data, error } = await supabase.rpc('get_delivery_zones_list');
+      if (error || !Array.isArray(data)) return [];
+      return data.map(String).filter((s) => s.trim().length >= 2);
+    } catch {
+      return [];
+    }
   }
 
   public static async updateSupportContact(
