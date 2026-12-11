@@ -140,7 +140,7 @@ serve(async (req: Request) => {
 
     // 3b. Hourly Abuse Limits (Prompt 39: per-IP 20/hour & per-phone 8/hour)
     const ipHourLimit = await enforceRateLimit(supabase, {
-      key: ip::send-otp-1h,
+      key: `ip:${clientIp}:send-otp-1h`,
       action: 'SEND_OTP_IP_HOURLY',
       maxHits: 20,
       windowSeconds: 3600,
@@ -153,7 +153,7 @@ serve(async (req: Request) => {
       );
     }
     const phoneHourLimit = await enforceRateLimit(supabase, {
-      key: phone::send-otp-1h,
+      key: `phone:${norm.e164}:send-otp-1h`,
       action: 'SEND_OTP_PHONE_HOURLY',
       maxHits: 8,
       windowSeconds: 3600,
