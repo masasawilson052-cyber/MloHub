@@ -27,6 +27,7 @@
  */
 
 import crypto from 'crypto';
+import { execSync } from 'child_process';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const PROD_PROJECT_REF = 'rrebkpeumvqffuwtqvje';
@@ -275,11 +276,15 @@ async function main() {
     );
     await admin.from('restaurant_branches').update({ operational_mode: 'OPEN' }).eq('id', brNewId);
 
-    // Owner tries to extend Day 31 launched_at -> trigger reverts it!
-    await ownerOld.client
+    // Owner tries to extend Day 31 launched_at -> MUST get 403 Forbidden!
+    const { error: ownerExtendErr } = await ownerOld.client
       .from('restaurants')
       .update({ launched_at: new Date().toISOString() })
       .eq('id', restDay31Id);
+    check(
+      Boolean(ownerExtendErr && ownerExtendErr.message.includes('403 Forbidden: launched_at can only be changed by MloHub.')),
+      `Owner update of launched_at raises 403 Forbidden (${ownerExtendErr?.message})`
+    );
     const { data: afterAttempt } = await admin
       .from('restaurants')
       .select('launched_at')
@@ -287,7 +292,83 @@ async function main() {
       .single();
     check(
       new Date(afterAttempt?.launched_at).getTime() < Date.now() - 30 * 24 * 3600 * 1000,
-      'Owner cannot extend launched_at via client update (protected by trigger)'
+      'Day 31 launched_at remains unchanged after owner 403'
+    );
+
+    // service_role CAN change launched_at
+    const svcTouchedLaunch = new Date(Date.now() - 32 * 24 * 3600 * 1000).toISOString();
+    const { error: svcLaunchErr } = await admin
+      .from('restaurants')
+      .update({ launched_at: svcTouchedLaunch })
+      .eq('id', restDay31Id);
+    check(!svcLaunchErr, 'service_role can update launched_at', svcLaunchErr?.message);
+    await admin.from('restaurants').update({ launched_at: day31Launch }).eq('id', restDay31Id);
+
+    // SQL editor (postgres role) CAN change launched_at (verified on local Docker DB)
+    if (SUPABASE_URL.includes('127.0.0.1') || SUPABASE_URL.includes('localhost')) {
+      const pgTouchedLaunch = new Date(Date.now() - 33 * 24 * 3600 * 1000).toISOString();
+      let pgUpdated = false;
+      try {
+        execSync(
+          `wsl -d Ubuntu-24.04 -u root -- docker exec supabase_db_MloHub_Expo psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "UPDATE public.restaurants SET launched_at = '${pgTouchedLaunch}'::timestamptz WHERE id = '${restDay31Id}';"`,
+          { stdio: 'pipe' }
+        );
+        const { data: afterPg } = await admin
+          .from('restaurants')
+          .select('launched_at')
+          .eq('id', restDay31Id)
+          .single();
+        pgUpdated = Math.abs(Date.parse(afterPg?.launched_at) - Date.parse(pgTouchedLaunch)) < 1000;
+      } catch (e: any) {
+        console.error('  postgres update check error:', e?.message);
+      }
+      check(pgUpdated, 'SQL editor (postgres role) can update launched_at');
+      await admin.from('restaurants').update({ launched_at: day31Launch }).eq('id', restDay31Id);
+    }
+
+    // First publish still sets launched_at once (via trg_restaurant_launched_at firing after trg_protect_restaurant_launched_at)
+    const restFirstPubId = `rest_p30_firstpub_${suffix}`;
+    createdRestaurants.push(restFirstPubId);
+    const { error: fpInsErr } = await admin.from('restaurants').insert({
+      id: restFirstPubId,
+      owner_id: ownerNew.id,
+      name: `First Publish ${suffix}`,
+      slug: `first-publish-${suffix}`,
+      cuisine: 'Swahili',
+      neighborhood: 'Mikocheni',
+      address: 'Mikocheni',
+      is_active: true,
+      is_published: false,
+      is_verified: false,
+      verification_status: 'PENDING_VERIFICATION',
+      launch_status: 'SETUP_REQUIRED',
+      is_open: false,
+      launched_at: null,
+    });
+    if (fpInsErr) throw new Error(`Seed first-publish restaurant failed: ${fpInsErr.message}`);
+
+    const { error: fpPubErr } = await admin
+      .from('restaurants')
+      .update({ launch_status: 'PUBLISHED', is_published: true, is_verified: true, verification_status: 'VERIFIED' })
+      .eq('id', restFirstPubId);
+    if (fpPubErr) throw new Error(`First publish update failed: ${fpPubErr.message}`);
+    const { data: fpAfter1 } = await admin
+      .from('restaurants')
+      .select('launched_at')
+      .eq('id', restFirstPubId)
+      .single();
+    check(Boolean(fpAfter1?.launched_at), `First publish stamps launched_at automatically (${fpAfter1?.launched_at})`);
+
+    // Subsequent update (e.g. toggling is_open) must NOT overwrite the first-publish launched_at
+    await admin.from('restaurants').update({ is_open: true }).eq('id', restFirstPubId);
+    const { data: fpAfter2 } = await admin
+      .from('restaurants')
+      .select('launched_at')
+      .eq('id', restFirstPubId)
+      .single();
+    check(
+      fpAfter1?.launched_at === fpAfter2?.launched_at,
+      'Subsequent publish/status updates preserve original launched_at (set once)'
     );
 
     // ------------------------------------------------------------------------
