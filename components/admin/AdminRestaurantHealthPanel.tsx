@@ -1,0 +1,226 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, TextInput, Modal, ActivityIndicator, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../context/ThemeContext';
+import { RestaurantHealthRepository } from '../../repositories/restaurantHealth.repository';
+import type { AdminHealthBoardRow } from '../../types/restaurantHealth';
+
+interface Props {
+  language: 'en' | 'sw';
+  onSuspend: (restaurantId: string, reason: string) => Promise<void>;
+}
+
+const BADGE_STYLE: Record<string, { bg: string; fg: string }> = {
+  REVIEW: { bg: '#FEE2E2', fg: '#B91C1C' },
+  AT_RISK: { bg: '#FFEDD5', fg: '#C2410C' },
+  WATCH: { bg: '#FEF9C3', fg: '#A16207' },
+  GOOD: { bg: '#DCFCE7', fg: '#15803D' },
+  INSUFFICIENT_DATA: { bg: '#F3F4F6', fg: '#4B5563' },
+};
+
+export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspend }) => {
+  const { colors } = useTheme();
+  const isSw = language === 'sw';
+  const [rows, setRows] = useState<AdminHealthBoardRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [suspendTarget, setSuspendTarget] = useState<AdminHealthBoardRow | null>(null);
+  const [suspendReason, setSuspendReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await RestaurantHealthRepository.getAdminHealthBoard();
+      setRows(data);
+    } catch (e: any) {
+      setError(e?.message || 'Failed to load health board.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleConfirmSuspend = async () => {
+    if (!suspendTarget || suspendReason.trim().length < 5) return;
+    setSubmitting(true);
+    try {
+      await onSuspend(suspendTarget.restaurantId, suspendReason.trim());
+      setSuspendTarget(null);
+      setSuspendReason('');
+      await load();
+    } catch (e: any) {
+      setError(e?.message || 'Suspend failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading && rows.length === 0) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.topRow}>
+        <Text style={[styles.heading, { color: colors.textPrimary }]}>
+          {isSw ? 'Afya ya Migahawa (Imepangwa kwa Kiwango)' : 'Restaurant Health Table (Sorted by Risk Level)'}
+        </Text>
+        <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border }]} onPress={load}>
+          <Ionicons name="refresh" size={14} color={colors.primary} />
+          <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>{isSw ? 'Sasisha' : 'Refresh'}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {error ? <Text style={styles.err}>{error}</Text> : null}
+
+      {rows.map((r) => {
+        const st = BADGE_STYLE[r.level] || BADGE_STYLE.INSUFFICIENT_DATA;
+        const expanded = expandedId === r.restaurantId;
+        const trendIcon =
+          r.trend === 'WORSENING' ? 'arrow-up' : r.trend === 'IMPROVING' ? 'arrow-down' : 'remove';
+        const trendColor =
+          r.trend === 'WORSENING' ? '#DC2626' : r.trend === 'IMPROVING' ? '#16A34A' : colors.textMuted;
+
+        return (
+          <View
+            key={r.restaurantId}
+            style={[styles.card, { backgroundColor: colors.card, borderColor: r.level === 'REVIEW' ? '#DC2626' : colors.border }]}
+          >
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1 }}>
+                <View style={styles.nameRow}>
+                  <Text style={[styles.name, { color: colors.textPrimary }]}>{r.restaurantName}</Text>
+                  <Ionicons name={trendIcon} size={15} color={trendColor} />
+                  {r.boostSuppressed ? (
+                    <Text style={styles.boostTag}>{isSw ? 'Boost imezimwa' : 'Boost paused'}</Text>
+                  ) : null}
+                </View>
+                <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                  {isSw ? 'Oda' : 'Orders'}: {r.paidOrdersCount} · Ops: {r.operationsIssueRatePct}% · Cancel: {r.avoidableCancelRatePct}% · Wrong/Miss: {r.wrongMissingRatePct}% · Late: {r.lateReadyRatePct}% · Down: {r.downtimeRatePct}%
+                </Text>
+              </View>
+              <View style={[styles.badge, { backgroundColor: st.bg }]}>
+                <Text style={[styles.badgeText, { color: st.fg }]}>{r.level}</Text>
+              </View>
+            </View>
+
+            {r.ownerReplyNote ? (
+              <Text style={styles.replyNote}>
+                {isSw ? 'Jibu la mmiliki: ' : 'Owner reply: '}
+                {r.ownerReplyNote}
+              </Text>
+            ) : null}
+
+            <View style={styles.btnRow}>
+              <TouchableOpacity
+                style={[styles.ghostBtn, { borderColor: colors.border }]}
+                onPress={() => setExpandedId(expanded ? null : r.restaurantId)}
+              >
+                <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>
+                  {expanded
+                    ? (isSw ? 'Ficha Historia' : 'Hide Timeline')
+                    : `${isSw ? 'Historia ya Maonyo' : 'Warnings Timeline'} (${r.events.length})`}
+                </Text>
+              </TouchableOpacity>
+              {r.level === 'REVIEW' && r.verificationStatus !== 'SUSPENDED' ? (
+                <TouchableOpacity
+                  style={styles.suspendBtn}
+                  onPress={() => {
+                    setSuspendReason('');
+                    setSuspendTarget(r);
+                  }}
+                >
+                  <Text style={styles.suspendText}>{isSw ? 'Simamisha Mgahawa (Admin)' : 'Suspend (Admin Only)'}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            {expanded ? (
+              <View style={[styles.timeline, { borderColor: colors.border }]}>
+                {r.events.length === 0 ? (
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>
+                    {isSw ? 'Hakuna maonyo yaliyotumwa.' : 'No warnings sent yet.'}
+                  </Text>
+                ) : (
+                  r.events.map((e) => (
+                    <Text key={e.id} style={[styles.eventLine, { color: colors.textSecondary }]}>
+                      • {new Date(e.createdAt).toLocaleString()} [{e.eventType}] — {isSw ? e.messageSw : e.messageEn}
+                    </Text>
+                  ))
+                )}
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+
+      <Modal visible={Boolean(suspendTarget)} transparent animationType="fade" onRequestClose={() => setSuspendTarget(null)}>
+        <View style={styles.backdrop}>
+          <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.name, { color: colors.textPrimary }]}>
+              {isSw ? `Simamisha ${suspendTarget?.restaurantName}` : `Suspend ${suspendTarget?.restaurantName}`}
+            </Text>
+            <TextInput
+              style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
+              placeholder={isSw ? 'Sababu ya kusimamisha (herufi 5+)...' : 'Suspension reason (min 5 chars)...'}
+              placeholderTextColor={colors.textMuted}
+              value={suspendReason}
+              onChangeText={setSuspendReason}
+              multiline
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity style={[styles.ghostBtn, { borderColor: colors.border }]} onPress={() => setSuspendTarget(null)}>
+                <Text style={{ color: colors.textPrimary }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.suspendBtn, { opacity: suspendReason.trim().length >= 5 && !submitting ? 1 : 0.45 }]}
+                disabled={suspendReason.trim().length < 5 || submitting}
+                onPress={handleConfirmSuspend}
+              >
+                <Text style={styles.suspendText}>{isSw ? 'Thibitisha' : 'Confirm Suspend'}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  wrap: { gap: 10, paddingBottom: 32 },
+  center: { padding: 32, alignItems: 'center' },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  heading: { fontSize: 15, fontWeight: '800', flex: 1 },
+  refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  card: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 8 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  name: { fontSize: 14, fontWeight: '800' },
+  boostTag: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 10, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 },
+  meta: { fontSize: 11, marginTop: 2 },
+  badge: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
+  badgeText: { fontSize: 11, fontWeight: '800' },
+  replyNote: { backgroundColor: '#EFF6FF', color: '#1E40AF', fontSize: 12, fontWeight: '700', padding: 8, borderRadius: 8 },
+  btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  ghostBtn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  suspendBtn: { backgroundColor: '#DC2626', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  suspendText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
+  timeline: { borderTopWidth: 1, paddingTop: 8, gap: 4 },
+  eventLine: { fontSize: 11 },
+  err: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
+  modalCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10, maxWidth: 440, width: '100%', alignSelf: 'center' },
+  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 72, fontSize: 13, textAlignVertical: 'top' },
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+});

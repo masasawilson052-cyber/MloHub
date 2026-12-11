@@ -12,6 +12,7 @@ import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { RestaurantEntity } from '../../db/types';
 import { RestaurantDetailAdmin } from './RestaurantDetailAdmin';
 import { NewRestaurantsCohortPanel } from './NewRestaurantsCohortPanel';
+import { AdminRestaurantHealthPanel } from './AdminRestaurantHealthPanel';
 
 import { useTheme } from '../../context/ThemeContext';
 
@@ -19,7 +20,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 let colors: ThemeColors = lightColors;
 
-type RestaurantFilter = 'ALL' | 'NEW_COHORT' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
+type RestaurantFilter = 'ALL' | 'HEALTH' | 'NEW_COHORT' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
 
 interface RestaurantsManagerProps {
   restaurants: RestaurantEntity[];
@@ -123,6 +124,24 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
               ]}
             >
               All ({allCount})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.filterPill,
+              { backgroundColor: colors.card, borderColor: colors.border },
+              filter === 'HEALTH' && styles.filterPillActive,
+            ]}
+            onPress={() => setFilter('HEALTH')}
+          >
+            <Text
+              style={[
+                styles.filterPillText,
+                { color: colors.textSecondary },
+                filter === 'HEALTH' && styles.filterPillTextActive,
+              ]}
+            >
+              {language === 'sw' ? 'Afya ya Migahawa' : 'Health & Review'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -252,8 +271,12 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
         </View>
       </View>
 
-      {/* New Restaurants 30-Day Cohort Table OR Grid of Restaurant Cards */}
-      {filter === 'NEW_COHORT' ? (
+      {/* Health Board, New Cohort Table OR Grid of Restaurant Cards */}
+      {filter === 'HEALTH' ? (
+        <ScrollView style={{ flex: 1 }}>
+          <AdminRestaurantHealthPanel language={language} onSuspend={onSuspend} />
+        </ScrollView>
+      ) : filter === 'NEW_COHORT' ? (
         <NewRestaurantsCohortPanel
           language={language}
           onSelectRestaurantId={(rid) => {

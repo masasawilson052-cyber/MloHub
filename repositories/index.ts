@@ -43,3 +43,4 @@ export * from './adminOverview.repository';
 export * from './growth.repository';
 export * from './adminLiveOps.repository';
 export * from './moneyControl.repository';
+export * from './restaurantHealth.repository';

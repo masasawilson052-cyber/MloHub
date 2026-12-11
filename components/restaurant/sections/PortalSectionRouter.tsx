@@ -19,6 +19,7 @@ import {
 } from '../index';
 import { PortalSetupProgressCard } from './PortalSetupProgressCard';
 import { GrowthPlanCard } from '../growth/GrowthPlanCard';
+import { RestaurantHealthCard } from '../health/RestaurantHealthCard';
 import { FirstOrderMomentBanner } from '../growth/FirstOrderMomentBanner';
 import { PortalStyles } from './portalStyles';
 
@@ -93,6 +94,14 @@ export const PortalSectionRouter: React.FC<Props> = ({
           colors={colors}
           onRefresh={data.loadRestaurantWorkspace}
         />
+
+        {(userRole === 'OWNER' || userRole === 'MANAGER') && (
+          <RestaurantHealthCard
+            restaurantId={data.activeRestaurant.id}
+            language={portalLang}
+            colors={colors}
+          />
+        )}
 
         <DashboardOverview
           restaurantName={data.activeRestaurant.name}

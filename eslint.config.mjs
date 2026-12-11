@@ -21,6 +21,7 @@ export default [
       'components/orders/RefundTimelineCard.tsx',
       'components/admin/SettlementsPayoutsCenter.tsx',
       'components/admin/settlements/**/*.{ts,tsx}',
+      'components/admin/AdminRestaurantHealthPanel.tsx',
     ],
     languageOptions: {
       parser: tsParser,

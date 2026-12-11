@@ -33,6 +33,10 @@ const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
   { path: 'types/moneyControl.ts', maxLines: 300 },
   { path: 'components/admin/SettlementsPayoutsCenter.tsx', maxLines: 300 },
   { path: 'components/admin/settlements', maxLines: 300, isDir: true },
+  { path: 'components/admin/AdminRestaurantHealthPanel.tsx', maxLines: 300 },
+  { path: 'components/restaurant/health', maxLines: 300, isDir: true },
+  { path: 'repositories/restaurantHealth.repository.ts', maxLines: 300 },
+  { path: 'types/restaurantHealth.ts', maxLines: 300 },
   { path: 'components/restaurant/setup-wizard', maxLines: 300, isDir: true },
   { path: 'components/restaurant/growth', maxLines: 300, isDir: true },
 ];
