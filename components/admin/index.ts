@@ -23,3 +23,4 @@ export * from './RestaurantPayoutVerificationPanel';
 export * from './AdminActionInbox';
 export * from './AdminDataState';
 export * from './NewRestaurantsCohortPanel';
+export * from './live-ops/LiveOpsBoard';

@@ -16,6 +16,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 let colors: ThemeColors = lightColors;
 
 export type AdminTabId =
+  | 'LIVE'
   | 'OVERVIEW'
   | 'ORDERS'
   | 'APPLICATIONS'
@@ -53,6 +54,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     titleEn: 'OPERATIONS',
     titleSw: 'UENDESHAJI',
     items: [
+      { id: 'LIVE', labelEn: 'Live', labelSw: 'Moja kwa Moja', icon: 'radio-outline' },
       { id: 'OVERVIEW', labelEn: 'Attention Center', labelSw: 'Kituo Kikuu', icon: 'speedometer-outline' },
       { id: 'ORDERS', labelEn: 'Orders Monitor', labelSw: 'Ufuatiliaji wa Oda', icon: 'cart-outline' },
     ],
@@ -106,6 +108,7 @@ interface AdminSidebarProps {
   language?: 'en' | 'sw';
   compact?: boolean;
   badges?: {
+    liveProblems?: number;
     pendingApplications?: number;
     openReports?: number;
     staleMenus?: number;
@@ -192,6 +195,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               {visibleItems.map((item) => {
                 const isActive = activeTab === item.id;
                 let badgeCount = 0;
+                if (item.id === 'LIVE') badgeCount = badges.liveProblems || 0;
                 if (item.id === 'OVERVIEW') badgeCount = badges.criticalAttention || 0;
                 if (item.id === 'APPLICATIONS') badgeCount = badges.pendingApplications || 0;
                 if (item.id === 'REPORTS') badgeCount = badges.openReports || 0;

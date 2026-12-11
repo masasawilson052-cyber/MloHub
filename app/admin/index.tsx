@@ -33,7 +33,6 @@ import {
   ApplicationRepository,
   BranchRepository,
   RestaurantRepository,
-  OrderRepository,
   PaymentRepository,
   AuditLogRepository,
   NotificationRepository,
@@ -88,6 +87,7 @@ import {
   RefundsDisputesCenter,
   SettlementsPayoutsCenter,
   AdminActionInbox,
+  LiveOpsBoard,
 } from '../../components/admin';
 import { AdminMfaGate } from '../../components/admin/security/AdminMfaGate';
 
@@ -108,6 +108,7 @@ export default function AdminPortalScreen() {
   const isAuthorized = hasAdminAccess(activeUser);
 
   const validTabs: AdminTabId[] = [
+    'LIVE',
     'OVERVIEW',
     'ORDERS',
     'APPLICATIONS',
@@ -131,7 +132,7 @@ export default function AdminPortalScreen() {
       const normalized = params.tab.toUpperCase() as AdminTabId;
       if (validTabs.includes(normalized)) return normalized;
     }
-    return 'OVERVIEW';
+    return 'LIVE';
   };
 
   // Active navigation tab with URL param persistence
@@ -184,7 +185,7 @@ export default function AdminPortalScreen() {
   const [allUsers, setAllUsers] = useState<UserEntity[]>([]);
   const [notifications, setNotifications] = useState<NotificationEntity[]>([]);
   const [financeSummary, setFinanceSummary] = useState<AdminFinanceSummary | null>(null);
-  const [standardOrders, setStandardOrders] = useState<Order[]>([]);
+  const [liveRedCount, setLiveRedCount] = useState(0);
   const [restaurants, setRestaurants] = useState<RestaurantEntity[]>([]);
   const [systemHealth, setSystemHealth] = useState<PlatformHealthStatus | null>(null);
   const [attentionSummary, setAttentionSummary] = useState<AdminAttentionSummary | null>(null);
@@ -210,7 +211,6 @@ export default function AdminPortalScreen() {
         logs,
         profileUsers,
         notifs,
-        orders,
         rests,
         healthReport,
         attSummary,
@@ -224,7 +224,6 @@ export default function AdminPortalScreen() {
         AuditLogRepository.listAll(),
         ProfileAdminRepository.listAll(),
         NotificationRepository.listAll(),
-        OrderRepository.listAll(),
         RestaurantRepository.list({ includeArchived: true }),
         AdminSystemHealthService.getHealth().catch(() => null),
         AdminGovernanceRepository.getAttentionSummary().catch(() => null),
@@ -276,8 +275,6 @@ export default function AdminPortalScreen() {
           createdAt: n.createdAt,
         }))
       );
-
-      setStandardOrders(orders);
 
       const enrichedRests = (rests || []).map((r: any) => {
         const matchedApp = (apps || []).find(
@@ -828,9 +825,9 @@ export default function AdminPortalScreen() {
   const grossVolumeTzs = financeSummary ? financeSummary.capturedVolumeTzs : 0;
   const platformRevenueTzs = financeSummary ? financeSummary.platformCommissionTzs : 0;
 
-  // Order Metrics calculated STRICTLY from real public.orders
-  const totalOrders = standardOrders.length;
-  const completedOrdersCount = standardOrders.filter((o) => o.status === 'COMPLETED').length;
+  // Order Metrics from server overview RPC (paginated search lives in OrdersMonitor)
+  const totalOrders = overviewMetrics ? overviewMetrics.totalOrders : 0;
+  const completedOrdersCount = overviewMetrics ? overviewMetrics.completedOrders : 0;
 
   const verifiedCount = restaurants.filter(
     (r) => (r.sellerTier === 'VERIFIED_RESTAURANT' || r.sellerTier === 'VERIFIED_SELLER') && !r.isSuspended
@@ -882,6 +879,7 @@ export default function AdminPortalScreen() {
             language={language}
             compact={width < 1100}
             badges={{
+              liveProblems: liveRedCount,
               pendingApplications: overviewMetrics ? overviewMetrics.pendingApplications : pendingAppsCount,
               openReports: overviewMetrics ? overviewMetrics.openReports : openReportsCount,
               staleMenus: staleSpots.length,
@@ -913,6 +911,13 @@ export default function AdminPortalScreen() {
                 <Text style={styles.retryBtnText}>Retry</Text>
               </TouchableOpacity>
             </View>
+          )}
+
+          {activeTab === 'LIVE' && (
+            <LiveOpsBoard
+              language={language}
+              onRedCountChange={setLiveRedCount}
+            />
           )}
 
           {activeTab === 'OVERVIEW' && (
@@ -980,7 +985,6 @@ export default function AdminPortalScreen() {
 
           {activeTab === 'ORDERS' && (
             <OrdersMonitor
-              orders={standardOrders}
               language={language}
             />
           )}
@@ -1065,6 +1069,7 @@ export default function AdminPortalScreen() {
           userRole={activeUser?.role}
           language={language}
           badges={{
+            liveProblems: liveRedCount,
             pendingApplications: overviewMetrics ? overviewMetrics.pendingApplications : pendingAppsCount,
             openReports: overviewMetrics ? overviewMetrics.openReports : openReportsCount,
             staleMenus: staleSpots.length,

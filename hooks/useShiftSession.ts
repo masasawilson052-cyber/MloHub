@@ -9,6 +9,7 @@ import {
   releaseNativeAudioPlayers,
 } from '../services/orderAlertAudio';
 import { PushNotificationService } from '../services/pushNotifications.service';
+import { AdminLiveOpsRepository } from '../repositories/adminLiveOps.repository';
 
 const KEEP_AWAKE_TAG = 'mlohub-restaurant-shift';
 
@@ -50,7 +51,8 @@ export interface ShiftSessionState {
 
 export function useShiftSession(
   restaurantId: string | undefined,
-  language: 'en' | 'sw'
+  language: 'en' | 'sw',
+  branchId?: string
 ): ShiftSessionState {
   const [isHydrated, setIsHydrated] = useState(false);
   const [isShiftActive, setIsShiftActive] = useState(false);
@@ -185,6 +187,17 @@ export function useShiftSession(
       window.removeEventListener('keydown', onGesture);
     };
   }, [isShiftActive, needsAudioReunlock, acquireWakeLock]);
+
+  // Send shift heartbeat every 60s so Admin Live Ops detects silent OPEN branches (> 3m)
+  useEffect(() => {
+    if (!isShiftActive || !branchId) return;
+    const ping = () => {
+      void AdminLiveOpsRepository.recordBranchHeartbeat(branchId).catch(() => undefined);
+    };
+    ping();
+    const timer = setInterval(ping, 60_000);
+    return () => clearInterval(timer);
+  }, [isShiftActive, branchId]);
 
   // Release wake lock on unmount
   useEffect(() => {

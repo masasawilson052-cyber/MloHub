@@ -146,7 +146,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     }
   }, [canRunSetupWizard, data.launchReadiness]);
 
-  const shiftSession = useShiftSession(data.activeRestaurant.id, portalLang);
+  const shiftSession = useShiftSession(data.activeRestaurant.id, portalLang, data.selectedBranchId || data.branches[0]?.id);
   const orderAlerts = useNewOrderAlert({
     orders: data.domainOrders,
     selectedBranchId: data.selectedBranchId || undefined,

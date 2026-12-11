@@ -23,6 +23,10 @@ const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
   { path: 'components/admin/application-review', maxLines: 300, isDir: true },
   { path: 'components/admin/launch-review', maxLines: 300, isDir: true },
   { path: 'components/admin/NewRestaurantsCohortPanel.tsx', maxLines: 300 },
+  { path: 'components/admin/live-ops', maxLines: 300, isDir: true },
+  { path: 'components/admin/OrdersMonitor.tsx', maxLines: 300 },
+  { path: 'repositories/adminLiveOps.repository.ts', maxLines: 300 },
+  { path: 'types/liveOps.ts', maxLines: 300 },
   { path: 'components/restaurant/setup-wizard', maxLines: 300, isDir: true },
   { path: 'components/restaurant/growth', maxLines: 300, isDir: true },
 ];

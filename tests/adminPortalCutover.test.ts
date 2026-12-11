@@ -279,9 +279,14 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   // --------------------------------------------------------------------------
   console.log('\n--- Criteria Y-AB: Orders, Realtime, Freshness & System Health ---');
 
+  const ordersMonitorPath = path.join(__dirname, '..', 'components', 'admin', 'OrdersMonitor.tsx');
+  const ordersMonitorContent = fs.readFileSync(ordersMonitorPath, 'utf8');
+
   record(
-    adminIndexContent.includes('OrderRepository.listAll()'),
-    'Criterion Y: Order counts derived strictly from OrderRepository.listAll()'
+    !adminIndexContent.includes('OrderRepository.listAll()') &&
+    adminIndexContent.includes('AdminOverviewRepository.getMetrics()') &&
+    ordersMonitorContent.includes('AdminLiveOpsRepository.searchOrders'),
+    'Criterion Y: Order counts use server overview RPC and OrdersMonitor uses paginated AdminLiveOpsRepository.searchOrders (no OrderRepository.listAll)'
   );
 
   record(

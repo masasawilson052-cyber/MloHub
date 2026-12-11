@@ -1,0 +1,172 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, Modal, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Radii } from '../../../constants/theme';
+import { ThemeColors } from '../../../theme/palettes';
+import {
+  AdminLiveOpsRepository,
+  AdminOrderPiiDetail,
+} from '../../../repositories/adminLiveOps.repository';
+
+interface Props {
+  orderId: string | null;
+  language: 'en' | 'sw';
+  colors: ThemeColors;
+  onClose: () => void;
+}
+
+export const OrderPiiDetailModal: React.FC<Props> = ({
+  orderId,
+  language,
+  colors,
+  onClose,
+}) => {
+  const isSw = language === 'sw';
+  const [detail, setDetail] = useState<AdminOrderPiiDetail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    if (!orderId) {
+      setDetail(null);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setErr('');
+    AdminLiveOpsRepository.inspectOrderPii(orderId)
+      .then((res) => {
+        if (active) setDetail(res);
+      })
+      .catch((e: any) => {
+        if (active) setErr(e?.message || 'Failed to load order.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [orderId]);
+
+  if (!orderId) return null;
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 14 }}>
+        <View style={{ maxWidth: 540, width: '100%', maxHeight: '88%', alignSelf: 'center', backgroundColor: colors.card, borderRadius: Radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+            <View>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+                {detail ? `#${detail.orderNumber}` : isSw ? 'Maelezo ya Oda' : 'Order Details'}
+              </Text>
+              <Text style={{ fontSize: 11, color: colors.info, fontWeight: '700' }}>
+                {isSw ? '🔒 Mtazamo huu wa taarifa za mteja umerekodiwa' : '🔒 PII view logged to audit_logs'}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
+              <Ionicons name="close" size={22} color={colors.textPrimary} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
+            {loading ? (
+              <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />
+            ) : err ? (
+              <Text style={{ color: colors.danger, fontSize: 13, fontWeight: '700' }}>{err}</Text>
+            ) : detail ? (
+              <>
+                <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                    {isSw ? 'MTEJA (IMEREKODIWA)' : 'CUSTOMER (AUDIT LOGGED)'}
+                  </Text>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
+                    {detail.customerName || '—'}
+                  </Text>
+                  {detail.customerPhone ? (
+                    <TouchableOpacity onPress={() => void Linking.openURL(`tel:${detail.customerPhone}`)}>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>
+                        📞 {detail.customerPhone}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {detail.deliveryAddress ? (
+                    <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+                      📍 {detail.deliveryAddress}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                    {isSw ? 'MGAHAWA NA HALI' : 'RESTAURANT & STATUS'}
+                  </Text>
+                  <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+                    {detail.restaurantName} {detail.branchName ? `• ${detail.branchName}` : ''}
+                  </Text>
+                  <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+                    {detail.status} • {detail.paymentStatus} • {detail.diningOption}
+                  </Text>
+                  {detail.branchContactPhone ? (
+                    <TouchableOpacity onPress={() => void Linking.openURL(`tel:${detail.branchContactPhone}`)}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.primary }}>
+                        📞 {detail.branchContactPhone}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {detail.cancellationReason ? (
+                    <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '600' }}>
+                      {detail.cancellationSource}: {detail.cancellationReason}
+                    </Text>
+                  ) : null}
+                </View>
+
+                <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 6 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                    {isSw ? 'VYAKULA' : 'ITEMS'} (TZS {detail.totalTzs.toLocaleString()})
+                  </Text>
+                  {detail.items.map((it) => (
+                    <View key={it.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <Text style={{ fontSize: 12.5, color: colors.textPrimary, flex: 1 }}>
+                        {it.quantity}x {it.name}
+                      </Text>
+                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textPrimary }}>
+                        TZS {it.totalPriceTzs.toLocaleString()}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+
+                {detail.issues.length > 0 && (
+                  <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.danger }}>
+                      {isSw ? 'MATATIZO YA ODA' : 'ORDER ISSUES'}
+                    </Text>
+                    {detail.issues.map((iss) => (
+                      <Text key={iss.id} style={{ fontSize: 12, color: colors.textPrimary }}>
+                        • [{iss.status}] {iss.issueType}: {iss.description}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+
+                {detail.refunds.length > 0 && (
+                  <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.warning }}>
+                      {isSw ? 'MAREJESHO' : 'REFUNDS'}
+                    </Text>
+                    {detail.refunds.map((rr) => (
+                      <Text key={rr.id} style={{ fontSize: 12, color: colors.textPrimary }}>
+                        • [{rr.status}] TZS {rr.requestedAmountTzs.toLocaleString()} ({rr.reasonCode})
+                      </Text>
+                    ))}
+                  </View>
+                )}
+              </>
+            ) : null}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+};

@@ -1,0 +1,95 @@
+import React from 'react';
+import { View, Text, ScrollView } from 'react-native';
+import { Radii } from '../../../constants/theme';
+import { ThemeColors } from '../../../theme/palettes';
+import { LiveOpsCounts } from '../../../repositories/adminLiveOps.repository';
+
+interface Props {
+  counts: LiveOpsCounts;
+  language: 'en' | 'sw';
+  colors: ThemeColors;
+}
+
+export const LiveOpsCountsBar: React.FC<Props> = ({ counts, language, colors }) => {
+  const isSw = language === 'sw';
+  const tiles = [
+    {
+      key: 'pay',
+      label: isSw ? 'Subiri Malipo' : 'Waiting Payment',
+      value: counts.waitingForPayment,
+      accent: counts.waitingForPayment > 0 ? colors.warning : colors.textSecondary,
+      bg: counts.waitingForPayment > 0 ? colors.warningSoft : colors.card,
+    },
+    {
+      key: 'rest',
+      label: isSw ? 'Subiri Mgahawa' : 'Waiting Restaurant',
+      value: counts.waitingForRestaurant,
+      accent: counts.waitingForRestaurant > 0 ? colors.danger : colors.textSecondary,
+      bg: counts.waitingForRestaurant > 0 ? colors.dangerSoft : colors.card,
+    },
+    {
+      key: 'cook',
+      label: isSw ? 'Inapikwa' : 'Cooking',
+      value: counts.cooking,
+      accent: colors.info,
+      bg: colors.infoSoft,
+    },
+    {
+      key: 'ready',
+      label: isSw ? 'Tayari' : 'Ready',
+      value: counts.ready,
+      accent: colors.primary,
+      bg: colors.primarySoft,
+    },
+    {
+      key: 'way',
+      label: isSw ? 'Njiani' : 'On the Way',
+      value: counts.onTheWay,
+      accent: colors.primary,
+      bg: colors.card,
+    },
+    {
+      key: 'done',
+      label: isSw ? 'Zimekamilika Leo' : 'Completed Today',
+      value: counts.completedToday,
+      accent: colors.success,
+      bg: colors.successSoft,
+    },
+    {
+      key: 'canc',
+      label: isSw ? 'Zimeghairiwa Leo' : 'Cancelled Today',
+      value: counts.cancelledToday,
+      accent: counts.cancelledToday > 0 ? colors.danger : colors.textMuted,
+      bg: colors.card,
+    },
+  ];
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 4 }}
+    >
+      {tiles.map((t) => (
+        <View
+          key={t.key}
+          style={{
+            minWidth: 112,
+            backgroundColor: t.bg,
+            borderRadius: Radii.md,
+            borderWidth: 1,
+            borderColor: colors.border,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            gap: 2,
+          }}
+        >
+          <Text style={{ fontSize: 20, fontWeight: '900', color: t.accent }}>{t.value}</Text>
+          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary }} numberOfLines={1}>
+            {t.label}
+          </Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
+};

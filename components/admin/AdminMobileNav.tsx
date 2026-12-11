@@ -21,6 +21,7 @@ interface AdminMobileNavProps {
   userRole?: UserRole | string;
   language?: 'en' | 'sw';
   badges?: {
+    liveProblems?: number;
     pendingApplications?: number;
     openReports?: number;
     staleMenus?: number;
@@ -43,17 +44,17 @@ interface NavGroupDef {
 const NAV_GROUPS: NavGroupDef[] = [
   {
     key: 'HOME',
-    labelEn: 'Home',
-    labelSw: 'Mwanzo',
-    icon: 'home',
-    tabs: ['OVERVIEW'],
+    labelEn: 'Live',
+    labelSw: 'Live',
+    icon: 'radio',
+    tabs: ['LIVE'],
   },
   {
     key: 'OPERATIONS',
     labelEn: 'Operations',
     labelSw: 'Uendeshaji',
     icon: 'briefcase',
-    tabs: ['ORDERS', 'REPORTS'],
+    tabs: ['OVERVIEW', 'ORDERS', 'REPORTS'],
   },
   {
     key: 'MERCHANTS',
@@ -102,6 +103,8 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
 
   const getItemBadge = (tabId: AdminTabId): number => {
     switch (tabId) {
+      case 'LIVE':
+        return badges.liveProblems || 0;
       case 'OVERVIEW':
         return badges.criticalAttention || 0;
       case 'APPLICATIONS':
@@ -125,7 +128,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
 
   const handleGroupPress = (group: NavGroupDef) => {
     if (group.key === 'HOME') {
-      onSelectTab('OVERVIEW');
+      onSelectTab('LIVE');
     } else {
       setOpenGroup(group);
     }

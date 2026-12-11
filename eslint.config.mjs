@@ -15,6 +15,8 @@ export default [
       'components/admin/application-review/**/*.{ts,tsx}',
       'components/admin/launch-review/**/*.{ts,tsx}',
       'components/admin/NewRestaurantsCohortPanel.tsx',
+      'components/admin/live-ops/**/*.{ts,tsx}',
+      'components/admin/OrdersMonitor.tsx',
     ],
     languageOptions: {
       parser: tsParser,
