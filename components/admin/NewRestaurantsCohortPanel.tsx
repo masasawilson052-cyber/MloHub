@@ -1,0 +1,237 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Radii } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
+import { AdminNewRestaurantCohortRow } from '../../types/domain';
+import { GrowthRepository } from '../../repositories/growth.repository';
+
+interface Props {
+  language?: 'en' | 'sw';
+  onSelectRestaurantId?: (restaurantId: string) => void;
+}
+
+export const NewRestaurantsCohortPanel: React.FC<Props> = ({
+  language = 'en',
+  onSelectRestaurantId,
+}) => {
+  const { colors } = useTheme();
+  const isSw = language === 'sw';
+  const [rows, setRows] = useState<AdminNewRestaurantCohortRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [outreachOnly, setOutreachOnly] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await GrowthRepository.getAdminNewRestaurantsCohort(35);
+      setRows(data);
+    } catch (err: any) {
+      setError(err?.message || (isSw ? 'Imeshindwa kupakia jedwali la migahawa mipya.' : 'Failed to load new restaurants cohort.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [isSw]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const visibleRows = outreachOnly ? rows.filter((r) => r.needsOutreach) : rows;
+  const outreachCount = rows.filter((r) => r.needsOutreach).length;
+
+  return (
+    <View style={{ flex: 1, gap: 12, paddingHorizontal: 16, paddingBottom: 24 }}>
+      {/* Header Controls */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <View style={{ flex: 1, minWidth: 200 }}>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+            {isSw ? 'Kundi la Migahawa Mipya (Siku 30)' : 'New Restaurants Cohort (30-Day Plan)'}
+          </Text>
+          <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+            {isSw
+              ? 'Fuatilia siku tangu uzinduzi, oda, tathmini, oda zilizokosekana na hatua zilizokamilika ili kujua nani wa kumpigia simu.'
+              : 'Track days since launch, orders, rating, missed orders and growth tasks so the team knows who to call.'}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity
+            style={{
+              paddingHorizontal: 11,
+              paddingVertical: 7,
+              borderRadius: Radii.full,
+              borderWidth: 1,
+              borderColor: outreachOnly ? colors.danger : colors.border,
+              backgroundColor: outreachOnly ? colors.dangerSoft : colors.card,
+            }}
+            onPress={() => setOutreachOnly((v) => !v)}
+          >
+            <Text style={{ fontSize: 12, fontWeight: '700', color: outreachOnly ? colors.danger : colors.textPrimary }}>
+              {isSw ? `Wanahitaji Simu (${outreachCount})` : `Needs Call (${outreachCount})`}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              paddingHorizontal: 11,
+              paddingVertical: 7,
+              borderRadius: Radii.full,
+              borderWidth: 1,
+              borderColor: colors.border,
+              backgroundColor: colors.card,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+            }}
+            onPress={() => void load()}
+          >
+            <Ionicons name="refresh" size={14} color={colors.textPrimary} />
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
+              {isSw ? 'Onyesha upya' : 'Refresh'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {!!error && (
+        <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 10 }}>
+          <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{error}</Text>
+        </View>
+      )}
+
+      {loading ? (
+        <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : visibleRows.length === 0 ? (
+        <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
+          <Ionicons name="sparkles-outline" size={32} color={colors.textMuted} />
+          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginTop: 8 }}>
+            {isSw ? 'Hakuna migahawa mipya katika kundi hili' : 'No new restaurants in this cohort'}
+          </Text>
+        </View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator>
+          <View style={{ minWidth: 780, backgroundColor: colors.card, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
+            {/* Table Header */}
+            <View style={{ flexDirection: 'row', backgroundColor: colors.surface, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              <Text style={{ width: 210, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'MGAHAWA / MMILIKI' : 'RESTAURANT / OWNER'}
+              </Text>
+              <Text style={{ width: 95, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'SIKU' : 'DAYS LIVE'}
+              </Text>
+              <Text style={{ width: 75, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'ODA' : 'ORDERS'}
+              </Text>
+              <Text style={{ width: 95, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'TATHMINI' : 'RATING'}
+              </Text>
+              <Text style={{ width: 85, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'KUKOSA' : 'MISSED'}
+              </Text>
+              <Text style={{ width: 90, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'HATUA' : 'TASKS'}
+              </Text>
+              <Text style={{ width: 130, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                {isSw ? 'HATUA YA TIMU' : 'OUTREACH'}
+              </Text>
+            </View>
+
+            {/* Cohort Rows */}
+            {visibleRows.map((row) => (
+              <View
+                key={row.restaurantId}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingVertical: 10,
+                  paddingHorizontal: 12,
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border,
+                  backgroundColor: row.needsOutreach ? colors.warningSoft : colors.card,
+                }}
+              >
+                <TouchableOpacity
+                  style={{ width: 210, paddingRight: 8 }}
+                  onPress={() => onSelectRestaurantId?.(row.restaurantId)}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
+                    {row.restaurantName}
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: colors.textSecondary }} numberOfLines={1}>
+                    {row.ownerName || '—'} • {row.neighborhood || 'Dar'}
+                  </Text>
+                </TouchableOpacity>
+
+                <View style={{ width: 95 }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: '800', color: row.isNew ? colors.info : colors.textMuted }}>
+                    {isSw ? `Siku ${row.daysSinceLaunch}` : `Day ${row.daysSinceLaunch}`}
+                  </Text>
+                  <Text style={{ fontSize: 10.5, color: row.boostEligible ? colors.success : colors.warning }}>
+                    {row.isNew
+                      ? row.boostEligible
+                        ? isSw ? 'Boost hai' : 'Boost active'
+                        : isSw ? 'Boost imezimwa' : 'Boost paused'
+                      : isSw ? 'Imeisha (30d)' : '30d ended'}
+                  </Text>
+                </View>
+
+                <Text style={{ width: 75, fontSize: 13, fontWeight: '800', color: row.ordersCount === 0 ? colors.danger : colors.textPrimary }}>
+                  {row.ordersCount}
+                </Text>
+
+                <Text style={{ width: 95, fontSize: 12.5, fontWeight: '700', color: row.reviewsCount >= 5 && row.rating < 3.8 ? colors.danger : colors.textPrimary }}>
+                  {row.reviewsCount > 0 ? `★ ${row.rating.toFixed(1)} (${row.reviewsCount})` : '—'}
+                </Text>
+
+                <Text style={{ width: 85, fontSize: 13, fontWeight: '800', color: row.missedOrdersCount > 0 ? colors.danger : colors.success }}>
+                  {row.missedOrdersCount}
+                </Text>
+
+                <Text style={{ width: 90, fontSize: 12.5, fontWeight: '800', color: row.tasksDone >= 5 ? colors.success : colors.textPrimary }}>
+                  {row.tasksDone}/{row.tasksTotal}
+                </Text>
+
+                <View style={{ width: 130, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  {row.ownerPhone ? (
+                    <TouchableOpacity
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 4,
+                        backgroundColor: row.needsOutreach ? colors.danger : colors.primarySoft,
+                        paddingHorizontal: 9,
+                        paddingVertical: 5,
+                        borderRadius: Radii.sm,
+                      }}
+                      onPress={() => void Linking.openURL(`tel:${row.ownerPhone}`)}
+                    >
+                      <Ionicons
+                        name="call-outline"
+                        size={13}
+                        color={row.needsOutreach ? colors.onPrimary : colors.primary}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontWeight: '800',
+                          color: row.needsOutreach ? colors.onPrimary : colors.primary,
+                        }}
+                      >
+                        {row.needsOutreach ? (isSw ? 'Piga Sasa' : 'Call Now') : isSw ? 'Piga' : 'Call'}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <Text style={{ fontSize: 11, color: colors.textMuted }}>—</Text>
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+    </View>
+  );
+};

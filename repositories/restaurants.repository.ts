@@ -33,6 +33,8 @@ export class RestaurantRepository {
       isVerified: row.is_verified ?? false,
       isPublished: row.is_published ?? false,
       isActive: row.is_active === true,
+      launchedAt: row.launched_at ?? undefined,
+      newRestaurantFreeDays: row.new_restaurant_free_days ?? undefined,
       verificationStatus: row.verification_status || 'PENDING_VERIFICATION',
       launchStatus: row.launch_status || (row.is_published && row.is_verified ? 'PUBLISHED' : 'SETUP_REQUIRED'),
       tinNumber: row.tin_number,
@@ -168,7 +170,27 @@ export class RestaurantRepository {
     const mapped = (data || []).map(this.mapRowToRestaurant);
 
     if (filters?.customerVisibleOnly) {
-      return mapped.filter(isCustomerVisibleRestaurant);
+      const visible = mapped.filter(isCustomerVisibleRestaurant);
+      if (visible.length > 0) {
+        try {
+          const { data: badgeRows } = await supabase.rpc('get_public_new_restaurant_badges', {
+            p_restaurant_ids: visible.map((v) => v.id),
+          });
+          if (Array.isArray(badgeRows)) {
+            const byId = new Map(badgeRows.map((b: any) => [b.restaurant_id, b]));
+            for (const r of visible) {
+              const b = byId.get(r.id);
+              if (b) {
+                r.isNewOnMloHub = b.is_new === true;
+                r.daysSinceLaunch = b.days_since_launch == null ? null : Number(b.days_since_launch);
+              }
+            }
+          }
+        } catch {
+          // Graceful degradation if migration not yet applied
+        }
+      }
+      return visible;
     }
 
     return mapped;
@@ -859,33 +881,35 @@ export class RestaurantRepository {
         }
 
         const rawBlockers = (data?.blockers || data?.missing_requirements || []) as string[];
-        const blockers = rawBlockers.filter((b: string) => {
-          if (hasPhone && (b.includes('phone') || b.includes('contact'))) return false;
-          if (hasGalleryPhotos && (b.includes('Storefront') || b.includes('image') || b.includes('photo'))) return false;
-          return true;
-        });
-
-        const canSubmit = blockers.length === 0;
+        const canSubmit = Boolean(data?.can_submit_for_review) && rawBlockers.length === 0;
 
         return {
           restaurantId: data?.restaurant_id || restaurantId,
-          readinessPercent: canSubmit ? 100 : (data?.readiness_percent ?? 0),
+          readinessPercent: Number(data?.readiness_percent ?? 0),
           canSubmitForReview: canSubmit,
+          menuItemCount: Number(c.menu_item_count ?? 0),
+          menuItemsWithImages: Number(c.menu_items_with_images ?? 0),
+          menuPhotoPercent: Number(c.menu_photo_percent ?? 0),
+          menuPhotoSoftGoalMet: Boolean(c.menu_photo_soft_goal_met),
+          hasPayoutDestination: Boolean(c.has_payout_destination),
+          hasVerifiedPayoutDestination: Boolean(c.has_verified_payout_destination),
+          deliveryConfigured: Boolean(c.delivery_configured),
           criteria: {
-            hasActiveBranch: c.has_active_branch ?? false,
-            hasOperatingHours: c.has_opening_hours ?? false,
-            hasValidMenuItem: c.has_menu ?? false,
-            hasPricedItem: c.has_menu ?? false,
-            hasLogo: c.has_logo ?? false,
-            hasCoverImage: c.has_cover_image ?? false,
-            hasGalleryPhotos,
-            hasPhone,
-            hasAddress: c.branch_has_coordinates ?? false,
-            hasCuisine: c.has_cuisine ?? false,
-            hasPayoutConfigured: c.has_payout_destination ?? false,
-            hasVerificationDoc: c.business_verified ?? false,
+            hasActiveBranch: Boolean(c.has_active_branch),
+            hasOperatingHours: Boolean(c.has_opening_hours),
+            hasValidMenuItem: Boolean(c.has_menu),
+            hasPricedItem: Boolean(c.has_menu),
+            hasLogo: Boolean(c.has_logo),
+            hasCoverImage: Boolean(c.has_cover_image),
+            hasGalleryPhotos: Boolean(c.has_storefront_image),
+            hasPhone: Boolean(c.has_verified_contact),
+            hasAddress: Boolean(c.branch_has_coordinates),
+            hasCuisine: true,
+            hasPayoutConfigured: Boolean(c.has_payout_destination),
+            hasVerificationDoc: Boolean(c.business_verified),
           },
-          blockers,
+          blockers: rawBlockers,
+          missingRequirements: rawBlockers,
         };
       }
       console.warn(`[RestaurantRepository] getLaunchReadiness RPC unavailable (${error?.message}), falling back to direct schema evaluation.`);

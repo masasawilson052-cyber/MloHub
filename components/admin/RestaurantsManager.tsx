@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { RestaurantEntity } from '../../db/types';
 import { RestaurantDetailAdmin } from './RestaurantDetailAdmin';
+import { NewRestaurantsCohortPanel } from './NewRestaurantsCohortPanel';
 
 import { useTheme } from '../../context/ThemeContext';
 
@@ -18,7 +19,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 let colors: ThemeColors = lightColors;
 
-type RestaurantFilter = 'ALL' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
+type RestaurantFilter = 'ALL' | 'NEW_COHORT' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
 
 interface RestaurantsManagerProps {
   restaurants: RestaurantEntity[];
@@ -122,6 +123,24 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
               ]}
             >
               All ({allCount})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.filterPill,
+              { backgroundColor: colors.card, borderColor: colors.border },
+              filter === 'NEW_COHORT' && styles.filterPillActive,
+            ]}
+            onPress={() => setFilter('NEW_COHORT')}
+          >
+            <Text
+              style={[
+                styles.filterPillText,
+                { color: colors.textSecondary },
+                filter === 'NEW_COHORT' && styles.filterPillTextActive,
+              ]}
+            >
+              {language === 'sw' ? 'Migahawa Mipya (30d)' : 'New Cohort (30d)'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -233,7 +252,16 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
         </View>
       </View>
 
-      {/* Grid of Restaurant Cards */}
+      {/* New Restaurants 30-Day Cohort Table OR Grid of Restaurant Cards */}
+      {filter === 'NEW_COHORT' ? (
+        <NewRestaurantsCohortPanel
+          language={language}
+          onSelectRestaurantId={(rid) => {
+            const match = restaurants.find((r) => r.id === rid);
+            if (match) setActiveRestaurant(match);
+          }}
+        />
+      ) : (
       <ScrollView contentContainerStyle={styles.listContainer} showsVerticalScrollIndicator={false}>
         {filtered.length === 0 ? (
           <View style={styles.emptyState}>
@@ -365,6 +393,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
           </View>
         )}
       </ScrollView>
+      )}
 
       {/* Detail Modal */}
       <RestaurantDetailAdmin

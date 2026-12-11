@@ -20,10 +20,12 @@ import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { LocationModal } from '../../components/LocationModal';
 import { WelcomeSheet } from '../../components/WelcomeSheet';
 import { CategoryGrid } from '../../components/discovery/CategoryGrid';
+import { NewNearYouRow } from '../../components/discovery/NewNearYouRow';
 import { ReservationModal } from '../../components/ReservationModal';
 import { RestaurantCard } from '../../components/RestaurantCard';
 import { ServiceCard } from '../../components/ServiceCard';
-import { Restaurant } from '../../types/domain';
+import { Restaurant, NewRestaurantNearYou } from '../../types/domain';
+import { GrowthRepository } from '../../repositories/growth.repository';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
@@ -107,9 +109,10 @@ export default function HomeScreen() {
   const [selectedQuickDistance, setSelectedQuickDistance] = useState<number | undefined>(undefined);
   const [isOpenNowOnly, setIsOpenNowOnly] = useState(false);
 
-  // Discovery Dishes State
+  // Discovery Dishes & New Near You State
   const [popularDishes, setPopularDishes] = useState<DishDiscoveryResult[]>([]);
   const [recommendedDishes, setRecommendedDishes] = useState<DishDiscoveryResult[]>([]);
+  const [newNearYou, setNewNearYou] = useState<NewRestaurantNearYou[]>([]);
   const [isLoadingDishes, setIsLoadingDishes] = useState(true);
   const [comparedDishes, setComparedDishes] = useState<DishDiscoveryResult[]>([]);
 
@@ -144,11 +147,17 @@ export default function HomeScreen() {
         latitude: customerLocation.latitude,
         longitude: customerLocation.longitude,
       }),
+      GrowthRepository.getNewRestaurantsNearYou({
+        latitude: customerLocation.latitude,
+        longitude: customerLocation.longitude,
+        limit: 12,
+      }).catch(() => []),
     ])
-      .then(([pop, rec]) => {
+      .then(([pop, rec, newSpots]) => {
         if (isMounted) {
           setPopularDishes(pop);
           setRecommendedDishes(rec);
+          setNewNearYou(newSpots);
           setIsLoadingDishes(false);
         }
       })
@@ -339,6 +348,12 @@ export default function HomeScreen() {
           {/* 1-Tap Category Grid (Fast Craving Discovery) */}
           <CategoryGrid />
         </View>
+
+        {/* NEW NEAR YOU ROW (Open & unpaused new restaurants, ordered by distance) */}
+        <NewNearYouRow
+          restaurants={newNearYou}
+          language={language === 'sw' ? 'sw' : 'en'}
+        />
 
         {/* SECTION 1: POPULAR DISHES NEAR YOU */}
         <View style={styles.sectionHeader}>

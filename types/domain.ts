@@ -39,6 +39,8 @@ export interface Restaurant {
   isActive?: boolean;
   launchedAt?: string;
   newRestaurantFreeDays?: number;
+  isNewOnMloHub?: boolean;
+  daysSinceLaunch?: number | null;
   verificationStatus: VerificationStatus;
   launchStatus?: RestaurantLaunchStatus;
   tinNumber?: string;
@@ -210,7 +212,10 @@ export interface RestaurantLaunchReadiness {
   hasMenu?: boolean;
   menuItemCount?: number;
   menuItemsWithImages?: number;
+  menuPhotoPercent?: number;
+  menuPhotoSoftGoalMet?: boolean;
   hasPayoutDestination?: boolean;
+  hasVerifiedPayoutDestination?: boolean;
   deliveryConfigured?: boolean;
   readinessPercent: number;
   missingRequirements?: string[];
@@ -2142,5 +2147,86 @@ export interface MarketplaceSearchResult {
   }[];
   cuisines: string[];
   query?: string | null;
+}
+
+// ============================================================================
+// PROMPT 30: 'NEW ON MLOHUB' 30-DAY GROWTH PLAN MODELS
+// ============================================================================
+export interface NewRestaurantNearYou {
+  restaurantId: string;
+  restaurantName: string;
+  slug: string;
+  cuisine: string;
+  neighborhood: string;
+  logoUrl?: string;
+  coverImageUrl?: string;
+  coverCardUrl?: string;
+  rating: number;
+  reviewsCount: number;
+  minPriceTzs: number;
+  estimatedPrepTimeMinutes: number;
+  branchId: string;
+  distanceKm: number | null;
+  launchedAt: string;
+  daysSinceLaunch: number;
+  isNew: boolean;
+}
+
+export interface RestaurantGrowthTask {
+  key: string;
+  completed: boolean;
+  current: number;
+  target: number;
+  unit: string;
+  titleEn: string;
+  titleSw: string;
+  whyEn: string;
+  whySw: string;
+}
+
+export interface RestaurantGrowthPlan {
+  restaurantId: string;
+  slug: string;
+  launchedAt: string | null;
+  isNew: boolean;
+  freeDays: number;
+  daysSinceLaunch: number;
+  daysRemaining: number;
+  boostEligible: boolean;
+  boostRemovalReason: string | null;
+  completedCount: number;
+  totalTasks: number;
+  paidOrdersCount: number;
+  reviewsCount: number;
+  averageRating: number;
+  missedOrders7d: number;
+  firstPaidOrder: {
+    id: string;
+    orderNumber: string;
+    status: string;
+    acceptedAt: string | null;
+    readyAt: string | null;
+    createdAt: string;
+  } | null;
+  tasks: RestaurantGrowthTask[];
+}
+
+export interface AdminNewRestaurantCohortRow {
+  restaurantId: string;
+  restaurantName: string;
+  ownerName: string;
+  ownerPhone: string;
+  neighborhood: string;
+  launchedAt: string;
+  daysSinceLaunch: number;
+  isNew: boolean;
+  boostEligible: boolean;
+  ordersCount: number;
+  rating: number;
+  reviewsCount: number;
+  missedOrdersCount: number;
+  tasksDone: number;
+  tasksTotal: number;
+  needsOutreach: boolean;
 }
 

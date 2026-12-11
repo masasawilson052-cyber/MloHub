@@ -18,6 +18,8 @@ import {
   RestaurantSettings,
 } from '../index';
 import { PortalSetupProgressCard } from './PortalSetupProgressCard';
+import { GrowthPlanCard } from '../growth/GrowthPlanCard';
+import { FirstOrderMomentBanner } from '../growth/FirstOrderMomentBanner';
 import { PortalStyles } from './portalStyles';
 
 interface Props {
@@ -75,6 +77,21 @@ export const PortalSectionRouter: React.FC<Props> = ({
           language={language}
           colors={colors}
           styles={styles}
+        />
+
+        <FirstOrderMomentBanner
+          growthPlan={data.growthPlan}
+          language={portalLang}
+          colors={colors}
+          onOpenKitchen={() => onSelectTab(allowedTabs.includes('kitchen') ? 'kitchen' : 'orders')}
+        />
+
+        <GrowthPlanCard
+          restaurantName={data.activeRestaurant.name}
+          growthPlan={data.growthPlan}
+          language={portalLang}
+          colors={colors}
+          onRefresh={data.loadRestaurantWorkspace}
         />
 
         <DashboardOverview

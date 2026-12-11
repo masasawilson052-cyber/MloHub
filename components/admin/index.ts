@@ -22,3 +22,4 @@ export * from './SettlementsPayoutsCenter';
 export * from './RestaurantPayoutVerificationPanel';
 export * from './AdminActionInbox';
 export * from './AdminDataState';
+export * from './NewRestaurantsCohortPanel';

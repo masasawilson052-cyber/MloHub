@@ -13,6 +13,8 @@ export default [
       'components/admin/ApplicationDetail.tsx',
       'components/admin/ApplicationsQueue.tsx',
       'components/admin/application-review/**/*.{ts,tsx}',
+      'components/admin/launch-review/**/*.{ts,tsx}',
+      'components/admin/NewRestaurantsCohortPanel.tsx',
     ],
     languageOptions: {
       parser: tsParser,

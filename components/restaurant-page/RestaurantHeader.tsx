@@ -36,6 +36,7 @@ interface RestaurantHeaderProps {
   supportsReservations: boolean;
   onOpenReserveModal: () => void;
   kitchenVerified?: boolean;
+  isNewOnMloHub?: boolean;
   approvedStorefrontUrl?: string;
 }
 
@@ -48,6 +49,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
   supportsReservations,
   onOpenReserveModal,
   kitchenVerified = false,
+  isNewOnMloHub = false,
   approvedStorefrontUrl,
 }) => {
   const router = useRouter();
@@ -124,6 +126,13 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
             variant={isBasicSeller ? 'neutral' : 'success'}
             size="sm"
           />
+          {isNewOnMloHub && (
+            <Badge
+              label={language === 'sw' ? 'MPYA' : 'NEW'}
+              variant="info"
+              size="sm"
+            />
+          )}
           {kitchenVerified && (
             <Badge
               label={t('kitchenVerifiedBadge')}

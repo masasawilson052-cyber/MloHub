@@ -17,6 +17,7 @@ import {
   RestaurantDailyPerformance,
   ServerEarningsRow,
   RestaurantLaunchReadiness,
+  RestaurantGrowthPlan,
 } from '../../types/domain';
 import { StaffMember } from '../../components/restaurant';
 import { runtimeConfig } from '../../lib/runtimeConfig';
@@ -37,6 +38,7 @@ import {
   RefundsRepository,
   DisputesRepository,
   FinancialLedgerRepository,
+  GrowthRepository,
 } from '../../repositories';
 import {
   mapDomainRestaurantToEntity,
@@ -72,6 +74,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
   const [hasConfiguredHoursState, setHasConfiguredHoursState] = useState(false);
   const [launchReadiness, setLaunchReadiness] = useState<RestaurantLaunchReadiness | null>(null);
   const [launchReadinessLoading, setLaunchReadinessLoading] = useState(false);
+  const [growthPlan, setGrowthPlan] = useState<RestaurantGrowthPlan | null>(null);
 
   const refreshLaunchReadiness = useCallback(async () => {
     setLaunchReadinessLoading(true);
@@ -124,6 +127,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         fetchedDisputes,
         fetchedDailyPerf,
         fetchedEarningsRows,
+        fetchedGrowthPlan,
       ] = await Promise.all([
         RestaurantRepository.getById(activeRestaurant.id).catch(() => null),
         BranchRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
@@ -151,6 +155,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         DisputesRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         FinancialLedgerRepository.getDailyPerformance(activeRestaurant.id).catch(() => null),
         FinancialLedgerRepository.getEarningsRows(activeRestaurant.id).catch(() => []),
+        GrowthRepository.getRestaurantGrowthTasks(activeRestaurant.id).catch(() => null),
       ]);
 
       if (fetchedRest) {
@@ -175,6 +180,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
       setFinancialDisputes(fetchedDisputes);
       setDailyPerformance(fetchedDailyPerf ?? null);
       setServerEarningsRows(fetchedEarningsRows || []);
+      setGrowthPlan(fetchedGrowthPlan ?? null);
 
       if (selectedBranchId || fetchedBranches.length > 0) {
         const branchToQuery = selectedBranchId || fetchedBranches[0].id;
@@ -303,6 +309,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     launchReadiness,
     setLaunchReadiness,
     launchReadinessLoading,
+    growthPlan,
     hasActiveBranch,
     hasValidMenuItem,
     hasConfiguredHours,

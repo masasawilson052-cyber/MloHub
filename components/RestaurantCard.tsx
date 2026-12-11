@@ -36,6 +36,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
   const { t, language } = useLanguage();
   const coverImage = (restaurant as any).coverImageUrl || (restaurant as any).foodSpotPhotos?.[0];
   const isBasicSeller = (restaurant as any).sellerTier === 'BASIC_SELLER';
+  const isNewOnMloHub = (restaurant as any).isNewOnMloHub === true;
 
   return (
     <View style={styles.card}>
@@ -71,6 +72,14 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
                 : (language === 'sw' ? (restaurant.specialistBadgeSw || '👑 Rasmi') : (restaurant.specialistBadge || '👑 Verified'))}
             </Text>
           </View>
+
+          {isNewOnMloHub && (
+            <View style={[styles.statusBadge, { backgroundColor: colors.info }]}>
+              <Text style={styles.statusBadgeText}>
+                {language === 'sw' ? 'Mpya' : 'New'}
+              </Text>
+            </View>
+          )}
 
           <View
             style={[
@@ -116,11 +125,11 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
                 </Text>
               ) : null}
             </View>
-          ) : (
+          ) : isNewOnMloHub ? (
             <View style={styles.ratingPill}>
-              <Text style={styles.ratingText}>New</Text>
+              <Text style={styles.ratingText}>{language === 'sw' ? 'Mpya' : 'New'}</Text>
             </View>
-          )}
+          ) : null}
         </View>
 
         {/* Distance & Prep Time & Neighborhood */}

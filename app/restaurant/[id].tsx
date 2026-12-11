@@ -8,6 +8,7 @@ import { Restaurant } from '../../types/domain';
 import { MenuRepository } from '../../repositories';
 import { BranchRepository } from '../../repositories/branches.repository';
 import { RestaurantRepository } from '../../repositories/restaurants.repository';
+import { GrowthRepository } from '../../repositories/growth.repository';
 import { BranchOperationsRepository } from '../../repositories/branchOperations.repository';
 import { runtimeConfig } from '../../lib/runtimeConfig';
 import { directionsUrl } from '../../utils/directions';
@@ -186,12 +187,16 @@ export default function RestaurantDetailScreen() {
   const [operatingHours, setOperatingHours] = useState<any[]>([]);
   const [deliveryZones, setDeliveryZones] = useState<any[]>([]);
   const [publicVerification, setPublicVerification] = useState<PublicRestaurantVerification | null>(null);
+  const [serverIsNew, setServerIsNew] = useState<boolean>(false);
 
   useEffect(() => {
     if (id) {
       getPublicRestaurantVerification(id)
         .then(setPublicVerification)
         .catch(() => setPublicVerification(null));
+      GrowthRepository.getPublicNewBadges([id])
+        .then((map) => setServerIsNew(map[id]?.isNew === true))
+        .catch(() => setServerIsNew(false));
     }
   }, [id]);
 
@@ -451,6 +456,7 @@ export default function RestaurantDetailScreen() {
             supportsReservations={supportsReservations}
             onOpenReserveModal={() => setIsReserveModalOpen(true)}
             kitchenVerified={publicVerification?.kitchenVerified === true}
+            isNewOnMloHub={serverIsNew || restaurant?.isNewOnMloHub === true}
             approvedStorefrontUrl={publicVerification?.approvedStorefrontUrl || undefined}
           />
 

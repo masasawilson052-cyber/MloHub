@@ -233,6 +233,8 @@ export interface RestaurantEntity {
   isActive?: boolean;
   launchedAt?: string;
   newRestaurantFreeDays?: number;
+  isNewOnMloHub?: boolean;
+  daysSinceLaunch?: number | null;
   verificationStatus: RestaurantVerificationStatus;
   launchStatus?: 'SETUP_REQUIRED' | 'SETUP_IN_PROGRESS' | 'READY_FOR_REVIEW' | 'GO_LIVE_REVIEW' | 'CORRECTIONS_REQUIRED' | 'APPROVED_FOR_LAUNCH' | 'PUBLISHED' | 'SUSPENDED';
   payoutPhoneNumber?: string;
