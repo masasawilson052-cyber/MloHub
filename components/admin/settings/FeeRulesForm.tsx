@@ -4,12 +4,12 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
 import {
   PlatformSettingsRepository,
   AdminFeeSettings,
@@ -28,6 +28,7 @@ let colors: ThemeColors = lightColors;
 
 interface FeeRulesFormProps {
   onSaved?: () => void;
+  language?: 'en' | 'sw';
 }
 
 export const FeeRulesForm: React.FC<FeeRulesFormProps> = ({ onSaved }) => {
@@ -35,6 +36,7 @@ export const FeeRulesForm: React.FC<FeeRulesFormProps> = ({ onSaved }) => {
   colors = _tc;
   const styles = createFeeRulesStyles(colors);
   const { t } = useLanguage();
+  const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
   const [, setInitialSettings] = useState<AdminFeeSettings | null>(null);
@@ -222,17 +224,17 @@ export const FeeRulesForm: React.FC<FeeRulesFormProps> = ({ onSaved }) => {
       });
 
       if (!res.success) {
-        Alert.alert(t('feeRulesUpdateError'), res.error || 'Failed to update rules.');
+        showToast({ message: res.error || t('feeRulesUpdateError'), type: 'error' });
         return;
       }
 
-      Alert.alert(t('feeRulesTitle'), t('feeRulesUpdatedSuccess'));
+      showToast({ message: t('feeRulesUpdatedSuccess'), type: 'success' });
       setShowConfirmModal(false);
       setChangeReason('');
       await loadCurrentSettings();
       onSaved?.();
     } catch (err: any) {
-      Alert.alert(t('feeRulesUpdateError'), err?.message || 'Unexpected error');
+      showToast({ message: err?.message || t('feeRulesUpdateError'), type: 'error' });
     } finally {
       setIsSaving(false);
     }

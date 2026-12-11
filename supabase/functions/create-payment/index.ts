@@ -177,6 +177,37 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Server-authoritative platform switch check: refuse disabled payment methods
+    const { data: opSwitchRow } = await adminClient
+      .from('platform_operational_settings')
+      .select('disabled_payment_methods')
+      .eq('id', true)
+      .maybeSingle();
+
+    const disabledMethods: string[] = Array.isArray(opSwitchRow?.disabled_payment_methods)
+      ? opSwitchRow.disabled_payment_methods.map((m: string) => String(m).toUpperCase())
+      : [];
+    const normalizedMethod = String(methodCode).toUpperCase();
+    const methodLabelMap: Record<string, string> = {
+      MPESA: 'M-Pesa',
+      MIXX_BY_YAS: 'Mixx by Yas',
+      AIRTEL_MONEY: 'Airtel Money',
+      HALOPESA: 'HaloPesa',
+      CARD: 'Card',
+      CRDB: 'CRDB',
+      NMB: 'NMB',
+    };
+    if (disabledMethods.includes(normalizedMethod)) {
+      const label = methodLabelMap[normalizedMethod] || normalizedMethod;
+      return response(503, {
+        success: false,
+        error: 'PAYMENT_METHOD_DISABLED',
+        methodCode: normalizedMethod,
+        message: `${label} is temporarily unavailable. Please use another payment method.`,
+        message_sw: `${label} haifanyi kazi kwa sasa, tumia njia nyingine.`,
+      });
+    }
+
     if (
       (body as any).pin ||
       (body as any).mpesaPin ||

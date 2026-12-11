@@ -49,11 +49,14 @@ export interface UnresponsiveBranch {
   minutesSilent: number | null;
 }
 
+import type { PlatformIncident } from './platformSwitches';
+
 export interface AdminLiveOpsSnapshot {
   generatedAt: string;
   counts: LiveOpsCounts;
   problems: LiveOpsProblem[];
   unresponsiveBranches: UnresponsiveBranch[];
+  openIncidents: PlatformIncident[];
 }
 
 export interface AdminOrderPiiDetail {

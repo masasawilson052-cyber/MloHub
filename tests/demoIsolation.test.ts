@@ -221,14 +221,20 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
     'Criterion L2: Quick Demo button handlers verify runtimeConfig.isDemo before prefilling'
   );
 
-  // Criterion M: SystemHealth displays honest unverified/simulated status
+  // Criterion M: SystemHealth displays honest unverified/simulated status via AdminSystemHealthService
+  const healthSvcSrc = fs.readFileSync(
+    path.join(rootDir, 'services', 'AdminSystemHealthService.ts'),
+    'utf8'
+  );
   assert(
-    systemHealthSrc.includes("status: isCloud\n        ? (runtimeConfig.isDemo ? 'DEMO INSTANCE (CONFIGURED)' : 'CONFIGURED (UNVERIFIED)')"),
+    healthSvcSrc.includes("overallStatus: 'UNVERIFIED'") &&
+      systemHealthSrc.includes('AdminSystemHealthService.checkHealth'),
     'Criterion M1: SystemHealth labels Supabase PostgreSQL honestly as UNVERIFIED when not live-tested'
   );
   assert(
-    systemHealthSrc.includes('isHealthy: false, // Fail closed: presence of URL/key does not guarantee live PostgreSQL reachability'),
-    'Criterion M2: SystemHealth marks isHealthy as false by default for unverified cloud backend'
+    healthSvcSrc.includes("status: 'UNVERIFIED'") &&
+      !systemHealthSrc.includes('Platform Infrastructure: 100% Operational'),
+    'Criterion M2: SystemHealth fails closed as UNVERIFIED rather than fabricating healthy backend'
   );
 
   // Criterion N: app/restaurant/[id].tsx dynamically loads menu items

@@ -77,6 +77,18 @@ export class AdminLiveOpsRepository {
             minutesSilent: b.minutes_silent == null ? null : Number(b.minutes_silent),
           }))
         : [],
+      openIncidents: Array.isArray(data.open_incidents)
+        ? data.open_incidents.map((inc: any) => ({
+            id: String(inc.id),
+            switchKey: String(inc.switch_key || ''),
+            scopeValue: inc.scope_value ? String(inc.scope_value) : null,
+            status: 'OPEN' as const,
+            openedByName: String(inc.opened_by_name || 'Admin'),
+            openedAt: String(inc.opened_at || ''),
+            openReason: String(inc.open_reason || ''),
+            metadata: inc.metadata || {},
+          }))
+        : [],
     };
   }
 

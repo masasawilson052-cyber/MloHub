@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,6 +11,7 @@ import {
   MobileMoneyMethodCode,
 } from '../../constants/paymentMethods';
 import { PaymentMethodCard } from '../payments/PaymentMethodCard';
+import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 
 export interface MethodPickerProps {
   colors: ThemeColors;
@@ -36,31 +37,71 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
   onContinue,
   enabledMethods,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [disabledCodes, setDisabledCodes] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    PlatformSwitchesRepository.getPublicSwitches().then((sw) => {
+      if (active) setDisabledCodes(sw.disabledPaymentMethods || []);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const displayedMethods = useMemo(() => {
-    // If enabledMethods list is provided, filter strictly to enabled ones
-    const activeCodes = enabledMethods && enabledMethods.length > 0
-      ? enabledMethods
-      : ['MPESA', 'MIXX_BY_YAS', 'AIRTEL_MONEY', 'HALOPESA'];
+    const activeCodes =
+      enabledMethods && enabledMethods.length > 0
+        ? enabledMethods
+        : ['MPESA', 'MIXX_BY_YAS', 'AIRTEL_MONEY', 'HALOPESA'];
 
-    const available = MOBILE_MONEY_METHODS.filter((m) =>
-      (activeCodes as string[]).includes(m.id)
+    const available = MOBILE_MONEY_METHODS.filter(
+      (m) =>
+        (activeCodes as string[]).includes(m.id) &&
+        !disabledCodes.includes(m.id.toUpperCase())
     );
 
-    // Sort in strict order: M-Pesa, Mixx by Yas, Airtel Money, HaloPesa, then banks
     return available.sort((a, b) => {
       const idxA = CANONICAL_METHOD_ORDER.indexOf(a.id);
       const idxB = CANONICAL_METHOD_ORDER.indexOf(b.id);
       return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
     });
-  }, [enabledMethods]);
+  }, [enabledMethods, disabledCodes]);
+
+  const disabledLabels = useMemo(
+    () =>
+      MOBILE_MONEY_METHODS.filter((m) => disabledCodes.includes(m.id.toUpperCase())).map(
+        (m) => m.displayName
+      ),
+    [disabledCodes]
+  );
+
+  useEffect(() => {
+    if (
+      disabledCodes.includes(selectedMethod.id.toUpperCase()) &&
+      displayedMethods.length > 0
+    ) {
+      onSelectMethod(displayedMethods[0]);
+    }
+  }, [disabledCodes, selectedMethod, displayedMethods, onSelectMethod]);
 
   return (
     <View style={styles.container}>
       <Text style={styles.sectionHeading}>{t('paymentStepMethod')}</Text>
       <Text style={styles.sectionSubtitle}>{t('paymentStepMethodSub')}</Text>
+
+      {disabledLabels.length > 0 && (
+        <View style={styles.outageNotice} accessibilityRole="alert">
+          <Ionicons name="alert-circle" size={18} color={colors.warning} />
+          <Text style={styles.outageNoticeText}>
+            {language === 'sw'
+              ? `${disabledLabels.join(', ')} haifanyi kazi kwa sasa, tumia njia nyingine`
+              : `${disabledLabels.join(', ')} is currently unavailable, please use another payment method`}
+          </Text>
+        </View>
+      )}
 
       <View style={styles.methodsList} accessibilityRole="radiogroup">
         {displayedMethods.map((method) => (
@@ -73,12 +114,9 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
         ))}
       </View>
 
-      {/* Strict PIN Security Notice */}
       <View style={styles.securityBox}>
         <Ionicons name="shield-checkmark" size={18} color={colors.success} />
-        <Text style={styles.securityText}>
-          {t('paymentSecurityPinNotice')}
-        </Text>
+        <Text style={styles.securityText}>{t('paymentSecurityPinNotice')}</Text>
       </View>
 
       <TouchableOpacity
@@ -89,9 +127,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
         accessibilityRole="button"
         accessibilityLabel={t('paymentContinuePhone')}
       >
-        <Text style={styles.primaryActionBtnText}>
-          {t('paymentContinuePhone')}
-        </Text>
+        <Text style={styles.primaryActionBtnText}>{t('paymentContinuePhone')}</Text>
         <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || '#FFFFFF'} />
       </TouchableOpacity>
     </View>
@@ -100,23 +136,21 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    container: {
-      gap: 14,
-    },
-    sectionHeading: {
-      fontSize: 16,
-      fontWeight: '800',
-      color: colors.text,
-    },
-    sectionSubtitle: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      lineHeight: 18,
-    },
-    methodsList: {
+    container: { gap: 14 },
+    sectionHeading: { fontSize: 16, fontWeight: '800', color: colors.text },
+    sectionSubtitle: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+    outageNotice: {
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 8,
-      marginVertical: 4,
+      padding: Spacing.sm,
+      backgroundColor: colors.warningSoft,
+      borderRadius: Radii.sm,
+      borderWidth: 1,
+      borderColor: colors.warning,
     },
+    outageNoticeText: { flex: 1, fontSize: 12.5, fontWeight: '700', color: colors.textPrimary, lineHeight: 17 },
+    methodsList: { gap: 8, marginVertical: 4 },
     securityBox: {
       flexDirection: 'row',
       alignItems: 'flex-start',
@@ -127,12 +161,7 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    securityText: {
-      flex: 1,
-      fontSize: 11.5,
-      color: colors.textSecondary,
-      lineHeight: 16,
-    },
+    securityText: { flex: 1, fontSize: 11.5, color: colors.textSecondary, lineHeight: 16 },
     primaryActionBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -142,9 +171,5 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
       marginTop: 4,
     },
-    primaryActionBtnText: {
-      fontSize: 15,
-      fontWeight: '700',
-      color: colors.onPrimary || '#FFFFFF',
-    },
+    primaryActionBtnText: { fontSize: 15, fontWeight: '700', color: colors.onPrimary || '#FFFFFF' },
   });

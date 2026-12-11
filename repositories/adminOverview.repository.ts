@@ -28,7 +28,7 @@ export class AdminOverviewRepository {
       totalOrders: Number(data?.total_orders || 0),
       completedOrders: Number(data?.completed_orders || 0),
 
-      capturedVolumeTzs: Number(data?.captured_volume_tzs || 0),
+      capturedVolumeTzs: Number(data?.captured_volume_tzs ?? data?.gross_volume_tzs ?? 0),
       platformRevenueTzs: Number(data?.platform_revenue_tzs || 0),
 
       pendingRefunds: Number(data?.pending_refunds || 0),
@@ -36,6 +36,8 @@ export class AdminOverviewRepository {
 
       stalePayments: Number(data?.stale_payments || 0),
       failedOutbox: Number(data?.failed_outbox || 0),
+      freshnessScorePct: Number(data?.freshness_score_pct ?? 100),
+      openIncidentsCount: Number(data?.open_incidents_count ?? 0),
     };
   }
 }

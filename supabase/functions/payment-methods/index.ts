@@ -1,3 +1,4 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { getEnabledPaymentMethodCodes } from '../_shared/payments/enabledMethods.ts';
 
@@ -9,34 +10,49 @@ Deno.serve(async (req: Request) => {
   };
 
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: corsHeaders,
-    });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   if (req.method !== 'GET' && req.method !== 'POST') {
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'METHOD_NOT_ALLOWED',
-      }),
-      {
-        status: 405,
-        headers: jsonHeaders,
-      }
+      JSON.stringify({ success: false, error: 'METHOD_NOT_ALLOWED' }),
+      { status: 405, headers: jsonHeaders }
     );
   }
 
-  const enabledMethods = getEnabledPaymentMethodCodes();
+  const baseEnabled = getEnabledPaymentMethodCodes();
+  let disabledMethods: string[] = [];
+
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (supabaseUrl && serviceRoleKey) {
+      const adminClient = createClient(supabaseUrl, serviceRoleKey);
+      const { data } = await adminClient
+        .from('platform_operational_settings')
+        .select('disabled_payment_methods')
+        .eq('id', true)
+        .maybeSingle();
+      if (Array.isArray(data?.disabled_payment_methods)) {
+        disabledMethods = data.disabled_payment_methods.map((m: string) =>
+          String(m).toUpperCase()
+        );
+      }
+    }
+  } catch {
+    // Non-fatal; create-payment enforces authoritatively
+  }
+
+  const enabledMethods = baseEnabled.filter(
+    (code) => !disabledMethods.includes(String(code).toUpperCase())
+  );
 
   return new Response(
     JSON.stringify({
       success: true,
       enabledMethods,
+      disabledMethods,
     }),
-    {
-      status: 200,
-      headers: jsonHeaders,
-    }
+    { status: 200, headers: jsonHeaders }
   );
 });

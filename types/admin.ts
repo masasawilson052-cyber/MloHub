@@ -89,4 +89,6 @@ export interface AdminOverviewMetrics {
 
   stalePayments: number;
   failedOutbox: number;
+  freshnessScorePct?: number;
+  openIncidentsCount?: number;
 }

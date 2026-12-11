@@ -1,23 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  useWindowDimensions,
-} from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { UserRole } from '../../db/types';
-import { isSupabaseConfigured } from '../../lib/supabase';
-import { AdminSystemHealthService, PlatformHealthStatus } from '../../services/AdminSystemHealthService';
-import { useAdminPreview } from '../../context/AdminPreviewContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useAdminPreview } from '../../context/AdminPreviewContext';
+import { isAdminOnlyApp } from '../../lib/appVariant';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface AdminHeaderProps {
   userName?: string;
@@ -26,408 +16,165 @@ interface AdminHeaderProps {
   isRefreshing?: boolean;
   actionCount?: number;
   onOpenActions?: () => void;
-  onRefresh: () => void;
+  onRefresh?: () => void;
   onLogout: () => void;
   onToggleSidebar?: () => void;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
-  userName = 'Platform Operator',
+  userName = 'Operator',
   userRole = UserRole.ADMIN,
-  activeSectionTitle,
   isRefreshing = false,
   actionCount = 0,
   onOpenActions,
   onRefresh,
   onLogout,
-  onToggleSidebar,
 }) => {
+  const { colors } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
+  const { enterPreview } = useAdminPreview();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 760;
   const isSuperAdmin = userRole === UserRole.SUPER_ADMIN || userRole === 'SUPER_ADMIN';
   const isLive = isSupabaseConfigured();
-  const { enterPreview } = useAdminPreview();
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
-  const { width } = useWindowDimensions();
-  const isCompact = width < 960;
-
-  const [health, setHealth] = useState<PlatformHealthStatus | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    AdminSystemHealthService.getHealth()
-      .then((h) => {
-        if (mounted) setHealth(h);
-      })
-      .catch((err) => {
-        console.warn('AdminHeader health check error:', err);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [isRefreshing]);
-
-  const handleSwitchToCustomer = async () => {
-    await enterPreview();
-  };
-
-  const getHealthBadge = () => {
-    if (!isLive) {
-      return {
-        label: 'DEGRADED',
-        bg: colors.warningSoft,
-        color: colors.warning,
-      };
-    }
-    if (!health) {
-      return {
-        label: 'UNVERIFIED',
-        bg: colors.infoSoft,
-        color: colors.info,
-      };
-    }
-    if (health.status === 'HEALTHY') {
-      return {
-        label: 'HEALTHY',
-        bg: colors.successSoft,
-        color: colors.success,
-      };
-    }
-    if (health.status === 'UNVERIFIED') {
-      return {
-        label: 'UNVERIFIED',
-        bg: colors.warningSoft,
-        color: colors.warning,
-      };
-    }
-    if (health.status === 'DEGRADED') {
-      return {
-        label: 'DEGRADED',
-        bg: colors.warningSoft,
-        color: colors.warning,
-      };
-    }
-    return {
-      label: 'DOWN',
-      bg: colors.dangerSoft,
-      color: colors.danger,
-    };
-  };
-
-  const badge = getHealthBadge();
 
   return (
-    <View
-      style={[
-        styles.headerContainer,
-        {
-          backgroundColor: colors.topbarBackground,
-          borderBottomColor: colors.border,
-        },
-      ]}
-    >
-      {/* Left: Brand / Workbench Breadcrumb */}
-      <View style={styles.leftCluster}>
-        {onToggleSidebar && (
-          <TouchableOpacity
-            style={[
-              styles.iconButton,
-              {
-                backgroundColor: colors.surfaceInteractive,
-                borderColor: colors.border,
-              },
-            ]}
-            onPress={onToggleSidebar}
-            accessibilityLabel="Toggle navigation menu"
-          >
-            <Ionicons name="menu-outline" size={18} color={colors.textPrimary} />
-          </TouchableOpacity>
-        )}
-
-        <View style={[styles.logoBadge, { backgroundColor: colors.primarySoft }]}>
-          <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
+    <View style={[styles.bar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View style={styles.brand}>
+        <View style={[styles.logoBox, { backgroundColor: colors.primarySoft }]}>
+          <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
         </View>
-
-        <View style={styles.titleBlock}>
-          <View style={styles.titleRow}>
-            <Text style={[styles.portalTitle, { color: colors.textPrimary }]}>
-              MloHub Governance
-            </Text>
-            {activeSectionTitle && !isCompact && (
-              <>
-                <Ionicons name="chevron-forward" size={13} color={colors.textMuted} />
-                <Text style={[styles.breadcrumbCurrent, { color: colors.textSecondary }]}>
-                  {activeSectionTitle}
-                </Text>
-              </>
-            )}
-          </View>
-          <Text style={[styles.portalSubtitle, { color: colors.textMuted }]}>
-            Platform Operations & Control Center
+        <View>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+            {t('adminPortalTitle')}
           </Text>
+          {!isCompact && (
+            <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={1}>
+              {t('adminPortalSubtitle')}
+            </Text>
+          )}
         </View>
       </View>
 
-      {/* Right: [Backend Health] [Admin Identity] [Theme] [Refresh] [Preview Customer] [Logout] */}
-      <View style={styles.controlsRow}>
-        {/* Compact Backend Health Pill */}
-        <View style={[styles.healthPill, { backgroundColor: badge.bg }]}>
-          <View style={[styles.healthDot, { backgroundColor: badge.color }]} />
-          <Text style={[styles.healthLabel, { color: badge.color }]}>
-            {isCompact ? badge.label : `BACKEND ${badge.label}`}
+      <View style={styles.actions}>
+        <View
+          style={[
+            styles.statusPill,
+            { backgroundColor: isLive ? colors.successSoft : colors.warningSoft },
+          ]}
+        >
+          <View
+            style={[
+              styles.dot,
+              { backgroundColor: isLive ? colors.success : colors.warning },
+            ]}
+          />
+          <Text
+            style={[
+              styles.statusText,
+              { color: isLive ? colors.success : colors.warning },
+            ]}
+          >
+            {isLive ? 'LIVE' : 'LOCAL'}
           </Text>
         </View>
 
-        {/* Admin Identity */}
-        {!isCompact && (
-          <View
-            style={[
-              styles.userBadge,
-              {
-                backgroundColor: colors.surfaceInteractive,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.roleTag,
-                {
-                  backgroundColor: isSuperAdmin ? colors.primarySoft : colors.infoSoft,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.roleTagText,
-                  { color: isSuperAdmin ? colors.primary : colors.info },
-                ]}
-              >
-                {isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN'}
-              </Text>
-            </View>
-            <Text
-              style={[styles.userName, { color: colors.textPrimary }]}
-              numberOfLines={1}
-            >
-              {userName}
-            </Text>
-          </View>
-        )}
+        <TouchableOpacity
+          style={[styles.iconBtn, { borderColor: colors.border }]}
+          onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
+          accessibilityLabel={t('changeLanguage')}
+        >
+          <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.textPrimary }}>
+            {language === 'sw' ? 'EN' : 'SW'}
+          </Text>
+        </TouchableOpacity>
 
-        {/* Top-Right Theme Quick Switcher */}
-        <ThemeQuickSwitcher />
+        <ThemeQuickSwitcher compact={isCompact} />
 
-        {/* Action Inbox Bell */}
         {onOpenActions && (
           <TouchableOpacity
-            style={[
-              styles.iconButton,
-              {
-                backgroundColor: colors.surfaceInteractive,
-                borderColor: colors.border,
-                position: 'relative',
-              },
-            ]}
+            style={[styles.iconBtn, { borderColor: colors.border }]}
             onPress={onOpenActions}
-            accessibilityRole="button"
-            accessibilityLabel="Open administrator action inbox"
           >
-            <Ionicons name="notifications-outline" size={18} color={colors.textPrimary} />
+            <Ionicons name="notifications-outline" size={16} color={colors.textPrimary} />
             {actionCount > 0 && (
-              <View style={[styles.actionBadge, { backgroundColor: colors.danger }]}>
-                <Text style={[styles.actionBadgeText, { color: colors.onPrimary }]}>
-                  {actionCount > 99 ? '99+' : actionCount}
-                </Text>
+              <View style={[styles.badge, { backgroundColor: colors.danger }]}>
+                <Text style={styles.badgeText}>{actionCount}</Text>
               </View>
             )}
           </TouchableOpacity>
         )}
 
-        {/* Refresh */}
-        <TouchableOpacity
-          style={[
-            styles.iconButton,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
-          onPress={onRefresh}
-          disabled={isRefreshing}
-          accessibilityLabel="Refresh portal data"
-        >
-          {isRefreshing ? (
-            <ActivityIndicator size="small" color={colors.primary} />
-          ) : (
-            <Ionicons name="refresh-outline" size={18} color={colors.textPrimary} />
-          )}
-        </TouchableOpacity>
+        {onRefresh && (
+          <TouchableOpacity
+            disabled={isRefreshing}
+            style={[styles.iconBtn, { borderColor: colors.border }]}
+            onPress={onRefresh}
+          >
+            <Ionicons name="refresh" size={16} color={colors.textPrimary} />
+          </TouchableOpacity>
+        )}
 
-        {/* Preview Customer App */}
-        <TouchableOpacity
-          style={[
-            styles.switchButton,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
-          onPress={handleSwitchToCustomer}
-          accessibilityLabel="Preview customer app"
-        >
-          <Ionicons name="storefront-outline" size={15} color={colors.primary} />
-          {!isCompact && (
-            <Text style={[styles.switchButtonText, { color: colors.textPrimary }]}>
-              Preview Customer
+        {!isAdminOnlyApp() && !isCompact && (
+          <TouchableOpacity
+            style={[styles.iconBtn, { borderColor: colors.border }]}
+            onPress={() => void enterPreview()}
+          >
+            <Ionicons name="storefront-outline" size={16} color={colors.textPrimary} />
+          </TouchableOpacity>
+        )}
+
+        {!isCompact && (
+          <View style={styles.userBox}>
+            <Text style={[styles.userName, { color: colors.textPrimary }]} numberOfLines={1}>
+              {userName}
             </Text>
-          )}
-        </TouchableOpacity>
+            <Text style={[styles.userRole, { color: isSuperAdmin ? colors.primary : colors.textSecondary }]}>
+              {isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN'}
+            </Text>
+          </View>
+        )}
 
-        {/* Logout */}
         <TouchableOpacity
-          style={[
-            styles.iconButton,
-            {
-              backgroundColor: colors.dangerSoft,
-              borderColor: 'transparent',
-            },
-          ]}
+          style={[styles.iconBtn, { borderColor: colors.danger }]}
           onPress={onLogout}
-          accessibilityLabel="Log out of admin portal"
         >
-          <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+          <Ionicons name="log-out-outline" size={16} color={colors.danger} />
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  headerContainer: {
-    minHeight: 64,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
+const styles = StyleSheet.create({
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  leftCluster: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  logoBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  titleBlock: {
-    justifyContent: 'center',
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  portalTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-  },
-  breadcrumbCurrent: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  portalSubtitle: {
-    fontSize: 11,
-    marginTop: 1,
-  },
-  controlsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
     gap: 8,
   },
-  healthPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    gap: 6,
-  },
-  healthDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  healthLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-  },
-  userBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    height: 36,
-    borderRadius: 10,
-    borderWidth: 1,
-    gap: 8,
-  },
-  roleTag: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  roleTagText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-  },
-  userName: {
-    fontSize: 12,
-    fontWeight: '600',
-    maxWidth: 130,
-  },
-  iconButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  switchButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    height: 36,
-    borderRadius: 10,
-    borderWidth: 1,
-  },
-  switchButtonText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  actionBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 16,
-    height: 16,
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  logoBox: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 15, fontWeight: '900' },
+  sub: { fontSize: 11.5 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 99 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  statusText: { fontSize: 10.5, fontWeight: '900' },
+  iconBtn: {
+    width: 34,
+    height: 34,
     borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
   },
-  actionBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-  },
+  badge: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badgeText: { fontSize: 9.5, fontWeight: '900' },
+  userBox: { paddingHorizontal: 4, maxWidth: 120 },
+  userName: { fontSize: 12, fontWeight: '800' },
+  userRole: { fontSize: 10, fontWeight: '700' },
 });
-let styles = createStyles(lightColors);

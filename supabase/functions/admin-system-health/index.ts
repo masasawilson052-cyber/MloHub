@@ -248,6 +248,63 @@ Deno.serve(async (req: Request) => {
     checkedAt: now.toISOString(),
   });
 
+  // 8. Authoritative Cron, Outbox, SMS & 30m Payment Provider Error Telemetry
+  let telemetry: Record<string, any> | null = null;
+  let edgeFunctionErrorsLastHour = 0;
+
+  try {
+    const { data: telData, error: telErr } = await adminClient.rpc(
+      'get_admin_system_health_telemetry'
+    );
+    if (!telErr && telData) {
+      telemetry = telData as Record<string, any>;
+    }
+  } catch {
+    telemetry = null;
+  }
+
+  try {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: errCount } = await adminClient
+      .from('security_events')
+      .select('id', { count: 'exact', head: true })
+      .in('severity', ['HIGH', 'CRITICAL'])
+      .gte('created_at', oneHourAgo);
+    edgeFunctionErrorsLastHour = errCount || 0;
+  } catch {
+    edgeFunctionErrorsLastHour = 0;
+  }
+
+  if (telemetry?.has_cron_red) {
+    checks.push({
+      name: 'Scheduled Cron Jobs',
+      category: 'Background Schedulers',
+      status: 'DOWN',
+      message: 'One or more critical cron jobs missed at least 2 consecutive runs.',
+      checkedAt: now.toISOString(),
+    });
+  } else if (telemetry) {
+    checks.push({
+      name: 'Scheduled Cron Jobs',
+      category: 'Background Schedulers',
+      status: 'HEALTHY',
+      message: 'All tracked cron jobs within expected run intervals.',
+      checkedAt: now.toISOString(),
+    });
+  }
+
+  checks.push({
+    name: 'Edge Function Errors (1h)',
+    category: 'Serverless Runtime',
+    status: edgeFunctionErrorsLastHour >= 5 ? 'DOWN' : edgeFunctionErrorsLastHour > 0 ? 'DEGRADED' : 'HEALTHY',
+    message:
+      edgeFunctionErrorsLastHour === 0
+        ? '0 critical edge function errors recorded in the last hour.'
+        : `${edgeFunctionErrorsLastHour} high/critical edge or security error(s) in the last hour.`,
+    checkedAt: now.toISOString(),
+    details: { edgeFunctionErrorsLastHour },
+  });
+
   // Overall Status Resolution: fail closed to UNVERIFIED rather than fabricating HEALTHY
   const hasDown = checks.some((c) => c.status === 'DOWN');
   const hasDegraded = checks.some((c) => c.status === 'DEGRADED');
@@ -265,6 +322,8 @@ Deno.serve(async (req: Request) => {
       overallStatus,
       checkedAt: now.toISOString(),
       checks,
+      telemetry,
+      edgeFunctionErrorsLastHour,
     }),
     {
       status: 200,

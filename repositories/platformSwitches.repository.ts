@@ -1,0 +1,176 @@
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import {
+  PlatformIncident,
+  PlatformSwitchKey,
+  PublicPlatformSwitches,
+  SystemHealthTelemetry,
+} from '../types/platformSwitches';
+
+const CACHE_TTL_MS = 25_000; // <= 30s effective window for switches
+
+let cachedSwitches: { value: PublicPlatformSwitches; fetchedAt: number } | null = null;
+
+const DEFAULT_SWITCHES: PublicPlatformSwitches = {
+  maintenanceMode: false,
+  ordersPaused: false,
+  pausedZones: [],
+  disabledPaymentMethods: [],
+  restaurantApplicationsEnabled: true,
+  customerBanner: { enabled: false, textEn: '', textSw: '', endsAt: null },
+  updatedAt: new Date(0).toISOString(),
+};
+
+function mapSwitches(raw: any): PublicPlatformSwitches {
+  if (!raw || typeof raw !== 'object') return DEFAULT_SWITCHES;
+  const banner = raw.customer_banner || {};
+  return {
+    maintenanceMode: Boolean(raw.maintenance_mode),
+    ordersPaused: Boolean(raw.orders_paused),
+    pausedZones: Array.isArray(raw.paused_zones) ? raw.paused_zones.map(String) : [],
+    disabledPaymentMethods: Array.isArray(raw.disabled_payment_methods)
+      ? raw.disabled_payment_methods.map((m: any) => String(m).toUpperCase())
+      : [],
+    restaurantApplicationsEnabled: raw.restaurant_applications_enabled !== false,
+    customerBanner: {
+      enabled: Boolean(banner.enabled),
+      textEn: String(banner.text_en || ''),
+      textSw: String(banner.text_sw || ''),
+      endsAt: banner.ends_at ? String(banner.ends_at) : null,
+    },
+    updatedAt: String(raw.updated_at || new Date().toISOString()),
+  };
+}
+
+function mapIncident(row: any): PlatformIncident {
+  return {
+    id: String(row.id),
+    switchKey: String(row.switch_key || ''),
+    scopeValue: row.scope_value ? String(row.scope_value) : null,
+    status: row.status === 'CLOSED' ? 'CLOSED' : 'OPEN',
+    openedBy: row.opened_by || null,
+    openedByName: String(row.opened_by_name || 'Admin'),
+    openedAt: String(row.opened_at || ''),
+    openReason: String(row.open_reason || ''),
+    closedBy: row.closed_by || null,
+    closedByName: row.closed_by_name || null,
+    closedAt: row.closed_at || null,
+    closeNote: row.close_note || null,
+    metadata: row.metadata || {},
+  };
+}
+
+export class PlatformSwitchesRepository {
+  public static clearCache(): void {
+    cachedSwitches = null;
+  }
+
+  public static async getPublicSwitches(forceRefresh = false): Promise<PublicPlatformSwitches> {
+    if (!forceRefresh && cachedSwitches && Date.now() - cachedSwitches.fetchedAt < CACHE_TTL_MS) {
+      return cachedSwitches.value;
+    }
+    if (!isSupabaseConfigured()) return DEFAULT_SWITCHES;
+    try {
+      const { data, error } = await supabase.rpc('get_public_platform_switches');
+      if (error) throw error;
+      const mapped = mapSwitches(data);
+      cachedSwitches = { value: mapped, fetchedAt: Date.now() };
+      return mapped;
+    } catch {
+      return cachedSwitches?.value || DEFAULT_SWITCHES;
+    }
+  }
+
+  public static async setSwitch(
+    switchKey: PlatformSwitchKey,
+    enabled: boolean,
+    reason: string,
+    payload: Record<string, any> = {}
+  ): Promise<{
+    success: boolean;
+    incidentId?: string | null;
+    incidentStatus?: string | null;
+    switches?: PublicPlatformSwitches;
+    error?: string;
+  }> {
+    if (!isSupabaseConfigured()) {
+      return { success: false, error: 'Database not configured.' };
+    }
+    try {
+      const { data, error } = await supabase.rpc('set_platform_switch_secure', {
+        p_switch_key: switchKey,
+        p_enabled: enabled,
+        p_reason: reason.trim(),
+        p_payload: payload,
+      });
+      if (error) return { success: false, error: error.message };
+      cachedSwitches = null;
+      const switches = data?.switches ? mapSwitches(data.switches) : undefined;
+      if (switches) cachedSwitches = { value: switches, fetchedAt: Date.now() };
+      return {
+        success: true,
+        incidentId: data?.incident_id || null,
+        incidentStatus: data?.incident_status || null,
+        switches,
+      };
+    } catch (e: any) {
+      return { success: false, error: e?.message || 'Switch update failed.' };
+    }
+  }
+
+  public static async listIncidents(
+    status: 'ALL' | 'OPEN' | 'CLOSED' = 'ALL',
+    limit = 50
+  ): Promise<PlatformIncident[]> {
+    if (!isSupabaseConfigured()) return [];
+    const { data, error } = await supabase.rpc('get_admin_incidents', {
+      p_status: status,
+      p_limit: limit,
+    });
+    if (error) throw error;
+    const arr = Array.isArray(data?.incidents) ? data.incidents : [];
+    return arr.map(mapIncident);
+  }
+
+  public static async getSystemHealthTelemetry(): Promise<SystemHealthTelemetry | null> {
+    if (!isSupabaseConfigured()) return null;
+    const { data, error } = await supabase.rpc('get_admin_system_health_telemetry');
+    if (error || !data) return null;
+    return {
+      checkedAt: String(data.checked_at || new Date().toISOString()),
+      hasCronRed: Boolean(data.has_cron_red),
+      crons: Array.isArray(data.crons)
+        ? data.crons.map((c: any) => ({
+            jobName: String(c.job_name),
+            labelEn: String(c.label_en || c.job_name),
+            labelSw: String(c.label_sw || c.job_name),
+            expectedIntervalMinutes: Number(c.expected_interval_minutes || 1),
+            lastSuccessAt: c.last_success_at ? String(c.last_success_at) : null,
+            missedRuns: Number(c.missed_runs || 0),
+            status: c.status === 'RED' ? 'RED' : c.status === 'AMBER' ? 'AMBER' : 'GREEN',
+            lastError: c.last_error ? String(c.last_error) : null,
+          }))
+        : [],
+      outbox: {
+        pendingCount: Number(data.outbox?.pending_count || 0),
+        processingCount: Number(data.outbox?.processing_count || 0),
+        failedLastHour: Number(data.outbox?.failed_last_hour || 0),
+        deadLetterCount: Number(data.outbox?.dead_letter_count || 0),
+        smsFailuresLastHour: Number(data.outbox?.sms_failures_last_hour || 0),
+      },
+      payments30m: {
+        totalAttempts: Number(data.payments_30m?.total_attempts || 0),
+        failedCount: Number(data.payments_30m?.failed_count || 0),
+        errorRatePct: Number(data.payments_30m?.error_rate_pct || 0),
+        byMethod: Array.isArray(data.payments_30m?.by_method)
+          ? data.payments_30m.by_method.map((m: any) => ({
+              method: String(m.method),
+              totalAttempts: Number(m.total_attempts || 0),
+              failedCount: Number(m.failed_count || 0),
+              errorRatePct: Number(m.error_rate_pct || 0),
+            }))
+          : [],
+      },
+      openIncidents: Array.isArray(data.open_incidents) ? data.open_incidents.map(mapIncident) : [],
+    };
+  }
+}

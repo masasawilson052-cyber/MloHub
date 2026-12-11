@@ -305,6 +305,14 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
           throw new Error('Supabase client is not configured in this environment.');
         }
 
+        // Skip heavy customer-marketplace preload when opening the Admin portal directly
+        if (typeof window !== 'undefined' && window.location?.pathname?.startsWith('/admin')) {
+          setOnboardingPrefLoaded(true);
+          setIsReady(true);
+          setLoading(false);
+          return;
+        }
+
         // 1. Authoritative Customer-Visible Restaurants (Phase 16)
         const restaurants = await RestaurantRepository.list({ customerVisibleOnly: true });
         setCloudRestaurants((restaurants || []).map(mapDomainRestaurantToEntity));

@@ -55,6 +55,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
 
   const problems = live.snapshot?.problems || [];
   const silentBranches = live.snapshot?.unresponsiveBranches || [];
+  const openIncidents = live.snapshot?.openIncidents || [];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
@@ -118,6 +119,27 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
       ) : null}
 
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        {openIncidents.length > 0 && (
+          <View style={{ backgroundColor: colors.dangerSoft, borderColor: colors.danger, borderWidth: 1, borderRadius: Radii.md, padding: 12, gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="warning" size={16} color={colors.danger} />
+              <Text style={{ fontSize: 13.5, fontWeight: '900', color: colors.danger }}>
+                {isSw ? `Matukio Yaliyo Wazi (${openIncidents.length})` : `Open Platform Incidents (${openIncidents.length})`}
+              </Text>
+            </View>
+            {openIncidents.map((inc) => (
+              <View key={inc.id} style={{ backgroundColor: colors.card, borderRadius: 8, padding: 10, borderWidth: 1, borderColor: colors.border }}>
+                <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.textPrimary }}>
+                  {inc.switchKey}{inc.scopeValue ? ` • ${inc.scopeValue}` : ''}
+                </Text>
+                <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>{inc.openReason}</Text>
+                <Text style={{ fontSize: 11, color: colors.textTertiary, marginTop: 3 }}>
+                  {inc.openedByName} • {new Date(inc.openedAt).toLocaleString()}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
         {!!live.error && (
           <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 12 }}>
             <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.danger }}>{live.error}</Text>

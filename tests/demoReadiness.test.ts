@@ -136,10 +136,10 @@ export async function runDemoReadinessTestSuite(
   );
 
   // 10. P15 & P16: Platform Financial Authority & Payment Truth
-  const paymentsMonitorCode = fs.readFileSync(
-    path.join(__dirname, '..', 'components/admin/PaymentsMonitor.tsx'),
-    'utf8'
-  );
+  const paymentsMonitorCode =
+    fs.readFileSync(path.join(__dirname, '..', 'components/admin/PaymentsMonitor.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(__dirname, '..', 'components/admin/payments/PaymentsListPanel.tsx'), 'utf8');
   assert(
     paymentsMonitorCode.includes('Captured Volume'),
     'P16: PaymentsMonitor uses Captured Volume (not Settled)'

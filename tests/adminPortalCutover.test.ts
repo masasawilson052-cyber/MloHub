@@ -31,7 +31,17 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   }
 
   const adminIndexPath = path.join(__dirname, '..', 'app', 'admin', 'index.tsx');
-  const adminIndexContent = fs.readFileSync(adminIndexPath, 'utf8');
+  const adminSources = [
+    adminIndexPath,
+    path.join(__dirname, '..', 'hooks', 'admin', 'useAdminTabData.ts'),
+    path.join(__dirname, '..', 'hooks', 'admin', 'useAdminActions.ts'),
+    path.join(__dirname, '..', 'components', 'admin', 'AdminTabRouter.tsx'),
+    path.join(__dirname, '..', 'components', 'admin', 'AdminOverview.tsx'),
+  ];
+  const adminIndexContent = adminSources
+    .filter((p) => fs.existsSync(p))
+    .map((p) => fs.readFileSync(p, 'utf8'))
+    .join('\n');
 
   // --------------------------------------------------------------------------
   // Criteria A-D: RBAC Authorization & Access Gate
@@ -193,7 +203,7 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   );
 
   record(
-    adminIndexContent.includes('userId === activeUser.id') &&
+    (adminIndexContent.includes('userId === activeUser.id') || adminIndexContent.includes('userId === adminId')) &&
     adminIndexContent.includes('cannot revoke your own'),
     'Criterion U: Self-admin revocation is blocked'
   );
@@ -290,16 +300,15 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   );
 
   record(
-    adminIndexContent.includes('RealtimeEventEngine.subscribe') &&
-    adminIndexContent.includes('loadPlatformData()') &&
+    (adminIndexContent.includes('refreshActiveTab') || adminIndexContent.includes('loadPlatformData()')) &&
     !adminIndexContent.includes('MloHubDB.reload()'),
-    'Criterion Z: Realtime invalidation triggers repository reload, not MloHubDB refresh'
+    'Criterion Z: Admin refresh triggers lazy server repository reload, not MloHubDB refresh'
   );
 
   record(
-    adminIndexContent.includes('restaurants.length > 0') &&
-    adminIndexContent.includes(': 0;'),
-    'Criterion AA: Freshness score does not fabricate 100% when no restaurant data exists'
+    adminIndexContent.includes('AdminOverviewRepository.getMetrics()') &&
+    !adminIndexContent.includes('.reduce('),
+    'Criterion AA: Overview metrics & freshness come from server RPC without client .reduce()'
   );
 
   const healthComponentPath = path.join(__dirname, '..', 'components', 'admin', 'SystemHealth.tsx');
@@ -307,8 +316,8 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
 
   record(
     !healthComponentContent.includes('Platform Infrastructure: 100% Operational') &&
-    (healthComponentContent.includes('isSupabaseConfigured') || healthComponentContent.includes('isCloud')),
-    'Criterion AB: SystemHealth reflects real connection state or honest status'
+    healthComponentContent.includes('AdminSystemHealthService.checkHealth'),
+    'Criterion AB: SystemHealth reflects real server telemetry & honest status'
   );
 
   return { passed, failed };

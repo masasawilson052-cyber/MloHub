@@ -54,7 +54,10 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
       readDirSrc(path.join(projectRoot, 'components/restaurant-signup')) +
       '\n' +
       fs.readFileSync(path.join(projectRoot, 'i18n/signup.en.ts'), 'utf8'),
-    adminPortal: fs.readFileSync(path.join(projectRoot, 'app/admin/index.tsx'), 'utf8'),
+    adminPortal:
+      fs.readFileSync(path.join(projectRoot, 'app/admin/index.tsx'), 'utf8') +
+      '\n' +
+      readDirSrc(path.join(projectRoot, 'hooks/admin')),
     portalIndex:
       fs.readFileSync(path.join(projectRoot, 'app/restaurant-portal/index.tsx'), 'utf8') +
       '\n' +
