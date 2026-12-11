@@ -13,6 +13,7 @@ export const ALLOWED_OTP_PURPOSES = [
   'PASSWORD_RESET',
   'LOGIN',
   'VENDOR_ACTIVATION',
+  'PAYOUT_DESTINATION_CHANGE',
 ] as const;
 
 export type OtpPurpose = typeof ALLOWED_OTP_PURPOSES[number];

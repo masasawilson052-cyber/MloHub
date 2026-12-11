@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { MerchantPayoutDestination, PayoutDestinationType } from '../../../types/domain';
 import { ThemeColors } from '../../../theme/palettes';
+import { useAuth } from '../../../context/AuthContext';
+import { supabase } from '../../../lib/supabase';
 import { EarningsPayoutStyles } from './earningsModalStyles';
 
 interface Props {
@@ -58,7 +60,61 @@ export const EarningsModals: React.FC<Props> = ({
   pendingDisableDestId,
   onCancelDisable,
   onConfirmDisable,
-}) => (
+}) => {
+  const { user } = useAuth();
+  const ownerPhone = user?.phone || '';
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpErr, setOtpErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAddDestModalVisible) {
+      setOtpCode('');
+      setOtpSent(false);
+      setOtpVerified(false);
+      setOtpErr(null);
+    }
+  }, [isAddDestModalVisible]);
+
+  const handleSendOtp = async () => {
+    if (!ownerPhone) {
+      setOtpErr(language === 'sw' ? 'Namba ya simu ya mmiliki haijapatikana.' : 'Owner phone number not found.');
+      return;
+    }
+    setOtpBusy(true);
+    setOtpErr(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-otp', {
+        body: { phone: ownerPhone, purpose: 'PAYOUT_DESTINATION_CHANGE', language },
+      });
+      if (error || data?.success === false) throw new Error(data?.message || error?.message || 'OTP send failed.');
+      setOtpSent(true);
+    } catch (e: any) {
+      setOtpErr(e?.message || 'Failed to send OTP.');
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setOtpBusy(true);
+    setOtpErr(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-otp', {
+        body: { phone: ownerPhone, otp: otpCode.trim(), purpose: 'PAYOUT_DESTINATION_CHANGE' },
+      });
+      if (error || data?.success !== true) throw new Error(data?.message || error?.message || 'Invalid OTP.');
+      setOtpVerified(true);
+    } catch (e: any) {
+      setOtpErr(e?.message || 'OTP verification failed.');
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  return (
   <>
     {isAddDestModalVisible && (
       <Modal visible={true} transparent={true} animationType="fade" onRequestClose={onCloseAddModal}>
@@ -75,8 +131,8 @@ export const EarningsModals: React.FC<Props> = ({
 
             <Text style={styles.modalSub}>
               {language === 'sw'
-                ? 'Akaunti hii itathibitishwa na kuhifadhiwa kwa usalama kwenye seva.'
-                : 'This payout destination will be verified and stored server-side with strict encryption.'}
+                ? 'Akaunti mpya hupitia ulinzi wa saa 24 kabla ya kupokea malipo na inahitaji OTP ya mmiliki.'
+                : 'New payout numbers have a 24-hour cooling hold and require owner phone OTP verification.'}
             </Text>
 
             <View style={styles.typeSelectorRow}>
@@ -148,12 +204,54 @@ export const EarningsModals: React.FC<Props> = ({
               </Text>
             </TouchableOpacity>
 
+            {/* Owner Phone OTP Verification (required by server) */}
+            <View style={{ marginTop: 8, gap: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: otpVerified ? '#16A34A' : colors.border }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={[styles.inputLabel, { marginTop: 0 }]}>
+                  {otpVerified
+                    ? (language === 'sw' ? 'OTP ya mmiliki imethibitishwa' : 'Owner OTP verified')
+                    : (language === 'sw' ? `Thibitisha OTP ya mmiliki (${ownerPhone || '—'})` : `Owner phone OTP (${ownerPhone || '—'})`)}
+                </Text>
+                {!otpVerified && (
+                  <TouchableOpacity onPress={handleSendOtp} disabled={otpBusy}>
+                    <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>
+                      {otpSent ? (language === 'sw' ? 'Tuma tena' : 'Resend') : (language === 'sw' ? 'Tuma OTP' : 'Send OTP')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              {otpSent && !otpVerified && (
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  <TextInput
+                    style={[styles.textInput, { flex: 1, marginBottom: 0 }]}
+                    value={otpCode}
+                    onChangeText={setOtpCode}
+                    placeholder="6-digit OTP"
+                    placeholderTextColor={colors.textMuted}
+                    keyboardType="number-pad"
+                  />
+                  <TouchableOpacity
+                    style={[styles.confirmBtn, { paddingVertical: 8, paddingHorizontal: 12 }]}
+                    onPress={handleVerifyOtp}
+                    disabled={otpBusy || otpCode.trim().length < 4}
+                  >
+                    <Text style={styles.confirmBtnText}>{language === 'sw' ? 'Thibitisha' : 'Verify'}</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              {otpErr ? <Text style={{ color: '#DC2626', fontSize: 11, fontWeight: '700' }}>{otpErr}</Text> : null}
+            </View>
+
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelBtn} onPress={onCloseAddModal} disabled={isSavingDest}>
                 <Text style={styles.cancelBtnText}>{language === 'sw' ? 'Ghairi' : 'Cancel'}</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.confirmBtn} onPress={onSaveDestination} disabled={isSavingDest}>
+              <TouchableOpacity
+                style={[styles.confirmBtn, { opacity: otpVerified && !isSavingDest ? 1 : 0.45 }]}
+                onPress={onSaveDestination}
+                disabled={isSavingDest || !otpVerified}
+              >
                 {isSavingDest ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
@@ -217,4 +315,5 @@ export const EarningsModals: React.FC<Props> = ({
       }}
     />
   </>
-);
+  );
+};

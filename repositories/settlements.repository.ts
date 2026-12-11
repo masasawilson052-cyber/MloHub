@@ -22,6 +22,8 @@ export class SettlementsRepository {
       approvedAt: row.approved_at,
       approvedBy: row.approved_by,
       payoutId: row.payout_id,
+      settlementDate: row.settlement_date ?? undefined,
+      expectedPayoutDate: row.expected_payout_date ?? undefined,
     };
   }
 
@@ -83,6 +85,23 @@ export class SettlementsRepository {
     }
 
     return { success: data?.success ?? true };
+  }
+
+  public static async bulkApproveSettlements(
+    settlementIds: string[]
+  ): Promise<{ succeeded: number; failed: number; results: { settlement_id: string; success: boolean; error?: string }[] }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { data, error } = await supabase.rpc('bulk_approve_merchant_settlements_secure', {
+      p_settlement_ids: settlementIds,
+    });
+    if (error) throw new Error(error.message);
+    return {
+      succeeded: Number(data?.succeeded ?? 0),
+      failed: Number(data?.failed ?? 0),
+      results: Array.isArray(data?.results) ? data.results : [],
+    };
   }
 
   public static async listByRestaurant(restaurantId: string): Promise<MerchantSettlement[]> {

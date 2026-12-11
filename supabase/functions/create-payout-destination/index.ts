@@ -126,6 +126,53 @@ Deno.serve(async (req: Request) => {
           message: 'Only the restaurant OWNER or permitted financial MANAGER can manage payout destinations.',
         });
       }
+
+      // 3b. Require recent owner phone OTP verification (verified via verify-otp with purpose PAYOUT_DESTINATION_CHANGE)
+      const { data: ownerMembers } = await adminClient
+        .from('restaurant_members')
+        .select('user_id')
+        .eq('restaurant_id', restaurantId)
+        .eq('role', 'OWNER')
+        .eq('is_active', true);
+
+      const ownerIds = (ownerMembers || []).map((m: any) => m.user_id).filter(Boolean);
+      const { data: ownerProfiles } = ownerIds.length
+        ? await adminClient.from('profiles').select('phone').in('id', ownerIds)
+        : { data: [] as any[] };
+
+      const ownerPhones = (ownerProfiles || [])
+        .map((p: any) => String(p.phone || '').replace(/[^0-9]/g, ''))
+        .filter((d: string) => d.length >= 9)
+        .map((d: string) => (d.startsWith('255') ? `+${d}` : d.startsWith('0') ? `+255${d.slice(1)}` : `+255${d}`));
+
+      const cutoffIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+      const { data: verifiedOtp } = ownerPhones.length
+        ? await adminClient
+            .from('otp_challenges')
+            .select('id')
+            .in('phone', ownerPhones)
+            .eq('purpose', 'PAYOUT_DESTINATION_CHANGE')
+            .eq('is_verified', true)
+            .is('invalidated_at', null)
+            .gte('created_at', cutoffIso)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+        : { data: null };
+
+      if (!verifiedOtp?.id) {
+        return reply(403, {
+          success: false,
+          error: 'OWNER_OTP_REQUIRED',
+          message: 'Owner phone OTP verification is required to add or change a payout destination.',
+        });
+      }
+
+      // Consume the OTP challenge so it cannot be replayed
+      await adminClient
+        .from('otp_challenges')
+        .update({ invalidated_at: new Date().toISOString() })
+        .eq('id', verifiedOtp.id);
     }
 
     // 4. Server-Side Masking (Client never decides masked value)

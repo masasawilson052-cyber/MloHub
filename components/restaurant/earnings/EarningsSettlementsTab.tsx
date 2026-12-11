@@ -24,6 +24,10 @@ export const EarningsSettlementsTab: React.FC<Props> = ({
     switch (status) {
       case 'PAID':
         return <Badge label={language === 'sw' ? 'Imelipwa' : 'Paid'} variant="success" size="sm" />;
+      case 'PENDING_APPROVAL':
+      case 'CALCULATED':
+      case 'UNDER_REVIEW':
+        return <Badge label={language === 'sw' ? 'Inasubiri Idhini' : 'Pending Approval'} variant="warning" size="sm" />;
       case 'APPROVED':
         return <Badge label={language === 'sw' ? 'Imeidhinishwa' : 'Approved'} variant="info" size="sm" />;
       case 'PAYOUT_PENDING':
@@ -55,8 +59,19 @@ export const EarningsSettlementsTab: React.FC<Props> = ({
               <View>
                 <Text style={styles.settlementRef}>Ref: {s.reference}</Text>
                 <Text style={styles.settlementPeriod}>
-                  {new Date(s.periodStart).toLocaleDateString()} – {new Date(s.periodEnd).toLocaleDateString()}
+                  {s.settlementDate || `${new Date(s.periodStart).toLocaleDateString()} – ${new Date(s.periodEnd).toLocaleDateString()}`}
                 </Text>
+                {s.status !== 'PAID' && s.status !== 'CANCELLED' ? (
+                  <Text style={[styles.settlementPeriod, { color: colors.primary, fontWeight: '700' }]}>
+                    {language === 'sw' ? 'Inatarajiwa kulipwa: ' : 'Expected payout: '}
+                    {s.expectedPayoutDate ||
+                      new Date(new Date(s.periodEnd).getTime() + 86400 * 1000).toLocaleDateString([], {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                  </Text>
+                ) : null}
               </View>
               {getSettlementBadge(s.status)}
             </View>

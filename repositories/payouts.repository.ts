@@ -26,6 +26,8 @@ export class PayoutsRepository {
       verifiedAt: row.verified_at,
       verifiedBy: row.verified_by,
       createdBy: row.created_by,
+      changedAt: row.changed_at ?? undefined,
+      eligibleForPayoutAt: row.eligible_for_payout_at ?? undefined,
     };
   }
 
@@ -53,6 +55,8 @@ export class PayoutsRepository {
       failureCode: row.failure_code,
       failureReason: row.failure_reason,
       rawProviderStatus: row.raw_provider_status,
+      releasedBy: row.released_by ?? undefined,
+      requiresSuperAdmin: Boolean(row.requires_super_admin),
     };
   }
 
@@ -449,6 +453,58 @@ export class PayoutsRepository {
       pageSize,
       total: count || 0,
       hasNext: from + (data?.length || 0) < (count || 0),
+    };
+  }
+
+  public static async getPayoutLimits(): Promise<{
+    maxSinglePayoutTzs: number;
+    maxDailyPayoutTzs: number;
+    todayReleasedTzs: number;
+    remainingDailyTzs: number;
+  }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { data, error } = await supabase.rpc('get_payout_limits_admin');
+    if (error || !data) throw new Error(error?.message || 'Failed to load payout limits.');
+    return {
+      maxSinglePayoutTzs: Number(data.max_single_payout_tzs ?? 2000000),
+      maxDailyPayoutTzs: Number(data.max_daily_payout_tzs ?? 10000000),
+      todayReleasedTzs: Number(data.today_released_tzs ?? 0),
+      remainingDailyTzs: Number(data.remaining_daily_tzs ?? 0),
+    };
+  }
+
+  public static async updatePayoutLimits(params: {
+    maxSinglePayoutTzs: number;
+    maxDailyPayoutTzs: number;
+    reason: string;
+  }): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { error } = await supabase.rpc('update_payout_limits_secure', {
+      p_max_single_payout_tzs: params.maxSinglePayoutTzs,
+      p_max_daily_payout_tzs: params.maxDailyPayoutTzs,
+      p_reason: params.reason.trim(),
+    });
+    if (error) throw new Error(error.message);
+  }
+
+  public static async bulkReleasePayouts(
+    settlementIds: string[]
+  ): Promise<{ succeeded: number; failed: number; results: { settlement_id: string; success: boolean; error?: string }[] }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { data, error } = await supabase.rpc('bulk_release_merchant_payouts_secure', {
+      p_settlement_ids: settlementIds,
+    });
+    if (error) throw new Error(error.message);
+    return {
+      succeeded: Number(data?.succeeded ?? 0),
+      failed: Number(data?.failed ?? 0),
+      results: Array.isArray(data?.results) ? data.results : [],
     };
   }
 }

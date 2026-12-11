@@ -97,6 +97,13 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
               </View>
               <Text style={payoutStyles.destMaskedNumber}>{d.maskedAccountIdentifier}</Text>
               <Text style={payoutStyles.destAccountName}>{d.accountName}</Text>
+              {d.eligibleForPayoutAt && new Date(d.eligibleForPayoutAt).getTime() > Date.now() ? (
+                <Text style={{ color: '#B45309', fontSize: 11, fontWeight: '700', marginTop: 2 }}>
+                  {language === 'sw'
+                    ? `Ulinzi wa saa 24 hadi ${new Date(d.eligibleForPayoutAt).toLocaleString()}`
+                    : `24h security cooling until ${new Date(d.eligibleForPayoutAt).toLocaleString()}`}
+                </Text>
+              ) : null}
             </View>
           </View>
 
@@ -139,31 +146,42 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
         icon="card-outline"
       />
     ) : (
-      payouts.map((p) => (
-        <View key={p.id} style={payoutStyles.payoutCard}>
-          <View style={payoutStyles.payoutTop}>
-            <View>
-              <Text style={payoutStyles.payoutId}>Payout #{p.id.slice(0, 8)}</Text>
-              <Text style={payoutStyles.payoutDestInfo}>
-                {p.providerSnapshot} • {p.maskedIdentifierSnapshot} ({p.accountNameSnapshot})
-              </Text>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={payoutStyles.payoutAmount}>{formatTzs(Number(p.amountTzs))}</Text>
-              <Badge label={p.status} variant={p.status === 'COMPLETED' ? 'success' : 'warning'} size="sm" />
+      payouts.map((p) => {
+        const isPaid = p.status === 'SUCCESS' || p.status === 'COMPLETED' || p.status === 'PAID';
+        const paidDate = new Date(p.completedAt || p.requestedAt).toLocaleDateString([], {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        const summaryLine = isPaid
+          ? language === 'sw'
+            ? `Imelipwa tarehe ${paidDate} kwenda ${p.providerSnapshot} ${p.maskedIdentifierSnapshot}`
+            : `Paid on ${paidDate} to ${p.providerSnapshot} ${p.maskedIdentifierSnapshot}`
+          : `${p.providerSnapshot} • ${p.maskedIdentifierSnapshot} (${p.accountNameSnapshot})`;
+        return (
+          <View key={p.id} style={payoutStyles.payoutCard}>
+            <View style={payoutStyles.payoutTop}>
+              <View style={{ flex: 1 }}>
+                <Text style={payoutStyles.payoutId}>{summaryLine}</Text>
+                <Text style={payoutStyles.payoutDestInfo}>
+                  {p.accountNameSnapshot}
+                  {p.providerReference
+                    ? ` • ${language === 'sw' ? 'Kumb' : 'Ref'}: ${p.providerReference}`
+                    : ` • #${p.id.slice(0, 8)}`}
+                </Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={payoutStyles.payoutAmount}>{formatTzs(Number(p.amountTzs))}</Text>
+                <Badge
+                  label={isPaid ? (language === 'sw' ? 'Imelipwa' : 'Paid') : p.status}
+                  variant={isPaid ? 'success' : p.status === 'FAILED' ? 'error' : 'warning'}
+                  size="sm"
+                />
+              </View>
             </View>
           </View>
-          <Text style={payoutStyles.payoutDate}>
-            {new Date(p.requestedAt).toLocaleDateString([], {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </Text>
-        </View>
-      ))
+        );
+      })
     )}
   </ScrollView>
 );

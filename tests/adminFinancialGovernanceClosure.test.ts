@@ -191,7 +191,10 @@ async function runTests() {
   // Check 9: Settlements center wires approveSettlement
   // --------------------------------------------------------------------------
   console.log('[Check 9] Settlements center wires approveSettlement');
-  const settlementsCenterContent = readFile('components/admin/SettlementsPayoutsCenter.tsx');
+  const settlementsCenterContent =
+    readFile('components/admin/SettlementsPayoutsCenter.tsx') +
+    '\n' +
+    readFile('components/admin/settlements/useSettlementsPayouts.ts');
   assert.ok(
     settlementsCenterContent.includes('SettlementsRepository.approveSettlement'),
     'SettlementsPayoutsCenter must wire SettlementsRepository.approveSettlement'

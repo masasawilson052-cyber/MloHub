@@ -1105,6 +1105,7 @@ export type FinancialDisputeStatus =
 export type MerchantSettlementStatus =
   | 'DRAFT'
   | 'CALCULATED'
+  | 'PENDING_APPROVAL'
   | 'UNDER_REVIEW'
   | 'APPROVED'
   | 'PAYOUT_PENDING'
@@ -1290,6 +1291,8 @@ export interface MerchantSettlement {
   approvedAt?: string;
   approvedBy?: string;
   payoutId?: string;
+  settlementDate?: string;
+  expectedPayoutDate?: string;
 }
 
 export interface MerchantSettlementItem {
@@ -1318,6 +1321,8 @@ export interface MerchantPayoutDestination {
   verifiedAt?: string;
   verifiedBy?: string;
   createdBy: string;
+  changedAt?: string;
+  eligibleForPayoutAt?: string;
 }
 
 export interface MerchantPayout {
@@ -1344,6 +1349,8 @@ export interface MerchantPayout {
   failureCode?: string;
   failureReason?: string;
   rawProviderStatus?: string;
+  releasedBy?: string;
+  requiresSuperAdmin?: boolean;
 }
 
 export interface FinancialAdjustment {

@@ -19,6 +19,8 @@ export default [
       'components/admin/OrdersMonitor.tsx',
       'components/admin/money-control/**/*.{ts,tsx}',
       'components/orders/RefundTimelineCard.tsx',
+      'components/admin/SettlementsPayoutsCenter.tsx',
+      'components/admin/settlements/**/*.{ts,tsx}',
     ],
     languageOptions: {
       parser: tsParser,
