@@ -23,6 +23,8 @@ import { PaymentResult } from './payment/PaymentResult';
 import { PaymentSummaryCard } from './payment/PaymentSummaryCard';
 import { createCheckoutModalStyles } from './payment/checkoutModalStyles';
 import { usePaymentFlow } from './payment/usePaymentFlow';
+import { supabase } from '../lib/supabase';
+import { runtimeConfig } from '../lib/runtimeConfig';
 import { PushNotificationService } from '../services/pushNotifications.service';
 
 export interface PaymentCheckoutModalProps {
@@ -118,6 +120,24 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     initialPhone,
     onPaymentVerified,
   });
+
+  const [isStagingTestPaying, setIsStagingTestPaying] = React.useState(false);
+
+  const handleStagingTestPay = async () => {
+    if (runtimeConfig.isProduction) return;
+    setIsStagingTestPaying(true);
+    try {
+      await supabase.functions.invoke('staging-test-payment', {
+        body: {
+          paymentId: verifiedPayment?.id,
+          orderId,
+        },
+      });
+      await handleImmediateStatusCheck();
+    } finally {
+      setIsStagingTestPaying(false);
+    }
+  };
 
   if (!visible) return null;
 
@@ -229,6 +249,8 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 onCheckStatus={handleImmediateStatusCheck}
                 onRetrySame={handleRetrySameAction}
                 onChangeMethod={handleChangeMethodAction}
+                onStagingTestPay={!runtimeConfig.isProduction ? handleStagingTestPay : undefined}
+                isStagingTestPaying={isStagingTestPaying}
                 stillPendingNotice={stillPendingNotice}
               />
             )}

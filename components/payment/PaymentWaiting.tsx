@@ -8,6 +8,7 @@ import { Radii } from '../../theme/radius';
 import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
 import { getUssdFallbackCode } from '../../config/mobileNetworkPrefixes';
 import { PaymentProgressIndicator } from '../payments/PaymentProgressIndicator';
+import { runtimeConfig } from '../../lib/runtimeConfig';
 
 export const PAYMENT_PROMPT_SECONDS = 120;
 
@@ -22,6 +23,8 @@ export interface PaymentWaitingProps {
   onCheckStatus: () => void;
   onRetrySame: () => void;
   onChangeMethod: () => void;
+  onStagingTestPay?: () => void;
+  isStagingTestPaying?: boolean;
   stillPendingNotice?: boolean;
 }
 
@@ -36,9 +39,11 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
   onCheckStatus,
   onRetrySame,
   onChangeMethod,
+  onStagingTestPay,
+  isStagingTestPaying,
   stillPendingNotice,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const ussdFallbackCode = getUssdFallbackCode(method.id);
@@ -162,6 +167,25 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
               </>
             )}
           </TouchableOpacity>
+
+          {!runtimeConfig.isProduction && onStagingTestPay && (
+            <TouchableOpacity
+              style={[
+                styles.secondaryActionBtn,
+                { borderColor: colors.warning, backgroundColor: colors.warningSoft || colors.surfaceInteractive },
+              ]}
+              onPress={onStagingTestPay}
+              disabled={isStagingTestPaying || isCheckingStatus}
+            >
+              {isStagingTestPaying ? (
+                <ActivityIndicator size="small" color={colors.warning} />
+              ) : (
+                <Text style={[styles.secondaryActionBtnText, { color: colors.text }]}>
+                  {language === 'sw' ? '⚡ Malipo ya Majaribio (Staging)' : '⚡ Test Payment (Staging Only)'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.cancelLinkBtn}

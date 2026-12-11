@@ -67,7 +67,7 @@ function detectRuntimeMode(): RuntimeMode {
     if (VALID_MODES.includes(rawExpoEnv as RuntimeMode)) {
       return rawExpoEnv as RuntimeMode;
     }
-    if (rawExpoEnv === 'dev') return 'development';
+    if (rawExpoEnv === 'dev' || rawExpoEnv === 'local') return 'development';
     if (rawExpoEnv === 'prod') return 'production';
   }
 

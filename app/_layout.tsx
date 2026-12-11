@@ -13,6 +13,7 @@ import { CartProvider } from '../context/CartContext';
 import { CartInteractionProvider } from '../context/CartInteractionContext';
 import { ToastProvider } from '../context/ToastContext';
 import { ConnectionNotice } from '../components/ConnectionNotice';
+import { EnvironmentBanner } from '../components/common/EnvironmentBanner';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { AdminPreviewProvider } from '../context/AdminPreviewContext';
@@ -244,6 +245,7 @@ export default function RootLayout() {
                     <CartProvider>
                       <CartInteractionProvider>
                         <ToastProvider>
+                          <EnvironmentBanner />
                           <RootNavigationLayout />
                         </ToastProvider>
                       </CartInteractionProvider>
