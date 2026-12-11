@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   View,
@@ -6,16 +6,20 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  TextInput,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Radii } from '../../constants/theme';
+import { useRouter } from 'expo-router';
+import { Spacing, Radii } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
-import { Button } from '../ui/Button';
-
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { ThemeColors } from '../../theme/palettes';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { Button } from '../ui/Button';
 
 interface PrivacySecurityModalProps {
   visible: boolean;
@@ -26,9 +30,76 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const { language } = useLanguage();
+  const { isAuthenticated, logout } = useAuth();
+  const { showToast } = useToast();
+  const router = useRouter();
+  const isSw = language === 'sw';
+
+  const [exporting, setExporting] = useState(false);
+  const [showDeleteBox, setShowDeleteBox] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
   if (!visible) return null;
+
+  const handleDownloadData = async () => {
+    if (!isSupabaseConfigured() || !isAuthenticated) return;
+    setExporting(true);
+    try {
+      const { data, error } = await supabase.rpc('export_my_personal_data_secure');
+      if (error) throw error;
+      const jsonStr = JSON.stringify(data, null, 2);
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mlohub-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      showToast({
+        message: isSw ? 'Nakala ya taarifa zako imepakuliwa (JSON).' : 'Your personal data export (JSON) is ready.',
+        type: 'success',
+      });
+    } catch (e: any) {
+      showToast({ message: e?.message || (isSw ? 'Imeshindikana kupakua data.' : 'Could not export data.'), type: 'error' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') {
+      showToast({
+        message: isSw ? 'Andika DELETE kuthibitisha kufuta akaunti.' : 'Type DELETE to confirm account deletion.',
+        type: 'error',
+      });
+      return;
+    }
+    setDeleting(true);
+    try {
+      const { error } = await supabase.rpc('delete_my_account_secure', { p_confirmation: 'DELETE' });
+      if (error) throw error;
+      showToast({
+        message: isSw
+          ? 'Akaunti yako imefutwa na taarifa binafsi zimefichwa.'
+          : 'Your account has been anonymised and deactivated.',
+        type: 'success',
+      });
+      setShowDeleteBox(false);
+      setDeleteConfirmText('');
+      onClose();
+      await logout();
+    } catch (e: any) {
+      showToast({ message: e?.message || (isSw ? 'Imeshindikana kufuta akaunti.' : 'Account deletion failed.'), type: 'error' });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -37,81 +108,112 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {language === 'sw' ? 'Faragha na Usalama wa Data' : 'Privacy & Security Truth'}
+                {isSw ? 'Faragha na Ulinzi wa Data' : 'Privacy & Data Protection'}
               </Text>
               <Text style={styles.subtitle}>
-                {language === 'sw' ? 'Ahadi zetu kwa data za wateja' : 'Our customer data commitments'}
+                {isSw ? 'Sheria ya PDPA 2022 ya Tanzania' : 'Tanzania PDPA 2022 Rights & Records'}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={24} color={colors.text} />
+              <Ionicons name="close" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-            <View style={styles.item}>
-              <Ionicons name="lock-closed-outline" size={24} color={colors.primary} />
-              <View style={styles.itemTextCol}>
-                <Text style={styles.itemTitle}>
-                  {language === 'sw' ? 'Hakuna Ufuatiliaji wa GPS Kisiri' : 'Zero Background GPS Tracking'}
-                </Text>
-                <Text style={styles.itemDesc}>
-                  {language === 'sw'
-                    ? 'MloHub haifuatii eneo lako kisiri wala kuuza kuratibu (coordinates) zako kwa watangazaji. Eneo linatumika tu unapotafuta vyakula au kukokotoa umbali wa usafirishaji.'
-                    : 'MloHub never continuously tracks your location in the background or sells your coordinates to advertisers. Location is only used on-demand when calculating restaurant delivery distances.'}
-                </Text>
-              </View>
+            <View style={styles.linksRow}>
+              <TouchableOpacity
+                style={styles.linkBtn}
+                onPress={() => {
+                  onClose();
+                  router.push('/legal/privacy' as any);
+                }}
+              >
+                <Ionicons name="document-text-outline" size={16} color={colors.primary} />
+                <Text style={styles.linkBtnText}>{isSw ? 'Sera ya Faragha' : 'Privacy Policy'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.linkBtn}
+                onPress={() => {
+                  onClose();
+                  router.push('/legal/terms' as any);
+                }}
+              >
+                <Ionicons name="reader-outline" size={16} color={colors.primary} />
+                <Text style={styles.linkBtnText}>{isSw ? 'Vigezo na Masharti' : 'Terms of Service'}</Text>
+              </TouchableOpacity>
             </View>
 
-            <View style={styles.item}>
-              <Ionicons name="card-outline" size={24} color={colors.primary} />
-              <View style={styles.itemTextCol}>
-                <Text style={styles.itemTitle}>
-                  {language === 'sw' ? 'Ulinzi wa Malipo ya Simu' : 'Authoritative Payment Protection'}
-                </Text>
-                <Text style={styles.itemDesc}>
-                  {language === 'sw'
-                    ? 'Miamala ya mitandao ya simu (Vodacom M-Pesa, Airtel Money, Mixx by Yas, HaloPesa) inathibitishwa kupitia mfumo salama wa ClickPesa. Hatuhifadhi kamwe namba za siri (PIN).'
-                    : 'Mobile money (Vodacom M-Pesa, Airtel Money, Mixx by Yas, HaloPesa) transactions are verified authoritatively through ClickPesa. We never store mobile money PINs or debit card security codes.'}
-                </Text>
-              </View>
-            </View>
+            {isAuthenticated && (
+              <>
+                <TouchableOpacity
+                  disabled={exporting}
+                  style={styles.actionCard}
+                  onPress={() => void handleDownloadData()}
+                >
+                  <Ionicons name="download-outline" size={20} color={colors.primary} />
+                  <View style={styles.flex}>
+                    <Text style={styles.cardTitle}>
+                      {isSw ? 'Pakua data yangu (JSON)' : 'Download my data (JSON)'}
+                    </Text>
+                    <Text style={styles.cardDesc}>
+                      {isSw
+                        ? 'Pakua wasifu wako, anwani, oda na malipo.'
+                        : 'Export your profile, addresses, orders, and payments.'}
+                    </Text>
+                  </View>
+                  {exporting ? <ActivityIndicator size="small" color={colors.primary} /> : null}
+                </TouchableOpacity>
 
-            <View style={styles.item}>
-              <Ionicons name="receipt-outline" size={24} color={colors.primary} />
-              <View style={styles.itemTextCol}>
-                <Text style={styles.itemTitle}>
-                  {language === 'sw' ? 'Kumbukumbu Zisizobadilika' : 'Immutable Audit Trails'}
-                </Text>
-                <Text style={styles.itemDesc}>
-                  {language === 'sw'
-                    ? 'Mabadiliko yote ya hali ya oda na miamala ya malipo yanarekodiwa kwa kudumu kwenye hifadhidata ya PostgreSQL yenye sera kali za usalama (RLS).'
-                    : 'All order status transitions and payments are permanently recorded in PostgreSQL with strict Row Level Security (RLS) enforcement.'}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.item}>
-              <Ionicons name="shield-outline" size={24} color={colors.primary} />
-              <View style={styles.itemTextCol}>
-                <Text style={styles.itemTitle}>
-                  {language === 'sw' ? 'Sheria ya Data ya Tanzania (PDPA 2022)' : 'Tanzania Data Sovereignty'}
-                </Text>
-                <Text style={styles.itemDesc}>
-                  {language === 'sw'
-                    ? 'Inaendeshwa kwa ukamilifu kulingana na Sheria ya Ulinzi wa Taarifa Binafsi ya Tanzania (PDPA 2022). Unaweza kuomba taarifa zako zifutwe wakati wowote.'
-                    : 'Operated in strict compliance with the Tanzania Personal Data Protection Act (PDPA), 2022. You can request complete export or deletion of your profile data anytime.'}
-                </Text>
-              </View>
-            </View>
+                <View style={[styles.dangerCard, { borderColor: colors.danger }]}>
+                  <Text style={[styles.cardTitle, { color: colors.danger }]}>
+                    {isSw ? 'Futa akaunti yangu' : 'Delete my account'}
+                  </Text>
+                  <Text style={styles.cardDesc}>
+                    {isSw
+                      ? 'Hufuta jina, simu, barua pepe na anwani zako. Kumbukumbu za oda na malipo zinazohitajika kisheria hubaki bila utambulisho wako.'
+                      : 'Anonymises your name, phone, email, and addresses. Legal order and accounting records are retained without personal identifiers.'}
+                  </Text>
+                  {!showDeleteBox ? (
+                    <TouchableOpacity
+                      style={[styles.dangerBtn, { backgroundColor: colors.danger }]}
+                      onPress={() => setShowDeleteBox(true)}
+                    >
+                      <Text style={[styles.dangerBtnText, { color: colors.onPrimary }]}>
+                        {isSw ? 'Endelea kufuta akaunti' : 'Continue to delete account'}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <View style={{ gap: 8, marginTop: 6 }}>
+                      <TextInput
+                        style={styles.input}
+                        value={deleteConfirmText}
+                        onChangeText={setDeleteConfirmText}
+                        placeholder={isSw ? 'Andika DELETE kuthibitisha' : 'Type DELETE to confirm'}
+                        placeholderTextColor={colors.textMuted}
+                        autoCapitalize="characters"
+                      />
+                      <TouchableOpacity
+                        disabled={deleting}
+                        style={[styles.dangerBtn, { backgroundColor: colors.danger }]}
+                        onPress={() => void handleDeleteAccount()}
+                      >
+                        <Text style={[styles.dangerBtnText, { color: colors.onPrimary }]}>
+                          {deleting ? '...' : isSw ? 'Thibitisha: Futa Akaunti' : 'Confirm: Delete Account'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              </>
+            )}
 
             <Button
-              title={language === 'sw' ? 'Nimeelewa' : 'Understood'}
+              title={isSw ? 'Funga' : 'Close'}
               onPress={onClose}
-              variant="primary"
+              variant="outline"
               size="md"
               fullWidth={true}
-              style={{ marginTop: Spacing.md }}
+              style={{ marginTop: Spacing.sm }}
             />
           </ScrollView>
         </View>
@@ -120,67 +222,24 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.card,
-    borderTopLeftRadius: Radii.xl,
-    borderTopRightRadius: Radii.xl,
-    maxHeight: '85%',
-    paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: Spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  closeBtn: {
-    padding: 6,
-  },
-  scroll: {
-    padding: Spacing.lg,
-  },
-  item: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: colors.appBackground,
-    borderRadius: Radii.md,
-    padding: Spacing.md,
-    marginBottom: Spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: 12,
-  },
-  itemTextCol: {
-    flex: 1,
-  },
-  itemTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  itemDesc: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 4,
-    lineHeight: 18,
-  },
-});
-let styles = createStyles(lightColors);
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end' },
+    sheet: { backgroundColor: colors.card, borderTopLeftRadius: Radii.xl, borderTopRightRadius: Radii.xl, maxHeight: '88%', paddingBottom: 24 },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.divider },
+    title: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
+    subtitle: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    closeBtn: { padding: 6 },
+    scroll: { padding: Spacing.lg },
+    linksRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+    linkBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.primary },
+    linkBtnText: { fontSize: 13, fontWeight: '700', color: colors.primary },
+    actionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.appBackground, marginBottom: 12 },
+    flex: { flex: 1 },
+    cardTitle: { fontSize: 14, fontWeight: '800', color: colors.textPrimary },
+    cardDesc: { fontSize: 12.5, color: colors.textSecondary, lineHeight: 18, marginTop: 2 },
+    dangerCard: { borderWidth: 1, borderRadius: Radii.md, padding: 14, gap: 8, backgroundColor: colors.dangerSoft, marginBottom: 12 },
+    dangerBtn: { paddingVertical: 10, borderRadius: Radii.md, alignItems: 'center', marginTop: 4 },
+    dangerBtnText: { fontSize: 13, fontWeight: '800' },
+    input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, backgroundColor: colors.card, color: colors.textPrimary },
+  });

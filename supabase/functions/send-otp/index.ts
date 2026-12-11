@@ -138,6 +138,35 @@ serve(async (req: Request) => {
       );
     }
 
+    // 3b. Hourly Abuse Limits (Prompt 39: per-IP 20/hour & per-phone 8/hour)
+    const ipHourLimit = await enforceRateLimit(supabase, {
+      key: ip::send-otp-1h,
+      action: 'SEND_OTP_IP_HOURLY',
+      maxHits: 20,
+      windowSeconds: 3600,
+      ipAddress: clientIp,
+    });
+    if (!ipHourLimit.allowed) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Hourly OTP request limit exceeded for this IP. Try again in an hour.' }),
+        { status: 429, headers: { ...headers, 'Content-Type': 'application/json' } }
+      );
+    }
+    const phoneHourLimit = await enforceRateLimit(supabase, {
+      key: phone::send-otp-1h,
+      action: 'SEND_OTP_PHONE_HOURLY',
+      maxHits: 8,
+      windowSeconds: 3600,
+      ipAddress: clientIp,
+      identifier: norm.e164,
+    });
+    if (!phoneHourLimit.allowed) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Hourly OTP limit reached for this phone number. Please try again later.' }),
+        { status: 429, headers: { ...headers, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // 4. Pepper Configuration Check
     // @ts-ignore
     const pepper = Deno.env.get('SMS_OTP_PEPPER');

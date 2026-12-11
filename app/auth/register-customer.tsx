@@ -22,6 +22,8 @@ import { CryptoEngine } from '../../db/auth/crypto';
 import { PlatformSettingsRepository } from '../../repositories/platformSettings.repository';
 import { isValidTanzaniaPhone, normalizeTanzaniaPhone } from '../../utils/phone';
 import { authStorage } from '../../lib/authStorage';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { PRIVACY_POLICY_VERSION, TERMS_VERSION } from '../../constants/legalDocs';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -139,6 +141,15 @@ export default function RegisterCustomerScreen() {
         agreeTerms,
         dietaryPreferences: [],
       });
+
+      if (isSupabaseConfigured() && agreeTerms) {
+        try {
+          await supabase.rpc('record_privacy_consent_secure', {
+            p_privacy_version: PRIVACY_POLICY_VERSION,
+            p_terms_version: TERMS_VERSION,
+          });
+        } catch {}
+      }
 
       // Immediate local session cache for smooth navigation & profile hydration
       try {
@@ -406,7 +417,7 @@ export default function RegisterCustomerScreen() {
             </View>
           </View>
 
-          {/* 7. Terms & Privacy Checkbox */}
+          {/* 7. Terms & Privacy Checkbox (with policy version & clickable links) */}
           <TouchableOpacity
             style={styles.checkboxRow}
             onPress={() => setAgreeTerms(!agreeTerms)}
@@ -417,10 +428,22 @@ export default function RegisterCustomerScreen() {
             </View>
             <Text style={styles.checkboxLabel}>
               {language === 'sw'
-                ? 'Ninakubali Vigezo vya Huduma na Sera ya Faragha ya MloHub'
-                : 'I agree to the MloHub Terms of Service and Privacy Policy'}
+                ? `Ninakubali Vigezo vya Huduma na Sera ya Faragha (${PRIVACY_POLICY_VERSION})`
+                : `I agree to the Terms of Service and Privacy Policy (${PRIVACY_POLICY_VERSION})`}
             </Text>
           </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 14, marginBottom: 10, paddingLeft: 28 }}>
+            <TouchableOpacity onPress={() => router.push('/legal/privacy' as any)}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>
+                {language === 'sw' ? 'Soma Sera ya Faragha' : 'Read Privacy Policy'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/legal/terms' as any)}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>
+                {language === 'sw' ? 'Soma Vigezo na Masharti' : 'Read Terms'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           {errors.terms && <Text style={styles.errorText}>{errors.terms}</Text>}
 
           {/* DIRECT SUBMIT BUTTON - Vibrant Warm Orange CTA */}

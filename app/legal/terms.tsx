@@ -1,0 +1,62 @@
+import React from 'react';
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { PRIVACY_DRAFT_NOTICE, TERMS_SECTIONS, TERMS_VERSION } from '../../constants/legalDocs';
+
+export default function TermsScreen() {
+  const { colors } = useTheme();
+  const { language } = useLanguage();
+  const router = useRouter();
+  const isSw = language === 'sw';
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]} edges={['top']}>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+        </TouchableOpacity>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          {isSw ? 'Vigezo na Masharti' : 'Terms of Service'}
+        </Text>
+      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.draftBanner, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}>
+          <Text style={[styles.draftText, { color: colors.warning }]}>
+            {isSw ? PRIVACY_DRAFT_NOTICE.sw : PRIVACY_DRAFT_NOTICE.en}
+          </Text>
+          <Text style={[styles.verText, { color: colors.textSecondary }]}>
+            Version: {TERMS_VERSION}
+          </Text>
+        </View>
+        {TERMS_SECTIONS.map((s) => (
+          <View key={s.headingEn} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.h2, { color: colors.textPrimary }]}>
+              {isSw ? s.headingSw : s.headingEn}
+            </Text>
+            <Text style={[styles.body, { color: colors.textSecondary }]}>
+              {isSw ? s.bodySw : s.bodyEn}
+            </Text>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderBottomWidth: 1 },
+  backBtn: { padding: 4 },
+  title: { fontSize: 18, fontWeight: '800' },
+  content: { padding: 16, gap: 12, paddingBottom: 40, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  draftBanner: { borderWidth: 1, borderRadius: 10, padding: 12, gap: 4 },
+  draftText: { fontSize: 12.5, fontWeight: '800' },
+  verText: { fontSize: 11.5 },
+  card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 6 },
+  h2: { fontSize: 15, fontWeight: '800' },
+  body: { fontSize: 13.5, lineHeight: 20 },
+});
