@@ -20,6 +20,7 @@ import { AdminPreviewProvider } from '../context/AdminPreviewContext';
 import { CustomerLocationProvider } from '../context/CustomerLocationContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
 import { PushNotificationService } from '../services/pushNotifications.service';
+import { PwaService } from '../services/pwa.service';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
@@ -36,6 +37,7 @@ function RootNavigationLayout() {
   const [splashFallbackReady, setSplashFallbackReady] = useState(Platform.OS === 'web');
 
   useEffect(() => {
+    PwaService.init();
     const cleanup = PushNotificationService.initNotificationListeners();
     return () => {
       cleanup?.();

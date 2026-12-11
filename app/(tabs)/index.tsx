@@ -18,6 +18,7 @@ import { DishCardSkeleton } from '../../components/discovery/DishCardSkeleton';
 import { CustomMealBanner } from '../../components/CustomMealBanner';
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { PlatformBanner } from '../../components/common/PlatformBanner';
+import { PwaInstallBanner } from '../../components/common/PwaInstallBanner';
 import { LocationModal } from '../../components/LocationModal';
 import { WelcomeSheet } from '../../components/WelcomeSheet';
 import { CategoryGrid } from '../../components/discovery/CategoryGrid';
@@ -275,6 +276,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <PlatformBanner />
+        <PwaInstallBanner mode="customer" />
         <ActiveOrderBanner />
 
         {/* HERO FOOD DISCOVERY SECTION */}

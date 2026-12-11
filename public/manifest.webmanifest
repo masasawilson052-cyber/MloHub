@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "MloHub — Agiza Chakula",
+  "short_name": "MloHub",
+  "description": "Agiza chakula halisi karibu nawe Dar es Salaam • Order real local food on MloHub.",
+  "lang": "sw",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF8F3",
+  "theme_color": "#FF541F",
+  "categories": ["food", "shopping"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

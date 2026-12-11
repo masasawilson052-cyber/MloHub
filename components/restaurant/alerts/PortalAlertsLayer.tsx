@@ -10,6 +10,8 @@ import { NewOrderAlertBanner } from './NewOrderAlertBanner';
 import { BranchAutoPausedBanner } from './BranchAutoPausedBanner';
 import { PriceConfirmationReminderBar } from './PriceConfirmationReminderBar';
 import { OpenShopChecklistModal } from '../open-shop/OpenShopChecklistModal';
+import { PwaInstallBanner } from '../../common/PwaInstallBanner';
+import { WebPushAlertButton } from '../../common/WebPushAlertButton';
 
 export interface PortalAlertsLayerProps {
   restaurantName: string;
@@ -122,6 +124,9 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
         onOpenOrder={onOpenOrder}
         onMuteTwoMinutes={alerts.muteForTwoMinutes}
       />
+
+      <PwaInstallBanner mode="kitchen" />
+      <WebPushAlertButton variant="kitchen" />
     </>
   );
 };

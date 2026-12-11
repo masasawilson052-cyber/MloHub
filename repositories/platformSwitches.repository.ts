@@ -17,12 +17,14 @@ const DEFAULT_SWITCHES: PublicPlatformSwitches = {
   disabledPaymentMethods: [],
   restaurantApplicationsEnabled: true,
   customerBanner: { enabled: false, textEn: '', textSw: '', endsAt: null },
+  supportContact: { phone: '', whatsapp: '', email: '', hours: '' },
   updatedAt: new Date(0).toISOString(),
 };
 
 function mapSwitches(raw: any): PublicPlatformSwitches {
   if (!raw || typeof raw !== 'object') return DEFAULT_SWITCHES;
   const banner = raw.customer_banner || {};
+  const support = raw.support_contact || {};
   return {
     maintenanceMode: Boolean(raw.maintenance_mode),
     ordersPaused: Boolean(raw.orders_paused),
@@ -36,6 +38,12 @@ function mapSwitches(raw: any): PublicPlatformSwitches {
       textEn: String(banner.text_en || ''),
       textSw: String(banner.text_sw || ''),
       endsAt: banner.ends_at ? String(banner.ends_at) : null,
+    },
+    supportContact: {
+      phone: String(support.phone || '').trim(),
+      whatsapp: String(support.whatsapp || '').trim(),
+      email: String(support.email || '').trim(),
+      hours: String(support.hours || '').trim(),
     },
     updatedAt: String(raw.updated_at || new Date().toISOString()),
   };
@@ -172,5 +180,51 @@ export class PlatformSwitchesRepository {
       },
       openIncidents: Array.isArray(data.open_incidents) ? data.open_incidents.map(mapIncident) : [],
     };
+  }
+
+  public static async updateSupportContact(
+    supportPhone: string,
+    supportWhatsapp: string,
+    reason: string
+  ): Promise<{ success: boolean; error?: string }> {
+    if (!isSupabaseConfigured()) {
+      return { success: false, error: 'Database not configured.' };
+    }
+    try {
+      const { error } = await supabase.rpc('update_support_contact_secure', {
+        p_support_phone: supportPhone.trim(),
+        p_support_whatsapp: supportWhatsapp.trim(),
+        p_reason: reason.trim(),
+      });
+      if (error) return { success: false, error: error.message };
+      cachedSwitches = null;
+      return { success: true };
+    } catch (e: any) {
+      return { success: false, error: e?.message || 'Failed to update support contact.' };
+    }
+  }
+
+  public static async createSupportTicket(input: {
+    subject: string;
+    message: string;
+    orderId?: string | null;
+    contactInfo?: string | null;
+  }): Promise<{ success: boolean; ticketId?: string; error?: string }> {
+    if (!isSupabaseConfigured()) {
+      return { success: false, error: 'Database not configured.' };
+    }
+    try {
+      const { data, error } = await supabase.rpc('create_support_ticket_secure', {
+        p_subject: input.subject.trim(),
+        p_message: input.message.trim(),
+        p_order_id: input.orderId || null,
+        p_contact_info: input.contactInfo?.trim() || null,
+      });
+      if (error) return { success: false, error: error.message };
+      const tid = data?.ticket_id || data?.id;
+      return { success: true, ticketId: tid ? String(tid) : undefined };
+    } catch (e: any) {
+      return { success: false, error: e?.message || 'Failed to send message.' };
+    }
   }
 }

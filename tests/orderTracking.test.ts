@@ -143,7 +143,12 @@ export async function runOrderTrackingTestSuite(): Promise<void> {
 
   const arrivalCardPath = path.resolve(__dirname, '..', 'components', 'orders', 'ArrivalCard.tsx');
   const arrivalCardContent = fs.readFileSync(arrivalCardPath, 'utf8');
-  assert(arrivalCardContent.includes('EXPO_PUBLIC_SUPPORT_WHATSAPP'), 'ArrivalCard uses EXPO_PUBLIC_SUPPORT_WHATSAPP');
+  assert(
+    arrivalCardContent.includes('PlatformSwitchesRepository.getPublicSwitches') &&
+      !arrivalCardContent.includes('EXPO_PUBLIC_SUPPORT_WHATSAPP') &&
+      arrivalCardContent.includes('SupportTicketModal'),
+    'ArrivalCard loads support contact from platform settings with in-app SupportTicketModal fallback'
+  );
   assert(arrivalCardContent.includes('Linking.openURL'), 'ArrivalCard opens phone and whatsapp links');
 
   console.log('\n================================================================');

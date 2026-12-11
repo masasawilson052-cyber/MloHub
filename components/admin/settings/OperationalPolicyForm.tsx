@@ -12,6 +12,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { PlatformSettingsRepository } from '../../../repositories/platformSettings.repository';
+import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
 
 export const OperationalPolicyForm: React.FC = () => {
   const { colors } = useTheme();
@@ -25,6 +26,7 @@ export const OperationalPolicyForm: React.FC = () => {
   const [recentDays, setRecentDays] = useState('14');
   const [staleDays, setStaleDays] = useState('30');
   const [supportPhone, setSupportPhone] = useState('');
+  const [supportWhatsapp, setSupportWhatsapp] = useState('');
   const [supportEmail, setSupportEmail] = useState('');
   const [supportHours, setSupportHours] = useState('');
   const [maintenanceMode, setMaintenanceMode] = useState(false);
@@ -34,13 +36,17 @@ export const OperationalPolicyForm: React.FC = () => {
 
   useEffect(() => {
     let mounted = true;
-    PlatformSettingsRepository.getOperationalSettings()
-      .then((op) => {
+    Promise.all([
+      PlatformSettingsRepository.getOperationalSettings(),
+      PlatformSwitchesRepository.getPublicSwitches(true),
+    ])
+      .then(([op, sw]) => {
         if (!mounted) return;
         setFreshDays(String(op.freshDays));
         setRecentDays(String(op.recentDays));
         setStaleDays(String(op.staleDays));
-        setSupportPhone(op.supportPhone);
+        setSupportPhone(sw.supportContact.phone || op.supportPhone);
+        setSupportWhatsapp(sw.supportContact.whatsapp || '');
         setSupportEmail(op.supportEmail);
         setSupportHours(op.supportHours);
         setMaintenanceMode(op.maintenanceMode);
@@ -88,6 +94,15 @@ export const OperationalPolicyForm: React.FC = () => {
       });
       if (!res.success) {
         showToast({ message: res.error || t('adminActionFailed'), type: 'error' });
+        return;
+      }
+      const contactRes = await PlatformSwitchesRepository.updateSupportContact(
+        supportPhone.trim(),
+        supportWhatsapp.trim(),
+        reason.trim()
+      );
+      if (!contactRes.success) {
+        showToast({ message: contactRes.error || t('adminActionFailed'), type: 'error' });
         return;
       }
       showToast({ message: t('adminActionSuccess'), type: 'success' });
@@ -154,6 +169,19 @@ export const OperationalPolicyForm: React.FC = () => {
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
         value={supportPhone}
         onChangeText={setSupportPhone}
+        placeholder={isSw ? 'Acha wazi kutumia fomu ya ujumbe' : 'Leave blank to use in-app ticket form'}
+        placeholderTextColor={colors.inputPlaceholder}
+      />
+
+      <Text style={[styles.label, { color: colors.textSecondary }]}>
+        {isSw ? 'WhatsApp ya Msaada' : 'Support WhatsApp'}
+      </Text>
+      <TextInput
+        style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
+        value={supportWhatsapp}
+        onChangeText={setSupportWhatsapp}
+        placeholder="+255 7XX XXX XXX"
+        placeholderTextColor={colors.inputPlaceholder}
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
@@ -197,7 +225,7 @@ export const OperationalPolicyForm: React.FC = () => {
         style={[styles.saveBtn, { backgroundColor: colors.primary }]}
         onPress={handleSave}
       >
-        <Text style={styles.saveText}>{saving ? '...' : t('adminSave')}</Text>
+        <Text style={[styles.saveText, { color: colors.onPrimary }]}>{saving ? '...' : t('adminSave')}</Text>
       </TouchableOpacity>
     </View>
   );

@@ -9,6 +9,9 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
+import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
+import { SupportContactInfo } from '../../types/platformSwitches';
+import { SupportTicketModal } from '../common/SupportTicketModal';
 
 export interface ArrivalCardProps {
   order: Order;
@@ -21,6 +24,13 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
   const styles = createStyles(colors);
 
   const [, setTick] = useState(0);
+  const [supportContact, setSupportContact] = useState<SupportContactInfo>({
+    phone: '',
+    whatsapp: '',
+    email: '',
+    hours: '',
+  });
+  const [ticketModalOpen, setTicketModalOpen] = useState(false);
 
   // Refresh countdown and late check every 30 seconds
   useEffect(() => {
@@ -28,6 +38,16 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
       setTick((prev) => prev + 1);
     }, 30000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    PlatformSwitchesRepository.getPublicSwitches().then((sw) => {
+      if (mounted && sw?.supportContact) setSupportContact(sw.supportContact);
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const isTerminal =
@@ -67,7 +87,8 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
   // Running-late if now is past promised_at + 5 minutes
   const isLate = targetMs > 0 && nowMs > targetMs + 5 * 60 * 1000;
 
-  const supportWhatsApp = process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP;
+  const supportWhatsApp = supportContact.whatsapp;
+  const supportPhone = supportContact.phone;
   const contactPhone = order.restaurantContactPhone;
 
   const handleCall = () => {
@@ -85,7 +106,13 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
           : `Hello, I need help regarding order ${order.orderNumber}.`
       );
       Linking.openURL(`https://wa.me/${cleanPhone}?text=${msg}`);
+      return;
     }
+    if (supportPhone) {
+      Linking.openURL(`tel:${supportPhone.replace(/[^\d+]/g, '')}`);
+      return;
+    }
+    setTicketModalOpen(true);
   };
 
   // 3. Late state banner (amber)
@@ -119,13 +146,23 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
               <Ionicons name="help-buoy-outline" size={15} color={colors.textPrimary} />
               <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (language === 'sw' ? 'Pata Msaada' : 'Get Help')}</Text>
             </TouchableOpacity>
-          ) : supportWhatsApp ? (
+          ) : (
             <TouchableOpacity style={styles.helpBtn} onPress={handleHelp} activeOpacity={0.8}>
-              <Ionicons name="logo-whatsapp" size={15} color={colors.textPrimary} />
-              <Text style={styles.helpBtnText}>{t('trackingGetHelp')}</Text>
+              <Ionicons
+                name={supportWhatsApp ? 'logo-whatsapp' : supportPhone ? 'call-outline' : 'chatbubble-ellipses-outline'}
+                size={15}
+                color={colors.textPrimary}
+              />
+              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (language === 'sw' ? 'Pata Msaada' : 'Get Help')}</Text>
             </TouchableOpacity>
-          ) : null}
+          )}
         </View>
+        <SupportTicketModal
+          visible={ticketModalOpen}
+          orderId={order.id}
+          orderNumber={order.orderNumber}
+          onClose={() => setTicketModalOpen(false)}
+        />
       </View>
     );
   }

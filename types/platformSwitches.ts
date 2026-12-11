@@ -13,6 +13,13 @@ export interface CustomerBannerState {
   endsAt: string | null;
 }
 
+export interface SupportContactInfo {
+  phone: string;
+  whatsapp: string;
+  email: string;
+  hours: string;
+}
+
 export interface PublicPlatformSwitches {
   maintenanceMode: boolean;
   ordersPaused: boolean;
@@ -20,6 +27,7 @@ export interface PublicPlatformSwitches {
   disabledPaymentMethods: string[];
   restaurantApplicationsEnabled: boolean;
   customerBanner: CustomerBannerState;
+  supportContact: SupportContactInfo;
   updatedAt: string;
 }
 

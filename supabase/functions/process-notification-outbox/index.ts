@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { normalizePhone, sendSms, sanitizeGsm7 } from '../_shared/sms.ts';
+import { isWebPushConfigured, sendWebPush } from '../_shared/webPush.ts';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 const response = (status: number, body: Record<string, unknown>) =>
@@ -54,7 +55,12 @@ Deno.serve(async (req: Request) => {
   let processed = 0;
   let failed = 0;
   const appHost = Deno.env.get('APP_HOST') || 'mlohub.expo.app';
-  const smsUpdatesEnabled = Deno.env.get('SMS_ORDER_UPDATES_ENABLED') === 'true';
+  const webPushEnabled = isWebPushConfigured();
+  const smsSenderConfigured = Boolean(
+    (Deno.env.get('NEXTSMS_SENDER_ID') || Deno.env.get('BEEM_SENDER_NAME') || Deno.env.get('AFRICASTALKING_SENDER_ID') || '').trim()
+  );
+  const smsUpdatesEnabled =
+    Deno.env.get('SMS_ORDER_UPDATES_ENABLED') === 'true' && smsSenderConfigured;
   const rawAllowlist = Deno.env.get('SMS_TEST_ALLOWLIST') || '';
   const allowlist = rawAllowlist
     .split(',')
@@ -161,7 +167,7 @@ Deno.serve(async (req: Request) => {
           );
         }
 
-        // 2. EXPO PUSH NOTIFICATIONS
+        // 2. WEB PUSH (VAPID, Android Chrome PWA) + 3. EXPO PUSH (Ordered channels)
         if (['HIGH', 'NORMAL'].includes(event.priority)) {
           const { data: pushPref } = await admin
             .from('notification_preferences')
@@ -172,41 +178,80 @@ Deno.serve(async (req: Request) => {
             .maybeSingle();
 
           if (!pushPref || pushPref.enabled !== false) {
-            const { data: pushTokens } = await admin
-              .from('push_tokens')
-              .select('id, expo_token, platform')
-              .eq('user_id', recipient.recipient_user_id)
-              .is('revoked_at', null);
-
             const pushTemplate =
               pushTemplates.get(userLocale) ||
               pushTemplates.get('en') ||
               pushTemplates.get('sw') ||
               template;
 
+            const resolvedPushTitle = isNotAcceptedTimeout
+              ? userLocale === 'en'
+                ? `Order #${payload.order_number || ''} cancelled`
+                : `Oda #${payload.order_number || ''} imefutwa`
+              : pushTemplate
+              ? render(pushTemplate.title_template, payload)
+              : userLocale === 'en'
+              ? 'MloHub Update'
+              : 'Taarifa ya MloHub';
+            const resolvedPushBody = isNotAcceptedTimeout
+              ? userLocale === 'en'
+                ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
+                : `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
+              : pushTemplate
+              ? render(pushTemplate.body_template, payload)
+              : userLocale === 'en'
+              ? 'You have a new update on MloHub.'
+              : 'Una taarifa mpya kwenye MloHub.';
+
+            // 2a. Web Push (VAPID) — skips quietly when not configured; removes dead subs on 404/410
+            if (webPushEnabled) {
+              const { data: webSubs } = await admin
+                .from('web_push_subscriptions')
+                .select('id, endpoint, keys')
+                .eq('user_id', recipient.recipient_user_id);
+
+              const isKitchenEvent = ['ORDER_PLACED', 'NEW_ORDER', 'RESTAURANT_NEW_ORDER'].includes(
+                event.event_type
+              );
+              const targetUrl = isKitchenEvent
+                ? '/restaurant-portal'
+                : event.event_type === 'PAYOUT_PAID' || event.event_type === 'DAILY_SUMMARY'
+                ? '/restaurant-portal?tab=earnings'
+                : payload.order_number
+                ? `/o/${payload.order_number}`
+                : '/orders';
+
+              for (const ws of webSubs || []) {
+                const res = await sendWebPush(ws as any, {
+                  title: resolvedPushTitle,
+                  body: resolvedPushBody,
+                  url: targetUrl,
+                  tag: `${event.event_type}:${event.aggregate_id || event.id}`,
+                  eventType: event.event_type,
+                  requireInteraction: isKitchenEvent,
+                });
+                if (res.gone) {
+                  await admin.from('web_push_subscriptions').delete().eq('id', ws.id);
+                }
+              }
+            }
+
+            // 2b. Expo Push (native EAS/FCM) — skips quietly if user has no Expo push tokens
+            const { data: pushTokens } = await admin
+              .from('push_tokens')
+              .select('id, expo_token, platform')
+              .eq('user_id', recipient.recipient_user_id)
+              .is('revoked_at', null);
+
             for (const pt of pushTokens || []) {
               try {
-                const pushTitle = isNotAcceptedTimeout
-                  ? userLocale === 'en'
-                    ? `Order #${payload.order_number || ''} cancelled`
-                    : `Oda #${payload.order_number || ''} imefutwa`
-                  : pushTemplate
-                  ? render(pushTemplate.title_template, payload)
-                  : 'MloHub Order Update';
-                const pushBody = isNotAcceptedTimeout
-                  ? userLocale === 'en'
-                    ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
-                    : `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
-                  : pushTemplate
-                  ? render(pushTemplate.body_template, payload)
-                  : 'Update on your order';
                 const pushRes = await fetch('https://exp.host/--/api/v2/push/send', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                   body: JSON.stringify({
                     to: pt.expo_token,
-                    title: pushTitle,
-                    body: pushBody,
+                    title: resolvedPushTitle,
+                    body: resolvedPushBody,
                     data: {
                       orderId: event.aggregate_id,
                       orderNumber: payload.order_number,

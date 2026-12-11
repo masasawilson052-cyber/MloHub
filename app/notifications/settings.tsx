@@ -17,6 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
+import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
 
 export default function NotificationSettingsScreen() {
   const { colors } = useTheme();
@@ -76,6 +77,9 @@ export default function NotificationSettingsScreen() {
         <Text style={styles.sectionHeader}>
           {language === 'sw' ? 'NJIA ZA TAARIFA' : 'NOTIFICATION CHANNELS'}
         </Text>
+        <View style={{ marginBottom: 12, marginHorizontal: -16 }}>
+          <WebPushAlertButton variant="customer" />
+        </View>
         <View style={styles.groupCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>

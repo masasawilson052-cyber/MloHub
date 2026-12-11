@@ -178,12 +178,48 @@ Deno.serve(async (req: Request) => {
     details: { stalePaymentsCount },
   });
 
-  // 5. SMS & Carrier Gateway
+  // 5. Notification Channels Status (ordered: In-App, Web Push, Expo Push, SMS)
+  const vapidReady =
+    (Deno.env.get('VAPID_PUBLIC_KEY') || '').trim().length > 20 &&
+    (Deno.env.get('VAPID_PRIVATE_KEY') || '').trim().length > 15;
+  const expoPushReady = Boolean((Deno.env.get('EXPO_ACCESS_TOKEN') || '').trim());
+  const smsSenderReady = Boolean(
+    (Deno.env.get('NEXTSMS_SENDER_ID') || Deno.env.get('BEEM_SENDER_NAME') || Deno.env.get('AFRICASTALKING_SENDER_ID') || '').trim()
+  );
+  const smsEnabled = Deno.env.get('SMS_ORDER_UPDATES_ENABLED') === 'true' && smsSenderReady;
+
   checks.push({
-    name: 'Telecom SMS Gateway',
-    category: 'Customer Communications',
-    status: 'UNVERIFIED',
-    message: 'Carrier credentials securely stored on server; live SMS dispatch unverified without active carrier probe.',
+    name: 'Channel 1: In-App Notifications',
+    category: 'Notification Channels',
+    status: 'HEALTHY',
+    message: 'Always active for all signed-in customers and restaurants.',
+    checkedAt: now.toISOString(),
+  });
+  checks.push({
+    name: 'Channel 2: Web Push (VAPID PWA)',
+    category: 'Notification Channels',
+    status: vapidReady ? 'HEALTHY' : 'UNVERIFIED',
+    message: vapidReady
+      ? 'VAPID keys configured; Android Chrome PWA web push ready.'
+      : 'Not set up (set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in Supabase secrets).',
+    checkedAt: now.toISOString(),
+  });
+  checks.push({
+    name: 'Channel 3: Mobile Push (Expo / FCM)',
+    category: 'Notification Channels',
+    status: expoPushReady ? 'HEALTHY' : 'UNVERIFIED',
+    message: expoPushReady
+      ? 'Expo push access token configured.'
+      : 'Not set up (optional while PWA Web Push handles Android Chrome).',
+    checkedAt: now.toISOString(),
+  });
+  checks.push({
+    name: 'Channel 4: SMS Fallback',
+    category: 'Notification Channels',
+    status: smsEnabled ? 'HEALTHY' : 'UNVERIFIED',
+    message: smsEnabled
+      ? 'SMS order updates enabled with registered sender ID.'
+      : 'Not set up (awaiting SMS_ORDER_UPDATES_ENABLED=true and sender ID).',
     checkedAt: now.toISOString(),
   });
 
