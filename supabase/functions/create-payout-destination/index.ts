@@ -155,6 +155,16 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (body?.ownerConfirmedNameMatch === true && rpcResult.destination_id) {
+      await adminClient
+        .from('merchant_payout_destinations')
+        .update({
+          payout_name_confirmed_by_owner: true,
+          payout_name_lookup_source: body?.lookupSource === 'SELCOM_LOOKUP' ? 'SELCOM_LOOKUP' : 'MANUAL',
+        })
+        .eq('id', rpcResult.destination_id);
+    }
+
     return reply(200, {
       success: true,
       destinationId: rpcResult.destination_id,

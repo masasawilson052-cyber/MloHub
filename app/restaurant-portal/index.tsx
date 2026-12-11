@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -27,6 +27,7 @@ import { createPortalStyles } from '../../components/restaurant/sections/portalS
 import { PortalAccessGate } from '../../components/restaurant/sections/PortalAccessGate';
 import { PortalLaunchBanner } from '../../components/restaurant/sections/PortalLaunchBanner';
 import { PortalSectionRouter } from '../../components/restaurant/sections/PortalSectionRouter';
+import { SetupWizardModal } from '../../components/restaurant/setup-wizard/SetupWizardModal';
 import { useShiftSession } from '../../hooks/useShiftSession';
 import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
 import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
@@ -130,6 +131,20 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [isCategoryManagerVisible, setIsCategoryManagerVisible] = useState(false);
+  const [isSetupWizardVisible, setIsSetupWizardVisible] = useState(false);
+  const wizardAutoOpenedRef = useRef(false);
+
+  const canRunSetupWizard =
+    (userRole === 'OWNER' || userRole === 'MANAGER') &&
+    !data.activeRestaurant.isPublished &&
+    data.activeRestaurant.launchStatus !== 'GO_LIVE_REVIEW';
+
+  useEffect(() => {
+    if (canRunSetupWizard && data.launchReadiness && !wizardAutoOpenedRef.current) {
+      wizardAutoOpenedRef.current = true;
+      setIsSetupWizardVisible(true);
+    }
+  }, [canRunSetupWizard, data.launchReadiness]);
 
   const shiftSession = useShiftSession(data.activeRestaurant.id, portalLang);
   const orderAlerts = useNewOrderAlert({
@@ -249,6 +264,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         launchReadiness={data.launchReadiness}
         launchReadinessLoading={data.launchReadinessLoading}
         onPublishRestaurant={org.handlePublishRestaurant}
+        onOpenSetupWizard={canRunSetupWizard ? () => setIsSetupWizardVisible(true) : undefined}
         language={language}
         colors={colors}
         styles={styles}
@@ -358,6 +374,22 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         onArchiveCategory={orderMenu.handleArchiveCategory}
         onClose={() => setIsCategoryManagerVisible(false)}
         language={language as any}
+      />
+
+      <SetupWizardModal
+        visible={isSetupWizardVisible}
+        restaurant={data.activeRestaurant}
+        branchId={data.selectedBranchId || data.branches[0]?.id || null}
+        menuItems={data.menuItems}
+        readiness={data.launchReadiness}
+        language={portalLang}
+        onSaveProfile={org.handleSaveProfile}
+        onRefreshAll={async () => {
+          await data.loadRestaurantWorkspace();
+          await data.refreshLaunchReadiness();
+        }}
+        onSubmitToGoLive={org.handlePublishRestaurant}
+        onClose={() => setIsSetupWizardVisible(false)}
       />
     </SafeAreaView>
   );

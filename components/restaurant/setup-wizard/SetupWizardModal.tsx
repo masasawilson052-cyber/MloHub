@@ -1,0 +1,234 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { View, Text, Modal, TouchableOpacity, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Radii } from '../../../constants/theme';
+import { useTheme } from '../../../context/ThemeContext';
+import { RestaurantEntity } from '../../../db/types';
+import { MenuItem, RestaurantLaunchReadiness } from '../../../types/domain';
+import { Step1BrandingPhotos } from './Step1BrandingPhotos';
+import { Step2OpeningHours } from './Step2OpeningHours';
+import { Step3FastMenu } from './Step3FastMenu';
+import { Step4DeliverySettings } from './Step4DeliverySettings';
+import { Step5PayoutSetup } from './Step5PayoutSetup';
+import { Step6PreviewAndSubmit } from './Step6PreviewAndSubmit';
+
+export type WizardStepKey = 'photos' | 'hours' | 'menu' | 'delivery' | 'payout' | 'preview';
+
+const WIZARD_STEPS: { key: WizardStepKey; en: string; sw: string }[] = [
+  { key: 'photos', en: 'Photos', sw: 'Picha' },
+  { key: 'hours', en: 'Hours', sw: 'Masaa' },
+  { key: 'menu', en: 'Menu', sw: 'Menyu' },
+  { key: 'delivery', en: 'Delivery', sw: 'Uwasilishaji' },
+  { key: 'payout', en: 'Payout', sw: 'Malipo' },
+  { key: 'preview', en: 'Go Live', sw: 'Zindua' },
+];
+
+interface Props {
+  visible: boolean;
+  restaurant: RestaurantEntity;
+  branchId: string | null;
+  menuItems: MenuItem[];
+  readiness: RestaurantLaunchReadiness | null;
+  language: 'en' | 'sw';
+  onSaveProfile: (updates: Partial<RestaurantEntity>) => Promise<void>;
+  onRefreshAll: () => Promise<void>;
+  onSubmitToGoLive: () => Promise<void>;
+  onClose: () => void;
+}
+
+function firstMissingStep(r: RestaurantLaunchReadiness | null): WizardStepKey {
+  if (!r) return 'photos';
+  if (!r.criteria?.hasCoverImage || !r.criteria?.hasLogo) return 'photos';
+  if (!r.criteria?.hasOperatingHours) return 'hours';
+  if (!r.criteria?.hasValidMenuItem) return 'menu';
+  if (!r.deliveryConfigured) return 'delivery';
+  if (!r.criteria?.hasPayoutConfigured) return 'payout';
+  return 'preview';
+}
+
+export const SetupWizardModal: React.FC<Props> = ({
+  visible,
+  restaurant,
+  branchId,
+  menuItems,
+  readiness,
+  language,
+  onSaveProfile,
+  onRefreshAll,
+  onSubmitToGoLive,
+  onClose,
+}) => {
+  const { colors } = useTheme();
+  const isSw = language === 'sw';
+  const [activeStep, setActiveStep] = useState<WizardStepKey>(() => firstMissingStep(readiness));
+
+  useEffect(() => {
+    if (visible) {
+      setActiveStep(firstMissingStep(readiness));
+    }
+  }, [visible]);
+
+  const pct = Math.max(0, Math.min(100, readiness?.readinessPercent ?? 0));
+
+  const isStepDone = useMemo<Record<WizardStepKey, boolean>>(
+    () => ({
+      photos: Boolean(readiness?.criteria?.hasCoverImage && readiness?.criteria?.hasLogo),
+      hours: Boolean(readiness?.criteria?.hasOperatingHours),
+      menu: Boolean(readiness?.criteria?.hasValidMenuItem),
+      delivery: Boolean(readiness?.deliveryConfigured),
+      payout: Boolean(readiness?.criteria?.hasPayoutConfigured),
+      preview: Boolean(readiness?.canSubmitForReview && pct >= 100),
+    }),
+    [readiness, pct]
+  );
+
+  const advanceStep = () => {
+    const idx = WIZARD_STEPS.findIndex((s) => s.key === activeStep);
+    if (idx >= 0 && idx < WIZARD_STEPS.length - 1) {
+      setActiveStep(WIZARD_STEPS[idx + 1].key);
+    }
+  };
+
+  const handleSavedAndAdvance = async () => {
+    await onRefreshAll();
+    advanceStep();
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.58)', justifyContent: 'center', padding: 12 }}>
+        <View
+          style={{
+            flex: 1,
+            maxHeight: '94%',
+            maxWidth: 660,
+            width: '100%',
+            alignSelf: 'center',
+            backgroundColor: colors.appBackground,
+            borderRadius: Radii.lg,
+            overflow: 'hidden',
+          }}
+        >
+          {/* Header & Readiness Progress Bar */}
+          <View style={{ backgroundColor: colors.card, padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 10 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 17, fontWeight: '800', color: colors.textPrimary }}>
+                  {isSw ? 'Fungua duka lako' : 'Open your store'}
+                </Text>
+                <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                  {restaurant.name} • {pct}% {isSw ? 'tayari' : 'ready'}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
+                <Ionicons name="close" size={22} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ height: 8, backgroundColor: colors.surfaceInteractive, borderRadius: 999, overflow: 'hidden' }}>
+              <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : colors.primary }} />
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+              {WIZARD_STEPS.map((s) => {
+                const active = activeStep === s.key;
+                const done = isStepDone[s.key];
+                return (
+                  <TouchableOpacity
+                    key={s.key}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: Radii.full,
+                      borderWidth: 1,
+                      borderColor: active ? colors.primary : done ? colors.success : colors.border,
+                      backgroundColor: active ? colors.primarySoft : done ? colors.successSoft : colors.surface,
+                    }}
+                    onPress={() => setActiveStep(s.key)}
+                  >
+                    {done && <Ionicons name="checkmark-circle" size={13} color={colors.success} />}
+                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: active ? colors.primary : done ? colors.success : colors.textSecondary }}>
+                      {isSw ? s.sw : s.en}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
+            {activeStep === 'photos' && (
+              <Step1BrandingPhotos
+                restaurant={restaurant}
+                language={language}
+                colors={colors}
+                onSaveProfile={onSaveProfile}
+                onComplete={handleSavedAndAdvance}
+                onSkip={advanceStep}
+              />
+            )}
+            {activeStep === 'hours' && (
+              <Step2OpeningHours
+                branchId={branchId}
+                language={language}
+                colors={colors}
+                onSaved={handleSavedAndAdvance}
+                onSkip={advanceStep}
+              />
+            )}
+            {activeStep === 'menu' && (
+              <Step3FastMenu
+                restaurantId={restaurant.id}
+                branchId={branchId}
+                cuisine={restaurant.cuisine}
+                existingMenuCount={readiness?.menuItemCount ?? menuItems.length}
+                menuPhotoPercent={readiness?.menuPhotoPercent ?? 0}
+                language={language}
+                colors={colors}
+                onSaved={handleSavedAndAdvance}
+                onSkip={advanceStep}
+              />
+            )}
+            {activeStep === 'delivery' && (
+              <Step4DeliverySettings
+                branchId={branchId}
+                language={language}
+                colors={colors}
+                onSaved={handleSavedAndAdvance}
+                onSkip={advanceStep}
+              />
+            )}
+            {activeStep === 'payout' && (
+              <Step5PayoutSetup
+                restaurantId={restaurant.id}
+                restaurantName={restaurant.name}
+                ownerName={restaurant.ownerName}
+                language={language}
+                colors={colors}
+                onSaved={handleSavedAndAdvance}
+                onSkip={advanceStep}
+              />
+            )}
+            {activeStep === 'preview' && (
+              <Step6PreviewAndSubmit
+                restaurant={restaurant}
+                menuItems={menuItems}
+                readiness={readiness}
+                language={language}
+                colors={colors}
+                onSubmitToGoLive={async () => {
+                  await onSubmitToGoLive();
+                  onClose();
+                }}
+                onJumpToStep={(k) => setActiveStep(k)}
+              />
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+};

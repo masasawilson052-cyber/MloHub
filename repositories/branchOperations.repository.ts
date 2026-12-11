@@ -353,6 +353,31 @@ export class BranchOperationsRepository {
   }
 
   /**
+   * Confirms branch delivery pricing settings via secure MANAGE_RESTAURANT RPC.
+   */
+  public static async confirmBranchDeliveryPricing(params: {
+    branchId: string;
+    pricingMode: 'ROUTE_DISTANCE' | 'FIXED_ZONE';
+    baseFeeTzs: number;
+    minimumFeeTzs: number;
+    maxDeliveryDistanceMeters: number;
+  }): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { error } = await supabase.rpc('confirm_branch_delivery_pricing_secure', {
+      p_branch_id: params.branchId,
+      p_pricing_mode: params.pricingMode,
+      p_base_fee_tzs: Math.round(params.baseFeeTzs),
+      p_minimum_fee_tzs: Math.round(params.minimumFeeTzs),
+      p_max_delivery_distance_meters: Math.round(params.maxDeliveryDistanceMeters),
+    });
+    if (error) {
+      throw new Error(error.message || 'Failed to save delivery settings.');
+    }
+  }
+
+  /**
    * Upserts a restaurant-managed delivery zone.
    */
   public static async upsertDeliveryZone(

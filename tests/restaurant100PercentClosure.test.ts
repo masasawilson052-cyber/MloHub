@@ -226,7 +226,10 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n--- 5. Gate B: Submission -> Admin Approval -> PUBLISHED ---');
 
-  const adminDetailSrc = readRel('components/admin/RestaurantDetailAdmin.tsx');
+  const adminDetailSrc =
+    readRel('components/admin/RestaurantDetailAdmin.tsx') +
+    '\n' +
+    readDirRel('components/admin/launch-review');
 
   // 5.1: Merchant submit action invokes submitForLaunchReview (status becomes GO_LIVE_REVIEW)
   assert(

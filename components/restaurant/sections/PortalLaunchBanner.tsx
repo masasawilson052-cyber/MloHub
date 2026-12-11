@@ -12,6 +12,7 @@ interface Props {
   launchReadiness: RestaurantLaunchReadiness | null;
   launchReadinessLoading: boolean;
   onPublishRestaurant: () => void;
+  onOpenSetupWizard?: () => void;
   language: string;
   colors: ThemeColors;
   styles: PortalStyles;
@@ -23,6 +24,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
   launchReadiness,
   launchReadinessLoading,
   onPublishRestaurant,
+  onOpenSetupWizard,
   language,
   colors,
   styles,
@@ -135,26 +137,39 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             </Text>
           </View>
         ) : (
-          <TouchableOpacity
-            style={[
-              styles.publishActionBtn,
-              isPublishPrerequisitesMet && { backgroundColor: colors.success },
-              !isPublishPrerequisitesMet && { opacity: 0.5, backgroundColor: colors.textMuted },
-            ]}
-            onPress={onPublishRestaurant}
-            disabled={!isPublishPrerequisitesMet}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.publishActionBtnText}>
-              {activeRestaurant.launchStatus === 'CORRECTIONS_REQUIRED'
-                ? language === 'sw'
-                  ? 'Wasilisha Tena'
-                  : 'Resubmit Launch'
-                : language === 'sw'
-                ? 'Wasilisha Kuzindua'
-                : 'Submit for Launch'}
-            </Text>
-          </TouchableOpacity>
+          <View style={{ gap: 6, alignItems: 'flex-end' }}>
+            {onOpenSetupWizard && (
+              <TouchableOpacity
+                style={[styles.publishActionBtn, { backgroundColor: colors.primary }]}
+                onPress={onOpenSetupWizard}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.publishActionBtnText}>
+                  {language === 'sw' ? 'Fungua duka lako' : 'Open Setup Wizard'}
+                </Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={[
+                styles.publishActionBtn,
+                isPublishPrerequisitesMet && { backgroundColor: colors.success },
+                !isPublishPrerequisitesMet && { opacity: 0.5, backgroundColor: colors.textMuted },
+              ]}
+              onPress={onPublishRestaurant}
+              disabled={!isPublishPrerequisitesMet}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.publishActionBtnText}>
+                {activeRestaurant.launchStatus === 'CORRECTIONS_REQUIRED'
+                  ? language === 'sw'
+                    ? 'Wasilisha Tena'
+                    : 'Resubmit Launch'
+                  : language === 'sw'
+                  ? 'Wasilisha Kuzindua'
+                  : 'Submit for Launch'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
     </View>

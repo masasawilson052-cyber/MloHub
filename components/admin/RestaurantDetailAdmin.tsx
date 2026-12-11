@@ -15,7 +15,8 @@ import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { RestaurantEntity } from '../../db/types';
 import { RestaurantRepository } from '../../repositories';
 import { RestaurantLaunchReadiness } from '../../types/domain';
-import { RestaurantPayoutVerificationPanel } from './RestaurantPayoutVerificationPanel';
+import { LaunchReviewCards } from './launch-review/LaunchReviewCards';
+import { LaunchReviewDecisionBar } from './launch-review/LaunchReviewDecisionBar';
 
 import { useTheme } from '../../context/ThemeContext';
 
@@ -55,8 +56,6 @@ export const RestaurantDetailAdmin: React.FC<RestaurantDetailAdminProps> = ({
   const [suspendReason, setSuspendReason] = useState('');
   const [archiveMode, setArchiveMode] = useState(false);
   const [archiveReason, setArchiveReason] = useState('');
-  const [correctionsMode, setCorrectionsMode] = useState(false);
-  const [correctionsReason, setCorrectionsReason] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [readiness, setReadiness] = useState<RestaurantLaunchReadiness | null>(null);
   const [isLoadingReadiness, setIsLoadingReadiness] = useState(false);
@@ -88,110 +87,8 @@ export const RestaurantDetailAdmin: React.FC<RestaurantDetailAdminProps> = ({
     if (isProcessing) return;
     setSuspendMode(false);
     setArchiveMode(false);
-    setCorrectionsMode(false);
-    setCorrectionsReason('');
     setActionError(null);
     onClose();
-  };
-
-  const executeApproveLaunch = async () => {
-    if (!onApproveLaunch) return;
-    setIsProcessing(true);
-    setActionError(null);
-    try {
-      await onApproveLaunch(restaurant.id);
-      Alert.alert(
-        language === 'sw' ? 'Mgahawa Umezinduliwa!' : 'Restaurant Published!',
-        language === 'sw'
-          ? 'Mgahawa sasa umezinduliwa rasmi na unaonekana kwa wateja wote mtandaoni.'
-          : 'Restaurant has been officially published and is now live on the customer platform!'
-      );
-      onClose();
-    } catch (err: any) {
-      const msg = err?.message || 'Failed to approve launch.';
-      setActionError(msg);
-      Alert.alert(language === 'sw' ? 'Hitilafu ya Kuzindua' : 'Launch Approval Error', msg);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleApproveLaunch = async () => {
-    if (!onApproveLaunch) return;
-
-    // Check if readiness has blockers or is below 80%
-    const hasBlockers = Boolean(
-      readiness && (
-        !readiness?.canSubmitForReview ||
-        readiness.readinessPercent < 80 ||
-        (readiness.blockers && readiness.blockers.length > 0)
-      )
-    );
-
-    if (hasBlockers && readiness) {
-      const blockerList = readiness.blockers && readiness.blockers.length > 0
-        ? readiness.blockers.map((b) => `• ${b}`).join('\n')
-        : (language === 'sw'
-            ? `Alama ya utayari ni ${readiness.readinessPercent}%. Vigezo vyote havijatimia.`
-            : `Readiness score is ${readiness.readinessPercent}%. Not all criteria are met.`);
-
-      Alert.alert(
-        language === 'sw' ? 'Tahadhari ya Utayari (Gate B)' : 'Launch Readiness Incomplete',
-        language === 'sw'
-          ? `Mgahawa huu haujakamilisha vigezo vyote vya uzinduzi:\n\n${blockerList}\n\nKama Msimamizi Mkuu wa jukwaa, je, unataka kupuuza vizuizi hivi na kuidhinisha mgahawa huu uzinduliwe mtandaoni moja kwa moja?`
-          : `This vendor has not fulfilled all readiness criteria:\n\n${blockerList}\n\nAs Platform Administrator, do you want to override and approve launch now?`,
-        [
-          { text: language === 'sw' ? 'Ghairi' : 'Cancel', style: 'cancel' },
-          {
-            text: language === 'sw' ? 'Idhinisha Barabara (Override)' : 'Override & Approve',
-            style: 'default',
-            onPress: () => executeApproveLaunch(),
-          },
-        ]
-      );
-      return;
-    }
-
-    Alert.alert(
-      language === 'sw' ? 'Thibitisha Kuzindua Mgahawa' : 'Confirm Launch Approval',
-      language === 'sw'
-        ? `Je, una uhakika unataka kuidhinisha uzinduzi wa "${restaurant.name}"? Mgahawa huu utakuwa hewani mara moja na wateja wataweza kuagiza sasa.`
-        : `Are you sure you want to approve Gate B launch for "${restaurant.name}"? The store will go live immediately on the customer platform.`,
-      [
-        { text: language === 'sw' ? 'Ghairi' : 'Cancel', style: 'cancel' },
-        {
-          text: language === 'sw' ? 'Idhinisha Sasa' : 'Approve Launch',
-          style: 'default',
-          onPress: () => executeApproveLaunch(),
-        },
-      ]
-    );
-  };
-
-  const handleConfirmCorrections = async () => {
-    if (!onRequestLaunchCorrections) return;
-    if (!correctionsReason.trim()) {
-      Alert.alert('Reason Required', 'Please specify what corrections the merchant must make.');
-      return;
-    }
-    setIsProcessing(true);
-    setActionError(null);
-    try {
-      await onRequestLaunchCorrections(restaurant.id, correctionsReason.trim());
-      setCorrectionsMode(false);
-      setCorrectionsReason('');
-      Alert.alert(
-        language === 'sw' ? 'Marekebisho Yameombwa' : 'Corrections Requested',
-        language === 'sw'
-          ? 'Marekebisho yatumwa kwa muuzaji kikamilifu.'
-          : 'Correction instructions sent to merchant successfully.'
-      );
-      onClose();
-    } catch (err: any) {
-      setActionError(err?.message || 'Failed to request corrections.');
-    } finally {
-      setIsProcessing(false);
-    }
   };
 
   const handleConfirmSuspend = async () => {
@@ -341,202 +238,28 @@ export const RestaurantDetailAdmin: React.FC<RestaurantDetailAdminProps> = ({
               </View>
             )}
 
-            {/* Gate B Store Launch Review Card */}
+            {/* Gate B Store Launch Review (4-Card Layout matching Prompt 28) */}
             {(restaurant.launchStatus || (restaurant as any).launch_status) && (
-              <View style={[styles.cardSection, { borderColor: colors.success, backgroundColor: colors.successSoft }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Ionicons name="rocket-outline" size={18} color={colors.success} />
-                    <Text style={{ fontSize: 13, fontWeight: '800', color: colors.success }}>
-                      Gate B Store Launch Status
-                    </Text>
-                  </View>
-                  <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.success, borderWidth: 1 }]}>
-                    <Text style={[styles.pillText, { color: colors.success, fontWeight: '800' }]}>
-                      {restaurant.launchStatus || (restaurant as any).launch_status || 'SETUP_REQUIRED'}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Payout Destination Verification Panel inside Gate B area */}
-                <RestaurantPayoutVerificationPanel
-                  restaurantId={restaurant.id}
-                  onStatusChanged={fetchReadiness}
+              <View style={{ gap: 8 }}>
+                <LaunchReviewCards
+                  restaurant={restaurant}
+                  readiness={readiness}
+                  loading={isLoadingReadiness}
+                  language={language}
+                  colors={colors}
+                  onRefreshReadiness={() => void fetchReadiness()}
                 />
-
-                {/* Authoritative Server Launch Readiness Checklist */}
-                <View style={{ backgroundColor: colors.card, padding: 12, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, gap: 8, marginTop: 8 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.textPrimary }}>
-                      STORE LAUNCH READINESS CHECKLIST
-                    </Text>
-                    {isLoadingReadiness ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
-                    ) : readiness ? (
-                      <Text style={{ fontSize: 12, fontWeight: '800', color: readiness.canSubmitForReview ? colors.success : colors.warning }}>
-                        Readiness: {readiness.readinessPercent}%
-                      </Text>
-                    ) : null}
-                  </View>
-
-                  {readiness ? (
-                    <View style={{ gap: 5 }}>
-                      {[
-                        { label: 'Business documents', met: readiness.businessVerified ?? readiness.criteria?.hasVerificationDoc },
-                        { label: 'Active branch', met: readiness.hasActiveBranch ?? readiness.criteria?.hasActiveBranch },
-                        { label: 'Exact location', met: readiness.branchHasCoordinates ?? readiness.criteria?.hasAddress },
-                        { label: 'Opening hours', met: readiness.hasOpeningHours ?? readiness.criteria?.hasOperatingHours },
-                        {
-                          label: 'Storefront image',
-                          met: Boolean(
-                            readiness.hasStorefrontImage ||
-                            readiness.criteria?.hasGalleryPhotos ||
-                            restaurant.coverImageUrl ||
-                            (restaurant.foodSpotPhotos && restaurant.foodSpotPhotos.length > 0)
-                          ),
-                        },
-                        {
-                          label: 'Verified owner phone',
-                          met: Boolean(
-                            readiness.hasVerifiedContact ||
-                            readiness.criteria?.hasPhone ||
-                            restaurant.phone ||
-                            restaurant.payoutPhoneNumber ||
-                            restaurant.ownerPhone ||
-                            ((restaurant as any)?.branches && (restaurant as any).branches.some((b: any) => Boolean(b.phone)))
-                          ),
-                        },
-                        { label: 'Menu', met: readiness.hasMenu ?? (readiness.criteria?.hasValidMenuItem && readiness.criteria?.hasPricedItem) },
-                        { label: 'Payout destination', met: readiness.hasPayoutDestination ?? readiness.criteria?.hasPayoutConfigured },
-                        { label: 'Delivery configuration', met: readiness.deliveryConfigured ?? readiness.criteria?.hasAddress },
-                      ].map((item, idx) => (
-                        <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 2 }}>
-                          <Text style={{ fontSize: 12, color: colors.textPrimary }}>{item.label}</Text>
-                          <Text style={{ fontSize: 12, fontWeight: '800', color: item.met ? colors.success : colors.danger }}>
-                            {item.met ? '✓' : '✕'}
-                          </Text>
-                        </View>
-                      ))}
-
-                      {readiness.blockers && readiness.blockers.length > 0 && (
-                        <View style={{ backgroundColor: colors.dangerSoft, padding: 8, borderRadius: Radii.sm, marginTop: 4, gap: 2 }}>
-                          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.danger }}>
-                            Launch Blockers:
-                          </Text>
-                          {readiness.blockers.map((b, idx) => (
-                            <Text key={idx} style={{ fontSize: 10.5, color: colors.danger }}>• {b}</Text>
-                          ))}
-                        </View>
-                      )}
-                    </View>
-                  ) : (
-                    <Text style={{ fontSize: 11, color: colors.textSecondary, fontStyle: 'italic' }}>
-                      {isLoadingReadiness ? 'Evaluating 12 launch readiness criteria...' : 'Unable to retrieve server readiness report.'}
-                    </Text>
-                  )}
-                </View>
-
-                {!restaurant.isPublished && !correctionsMode && (
-                  <View style={{ marginTop: 8, gap: 6 }}>
-                    <Text style={{ fontSize: 12, color: colors.textPrimary, lineHeight: 16 }}>
-                      {readiness?.canSubmitForReview
-                        ? 'This vendor has fulfilled all launch prerequisites and is ready for Administrator Gate B Launch Approval.'
-                        : 'Review this vendor for Administrator Gate B Launch Approval. Approval requires AAL2 MFA clearance and publishes the store to Dar es Salaam diners.'}
-                    </Text>
-                    <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-                      {onRequestLaunchCorrections && (
-                        <TouchableOpacity
-                          style={{
-                            flex: 1,
-                            paddingVertical: 10,
-                            borderRadius: Radii.md,
-                            backgroundColor: colors.card,
-                            borderWidth: 1,
-                            borderColor: colors.border,
-                            alignItems: 'center',
-                          }}
-                          onPress={() => setCorrectionsMode(true)}
-                          disabled={isProcessing}
-                        >
-                          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
-                            Request Corrections
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                      {onApproveLaunch && (
-                        <TouchableOpacity
-                          style={[
-                            {
-                              flex: 1.5,
-                              paddingVertical: 10,
-                              borderRadius: Radii.md,
-                              backgroundColor: colors.success,
-                              flexDirection: 'row',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              gap: 6,
-                            },
-                            isProcessing && {
-                              opacity: 0.5,
-                              backgroundColor: colors.textMuted,
-                            },
-                          ]}
-                          onPress={handleApproveLaunch}
-                          disabled={isProcessing}
-                        >
-                          {isProcessing ? (
-                            <ActivityIndicator size="small" color={colors.onPrimary} />
-                          ) : (
-                            <>
-                              <Ionicons name="checkmark-done-circle" size={16} color={colors.onPrimary} />
-                              <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
-                                Approve Launch (Gate B)
-                              </Text>
-                            </>
-                          )}
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                    {actionError && (
-                      <View style={[styles.inlineErrorBox, { marginTop: 8 }]}>
-                        <Ionicons name="alert-circle" size={16} color={colors.danger} />
-                        <Text style={styles.inlineErrorText}>{actionError}</Text>
-                      </View>
-                    )}
-                  </View>
-                )}
-
-                {correctionsMode && (
-                  <View style={{ marginTop: 8, gap: 6 }}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
-                      Instructions / Corrections Required:
-                    </Text>
-                    <TextInput
-                      style={[styles.textInput, { backgroundColor: colors.card }]}
-                      placeholder="e.g. Please update branch operating hours and add high-res photos..."
-                      value={correctionsReason}
-                      onChangeText={setCorrectionsReason}
-                      multiline
-                      numberOfLines={3}
-                    />
-                    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-                      <TouchableOpacity
-                        style={[styles.promptCancelBtn, { paddingVertical: 8, paddingHorizontal: 14 }]}
-                        onPress={() => setCorrectionsMode(false)}
-                        disabled={isProcessing}
-                      >
-                        <Text style={styles.promptCancelText}>Cancel</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={[styles.promptDeleteConfirmBtn, { backgroundColor: colors.primary, paddingVertical: 8, paddingHorizontal: 14 }]}
-                        onPress={handleConfirmCorrections}
-                        disabled={isProcessing}
-                      >
-                        <Text style={styles.promptConfirmText}>Send Corrections</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
+                <LaunchReviewDecisionBar
+                  restaurantId={restaurant.id}
+                  restaurantName={restaurant.name}
+                  isPublished={restaurant.isPublished}
+                  readiness={readiness}
+                  language={language}
+                  colors={colors}
+                  onApproveLaunch={onApproveLaunch}
+                  onRequestLaunchCorrections={onRequestLaunchCorrections}
+                  onDone={onClose}
+                />
               </View>
             )}
 
