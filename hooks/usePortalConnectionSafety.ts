@@ -53,7 +53,8 @@ export function usePortalConnectionSafety(params: {
     };
     const handleOnline = () => {
       setIsBrowserOffline(false);
-      onReconnectRealtime?.();
+      // RealtimeService's connection monitor handles socket reconnection & single resync;
+      // avoid calling onReconnectRealtime() here so channels are not torn down unnecessarily.
       void runSync();
     };
 
@@ -63,7 +64,7 @@ export function usePortalConnectionSafety(params: {
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('online', handleOnline);
     };
-  }, [onReconnectRealtime, runSync]);
+  }, [runSync]);
 
   // Resync immediately whenever connection transitions from offline -> online
   useEffect(() => {

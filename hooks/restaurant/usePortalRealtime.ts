@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { RealtimeService } from '../../services/RealtimeService';
 import { RealtimeStatus } from '../../components/restaurant';
@@ -33,12 +33,21 @@ export function usePortalRealtime({
   );
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const loadWorkspaceRef = useRef(loadRestaurantWorkspace);
+  loadWorkspaceRef.current = loadRestaurantWorkspace;
+  const refreshReadinessRef = useRef(refreshLaunchReadiness);
+  refreshReadinessRef.current = refreshLaunchReadiness;
+  const showToastRef = useRef(showToast);
+  showToastRef.current = showToast;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   useEffect(() => {
     let isMounted = true;
 
     const poller = createPortalFallbackPoller({
       onPoll: () => {
-        if (isMounted) void loadRestaurantWorkspace();
+        if (isMounted) void loadWorkspaceRef.current();
       },
       graceMs: 15_000,
       intervalMs: 20_000,
@@ -46,17 +55,17 @@ export function usePortalRealtime({
 
     const handleRealtimeEvent = (payload?: any) => {
       if (!isMounted) return;
-      void loadRestaurantWorkspace();
+      void loadWorkspaceRef.current();
       if (payload?.eventType === 'CUSTOM_MEAL_CREATED') {
-        showToast({ message: t('portalNewCustomMealToast'), type: 'info' });
+        showToastRef.current({ message: tRef.current('portalNewCustomMealToast'), type: 'info' });
       }
       if (
         payload?.action === 'PUBLISHED' ||
         payload?.data?.is_published === true ||
         payload?.data?.launch_status === 'PUBLISHED'
       ) {
-        refreshLaunchReadiness().catch(() => {});
-        showToast({ message: t('portalStoreApprovedLive'), type: 'success' });
+        refreshReadinessRef.current().catch(() => {});
+        showToastRef.current({ message: tRef.current('portalStoreApprovedLive'), type: 'success' });
       }
     };
 
@@ -68,7 +77,7 @@ export function usePortalRealtime({
     });
 
     const unsubscribeResync = RealtimeService.registerResyncCallback(`rest_portal_${restaurantId}`, () => {
-      if (isMounted) void loadRestaurantWorkspace();
+      if (isMounted) void loadWorkspaceRef.current();
     });
 
     const unsubscribeOrders = RealtimeEventEngine.subscribe('orders:*', handleRealtimeEvent);
@@ -96,7 +105,7 @@ export function usePortalRealtime({
       unsubscribeReservations();
       unsubscribeCustomMeals();
     };
-  }, [restaurantId, loadRestaurantWorkspace, refreshLaunchReadiness, showToast, t]);
+  }, [restaurantId]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);

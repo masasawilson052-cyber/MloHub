@@ -133,7 +133,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         BranchRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         MenuRepository.listCategories(activeRestaurant.id).catch(() => []),
         MenuRepository.listItems(activeRestaurant.id).catch(() => []),
-        OrderRepository.listOrdersForRestaurant(activeRestaurant.id).catch(() => []),
+        OrderRepository.listOrdersForRestaurant(activeRestaurant.id).catch(() => null),
         ReservationRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         PaymentRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
         ReviewRepository.listForRestaurant(activeRestaurant.id).catch(() => []),
@@ -166,7 +166,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
       if (fetchedBranches.length > 0 && !selectedBranchId) setSelectedBranchId(fetchedBranches[0].id);
       setCategories(fetchedCategories);
       setMenuItems(fetchedItems);
-      setDomainOrders(fetchedOrders);
+      if (fetchedOrders !== null) setDomainOrders(fetchedOrders);
       setReservations(fetchedReservations);
       setPayments(fetchedPayments);
       setReviews(fetchedReviews);

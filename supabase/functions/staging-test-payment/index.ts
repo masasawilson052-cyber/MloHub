@@ -177,8 +177,6 @@ Deno.serve(async (req: Request) => {
     headers: {
       'Content-Type': 'application/json',
       'x-clickpesa-signature': signature,
-      Authorization: `Bearer ${serviceRoleKey}`,
-      apikey: anonKey,
     },
     body: rawBody,
   });
