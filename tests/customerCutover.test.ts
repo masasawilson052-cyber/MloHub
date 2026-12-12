@@ -70,8 +70,8 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion A2: index.tsx does not fallback to RESTAURANTS constant'
   );
   assert(
-    sources.index.includes('EmptyState') && sources.index.includes('dbRestaurants.slice(0, 3)'),
-    'Criterion A3: index.tsx renders real dbRestaurants and honest EmptyState'
+    sources.index.includes('EmptyState') && sources.index.includes('useHomeFeed'),
+    'Criterion A3: index.tsx renders server-side homeFeed and honest EmptyState'
   );
 
   // ==========================================================================
@@ -83,8 +83,8 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion B1: explore.tsx does not import RESTAURANTS from constants/data'
   );
   assert(
-    sources.explore.includes('restaurants={restaurants as any}'),
-    'Criterion B2: explore.tsx passes real restaurants from DbContext to GoogleMapView'
+    sources.explore.includes('useDiscoveryFeed') && sources.explore.includes('restaurants={mapRestaurants as any}'),
+    'Criterion B2: explore.tsx passes live discovery feed branches to GoogleMapView'
   );
 
   // ==========================================================================

@@ -1,193 +1,193 @@
-import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { NewRestaurantNearYou } from '../../types/domain';
-import { Radii, Spacing } from '../../constants/theme';
+import { DiscoveryFeedItem } from '../../types/discoveryFeed';
+import { formatDistanceLabel } from '../../repositories/discoveryFeed.repository';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { ThemeColors } from '../../theme/palettes';
+import { Spacing } from '../../theme/spacing';
+import { Radii } from '../../theme/radius';
+import { Typography } from '../../theme/typography';
+import { Card } from '../ui/Card';
+import { Badge } from '../ui/Badge';
+import { SectionHeader } from '../ui/SectionHeader';
 import { FoodImage } from '../ui/FoodImage';
 
 interface Props {
-  restaurants: NewRestaurantNearYou[];
-  language: 'en' | 'sw';
+  restaurants: DiscoveryFeedItem[];
 }
 
-export const NewNearYouRow: React.FC<Props> = ({ restaurants, language }) => {
+export const NewNearYouRow: React.FC<Props> = ({ restaurants }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
-  const isSw = language === 'sw';
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (!restaurants || restaurants.length === 0) return null;
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={[styles.eyebrow, { color: colors.info }]}>
-            {isSw ? 'MIPYA KWENYE MLOHUB' : 'NEW ON MLOHUB'}
-          </Text>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {isSw ? 'Mipya karibu nawe' : 'New near you'}
-          </Text>
-        </View>
-      </View>
+      <SectionHeader
+        title={t('discoveryNewNearYouTitle')}
+        subtitle={t('discoveryNewNearYouEyebrow')}
+        style={styles.sectionHeader}
+      />
 
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.rowContent}
       >
-        {restaurants.map((r) => (
-          <TouchableOpacity
-            key={r.restaurantId}
-            style={[
-              styles.card,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-            activeOpacity={0.86}
-            onPress={() => router.push(`/restaurant/${r.restaurantId}` as any)}
-          >
-            <View style={[styles.imageWrap, { backgroundColor: colors.surface }]}>
-              {r.coverImageUrl ? (
-                <FoodImage
-                  source={r.coverImageUrl}
-                  cardSource={r.coverCardUrl}
-                  targetWidth={400}
-                  style={StyleSheet.absoluteFill}
-                  alt={r.restaurantName}
-                />
-              ) : (
-                <View style={styles.fallbackIcon}>
-                  <Ionicons name="storefront-outline" size={28} color={colors.textMuted} />
-                </View>
-              )}
-              <View style={[styles.newPill, { backgroundColor: colors.info }]}>
-                <Text style={[styles.newPillText, { color: colors.onPrimary }]}>
-                  {isSw ? 'Mpya' : 'New'}
-                </Text>
-              </View>
-              {r.distanceKm != null && (
-                <View style={styles.distPill}>
-                  <Text style={styles.distPillText}>{r.distanceKm.toFixed(1)} km</Text>
-                </View>
-              )}
-            </View>
+        {restaurants.map((r) => {
+          const distanceText = formatDistanceLabel(r.distanceM);
+          const etaText = t('discoveryEtaWindow')
+            .replace('{min}', String(r.etaMin))
+            .replace('{max}', String(r.etaMax));
 
-            <View style={styles.body}>
-              <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
-                {r.restaurantName}
-              </Text>
-              <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
-                {[r.cuisine, r.neighborhood].filter(Boolean).join(' • ')}
-              </Text>
-              <View style={styles.footer}>
-                <Text style={[styles.prep, { color: colors.textMuted }]}>
-                  ⏱ {r.estimatedPrepTimeMinutes} {isSw ? 'dak' : 'min'}
-                </Text>
-                {r.minPriceTzs > 0 ? (
-                  <Text style={[styles.price, { color: colors.primary }]}>
-                    TZS {r.minPriceTzs.toLocaleString()}+
-                  </Text>
+          return (
+            <Card
+              key={r.branchId || r.restaurantId}
+              variant="elevated"
+              padding="none"
+              style={styles.card}
+              onPress={() => router.push(`/restaurant/${r.restaurantId}` as any)}
+            >
+              <View style={styles.imageWrap}>
+                {r.coverImageUrl ? (
+                  <FoodImage
+                    source={r.coverImageUrl}
+                    cardSource={r.coverCardUrl || undefined}
+                    targetWidth={400}
+                    style={StyleSheet.absoluteFill}
+                    alt={r.restaurantName}
+                  />
+                ) : (
+                  <View style={styles.fallbackIcon}>
+                    <Ionicons name="storefront-outline" size={28} color={colors.textMuted} />
+                  </View>
+                )}
+
+                <View style={styles.badgeTopLeft}>
+                  <Badge label={t('discoveryBadgeNew')} variant="info" size="sm" />
+                </View>
+
+                {distanceText ? (
+                  <View style={styles.distPill}>
+                    <Ionicons name="location-outline" size={11} color={colors.textPrimary} />
+                    <Text style={styles.distPillText}>{distanceText}</Text>
+                  </View>
                 ) : null}
               </View>
-            </View>
-          </TouchableOpacity>
-        ))}
+
+              <View style={styles.body}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {r.restaurantName}
+                </Text>
+                <Text style={styles.meta} numberOfLines={1}>
+                  {[r.cuisine, r.areaLabel].filter(Boolean).join(' • ')}
+                </Text>
+                <View style={styles.footer}>
+                  <View style={styles.metaItem}>
+                    <Ionicons name="time-outline" size={13} color={colors.textSecondary} />
+                    <Text style={styles.prep}>{etaText}</Text>
+                  </View>
+                  {r.minPriceTzs != null && r.minPriceTzs > 0 ? (
+                    <Text style={styles.price}>
+                      {t('discoveryMealsFrom').replace('{amount}', r.minPriceTzs.toLocaleString())}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            </Card>
+          );
+        })}
       </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  wrapper: {
-    marginBottom: Spacing.xl,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginBottom: Spacing.sm,
-  },
-  eyebrow: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  title: {
-    fontSize: 19,
-    fontWeight: '900',
-    marginTop: 2,
-  },
-  rowContent: {
-    gap: 12,
-    paddingRight: 8,
-  },
-  card: {
-    width: 224,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  imageWrap: {
-    height: 112,
-    width: '100%',
-    position: 'relative',
-  },
-  fallbackIcon: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  newPill: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radii.full,
-  },
-  newPillText: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-  },
-  distPill: {
-    position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: Radii.full,
-  },
-  distPillText: {
-    color: '#FFFFFF',
-    fontSize: 10.5,
-    fontWeight: '700',
-  },
-  body: {
-    padding: 10,
-    gap: 4,
-  },
-  name: {
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  meta: {
-    fontSize: 12,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  prep: {
-    fontSize: 11.5,
-    fontWeight: '600',
-  },
-  price: {
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrapper: {
+      marginBottom: Spacing.xl,
+    },
+    sectionHeader: {
+      paddingHorizontal: 0,
+    },
+    rowContent: {
+      gap: Spacing.sm + 4,
+      paddingRight: Spacing.sm,
+    },
+    card: {
+      width: 232,
+      overflow: 'hidden',
+    },
+    imageWrap: {
+      height: 112,
+      width: '100%',
+      backgroundColor: colors.surfaceMuted,
+      position: 'relative',
+    },
+    fallbackIcon: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badgeTopLeft: {
+      position: 'absolute',
+      top: Spacing.xs + 2,
+      left: Spacing.xs + 2,
+    },
+    distPill: {
+      position: 'absolute',
+      bottom: Spacing.xs + 2,
+      right: Spacing.xs + 2,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      paddingHorizontal: Spacing.xs + 2,
+      paddingVertical: 2,
+      borderRadius: Radii.full,
+      backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    distPillText: {
+      ...Typography.labelSmall,
+      color: colors.textPrimary,
+    },
+    body: {
+      padding: Spacing.sm + 2,
+      gap: Spacing.xxs + 2,
+    },
+    name: {
+      ...Typography.heading3,
+      color: colors.textPrimary,
+    },
+    meta: {
+      ...Typography.bodySmall,
+      color: colors.textSecondary,
+    },
+    footer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: Spacing.xxs,
+      gap: Spacing.xs,
+    },
+    metaItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+    },
+    prep: {
+      ...Typography.labelSmall,
+      color: colors.textSecondary,
+    },
+    price: {
+      ...Typography.labelLarge,
+      color: colors.primary,
+    },
+  });

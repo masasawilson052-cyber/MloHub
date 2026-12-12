@@ -17,8 +17,7 @@ export const ACTIVE_LOCATION_STORAGE_KEY = '@mlohub_customer_active_location';
 
 export const DEFAULT_DAR_LOCATION: CustomerLocationState = {
   cityName: 'Dar es Salaam',
-  serviceAreaName: 'Mikocheni',
-  source: 'MANUAL_AREA',
+  source: 'NONE',
 };
 
 export interface GeoAreaCandidate {

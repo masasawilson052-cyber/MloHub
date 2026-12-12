@@ -3,6 +3,8 @@ import { Platform } from 'react-native';
 
 const RESTAURANTS_CACHE_KEY = '@mlohub_cache_restaurants_v1';
 const MENU_CACHE_PREFIX = '@mlohub_cache_menu_v1_';
+const HOME_FEED_CACHE_PREFIX = '@mlohub_cache_home_feed_v1_';
+const DISCOVERY_FEED_CACHE_PREFIX = '@mlohub_cache_discovery_feed_v1_';
 
 export interface CachedEnvelope<T> {
   data: T;
@@ -60,6 +62,48 @@ export class OfflineCacheService {
   public static async getMenu<T>(restaurantId: string): Promise<CachedEnvelope<T> | null> {
     if (!restaurantId) return null;
     const raw = await readItem(`${MENU_CACHE_PREFIX}${restaurantId}`);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as CachedEnvelope<T>;
+      if (parsed?.data && typeof parsed?.updatedAt === 'number') {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  public static async saveHomeFeed<T>(cacheKey: string, payload: T): Promise<void> {
+    if (!cacheKey || !payload) return;
+    const envelope: CachedEnvelope<T> = { data: payload, updatedAt: Date.now() };
+    await writeItem(`${HOME_FEED_CACHE_PREFIX}${cacheKey}`, JSON.stringify(envelope));
+  }
+
+  public static async getHomeFeed<T>(cacheKey: string): Promise<CachedEnvelope<T> | null> {
+    if (!cacheKey) return null;
+    const raw = await readItem(`${HOME_FEED_CACHE_PREFIX}${cacheKey}`);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as CachedEnvelope<T>;
+      if (parsed?.data && typeof parsed?.updatedAt === 'number') {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  public static async saveDiscoveryFeed<T>(cacheKey: string, payload: T): Promise<void> {
+    if (!cacheKey || !payload) return;
+    const envelope: CachedEnvelope<T> = { data: payload, updatedAt: Date.now() };
+    await writeItem(`${DISCOVERY_FEED_CACHE_PREFIX}${cacheKey}`, JSON.stringify(envelope));
+  }
+
+  public static async getDiscoveryFeed<T>(cacheKey: string): Promise<CachedEnvelope<T> | null> {
+    if (!cacheKey) return null;
+    const raw = await readItem(`${DISCOVERY_FEED_CACHE_PREFIX}${cacheKey}`);
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw) as CachedEnvelope<T>;

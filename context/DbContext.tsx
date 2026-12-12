@@ -313,9 +313,18 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
           return;
         }
 
-        // 1. Authoritative Customer-Visible Restaurants (Phase 16)
-        const restaurants = await RestaurantRepository.list({ customerVisibleOnly: true });
-        setCloudRestaurants((restaurants || []).map(mapDomainRestaurantToEntity));
+        // 1. Skip eager full-catalog restaurant preload on Home, Explore, and Admin
+        //    (Home & Explore read directly from get_home_feed / get_discovery_feed RPCs).
+        const pathname = typeof window !== 'undefined' ? window.location?.pathname || '/' : '';
+        const skipCatalogPreload =
+          pathname === '/' ||
+          pathname === '/explore' ||
+          pathname.startsWith('/(tabs)/explore') ||
+          pathname.startsWith('/restaurant-portal');
+        if (!skipCatalogPreload) {
+          const restaurants = await RestaurantRepository.list({ customerVisibleOnly: true });
+          setCloudRestaurants((restaurants || []).map(mapDomainRestaurantToEntity));
+        }
 
         // 2. Client preference for onboarding completion
         const onboardingPref = await getClientPreference(ONBOARDING_PREF_KEY);

@@ -71,6 +71,7 @@ import { runOrderTrackingTestSuite } from './orderTracking.test';
 import { runCustomerUxFlowsTestSuite } from './customerUxFlows.test';
 import { runPortalI18nParityTests } from './portalI18nParity.test';
 import { runP02StagingRealTests } from './p02StagingReal.test';
+import { runP11DiscoveryFeedTests } from './p11DiscoveryFeed.test';
 
 
 let passed = 0;
@@ -866,6 +867,11 @@ async function runMasterTestSuite() {
   const p02Res = await runP02StagingRealTests();
   passed += p02Res.passed;
   failed += p02Res.failed;
+
+  // Prompt P1-1: Discovery feed helpers, real defaults & EN/SW i18n parity
+  const p11Res = await runP11DiscoveryFeedTests();
+  passed += p11Res.passed;
+  failed += p11Res.failed;
 
   // Final Results
   console.log('\n================================================================');

@@ -281,6 +281,23 @@ async function main() {
     }
     branchIds[r.id] = branchId;
 
+    // Confirmed route-distance delivery pricing (8 km radius)
+    await admin.from('branch_delivery_pricing').upsert(
+      {
+        branch_id: branchId,
+        pricing_mode: 'ROUTE_DISTANCE',
+        base_fee_tzs: r.deliveryZones[0]?.feeTzs ?? 2000,
+        included_distance_meters: 2000,
+        billing_increment_meters: 1000,
+        fee_per_increment_tzs: 500,
+        minimum_fee_tzs: r.deliveryZones[0]?.feeTzs ?? 2000,
+        maximum_fee_tzs: 12000,
+        max_delivery_distance_meters: 8000,
+        configuration_confirmed: true,
+      },
+      { onConflict: 'branch_id' }
+    );
+
     // Delivery zones
     for (const z of r.deliveryZones) {
       await admin.from('branch_delivery_zones').upsert(

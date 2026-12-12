@@ -6,11 +6,13 @@ import { SIGNUP_EN } from '../i18n/signup.en';
 import { SIGNUP_SW } from '../i18n/signup.sw';
 import { ADMIN_EN, AdminTranslations } from '../i18n/admin.en';
 import { ADMIN_SW } from '../i18n/admin.sw';
+import { DISCOVERY_EN, DiscoveryTranslations } from '../i18n/discovery.en';
+import { DISCOVERY_SW } from '../i18n/discovery.sw';
 
 export type SignupTranslations = Record<keyof typeof SIGNUP_EN, string>;
 export type Language = 'en' | 'sw';
 
-export interface Translations extends PortalTranslations, SignupTranslations, AdminTranslations {
+export interface Translations extends PortalTranslations, SignupTranslations, AdminTranslations, DiscoveryTranslations {
   // Tabs
   tabHome: string;
   tabExplore: string;
@@ -533,6 +535,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     ...portalEn,
     ...SIGNUP_EN,
     ...ADMIN_EN,
+    ...DISCOVERY_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',
@@ -1053,6 +1056,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     ...portalSw,
     ...SIGNUP_SW,
     ...ADMIN_SW,
+    ...DISCOVERY_SW,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',
