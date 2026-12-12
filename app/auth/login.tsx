@@ -645,38 +645,5 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
     color: colors.primary,
   },
-  demoBox: {
-    marginTop: Spacing.xl,
-    padding: Spacing.md,
-    backgroundColor: colors.appBackground,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  demoTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-  },
-  demoButtonsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  demoPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: Radii.sm,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-  },
-  demoPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
 });
 let styles = createStyles(lightColors);

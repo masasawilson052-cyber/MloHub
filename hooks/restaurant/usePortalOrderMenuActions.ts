@@ -163,12 +163,27 @@ export function usePortalOrderMenuActions({
   );
 
   const handleSaveMenuItem = useCallback(
-    async (savedItem: Partial<MenuItem>, overrides?: BranchPriceOverride[], modifiers?: MenuModifierGroup[]) => {
+    async (
+      savedItem: Partial<MenuItem>,
+      overrides?: BranchPriceOverride[],
+      modifiers?: MenuModifierGroup[],
+      options?: { confirmLargePriceChange?: boolean }
+    ) => {
       try {
         let targetItemId: string;
         if (editingItem) {
           targetItemId = editingItem.id;
-          await MenuRepository.updateItem(editingItem.id, savedItem);
+          const nextPrice = savedItem.priceTzs ?? savedItem.basePrice;
+          const currentPrice = editingItem.priceTzs ?? editingItem.basePrice;
+          if (nextPrice !== undefined && nextPrice !== currentPrice) {
+            await MenuRepository.updateItemBasePriceSecure(
+              editingItem.id,
+              nextPrice,
+              Boolean(options?.confirmLargePriceChange)
+            );
+          }
+          const { priceTzs: _p, basePrice: _bp, ...nonPriceUpdates } = savedItem;
+          await MenuRepository.updateItem(editingItem.id, nonPriceUpdates);
         } else {
           const created = await MenuRepository.createItem({ ...savedItem, restaurantId });
           targetItemId = created.id;
@@ -188,7 +203,9 @@ export function usePortalOrderMenuActions({
         onCloseEditor();
         showToast({ message: t('portalMenuSaved'), type: 'success' });
       } catch (e: any) {
-        showToast({ message: e?.message || t('portalMenuSaveFailed'), type: 'error' });
+        if (!String(e?.message || '').includes('LARGE_PRICE_CHANGE_CONFIRMATION_REQUIRED')) {
+          showToast({ message: e?.message || t('portalMenuSaveFailed'), type: 'error' });
+        }
         throw e;
       }
     },

@@ -6,6 +6,15 @@ import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantApplication, RestaurantStoreEvidence } from '../../../types/domain';
 import { GoogleMapView } from '../../GoogleMapView';
 import { computeApplicationWaitSla } from './reviewReasons';
+import { normalizeTanzaniaPhone } from '../../../services/RestaurantSignupOtpService';
+import { useLanguage } from '../../../context/LanguageContext';
+
+export function isApplicationPhoneVerified(app: Pick<RestaurantApplication, 'ownerPhone' | 'phoneVerifiedAt' | 'verifiedPhone'>): boolean {
+  if (!app.phoneVerifiedAt || !app.verifiedPhone || !app.ownerPhone) return false;
+  const normOwner = normalizeTanzaniaPhone(app.ownerPhone) || app.ownerPhone.trim();
+  const normVerified = normalizeTanzaniaPhone(app.verifiedPhone) || app.verifiedPhone.trim();
+  return Boolean(normOwner && normVerified && normOwner === normVerified);
+}
 
 interface Props {
   application: RestaurantApplication;
@@ -20,6 +29,8 @@ export const ReviewOverviewCards: React.FC<Props> = ({
   language,
   colors,
 }) => {
+  const { t } = useLanguage();
+  const phoneVerified = isApplicationPhoneVerified(application);
   const sla = computeApplicationWaitSla(application.submittedAt || application.createdAt);
   const slaColor =
     sla.severity === 'danger'
@@ -84,7 +95,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textPrimary }}>
             {application.ownerPhone || '—'}
           </Text>
-          {application.phoneVerifiedAt ? (
+          {phoneVerified ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -98,12 +109,12 @@ export const ReviewOverviewCards: React.FC<Props> = ({
             >
               <Ionicons name="checkmark-circle" size={13} color={colors.success} />
               <Text style={{ fontSize: 11, fontWeight: '700', color: colors.success }}>
-                {language === 'sw' ? 'Simu imethibitishwa' : 'Phone verified'}
+                {t('adminPhoneVerified')}
               </Text>
             </View>
           ) : (
             <Text style={{ fontSize: 11, fontWeight: '700', color: colors.warning }}>
-              {language === 'sw' ? 'Haijathibitishwa' : 'Not verified'}
+              {t('adminPhoneNotVerified')}
             </Text>
           )}
         </View>

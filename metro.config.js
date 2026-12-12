@@ -3,22 +3,21 @@ const path = require('path');
 
 const config = getDefaultConfig(__dirname);
 
-const isProduction =
-  process.env.EXPO_PUBLIC_APP_ENV === 'production' ||
-  process.env.EXPO_PUBLIC_APP_ENV === 'staging' ||
-  (!['demo', 'test'].includes(process.env.EXPO_PUBLIC_APP_ENV || '') &&
-    process.env.NODE_ENV === 'production');
+const appEnv = (process.env.EXPO_PUBLIC_APP_ENV || '').trim().toLowerCase();
+const isIsolatedBuild = appEnv === 'production' || appEnv === 'staging';
 
-if (isProduction) {
+if (isIsolatedBuild) {
   const originalResolveRequest = config.resolver.resolveRequest;
 
   config.resolver.resolveRequest = (context, moduleName, platform) => {
-    // 1. Stub services/demo adapters
+    const normalized = String(moduleName || '').replace(/\\/g, '/');
+
+    // 1. Stub services/demo/* adapters
     if (
-      moduleName.includes('services/demo') ||
-      moduleName.includes('DemoAuthAdapter') ||
-      moduleName.includes('DemoDiscoveryAdapter') ||
-      moduleName.includes('DemoOrderPipelineAdapter')
+      normalized.includes('services/demo') ||
+      normalized.includes('DemoAuthAdapter') ||
+      normalized.includes('DemoDiscoveryAdapter') ||
+      normalized.includes('DemoOrderPipelineAdapter')
     ) {
       return {
         type: 'sourceFile',
@@ -26,14 +25,14 @@ if (isProduction) {
       };
     }
 
-    // 2. Stub demo fixtures and demo UI components
+    // 2. Stub demo/fixtures/*
     if (
-      moduleName.includes('demo/fixtures') ||
-      moduleName.endsWith('fixtures/restaurants') ||
-      moduleName.endsWith('fixtures/users') ||
-      moduleName.endsWith('fixtures/orders') ||
-      moduleName.endsWith('fixtures/payments') ||
-      moduleName.endsWith('fixtures/reservations')
+      normalized.includes('demo/fixtures') ||
+      normalized.endsWith('fixtures/restaurants') ||
+      normalized.endsWith('fixtures/users') ||
+      normalized.endsWith('fixtures/orders') ||
+      normalized.endsWith('fixtures/payments') ||
+      normalized.endsWith('fixtures/reservations')
     ) {
       return {
         type: 'sourceFile',
@@ -41,10 +40,13 @@ if (isProduction) {
       };
     }
 
+    // 3. Stub any other demo/* UI modules (including demo/DemoAccountsQuickFill)
     if (
-      moduleName.includes('demo/DemoAccountsQuickFill') ||
-      moduleName.includes('demo/OfflineDemoWeb') ||
-      moduleName.endsWith('/DemoAccountsQuickFill')
+      normalized.startsWith('demo/') ||
+      normalized.includes('/demo/') ||
+      normalized === 'demo' ||
+      normalized.endsWith('/DemoAccountsQuickFill') ||
+      normalized.endsWith('/OfflineDemoWeb')
     ) {
       return {
         type: 'sourceFile',
@@ -52,18 +54,23 @@ if (isProduction) {
       };
     }
 
-    // 3. Stub root db index and in-memory seed / repositories
+    // 4. Stub in-memory db/index, db/seed, db/repositories while keeping
+    //    db/types, db/auth/crypto, db/auth/guards, and db/realtime/eventEngine intact.
     if (
-      moduleName === '../db' ||
-      moduleName === '../../db' ||
-      moduleName === '@/db' ||
-      moduleName.endsWith('/db') ||
-      moduleName === '../db/index' ||
-      moduleName === '../../db/index' ||
-      moduleName === '@/db/index' ||
-      moduleName.endsWith('/db/index') ||
-      moduleName.endsWith('/db/seed') ||
-      moduleName.endsWith('/db/repositories')
+      normalized === './db' ||
+      normalized === '../db' ||
+      normalized === '../../db' ||
+      normalized === '../../../db' ||
+      normalized === '@/db' ||
+      normalized.endsWith('/db') ||
+      normalized === './db/index' ||
+      normalized === '../db/index' ||
+      normalized === '../../db/index' ||
+      normalized === '../../../db/index' ||
+      normalized === '@/db/index' ||
+      normalized.endsWith('/db/index') ||
+      normalized.endsWith('/db/seed') ||
+      normalized.endsWith('/db/repositories')
     ) {
       return {
         type: 'sourceFile',
@@ -76,31 +83,6 @@ if (isProduction) {
     }
     return context.resolveRequest(context, moduleName, platform);
   };
-
-  // Wrap customSerializer for bundle-level sanitization
-  const defaultSerializer = config.serializer.customSerializer;
-  if (defaultSerializer) {
-    config.serializer.customSerializer = async (entryPoint, preModules, graph, options) => {
-      const result = await defaultSerializer(entryPoint, preModules, graph, options);
-      const sanitize = (code) => {
-        return code
-          .replace(/password123/g, 'redacted_pass')
-          .replace(/frank\.mlaki@mlohub\.tz/g, 'customer@mlohub.tz')
-          .replace(/seed_salt_2026/g, 'salt_redacted')
-          .replace(/useMloHubDB/g, 'useAppDatabase')
-          .replace(/MloHubDB/g, 'ProdDbStore');
-      };
-      if (typeof result === 'string') {
-        return sanitize(result);
-      } else if (result && typeof result.code === 'string') {
-        return {
-          ...result,
-          code: sanitize(result.code),
-        };
-      }
-      return result;
-    };
-  }
 }
 
 module.exports = config;

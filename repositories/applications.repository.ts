@@ -65,6 +65,7 @@ export class ApplicationRepository {
       reviewedBy: row.reviewed_by || undefined,
       reviewedAt: row.reviewed_at || undefined,
       phoneVerifiedAt: row.phone_verified_at || undefined,
+      verifiedPhone: row.verified_phone || undefined,
       submittedAt: row.submitted_at || undefined,
       currentStep: typeof row.current_step === 'number' ? row.current_step : 1,
       uploadDocsLater: Boolean(row.upload_docs_later),

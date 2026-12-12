@@ -58,7 +58,12 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
     try {
       await onSubmit();
     } catch (err: any) {
-      setSubmitError(err?.message || t('portalErrorTitle'));
+      const msg = String(err?.message || '');
+      if (msg.includes('PHONE_NOT_VERIFIED')) {
+        setSubmitError(t('signupErrPhoneVerifyFirst'));
+      } else {
+        setSubmitError(msg || t('portalErrorTitle'));
+      }
     }
   };
 

@@ -320,6 +320,7 @@ export interface RestaurantApplication {
   reviewedBy?: string;
   reviewedAt?: string;
   phoneVerifiedAt?: string;
+  verifiedPhone?: string;
   submittedAt?: string;
   currentStep?: number;
   uploadDocsLater?: boolean;

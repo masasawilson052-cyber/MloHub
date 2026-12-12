@@ -121,4 +121,12 @@ export const portalSw: PortalTranslations = {
   portalReviewResponseSaved: 'Jibu lako limetumwa kwa mteja.',
   portalReviewResponseEmpty: 'Tafadhali andika jibu kabla ya kutuma.',
   portalReviewResponseFailed: 'Imeshindikana kutuma jibu.',
+
+  // Audited price change confirmation & admin phone verification
+  portalLargePriceConfirmTitle: 'Thibitisha mabadiliko makubwa ya bei',
+  portalLargePriceConfirmPrompt: 'Una uhakika?',
+  portalLargePriceGoBack: 'Rudi urekebishe',
+  portalLargePriceConfirmSave: 'Ndiyo, hifadhi',
+  adminPhoneVerified: 'Simu imethibitishwa',
+  adminPhoneNotVerified: 'Haijathibitishwa',
 };

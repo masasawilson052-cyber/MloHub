@@ -71,7 +71,6 @@ const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
 const LEGACY_ALLOWLIST = new Set<string>([
   'components/restaurant/IncomingOrdersPanel.tsx',
   'components/restaurant/AnalyticsPanel.tsx',
-  'components/restaurant/MenuItemEditor.tsx',
   'components/restaurant/BranchManager.tsx',
   'components/restaurant/MenuModifierEditor.tsx',
   'components/restaurant/ReservationManager.tsx',

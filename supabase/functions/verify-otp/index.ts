@@ -255,10 +255,27 @@ serve(async (req: Request) => {
       );
     }
 
-    // 8. Mark challenge verified
+    // 8. Mark challenge verified (capture authenticated caller user_id if JWT provided)
+    const nowIso = new Date().toISOString();
+    let authedUserId: string | null = null;
+    const authHeader = req.headers.get('authorization') || req.headers.get('Authorization') || '';
+    if (authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7).trim();
+      if (token) {
+        const { data: userRes } = await supabase.auth.getUser(token);
+        if (userRes?.user?.id) {
+          authedUserId = userRes.user.id;
+        }
+      }
+    }
+
     const { data: verified, error: verifiedError } = await supabase
       .from('otp_challenges')
-      .update({ is_verified: true })
+      .update({
+        is_verified: true,
+        verified_at: nowIso,
+        verified_by_user_id: authedUserId,
+      })
       .eq('id', challenge.id)
       .eq('is_verified', false)
       .is('invalidated_at', null)
@@ -269,7 +286,6 @@ serve(async (req: Request) => {
     }
 
     // 9. Update profiles with phone_verified_at ONLY for verification/registration purposes
-    const nowIso = new Date().toISOString();
     let accountExists = false;
     if (PHONE_VERIFY_PURPOSES.has(purpose)) {
       const { data: existingProfile } = await supabase

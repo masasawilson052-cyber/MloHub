@@ -10,6 +10,9 @@ import {
   TodayItemAvailabilityStaff,
 } from '../types/domain';
 
+const BRANCH_MENU_ITEMS_PUBLIC_COLUMNS =
+  'id, branch_id, menu_item_id, price_tzs, is_available, stock_status, operational_status, unavailable_until, unavailable_reason, daypart_start, daypart_end, last_price_verified_at, last_availability_verified_at, updated_at';
+
 export class MenuRepository {
   private static mapRowToCategory(row: any): MenuCategory {
     return {
@@ -267,14 +270,8 @@ export class MenuRepository {
     if (updates.descriptionSw !== undefined || updates.description !== undefined) {
       payload.description_sw = updates.descriptionSw || updates.description;
     }
-    if (updates.priceTzs !== undefined) {
-      payload.price_tzs = updates.priceTzs;
-    } else if (updates.basePrice !== undefined) {
-      payload.price_tzs = updates.basePrice;
-    }
-    if (payload.price_tzs !== undefined && (!Number.isSafeInteger(payload.price_tzs) || payload.price_tzs <= 0)) {
-      throw new Error('Price must be a positive whole number of TZS.');
-    }
+    // Prices are audited-only: never sent through direct table UPDATE.
+    // Call MenuRepository.updateItemBasePriceSecure() instead.
     if (updates.categoryId !== undefined) {
       payload.category_id = updates.categoryId;
     }
@@ -384,26 +381,7 @@ export class MenuRepository {
   }
 
   public static async setBranchPrice(branchId: string, menuItemId: string, priceTzs: number): Promise<void> {
-    if (!isSupabaseConfigured()) {
-      throw new Error('Supabase client is not configured.');
-    }
-
-    const { error } = await supabase
-      .from('branch_menu_items')
-      .upsert(
-        {
-          branch_id: branchId,
-          menu_item_id: menuItemId,
-          price_tzs: priceTzs,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'branch_id,menu_item_id' }
-      );
-
-    if (error) {
-      console.error(`MenuRepository.setBranchPrice error:`, error.message);
-      throw new Error(`Failed to set branch price: ${error.message}`);
-    }
+    await this.updateBranchItemPriceSecure(branchId, menuItemId, priceTzs);
   }
 
   public static async listBranchPrices(branchId: string): Promise<{ branchId: string; menuItemId: string; priceTzs: number }[]> {
@@ -426,45 +404,55 @@ export class MenuRepository {
     }));
   }
 
-  public static async verifyPrice(id: string, newPriceTzs: number, verifiedBy: string): Promise<MenuItem> {
+  /**
+   * Securely updates a menu item's base price via MANAGE_MENU audited RPC.
+   * Refuses >50% changes unless confirmLargeChange is true; syncs single-branch override.
+   */
+  public static async updateItemBasePriceSecure(
+    menuItemId: string,
+    priceTzs: number,
+    confirmLargeChange = false
+  ): Promise<{
+    success: boolean;
+    previousPriceTzs: number;
+    priceTzs: number;
+    syncedSingleBranch: boolean;
+  }> {
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
     }
 
-    // 1. Fetch current price to log audit
-    const current = await this.getItemById(id);
+    const rounded = Math.round(priceTzs);
+    if (!Number.isSafeInteger(rounded) || rounded <= 0) {
+      throw new Error('Price must be a positive whole number of TZS.');
+    }
 
-    // 2. Update price in menu_items
-    const { data, error } = await supabase
-      .from('menu_items')
-      .update({
-        price_tzs: newPriceTzs,
-        last_price_verified_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .select()
-      .single();
+    const { data, error } = await supabase.rpc('update_menu_item_base_price_secure', {
+      p_menu_item_id: menuItemId,
+      p_price_tzs: rounded,
+      p_confirm_large_change: Boolean(confirmLargeChange),
+    });
 
     if (error) {
-      console.error(`MenuRepository.verifyPrice(${id}) error:`, error.message);
-      throw new Error(`Failed to verify and update price: ${error.message}`);
+      console.error(`MenuRepository.updateItemBasePriceSecure(${menuItemId}) error:`, error.message);
+      throw new Error(error.message);
     }
 
-    // 3. Log into menu_verifications
-    if (current) {
-      await supabase.from('menu_verifications').insert({
-        restaurant_id: current.restaurantId,
-        menu_item_id: id,
-        verification_type: 'PRICE',
-        verified_by: verifiedBy,
-        verification_source: 'RESTAURANT',
-        previous_value: { price_tzs: current.priceTzs },
-        verified_value: { price_tzs: newPriceTzs },
-      });
-    }
+    return {
+      success: data?.success ?? true,
+      previousPriceTzs: Number(data?.previous_price_tzs ?? 0),
+      priceTzs: Number(data?.price_tzs ?? rounded),
+      syncedSingleBranch: Boolean(data?.synced_single_branch),
+    };
+  }
 
-    return this.mapRowToItem(data);
+  public static async verifyPrice(id: string, newPriceTzs: number, _verifiedBy: string): Promise<MenuItem> {
+    await this.updateItemBasePriceSecure(id, newPriceTzs, true);
+    const updated = await this.getItemById(id);
+    if (!updated) {
+      throw new Error('Menu item not found after price verification.');
+    }
+    return updated;
   }
 
   /**
@@ -536,13 +524,14 @@ export class MenuRepository {
 
   /**
    * Retrieves branch-specific menu item overrides including operational stock status and dayparts.
+   * Explicitly excludes daily_limit (staff load limits via getTodayItemAvailability RPC).
    */
   public static async getBranchMenuItems(branchId: string): Promise<BranchMenuItem[]> {
     if (!isSupabaseConfigured()) return [];
 
     const { data, error } = await supabase
       .from('branch_menu_items')
-      .select('*')
+      .select(BRANCH_MENU_ITEMS_PUBLIC_COLUMNS)
       .eq('branch_id', branchId);
 
     if (error) {
@@ -560,8 +549,7 @@ export class MenuRepository {
       operationalStatus: row.operational_status,
       unavailableUntil: row.unavailable_until,
       unavailableReason: row.unavailable_reason,
-      prepTimeMinutes: row.prep_time_minutes,
-      dailyLimit: row.daily_limit ?? null,
+      dailyLimit: null,
       daypartStart: row.daypart_start,
       daypartEnd: row.daypart_end,
       lastPriceVerifiedAt: row.last_price_verified_at,

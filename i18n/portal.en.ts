@@ -119,6 +119,14 @@ export const portalEn = {
   portalReviewResponseSaved: 'Reply posted to customer.',
   portalReviewResponseEmpty: 'Please enter a reply before sending.',
   portalReviewResponseFailed: 'Could not post reply.',
+
+  // Audited price change confirmation & admin phone verification
+  portalLargePriceConfirmTitle: 'Confirm large price change',
+  portalLargePriceConfirmPrompt: 'Are you sure?',
+  portalLargePriceGoBack: 'Go back',
+  portalLargePriceConfirmSave: 'Yes, save',
+  adminPhoneVerified: 'Phone verified',
+  adminPhoneNotVerified: 'Not verified',
 } as const;
 
 export type PortalTranslationKey = keyof typeof portalEn;

@@ -52,21 +52,31 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loadedOverrides, setLoadedOverrides] = useState<BranchMenuItem[]>(propBranchOverrides || []);
+  const [staffDailyLimits, setStaffDailyLimits] = useState<Record<string, number | null>>({});
   const [soldOutIds, setSoldOutIds] = useState<Set<string>>(new Set());
   const [initialSoldOutIds, setInitialSoldOutIds] = useState<Set<string>>(new Set());
 
   const branchOverrides = propBranchOverrides ?? loadedOverrides;
 
   useEffect(() => {
-    if (!visible || !branchId || propBranchOverrides) return;
+    if (!visible || !branchId) return;
     let active = true;
-    MenuRepository.getBranchMenuItems(branchId)
-      .then((rows) => {
-        if (active) setLoadedOverrides(rows || []);
-      })
-      .catch(() => {
-        if (active) setLoadedOverrides([]);
-      });
+    const overridesPromise = propBranchOverrides
+      ? Promise.resolve(propBranchOverrides)
+      : MenuRepository.getBranchMenuItems(branchId).catch(() => []);
+    const limitsPromise = MenuRepository.getTodayItemAvailability(branchId).catch(() => []);
+
+    Promise.all([overridesPromise, limitsPromise]).then(([rows, staffAvail]) => {
+      if (!active) return;
+      if (!propBranchOverrides) {
+        setLoadedOverrides(rows || []);
+      }
+      const limitsMap: Record<string, number | null> = {};
+      for (const entry of staffAvail || []) {
+        limitsMap[entry.menuItemId] = entry.dailyLimit ?? null;
+      }
+      setStaffDailyLimits(limitsMap);
+    });
     return () => {
       active = false;
     };
@@ -104,10 +114,10 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
           name: language === 'sw' && m.nameSw ? m.nameSw : m.nameEn || m.name,
           currentPriceTzs,
           isSoldOutToday,
-          dailyLimit: ov?.dailyLimit ?? null,
+          dailyLimit: staffDailyLimits[m.id] ?? ov?.dailyLimit ?? null,
         };
       });
-  }, [menuItems, branchOverrides, language]);
+  }, [menuItems, branchOverrides, staffDailyLimits, language]);
 
   useEffect(() => {
     if (!visible) return;
