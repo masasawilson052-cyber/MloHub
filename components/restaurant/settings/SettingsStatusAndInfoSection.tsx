@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemeColors } from '../../../theme/palettes';
 import { SettingsStyles } from './settingsStyles';
 import { OperatingOverride } from '../RestaurantSettings';
+import { useLanguage } from '../../../context/LanguageContext';
+import { formatBuildStampLine, getBuildInfo } from '../../../lib/buildInfo';
 
 interface Props {
   styles: SettingsStyles;
@@ -35,7 +37,11 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
   onChangeNeighborhood,
   isSavingInfo,
   onSaveInfoOnly,
-}) => (
+}) => {
+  const { t } = useLanguage();
+  const buildStamp = formatBuildStampLine(getBuildInfo(), language);
+
+  return (
   <>
     <View style={styles.sectionCard}>
       <View style={styles.sectionHeader}>
@@ -117,6 +123,18 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
           )}
         </TouchableOpacity>
       </View>
+
+      <Text
+        style={{
+          marginTop: 12,
+          fontSize: 11.5,
+          color: colors.textMuted,
+          fontWeight: '600',
+        }}
+      >
+        {`${t('portalBuildVersionLabel')}: ${buildStamp}`}
+      </Text>
     </View>
   </>
-);
+  );
+};

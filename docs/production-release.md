@@ -45,19 +45,29 @@
 3. Deploy every Edge Function (`create-payment`, `selcom-webhook`, `reconcile-payments`, `process-notification-outbox`, `send-otp`, `verify-otp`, `admin-system-health`, `execute-merchant-payout`, `menu-from-photo`). **Do NOT enable `staging-test-payment` on production** (it also hard-refuses with HTTP 403 when `APP_ENV=production`).
 4. Set production Supabase Secrets (never in `EXPO_PUBLIC_` or Git):
    - `APP_ENV=production`
+   - `ALLOWED_ORIGINS=https://mlohub.expo.app`
    - `SELCOM_API_KEY`, `SELCOM_API_SECRET`, `SELCOM_VENDOR_ID`, `SELCOM_BASE_URL`
    - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT="mailto:support@mlohub.co.tz"`
    - `NOTIFICATION_WORKER_SECRET`, `PAYOUT_WORKER_SECRET`
-   - Configure matching Vault entries (`project_url`, `service_role_key` / worker secret) required by `pg_net` cron triggers.
-5. Verify extensions `pg_cron` and `pg_net` are enabled and confirm all 8 cron schedules exist in `cron.job`:
+   - Configure matching **uppercase** Vault entries in SQL Editor (`vault.create_secret` / `vault.update_secret`):
+     - `PROJECT_URL` = `https://rrebkpeumvqffuwtqvje.supabase.co`
+     - `NOTIFICATION_WORKER_SECRET` = `<exact same value as NOTIFICATION_WORKER_SECRET Edge Function secret>`
+5. Verify extensions `pg_cron` and `pg_net` are enabled, call `SELECT public.ensure_mlohub_cron_jobs();` as `service_role`, and confirm **Scheduled jobs: 10 of 10** in `cron.job`:
    - `auto-cancel-unaccepted-orders` (every minute)
-   - `process-notification-outbox` (every minute)
    - `expire-branch-busy-modes` (every minute)
+   - `process-notification-outbox` (every minute — uses `pg_net` + Vault `PROJECT_URL` & `NOTIFICATION_WORKER_SECRET`)
    - `mlohub-daily-owner-summary` (21:00 EAT / `0 18 * * *` UTC)
+   - `mlohub-new-restaurant-milestones` (09:00 EAT / `0 6 * * *` UTC)
    - `mlohub_daily_money_reconciliation_0600_eat` (06:00 EAT / `0 3 * * *` UTC)
    - `mlohub_daily_merchant_settlements_0700_eat` (07:00 EAT / `0 4 * * *` UTC)
    - `mlohub_nightly_restaurant_health` (03:30 EAT / `30 0 * * *` UTC)
    - `mlohub_nightly_data_retention` (02:30 EAT / `30 23 * * *` UTC)
+   - `mlohub_cron_history_cleanup` (03:15 EAT / `15 0 * * *` UTC — prunes `cron.job_run_details` > 14 days)
+6. **Mandatory Pre-Go-Live Gates** (must all pass before lifting maintenance mode):
+   - **Scheduled jobs**: Admin System Health shows **Scheduled jobs: 10 of 10** (0 `NOT_SCHEDULED`).
+   - **Outbox HTTP**: `outbox_http.last_status_code = 200` (never 401 — verify Vault & function `NOTIFICATION_WORKER_SECRET` match).
+   - **CORS Check**: `OPTIONS https://rrebkpeumvqffuwtqvje.supabase.co/functions/v1/send-otp` with `Origin: https://mlohub.expo.app` echoes `Access-Control-Allow-Origin: https://mlohub.expo.app`, and `Origin: http://localhost:8081` is refused.
+   - **Live Connection Check**: Restaurant portal header shows **Live** within 5 seconds, survives a 10-minute background tab, and recovers cleanly from a 30-second offline drop.
 - **Rollback**: Keep `MAINTENANCE_MODE = true`. If schema migration corrupts state, restore the Step A Supabase Pro PITR / `pg_dump` backup. If an Edge Function regresses, redeploy the previous Git tag commit (`git checkout <prev-tag> && supabase functions deploy <name>`).
 
 ---

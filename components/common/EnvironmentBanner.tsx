@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { runtimeConfig } from '../../lib/runtimeConfig';
+import { formatEnvironmentBannerText } from '../../lib/buildInfo';
 
 /**
  * Thin yellow non-production banner displayed on every screen when
@@ -11,16 +12,10 @@ export const EnvironmentBanner: React.FC = () => {
     return null;
   }
 
-  const tag = runtimeConfig.isStaging
-    ? 'STAGING'
-    : runtimeConfig.isDemo
-    ? 'DEMO'
-    : 'LOCAL';
-
   return (
     <View style={styles.bar} accessibilityRole="text">
       <Text style={styles.text} numberOfLines={1}>
-        MAJARIBIO / DEMO • {tag}
+        {formatEnvironmentBannerText()}
       </Text>
     </View>
   );

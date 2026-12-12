@@ -51,11 +51,33 @@ export interface CronHealthItem {
   jobName: string;
   labelEn: string;
   labelSw: string;
+  scheduleUtc?: string;
+  eatTimeLabel?: string;
   expectedIntervalMinutes: number;
+  needsVault?: boolean;
+  isScheduled?: boolean;
   lastSuccessAt: string | null;
   missedRuns: number;
-  status: 'GREEN' | 'AMBER' | 'RED';
+  status: 'GREEN' | 'AMBER' | 'RED' | 'NOT_SCHEDULED';
   lastError: string | null;
+}
+
+export interface CronSummaryTelemetry {
+  scheduled: number;
+  expected: number;
+  pgCronInstalled: boolean;
+  pgNetInstalled: boolean;
+  vaultReady: boolean;
+  vault: {
+    PROJECT_URL: boolean;
+    NOTIFICATION_WORKER_SECRET: boolean;
+  };
+}
+
+export interface OutboxHttpTelemetry {
+  lastStatusCode: number | null;
+  lastError: string | null;
+  failures1h: number;
 }
 
 export interface OutboxHealthTelemetry {
@@ -93,6 +115,8 @@ export interface ClientErrorSummary {
 export interface SystemHealthTelemetry {
   checkedAt: string;
   hasCronRed: boolean;
+  cronSummary?: CronSummaryTelemetry;
+  outboxHttp?: OutboxHttpTelemetry;
   crons: CronHealthItem[];
   outbox: OutboxHealthTelemetry;
   payments30m: Payments30mTelemetry;

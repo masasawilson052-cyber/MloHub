@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { Spacing, Radii } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
+import { getBuildInfo } from '../../lib/buildInfo';
 import { useMloHubDB } from '../../context/DbContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -613,6 +614,17 @@ export default function ProfileScreen() {
             </Text>
           </TouchableOpacity>
         )}
+
+        <Text
+          style={{
+            textAlign: 'center',
+            fontSize: 11.5,
+            color: colors.textMuted,
+            marginBottom: Spacing.xl,
+          }}
+        >
+          {`Version ${getBuildInfo().commit}`}
+        </Text>
       </ScrollView>
       </ScreenState>
 

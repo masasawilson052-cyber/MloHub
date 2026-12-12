@@ -6,6 +6,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { RestaurantEntity } from '../../db/types';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 
@@ -13,7 +14,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 
 let colors: ThemeColors = lightColors;
 
-export type RealtimeStatus = 'LIVE' | 'RECONNECTING' | 'OFFLINE';
+export type RealtimeStatus = 'LIVE' | 'CONNECTING' | 'RECONNECTING' | 'OFFLINE';
 
 export interface RestaurantPortalHeaderProps {
   restaurant: RestaurantEntity;
@@ -46,6 +47,7 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
 }) => {
   const router = useRouter();
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { t } = useLanguage();
   const { unreadCount } = useNotifications();
 
   const activeBranchName =
@@ -56,10 +58,12 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
 
   const statusTone =
     realtimeStatus === 'LIVE'
-      ? { bg: colors.successSoft, dot: colors.success, text: colors.success, label: 'LIVE' }
+      ? { bg: colors.successSoft, dot: colors.success, text: colors.success, label: t('portalStatusLive') }
+      : realtimeStatus === 'CONNECTING'
+      ? { bg: colors.infoSoft, dot: colors.info, text: colors.info, label: t('portalStatusConnecting') }
       : realtimeStatus === 'RECONNECTING'
-      ? { bg: colors.warningSoft, dot: colors.warning, text: colors.warning, label: 'RECONNECTING' }
-      : { bg: colors.dangerSoft, dot: colors.danger, text: colors.danger, label: 'OFFLINE' };
+      ? { bg: colors.warningSoft, dot: colors.warning, text: colors.warning, label: t('portalStatusReconnecting') }
+      : { bg: colors.dangerSoft, dot: colors.danger, text: colors.danger, label: t('portalStatusOffline') };
 
   return (
     <View

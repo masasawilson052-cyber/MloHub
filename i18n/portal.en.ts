@@ -127,6 +127,13 @@ export const portalEn = {
   portalLargePriceConfirmSave: 'Yes, save',
   adminPhoneVerified: 'Phone verified',
   adminPhoneNotVerified: 'Not verified',
+
+  // Realtime connection states & build stamp
+  portalStatusLive: 'Live',
+  portalStatusConnecting: 'Connecting',
+  portalStatusReconnecting: 'Reconnecting',
+  portalStatusOffline: 'Offline',
+  portalBuildVersionLabel: 'App Build',
 } as const;
 
 export type PortalTranslationKey = keyof typeof portalEn;

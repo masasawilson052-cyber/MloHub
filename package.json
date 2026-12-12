@@ -44,7 +44,10 @@
     "env:check": "tsx scripts/env-check.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "demo:reset": "tsx scripts/demo-reset.ts",
-    "staging:build": "tsx scripts/env-check.ts && npx expo export --platform web --output-dir dist-staging"
+    "staging:build": "tsx scripts/env-check.ts && npx expo export --platform web --clear --output-dir dist-staging && node scripts/ensure-static-route-aliases.cjs dist-staging && node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje",
+    "deploy:staging": "powershell -ExecutionPolicy Bypass -File scripts/deploy-staging-all.ps1",
+    "test:p0-1:sql": "node scripts/run-local-sql-test.cjs supabase/tests/p0_1_safety.sql",
+    "test:p0-2:sql": "node scripts/run-local-sql-test.cjs supabase/tests/p0_2_cron.sql"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

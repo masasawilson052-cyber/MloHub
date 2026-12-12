@@ -2,6 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { RealtimeService } from '../../services/RealtimeService';
 import { RealtimeStatus } from '../../components/restaurant';
+import { createPortalFallbackPoller } from '../../services/realtime/portalFallbackPoller';
+
+export { createPortalFallbackPoller } from '../../services/realtime/portalFallbackPoller';
+
+function mapConnectionToPortalStatus(state: string): RealtimeStatus {
+  if (state === 'LIVE') return 'LIVE';
+  if (state === 'CONNECTING') return 'CONNECTING';
+  if (state === 'RECONNECTING') return 'RECONNECTING';
+  return 'OFFLINE';
+}
 
 interface UsePortalRealtimeParams {
   restaurantId: string;
@@ -18,15 +28,25 @@ export function usePortalRealtime({
   showToast,
   t,
 }: UsePortalRealtimeParams) {
-  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('LIVE');
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>(() =>
+    mapConnectionToPortalStatus(RealtimeService.getStatus().state)
+  );
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
 
+    const poller = createPortalFallbackPoller({
+      onPoll: () => {
+        if (isMounted) void loadRestaurantWorkspace();
+      },
+      graceMs: 15_000,
+      intervalMs: 20_000,
+    });
+
     const handleRealtimeEvent = (payload?: any) => {
       if (!isMounted) return;
-      loadRestaurantWorkspace();
+      void loadRestaurantWorkspace();
       if (payload?.eventType === 'CUSTOM_MEAL_CREATED') {
         showToast({ message: t('portalNewCustomMealToast'), type: 'info' });
       }
@@ -41,19 +61,14 @@ export function usePortalRealtime({
     };
 
     const unsubscribeStatus = RealtimeService.onStatusChange((status) => {
-      if (isMounted) {
-        setRealtimeStatus(
-          status.state === 'LIVE'
-            ? 'LIVE'
-            : status.state === 'RECONNECTING' || status.state === 'CONNECTING'
-            ? 'RECONNECTING'
-            : 'OFFLINE'
-        );
-      }
+      if (!isMounted) return;
+      const mapped = mapConnectionToPortalStatus(status.state);
+      setRealtimeStatus(mapped);
+      poller.updateStatus(mapped);
     });
 
     const unsubscribeResync = RealtimeService.registerResyncCallback(`rest_portal_${restaurantId}`, () => {
-      if (isMounted) loadRestaurantWorkspace();
+      if (isMounted) void loadRestaurantWorkspace();
     });
 
     const unsubscribeOrders = RealtimeEventEngine.subscribe('orders:*', handleRealtimeEvent);
@@ -70,6 +85,7 @@ export function usePortalRealtime({
 
     return () => {
       isMounted = false;
+      poller.stop();
       unsubscribeStatus();
       unsubscribeResync();
       unsubscribeOrders();
@@ -86,7 +102,7 @@ export function usePortalRealtime({
     setIsRefreshing(true);
     try {
       await loadRestaurantWorkspace();
-      setRealtimeStatus('LIVE');
+      setRealtimeStatus(mapConnectionToPortalStatus(RealtimeService.getStatus().state));
     } catch {
       setRealtimeStatus('OFFLINE');
     } finally {

@@ -382,10 +382,11 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   );
   assert(
     headerSrc.includes("'LIVE'") &&
+      headerSrc.includes("'CONNECTING'") &&
       headerSrc.includes("'RECONNECTING'") &&
       headerSrc.includes("'OFFLINE'") &&
-      portalIndexSrc.includes("status.state === 'RECONNECTING'"),
-    'Realtime status indicator supports LIVE, RECONNECTING, and OFFLINE states'
+      portalIndexSrc.includes("'RECONNECTING'"),
+    'Realtime status indicator supports LIVE, CONNECTING, RECONNECTING, and OFFLINE states'
   );
 
   // Verify RealtimeService deduplicates identical handler subscriptions

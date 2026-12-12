@@ -146,15 +146,49 @@ export class PlatformSwitchesRepository {
     return {
       checkedAt: String(data.checked_at || new Date().toISOString()),
       hasCronRed: Boolean(data.has_cron_red),
+      cronSummary: data.cron_summary
+        ? {
+            scheduled: Number(data.cron_summary.scheduled || 0),
+            expected: Number(data.cron_summary.expected || 10),
+            pgCronInstalled: Boolean(data.cron_summary.pg_cron_installed),
+            pgNetInstalled: Boolean(data.cron_summary.pg_net_installed),
+            vaultReady: Boolean(data.cron_summary.vault_ready),
+            vault: {
+              PROJECT_URL: Boolean(data.cron_summary.vault?.PROJECT_URL),
+              NOTIFICATION_WORKER_SECRET: Boolean(data.cron_summary.vault?.NOTIFICATION_WORKER_SECRET),
+            },
+          }
+        : undefined,
+      outboxHttp: data.outbox_http
+        ? {
+            lastStatusCode:
+              data.outbox_http.last_status_code === null || data.outbox_http.last_status_code === undefined
+                ? null
+                : Number(data.outbox_http.last_status_code),
+            lastError: data.outbox_http.last_error ? String(data.outbox_http.last_error) : null,
+            failures1h: Number(data.outbox_http.failures_1h || 0),
+          }
+        : undefined,
       crons: Array.isArray(data.crons)
         ? data.crons.map((c: any) => ({
             jobName: String(c.job_name),
             labelEn: String(c.label_en || c.job_name),
             labelSw: String(c.label_sw || c.job_name),
+            scheduleUtc: c.schedule_utc ? String(c.schedule_utc) : undefined,
+            eatTimeLabel: c.eat_time_label ? String(c.eat_time_label) : undefined,
             expectedIntervalMinutes: Number(c.expected_interval_minutes || 1),
+            needsVault: Boolean(c.needs_vault),
+            isScheduled: c.is_scheduled !== false,
             lastSuccessAt: c.last_success_at ? String(c.last_success_at) : null,
             missedRuns: Number(c.missed_runs || 0),
-            status: c.status === 'RED' ? 'RED' : c.status === 'AMBER' ? 'AMBER' : 'GREEN',
+            status:
+              c.status === 'NOT_SCHEDULED'
+                ? 'NOT_SCHEDULED'
+                : c.status === 'RED'
+                ? 'RED'
+                : c.status === 'AMBER'
+                ? 'AMBER'
+                : 'GREEN',
             lastError: c.last_error ? String(c.last_error) : null,
           }))
         : [],

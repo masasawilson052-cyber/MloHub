@@ -18,6 +18,7 @@ import {
 import { CronHealthSection } from './health/CronHealthSection';
 import { OutboxPaymentsHealthCard } from './health/OutboxPaymentsHealthCard';
 import { ClientErrorsHealthCard } from './health/ClientErrorsHealthCard';
+import { formatBuildStampLine, getBuildInfo } from '../../lib/buildInfo';
 
 interface SystemHealthProps {
   language?: 'en' | 'sw';
@@ -25,7 +26,8 @@ interface SystemHealthProps {
 
 export const SystemHealth: React.FC<SystemHealthProps> = () => {
   const { colors } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const buildStamp = formatBuildStampLine(getBuildInfo(), language === 'sw' ? 'sw' : 'en');
   const [report, setReport] = useState<PlatformHealthReport | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -62,6 +64,9 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             {t('adminHealthSubtitle')}
+          </Text>
+          <Text style={[styles.checkedAt, { color: colors.textMuted, marginTop: 3 }]}>
+            {`${t('adminHealthBuildLabel')}: ${buildStamp}`}
           </Text>
         </View>
         <TouchableOpacity
@@ -108,7 +113,11 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
 
           {report.telemetry && (
             <>
-              <CronHealthSection crons={report.telemetry.crons} />
+              <CronHealthSection
+                crons={report.telemetry.crons}
+                summary={report.telemetry.cronSummary}
+                outboxHttp={report.telemetry.outboxHttp}
+              />
               <OutboxPaymentsHealthCard
                 outbox={report.telemetry.outbox}
                 payments30m={report.telemetry.payments30m}

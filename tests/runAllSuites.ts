@@ -70,6 +70,7 @@ import { runDirectWriteLockdownTestSuite } from './directWriteLockdown.test';
 import { runOrderTrackingTestSuite } from './orderTracking.test';
 import { runCustomerUxFlowsTestSuite } from './customerUxFlows.test';
 import { runPortalI18nParityTests } from './portalI18nParity.test';
+import { runP02StagingRealTests } from './p02StagingReal.test';
 
 
 let passed = 0;
@@ -861,6 +862,11 @@ async function runMasterTestSuite() {
   passed += i18nRes.passed;
   failed += i18nRes.failed;
 
+  // Prompt P0-2: CORS, Realtime stability, polling & build stamp
+  const p02Res = await runP02StagingRealTests();
+  passed += p02Res.passed;
+  failed += p02Res.failed;
+
   // Final Results
   console.log('\n================================================================');
   console.log(`🏁 MASTER TEST SUITE RESULTS: ${passed} Passed | ${failed} Failed`);
@@ -869,6 +875,7 @@ async function runMasterTestSuite() {
   if (failed > 0) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 runMasterTestSuite().catch((e) => {

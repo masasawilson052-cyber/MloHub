@@ -1,12 +1,15 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Platform } from 'react-native';
 import { Order } from '../types/domain';
+import { filterBranchPaidPendingOrders } from '../services/orderAlertFilter';
 import {
   playChime,
   speakNewOrderAmount,
   stopAlertSpeech,
   vibrateNewOrder,
 } from '../services/orderAlertAudio';
+
+export { filterBranchPaidPendingOrders } from '../services/orderAlertFilter';
 
 const REPEAT_INTERVAL_MS = 10_000;
 const MUTE_DURATION_MS = 2 * 60 * 1000; // 2 minutes max — never permanent
@@ -21,20 +24,6 @@ export interface NewOrderAlertState {
   acknowledgeOrder: (orderId: string) => void;
   acknowledgeAll: () => void;
   muteForTwoMinutes: () => void;
-}
-
-export function filterBranchPaidPendingOrders(
-  orders: Order[],
-  selectedBranchId?: string
-): Order[] {
-  return orders.filter((order) => {
-    if (order.status !== 'PENDING') return false;
-    if (order.paymentStatus !== 'SUCCESS') return false;
-    if (selectedBranchId && order.branchId && order.branchId !== selectedBranchId) {
-      return false;
-    }
-    return true;
-  });
 }
 
 export function formatAlertDurationMmSs(totalSeconds: number): string {

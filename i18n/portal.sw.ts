@@ -129,4 +129,11 @@ export const portalSw: PortalTranslations = {
   portalLargePriceConfirmSave: 'Ndiyo, hifadhi',
   adminPhoneVerified: 'Simu imethibitishwa',
   adminPhoneNotVerified: 'Haijathibitishwa',
+
+  // Realtime connection states & build stamp
+  portalStatusLive: 'Hewani',
+  portalStatusConnecting: 'Inaunganisha',
+  portalStatusReconnecting: 'Inaunganisha upya',
+  portalStatusOffline: 'Nje ya mtandao',
+  portalBuildVersionLabel: 'Toleo la Programu',
 };

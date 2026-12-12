@@ -10,34 +10,86 @@ import {
   CustomMealRealtimePayload,
   NotificationRealtimePayload,
 } from '../types/realtime';
+import {
+  RealtimeConnectionMonitor,
+  RealtimeSocketClientLike,
+  TimerProvider,
+} from './realtime/connectionMonitor';
+import {
+  RealtimeChannelManager,
+  RealtimeChannelClientLike,
+  TableSubscriptionConfig,
+} from './realtime/channelManager';
+
+export interface RealtimeServiceDeps {
+  client?: RealtimeSocketClientLike & RealtimeChannelClientLike;
+  isConfigured?: () => boolean;
+  timers?: TimerProvider;
+  attachGlobalListeners?: boolean;
+}
+
+const DEFAULT_TIMERS: TimerProvider = {
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: (id) => clearTimeout(id),
+};
 
 export class RealtimeServiceImpl {
-  private connectionState: RealtimeConnectionState = 'DISCONNECTED';
-  private reconnectAttempts = 0;
+  private connectionState: RealtimeConnectionState = 'CONNECTING';
+  private lastError?: string;
   private statusListeners: Set<(status: RealtimeConnectionStatus) => void> = new Set();
   private listenersByTopic: Map<string, Map<string, RealtimeEventHandler<any>>> = new Map();
-  private activeSupabaseChannels: Map<string, any> = new Map();
-  private tableConfigs = new Map<string, { table: string; filter?: string; schema?: string }>();
+  private tableConfigs = new Map<string, TableSubscriptionConfig>();
   private resyncCallbacks: Map<string, () => Promise<void> | void> = new Map();
 
-  // Auth context tracking
   private currentUserId: string | null = null;
   private currentRestaurantId: string | null = null;
 
-  constructor() {
-    // Static web export must not create sockets or reconnect timers.
-    const isNative = typeof navigator !== 'undefined' && navigator.product === 'ReactNative';
-    if (isSupabaseConfigured() && typeof window === 'undefined' && !isNative) return;
-    this.initConnection();
-  }
+  private readonly checkConfigured: () => boolean;
+  private readonly monitor: RealtimeConnectionMonitor;
+  private readonly channels: RealtimeChannelManager;
 
-  // ==========================================================================
-  // CONNECTION LIFECYCLE MANAGEMENT
-  // ==========================================================================
+  constructor(deps: RealtimeServiceDeps = {}) {
+    const client = (deps.client || supabase) as RealtimeSocketClientLike & RealtimeChannelClientLike;
+    const timers = deps.timers || DEFAULT_TIMERS;
+    this.checkConfigured = deps.isConfigured || isSupabaseConfigured;
+
+    this.monitor = new RealtimeConnectionMonitor(client, timers, {
+      onStateChanged: () => this.recomputeConnectionState(),
+      onForegroundRecover: () => this.handleForegroundRecover(),
+      onOfflineChanged: (offline) => this.setOffline(offline),
+    });
+
+    this.channels = new RealtimeChannelManager(client, timers, {
+      onPostgresChange: (topic, payload) => this.handlePostgresChange(topic, payload),
+      onChannelSubscribed: () => {
+        this.monitor.markSocketAliveFromChannel();
+        this.recomputeConnectionState();
+      },
+      onChannelDegraded: (_topic, reason) => {
+        this.monitor.markDrop();
+        this.recomputeConnectionState(reason);
+      },
+    });
+
+    // Static web export must not create sockets or timers.
+    const isNative = typeof navigator !== 'undefined' && navigator.product === 'ReactNative';
+    if (!deps.client && this.checkConfigured() && typeof window === 'undefined' && !isNative) {
+      return;
+    }
+
+    if (!this.checkConfigured()) {
+      this.connectionState = 'LIVE';
+      return;
+    }
+
+    this.connectionState = 'CONNECTING';
+    this.monitor.start(deps.attachGlobalListeners ?? !deps.client);
+  }
 
   private setConnectionState(newState: RealtimeConnectionState, error?: string) {
     if (this.connectionState === newState && !error) return;
     this.connectionState = newState;
+    this.lastError = error;
 
     const status = this.getStatus();
     if (error) status.error = error;
@@ -50,12 +102,47 @@ export class RealtimeServiceImpl {
     });
   }
 
+  private recomputeConnectionState(error?: string) {
+    if (!this.checkConfigured()) {
+      this.setConnectionState(this.monitor.getIsOffline() ? 'OFFLINE' : 'LIVE');
+      return;
+    }
+
+    if (this.monitor.getIsOffline()) {
+      this.setConnectionState('OFFLINE');
+      return;
+    }
+
+    const healthy = this.monitor.isSocketHealthy() && this.channels.allSubscribed();
+    if (healthy) {
+      const shouldResync = this.monitor.consumeDropFlag();
+      this.setConnectionState('LIVE');
+      if (shouldResync) {
+        void this.executeResync();
+      }
+      return;
+    }
+
+    if (this.monitor.hasDropped() || this.channels.hasDegradedChannel()) {
+      this.setConnectionState('RECONNECTING', error);
+    } else {
+      this.setConnectionState('CONNECTING');
+    }
+  }
+
+  private handleForegroundRecover() {
+    if (!this.checkConfigured() || this.monitor.getIsOffline()) return;
+    this.monitor.ensureConnected();
+    void this.executeResync();
+  }
+
   public getStatus(): RealtimeConnectionStatus {
     return {
       state: this.connectionState,
       connectedAt: this.connectionState === 'LIVE' ? new Date().toISOString() : undefined,
-      reconnectAttempts: this.reconnectAttempts,
-      activeChannelsCount: this.activeSupabaseChannels.size,
+      reconnectAttempts: this.monitor.getReconnectAttempts(),
+      activeChannelsCount: this.channels.getActiveCount(),
+      ...(this.lastError ? { error: this.lastError } : {}),
     };
   }
 
@@ -65,85 +152,44 @@ export class RealtimeServiceImpl {
     return () => this.statusListeners.delete(callback);
   }
 
-  private initConnection() {
-    if (!isSupabaseConfigured()) {
-      // In offline/mock mode, connection is immediately ready and live locally
+  public reconnect() {
+    if (!this.checkConfigured()) {
+      this.monitor.setOffline(false);
       this.setConnectionState('LIVE');
+      void this.executeResync();
       return;
     }
-
-    this.setConnectionState('CONNECTING');
-    try {
-      // Monitor Supabase connection state
-      const channel = supabase.channel('mlohub_health_heartbeat');
-      channel.subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          this.reconnectAttempts = 0;
-          this.setConnectionState('LIVE');
-          this.executeResync();
-        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
-          this.handleDisconnect('Channel closed or error');
-        } else if (status === 'TIMED_OUT') {
-          this.handleDisconnect('Connection timed out');
-        }
-      });
-      this.activeSupabaseChannels.set('mlohub_health_heartbeat', channel);
-    } catch (err: any) {
-      this.handleDisconnect(err?.message || 'Initialization error');
-    }
-  }
-
-  private handleDisconnect(reason: string) {
-    if (this.connectionState === 'OFFLINE') return;
-    this.reconnectAttempts++;
-    this.setConnectionState('RECONNECTING', reason);
-
-    // Exponential backoff reconnect
-    const delay = Math.min(1000 * Math.pow(1.5, this.reconnectAttempts), 10000);
-    setTimeout(() => {
-      if (this.connectionState === 'RECONNECTING') {
-        this.reconnect();
-      }
-    }, delay);
-  }
-
-  public reconnect() {
-    this.setConnectionState('CONNECTING');
-    if (isSupabaseConfigured()) {
-      try {
-        // Re-establish subscriptions
-        this.activeSupabaseChannels.forEach((ch) => ch.unsubscribe());
-        this.activeSupabaseChannels.clear();
-        this.initConnection();
-        this.rebindActiveSubscriptions();
-      } catch (err: any) {
-        this.handleDisconnect(err?.message || 'Reconnect failed');
-      }
-    } else {
-      this.setConnectionState('LIVE');
-      this.executeResync();
-    }
+    this.monitor.markDrop();
+    this.setConnectionState('RECONNECTING');
+    this.monitor.ensureConnected();
+    this.channels.recreateAll(this.tableConfigs);
   }
 
   public setOffline(offline: boolean) {
-    if (offline) {
-      this.setConnectionState('OFFLINE');
-    } else {
-      this.reconnect();
+    if (!this.checkConfigured()) {
+      this.monitor.setOffline(offline);
+      this.setConnectionState(offline ? 'OFFLINE' : 'LIVE');
+      if (!offline) void this.executeResync();
+      return;
     }
+    this.monitor.setOffline(offline);
   }
-
-  // ==========================================================================
-  // AUTH SESSION LIFECYCLE & WORKSPACE ISOLATION
-  // ==========================================================================
 
   public bindAuthSession(userId: string | null, activeRestaurantId?: string | null) {
     const userChanged = this.currentUserId !== userId;
     const workspaceChanged = this.currentRestaurantId !== activeRestaurantId;
-
     if (!userChanged && !workspaceChanged) return;
 
-    // Teardown user/workspace scoped listeners if session cleared or changed
+    // On sign-out, remove every active channel cleanly via removeChannel
+    if (userId === null) {
+      this.channels.removeAll();
+      this.listenersByTopic.clear();
+      this.tableConfigs.clear();
+      this.currentUserId = null;
+      this.currentRestaurantId = null;
+      return;
+    }
+
     if (userChanged) {
       this.removeTopicsByPrefix('orders:customer:');
       this.removeTopicsByPrefix('notifications:');
@@ -156,30 +202,20 @@ export class RealtimeServiceImpl {
     this.currentRestaurantId = activeRestaurantId || null;
 
     if (this.connectionState === 'LIVE') {
-      this.executeResync();
+      void this.executeResync();
     }
   }
 
   private removeTopicsByPrefix(prefix: string) {
+    this.channels.removeByPrefix(prefix);
     for (const topic of Array.from(this.listenersByTopic.keys())) {
       if (topic.startsWith(prefix)) {
         this.listenersByTopic.delete(topic);
         this.tableConfigs.delete(topic);
         this.resyncCallbacks.delete(topic);
-        this.tableConfigs.delete(topic);
-        this.resyncCallbacks.delete(topic);
-        const channel = this.activeSupabaseChannels.get(topic);
-        if (channel) {
-          channel.unsubscribe();
-          this.activeSupabaseChannels.delete(topic);
-        }
       }
     }
   }
-
-  // ==========================================================================
-  // AUTHORITATIVE POST-RECONNECT RESYNCHRONIZATION
-  // ==========================================================================
 
   public registerResyncCallback(topic: string, callback: () => Promise<void> | void): () => void {
     this.resyncCallbacks.set(topic, callback);
@@ -201,14 +237,10 @@ export class RealtimeServiceImpl {
     }
   }
 
-  // ==========================================================================
-  // SUBSCRIPTION & DISPATCH LOGIC
-  // ==========================================================================
-
   public subscribe<T = any>(
     topic: string,
     handler: RealtimeEventHandler<T>,
-    tableConfig?: { table: string; filter?: string; schema?: string }
+    tableConfig?: TableSubscriptionConfig
   ): () => void {
     if (!this.listenersByTopic.has(topic)) {
       this.listenersByTopic.set(topic, new Map());
@@ -216,9 +248,7 @@ export class RealtimeServiceImpl {
     const existingMap = this.listenersByTopic.get(topic)!;
     let subId = '';
     existingMap.forEach((existingHandler, key) => {
-      if (existingHandler === handler) {
-        subId = key;
-      }
+      if (existingHandler === handler) subId = key;
     });
     if (!subId) {
       subId = `sub_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -227,12 +257,11 @@ export class RealtimeServiceImpl {
 
     if (tableConfig) this.tableConfigs.set(topic, tableConfig);
 
-    // Setup cloud channel if connected to Supabase
-    if (isSupabaseConfigured() && tableConfig && !this.activeSupabaseChannels.has(topic)) {
-      this.setupSupabaseChannel(topic, tableConfig);
+    if (this.checkConfigured() && tableConfig && !this.channels.hasChannel(topic)) {
+      this.channels.ensureChannel(topic, tableConfig);
+      this.recomputeConnectionState();
     }
 
-    // Return cleanup closure
     return () => {
       const topicMap = this.listenersByTopic.get(topic);
       if (topicMap) {
@@ -240,55 +269,19 @@ export class RealtimeServiceImpl {
         if (topicMap.size === 0) {
           this.listenersByTopic.delete(topic);
           this.tableConfigs.delete(topic);
-          const channel = this.activeSupabaseChannels.get(topic);
-          if (channel) {
-            channel.unsubscribe();
-            this.activeSupabaseChannels.delete(topic);
-          }
+          this.channels.removeChannelForTopic(topic);
         }
       }
     };
-  }
-
-  private setupSupabaseChannel(topic: string, config: { table: string; filter?: string; schema?: string }) {
-    try {
-      const channelName = `sb_rt_${topic.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-      const channel = supabase.channel(channelName);
-
-      const params: any = {
-        event: '*',
-        schema: config.schema || 'public',
-        table: config.table,
-      };
-      if (config.filter) {
-        params.filter = config.filter;
-      }
-
-      channel
-        .on('postgres_changes', params, (payload: any) => {
-          this.handlePostgresChange(topic, payload);
-        })
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            console.log(`[Supabase Realtime] Subscribed to topic: ${topic} (table: ${config.table})`);
-          }
-        });
-
-      this.activeSupabaseChannels.set(topic, channel);
-    } catch (err) {
-      console.warn(`[Supabase Realtime] Failed to configure channel for ${topic}:`, err);
-    }
   }
 
   private handlePostgresChange(topic: string, payload: any) {
     const row = payload.new || payload.old || {};
     let canonicalEvent: CanonicalRealtimeEvent = 'ORDER_CREATED';
 
-    // Map DB table & eventType to canonical event
     if (payload.table === 'orders') {
-      if (payload.eventType === 'INSERT') {
-        canonicalEvent = 'ORDER_CREATED';
-      } else if (payload.eventType === 'UPDATE') {
+      if (payload.eventType === 'INSERT') canonicalEvent = 'ORDER_CREATED';
+      else if (payload.eventType === 'UPDATE') {
         const status = (row.status || '').toUpperCase();
         if (status === 'ACCEPTED') canonicalEvent = 'ORDER_ACCEPTED';
         else if (status === 'PREPARING') canonicalEvent = 'ORDER_PREPARING';
@@ -320,34 +313,6 @@ export class RealtimeServiceImpl {
     });
   }
 
-  private rebindActiveSubscriptions() {
-    for (const [topic, listeners] of this.listenersByTopic.entries()) {
-      if (listeners.size > 0 && !this.activeSupabaseChannels.has(topic)) {
-        const savedConfig = this.tableConfigs.get(topic);
-        if (savedConfig) {
-          this.setupSupabaseChannel(topic, savedConfig);
-        } else if (topic.startsWith('orders:customer:')) {
-          const customerId = topic.split(':')[2];
-          this.setupSupabaseChannel(topic, { table: 'orders', filter: `user_id=eq.${customerId}` });
-        } else if (topic.startsWith('orders:restaurant:')) {
-          const restaurantId = topic.split(':')[2];
-          this.setupSupabaseChannel(topic, { table: 'orders', filter: `restaurant_id=eq.${restaurantId}` });
-        } else if (topic === 'orders:*') {
-          this.setupSupabaseChannel(topic, { table: 'orders' });
-        } else if (topic.startsWith('menu:')) {
-          this.setupSupabaseChannel(topic, { table: 'menu_items' });
-        } else if (topic.startsWith('notifications:')) {
-          const userId = topic.split(':')[1];
-          this.setupSupabaseChannel(topic, { table: 'notifications', filter: `user_id=eq.${userId}` });
-        }
-      }
-    }
-  }
-
-  // ==========================================================================
-  // DISPATCH & PUBLISH (AUTHORITATIVE & DETERMINISTIC FALLBACK)
-  // ==========================================================================
-
   public publishEvent<T = any>(
     topic: string,
     canonicalEvent: CanonicalRealtimeEvent,
@@ -363,7 +328,6 @@ export class RealtimeServiceImpl {
   }
 
   private dispatchToTopic(topic: string, eventData: any) {
-    // 1. Exact match dispatch
     const exactListeners = this.listenersByTopic.get(topic);
     if (exactListeners) {
       exactListeners.forEach((handler) => {
@@ -375,7 +339,6 @@ export class RealtimeServiceImpl {
       });
     }
 
-    // 2. Wildcard dispatch (e.g., 'orders:*' listens to 'orders:restaurant:123')
     this.listenersByTopic.forEach((listeners, key) => {
       if (key !== topic) {
         if (
@@ -395,74 +358,60 @@ export class RealtimeServiceImpl {
     });
   }
 
-  // ==========================================================================
-  // SPECIALIZED DOMAIN SUBSCRIPTION APIS
-  // ==========================================================================
-
   public subscribeToOrder(orderId: string, handler: RealtimeEventHandler<OrderRealtimePayload>): () => void {
-    return this.subscribe(
-      `orders:${orderId}`,
-      handler,
-      { table: 'orders', filter: `id=eq.${orderId}` }
-    );
+    return this.subscribe(`orders:${orderId}`, handler, { table: 'orders', filter: `id=eq.${orderId}` });
   }
 
   public subscribeToRestaurantOrders(restaurantId: string, handler: RealtimeEventHandler<OrderRealtimePayload>): () => void {
-    return this.subscribe(
-      `orders:restaurant:${restaurantId}`,
-      handler,
-      { table: 'orders', filter: `restaurant_id=eq.${restaurantId}` }
-    );
+    return this.subscribe(`orders:restaurant:${restaurantId}`, handler, {
+      table: 'orders',
+      filter: `restaurant_id=eq.${restaurantId}`,
+    });
   }
 
   public subscribeToCustomerOrders(customerId: string, handler: RealtimeEventHandler<OrderRealtimePayload>): () => void {
-    return this.subscribe(
-      `orders:customer:${customerId}`,
-      handler,
-      { table: 'orders', filter: `user_id=eq.${customerId}` }
-    );
+    return this.subscribe(`orders:customer:${customerId}`, handler, {
+      table: 'orders',
+      filter: `user_id=eq.${customerId}`,
+    });
   }
 
   public subscribeToMenu(restaurantId: string, handler: RealtimeEventHandler<MenuRealtimePayload>): () => void {
-    return this.subscribe(
-      `menu:${restaurantId}`,
-      handler,
-      { table: 'menu_items', filter: `restaurant_id=eq.${restaurantId}` }
-    );
+    return this.subscribe(`menu:${restaurantId}`, handler, {
+      table: 'menu_items',
+      filter: `restaurant_id=eq.${restaurantId}`,
+    });
   }
 
   public subscribeToNotifications(userId: string, handler: RealtimeEventHandler<NotificationRealtimePayload>): () => void {
-    return this.subscribe(
-      `notifications:${userId}`,
-      handler,
-      { table: 'notifications', filter: `user_id=eq.${userId}` }
-    );
+    return this.subscribe(`notifications:${userId}`, handler, {
+      table: 'notifications',
+      filter: `user_id=eq.${userId}`,
+    });
   }
 
   public subscribeToReservations(restaurantId: string, handler: RealtimeEventHandler<ReservationRealtimePayload>): () => void {
-    return this.subscribe(
-      `reservations:restaurant:${restaurantId}`,
-      handler,
-      { table: 'reservations', filter: `restaurant_id=eq.${restaurantId}` }
-    );
+    return this.subscribe(`reservations:restaurant:${restaurantId}`, handler, {
+      table: 'reservations',
+      filter: `restaurant_id=eq.${restaurantId}`,
+    });
   }
 
   public subscribeToCustomMeals(restaurantId: string, handler: RealtimeEventHandler<CustomMealRealtimePayload>): () => void {
-    return this.subscribe(
-      `custom_meals:restaurant:${restaurantId}`,
-      handler,
-      { table: 'custom_meal_invitations', filter: `restaurant_id=eq.${restaurantId}` }
-    );
+    return this.subscribe(`custom_meals:restaurant:${restaurantId}`, handler, {
+      table: 'custom_meal_invitations',
+      filter: `restaurant_id=eq.${restaurantId}`,
+    });
   }
 
   public clearAll() {
-    this.activeSupabaseChannels.forEach((ch) => ch.unsubscribe());
-    this.activeSupabaseChannels.clear();
+    this.channels.removeAll();
     this.listenersByTopic.clear();
     this.tableConfigs.clear();
     this.resyncCallbacks.clear();
     this.statusListeners.clear();
-    this.setConnectionState('LIVE');
+    this.monitor.reset();
+    this.connectionState = this.checkConfigured() ? 'CONNECTING' : 'LIVE';
   }
 }
 

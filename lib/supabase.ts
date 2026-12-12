@@ -66,6 +66,17 @@ const activeUrl = isSupabaseConfigured() ? rawUrl : 'https://placeholder.supabas
 const activeAnonKey = isSupabaseConfigured() ? rawAnonKey : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder';
 
 
+let isWebPlatform = typeof window !== 'undefined' && typeof document !== 'undefined';
+try {
+  if (typeof navigator !== 'undefined' && (navigator as any).product === 'ReactNative') {
+    isWebPlatform = false;
+  }
+} catch {
+  // Keep browser detection
+}
+
+const useWebRealtimeWorker = isWebPlatform && typeof Worker !== 'undefined';
+
 export const supabase = createClient(activeUrl, activeAnonKey, {
   auth: {
     storage: authStorage,
@@ -74,6 +85,7 @@ export const supabase = createClient(activeUrl, activeAnonKey, {
     detectSessionInUrl: typeof window !== 'undefined',
     flowType: 'pkce',
   },
+  ...(useWebRealtimeWorker ? { realtime: { worker: true } } : {}),
 });
 
 // Note: Privileged service_role authority is strictly forbidden in the Expo client bundle.
