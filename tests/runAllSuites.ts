@@ -73,6 +73,7 @@ import { runPortalI18nParityTests } from './portalI18nParity.test';
 import { runP02StagingRealTests } from './p02StagingReal.test';
 import { runP11DiscoveryFeedTests } from './p11DiscoveryFeed.test';
 import { runP12HomeRebuildTests } from './p12HomeRebuild.test';
+import { runP13SearchExploreTests } from './p13SearchExplore.test';
 
 
 let passed = 0;
@@ -878,6 +879,11 @@ async function runMasterTestSuite() {
   const p12Res = runP12HomeRebuildTests();
   passed += p12Res.passed;
   failed += p12Res.failed;
+
+  // Prompt P1-3: Search & Explore synonyms, sorts, tabs & zero-results flow
+  const p13Res = runP13SearchExploreTests();
+  passed += p13Res.passed;
+  failed += p13Res.failed;
 
   // Final Results
   console.log('\n================================================================');

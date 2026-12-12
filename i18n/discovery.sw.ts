@@ -40,6 +40,22 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   discoverySortFastest: 'Haraka zaidi',
   discoverySortCheapest: 'Bei nafuu',
   discoverySortTopRated: 'Alama za juu',
+  discoverySortFreshest: 'Mpya zaidi',
+
+  // Explore Search & Tabs
+  discoveryTabDishes: 'Vyakula',
+  discoveryTabRestaurants: 'Migahawa',
+  discoveryShowingResultsFor: 'Inaonyesha matokeo ya {matched} ({original})',
+  discoveryRecentSearches: 'Utafutaji wa hivi karibuni',
+  discoveryClearRecent: 'Futa',
+  discoveryPopularNearYou: 'Vinavyotafutwa karibu nawe',
+  discoveryZeroResultsTitle: 'Hakuna matokeo halisi ya "{query}"',
+  discoveryZeroResultsSub: 'Uliza majiko ya karibu yakupikie, au tazama vinavyokaribiana hapa chini.',
+  discoveryRequestCustomMealCta: 'Omba hiki kama mlo maalum',
+  discoveryCloseMatchesTitle: 'Vinavyokaribiana karibu nawe',
+  discoveryDishesCount: 'Vyakula {count}',
+  discoveryRestaurantsCount: 'Migahawa {count}',
+  discoverySearchSubmitLabel: 'Tafuta',
 
   // Filters
   discoveryFilterOpenNow: 'Wazi sasa',

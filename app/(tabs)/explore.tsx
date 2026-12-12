@@ -2,28 +2,35 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
-import { ExploreControlsBar } from '../../components/discovery/ExploreControlsBar';
+import { Header } from '../../components/Header';
+import { LocationModal } from '../../components/LocationModal';
+import { ExploreControlsBar, ExploreEntityTab } from '../../components/discovery/ExploreControlsBar';
+import { ExploreDishCard } from '../../components/discovery/ExploreDishCard';
+import { ExploreRecentAndPopular } from '../../components/discovery/ExploreRecentAndPopular';
+import { ExploreZeroResults } from '../../components/discovery/ExploreZeroResults';
 import { DiscoveryFeedCard } from '../../components/discovery/DiscoveryFeedCard';
 import { FeedCardSkeleton } from '../../components/discovery/FeedCardSkeleton';
 import { GoogleMapView } from '../../components/GoogleMapView';
-import { SectionHeader, Button, EmptyState, ErrorState, Banner } from '../../components/ui';
+import { SectionHeader, ErrorState } from '../../components/ui';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useMloHubDB } from '../../context/DbContext';
-import { useDiscoveryFeed } from '../../hooks/useDiscoveryFeed';
+import { useExploreSearch } from '../../hooks/useExploreSearch';
 import { getCategoryById } from '../../config/foodCategories';
-import {
-  DiscoveryFeedFilters,
-  DiscoveryFeedSort,
-  DiscoveryServiceMode,
-} from '../../types/discoveryFeed';
+import { DiscoveryServiceMode } from '../../types/discoveryFeed';
+import { ExploreSort } from '../../types/discovery';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
+import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { AnalyticsService } from '../../services/AnalyticsService';
+
+const DESKTOP_GRID_BREAKPOINT = 1024;
+const DESKTOP_MAX_WIDTH = 1200;
 
 export default function ExploreScreen() {
   const { colors } = useTheme();
@@ -32,10 +39,15 @@ export default function ExploreScreen() {
   const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= DESKTOP_MIN_WIDTH;
-  const isTwoCol = width >= 900;
+  const isTwoCol = width >= DESKTOP_GRID_BREAKPOINT;
 
   const { favorites, toggleFavorite } = useMloHubDB();
-  const { location: customerLocation } = useCustomerLocation();
+  const {
+    location: customerLocation,
+    isLocationModalOpen,
+    setIsLocationModalOpen,
+    openLocationSelector,
+  } = useCustomerLocation();
 
   const params = useLocalSearchParams<{
     q?: string;
@@ -45,81 +57,51 @@ export default function ExploreScreen() {
     verifiedKitchen?: string;
     service?: string;
     mode?: string;
+    tab?: string;
     category?: string;
     ward?: string;
   }>();
 
-  const [service, setService] = useState<DiscoveryServiceMode>(
-    params.service === 'PICKUP' ? 'PICKUP' : 'DELIVERY'
-  );
-  const [sort, setSort] = useState<DiscoveryFeedSort>('RECOMMENDED');
+  const [service, setService] = useState<DiscoveryServiceMode>(params.service === 'PICKUP' ? 'PICKUP' : 'DELIVERY');
+  const [sort, setSort] = useState<ExploreSort>('RECOMMENDED');
   const [viewMode, setViewMode] = useState<'list' | 'map'>(params.mode === 'map' ? 'map' : 'list');
+  const [activeTab, setActiveTab] = useState<ExploreEntityTab>(params.tab === 'RESTAURANTS' ? 'RESTAURANTS' : 'DISHES');
   const [searchInput, setSearchInput] = useState(params.q || '');
   const [committedQuery, setCommittedQuery] = useState(params.q || '');
-  const [maxPriceTzs, setMaxPriceTzs] = useState<number | undefined>(
-    params.budget ? Number(params.budget) : undefined
-  );
-  const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(
-    params.dist ? Number(params.dist) : undefined
-  );
+  const [maxPriceTzs, setMaxPriceTzs] = useState<number | undefined>(params.budget ? Number(params.budget) : undefined);
+  const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(params.dist ? Number(params.dist) : undefined);
   const [openNowOnly, setOpenNowOnly] = useState(params.openNow === 'true');
   const [verifiedKitchenOnly, setVerifiedKitchenOnly] = useState(params.verifiedKitchen === 'true');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(params.category);
 
   useEffect(() => {
     if (params.service === 'PICKUP' || params.service === 'DELIVERY') setService(params.service);
-    if (params.q !== undefined) {
-      setSearchInput(params.q);
-      setCommittedQuery(params.q);
-    }
+    if (params.q !== undefined) { setSearchInput(params.q); setCommittedQuery(params.q); }
     if (params.budget !== undefined) setMaxPriceTzs(params.budget ? Number(params.budget) : undefined);
     if (params.dist !== undefined) setMaxDistanceKm(params.dist ? Number(params.dist) : undefined);
     if (params.openNow !== undefined) setOpenNowOnly(params.openNow === 'true');
     if (params.verifiedKitchen !== undefined) setVerifiedKitchenOnly(params.verifiedKitchen === 'true');
+    if (params.tab === 'DISHES' || params.tab === 'RESTAURANTS') setActiveTab(params.tab);
     setSelectedCategoryId(params.category || undefined);
-  }, [
-    params.service,
-    params.q,
-    params.budget,
-    params.dist,
-    params.openNow,
-    params.verifiedKitchen,
-    params.category,
-  ]);
+  }, [params.service, params.q, params.budget, params.dist, params.openNow, params.verifiedKitchen, params.tab, params.category]);
 
   const activeCategory = selectedCategoryId ? getCategoryById(selectedCategoryId) : undefined;
+  const cuisineTypes = activeCategory && activeCategory.cuisineTypes.length > 0 ? activeCategory.cuisineTypes : undefined;
+  const categoryKeywords = activeCategory ? [...activeCategory.searchKeywords] : undefined;
 
-  const filters: DiscoveryFeedFilters = useMemo(() => {
-    const cuisineToken = activeCategory
-      ? activeCategory.cuisineTypes?.[0] || activeCategory.labelEn
-      : undefined;
-    return {
-      query: committedQuery.trim() || undefined,
-      cuisine: cuisineToken,
-      maxPriceTzs,
-      maxDistanceM: maxDistanceKm != null ? Math.round(maxDistanceKm * 1000) : undefined,
-      openNow: openNowOnly || undefined,
-      verifiedKitchen: verifiedKitchenOnly || undefined,
-      ward: params.ward || customerLocation.serviceAreaName || undefined,
-    };
-  }, [
-    activeCategory,
-    committedQuery,
-    maxPriceTzs,
-    maxDistanceKm,
-    openNowOnly,
-    verifiedKitchenOnly,
-    params.ward,
-    customerLocation.serviceAreaName,
-  ]);
-
-  const feed = useDiscoveryFeed({
+  const search = useExploreSearch({
+    query: committedQuery,
     latitude: customerLocation.latitude,
     longitude: customerLocation.longitude,
+    ward: params.ward || customerLocation.serviceAreaName || undefined,
     service,
     sort,
-    filters,
-    limit: 20,
+    maxPriceTzs,
+    maxDistanceKm,
+    openNow: openNowOnly || undefined,
+    verifiedKitchen: verifiedKitchenOnly || undefined,
+    cuisineTypes,
+    categoryKeywords,
   });
 
   const hasActiveFilters = Boolean(
@@ -139,27 +121,33 @@ export default function ExploreScreen() {
     setOpenNowOnly(false);
     setVerifiedKitchenOnly(false);
     setSelectedCategoryId(undefined);
-    router.setParams({
-      q: undefined as any,
-      budget: undefined as any,
-      dist: undefined as any,
-      openNow: undefined as any,
-      verifiedKitchen: undefined as any,
-      category: undefined as any,
-    });
+    router.setParams({ q: undefined as any, budget: undefined as any, dist: undefined as any, openNow: undefined as any, verifiedKitchen: undefined as any, category: undefined as any });
   };
 
-  const handleSearchSubmit = () => {
-    setCommittedQuery(searchInput);
+  const commitSearchTerm = (term: string) => {
+    const trimmed = term.trim();
+    setSearchInput(trimmed);
+    setCommittedQuery(trimmed);
     AnalyticsService.trackEvent('SEARCH_STARTED', {
-      query: searchInput,
+      query: trimmed,
       neighborhood: customerLocation.serviceAreaName || undefined,
     });
   };
 
+  const currentLocationLabel = customerLocation.serviceAreaName
+    ? `${customerLocation.serviceAreaName}, ${customerLocation.cityName || 'Dar es Salaam'}`
+    : customerLocation.cityName || t('discoveryHeaderSelectArea');
+
+  const showSynonymNotice =
+    Boolean(committedQuery.trim()) &&
+    (search.matchedVia === 'SYNONYM' || search.matchedVia === 'FUZZY') &&
+    Boolean(search.matchedTerm) &&
+    search.matchedTerm!.trim().toLowerCase() !== committedQuery.trim().toLowerCase() &&
+    (search.dishes.length > 0 || search.restaurants.length > 0);
+
   const mapRestaurants = useMemo(
     () =>
-      feed.all
+      search.restaurants
         .filter((r) => r.branchLat != null && r.branchLng != null)
         .map((r) => ({
           id: r.restaurantId,
@@ -171,11 +159,24 @@ export default function ExploreScreen() {
           lat: r.branchLat!,
           lng: r.branchLng!,
         })),
-    [feed.all]
+    [search.restaurants]
   );
+
+  const isTotalZero = !search.isLoading && search.dishes.length === 0 && search.restaurants.length === 0;
+  const activeTabEmpty =
+    !search.isLoading &&
+    (activeTab === 'DISHES' ? search.dishes.length === 0 : search.restaurants.length === 0);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {!isLargeScreen ? (
+        <Header
+          location={currentLocationLabel}
+          onOpenLocation={openLocationSelector}
+          onOpenProfile={() => router.push('/(tabs)/profile')}
+        />
+      ) : null}
+
       <ScrollView
         contentContainerStyle={[styles.scrollContent, isLargeScreen && styles.desktopContainer]}
         showsVerticalScrollIndicator={false}
@@ -185,13 +186,17 @@ export default function ExploreScreen() {
           onChangeService={setService}
           viewMode={viewMode}
           onChangeViewMode={setViewMode}
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          dishesCount={search.dishes.length}
+          restaurantsCount={search.restaurants.length}
           searchInput={searchInput}
-          onChangeSearch={setSearchInput}
-          onSubmitSearch={handleSearchSubmit}
-          onSelectSuggestion={(text) => {
-            setSearchInput(text);
-            setCommittedQuery(text);
+          onChangeSearch={(txt) => {
+            setSearchInput(txt);
+            if (!txt.trim()) setCommittedQuery('');
           }}
+          onSubmitSearch={() => commitSearchTerm(searchInput)}
+          onSelectSuggestion={commitSearchTerm}
           sort={sort}
           onChangeSort={setSort}
           activeCategory={activeCategory}
@@ -213,23 +218,34 @@ export default function ExploreScreen() {
           longitude={customerLocation.longitude}
         />
 
-        {feed.isShowingCached ? (
-          <Banner
-            variant="warning"
-            title={t('discoveryOfflineCachedBanner')}
-            message={t('discoveryRestaurantsSubDelivery')}
-            style={styles.cachedBanner}
+        {!committedQuery.trim() ? (
+          <ExploreRecentAndPopular
+            recentSearches={search.recentSearches}
+            popularTerms={search.popularTerms}
+            onSelectQuery={commitSearchTerm}
+            onClearRecent={search.clearRecent}
           />
         ) : null}
 
-        {feed.isLoading ? (
-          <FeedCardSkeleton count={4} />
-        ) : feed.error ? (
+        {showSynonymNotice ? (
+          <View style={styles.synonymBanner}>
+            <Ionicons name="sparkles-outline" size={16} color={colors.primary} />
+            <Text style={styles.synonymText}>
+              {t('discoveryShowingResultsFor')
+                .replace('{matched}', search.matchedTerm!)
+                .replace('{original}', committedQuery.trim())}
+            </Text>
+          </View>
+        ) : null}
+
+        {search.isLoading ? (
+          <FeedCardSkeleton count={isTwoCol ? 4 : 3} twoColumn={isTwoCol} />
+        ) : search.error ? (
           <ErrorState
             title={t('discoveryErrorTitle')}
-            message={feed.error}
+            message={search.error}
             retryTitle={t('discoveryErrorRetry')}
-            onRetry={feed.reload}
+            onRetry={search.reload}
           />
         ) : viewMode === 'map' ? (
           <View style={styles.mapWrap}>
@@ -239,23 +255,66 @@ export default function ExploreScreen() {
               onSelectRestaurant={(r: any) => router.push(`/restaurant/${r.id}` as any)}
             />
           </View>
-        ) : feed.all.length === 0 ? (
-          <EmptyState
-            title={t('discoveryEmptyTitle')}
-            message={t('discoveryEmptySubtitle')}
-            icon="search-outline"
-            actionTitle={hasActiveFilters ? t('discoveryFilterClearAll') : t('discoveryServicePickup')}
-            onAction={hasActiveFilters ? handleClearFilters : () => setService('PICKUP')}
+        ) : isTotalZero || activeTabEmpty ? (
+          <ExploreZeroResults
+            query={committedQuery.trim()}
+            service={service}
+            isTwoCol={isTwoCol}
+            closeMatches={search.closeMatches}
+            hasActiveFilters={hasActiveFilters}
+            onRequestCustomMeal={() =>
+              router.push({
+                pathname: '/(tabs)/custom',
+                params: { dish: committedQuery.trim() },
+              })
+            }
+            onClearFilters={handleClearFilters}
+            onOpenRestaurant={(id) => router.push(`/restaurant/${id}` as any)}
           />
+        ) : activeTab === 'DISHES' ? (
+          <View>
+            {search.primaryDishes.length > 0 ? (
+              <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
+                {search.primaryDishes.map((dish, idx) => (
+                  <View key={`${dish.branchId}-${dish.menuItemId}`} style={isTwoCol ? styles.twoColItem : undefined}>
+                    <ExploreDishCard
+                      dish={dish}
+                      service={service}
+                      onPress={() => router.push(`/restaurant/${dish.restaurantId}` as any)}
+                      priority={idx < 2 ? 'high' : 'normal'}
+                      isAboveFold={idx < 2}
+                    />
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {service === 'DELIVERY' && search.fartherDishes.length > 0 ? (
+              <View style={styles.fartherSection}>
+                <SectionHeader
+                  title={t('discoveryFartherAwayTitle')}
+                  subtitle={t('discoveryFartherAwaySub')}
+                  style={styles.sectionHeader}
+                />
+                <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
+                  {search.fartherDishes.map((dish) => (
+                    <View key={`${dish.branchId}-${dish.menuItemId}`} style={isTwoCol ? styles.twoColItem : undefined}>
+                      <ExploreDishCard
+                        dish={dish}
+                        service="PICKUP"
+                        onPress={() => router.push(`/restaurant/${dish.restaurantId}` as any)}
+                      />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </View>
         ) : (
           <View>
-            <Text style={styles.resultsCount}>
-              {t('discoveryResultsCount').replace('{count}', String(feed.all.length))}
-            </Text>
-
-            {feed.primary.length > 0 ? (
+            {search.primaryRestaurants.length > 0 ? (
               <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                {feed.primary.map((item, idx) => (
+                {search.primaryRestaurants.map((item, idx) => (
                   <View key={item.branchId} style={isTwoCol ? styles.twoColItem : undefined}>
                     <DiscoveryFeedCard
                       item={item}
@@ -271,7 +330,7 @@ export default function ExploreScreen() {
               </View>
             ) : null}
 
-            {service === 'DELIVERY' && feed.fartherAway.length > 0 ? (
+            {service === 'DELIVERY' && search.fartherRestaurants.length > 0 ? (
               <View style={styles.fartherSection}>
                 <SectionHeader
                   title={t('discoveryFartherAwayTitle')}
@@ -279,7 +338,7 @@ export default function ExploreScreen() {
                   style={styles.sectionHeader}
                 />
                 <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                  {feed.fartherAway.map((item) => (
+                  {search.fartherRestaurants.map((item) => (
                     <View key={item.branchId} style={isTwoCol ? styles.twoColItem : undefined}>
                       <DiscoveryFeedCard
                         item={item}
@@ -293,72 +352,37 @@ export default function ExploreScreen() {
                 </View>
               </View>
             ) : null}
-
-            {feed.nextCursor ? (
-              <Button
-                title={t('discoveryLoadMore')}
-                variant="secondary"
-                loading={feed.isLoadingMore}
-                onPress={() => void feed.loadMore()}
-                style={styles.loadMoreBtn}
-              />
-            ) : null}
           </View>
         )}
       </ScrollView>
+
+      <LocationModal visible={isLocationModalOpen} onClose={() => setIsLocationModalOpen(false)} />
     </SafeAreaView>
   );
 }
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    scrollContent: {
+    safeArea: { flex: 1, backgroundColor: colors.background },
+    scrollContent: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: Spacing.xxxl },
+    desktopContainer: { maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingHorizontal: Spacing.xl },
+    synonymBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs + 2,
       paddingHorizontal: Spacing.md,
-      paddingTop: Spacing.sm,
-      paddingBottom: Spacing.xxxl,
-    },
-    desktopContainer: {
-      maxWidth: 1180,
-      width: '100%',
-      alignSelf: 'center',
-      paddingHorizontal: Spacing.xl,
-    },
-    cachedBanner: {
+      paddingVertical: Spacing.sm,
+      borderRadius: Radii.md,
+      backgroundColor: colors.primarySoft,
+      borderWidth: 1,
+      borderColor: colors.primary,
       marginBottom: Spacing.md,
     },
-    resultsCount: {
-      ...Typography.labelLarge,
-      color: colors.textSecondary,
-      marginBottom: Spacing.sm,
-    },
-    singleCol: {
-      gap: Spacing.xs,
-    },
-    twoColGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.md,
-    },
-    twoColItem: {
-      width: '48.5%',
-    },
-    fartherSection: {
-      marginTop: Spacing.lg,
-    },
-    sectionHeader: {
-      paddingHorizontal: 0,
-      marginBottom: Spacing.sm,
-    },
-    loadMoreBtn: {
-      marginTop: Spacing.md,
-    },
-    mapWrap: {
-      height: 520,
-      borderRadius: Spacing.md,
-      overflow: 'hidden',
-    },
+    synonymText: { ...Typography.bodyMedium, color: colors.textPrimary, flex: 1 },
+    singleCol: { gap: Spacing.xs },
+    twoColGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
+    twoColItem: { width: '48.8%' },
+    fartherSection: { marginTop: Spacing.lg },
+    sectionHeader: { paddingHorizontal: 0, marginBottom: Spacing.sm },
+    mapWrap: { height: 520, borderRadius: Radii.md, overflow: 'hidden' },
   });

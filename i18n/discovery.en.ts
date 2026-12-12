@@ -38,6 +38,22 @@ export const DISCOVERY_EN = {
   discoverySortFastest: 'Fastest',
   discoverySortCheapest: 'Cheapest',
   discoverySortTopRated: 'Top rated',
+  discoverySortFreshest: 'Freshest',
+
+  // Explore Search & Tabs
+  discoveryTabDishes: 'Dishes',
+  discoveryTabRestaurants: 'Restaurants',
+  discoveryShowingResultsFor: 'Showing results for {matched} ({original})',
+  discoveryRecentSearches: 'Recent searches',
+  discoveryClearRecent: 'Clear',
+  discoveryPopularNearYou: 'Popular searches near you',
+  discoveryZeroResultsTitle: 'No exact matches for "{query}"',
+  discoveryZeroResultsSub: 'Ask nearby kitchens to cook it for you, or browse close matches below.',
+  discoveryRequestCustomMealCta: 'Request this as a custom meal',
+  discoveryCloseMatchesTitle: 'Close matches near you',
+  discoveryDishesCount: '{count} dishes',
+  discoveryRestaurantsCount: '{count} restaurants',
+  discoverySearchSubmitLabel: 'Search',
 
   // Filters
   discoveryFilterOpenNow: 'Open now',

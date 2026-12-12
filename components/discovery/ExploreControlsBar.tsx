@@ -3,24 +3,31 @@ import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HeroSearchBar } from './HeroSearchBar';
 import { SegmentedControl, Chip } from '../ui';
-import { DiscoveryFeedSort, DiscoveryServiceMode } from '../../types/discoveryFeed';
+import { DiscoveryServiceMode } from '../../types/discoveryFeed';
+import { ExploreSort } from '../../types/discovery';
 import { FoodCategory } from '../../config/foodCategories';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 
+export type ExploreEntityTab = 'DISHES' | 'RESTAURANTS';
+
 export interface ExploreControlsBarProps {
   service: DiscoveryServiceMode;
   onChangeService: (next: DiscoveryServiceMode) => void;
   viewMode: 'list' | 'map';
   onChangeViewMode: (next: 'list' | 'map') => void;
+  activeTab: ExploreEntityTab;
+  onChangeTab: (next: ExploreEntityTab) => void;
+  dishesCount: number;
+  restaurantsCount: number;
   searchInput: string;
   onChangeSearch: (next: string) => void;
   onSubmitSearch: () => void;
   onSelectSuggestion: (text: string) => void;
-  sort: DiscoveryFeedSort;
-  onChangeSort: (next: DiscoveryFeedSort) => void;
+  sort: ExploreSort;
+  onChangeSort: (next: ExploreSort) => void;
   activeCategory?: FoodCategory;
   onClearCategory: () => void;
   openNowOnly: boolean;
@@ -42,6 +49,10 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
   onChangeService,
   viewMode,
   onChangeViewMode,
+  activeTab,
+  onChangeTab,
+  dishesCount,
+  restaurantsCount,
   searchInput,
   onChangeSearch,
   onSubmitSearch,
@@ -83,7 +94,15 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
     [t]
   );
 
-  const sortOptions: { id: DiscoveryFeedSort; label: string; icon: keyof typeof Ionicons.glyphMap }[] =
+  const tabOptions = useMemo(
+    () => [
+      { value: 'DISHES' as const, label: `${t('discoveryTabDishes')} (${dishesCount})` },
+      { value: 'RESTAURANTS' as const, label: `${t('discoveryTabRestaurants')} (${restaurantsCount})` },
+    ],
+    [t, dishesCount, restaurantsCount]
+  );
+
+  const sortOptions: { id: ExploreSort; label: string; icon: keyof typeof Ionicons.glyphMap }[] =
     useMemo(
       () => [
         { id: 'RECOMMENDED', label: t('discoverySortRecommended'), icon: 'sparkles-outline' },
@@ -91,6 +110,7 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
         { id: 'FASTEST', label: t('discoverySortFastest'), icon: 'flash-outline' },
         { id: 'CHEAPEST', label: t('discoverySortCheapest'), icon: 'pricetag-outline' },
         { id: 'TOP_RATED', label: t('discoverySortTopRated'), icon: 'star-outline' },
+        { id: 'FRESHEST', label: t('discoverySortFreshest'), icon: 'checkmark-circle-outline' },
       ],
       [t]
     );
@@ -124,6 +144,14 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
         />
       </View>
 
+      {viewMode === 'list' ? (
+        <SegmentedControl
+          options={tabOptions}
+          selectedValue={activeTab}
+          onValueChange={onChangeTab}
+        />
+      ) : null}
+
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
         {sortOptions.map((opt) => {
           const selected = sort === opt.id;
@@ -136,7 +164,7 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
                 <Ionicons
                   name={opt.icon}
                   size={14}
-                  color={selected ? colors.card : colors.textSecondary}
+                  color={selected ? colors.onPrimary : colors.textSecondary}
                 />
               }
               onPress={() => onChangeSort(opt.id)}
@@ -150,7 +178,7 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
           <Chip
             label={language === 'sw' ? activeCategory.labelSw : activeCategory.labelEn}
             selected
-            icon={<Ionicons name="close-circle" size={14} color={colors.card} />}
+            icon={<Ionicons name="close-circle" size={14} color={colors.onPrimary} />}
             onPress={onClearCategory}
           />
         ) : null}

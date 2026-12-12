@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
@@ -28,6 +29,7 @@ export default function CustomMealScreen() {
   const { colors } = useTheme();
   const { language } = useLanguage();
   const { user } = useAuth();
+  const routeParams = useLocalSearchParams<{ dish?: string; query?: string }>();
   const { width } = useWindowDimensions();
   const isLargeScreen = width >= 768;
 
@@ -61,6 +63,15 @@ export default function CustomMealScreen() {
     if (user.phone) setExactPhone(user.phone);
     if (user.location) setExactAddress(user.location);
   }, [user?.id]);
+
+  useEffect(() => {
+    const prefill = (routeParams.dish || routeParams.query || '').trim();
+    if (prefill) {
+      setActiveTab('REQUEST');
+      setFormStep(1);
+      setDraft((prev) => ({ ...prev, dishName: prefill }));
+    }
+  }, [routeParams.dish, routeParams.query]);
 
   const updateDraft = (updates: Partial<CustomMealDraft>) => {
     setDraft((p) => {

@@ -151,9 +151,12 @@ export const HeroSearchBar: React.FC<HeroSearchBarProps> = ({
               onPress={() => handleSelect(item)}
               accessibilityRole="button"
             >
-              <Text style={styles.suggestionIcon}>
-                {item.type === 'popular' ? '🔥' : '🍲'}
-              </Text>
+              <Ionicons
+                name={item.type === 'popular' ? 'flame-outline' : item.type === 'recent' ? 'time-outline' : 'restaurant-outline'}
+                size={16}
+                color={colors.primary}
+                style={styles.suggestionIcon}
+              />
               <View style={styles.suggestionTextCol}>
                 <Text style={styles.suggestionTitle}>{item.text}</Text>
                 {item.subtext ? <Text style={styles.suggestionSub}>{item.subtext}</Text> : null}

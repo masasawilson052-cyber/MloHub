@@ -7,10 +7,20 @@
 export type DiscoverySort =
   | 'RECOMMENDED'
   | 'NEAREST'
+  | 'FASTEST'
   | 'CHEAPEST'
+  | 'TOP_RATED'
   | 'HIGHEST_RATED'
   | 'FRESHEST'
   | 'MOST_POPULAR';
+
+export type ExploreSort =
+  | 'RECOMMENDED'
+  | 'NEAREST'
+  | 'FASTEST'
+  | 'CHEAPEST'
+  | 'TOP_RATED'
+  | 'FRESHEST';
 
 export type FreshnessTier = 'FRESH' | 'RECENT' | 'AGING' | 'STALE' | 'UNKNOWN';
 
@@ -36,7 +46,10 @@ export interface DiscoveryQuery {
   openNow?: boolean;
   availableOnly?: boolean;
   cuisineTypes?: string[];
+  categoryKeywords?: string[];
   dietaryTags?: string[];
+  service?: 'DELIVERY' | 'PICKUP';
+  verifiedKitchen?: boolean;
   sortBy?: DiscoverySort;
   limit?: number;
   offset?: number;

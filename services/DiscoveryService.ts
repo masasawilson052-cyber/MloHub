@@ -123,7 +123,7 @@ export class DiscoveryService {
       latitude: location?.latitude,
       longitude: location?.longitude,
       neighborhood: location?.neighborhood || undefined,
-      sortBy: 'HIGHEST_RATED',
+      sortBy: 'TOP_RATED',
       availableOnly: true,
       limit: 6,
     });
@@ -132,7 +132,7 @@ export class DiscoveryService {
         latitude: location?.latitude,
         longitude: location?.longitude,
         neighborhood: undefined,
-        sortBy: 'HIGHEST_RATED',
+        sortBy: 'TOP_RATED',
         availableOnly: true,
         limit: 6,
       });
