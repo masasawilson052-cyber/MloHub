@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { DiscoveryFeedItem } from '../../types/discoveryFeed';
 import { formatDistanceLabel } from '../../repositories/discoveryFeed.repository';
+import { getCuisineIcon } from './cuisineIcon';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -31,7 +32,6 @@ export const NewNearYouRow: React.FC<Props> = ({ restaurants }) => {
     <View style={styles.wrapper}>
       <SectionHeader
         title={t('discoveryNewNearYouTitle')}
-        subtitle={t('discoveryNewNearYouEyebrow')}
         style={styles.sectionHeader}
       />
 
@@ -65,7 +65,7 @@ export const NewNearYouRow: React.FC<Props> = ({ restaurants }) => {
                   />
                 ) : (
                   <View style={styles.fallbackIcon}>
-                    <Ionicons name="storefront-outline" size={28} color={colors.textMuted} />
+                    <Ionicons name={getCuisineIcon(r.cuisine)} size={28} color={colors.primary} />
                   </View>
                 )}
 
@@ -134,6 +134,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
     },
     badgeTopLeft: {
       position: 'absolute',

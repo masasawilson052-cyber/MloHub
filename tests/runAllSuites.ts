@@ -72,6 +72,7 @@ import { runCustomerUxFlowsTestSuite } from './customerUxFlows.test';
 import { runPortalI18nParityTests } from './portalI18nParity.test';
 import { runP02StagingRealTests } from './p02StagingReal.test';
 import { runP11DiscoveryFeedTests } from './p11DiscoveryFeed.test';
+import { runP12HomeRebuildTests } from './p12HomeRebuild.test';
 
 
 let passed = 0;
@@ -872,6 +873,11 @@ async function runMasterTestSuite() {
   const p11Res = await runP11DiscoveryFeedTests();
   passed += p11Res.passed;
   failed += p11Res.failed;
+
+  // Prompt P1-2: Rebuilt customer Home layout, cards & EN/SW i18n parity
+  const p12Res = runP12HomeRebuildTests();
+  passed += p12Res.passed;
+  failed += p12Res.failed;
 
   // Final Results
   console.log('\n================================================================');

@@ -16,7 +16,7 @@ export const DISCOVERY_EN = {
   discoveryNewNearYouEyebrow: 'NEW ON MLOHUB',
   discoveryNewNearYouTitle: 'New near you',
   discoveryPopularDishesEyebrow: 'ORDERED MOST RECENTLY',
-  discoveryPopularDishesTitle: 'Popular dishes near you',
+  discoveryPopularDishesTitle: 'Popular near you',
   discoveryPopularDishesSub: 'Open kitchens with dishes in stock right now',
   discoveryRestaurantsEyebrow: 'NEAREST OPEN KITCHENS',
   discoveryRestaurantsTitle: 'Restaurants near you',
@@ -26,6 +26,11 @@ export const DISCOVERY_EN = {
   discoveryFartherAwaySub: 'Outside delivery distance, available for self-pickup',
   discoverySeeAll: 'See all',
   discoveryLoadMore: 'Load more restaurants',
+  discoveryLoadingMore: 'Loading more restaurants...',
+
+  // Slim custom-meal banner
+  discoverySlimCustomTitle: "Can't find it? Ask nearby kitchens",
+  discoverySlimCustomCta: 'Request a dish',
 
   // Sorts
   discoverySortRecommended: 'Recommended',
@@ -39,7 +44,7 @@ export const DISCOVERY_EN = {
   discoveryFilterVerifiedKitchen: 'Verified kitchen',
   discoveryFilterUnder10k: 'Under TZS 10,000',
   discoveryFilterUnder15k: 'Under TZS 15,000',
-  discoveryFilterWithin3km: 'Within 3 km',
+  discoveryFilterWithin3km: 'Under 3 km',
   discoveryFilterWithin5km: 'Within 5 km',
   discoveryFilterClearAll: 'Clear filters',
   discoveryFilterCountLabel: 'Filters',
@@ -53,7 +58,7 @@ export const DISCOVERY_EN = {
   discoveryBadgeBusy: 'Busy',
   discoveryBadgeClosed: 'Closed',
   discoveryBadgePaused: 'Paused',
-  discoveryBadgeVerifiedKitchen: 'Verified kitchen',
+  discoveryBadgeVerifiedKitchen: 'Kitchen verified',
   discoveryBadgeTakeawayOnly: 'Takeaway only',
   discoveryOpensAt: 'Opens {time}',
   discoveryDeliveryFrom: 'Delivery from TZS {amount}',
@@ -64,6 +69,11 @@ export const DISCOVERY_EN = {
   discoveryOrdersRecent: '{count} recent orders',
   discoveryViewMenu: 'View menu',
   discoveryReserveTable: 'Reserve',
+  discoveryOnlyLeftToday: 'Only {count} left',
+  discoverySoldOutToday: 'Sold out today',
+  discoveryTrustVerifiedTooltip: 'Prices confirmed recently by this kitchen',
+  discoveryTrustKitchenTooltip: 'Kitchen verified by MloHub',
+  discoveryTrustStandardTooltip: 'Standard MloHub listing',
 
   // Caching & States
   discoveryOfflineCachedBanner: 'Showing saved restaurants while offline',
@@ -71,12 +81,21 @@ export const DISCOVERY_EN = {
   discoveryUpdatedHrAgo: 'Updated {count} hr ago',
   discoveryEmptyTitle: 'No matching restaurants nearby',
   discoveryEmptySubtitle: 'Try clearing a filter, switching to Takeaway, or choosing another area.',
+  discoveryEmptyDeliveryAreaTitle: 'No restaurants deliver here yet',
+  discoveryEmptyDeliveryAreaSub: 'No restaurants deliver here yet — try Takeaway or change location.',
+  discoverySwitchToTakeaway: 'Try Takeaway',
+  discoveryChangeLocation: 'Change location',
   discoveryErrorTitle: 'Could not load nearby restaurants',
   discoveryErrorRetry: 'Try again',
   discoveryCompareLimitToast: 'You can compare up to 4 dishes at a time.',
   discoveryCompareBarCount: 'Compare {count} dishes',
   discoveryResultsCount: '{count} places found',
   discoveryNoLocationPrompt: 'Set your area for exact distance and delivery times',
+  discoveryHeaderSelectArea: 'Select Area',
+  discoveryHeaderTapLocation: 'Selected location {location}. Tap to change.',
+  discoveryHeaderSwitchLanguage: 'Current language: {lang}. Tap to switch.',
+  discoveryHeaderNotifications: 'Notifications. {count} unread.',
+  discoveryHeaderOpenProfile: 'Open profile',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;

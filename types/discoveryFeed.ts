@@ -77,6 +77,10 @@ export interface HomePopularDish {
   restaurantReviewsCount: number;
   kitchenVerified: boolean;
   orders14d: number;
+  remainingToday: number | null;
+  isSoldOutToday: boolean;
+  priceVerifiedAt: string | null;
+  isPriceVerified: boolean;
 }
 
 export interface DiscoveryFeedPage {

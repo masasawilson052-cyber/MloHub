@@ -23,6 +23,7 @@ export function useHomeFeed(params: {
   const [data, setData] = useState<HomeFeedData | null>(initialMem?.data ?? null);
   const [isLoading, setIsLoading] = useState<boolean>(!initialMem);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [cachedAt, setCachedAt] = useState<number | null>(initialMem?.updatedAt ?? null);
   const [isShowingCached, setIsShowingCached] = useState<boolean>(false);
@@ -104,6 +105,41 @@ export function useHomeFeed(params: {
     };
   }, [cacheKey, fetchFresh]);
 
+  const loadMore = useCallback(async () => {
+    if (!data?.nextCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    try {
+      const next = await DiscoveryFeedRepository.getDiscoveryFeed({
+        latitude: latitude ?? null,
+        longitude: longitude ?? null,
+        service,
+        sort: 'RECOMMENDED',
+        filters: {},
+        cursor: data.nextCursor,
+        limit: 20,
+      });
+
+      const seenBranches = new Set([
+        ...data.restaurants.map((r) => r.branchId),
+        ...data.fartherAway.map((r) => r.branchId),
+      ]);
+      const nextPrimary = next.primary.filter((r) => !seenBranches.has(r.branchId));
+      const nextFarther = next.fartherAway.filter((r) => !seenBranches.has(r.branchId));
+
+      const merged: HomeFeedData = {
+        ...data,
+        restaurants: [...data.restaurants, ...nextPrimary],
+        fartherAway: [...data.fartherAway, ...nextFarther],
+        nextCursor: next.nextCursor,
+      };
+      setData(merged);
+    } catch {
+      // Keep current home feed intact on pagination error
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [data, isLoadingMore, latitude, longitude, service]);
+
   const reload = useCallback(() => {
     void fetchFresh(Boolean(data));
   }, [data, fetchFresh]);
@@ -112,9 +148,11 @@ export function useHomeFeed(params: {
     data,
     isLoading,
     isRevalidating,
+    isLoadingMore,
     error,
     cachedAt,
     isShowingCached,
+    loadMore,
     reload,
   };
 }

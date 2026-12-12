@@ -16,9 +16,9 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
 
   // Home sections
   discoveryNewNearYouEyebrow: 'MIPYA KWENYE MLOHUB',
-  discoveryNewNearYouTitle: 'Mipya karibu nawe',
+  discoveryNewNearYouTitle: 'Mpya karibu nawe',
   discoveryPopularDishesEyebrow: 'INAYOAGIZWA ZAIDI',
-  discoveryPopularDishesTitle: 'Vyakula maarufu karibu nawe',
+  discoveryPopularDishesTitle: 'Maarufu karibu nawe',
   discoveryPopularDishesSub: 'Majiko yaliyo wazi yenye vyakula vinavyopatikana sasa',
   discoveryRestaurantsEyebrow: 'MIGAHABA ILIYO WAZI KARIBU',
   discoveryRestaurantsTitle: 'Migahawa karibu nawe',
@@ -28,6 +28,11 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   discoveryFartherAwaySub: 'Nje ya umbali wa uwasilishaji, inapatikana kwa kuchukua mwenyewe',
   discoverySeeAll: 'Ona yote',
   discoveryLoadMore: 'Pakia migahawa zaidi',
+  discoveryLoadingMore: 'Inapakia migahawa zaidi...',
+
+  // Slim custom-meal banner
+  discoverySlimCustomTitle: 'Hujakipata? Uliza majiko ya karibu',
+  discoverySlimCustomCta: 'Omba chakula',
 
   // Sorts
   discoverySortRecommended: 'Inayopendekezwa',
@@ -41,7 +46,7 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   discoveryFilterVerifiedKitchen: 'Jiko lililothibitishwa',
   discoveryFilterUnder10k: 'Chini ya TZS 10,000',
   discoveryFilterUnder15k: 'Chini ya TZS 15,000',
-  discoveryFilterWithin3km: 'Ndani ya km 3',
+  discoveryFilterWithin3km: 'Chini ya km 3',
   discoveryFilterWithin5km: 'Ndani ya km 5',
   discoveryFilterClearAll: 'Futa vichujio',
   discoveryFilterCountLabel: 'Vichujio',
@@ -66,6 +71,11 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   discoveryOrdersRecent: 'Oda {count} hivi karibuni',
   discoveryViewMenu: 'Tazama menyu',
   discoveryReserveTable: 'Weka meza',
+  discoveryOnlyLeftToday: 'Zimebaki {count} tu',
+  discoverySoldOutToday: 'Imeisha leo',
+  discoveryTrustVerifiedTooltip: 'Bei zimethibitishwa hivi karibuni na jiko hili',
+  discoveryTrustKitchenTooltip: 'Jiko limethibitishwa na MloHub',
+  discoveryTrustStandardTooltip: 'Orodha ya kawaida ya MloHub',
 
   // Caching & States
   discoveryOfflineCachedBanner: 'Inaonyesha migahawa iliyohifadhiwa ukiwa nje ya mtandao',
@@ -73,10 +83,19 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   discoveryUpdatedHrAgo: 'Imesasishwa saa {count} zilizopita',
   discoveryEmptyTitle: 'Hakuna migahawa inayolingana karibu',
   discoveryEmptySubtitle: 'Jaribu kuondoa kichujio, kubadilisha kwenda Chukua mwenyewe, au kuchagua eneo jingine.',
+  discoveryEmptyDeliveryAreaTitle: 'Hakuna migahawa inayoletea hapa bado',
+  discoveryEmptyDeliveryAreaSub: 'Hakuna migahawa inayoletea hapa bado — jaribu Kuchukua mwenyewe au badilisha eneo.',
+  discoverySwitchToTakeaway: 'Jaribu Kuchukua mwenyewe',
+  discoveryChangeLocation: 'Badilisha eneo',
   discoveryErrorTitle: 'Imeshindwa kupakia migahawa ya karibu',
   discoveryErrorRetry: 'Jaribu tena',
   discoveryCompareLimitToast: 'Unaweza kulinganisha vyakula hadi 4 kwa wakati mmoja.',
   discoveryCompareBarCount: 'Linganisha vyakula {count}',
   discoveryResultsCount: 'Maeneo {count} yamepatikana',
   discoveryNoLocationPrompt: 'Chagua eneo lako upate umbali halisi na muda wa kufika',
+  discoveryHeaderSelectArea: 'Chagua Eneo',
+  discoveryHeaderTapLocation: 'Eneo lililochaguliwa ni {location}. Gusa kubadilisha.',
+  discoveryHeaderSwitchLanguage: 'Lugha ya sasa: {lang}. Gusa kubadilisha.',
+  discoveryHeaderNotifications: 'Arifa. {count} hazijasomwa.',
+  discoveryHeaderOpenProfile: 'Fungua wasifu',
 };

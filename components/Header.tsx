@@ -1,15 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing, Radii } from '../constants/theme';
+import { Spacing } from '../theme/spacing';
+import { Radii } from '../theme/radius';
+import { Typography } from '../theme/typography';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { ThemeColors } from '../theme/palettes';
 
 interface HeaderProps {
   location: string;
@@ -23,22 +22,18 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfile,
 }) => {
   const router = useRouter();
-  const { language, toggleLanguage } = useLanguage();
+  const { t, language, toggleLanguage } = useLanguage();
   const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const locationLabel = location ? location.split(',')[0] : t('discoveryHeaderSelectArea');
+  const langLabel = language === 'en' ? 'EN' : 'SW';
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: colors.topbarBackground,
-          borderBottomColor: colors.border,
-        },
-      ]}
-    >
+    <View style={styles.container}>
       <View style={styles.brandRow}>
         <Image
           source={require('../assets/icon.png')}
@@ -46,212 +41,161 @@ export const Header: React.FC<HeaderProps> = ({
           resizeMode="cover"
         />
         <TouchableOpacity
-          style={[
-            styles.locationButton,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
+          style={styles.locationButton}
           onPress={onOpenLocation}
           activeOpacity={0.8}
-          accessibilityLabel={`Selected location ${location}. Tap to change.`}
+          accessibilityRole="button"
+          accessibilityLabel={t('discoveryHeaderTapLocation').replace('{location}', locationLabel)}
         >
-          <Ionicons
-            name="location"
-            size={14}
-            color={colors.primary}
-            style={{ marginRight: 4 }}
-          />
-          <Text
-            style={[styles.locationMain, { color: colors.textPrimary }]}
-            numberOfLines={1}
-          >
-            {location
-              ? location.split(',')[0]
-              : language === 'sw'
-              ? 'Chagua Eneo'
-              : 'Select Area'}
+          <Ionicons name="location" size={14} color={colors.primary} style={styles.locIcon} />
+          <Text style={styles.locationMain} numberOfLines={1}>
+            {locationLabel}
           </Text>
-          <Ionicons
-            name="chevron-down"
-            size={13}
-            color={colors.textSecondary}
-            style={{ marginLeft: 3 }}
-          />
+          <Ionicons name="chevron-down" size={13} color={colors.textSecondary} style={styles.chevron} />
         </TouchableOpacity>
       </View>
 
-      {/* Right Controls: [Language] [Notifications] [Profile] (+ shared mobile Theme slot) */}
-      <View style={[styles.rightRow, !isDesktop && { marginRight: 40 }]}>
+      <View style={[styles.rightRow, !isDesktop && styles.mobileRightOffset]}>
         <TouchableOpacity
-          style={[
-            styles.langTogglePill,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
+          style={styles.langTogglePill}
           onPress={toggleLanguage}
           activeOpacity={0.8}
-          accessibilityLabel={`Current language: ${language.toUpperCase()}. Tap to switch.`}
+          accessibilityRole="button"
+          accessibilityLabel={t('discoveryHeaderSwitchLanguage').replace('{lang}', langLabel)}
         >
-          <Text style={styles.langFlag}>{language === 'en' ? '🇬🇧' : '🇹🇿'}</Text>
-          <Text style={[styles.langText, { color: colors.textPrimary }]}>
-            {language === 'en' ? 'EN' : 'SW'}
-          </Text>
+          <Ionicons name="globe-outline" size={14} color={colors.textPrimary} />
+          <Text style={styles.langText}>{langLabel}</Text>
         </TouchableOpacity>
 
-        {/* Notification Bell with Dynamic Unread Badge */}
         <TouchableOpacity
-          style={[
-            styles.notifBtn,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
+          style={styles.iconButton}
           onPress={() => router.push('/notifications')}
           activeOpacity={0.8}
-          accessibilityLabel={`Notifications. ${unreadCount} unread.`}
+          accessibilityRole="button"
+          accessibilityLabel={t('discoveryHeaderNotifications').replace('{count}', String(unreadCount))}
         >
-          <Ionicons
-            name="notifications-outline"
-            size={18}
-            color={colors.textPrimary}
-          />
-          {unreadCount > 0 && (
-            <View
-              style={[
-                styles.notifBadge,
-                {
-                  backgroundColor: colors.primary,
-                  borderColor: colors.topbarBackground,
-                },
-              ]}
-            >
+          <Ionicons name="notifications-outline" size={18} color={colors.textPrimary} />
+          {unreadCount > 0 ? (
+            <View style={styles.notifBadge}>
               <Text style={styles.notifBadgeText}>
-                {unreadCount > 99 ? '99+' : unreadCount}
+                {unreadCount > 99 ? '99+' : String(unreadCount)}
               </Text>
             </View>
-          )}
+          ) : null}
         </TouchableOpacity>
 
-        {/* Profile Avatar Button */}
         <TouchableOpacity
-          style={[
-            styles.profileButton,
-            {
-              backgroundColor: colors.surfaceInteractive,
-              borderColor: colors.border,
-            },
-          ]}
+          style={styles.iconButton}
           onPress={onOpenProfile}
           activeOpacity={0.8}
-          accessibilityLabel="Open Profile"
+          accessibilityRole="button"
+          accessibilityLabel={t('discoveryHeaderOpenProfile')}
         >
-          <Ionicons
-            name="person-outline"
-            size={17}
-            color={colors.textPrimary}
-          />
+          <Ionicons name="person-outline" size={17} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    zIndex: 10,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    flex: 1,
-    marginRight: 8,
-  },
-  logoImage: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-  },
-  locationButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: Radii.full,
-    borderWidth: 1,
-    maxWidth: 150,
-  },
-  locationMain: {
-    fontSize: 12,
-    fontWeight: '700',
-    maxWidth: 96,
-  },
-  rightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  langTogglePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: Radii.full,
-    borderWidth: 1,
-    height: 34,
-  },
-  langFlag: {
-    fontSize: 12,
-  },
-  langText: {
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  notifBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    position: 'relative',
-  },
-  notifBadge: {
-    position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 16,
-    height: 16,
-    borderRadius: Radii.full,
-    paddingHorizontal: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-  },
-  notifBadgeText: {
-    color: colors.onPrimary,
-    fontSize: 8,
-    fontWeight: '900',
-  },
-  profileButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
-let styles = createStyles(lightColors);
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm + 2,
+      borderBottomWidth: 1,
+      backgroundColor: colors.topbarBackground,
+      borderBottomColor: colors.border,
+      zIndex: 10,
+    },
+    brandRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      flex: 1,
+      marginRight: Spacing.sm,
+    },
+    logoImage: {
+      width: 34,
+      height: 34,
+      borderRadius: Radii.sm + 1,
+    },
+    locationButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: Spacing.xs + 2,
+      paddingHorizontal: Spacing.sm + 2,
+      borderRadius: Radii.full,
+      borderWidth: 1,
+      backgroundColor: colors.surfaceInteractive,
+      borderColor: colors.border,
+      maxWidth: 164,
+    },
+    locIcon: {
+      marginRight: Spacing.xxs,
+    },
+    locationMain: {
+      ...Typography.label,
+      color: colors.textPrimary,
+      maxWidth: 104,
+    },
+    chevron: {
+      marginLeft: Spacing.xxs,
+    },
+    rightRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs + 2,
+    },
+    mobileRightOffset: {
+      marginRight: 40,
+    },
+    langTogglePill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xxs,
+      paddingVertical: Spacing.xs + 2,
+      paddingHorizontal: Spacing.sm,
+      borderRadius: Radii.full,
+      borderWidth: 1,
+      backgroundColor: colors.surfaceInteractive,
+      borderColor: colors.border,
+      height: 34,
+    },
+    langText: {
+      ...Typography.labelSmall,
+      color: colors.textPrimary,
+    },
+    iconButton: {
+      width: 34,
+      height: 34,
+      borderRadius: Radii.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      backgroundColor: colors.surfaceInteractive,
+      borderColor: colors.border,
+      position: 'relative',
+    },
+    notifBadge: {
+      position: 'absolute',
+      top: -3,
+      right: -3,
+      minWidth: 16,
+      height: 16,
+      borderRadius: Radii.full,
+      paddingHorizontal: 3,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1.5,
+      backgroundColor: colors.primary,
+      borderColor: colors.topbarBackground,
+    },
+    notifBadgeText: {
+      ...Typography.labelSmall,
+      color: colors.onPrimary,
+    },
+  });

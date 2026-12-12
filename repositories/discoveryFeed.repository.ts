@@ -72,6 +72,10 @@ function mapPopularDishRow(row: any): HomePopularDish {
     restaurantReviewsCount: Number(row.restaurant_reviews_count ?? 0),
     kitchenVerified: Boolean(row.kitchen_verified),
     orders14d: Number(row.orders_14d ?? 0),
+    remainingToday: row.remaining_today != null ? Number(row.remaining_today) : null,
+    isSoldOutToday: Boolean(row.is_sold_out_today),
+    priceVerifiedAt: row.price_verified_at ?? null,
+    isPriceVerified: Boolean(row.is_price_verified),
   };
 }
 

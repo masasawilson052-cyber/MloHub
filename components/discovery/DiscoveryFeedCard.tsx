@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DiscoveryFeedItem, DiscoveryServiceMode } from '../../types/discoveryFeed';
 import { formatDistanceLabel, formatOpensAtEat } from '../../repositories/discoveryFeed.repository';
+import { getCuisineIcon } from './cuisineIcon';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -11,7 +12,6 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
 import { FoodImage } from '../ui/FoodImage';
 
 export interface DiscoveryFeedCardProps {
@@ -20,7 +20,6 @@ export interface DiscoveryFeedCardProps {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onPress: () => void;
-  onReserve?: () => void;
   priority?: 'low' | 'normal' | 'high';
   isAboveFold?: boolean;
 }
@@ -31,7 +30,6 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
   onPress,
-  onReserve,
   priority = 'normal',
   isAboveFold = false,
 }) => {
@@ -40,34 +38,35 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const distanceText = formatDistanceLabel(item.distanceM);
+  const areaDistanceLine = [item.areaLabel, distanceText].filter(Boolean).join(' · ');
   const opensAt = !item.openNow ? formatOpensAtEat(item.nextOpenAt) : null;
   const etaText = t('discoveryEtaWindow')
     .replace('{min}', String(item.etaMin))
     .replace('{max}', String(item.etaMax));
 
   const showRealRating = item.rating != null && item.reviewsCount >= 3;
-  const deliveryFeeLabel =
-    service === 'DELIVERY' && item.canDeliver && item.deliveryFeeFromTzs != null
+  const isTakeawayOnly = service === 'PICKUP' || !item.canDeliver || item.resultGroup === 'FARTHER_AWAY';
+
+  const feeText = isTakeawayOnly
+    ? t('discoveryBadgeTakeawayOnly')
+    : item.deliveryFeeFromTzs != null
       ? item.deliveryFeeFromTzs === 0
         ? t('discoveryFreeDelivery')
         : t('discoveryDeliveryFrom').replace('{amount}', item.deliveryFeeFromTzs.toLocaleString())
-      : null;
+      : t('discoveryBadgeTakeawayOnly');
 
   const minPriceLabel =
     item.minPriceTzs != null && item.minPriceTzs > 0
       ? t('discoveryMealsFrom').replace('{amount}', item.minPriceTzs.toLocaleString())
       : null;
 
-  const statusBadge = item.openNow
-    ? item.isBusy
-      ? { label: t('discoveryBadgeBusy'), variant: 'warning' as const }
-      : { label: t('discoveryBadgeOpen'), variant: 'success' as const }
-    : item.isPaused
-      ? { label: t('discoveryBadgePaused'), variant: 'warning' as const }
-      : {
-          label: opensAt ? t('discoveryOpensAt').replace('{time}', opensAt) : t('discoveryBadgeClosed'),
-          variant: 'neutral' as const,
-        };
+  const closedLabel = item.isPaused
+    ? t('discoveryBadgePaused')
+    : opensAt
+      ? t('discoveryOpensAt').replace('{time}', opensAt)
+      : t('discoveryBadgeClosed');
+
+  const cuisineIcon = getCuisineIcon(item.cuisine);
 
   return (
     <Card
@@ -89,16 +88,24 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
           />
         ) : (
           <View style={styles.mediaFallback}>
-            <Ionicons name="storefront-outline" size={32} color={colors.textMuted} />
+            <View style={styles.fallbackIconCircle}>
+              <Ionicons name={cuisineIcon} size={28} color={colors.onPrimary} />
+            </View>
           </View>
         )}
 
+        {!item.openNow ? <View style={styles.closedScrim} /> : null}
+
         <View style={styles.topRow}>
           <View style={styles.badgeCluster}>
-            <Badge label={statusBadge.label} variant={statusBadge.variant} size="sm" />
+            {!item.openNow ? (
+              <Badge label={closedLabel} variant="neutral" size="sm" />
+            ) : item.isBusy ? (
+              <Badge label={t('discoveryBadgeBusy')} variant="warning" size="sm" />
+            ) : null}
             {item.isNew ? <Badge label={t('discoveryBadgeNew')} variant="info" size="sm" /> : null}
-            {item.resultGroup === 'FARTHER_AWAY' ? (
-              <Badge label={t('discoveryBadgeTakeawayOnly')} variant="warning" size="sm" />
+            {item.kitchenVerified ? (
+              <Badge label={t('discoveryBadgeVerifiedKitchen')} variant="success" size="sm" />
             ) : null}
           </View>
 
@@ -122,12 +129,25 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
+          {item.logoUrl ? (
+            <Image
+              source={{ uri: item.logoUrl }}
+              style={styles.logoAvatar}
+              resizeMode="cover"
+              accessibilityLabel={item.restaurantName}
+            />
+          ) : (
+            <View style={styles.logoFallback}>
+              <Ionicons name={cuisineIcon} size={16} color={colors.primary} />
+            </View>
+          )}
+
           <View style={styles.titleCol}>
             <Text style={styles.title} numberOfLines={1}>
               {item.restaurantName}
             </Text>
             <Text style={styles.subtitle} numberOfLines={1}>
-              {[item.cuisine, item.areaLabel].filter(Boolean).join(' • ')}
+              {item.cuisine}
             </Text>
           </View>
 
@@ -145,10 +165,12 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
         </View>
 
         <View style={styles.metaRow}>
-          {distanceText ? (
+          {areaDistanceLine ? (
             <View style={styles.metaItem}>
               <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-              <Text style={styles.metaText}>{distanceText}</Text>
+              <Text style={styles.metaText} numberOfLines={1}>
+                {areaDistanceLine}
+              </Text>
             </View>
           ) : null}
 
@@ -156,47 +178,23 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
             <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
             <Text style={styles.metaText}>{etaText}</Text>
           </View>
-
-          {item.kitchenVerified ? (
-            <View style={styles.metaItem}>
-              <Ionicons name="shield-checkmark-outline" size={14} color={colors.success} />
-              <Text style={styles.verifiedText}>{t('discoveryBadgeVerifiedKitchen')}</Text>
-            </View>
-          ) : null}
         </View>
 
-        {(deliveryFeeLabel || minPriceLabel) ? (
-          <View style={styles.priceRow}>
-            {minPriceLabel ? (
-              <View style={styles.metaItem}>
-                <Ionicons name="pricetag-outline" size={13} color={colors.primary} />
-                <Text style={styles.priceText}>{minPriceLabel}</Text>
-              </View>
-            ) : null}
-            {deliveryFeeLabel ? (
-              <View style={styles.metaItem}>
-                <Ionicons name="bicycle-outline" size={14} color={colors.textSecondary} />
-                <Text style={styles.metaText}>{deliveryFeeLabel}</Text>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-
-        <View style={styles.actionsRow}>
-          <Button
-            title={t('discoveryViewMenu')}
-            onPress={onPress}
-            variant="primary"
-            size="sm"
-            style={styles.primaryAction}
-          />
-          {onReserve && item.dineInEnabled ? (
-            <Button
-              title={t('discoveryReserveTable')}
-              onPress={onReserve}
-              variant="secondary"
-              size="sm"
+        <View style={styles.priceRow}>
+          <View style={styles.metaItem}>
+            <Ionicons
+              name={isTakeawayOnly ? 'bag-handle-outline' : 'bicycle-outline'}
+              size={14}
+              color={isTakeawayOnly ? colors.warning : colors.textSecondary}
             />
+            <Text style={isTakeawayOnly ? styles.takeawayText : styles.metaText}>{feeText}</Text>
+          </View>
+
+          {minPriceLabel ? (
+            <View style={styles.metaItem}>
+              <Ionicons name="pricetag-outline" size={13} color={colors.primary} />
+              <Text style={styles.priceText}>{minPriceLabel}</Text>
+            </View>
           ) : null}
         </View>
       </View>
@@ -211,19 +209,35 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
     },
     closedCard: {
-      opacity: 0.85,
+      opacity: 0.74,
     },
     mediaWrap: {
-      height: 148,
+      height: 152,
       width: '100%',
-      backgroundColor: colors.surfaceMuted,
+      backgroundColor: colors.primarySoft,
       position: 'relative',
     },
     mediaFallback: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: colors.surfaceMuted,
+      backgroundColor: colors.primarySoft,
+    },
+    fallbackIconCircle: {
+      width: 56,
+      height: 56,
+      borderRadius: Radii.full,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    closedScrim: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: colors.overlay,
     },
     topRow: {
       position: 'absolute',
@@ -257,9 +271,26 @@ const createStyles = (colors: ThemeColors) =>
     },
     titleRow: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
+      alignItems: 'center',
       gap: Spacing.sm,
+    },
+    logoAvatar: {
+      width: 36,
+      height: 36,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceMuted,
+    },
+    logoFallback: {
+      width: 36,
+      height: 36,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     titleCol: {
       flex: 1,
@@ -271,7 +302,7 @@ const createStyles = (colors: ThemeColors) =>
     subtitle: {
       ...Typography.bodySmall,
       color: colors.textSecondary,
-      marginTop: 2,
+      marginTop: 1,
     },
     ratingCol: {
       alignItems: 'flex-end',
@@ -303,32 +334,28 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       flexWrap: 'wrap',
       alignItems: 'center',
-      gap: Spacing.md,
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+      paddingTop: Spacing.xxs,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
     },
     metaItem: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.xxs,
+      flexShrink: 1,
     },
     metaText: {
       ...Typography.bodySmall,
       color: colors.textSecondary,
     },
-    verifiedText: {
-      ...Typography.labelSmall,
-      color: colors.success,
+    takeawayText: {
+      ...Typography.label,
+      color: colors.warning,
     },
     priceText: {
       ...Typography.labelLarge,
       color: colors.primary,
-    },
-    actionsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-      marginTop: Spacing.xs,
-    },
-    primaryAction: {
-      flex: 1,
     },
   });

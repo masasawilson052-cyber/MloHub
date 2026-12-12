@@ -30,13 +30,14 @@ export function useDiscoveryFeed(params: {
   sort: DiscoveryFeedSort;
   filters: DiscoveryFeedFilters;
   limit?: number;
+  enabled?: boolean;
 }) {
-  const { latitude, longitude, service, sort, filters, limit = 20 } = params;
+  const { latitude, longitude, service, sort, filters, limit = 20, enabled = true } = params;
   const cacheKey = makeKey(service, sort, filters, latitude, longitude);
 
-  const initialMem = memoryDiscoveryCache.get(cacheKey);
+  const initialMem = enabled ? memoryDiscoveryCache.get(cacheKey) : undefined;
   const [page, setPage] = useState<DiscoveryFeedPage | null>(initialMem?.data ?? null);
-  const [isLoading, setIsLoading] = useState<boolean>(!initialMem);
+  const [isLoading, setIsLoading] = useState<boolean>(enabled && !initialMem);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [cachedAt, setCachedAt] = useState<number | null>(initialMem?.updatedAt ?? null);
@@ -83,6 +84,10 @@ export function useDiscoveryFeed(params: {
   );
 
   useEffect(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
     const mem = memoryDiscoveryCache.get(cacheKey);
     if (mem) {
@@ -115,7 +120,7 @@ export function useDiscoveryFeed(params: {
     return () => {
       active = false;
     };
-  }, [cacheKey, fetchFirstPage]);
+  }, [cacheKey, enabled, fetchFirstPage]);
 
   const loadMore = useCallback(async () => {
     if (!page?.nextCursor || isLoadingMore) return;

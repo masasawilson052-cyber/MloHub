@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HeroSearchBar } from './HeroSearchBar';
-import { CategoryGrid } from './CategoryGrid';
-import { SegmentedControl, Chip } from '../ui';
+import { SegmentedControl } from '../ui';
 import { DiscoveryServiceMode } from '../../types/discoveryFeed';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -12,28 +11,26 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 
-export interface HomeHeroSectionProps {
+export interface HomeSearchAndModeBarProps {
   service: DiscoveryServiceMode;
   onChangeService: (next: DiscoveryServiceMode) => void;
   searchQuery: string;
   onChangeSearch: (next: string) => void;
   onSubmitSearch: () => void;
   onSelectSuggestion: (text: string) => void;
-  onQuickFilter: (params: Record<string, string | undefined>) => void;
   onOpenLocation: () => void;
   areaName?: string;
   latitude?: number;
   longitude?: number;
 }
 
-export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
+export const HomeSearchAndModeBar: React.FC<HomeSearchAndModeBarProps> = ({
   service,
   onChangeService,
   searchQuery,
   onChangeSearch,
   onSubmitSearch,
   onSelectSuggestion,
-  onQuickFilter,
   onOpenLocation,
   areaName,
   latitude,
@@ -52,15 +49,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   );
 
   return (
-    <View style={styles.heroSection}>
-      <Text style={styles.eyebrow}>{t('discoveryEyebrow')}</Text>
-      <Text style={styles.heroHeading}>{t('discoveryHeroTitle')}</Text>
-      <Text style={styles.heroSub}>
-        {areaName
-          ? t('discoveryHeroSubWithArea').replace('{area}', areaName)
-          : t('discoveryHeroSubDefault')}
-      </Text>
-
+    <View style={styles.container}>
       {!areaName ? (
         <TouchableOpacity
           style={styles.locationPrompt}
@@ -74,13 +63,6 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         </TouchableOpacity>
       ) : null}
 
-      <SegmentedControl
-        options={serviceOptions}
-        selectedValue={service}
-        onValueChange={onChangeService}
-        style={styles.serviceSwitch}
-      />
-
       <View style={styles.searchWrap}>
         <HeroSearchBar
           value={searchQuery}
@@ -93,56 +75,20 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
         />
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.quickChipsRow}
-      >
-        <Chip
-          label={t('discoveryFilterOpenNow')}
-          icon={<Ionicons name="time-outline" size={14} color={colors.textPrimary} />}
-          onPress={() => onQuickFilter({ openNow: 'true' })}
-        />
-        <Chip
-          label={t('discoveryFilterVerifiedKitchen')}
-          icon={<Ionicons name="shield-checkmark-outline" size={14} color={colors.success} />}
-          onPress={() => onQuickFilter({ verifiedKitchen: 'true' })}
-        />
-        <Chip
-          label={t('discoveryFilterUnder10k')}
-          icon={<Ionicons name="pricetag-outline" size={14} color={colors.primary} />}
-          onPress={() => onQuickFilter({ budget: '10000' })}
-        />
-        <Chip
-          label={t('discoveryFilterWithin3km')}
-          icon={<Ionicons name="navigate-outline" size={14} color={colors.textPrimary} />}
-          onPress={() => onQuickFilter({ dist: '3' })}
-        />
-      </ScrollView>
-
-      <CategoryGrid />
+      <SegmentedControl
+        options={serviceOptions}
+        selectedValue={service}
+        onValueChange={onChangeService}
+      />
     </View>
   );
 };
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    heroSection: {
-      marginBottom: Spacing.lg,
+    container: {
       gap: Spacing.sm,
-    },
-    eyebrow: {
-      ...Typography.labelSmall,
-      color: colors.primary,
-      letterSpacing: 0.8,
-    },
-    heroHeading: {
-      ...Typography.heading1,
-      color: colors.textPrimary,
-    },
-    heroSub: {
-      ...Typography.bodyMedium,
-      color: colors.textSecondary,
+      marginBottom: Spacing.xs,
     },
     locationPrompt: {
       flexDirection: 'row',
@@ -160,16 +106,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.primary,
       flex: 1,
     },
-    serviceSwitch: {
-      marginTop: Spacing.xs,
-    },
     searchWrap: {
       zIndex: 20,
-      marginTop: Spacing.xs,
-    },
-    quickChipsRow: {
-      flexDirection: 'row',
-      gap: Spacing.xs + 2,
-      paddingVertical: Spacing.xs,
     },
   });
