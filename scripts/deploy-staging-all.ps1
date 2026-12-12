@@ -20,7 +20,7 @@ try {
   Write-Host '=== MLOHUB ONE-COMMAND STAGING DEPLOY ===' -ForegroundColor Green
 
   # 1. Strict target & linked-workspace production guard
-  $cleanRef = ($ProjectRef ?? '').Trim().ToLower()
+  $cleanRef = "$ProjectRef".Trim().ToLower()
   if ($cleanRef -eq $ProdRef) {
     Write-Host "PRODUCTION GUARD: Refusing production project ref ($ProdRef)." -ForegroundColor Red
     exit 1
