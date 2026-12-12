@@ -351,7 +351,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textSecondary,
     },
     takeawayText: {
-      ...Typography.label,
+      ...Typography.labelLarge,
       color: colors.warning,
     },
     priceText: {
