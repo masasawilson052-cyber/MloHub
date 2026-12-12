@@ -74,7 +74,7 @@ try {
 
   Write-Host "`nDeploying $($Functions.Count) Edge Functions to $ProjectRef..." -ForegroundColor Green
   foreach ($fn in $Functions) {
-    Invoke-Supabase @('functions', 'deploy', $fn.Name, '--project-ref', $ProjectRef)
+    Invoke-Supabase @('functions', 'deploy', $fn.Name, '--project-ref', $ProjectRef, '--use-api')
   }
 
   # 4. Print Staging Post-Deploy Checklist (secrets, Vault, pg_cron, pg_net)
