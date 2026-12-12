@@ -1,7 +1,5 @@
 // @ts-ignore
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-// @ts-ignore
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.8';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
 import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
@@ -34,7 +32,8 @@ async function hmacSha256(message: string, secret: string): Promise<string> {
     .join('');
 }
 
-serve(async (req: Request) => {
+// @ts-ignore
+Deno.serve(async (req: Request) => {
   const headers = corsHeadersFor(req);
 
   if (req.method === 'OPTIONS') {
