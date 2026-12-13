@@ -1,0 +1,101 @@
+name: db-replay
+
+on:
+  push:
+    branches: ['*']
+  pull_request:
+    branches: ['main']
+
+concurrency:
+  group: db-replay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  db-replay:
+    name: Clean DB Replay, SQL Tests & App Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Local default keys only — zero production or staging secrets
+      EXPO_PUBLIC_APP_ENV: local
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Cache Supabase Docker images
+        id: docker-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/supabase-docker-cache.tar
+          key: supabase-docker-v1-${{ hashFiles('supabase/config.toml') }}
+
+      - name: Load cached Docker images
+        if: steps.docker-cache.outputs.cache-hit == 'true'
+        run: |
+          if [ -f /tmp/supabase-docker-cache.tar ]; then
+            docker load -i /tmp/supabase-docker-cache.tar || true
+          fi
+
+      - name: Start local Supabase & replay all migrations from zero
+        run: |
+          supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime,storage-api
+          supabase db reset --no-seed
+
+      - name: Save Supabase Docker images to cache
+        if: steps.docker-cache.outputs.cache-hit != 'true'
+        run: |
+          IMAGES=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'supabase|postgres' || true)
+          if [ -n "$IMAGES" ]; then
+            docker save -o /tmp/supabase-docker-cache.tar $IMAGES || true
+          fi
+
+      - name: Unschedule all cron jobs in CI database (no outbound calls)
+        run: |
+          DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "
+            DO \$\$
+            DECLARE r RECORD;
+            BEGIN
+              IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
+                FOR r IN SELECT jobid FROM cron.job LOOP
+                  PERFORM cron.unschedule(r.jobid);
+                END LOOP;
+                RAISE NOTICE 'Unscheduled all cron jobs in CI database.';
+              END IF;
+            END \$\$;
+          "
+
+      - name: Run SQL test suite (p0_1, p0_2, p40_core_rpc_guards)
+        run: |
+          DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          for f in supabase/tests/p0_1_safety.sql supabase/tests/p0_2_cron.sql supabase/tests/p40_core_rpc_guards.sql; do
+            echo "=== Running SQL test: $f ==="
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - name: Run unit & contract test suite
+        run: npm test
+
+      - name: Run lint & typecheck
+        run: npm run lint
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup || true
