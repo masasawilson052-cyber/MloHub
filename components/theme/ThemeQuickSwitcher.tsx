@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
         boxShadow: '0 12px 28px rgba(0, 0, 0, 0.28)',
       } as any,
       default: {
-        shadowColor: '#000',
+        shadowColor: Colors.black,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.22,
         shadowRadius: 14,
@@ -253,13 +255,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   menuTitle: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
   systemResolvedBadge: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
   },
   menuItem: {
@@ -282,6 +284,6 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   menuItemLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
 });

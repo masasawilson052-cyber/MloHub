@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -155,14 +156,14 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 8, marginBottom: 12 },
-  title: { fontSize: 15, fontWeight: '800' },
-  sub: { fontSize: 12.5, lineHeight: 18 },
-  label: { fontSize: 12, fontWeight: '700', marginTop: 2 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  sub: { fontSize: Typography.bodySmall.fontSize, lineHeight: 18 },
+  label: { fontSize: Typography.caption.fontSize, fontWeight: '700', marginTop: 2 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   textArea: { minHeight: 84, textAlignVertical: 'top' },
   btn: { paddingVertical: 11, borderRadius: 8, alignItems: 'center', marginTop: 4 },
-  btnText: { fontSize: 13.5, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   doneBox: { borderWidth: 1, borderRadius: 12, padding: 16, alignItems: 'center', gap: 6, marginBottom: 12 },
-  doneTitle: { fontSize: 15, fontWeight: '800' },
-  doneSub: { fontSize: 12.5, textAlign: 'center' },
+  doneTitle: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  doneSub: { fontSize: Typography.bodySmall.fontSize, textAlign: 'center' },
 });

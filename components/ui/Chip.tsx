@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   TouchableOpacity,
@@ -13,8 +15,6 @@ import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface ChipProps {
   label: string;
@@ -35,7 +35,8 @@ export const Chip: React.FC<ChipProps> = ({
   textStyle,
   accessibilityLabel,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <TouchableOpacity
@@ -87,8 +88,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: 6,
   },
   text: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
 });
-let styles = createStyles(lightColors);

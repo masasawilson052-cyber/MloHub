@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import { Tabs, useSegments } from 'expo-router';
 import React from 'react';
 import { Platform, View, StyleSheet, useWindowDimensions } from 'react-native';
@@ -18,11 +20,10 @@ import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export default function TabLayout() {
   const { t, language } = useLanguage();
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -63,7 +64,7 @@ export default function TabLayout() {
               paddingTop: 8,
             },
             tabBarLabelStyle: {
-              fontSize: 11,
+              fontSize: Typography.caption.fontSize,
               fontWeight: '700',
               letterSpacing: 0.2,
             },
@@ -142,5 +143,4 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'flex-end',
   },
 });
-let styles = createStyles(lightColors);
 

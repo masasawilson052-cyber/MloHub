@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,7 +36,7 @@ export const ExploreDishCard: React.FC<ExploreDishCardProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const primaryName = language === 'sw' && dish.nameSw ? dish.nameSw : dish.nameEn;
-  const secondaryRaw = language === 'sw' ? dish.nameEn : dish.nameSw;
+  const secondaryRaw = pickLocalized(language, dish.nameSw, dish.nameEn);
   const secondaryName =
     secondaryRaw && secondaryRaw.trim().toLowerCase() !== primaryName.trim().toLowerCase()
       ? secondaryRaw

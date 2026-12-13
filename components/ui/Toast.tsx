@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,8 +10,6 @@ import { ZIndex } from '../../theme/zIndex';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -33,7 +32,8 @@ export const Toast: React.FC<ToastProps> = ({
   actionText,
   onAction,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const opacity = React.useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -135,4 +135,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

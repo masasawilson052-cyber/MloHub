@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -130,8 +131,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   textCol: { flex: 1, minWidth: 160, gap: 2 },
-  text: { fontSize: 12.5, fontWeight: '700' },
-  sub: { fontSize: 11.5, fontWeight: '600' },
+  text: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
+  sub: { fontSize: Typography.caption.fontSize, fontWeight: '600' },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  btnText: { fontSize: 12, fontWeight: '800' },
+  btnText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

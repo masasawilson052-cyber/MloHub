@@ -132,7 +132,7 @@ const createStyles = (colors: ThemeColors) =>
       minHeight: 50,
       paddingHorizontal: Spacing.md,
       ...Typography.body,
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       color: colors.text,
       ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
     },

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { Text, StyleSheet, TextStyle, StyleProp, View } from 'react-native';
 import { Colors } from '../../theme/colors';
@@ -6,8 +7,6 @@ import { formatTzs } from '../../utils/formatters';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface PriceProps {
   amountTzs: number;
@@ -28,7 +27,8 @@ export const Price: React.FC<PriceProps> = ({
   prefix,
   suffix,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getTypographyStyle = (): TextStyle => {
     switch (size) {
       case 'sm':
@@ -38,7 +38,7 @@ export const Price: React.FC<PriceProps> = ({
       case 'display':
         return {
           ...Typography.PriceLarge,
-          fontSize: 28,
+          fontSize: Typography.display.fontSize,
           lineHeight: 34,
         };
       case 'md':
@@ -79,4 +79,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textDecorationLine: 'line-through',
   },
 });
-let styles = createStyles(lightColors);

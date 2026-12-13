@@ -1,3 +1,6 @@
+import { pickLocalized } from '../i18n/translate';
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Restaurant } from '../types/domain';
@@ -9,8 +12,6 @@ import { FoodImage } from './ui/FoodImage';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 interface RestaurantCardProps {
   restaurant: Restaurant;
@@ -33,7 +34,8 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
   priority,
   isAboveFold,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
   const coverImage = (restaurant as any).coverImageUrl || (restaurant as any).foodSpotPhotos?.[0];
   const isBasicSeller = (restaurant as any).sellerTier === 'BASIC_SELLER';
@@ -45,7 +47,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
       <View
         style={[
           styles.visualHeader,
-          { backgroundColor: restaurant.bgGradient ? restaurant.bgGradient[0] : '#113a26' },
+          { backgroundColor: restaurant.bgGradient ? restaurant.bgGradient[0] : colors.textPrimary },
         ]}
       >
         {coverImage ? (
@@ -70,7 +72,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
             <Text style={[styles.specialistTagText, isBasicSeller && { color: colors.success }]}>
               {isBasicSeller
                 ? (translate("customer.restaurant.basicSeller", language))
-                : (language === 'sw' ? (restaurant.specialistBadgeSw || '👑 Rasmi') : (restaurant.specialistBadge || '👑 Verified'))}
+                : (pickLocalized(language, (restaurant.specialistBadge || '👑 Verified'), (restaurant.specialistBadgeSw || '👑 Rasmi')))}
             </Text>
           </View>
 
@@ -137,7 +139,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
         <View style={styles.metaRow}>
           {(restaurant.neighborhood || restaurant.distance) ? (
             <View style={styles.metaItem}>
-              <Text style={styles.metaIcon}>📍</Text>
+              <Text style={styles.metaIcon}></Text>
               <Text style={styles.metaText}>{restaurant.neighborhood || restaurant.distance}</Text>
             </View>
           ) : null}
@@ -145,7 +147,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
             <>
               {(restaurant.neighborhood || restaurant.distance) ? <Text style={styles.metaDot}>•</Text> : null}
               <View style={styles.metaItem}>
-                <Text style={styles.metaIcon}>⏱</Text>
+                <Text style={styles.metaIcon}></Text>
                 <Text style={styles.metaText}>{restaurant.time}</Text>
               </View>
             </>
@@ -155,7 +157,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
         {/* Specialty highlight */}
         {restaurant.specialty ? (
           <Text style={styles.specialty} numberOfLines={2}>
-            ✨ {restaurant.specialty}
+             {restaurant.specialty}
           </Text>
         ) : null}
 
@@ -224,7 +226,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   emoji: {
-    fontSize: 34,
+    fontSize: Typography.display.fontSize,
   },
   badgeRow: {
     position: 'absolute',
@@ -235,16 +237,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   specialistTagBadge: {
-    backgroundColor: '#113a26',
+    backgroundColor: colors.textPrimary,
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: Radii.full,
     ...Shadows.sm,
   },
   specialistTagText: {
-    fontSize: 9.5,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
-    color: '#e8c468',
+    color: colors.border,
     letterSpacing: 0.2,
   },
   statusBadge: {
@@ -253,7 +255,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   statusBadgeText: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
   },
@@ -270,7 +272,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   favHeart: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
   },
   content: {
     padding: Spacing.lg,
@@ -285,13 +287,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingRight: Spacing.sm,
   },
   name: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
   },
   cuisine: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -309,16 +311,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   star: {
     color: colors.primary,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   ratingText: {
     color: colors.warning,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   reviewCount: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 2,
   },
@@ -335,16 +337,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 3,
   },
   metaIcon: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   metaText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
   },
   metaDot: {
     color: colors.border,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   orderAheadPill: {
     backgroundColor: colors.successSoft,
@@ -355,12 +357,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.success,
   },
   orderAheadText: {
-    fontSize: 9.5,
+    fontSize: Typography.caption.fontSize,
     color: colors.success,
     fontWeight: '800',
   },
   specialty: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
     marginTop: Spacing.xs,
     fontStyle: 'italic',
@@ -376,13 +378,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopColor: colors.divider,
   },
   priceLabel: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     textTransform: 'uppercase',
     fontWeight: '700',
   },
   priceValue: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
     color: colors.primary,
   },
@@ -400,7 +402,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   reserveBtnText: {
     color: colors.primary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
   },
   menuBtn: {
@@ -413,8 +415,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   menuBtnText: {
     color: colors.onPrimary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import { formatDateTime } from '../utils/format';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
@@ -31,12 +33,11 @@ import { ThemeColors, lightColors } from '../theme/palettes';
 import { PaymentProviderLogo } from '../components/payments/PaymentProviderLogo';
 import { translate } from '../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 type FilterTab = 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED' | 'REFUNDED';
 
 export default function PaymentsScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language } = useLanguage();
   const { user, isAuthenticated } = useAuth();
@@ -112,10 +113,10 @@ export default function PaymentsScreen() {
       return { code: 'HALOPESA', name: 'HaloPesa', color: colors.primary, bg: colors.primarySoft };
     }
     if (rawMethod.includes('CRDB') || rawProvider.includes('CRDB')) {
-      return { code: 'CRDB', name: 'CRDB Bank', color: '#00843D', bg: colors.successSoft };
+      return { code: 'CRDB', name: 'CRDB Bank', color: colors.textPrimary, bg: colors.successSoft };
     }
     if (rawMethod.includes('NMB') || rawProvider.includes('NMB')) {
-      return { code: 'NMB', name: 'NMB Bank', color: '#F58220', bg: colors.surfaceInteractive };
+      return { code: 'NMB', name: 'NMB Bank', color: colors.textMuted, bg: colors.surfaceInteractive };
     }
     if (rawMethod.includes('MPESA') || rawMethod.includes('M_PESA') || rawProvider.includes('VODACOM')) {
       return { code: 'MPESA', name: 'M-Pesa', color: colors.success, bg: colors.successSoft };
@@ -377,7 +378,7 @@ export default function PaymentsScreen() {
                     Ref: {selectedPayment.providerTransactionId || selectedPayment.externalReference || selectedPayment.id}
                   </Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityLabel="Close"
                   style={styles.modalCloseBtn}
                   onPress={() => setSelectedPayment(null)}
                 >
@@ -466,7 +467,7 @@ export default function PaymentsScreen() {
 
                 {/* Security and Authority Guarantee */}
                 <View style={styles.receiptGuaranteeCard}>
-                  <Ionicons name="shield-checkmark" size={18} color="#15803D" />
+                  <Ionicons name="shield-checkmark" size={18} color={colors.success} />
                   <Text style={styles.receiptGuaranteeText}>
                     {translate("customer.payments.thisTransactionIsAuthoritatively", language)}
                   </Text>
@@ -528,12 +529,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   headerSub: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
@@ -544,7 +545,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   loadingText: {
     marginTop: 10,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   scrollContent: {
@@ -566,20 +567,20 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   statLabelLight: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: 'rgba(255, 255, 255, 0.85)',
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   statValLight: {
-    fontSize: 28,
+    fontSize: Typography.display.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
     marginVertical: 4,
   },
   statSubLight: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: 'rgba(255, 255, 255, 0.9)',
   },
   statsRow: {
@@ -596,13 +597,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   statLabelSmall: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   statValSmall: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginTop: 2,
@@ -625,7 +626,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   filterPillText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -662,15 +663,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   providerEmoji: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
   },
   providerName: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   paymentDate: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -685,13 +686,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'space-between',
   },
   amountLabel: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     textTransform: 'uppercase',
     fontWeight: '600',
   },
   amountValue: {
-    fontSize: 17,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginTop: 2,
@@ -713,7 +714,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   viewOrderBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.primary,
   },
@@ -729,7 +730,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   viewReceiptText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -762,12 +763,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   modalSub: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -787,13 +788,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   receiptHeroLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     textTransform: 'uppercase',
     fontWeight: '600',
   },
   receiptHeroAmount: {
-    fontSize: 28,
+    fontSize: Typography.display.fontSize,
     fontWeight: '800',
     color: colors.primary,
     marginVertical: 6,
@@ -815,11 +816,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   receiptKey: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   receiptVal: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -836,7 +837,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   receiptGuaranteeText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.success,
     lineHeight: 16,
   },
@@ -844,4 +845,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
 });
-let styles = createStyles(lightColors);

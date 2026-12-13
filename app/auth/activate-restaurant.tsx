@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -27,10 +28,9 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export default function ActivateRestaurantScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language } = useLanguage();
   const { login } = useAuth();
@@ -235,7 +235,7 @@ export default function ActivateRestaurantScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header Bar */}
           <View style={styles.headerBar}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Back"
               style={styles.backBtn}
               onPress={() => router.back()}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -264,7 +264,7 @@ export default function ActivateRestaurantScreen() {
           {/* Error Banner */}
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={18} color="#ef4444" />
+              <Ionicons name="alert-circle" size={18} color={colors.error} />
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
@@ -272,7 +272,7 @@ export default function ActivateRestaurantScreen() {
           {/* Success Banner */}
           {successMessage ? (
             <View style={styles.successBox}>
-              <Ionicons name="checkmark-circle" size={18} color="#16a34a" />
+              <Ionicons name="checkmark-circle" size={18} color={colors.success} />
               <Text style={styles.successText}>{successMessage}</Text>
             </View>
           ) : null}
@@ -351,7 +351,7 @@ export default function ActivateRestaurantScreen() {
                   onChangeText={setPassword}
                   editable={!isLoading}
                 />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                <TouchableOpacity accessibilityLabel="Action" onPress={() => setShowPassword(!showPassword)}>
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                     size={20}
@@ -427,7 +427,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -452,14 +452,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   heroTitle: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: 8,
   },
   heroSubtitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -474,13 +474,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   cardTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: Spacing.lg,
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     marginBottom: 6,
@@ -500,7 +500,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     color: colors.textPrimary,
   },
   primaryBtn: {
@@ -514,7 +514,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: Spacing.md,
   },
   primaryBtnText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
@@ -529,7 +529,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: '100%',
   },
   errorText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.danger,
     flex: 1,
   },
@@ -544,9 +544,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: '100%',
   },
   successText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.success,
     flex: 1,
   },
 });
-let styles = createStyles(lightColors);

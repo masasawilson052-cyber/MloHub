@@ -223,7 +223,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     titlePending: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       marginLeft: Spacing.sm,
@@ -247,7 +247,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     headingText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       textTransform: 'uppercase',
@@ -261,7 +261,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     timeBig: {
       ...Typography.H1,
-      fontSize: 26,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
@@ -274,7 +274,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     relativeText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -312,13 +312,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     lateTitle: {
       ...Typography.H3,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.warning,
     },
     lateSub: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 1,
     },
@@ -339,7 +339,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     callBtnText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.white,
     },
@@ -357,7 +357,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     helpBtnText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },

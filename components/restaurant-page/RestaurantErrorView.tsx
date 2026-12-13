@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,8 +12,6 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface RestaurantErrorViewProps {
   onRetry?: () => void;
   message?: string;
@@ -23,9 +23,8 @@ export const RestaurantErrorView: React.FC<RestaurantErrorViewProps> = ({
 }) => {
   const router = useRouter();
   const { t, language } = useLanguage();
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -122,7 +121,7 @@ const createStyles = (colors: ThemeColors) =>
       height: 40,
     },
     topTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -143,14 +142,14 @@ const createStyles = (colors: ThemeColors) =>
       ...Shadows.sm,
     },
     title: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       marginBottom: 8,
       textAlign: 'center',
     },
     message: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 20,
@@ -171,7 +170,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Shadows.sm,
     },
     retryBtnText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },
@@ -184,7 +183,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     backToHomeText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },

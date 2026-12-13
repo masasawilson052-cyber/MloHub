@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,8 +11,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { FoodImage } from '../ui/FoodImage';
-
-let colors: ThemeColors = lightColors;
 
 interface RestaurantHeaderProps {
   restaurant: {
@@ -55,9 +55,8 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
 }) => {
   const router = useRouter();
   const { t, language } = useLanguage();
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const coverImage =
     approvedStorefrontUrl ||
@@ -166,7 +165,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
             </>
           ) : (
             <Text style={styles.ratingNew}>
-              ✨ {translate("customer.restaurantHeader.freshListing", language)}
+               {translate("customer.restaurantHeader.freshListing", language)}
             </Text>
           )}
         </View>
@@ -244,7 +243,7 @@ const createStyles = (colors: ThemeColors) =>
       height: '100%',
     },
     logoInitials: {
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       color: colors.primary,
       letterSpacing: 0.5,
@@ -263,14 +262,14 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 6,
     },
     name: {
-      fontSize: 24,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       letterSpacing: -0.5,
       marginBottom: 4,
     },
     cuisineAndArea: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: 6,
     },
@@ -281,16 +280,16 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
     },
     ratingStar: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '800',
       color: colors.warning,
     },
     ratingReviews: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     ratingNew: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -313,7 +312,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingHorizontal: Spacing.sm,
     },
     reserveBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.primaryDark,
     },
@@ -328,7 +327,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingHorizontal: Spacing.sm,
     },
     customMealBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },

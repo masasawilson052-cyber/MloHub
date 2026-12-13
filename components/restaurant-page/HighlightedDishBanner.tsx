@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useRef } from 'react';
 import {
   View,
@@ -116,7 +117,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.xs,
     },
     highlightedEyebrow: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
       color: colors.primary,
       letterSpacing: 0.5,
@@ -141,12 +142,12 @@ const createStyles = (colors: ThemeColors) =>
       gap: 2,
     },
     dishName: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     dishDesc: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
     },
     priceRow: {
@@ -159,8 +160,8 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.md,
     },
     addBtnText: {
-      color: colors.onPrimary || '#FFFFFF',
-      fontSize: 12,
+      color: colors.onPrimary || colors.white,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
   });

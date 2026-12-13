@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -20,8 +22,6 @@ import { extractPkceCodeFromResetInput } from '../../utils/authUrls';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 function cleanRecoveryUrlOnWeb(): void {
   if (
     Platform.OS === 'web' &&
@@ -34,7 +34,8 @@ function cleanRecoveryUrlOnWeb(): void {
 }
 
 export default function ResetPasswordScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{
     code?: string;
@@ -439,7 +440,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 16,
   },
   brand: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.primary,
   },
@@ -448,14 +449,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 24,
+    fontSize: Typography.title.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
     textAlign: 'center',
     fontFamily: undefined,
   },
   body: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     lineHeight: 21,
     color: colors.textSecondary,
     textAlign: 'center',
@@ -465,7 +466,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -477,7 +478,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
     borderRadius: Radii.lg,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     color: colors.textPrimary,
   },
   indicatorsBox: {
@@ -487,7 +488,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 4,
   },
   indicatorItem: {
-    fontSize: 12.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   indicatorValid: {
@@ -507,7 +508,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   buttonText: {
     color: colors.onPrimary,
     fontWeight: '800',
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
   },
   secondaryButton: {
     width: '100%',
@@ -521,13 +522,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   secondaryButtonText: {
     color: colors.textPrimary,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
   },
   error: {
-    color: '#b42318',
-    fontSize: 13,
+    color: colors.textPrimary,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     textAlign: 'center',
   },
 });
-let styles = createStyles(lightColors);

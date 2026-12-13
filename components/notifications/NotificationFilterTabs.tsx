@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { ScrollView, TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import { NotificationCategory } from '../../context/NotificationContext';
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tabText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   countBadge: {
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.full,
   },
   countText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
 });

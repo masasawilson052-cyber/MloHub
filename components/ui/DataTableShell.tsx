@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -14,8 +16,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface DataTableColumn {
   key: string;
@@ -48,7 +48,8 @@ export const DataTableShell: React.FC<DataTableShellProps> = ({
   style,
   minWidth,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View
@@ -163,7 +164,8 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
   rightActions,
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={[styles.toolbar, style]}>
@@ -186,7 +188,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
             placeholderTextColor={colors.inputPlaceholder}
           />
           {Boolean(searchValue) && (
-            <TouchableOpacity onPress={() => onSearchChange('')}>
+            <TouchableOpacity accessibilityLabel="Clear" onPress={() => onSearchChange('')}>
               <Ionicons name="close-circle" size={16} color={colors.textMuted} />
             </TouchableOpacity>
           )}
@@ -278,11 +280,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     minWidth: 180,
   },
   title: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     marginTop: 2,
   },
   headerRight: {
@@ -303,7 +305,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 12,
   },
   columnHeaderText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -335,7 +337,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     paddingVertical: 0,
   },
   filterPillsRow: {
@@ -353,7 +355,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     }),
   },
   filterPillLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   toolbarRight: {
     flexDirection: 'row',
@@ -369,4 +371,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
 });
-let styles = createStyles(lightColors);

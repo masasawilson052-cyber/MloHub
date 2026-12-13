@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React from 'react';
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
@@ -6,8 +8,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 interface SearchBarProps {
   value: string;
@@ -24,13 +24,14 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   activeFilterCount,
   onToggleFilters,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
 
   return (
     <View style={styles.container}>
       <View style={styles.searchBox}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <Text style={styles.searchIcon}></Text>
         <TextInput
           style={styles.input}
           placeholder={t('searchPlaceholder')}
@@ -96,12 +97,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingLeft: Spacing.sm,
   },
   searchIcon: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     marginRight: 6,
   },
   input: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     paddingVertical: Spacing.sm,
   },
@@ -109,7 +110,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: 6,
   },
   clearText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
   },
   filterBtn: {
@@ -125,7 +126,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.primary,
   },
   filterBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
@@ -142,8 +143,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   badgeText: {
     color: colors.onPrimary,
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
 });
-let styles = createStyles(lightColors);

@@ -13,6 +13,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { ThemeColors } from '../../theme/palettes';
 
 export type ButtonVariant =
@@ -56,6 +57,7 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const reducedMotion = useReducedMotion();
 
   const containerStyle: ViewStyle[] = [styles.base];
   if (fullWidth) containerStyle.push(styles.fullWidth);
@@ -118,7 +120,7 @@ export const Button: React.FC<ButtonProps> = ({
       style={[containerStyle, style]}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
+      activeOpacity={reducedMotion ? 0.95 : 0.78}
       accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}

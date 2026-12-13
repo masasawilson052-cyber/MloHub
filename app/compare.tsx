@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
@@ -24,10 +26,9 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export default function CompareScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{ dishes?: string }>();
   const { width } = useWindowDimensions();
@@ -143,7 +144,7 @@ export default function CompareScreen() {
                       </View>
                     ) : (
                       <View style={styles.imgPlaceholder}>
-                        <Text style={styles.imgPlaceholderText}>🍲</Text>
+                        <Text style={styles.imgPlaceholderText}></Text>
                       </View>
                     )}
 
@@ -178,7 +179,7 @@ export default function CompareScreen() {
                     {dish.restaurantName}
                   </Text>
                   <Text style={styles.neighborhood} numberOfLines={1}>
-                    📍 {dish.neighborhood}
+                     {dish.neighborhood}
                   </Text>
 
                   {/* Comparison Metrics Table */}
@@ -210,7 +211,7 @@ export default function CompareScreen() {
                     {/* Availability Row */}
                     <View style={styles.metricRow}>
                       <Text style={styles.metricLabel}>Availability</Text>
-                      <Text style={[styles.metricValue, { color: dish.isAvailable ? '#047857' : '#b91c1c' }]}>
+                      <Text style={[styles.metricValue, { color: dish.isAvailable ? colors.success : colors.error }]}>
                         {dish.isAvailable ? '✓ In Stock' : 'Sold Out'}
                       </Text>
                     </View>
@@ -305,7 +306,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -323,12 +324,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     color: colors.textPrimary,
     fontWeight: '700',
   },
   noteText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -364,13 +365,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   imgPlaceholderText: {
-    fontSize: 36,
+    fontSize: Typography.display.fontSize,
   },
   bestPriceBadge: {
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#047857',
+    backgroundColor: colors.success,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radii.full,
@@ -379,7 +380,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.info,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radii.full,
@@ -388,35 +389,35 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    backgroundColor: '#d97706',
+    backgroundColor: colors.warning,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: Radii.full,
   },
   bestBadgeText: {
     color: colors.onPrimary,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
   },
   dishName: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     minHeight: 40,
   },
   dishNameSw: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
     marginBottom: 4,
   },
   restaurantName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
   neighborhood: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginBottom: Spacing.sm,
   },
@@ -435,12 +436,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   metricLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     fontWeight: '500',
   },
   metricValue: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -449,12 +450,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '700',
   },
   priceValue: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.primary,
   },
   priceValueHighlight: {
-    color: '#047857',
+    color: colors.success,
   },
   addBtn: {
     backgroundColor: colors.primary,
@@ -469,7 +470,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   addBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
@@ -481,9 +482,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   viewRestBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
 });
-let styles = createStyles(lightColors);

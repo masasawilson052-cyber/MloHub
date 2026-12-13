@@ -309,7 +309,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     title: {
       ...Typography.H2,
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
@@ -363,7 +363,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     tagText: {
       ...Typography.Caption,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -415,7 +415,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
       textAlignVertical: 'top',
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
     errorText: {
       ...Typography.Caption,

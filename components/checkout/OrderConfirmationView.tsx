@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React from 'react';
 import {
   View,
@@ -93,7 +95,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
       {/* 1. Success Hero Badge */}
       <View style={styles.heroSection}>
-        <View style={[styles.successCircle, { backgroundColor: colors.successSoft || '#DCFCE7' }]}>
+        <View style={[styles.successCircle, { backgroundColor: colors.successSoft || colors.successSoft }]}>
           <Ionicons name="checkmark-sharp" size={44} color={colors.success} />
         </View>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
@@ -115,7 +117,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
               {orderNumber}
             </Text>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: colors.successSoft || '#DCFCE7' }]}>
+          <View style={[styles.statusBadge, { backgroundColor: colors.successSoft || colors.successSoft }]}>
             <Text style={[styles.statusBadgeText, { color: colors.success }]}>
               {status}
             </Text>
@@ -207,12 +209,12 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         />
 
         <TouchableOpacity
-          style={[styles.whatsappBtn, { borderColor: '#25D366' }]}
+          style={[styles.whatsappBtn, { borderColor: colors.success }]}
           onPress={handleShareWhatsApp}
           accessibilityRole="button"
           accessibilityLabel={t('orderShareWhatsAppButton')}
         >
-          <Ionicons name="logo-whatsapp" size={20} color="#25D366" />
+          <Ionicons name="logo-whatsapp" size={20} color={colors.success} />
           <Text style={styles.whatsappText}>
             {t('orderShareWhatsAppButton')}
           </Text>
@@ -251,12 +253,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   title: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     textAlign: 'center',
     marginTop: 4,
     maxWidth: 320,
@@ -273,12 +275,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   metaLabel: {
-    fontSize: 11.5,
+    fontSize: Typography.caption.fontSize,
     textTransform: 'uppercase',
     fontWeight: '600',
   },
   orderNumber: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -288,7 +290,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
   },
   statusBadgeText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   restaurantRow: {
@@ -298,7 +300,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   restaurantName: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   estTimeRow: {
@@ -310,11 +312,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
   },
   estTimeText: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   sectionHeading: {
-    fontSize: 14.5,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     marginBottom: Spacing.sm,
   },
@@ -328,7 +330,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   itemQty: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     width: 26,
   },
@@ -336,20 +338,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itemName: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   itemModifiers: {
-    fontSize: 11.5,
+    fontSize: Typography.caption.fontSize,
     marginTop: 2,
   },
   itemPrice: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   feeBreakdownWrap: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
     paddingTop: Spacing.sm,
     marginTop: Spacing.xs,
   },
@@ -372,11 +374,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   nextStepTitle: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   nextStepDesc: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     lineHeight: 16,
     marginTop: 2,
   },
@@ -394,8 +396,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   whatsappText: {
-    color: '#25D366',
-    fontSize: 14.5,
+    color: Colors.success,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   closeBtn: {
@@ -403,7 +405,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   closeText: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
 });

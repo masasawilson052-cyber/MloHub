@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image, ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -70,7 +72,7 @@ export const PaymentProviderLogo: React.FC<PaymentProviderLogoProps> = ({
             width: containerWidth,
             height: size,
             borderRadius: Math.round(size * 0.22),
-            backgroundColor: '#FFFFFF',
+            backgroundColor: colors.white,
             borderColor: colors.border,
             overflow: 'hidden',
             padding: 2,
@@ -144,12 +146,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   letterText: {
-    color: '#FFFFFF',
+    color: Colors.white,
     fontWeight: '800',
     textAlign: 'center',
   },
   labelText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
 });

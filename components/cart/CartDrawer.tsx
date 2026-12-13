@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -28,8 +29,6 @@ import { formatTzs } from '../../config/platformFees';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface CartDrawerProps {
   visible: boolean;
   onClose: () => void;
@@ -41,7 +40,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   onProceedToCheckout,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
   const {
     items,
@@ -81,6 +81,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           style={styles.backdrop}
           onPress={onClose}
           activeOpacity={1}
+          accessibilityRole="button"
+          accessibilityLabel={t('cartTitle')}
         />
         <View style={styles.sheetContainer}>
           {/* Header */}
@@ -127,7 +129,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <View style={styles.noticeBanner}>
                   <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
                   <Text style={styles.noticeText}>{cartUpdatedNotice}</Text>
-                  <TouchableOpacity onPress={clearCartUpdatedNotice} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <TouchableOpacity accessibilityLabel="Close" onPress={clearCartUpdatedNotice} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <Ionicons name="close" size={16} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
@@ -173,12 +175,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           <Text style={styles.dishSwahili}>{item.dishNameSwahili}</Text>
                         ) : null}
                         {item.selectedModifiers && item.selectedModifiers.length > 0 ? (
-                          <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
+                          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, marginTop: 2 }}>
                             + {item.selectedModifiers.map((m) => m.option_name).join(', ')}
                           </Text>
                         ) : null}
                         {item.notes ? (
-                          <Text style={{ fontSize: 11, fontStyle: 'italic', color: colors.textSecondary, marginTop: 2 }}>
+                          <Text style={{ fontSize: Typography.caption.fontSize, fontStyle: 'italic', color: colors.textSecondary, marginTop: 2 }}>
                             {t('cartNotePrefix')}: {item.notes}
                           </Text>
                         ) : null}
@@ -310,7 +312,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 8,
   },
   clearText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.danger,
     fontWeight: '600',
   },
@@ -387,7 +389,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   qtyText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     minWidth: 20,
@@ -438,18 +440,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   noticeText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
     lineHeight: 16,
   },
   deliveryFromText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   deliveryCalculatedText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -75,7 +76,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardProps> = ({
         ]}
       >
         {selected && (
-          <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+          <Ionicons name="checkmark" size={14} color={colors.white} />
         )}
       </View>
     </TouchableOpacity>
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   badge: {
@@ -112,12 +113,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     fontFamily: 'monospace',
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   radioCircle: {
     width: 22,

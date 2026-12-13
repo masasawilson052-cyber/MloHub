@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
@@ -6,14 +8,13 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface CustomMealBannerProps {
   onStartRequest: () => void;
 }
 
 export const CustomMealBanner: React.FC<CustomMealBannerProps> = ({ onStartRequest }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useLanguage();
 
   return (
@@ -84,20 +85,20 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   badgeText: {
     color: colors.lime,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 0.5,
   },
   heading: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
     fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
     marginBottom: Spacing.xs,
   },
   subheading: {
-    fontSize: 13,
-    color: '#d8e5dc',
+    fontSize: Typography.bodySmall.fontSize,
+    color: colors.border,
     lineHeight: 18,
     marginBottom: Spacing.lg,
   },
@@ -125,17 +126,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   stepNumText: {
     color: colors.primary,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   stepLabel: {
     color: colors.onPrimary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   stepArrow: {
     color: colors.lime,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: 'bold',
   },
   ctaButton: {
@@ -148,8 +149,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   ctaText: {
     color: colors.primary,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '900',
   },
 });
-let styles = createStyles(lightColors);

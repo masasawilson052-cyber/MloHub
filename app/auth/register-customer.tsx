@@ -51,7 +51,7 @@ export default function RegisterCustomerScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Back"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           style={styles.backBtn}
           accessibilityRole="button"

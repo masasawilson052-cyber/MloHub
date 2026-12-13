@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { formatTimeOnly } from '../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -81,6 +82,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   textCol: { flex: 1 },
-  text: { fontSize: 13, fontWeight: '700', lineHeight: 18 },
-  sub: { fontSize: 11.5, marginTop: 2 },
+  text: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700', lineHeight: 18 },
+  sub: { fontSize: Typography.caption.fontSize, marginTop: 2 },
 });

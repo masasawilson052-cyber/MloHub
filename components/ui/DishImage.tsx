@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -14,8 +16,6 @@ import { Radii } from '../../theme/radius';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface DishImageProps {
   uri?: string | null;
@@ -38,7 +38,8 @@ export const DishImage: React.FC<DishImageProps> = ({
   fallbackEmoji = '🍲',
   borderRadius = Radii.md,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(Boolean(uri));
 
@@ -106,7 +107,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   fallbackEmoji: {
-    fontSize: 40,
+    fontSize: Typography.display.fontSize,
   },
   loaderContainer: {
     ...StyleSheet.absoluteFill,
@@ -115,4 +116,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: 'rgba(244, 246, 244, 0.6)',
   },
 });
-let styles = createStyles(lightColors);

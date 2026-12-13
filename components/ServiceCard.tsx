@@ -1,11 +1,11 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React from 'react';
 import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface ServiceCardProps {
   id: string;
@@ -23,7 +23,8 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({
   isSelected,
   onPress,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <TouchableOpacity
       style={[styles.card, isSelected && styles.cardSelected]}
@@ -72,13 +73,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.primary,
   },
   icon: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
   },
   textWrap: {
     flex: 1,
   },
   label: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -86,12 +87,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
   detail: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 2,
   },
   arrow: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     color: colors.textMuted,
     fontWeight: 'bold',
   },
@@ -99,4 +100,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
 });
-let styles = createStyles(lightColors);

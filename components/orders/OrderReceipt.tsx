@@ -200,13 +200,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     title: {
       ...Typography.H3,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     subTitle: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -223,7 +223,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     shareText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -241,12 +241,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     itemName: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     itemPrice: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -270,12 +270,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     paymentLabel: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
     },
     paymentValue: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       textAlign: 'right',
@@ -290,7 +290,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     badgePaidText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.success,
     },
@@ -299,7 +299,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     badgePendingText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.warning,
     },

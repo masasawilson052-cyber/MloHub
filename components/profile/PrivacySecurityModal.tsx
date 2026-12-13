@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -113,7 +114,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                 {translate("customer.privacySecurity.tanzaniaPdpa2022Rights", isSw ? 'sw' : 'en')}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
@@ -222,19 +223,19 @@ const createStyles = (colors: ThemeColors) =>
     backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end' },
     sheet: { backgroundColor: colors.card, borderTopLeftRadius: Radii.xl, borderTopRightRadius: Radii.xl, maxHeight: '88%', paddingBottom: 24 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.divider },
-    title: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-    subtitle: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    title: { fontSize: Typography.heading.fontSize, fontWeight: '700', color: colors.textPrimary },
+    subtitle: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, marginTop: 2 },
     closeBtn: { padding: 6 },
     scroll: { padding: Spacing.lg },
     linksRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
     linkBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.primary },
-    linkBtnText: { fontSize: 13, fontWeight: '700', color: colors.primary },
+    linkBtnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary },
     actionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.appBackground, marginBottom: 12 },
     flex: { flex: 1 },
-    cardTitle: { fontSize: 14, fontWeight: '800', color: colors.textPrimary },
-    cardDesc: { fontSize: 12.5, color: colors.textSecondary, lineHeight: 18, marginTop: 2 },
+    cardTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary },
+    cardDesc: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, lineHeight: 18, marginTop: 2 },
     dangerCard: { borderWidth: 1, borderRadius: Radii.md, padding: 14, gap: 8, backgroundColor: colors.dangerSoft, marginBottom: 12 },
     dangerBtn: { paddingVertical: 10, borderRadius: Radii.md, alignItems: 'center', marginTop: 4 },
-    dangerBtnText: { fontSize: 13, fontWeight: '800' },
-    input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, backgroundColor: colors.card, color: colors.textPrimary },
+    dangerBtnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+    input: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize, backgroundColor: colors.card, color: colors.textPrimary },
   });

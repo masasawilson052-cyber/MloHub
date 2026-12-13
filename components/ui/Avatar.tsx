@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, Image, StyleSheet, StyleProp, ViewStyle, ImageSourcePropType } from 'react-native';
 import { Colors } from '../../theme/colors';
@@ -5,8 +6,6 @@ import { Typography } from '../../theme/typography';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -30,7 +29,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   size = 'md',
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const dimension = SIZE_MAP[size];
   const borderRadius = dimension / 2;
 
@@ -95,13 +95,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '700',
   },
   initialsSm: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   initialsLg: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
   },
   initialsXl: {
-    fontSize: 24,
+    fontSize: Typography.title.fontSize,
   },
 });
-let styles = createStyles(lightColors);

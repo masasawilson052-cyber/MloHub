@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -16,8 +19,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii } from '../../constants/theme';
 
-let colors: ThemeColors = lightColors;
-
 interface CategoryGridProps {
   onSelectCategory?: (category: FoodCategory) => void;
 }
@@ -26,9 +27,8 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onSelectCategory }) 
   const router = useRouter();
   const { language } = useLanguage();
   const { width } = useWindowDimensions();
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
 
@@ -47,7 +47,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onSelectCategory }) 
     <View style={styles.wrapper}>
       <View style={[styles.gridContainer, isDesktop ? styles.desktopRow : styles.mobileGrid]}>
         {FOOD_CATEGORIES.map((category) => {
-          const label = language === 'sw' ? category.labelSw : category.labelEn;
+          const label = pickLocalized(language, category.labelEn, category.labelSw);
           return (
             <TouchableOpacity
               key={category.id}
@@ -121,7 +121,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     itemLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       textAlign: 'center',
       color: colors.textPrimary,

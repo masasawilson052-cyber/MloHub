@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +18,7 @@ export default function PrivacyPolicyScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]} edges={['top']}>
       <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
@@ -52,12 +53,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderBottomWidth: 1 },
   backBtn: { padding: 4 },
-  title: { fontSize: 18, fontWeight: '800' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '800' },
   content: { padding: 16, gap: 12, paddingBottom: 40, maxWidth: 720, width: '100%', alignSelf: 'center' },
   draftBanner: { borderWidth: 1, borderRadius: 10, padding: 12, gap: 4 },
-  draftText: { fontSize: 12.5, fontWeight: '800' },
-  verText: { fontSize: 11.5 },
+  draftText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  verText: { fontSize: Typography.caption.fontSize },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 6 },
-  h2: { fontSize: 15, fontWeight: '800' },
-  body: { fontSize: 13.5, lineHeight: 20 },
+  h2: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  body: { fontSize: Typography.bodySmall.fontSize, lineHeight: 20 },
 });

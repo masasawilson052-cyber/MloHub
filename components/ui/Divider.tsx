@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -5,8 +6,6 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface DividerProps {
   label?: string;
@@ -23,7 +22,8 @@ export const Divider: React.FC<DividerProps> = ({
   color,
   marginVertical = Spacing.md,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const dividerColor = color || colors.divider;
 
   if (orientation === 'vertical') {
@@ -70,4 +70,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     letterSpacing: 0.5,
   },
 });
-let styles = createStyles(lightColors);

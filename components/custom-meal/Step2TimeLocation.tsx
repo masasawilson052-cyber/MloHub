@@ -59,8 +59,8 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
             }]}
             onPress={() => onChange({ fulfillmentMode: 'RESTAURANT_DELIVERY' })}
           >
-            <Ionicons name="bicycle-outline" size={18} color={draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? '#FFFFFF' : colors.text} />
-            <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? '#FFFFFF' : colors.text }]}>
+            <Ionicons name="bicycle-outline" size={18} color={draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? colors.white : colors.text} />
+            <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? colors.white : colors.text }]}>
               {translate("customer.step2TimeLocation.delivery", language)}
             </Text>
           </TouchableOpacity>
@@ -72,8 +72,8 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
             }]}
             onPress={() => onChange({ fulfillmentMode: 'PICKUP' })}
           >
-            <Ionicons name="bag-handle-outline" size={18} color={draft.fulfillmentMode === 'PICKUP' ? '#FFFFFF' : colors.text} />
-            <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'PICKUP' ? '#FFFFFF' : colors.text }]}>
+            <Ionicons name="bag-handle-outline" size={18} color={draft.fulfillmentMode === 'PICKUP' ? colors.white : colors.text} />
+            <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'PICKUP' ? colors.white : colors.text }]}>
               {translate("customer.step2TimeLocation.selfPickup", language)}
             </Text>
           </TouchableOpacity>
@@ -127,7 +127,7 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
                   onPress={() => handleSelectSavedAddress(addr)}
                 >
                   <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                    📍 {addr.label || addr.areaName || 'Saved'}
+                     {addr.label || addr.areaName || 'Saved'}
                   </Text>
                 </TouchableOpacity>
               );

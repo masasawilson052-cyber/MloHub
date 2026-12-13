@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -79,7 +80,7 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.border,
       paddingVertical: Spacing.xs,
       elevation: 2,
-      shadowColor: '#000',
+      shadowColor: colors.black,
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.06,
       shadowRadius: 2,
@@ -103,12 +104,12 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     categoryPillText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
     categoryPillTextActive: {
-      color: colors.onPrimary || '#FFFFFF',
+      color: colors.onPrimary || colors.white,
       fontWeight: '700',
     },
   });

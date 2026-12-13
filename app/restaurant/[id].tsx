@@ -25,6 +25,7 @@ import {
 } from '../../components/restaurant-page/RestaurantBottomCartBar';
 import { RestaurantLocationCard } from '../../components/restaurant-page/RestaurantLocationCard';
 import { RestaurantReviewsCard } from '../../components/restaurant-page/RestaurantReviewsCard';
+import { RestaurantDesktopCartPanel } from '../../components/restaurant-page/RestaurantDesktopCartPanel';
 import { Banner, EmptyState } from '../../components/ui';
 import { DiscoveryServiceMode } from '../../types/discoveryFeed';
 import { RestaurantPageDish } from '../../types/restaurantPage';
@@ -44,20 +45,13 @@ export default function RestaurantDetailScreen() {
   const { width } = useWindowDimensions();
   const isTwoCol = width >= DESKTOP_GRID_BREAKPOINT;
   const insets = useSafeAreaInsets();
-
   const { id, service: serviceParam, branchId } = useLocalSearchParams<{ id: string; service?: string; branchId?: string }>();
   const service: DiscoveryServiceMode = serviceParam === 'PICKUP' ? 'PICKUP' : 'DELIVERY';
   const { favorites, toggleFavorite } = useMloHubDB();
   const { location: customerLocation } = useCustomerLocation();
   const { items, totalItems, subtotalTzs, setIsCartOpen } = useCart();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
-  const pageQuery = useRestaurantPage({
-    restaurantId: id,
-    latitude: customerLocation.latitude,
-    longitude: customerLocation.longitude,
-    service,
-    branchId: branchId || undefined,
-  });
+  const pageQuery = useRestaurantPage({ restaurantId: id, latitude: customerLocation.latitude, longitude: customerLocation.longitude, service, branchId: branchId || undefined });
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
 
@@ -269,75 +263,86 @@ export default function RestaurantDetailScreen() {
         </View>
       </View>
 
-      <ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomPad },
-          isTwoCol && styles.desktopContainer,
-        ]}
-        showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-      >
-        <View>
-          {pageQuery.isShowingCached && cachedLabel ? (
-            <Banner
-              variant="warning"
-              title={t('discoveryOfflineCachedBanner')}
-              message={cachedLabel}
-              style={styles.cachedBanner}
-            />
-          ) : null}
-
-          <RestaurantHeroCard
-            page={page}
-            onOpenReserve={page.reservationsEnabled ? () => setIsReserveModalOpen(true) : undefined}
-          />
-          <RestaurantInfoCard page={page} />
-        </View>
-
-        <View style={styles.stickyTabsWrap}>
-          <CategoryTabBar
-            categories={categoryNames}
-            activeCategory={activeCategory}
-            onSelectCategory={handleTabPress}
-            tabScrollViewRef={tabScrollViewRef}
-            onPillLayout={(cat, layout) => {
-              tabPillOffsetsRef.current[cat] = layout;
-            }}
-          />
-        </View>
-
-        <View
-          onLayout={(e) => {
-            menuContainerYRef.current = e.nativeEvent.layout.y;
-          }}
+      <View style={isTwoCol ? styles.desktopBodyRow : styles.mobileBodyWrap}>
+        <ScrollView
+          ref={scrollViewRef}
+          style={styles.menuScrollFlex}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: isTwoCol ? Spacing.xxl : bottomPad },
+          ]}
+          showsVerticalScrollIndicator={false}
+          stickyHeaderIndices={[1]}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
         >
-          <RestaurantMenuList
-            categories={page.categories}
-            isTwoCol={isTwoCol}
-            onAddDish={handleAddDish}
-            isDishPending={isDishAddPending}
-            getDishCartQty={getDishCartQty}
-            onSectionLayout={(cat, relY) => {
-              categoryRelativeOffsetsRef.current[cat] = relY;
+          <View>
+            {pageQuery.isShowingCached && cachedLabel ? (
+              <Banner
+                variant="warning"
+                title={t('discoveryOfflineCachedBanner')}
+                message={cachedLabel}
+                style={styles.cachedBanner}
+              />
+            ) : null}
+
+            <RestaurantHeroCard
+              page={page}
+              onOpenReserve={page.reservationsEnabled ? () => setIsReserveModalOpen(true) : undefined}
+            />
+            <RestaurantInfoCard page={page} />
+          </View>
+
+          <View style={styles.stickyTabsWrap}>
+            <CategoryTabBar
+              categories={categoryNames}
+              activeCategory={activeCategory}
+              onSelectCategory={handleTabPress}
+              tabScrollViewRef={tabScrollViewRef}
+              onPillLayout={(cat, layout) => {
+                tabPillOffsetsRef.current[cat] = layout;
+              }}
+            />
+          </View>
+
+          <View
+            onLayout={(e) => {
+              menuContainerYRef.current = e.nativeEvent.layout.y;
             }}
-            customMealsEnabled={page.customMealsEnabled}
-            onRequestCustomDish={handleRequestCustomDish}
+          >
+            <RestaurantMenuList
+              categories={page.categories}
+              isTwoCol={isTwoCol}
+              onAddDish={handleAddDish}
+              isDishPending={isDishAddPending}
+              getDishCartQty={getDishCartQty}
+              onSectionLayout={(cat, relY) => {
+                categoryRelativeOffsetsRef.current[cat] = relY;
+              }}
+              customMealsEnabled={page.customMealsEnabled}
+              onRequestCustomDish={handleRequestCustomDish}
+            />
+
+            <RestaurantLocationCard page={page} />
+            <RestaurantReviewsCard page={page} />
+          </View>
+        </ScrollView>
+
+        {isTwoCol ? (
+          <RestaurantDesktopCartPanel
+            deliveryFeeFromTzs={page.serviceFacts?.deliveryFeeFromTzs}
+            onReviewOrder={() => setIsCartOpen(true)}
           />
+        ) : null}
+      </View>
 
-          <RestaurantLocationCard page={page} />
-          <RestaurantReviewsCard page={page} />
-        </View>
-      </ScrollView>
-
-      <RestaurantBottomCartBar
-        itemCount={totalItems}
-        subtotalTzs={subtotalTzs}
-        onPress={() => setIsCartOpen(true)}
-      />
+      {!isTwoCol ? (
+        <RestaurantBottomCartBar
+          itemCount={totalItems}
+          subtotalTzs={subtotalTzs}
+          onPress={() => setIsCartOpen(true)}
+        />
+      ) : null}
 
       <CustomerCartHost
         hideFloatingButton
@@ -378,7 +383,9 @@ const createStyles = (colors: ThemeColors) =>
     topTitle: { ...Typography.heading3, color: colors.textPrimary, flex: 1, textAlign: 'center' },
     topActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
     scrollContent: { flexGrow: 1 },
-    desktopContainer: { maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center' },
+    mobileBodyWrap: { flex: 1 },
+    desktopBodyRow: { flex: 1, flexDirection: 'row', maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center' },
+    menuScrollFlex: { flex: 1 },
     cachedBanner: { margin: Spacing.md },
     stickyTabsWrap: { backgroundColor: colors.background, zIndex: 20 },
     centerEmpty: { flex: 1, justifyContent: 'center', alignItems: 'center' },

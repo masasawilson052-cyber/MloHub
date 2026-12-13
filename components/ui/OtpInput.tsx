@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -14,8 +15,6 @@ import { Colors, Spacing, Radii, Typography } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 interface OtpInputProps {
   phone: string;
@@ -38,7 +37,8 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   language = 'sw',
   cooldownSeconds = 60,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [secondsRemaining, setSecondsRemaining] = useState(cooldownSeconds);
   const [isResending, setIsResending] = useState(false);
@@ -152,7 +152,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
       {/* Error Message */}
       {error ? (
         <View style={styles.errorBanner}>
-          <Ionicons name="alert-circle" size={16} color="#ef4444" />
+          <Ionicons name="alert-circle" size={16} color={colors.error} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
@@ -215,7 +215,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 6,
   },
   phoneText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   phoneHighlight: {
@@ -223,7 +223,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '700',
   },
   carrierText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginBottom: Spacing.md,
   },
@@ -242,7 +242,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
     textAlign: 'center',
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     ...Platform.select({
@@ -269,7 +269,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     maxWidth: '90%',
   },
   errorText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.danger,
     fontWeight: '500',
   },
@@ -280,7 +280,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: Spacing.md,
   },
   loadingText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.primary,
     fontWeight: '600',
   },
@@ -289,7 +289,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   cooldownText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
   },
   resendButton: {
@@ -300,9 +300,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   resendButtonText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.primary,
     fontWeight: '600',
   },
 });
-let styles = createStyles(lightColors);

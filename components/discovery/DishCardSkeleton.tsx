@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
@@ -5,10 +6,9 @@ import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export const DishCardSkeleton: React.FC = () => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.card}>
       <View style={styles.imagePlaceholder} />
@@ -91,4 +91,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.cardElevated,
   },
 });
-let styles = createStyles(lightColors);

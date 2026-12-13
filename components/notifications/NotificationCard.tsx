@@ -1,10 +1,12 @@
-import { formatTimeOnly } from '../../utils/format';
-import React from 'react';
+import { pickLocalized } from '../../i18n/translate';
+import { formatDateTime } from '../../utils/format';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Notification } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { getTypeConfig, createNotificationStyles } from './notificationStyles';
 import { translate } from '../../i18n/translate';
 
@@ -23,28 +25,36 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
 }) => {
   const { language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createNotificationStyles(colors);
+  const styles = useThemedStyles(createNotificationStyles);
   const typeConfig = getTypeConfig(notification.type, colors);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Time formatter
+  // Unified Africa/Dar_es_Salaam date/time ("Leo 14:05", "Jana 19:08", "Ijumaa 12 Des")
   const formattedTime = React.useMemo(() => {
     try {
-      const d = new Date(notification.createdAt);
-      return formatTimeOnly(d, 'en');
+      return formatDateTime(notification.createdAt, language);
     } catch {
       return '';
     }
-  }, [notification.createdAt]);
+  }, [notification.createdAt, language]);
 
-  const title = language === 'sw' ? notification.titleSw || notification.titleEn : notification.titleEn;
-  const message = language === 'sw' ? notification.messageSw || notification.messageEn : notification.messageEn;
-  const typeLabel = language === 'sw' ? typeConfig.labelSw : typeConfig.labelEn;
+  const title = pickLocalized(language, notification.titleEn, notification.titleSw || notification.titleEn);
+  const message = pickLocalized(language, notification.messageEn, notification.messageSw || notification.messageEn);
+  const typeLabel = pickLocalized(language, typeConfig.labelEn, typeConfig.labelSw);
 
   return (
     <TouchableOpacity
       style={[styles.card, !notification.isRead && styles.cardUnread]}
-      onPress={() => onPress(notification)}
+      onPress={() => {
+        if (menuOpen) {
+          setMenuOpen(false);
+          return;
+        }
+        onPress(notification);
+      }}
       activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={`${typeLabel}: ${title}`}
     >
       <View style={[styles.iconBox, { backgroundColor: typeConfig.bg }]}>
         <Ionicons name={typeConfig.icon as any} size={22} color={typeConfig.fg} />
@@ -71,6 +81,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               style={styles.actionBtn}
               onPress={() => onActionPress?.(notification)}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={translate("notifications.notification.viewDetails", language)}
             >
               <Text style={styles.actionBtnText}>
                 {translate("notifications.notification.viewDetails", language)}
@@ -81,14 +93,44 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             <View />
           )}
 
-          <TouchableOpacity
-            style={styles.deleteBtn}
-            onPress={() => onDelete(notification.id)}
-            activeOpacity={0.6}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
-          </TouchableOpacity>
+          {menuOpen ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <TouchableOpacity
+                style={styles.deleteBtn}
+                onPress={() => {
+                  setMenuOpen(false);
+                  onDelete(notification.id);
+                }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={translate('common.delete', language)}
+              >
+                <Text style={{ color: colors.error, fontWeight: '600' }}>
+                  {translate('common.delete', language)}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.deleteBtn}
+                onPress={() => setMenuOpen(false)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={translate('common.cancel', language)}
+              >
+                <Ionicons name="close" size={16} color={colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.deleteBtn}
+              onPress={() => setMenuOpen(true)}
+              activeOpacity={0.6}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel={translate('common.moreOptions', language)}
+            >
+              <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,8 +10,6 @@ import { OrderStatus } from '../../types/domain';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type OrderTrackingStatus =
   | OrderStatus
@@ -43,7 +42,8 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
   style,
   estimatedMinutes,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getStepIndex = (s: OrderTrackingStatus): number => {
     switch (s) {
       case 'Pending Confirmation':
@@ -187,7 +187,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   stepLabel: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '500',
     color: colors.textMuted,
     textAlign: 'center',
@@ -207,4 +207,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.success,
   },
 });
-let styles = createStyles(lightColors);

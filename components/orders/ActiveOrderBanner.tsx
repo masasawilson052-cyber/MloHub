@@ -83,7 +83,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
       flexDirection: 'row',
       alignItems: 'center',
-      shadowColor: '#000',
+      shadowColor: colors.black,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.15,
       shadowRadius: 4,
@@ -104,7 +104,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     bannerText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.white,
     },

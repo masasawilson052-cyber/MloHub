@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
@@ -69,7 +70,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 onPress={() => onChange({ occasion: occ.id })}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                  {language === 'sw' ? occ.labelSw : occ.label}
+                  {pickLocalized(language, occ.label, occ.labelSw)}
                 </Text>
               </TouchableOpacity>
             );
@@ -92,7 +93,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 onPress={() => onChange({ servings: s })}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                  {s} {language === 'sw' ? (s === '1' ? 'Mtu' : 'Watu') : s === '1' ? 'Person' : 'People'}
+                  {s} {pickLocalized(language, s === '1' ? 'Person' : 'People', (s === '1' ? 'Mtu' : 'Watu'))}
                 </Text>
               </TouchableOpacity>
             );
@@ -124,7 +125,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 onPress={() => onChange({ spiceLevel: sp.id })}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                  {language === 'sw' ? sp.labelSw : sp.label}
+                  {pickLocalized(language, sp.label, sp.labelSw)}
                 </Text>
               </TouchableOpacity>
             );
@@ -169,7 +170,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 style={[formStyles.chip, { backgroundColor: isSelected ? colors.error : colors.surface, borderColor: isSelected ? colors.error : colors.border }]}
                 onPress={() => toggleAllergen(alg)}
               >
-                <Text style={[formStyles.chipText, { color: isSelected ? '#FFFFFF' : colors.text }]}>
+                <Text style={[formStyles.chipText, { color: isSelected ? colors.white : colors.text }]}>
                   {isSelected ? '⚠️ ' : ''}{alg}
                 </Text>
               </TouchableOpacity>

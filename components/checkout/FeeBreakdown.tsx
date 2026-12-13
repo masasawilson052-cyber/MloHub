@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React, { useState } from 'react';
 import {
   View,
@@ -15,6 +17,7 @@ import { formatTzs } from '../../utils/formatters';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { translate } from '../../i18n/translate';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export interface FeeBreakdownProps {
   foodSubtotalTzs?: number;
@@ -57,7 +60,8 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
   const { language, t } = useLanguage();
   const { feeRules } = useFeeRules();
 
-  const [showServiceInfo, setShowServiceInfo] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [activeFeeInfo, setActiveFeeInfo] = useState<'subtotal' | 'delivery' | 'service' | null>(null);
 
   // Dynamic service fee explanation built from authoritative feeRules (never hard-coded 3%, 200, 500)
   const servicePct = (feeRules.serviceFeeBps / 100);
@@ -65,6 +69,20 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
   const maxTzs = feeRules.serviceFeeMaxTzs.toLocaleString();
 
   const serviceFeeExplanation = translate("customer.feeBreakdown.minTzsMaxTzs", language, { v0: servicePct, v1: minTzs, v2: maxTzs });
+
+  const feeInfoTitle =
+    activeFeeInfo === 'subtotal'
+      ? translate('common.feeInfo.foodSubtotalTitle', language)
+      : activeFeeInfo === 'delivery'
+      ? translate('common.feeInfo.deliveryFeeTitle', language)
+      : t('feeBreakdownServiceFeeTooltipTitle');
+
+  const feeInfoBody =
+    activeFeeInfo === 'subtotal'
+      ? translate('common.feeInfo.foodSubtotal', language)
+      : activeFeeInfo === 'delivery'
+      ? translate('common.feeInfo.deliveryFee', language)
+      : `${translate('common.feeInfo.serviceFee', language)}\n\n${serviceFeeExplanation}`;
 
   const isDelivery = fulfillmentType === 'Delivery';
   const showDeliveryRow = !hideDeliveryFee && isDelivery;
@@ -75,9 +93,20 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
     <View style={[styles.container, containerStyle]}>
       {/* 1. Food Subtotal */}
       <View style={[styles.row, compact && styles.compactRow]}>
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
-          {t('feeBreakdownFoodSubtotal')}
-        </Text>
+        <View style={styles.labelWithInfo}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>
+            {t('feeBreakdownFoodSubtotal')}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setActiveFeeInfo('subtotal')}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={translate('common.feeInfo.foodSubtotalTitle', language)}
+            style={styles.infoIconBtn}
+          >
+            <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
+        </View>
         <Text style={[styles.value, { color: colors.textPrimary }]}>
           {formatTzs(effectiveSubtotal)}
         </Text>
@@ -86,11 +115,22 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
       {/* 2. Delivery Fee */}
       {showDeliveryRow && (
         <View style={[styles.row, compact && styles.compactRow]}>
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
-            {restaurantDeliveryFeeLabel
-              ? t('feeBreakdownDeliveryFeePaidToYou')
-              : t('feeBreakdownDeliveryFee')}
-          </Text>
+          <View style={styles.labelWithInfo}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              {restaurantDeliveryFeeLabel
+                ? t('feeBreakdownDeliveryFeePaidToYou')
+                : t('feeBreakdownDeliveryFee')}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setActiveFeeInfo('delivery')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={translate('common.feeInfo.deliveryFeeTitle', language)}
+              style={styles.infoIconBtn}
+            >
+              <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
           <Text style={[styles.value, { color: colors.textPrimary }]}>
             {deliveryFeePending
               ? deliveryFromFeeTzs
@@ -112,7 +152,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
             {t('feeBreakdownServiceFee')}
           </Text>
           <TouchableOpacity
-            onPress={() => setShowServiceInfo(true)}
+            onPress={() => setActiveFeeInfo('service')}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={t('feeBreakdownServiceFeeTooltipTitle')}
@@ -157,17 +197,19 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
         </Text>
       )}
 
-      {/* Service Fee Info Dialog / Modal */}
+      {/* Fee Info Dialog / Modal */}
       <Modal
-        visible={showServiceInfo}
+        visible={activeFeeInfo !== null}
         transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowServiceInfo(false)}
+        animationType={reducedMotion ? 'none' : 'fade'}
+        onRequestClose={() => setActiveFeeInfo(null)}
       >
         <TouchableOpacity
           style={styles.modalOverlay}
           activeOpacity={1}
-          onPress={() => setShowServiceInfo(false)}
+          onPress={() => setActiveFeeInfo(null)}
+          accessibilityRole="button"
+          accessibilityLabel={translate('common.cancel', language)}
         >
           <View
             style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}
@@ -178,18 +220,19 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
                 <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
               </View>
               <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-                {t('feeBreakdownServiceFeeTooltipTitle')}
+                {feeInfoTitle}
               </Text>
             </View>
 
             <Text style={[styles.modalBody, { color: colors.textSecondary }]}>
-              {serviceFeeExplanation}
+              {feeInfoBody}
             </Text>
 
             <TouchableOpacity
               style={[styles.modalCloseBtn, { backgroundColor: colors.primary }]}
-              onPress={() => setShowServiceInfo(false)}
+              onPress={() => setActiveFeeInfo(null)}
               accessibilityRole="button"
+              accessibilityLabel={translate("customer.feeBreakdown.gotIt", language)}
             >
               <Text style={[styles.modalCloseText, { color: colors.onPrimary }]}>
                 {translate("customer.feeBreakdown.gotIt", language)}
@@ -225,10 +268,10 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   label: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
   },
   value: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '500',
   },
   divider: {
@@ -239,15 +282,15 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   totalLabel: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   totalValue: {
-    fontSize: 17,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
   },
   disclaimerText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -265,7 +308,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: Spacing.lg,
     elevation: 8,
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 12,
@@ -284,11 +327,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   modalBody: {
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
     lineHeight: 20,
     marginBottom: Spacing.md,
   },
@@ -299,7 +342,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalCloseText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });

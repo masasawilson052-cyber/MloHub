@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -80,7 +81,7 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
           }}
         >
           <Ionicons name="alert-circle" size={16} color={colors.warning} />
-          <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: colors.textPrimary }}>
+          <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.textPrimary }}>
             {translate("customer.checkoutPaymentMethod.isCurrentlyUnavailablePlease", language, { v0: disabledLabels.join(', ') })}
           </Text>
         </View>

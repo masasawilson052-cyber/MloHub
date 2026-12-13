@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import { directionsUrl } from '../utils/directions';
 import React, { useState } from 'react';
 import {
@@ -20,8 +22,6 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface GoogleMapViewProps {
   restaurants: Restaurant[];
   selectedRestaurantId?: string;
@@ -37,7 +37,8 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
   onOpenReservation,
   height = 420,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language } = useLanguage();
   const { width } = useWindowDimensions();
@@ -107,7 +108,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
         ) : (
           <View style={styles.nativeMapBackdrop}>
             <View style={styles.gridLinesRow} />
-            <Text style={styles.nativeMapTitle}>🗺️ Google Maps Navigation</Text>
+            <Text style={styles.nativeMapTitle}> Google Maps Navigation</Text>
             <Text style={styles.nativeMapSub}>Dar es Salaam • Live GPS</Text>
           </View>
         )}
@@ -127,7 +128,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
               activeOpacity={0.8}
             >
               <Text style={[styles.nChipText, isActive && styles.nChipTextActive]}>
-                📍 {n.name}
+                 {n.name}
               </Text>
             </TouchableOpacity>
           );
@@ -209,7 +210,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                   {activeRestaurant.name}
                 </Text>
                 <View style={styles.distPill}>
-                  <Text style={styles.distPillText}>📍 {activeRestaurant.distance}</Text>
+                  <Text style={styles.distPillText}> {activeRestaurant.distance}</Text>
                 </View>
               </View>
 
@@ -290,12 +291,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   nativeMapTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '900',
     color: colors.primary,
   },
   nativeMapSub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -323,7 +324,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   nChipText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -352,7 +353,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 4,
   },
   controlBtnText: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
     lineHeight: 18,
@@ -383,10 +384,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primaryLight,
   },
   pinEmoji: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   pinName: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -394,7 +395,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.onPrimary,
   },
   pinRating: {
-    fontSize: 8,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
     color: colors.primary,
   },
@@ -425,7 +426,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   cardEmoji: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
   },
   cardMainInfo: {
     flex: 1,
@@ -436,7 +437,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
     flex: 1,
@@ -448,17 +449,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   distPillText: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.primary,
   },
   cardCuisine: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
   cardPrice: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.primary,
     marginTop: 1,
@@ -478,13 +479,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#1d6637',
+    backgroundColor: colors.textPrimary,
     paddingVertical: 8,
     borderRadius: Radii.lg,
   },
   directionsBtnText: {
     color: colors.onPrimary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   viewMenuBtn: {
@@ -497,8 +498,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   viewMenuBtnText: {
     color: colors.primary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
   },
 });
-let styles = createStyles(lightColors);

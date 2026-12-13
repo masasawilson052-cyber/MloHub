@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,7 +51,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
                 onPress={() => onChange({ budgetType: bt.id })}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                  {language === 'sw' ? bt.labelSw : bt.label}
+                  {pickLocalized(language, bt.label, bt.labelSw)}
                 </Text>
               </TouchableOpacity>
             );

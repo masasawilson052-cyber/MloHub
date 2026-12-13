@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -12,8 +13,6 @@ import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface CardProps {
   children: React.ReactNode;
@@ -32,7 +31,8 @@ export const Card: React.FC<CardProps> = ({
   padding = 'md',
   accessibilityLabel,
 }) => {
-  const { colors: _tc, isDark } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
@@ -100,4 +100,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     overflow: 'hidden',
   },
 });
-let styles = createStyles(lightColors);

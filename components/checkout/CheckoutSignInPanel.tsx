@@ -141,7 +141,7 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
           <Text style={styles.subtitle}>{t('signInSubtitle')}</Text>
         </View>
         {onCancel && (
-          <TouchableOpacity onPress={onCancel} style={styles.cancelBtn}>
+          <TouchableOpacity accessibilityLabel="Close" onPress={onCancel} style={styles.cancelBtn}>
             <Ionicons name="close" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         )}
@@ -236,7 +236,7 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             onPress={() => setShowPassword(!showPassword)}
             style={styles.eyeBtn}
           >

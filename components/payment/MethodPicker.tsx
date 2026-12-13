@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -127,7 +128,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
         accessibilityLabel={t('paymentContinuePhone')}
       >
         <Text style={styles.primaryActionBtnText}>{t('paymentContinuePhone')}</Text>
-        <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || '#FFFFFF'} />
+        <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || colors.white} />
       </TouchableOpacity>
     </View>
   );
@@ -136,8 +137,8 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { gap: 14 },
-    sectionHeading: { fontSize: 16, fontWeight: '800', color: colors.text },
-    sectionSubtitle: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+    sectionHeading: { fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.text },
+    sectionSubtitle: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, lineHeight: 18 },
     outageNotice: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -148,7 +149,7 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.warning,
     },
-    outageNoticeText: { flex: 1, fontSize: 12.5, fontWeight: '700', color: colors.textPrimary, lineHeight: 17 },
+    outageNoticeText: { flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary, lineHeight: 17 },
     methodsList: { gap: 8, marginVertical: 4 },
     securityBox: {
       flexDirection: 'row',
@@ -160,7 +161,7 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    securityText: { flex: 1, fontSize: 11.5, color: colors.textSecondary, lineHeight: 16 },
+    securityText: { flex: 1, fontSize: Typography.caption.fontSize, color: colors.textSecondary, lineHeight: 16 },
     primaryActionBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -170,5 +171,5 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
       marginTop: 4,
     },
-    primaryActionBtnText: { fontSize: 15, fontWeight: '700', color: colors.onPrimary || '#FFFFFF' },
+    primaryActionBtnText: { fontSize: Typography.body.fontSize, fontWeight: '700', color: colors.onPrimary || colors.white },
   });

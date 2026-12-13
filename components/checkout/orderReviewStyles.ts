@@ -86,7 +86,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     pillText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -105,7 +105,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
       paddingHorizontal: Spacing.sm,
       paddingVertical: 10,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     routeQuoteCard: {
@@ -118,7 +118,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     routeQuoteText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       lineHeight: 18,
       flex: 1,
     },
@@ -134,7 +134,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
     },
     zoneName: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -142,12 +142,12 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
       color: colors.primary,
     },
     zoneDetails: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 2,
     },
     zoneFee: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       marginLeft: 8,
@@ -197,7 +197,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
     },
     pmLabel: {
       flex: 1,
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -269,7 +269,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
     },
     confirmedTitle: {
       ...Typography.Display,
-      fontSize: 24,
+      fontSize: Typography.title.fontSize,
       color: colors.primary,
     },
     confirmedRestaurant: {
@@ -287,7 +287,7 @@ export const createOrderReviewStyles = (colors: ThemeColors) =>
     orderIdText: {
       fontWeight: '700',
       color: colors.primary,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
     confirmedMessage: {
       ...Typography.Body,

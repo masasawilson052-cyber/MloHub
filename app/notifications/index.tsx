@@ -72,11 +72,6 @@ export default function NotificationsScreen() {
       label: t('notifTabPayments'),
       count: notifications.filter((n) => n.category === 'payment').length,
     },
-    {
-      id: 'offer',
-      label: t('notifTabOffers'),
-      count: notifications.filter((n) => n.category === 'offer').length,
-    },
   ], [notifications, t]);
 
   // Filtered list based on active tab
@@ -148,7 +143,7 @@ export default function NotificationsScreen() {
       {/* Top Header */}
       <View style={styles.topHeader}>
         <View style={styles.headerTitleWrap}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}>
+          <TouchableOpacity accessibilityLabel="Back" onPress={() => router.back()} style={styles.iconBtn}>
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>
@@ -171,7 +166,7 @@ export default function NotificationsScreen() {
               </Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Settings"
             style={styles.iconBtn}
             onPress={() => router.push('/notifications/settings' as any)}
             activeOpacity={0.7}

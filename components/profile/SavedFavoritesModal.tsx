@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -21,8 +23,6 @@ import { Restaurant } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface SavedFavoritesModalProps {
   visible: boolean;
   onClose: () => void;
@@ -32,7 +32,8 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -87,7 +88,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
               <Text style={styles.title}>Saved Favorites</Text>
               <Text style={styles.subtitle}>Your preferred kitchens in Dar es Salaam</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
@@ -126,12 +127,12 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
                     <Text style={styles.cardName}>{r.name}</Text>
                     <Text style={styles.cardCuisine}>{r.cuisine} • {r.neighborhood || 'Dar es Salaam'}</Text>
                     <View style={styles.ratingRow}>
-                      <Ionicons name="star" size={14} color="#EAB308" />
+                      <Ionicons name="star" size={14} color={colors.warning} />
                       <Text style={styles.ratingText}>{Number(r.rating || 0).toFixed(1)}</Text>
                       <Text style={styles.reviewsText}>({r.reviewsCount || 0} reviews)</Text>
                     </View>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityLabel="Remove from favorites"
                     style={styles.removeBtn}
                     onPress={(e) => {
                       e.stopPropagation();
@@ -139,7 +140,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
                     }}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="heart" size={22} color="#EF4444" />
+                    <Ionicons name="heart" size={22} color={colors.error} />
                   </TouchableOpacity>
                 </TouchableOpacity>
               ))
@@ -173,12 +174,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -193,13 +194,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 40,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     marginTop: 12,
   },
   emptySub: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 4,
@@ -226,12 +227,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginLeft: Spacing.md,
   },
   cardName: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   cardCuisine: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -242,16 +243,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 4,
   },
   ratingText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   reviewsText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
   },
   removeBtn: {
     padding: Spacing.sm,
   },
 });
-let styles = createStyles(lightColors);

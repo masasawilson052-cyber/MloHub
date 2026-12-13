@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -17,8 +18,6 @@ import { Button } from '../ui/Button';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface AccountSettingsModalProps {
   visible: boolean;
@@ -41,7 +40,8 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   onOpenManageAddresses,
   onSave,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [phone, setPhone] = useState(initialPhone);
@@ -65,7 +65,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
         <View style={styles.container}>
           <View style={styles.header}>
             <Text style={styles.title}>Account Information</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -117,12 +117,12 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     }}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Text style={{ fontSize: 13, color: colors.primary, fontWeight: '600' }}>Manage Addresses</Text>
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.primary, fontWeight: '600' }}>Manage Addresses</Text>
                   </TouchableOpacity>
                 )}
               </View>
               <View style={[styles.input, { justifyContent: 'center', backgroundColor: colors.appBackground }]}>
-                <Text style={{ color: location ? colors.textPrimary : colors.textMuted, fontSize: 14 }}>
+                <Text style={{ color: location ? colors.textPrimary : colors.textMuted, fontSize: Typography.bodySmall.fontSize }}>
                   {location || 'No saved address selected'}
                 </Text>
               </View>
@@ -188,11 +188,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
   },
   saveBtn: {
     marginTop: Spacing.md,
   },
 });
-let styles = createStyles(lightColors);

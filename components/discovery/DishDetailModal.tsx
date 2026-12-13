@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
@@ -19,8 +21,6 @@ import { FoodImage } from '../ui/FoodImage';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export interface DishDetailItem {
   id: string;
@@ -51,7 +51,8 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
   dish,
   onClose,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { language } = useLanguage();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
   const [quantity, setQuantity] = useState(1);
@@ -277,7 +278,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   placeholderEmoji: {
-    fontSize: 56,
+    fontSize: Typography.display.fontSize,
   },
   contentScroll: {
     paddingHorizontal: Spacing.xl,
@@ -288,13 +289,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   dishTitle: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
     fontFamily: undefined,
   },
   restaurantName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -306,19 +307,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   starIcon: {
     color: colors.warning,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
   },
   ratingText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   reviewsText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   priceText: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '900',
     color: colors.primary,
     marginTop: 4,
@@ -338,7 +339,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.divider,
   },
   tagText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -347,12 +348,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 4,
   },
   descTitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   descBody: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     lineHeight: 19,
   },
@@ -384,7 +385,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   qtyText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     paddingHorizontal: 12,
@@ -400,8 +401,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   addCartText: {
     color: colors.onPrimary,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
 });
-let styles = createStyles(lightColors);

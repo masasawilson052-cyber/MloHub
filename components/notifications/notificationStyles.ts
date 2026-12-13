@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
@@ -41,10 +42,10 @@ export function getTypeConfig(type: any, colors: ThemeColors): TypeVisualConfig 
     case 'ORDER_PREPARING':
       return {
         icon: 'restaurant-outline',
-        bg: '#FFF3E0',
-        fg: '#E65100',
-        badgeBg: '#FFF3E0',
-        badgeFg: '#E65100',
+        bg: colors.surfaceInteractive,
+        fg: colors.textMuted,
+        badgeBg: colors.surfaceInteractive,
+        badgeFg: colors.textMuted,
         labelEn: 'Preparing',
         labelSw: 'Inaandaliwa',
       };
@@ -52,10 +53,10 @@ export function getTypeConfig(type: any, colors: ThemeColors): TypeVisualConfig 
     case 'ORDER_OUT_FOR_DELIVERY':
       return {
         icon: 'bicycle-outline',
-        bg: '#E0F7FA',
-        fg: '#00838F',
-        badgeBg: '#E0F7FA',
-        badgeFg: '#00838F',
+        bg: colors.surfaceInteractive,
+        fg: colors.textPrimary,
+        badgeBg: colors.surfaceInteractive,
+        badgeFg: colors.textPrimary,
         labelEn: 'On the Way',
         labelSw: 'Iko Njiani',
       };
@@ -160,7 +161,7 @@ export function createNotificationStyles(colors: ThemeColors) {
       gap: Spacing.sm,
     },
     headerTitle: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '700',
       color: colors.text,
     },
@@ -172,7 +173,7 @@ export function createNotificationStyles(colors: ThemeColors) {
     },
     unreadBadgeText: {
       color: colors.white,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     headerActions: {
@@ -184,7 +185,7 @@ export function createNotificationStyles(colors: ThemeColors) {
       padding: Spacing.xs,
     },
     markAllText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -192,7 +193,7 @@ export function createNotificationStyles(colors: ThemeColors) {
       flex: 1,
     },
     sectionTitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
       textTransform: 'uppercase',
@@ -239,21 +240,21 @@ export function createNotificationStyles(colors: ThemeColors) {
       borderRadius: Radii.sm,
     },
     pillText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     timeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     cardTitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.text,
       marginTop: 2,
     },
     cardMessage: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       lineHeight: 18,
       marginTop: 4,
@@ -273,7 +274,7 @@ export function createNotificationStyles(colors: ThemeColors) {
       gap: 4,
     },
     actionBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -297,13 +298,13 @@ export function createNotificationStyles(colors: ThemeColors) {
       marginTop: 60,
     },
     emptyTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '700',
       color: colors.text,
       marginTop: Spacing.md,
     },
     emptySubtitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textMuted,
       textAlign: 'center',
       marginTop: Spacing.xs,

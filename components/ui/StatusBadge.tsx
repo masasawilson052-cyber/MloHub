@@ -1,11 +1,11 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type StatusBadgeTone =
   | 'neutral'
@@ -34,7 +34,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   style,
   textStyle,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const toneColors = {
     neutral: {
@@ -138,10 +139,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textTransform: 'uppercase',
   },
   labelSm: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   labelMd: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
 });
-let styles = createStyles(lightColors);

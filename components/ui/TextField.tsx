@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -16,8 +17,6 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -52,7 +51,8 @@ export const TextField: React.FC<TextFieldProps> = ({
   editable = true,
   ...rest
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(!isPassword);
 
@@ -146,7 +146,7 @@ export const TextField: React.FC<TextFieldProps> = ({
             />
           </TouchableOpacity>
         ) : rightIcon ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             onPress={onRightIconPress}
             disabled={!onRightIconPress}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -214,4 +214,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: Spacing.xxs + 2,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   Modal,
@@ -18,8 +19,6 @@ import { EmptyState } from '../ui/EmptyState';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface FavoriteRestaurant {
   id: string;
@@ -47,7 +46,8 @@ export const FavoritesModal: React.FC<FavoritesModalProps> = ({
   onRemoveFavorite,
   restaurants = [],
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
 
   if (!visible) return null;
@@ -70,7 +70,7 @@ export const FavoritesModal: React.FC<FavoritesModalProps> = ({
         <View style={styles.container}>
           <View style={styles.header}>
             <Text style={styles.title}>Saved Favorites ({favoriteRestaurants.length})</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -193,23 +193,23 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   emoji: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
   },
   textCol: {
     flex: 1,
   },
   restaurantName: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   subText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
   ratingText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.warning,
     marginTop: 2,
@@ -218,4 +218,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: Spacing.xs,
   },
 });
-let styles = createStyles(lightColors);

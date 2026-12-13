@@ -102,7 +102,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                 </TouchableOpacity>
               ) : null}
 
-              <TouchableOpacity style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
+              <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={onClose} activeOpacity={0.7}>
                 <Ionicons name="close" size={20} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -210,13 +210,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     headerTitle: {
       ...Typography.H3,
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     headerSub: {
       ...Typography.Caption,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     headerRight: {
@@ -239,7 +239,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     updatedText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -275,13 +275,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     addressLabel: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
     },
     addressText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     shareBtn: {
@@ -289,14 +289,14 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: Spacing.xs,
-      backgroundColor: '#25D366',
+      backgroundColor: colors.success,
       borderRadius: Radii.md,
       paddingVertical: Spacing.md,
       marginTop: Spacing.md,
     },
     shareBtnText: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.white,
     },
@@ -315,7 +315,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     helpBtnText: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -327,7 +327,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     cancelOrderBtnText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.error,
     },

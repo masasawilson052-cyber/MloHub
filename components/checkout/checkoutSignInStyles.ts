@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -20,12 +21,12 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     title: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     subtitle: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -49,7 +50,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       backgroundColor: colors.card,
     },
     tabText: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -61,7 +62,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      backgroundColor: colors.dangerSoft || '#FEE2E2',
+      backgroundColor: colors.dangerSoft || colors.dangerSoft,
       borderWidth: 1,
       borderColor: colors.danger,
       padding: 8,
@@ -69,7 +70,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     errorText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.danger,
       flex: 1,
       fontWeight: '600',
@@ -78,7 +79,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     label: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       marginBottom: 3,
@@ -91,7 +92,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
       paddingHorizontal: Spacing.sm,
       paddingVertical: 8,
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
     },
     passwordLabelRow: {
       flexDirection: 'row',
@@ -100,7 +101,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginBottom: 3,
     },
     forgotLink: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       color: colors.primary,
       fontWeight: '600',
     },
@@ -122,7 +123,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginVertical: Spacing.xs,
     },
     termsText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       flex: 1,
     },
@@ -134,7 +135,7 @@ export const createCheckoutSignInStyles = (colors: ThemeColors) =>
       marginTop: 6,
     },
     submitBtnText: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },

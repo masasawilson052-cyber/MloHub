@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,7 +34,7 @@ export const SupportTicketModal: React.FC<SupportTicketModalProps> = ({
             <Text style={[styles.title, { color: colors.textPrimary }]}>
               {translate("common.supportTicket.mlohubSupport", isSw ? 'sw' : 'en')}
             </Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderBottomWidth: 1,
   },
-  title: { fontSize: 16, fontWeight: '800' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   closeBtn: { padding: 4 },
   body: { padding: 16 },
 });

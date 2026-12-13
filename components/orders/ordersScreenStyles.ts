@@ -22,7 +22,7 @@ export const createOrdersStyles = (colors: ThemeColors) =>
     },
     headerTitle: {
       ...Typography.H2,
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },

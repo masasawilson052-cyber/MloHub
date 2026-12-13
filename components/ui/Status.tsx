@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Colors } from '../../theme/colors';
@@ -8,8 +9,6 @@ import { BranchOperationalMode } from '../../types/domain';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type StatusType = 'OPEN' | 'BUSY' | 'PAUSED' | 'CLOSED' | 'AVAILABLE' | 'SOLD_OUT' | 'PENDING' | 'SUCCESS' | 'WARNING';
 
@@ -30,7 +29,8 @@ export const Status: React.FC<StatusProps> = ({
   size = 'md',
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getConfig = () => {
     switch (status) {
       case 'OPEN':
@@ -131,10 +131,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   text: {
     ...Typography.labelSmall,
     fontWeight: '700',
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   textSm: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
 });
-let styles = createStyles(lightColors);

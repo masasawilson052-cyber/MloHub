@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -87,9 +88,9 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
       <View style={styles.steps}>
         {steps.map((s, idx) => {
           const dotColor = s.failed
-            ? '#DC2626'
+            ? colors.error
             : s.done
-            ? '#16A34A'
+            ? colors.success
             : s.active
             ? colors.primary
             : colors.border;
@@ -100,18 +101,18 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
                   <Ionicons
                     name={s.failed ? 'alert' : s.done ? 'checkmark' : 'ellipse'}
                     size={10}
-                    color="#FFFFFF"
+                    color={colors.white}
                   />
                 </View>
                 {idx < steps.length - 1 ? (
-                  <View style={[styles.line, { backgroundColor: s.done ? '#16A34A' : colors.border }]} />
+                  <View style={[styles.line, { backgroundColor: s.done ? colors.success : colors.border }]} />
                 ) : null}
               </View>
               <View style={styles.stepBody}>
                 <Text
                   style={[
                     styles.stepLabel,
-                    { color: s.failed ? '#DC2626' : s.done || s.active ? colors.textPrimary : colors.textMuted },
+                    { color: s.failed ? colors.error : s.done || s.active ? colors.textPrimary : colors.textMuted },
                   ]}
                 >
                   {s.label}
@@ -123,7 +124,7 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
         })}
       </View>
 
-      <Text style={[styles.note, { color: isFailed ? '#DC2626' : colors.textSecondary }]}>
+      <Text style={[styles.note, { color: isFailed ? colors.error : colors.textSecondary }]}>
         {plainNote}
       </Text>
     </View>
@@ -134,15 +135,15 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontSize: 13, fontWeight: '800' },
-  amount: { fontSize: 14, fontWeight: '900' },
+  title: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  amount: { fontSize: Typography.bodySmall.fontSize, fontWeight: '900' },
   steps: { gap: 2 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   rail: { alignItems: 'center', width: 18 },
   dot: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   line: { width: 2, height: 16, marginVertical: 2 },
   stepBody: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 6 },
-  stepLabel: { fontSize: 12, fontWeight: '700', flex: 1 },
-  stepTime: { fontSize: 11 },
-  note: { fontSize: 12, lineHeight: 17 },
+  stepLabel: { fontSize: Typography.caption.fontSize, fontWeight: '700', flex: 1 },
+  stepTime: { fontSize: Typography.caption.fontSize },
+  note: { fontSize: Typography.caption.fontSize, lineHeight: 17 },
 });

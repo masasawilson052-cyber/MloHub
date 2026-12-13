@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -5,8 +7,6 @@ import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type BadgeVariant = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'primary' | 'accent';
 
@@ -27,7 +27,8 @@ export const Badge: React.FC<BadgeProps> = ({
   textStyle,
   size = 'md',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const getColors = (): { bg: string; text: string; border?: string } => {
     switch (variant) {
@@ -98,12 +99,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
   },
   textSm: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     lineHeight: 14,
   },
   textMd: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     lineHeight: 16,
   },
 });
-let styles = createStyles(lightColors);

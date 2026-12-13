@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -15,8 +17,6 @@ import { DiscoveryService } from '../../services/DiscoveryService';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface HeroSearchBarProps {
   value: string;
@@ -43,7 +43,8 @@ export const HeroSearchBar: React.FC<HeroSearchBarProps> = ({
   latitude,
   longitude,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [suggestions, setSuggestions] = useState<SearchAutocompleteSuggestion[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const debounceTimer = useRef<any>(null);
@@ -197,7 +198,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   input: {
     flex: 1,
     height: '100%',
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     color: colors.textPrimary,
     fontWeight: '600',
   },
@@ -230,7 +231,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   filterBadgeText: {
     color: colors.onPrimary,
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   suggestionsCard: {
@@ -255,21 +256,20 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   suggestionIcon: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     marginRight: Spacing.sm,
   },
   suggestionTextCol: {
     flex: 1,
   },
   suggestionTitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   suggestionSub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 1,
   },
 });
-let styles = createStyles(lightColors);

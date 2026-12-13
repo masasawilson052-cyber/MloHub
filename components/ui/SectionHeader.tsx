@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -5,8 +6,6 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface SectionHeaderProps {
   title: string;
@@ -23,7 +22,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   onAction,
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={[styles.container, style]}>
@@ -69,8 +69,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 2,
   },
   actionText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
 });
-let styles = createStyles(lightColors);

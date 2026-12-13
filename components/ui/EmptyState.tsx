@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,8 +8,6 @@ import { Button } from './Button';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface EmptyStateProps {
   title: string;
@@ -31,7 +30,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const displayText = description || message || '';
   const buttonText = actionTitle || actionLabel;
 
@@ -95,4 +95,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     minWidth: 160,
   },
 });
-let styles = createStyles(lightColors);

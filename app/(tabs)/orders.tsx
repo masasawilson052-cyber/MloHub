@@ -220,7 +220,7 @@ export default function OrdersScreen() {
             {translate("customer.orders.liveKitchenTrackingOrder", isSw ? 'sw' : 'en')}
           </Text>
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Refresh"
           style={styles.refreshIconBtn}
           onPress={refreshOrders}
           activeOpacity={0.7}

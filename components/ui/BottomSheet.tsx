@@ -18,10 +18,9 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { ThemeColors } from '../../theme/palettes';
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -49,13 +48,15 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   const { height, width } = useWindowDimensions();
   const isDesktop = width >= 768;
   const maxHeight = height * maxHeightRatio;
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const reducedMotion = useReducedMotion();
 
   return (
     <RNModal
       visible={visible}
       transparent={true}
-      animationType={isDesktop ? 'fade' : 'slide'}
+      animationType={reducedMotion ? 'none' : isDesktop ? 'fade' : 'slide'}
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
@@ -202,4 +203,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopWidth: 1,
   },
 });
-let styles = createStyles(lightColors);

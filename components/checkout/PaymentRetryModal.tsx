@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -33,8 +36,6 @@ import { PaymentMethodCard } from '../payments/PaymentMethodCard';
 import { generatePaymentAttemptId } from '../payments/paymentFlow';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface PaymentRetryModalProps {
   visible: boolean;
   order: Order | null;
@@ -48,9 +49,8 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
   onClose,
   onPaymentSuccess,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { language } = useLanguage();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -156,7 +156,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
                 #{order.orderNumber || order.id} • {order.restaurantName || 'Restaurant'}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} disabled={isSubmitting}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} disabled={isSubmitting}>
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
@@ -219,7 +219,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
             <View style={styles.securityBox}>
               <Ionicons name="shield-checkmark" size={16} color={colors.success} />
               <Text style={styles.securityText}>
-                {language === 'sw' ? PAYMENT_SECURITY_PIN_NOTICE_SW : PAYMENT_SECURITY_PIN_NOTICE_EN}
+                {pickLocalized(language, PAYMENT_SECURITY_PIN_NOTICE_EN, PAYMENT_SECURITY_PIN_NOTICE_SW)}
               </Text>
             </View>
 
@@ -242,10 +242,10 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
               activeOpacity={0.8}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.white} />
               ) : (
                 <>
-                  <Ionicons name="phone-portrait-outline" size={20} color="#FFFFFF" />
+                  <Ionicons name="phone-portrait-outline" size={20} color={colors.white} />
                   <Text style={styles.submitBtnText}>
                     {translate("customer.paymentRetry.requestPaymentPrompt", language)}
                   </Text>
@@ -302,12 +302,12 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.border,
     },
     title: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.text,
     },
     subtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -330,20 +330,20 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     amountLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     amountValue: {
-      fontSize: 26,
+      fontSize: Typography.title.fontSize,
       fontWeight: '900',
       color: colors.primary,
       marginTop: 4,
     },
     sectionLabel: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.text,
       marginBottom: Spacing.sm,
@@ -365,7 +365,7 @@ const createStyles = (colors: ThemeColors) =>
     phoneInput: {
       flex: 1,
       height: 48,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '600',
     },
     securityBox: {
@@ -380,7 +380,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
     },
     securityText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       lineHeight: 16,
       color: colors.text,
       flex: 1,
@@ -389,13 +389,13 @@ const createStyles = (colors: ThemeColors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      backgroundColor: colors.dangerSoft || '#FEE2E2',
+      backgroundColor: colors.dangerSoft || colors.dangerSoft,
       borderRadius: Radii.md,
       padding: Spacing.sm,
       marginBottom: Spacing.md,
     },
     errorText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.danger,
       flex: 1,
     },
@@ -409,8 +409,8 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     submitBtnText: {
-      color: '#FFFFFF',
-      fontSize: 16,
+      color: colors.white,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
     },
     cancelBtn: {
@@ -419,7 +419,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     cancelBtnText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
     },
   });

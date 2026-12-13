@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -92,7 +93,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                 {translate("customer.support.officialTanzaniaOperationsSupport", isSw ? 'sw' : 'en')}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
@@ -207,8 +208,8 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomWidth: 1,
       borderBottomColor: colors.divider,
     },
-    title: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
-    subtitle: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    title: { fontSize: Typography.heading.fontSize, fontWeight: '700', color: colors.textPrimary },
+    subtitle: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, marginTop: 2 },
     closeBtn: { padding: 6 },
     scroll: { padding: Spacing.lg },
     center: { paddingVertical: 30, alignItems: 'center', gap: 8 },
@@ -232,16 +233,16 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     cardContent: { flex: 1 },
-    cardTitle: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase' },
-    cardVal: { fontSize: 15, fontWeight: '700', color: colors.textPrimary, marginVertical: 2 },
-    cardSub: { fontSize: 12, color: colors.textMuted },
+    cardTitle: { fontSize: Typography.caption.fontSize, fontWeight: '600', color: colors.textSecondary, textTransform: 'uppercase' },
+    cardVal: { fontSize: Typography.body.fontSize, fontWeight: '700', color: colors.textPrimary, marginVertical: 2 },
+    cardSub: { fontSize: Typography.caption.fontSize, color: colors.textMuted },
     actionBtn: {
       backgroundColor: colors.primary,
       paddingHorizontal: 16,
       paddingVertical: 8,
       borderRadius: Radii.full,
     },
-    actionBtnText: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
+    actionBtnText: { color: colors.onPrimary, fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
     messageToggle: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -253,5 +254,5 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
       marginVertical: Spacing.sm,
     },
-    messageToggleText: { color: colors.primary, fontSize: 13.5, fontWeight: '700' },
+    messageToggleText: { color: colors.primary, fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
   });

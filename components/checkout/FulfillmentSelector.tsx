@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -159,7 +160,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textMuted,
       marginBottom: Spacing.xs,
@@ -187,7 +188,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     pillText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },

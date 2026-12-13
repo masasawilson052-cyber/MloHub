@@ -104,7 +104,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
             returnKeyType="done"
             onSubmitEditing={onSubmit}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             onPress={() => setShowPassword(!showPassword)}
             style={styles.eyeBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -212,7 +212,7 @@ const createStyles = (colors: ThemeColors) =>
     input: {
       flex: 1,
       ...Typography.body,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       color: colors.text,
       paddingVertical: Spacing.sm,
       ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),

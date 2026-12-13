@@ -59,3 +59,10 @@ export function translate(
   }
   return text;
 }
+
+/**
+ * Picks a localized data field (e.g. dish.nameEn / dish.nameSw) without inline language ternaries.
+ */
+export function pickLocalized<T>(lang: 'en' | 'sw' | string, enVal: T, swVal: T): T {
+  return lang === 'sw' ? (swVal ?? enVal) : (enVal ?? swVal);
+}

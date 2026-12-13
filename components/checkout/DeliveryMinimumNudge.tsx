@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -107,13 +108,13 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 2,
     },
     title: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       flex: 1,
     },
     subtext: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginBottom: 8,
     },
@@ -147,7 +148,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     menuBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -162,7 +163,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
     },
     takeawayBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },

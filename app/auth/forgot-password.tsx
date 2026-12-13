@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -21,12 +23,11 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function ForgotPasswordScreen() {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language } = useLanguage();
   const { resetPassword } = useAuth();
@@ -249,7 +250,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.card,
   },
   headerTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
   },
@@ -279,7 +280,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 8,
   },
   brandLabel: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.primary,
     marginBottom: 8,
@@ -294,7 +295,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   cardTitle: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '900',
     color: colors.textPrimary,
     fontFamily: undefined,
@@ -302,7 +303,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textAlign: 'center',
   },
   cardSub: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -313,7 +314,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginBottom: 6,
@@ -325,12 +326,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.lg,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     color: colors.textPrimary,
   },
   errorText: {
-    color: '#b42318',
-    fontSize: 13,
+    color: colors.textPrimary,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     marginBottom: 12,
     textAlign: 'center',
@@ -344,7 +345,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   submitBtnText: {
     color: colors.onPrimary,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
   },
   secondaryLinkBtn: {
@@ -353,7 +354,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   secondaryLinkText: {
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   resendBtn: {
@@ -371,11 +372,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   resendBtnText: {
     color: colors.textPrimary,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   resendBtnTextDisabled: {
     color: colors.textSecondary,
   },
 });
-let styles = createStyles(lightColors);

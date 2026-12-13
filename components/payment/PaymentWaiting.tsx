@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -128,10 +129,10 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
             disabled={isCheckingStatus}
           >
             {isCheckingStatus ? (
-              <ActivityIndicator size="small" color={colors.onPrimary || '#FFFFFF'} />
+              <ActivityIndicator size="small" color={colors.onPrimary || colors.white} />
             ) : (
               <>
-                <Ionicons name="refresh-outline" size={18} color={colors.onPrimary || '#FFFFFF'} />
+                <Ionicons name="refresh-outline" size={18} color={colors.onPrimary || colors.white} />
                 <Text style={styles.primaryActionBtnText}>
                   {t('paymentRetrySame')}
                 </Text>
@@ -158,10 +159,10 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
             disabled={isCheckingStatus}
           >
             {isCheckingStatus ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.white} />
             ) : (
               <>
-                <Ionicons name="checkmark-done" size={20} color="#FFFFFF" />
+                <Ionicons name="checkmark-done" size={20} color={colors.white} />
                 <Text style={styles.primaryActionBtnText}>
                   {t('paymentIvePaid')}
                 </Text>
@@ -222,14 +223,14 @@ const createStyles = (colors: ThemeColors) =>
       marginLeft: Spacing.md,
     },
     amountLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textMuted,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
     bigAmountText: {
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
       fontWeight: '900',
       letterSpacing: -0.5,
     },
@@ -242,7 +243,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 4,
     },
     timerText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '800',
     },
     guidanceBox: {
@@ -251,18 +252,18 @@ const createStyles = (colors: ThemeColors) =>
       gap: 4,
     },
     mainHeading: {
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.text,
       textAlign: 'center',
     },
     carrierSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
     instructionsText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 18,
@@ -277,7 +278,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     noticeText: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       flex: 1,
     },
@@ -291,7 +292,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     fallbackTitle: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.text,
       lineHeight: 17,
       fontWeight: '500',
@@ -308,7 +309,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     securityText: {
       flex: 1,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       lineHeight: 15,
     },
@@ -325,9 +326,9 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     primaryActionBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
-      color: '#FFFFFF',
+      color: colors.white,
     },
     secondaryActionBtn: {
       alignItems: 'center',
@@ -337,7 +338,7 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
     },
     secondaryActionBtnText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     cancelLinkBtn: {
@@ -345,7 +346,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingVertical: 6,
     },
     cancelLinkText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
     },
   });

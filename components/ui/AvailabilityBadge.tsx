@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,8 +8,6 @@ import { Radii } from '../../theme/radius';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type AvailabilityStatus = 'AVAILABLE' | 'LOW_STOCK' | 'SOLD_OUT' | 'UNKNOWN';
 
@@ -23,7 +22,8 @@ export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({
   style,
   size = 'md',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getConfig = () => {
     switch (status) {
       case 'AVAILABLE':
@@ -119,4 +119,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     lineHeight: 16,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,8 +10,6 @@ import { Badge } from '../ui/Badge';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface ProfileHeaderProps {
   fullName: string;
@@ -31,7 +30,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   isGuest = false,
   onSignIn,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const initials = fullName
     ? fullName
         .split(' ')
@@ -57,7 +57,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             {email || (isActuallyGuest ? 'Ingia au fungua akaunti kuweka oda' : '')}
           </Text>
           {phone ? <Text style={styles.phoneText}>{phone}</Text> : null}
-          {location ? <Text style={styles.locationText}>📍 {location}</Text> : null}
+          {location ? <Text style={styles.locationText}> {location}</Text> : null}
         </View>
         {isActuallyGuest ? (
           onSignIn ? (
@@ -69,7 +69,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Sign in"
             >
-              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>Ingia</Text>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>Ingia</Text>
             </TouchableOpacity>
           ) : null
         ) : (
@@ -121,7 +121,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: Spacing.md,
   },
   avatarText: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
   },
@@ -143,7 +143,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 1,
   },
   locationText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.primary,
     fontWeight: '500',
     marginTop: 2,
@@ -165,4 +165,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopColor: colors.divider,
   },
 });
-let styles = createStyles(lightColors);

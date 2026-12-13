@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -12,8 +14,6 @@ import { DishCard } from './DishCard';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface NoResultsViewProps {
   queryText?: string;
@@ -34,10 +34,11 @@ export const NoResultsView: React.FC<NoResultsViewProps> = ({
   onClearFilters,
   similarDishes = [],
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>🔍</Text>
+      <Text style={styles.icon}></Text>
       <Text style={styles.title}>No matching food found</Text>
 
       <Text style={styles.message}>
@@ -50,13 +51,13 @@ export const NoResultsView: React.FC<NoResultsViewProps> = ({
       <View style={styles.actionsRow}>
         {maxBudget && onIncreaseBudget ? (
           <TouchableOpacity style={styles.actionChip} onPress={onIncreaseBudget}>
-            <Text style={styles.actionChipText}>💰 Increase Budget</Text>
+            <Text style={styles.actionChipText}> Increase Budget</Text>
           </TouchableOpacity>
         ) : null}
 
         {maxDistanceKm && maxDistanceKm < 10 && onExpandDistance ? (
           <TouchableOpacity style={styles.actionChip} onPress={onExpandDistance}>
-            <Text style={styles.actionChipText}>📍 Expand Radius (10 km)</Text>
+            <Text style={styles.actionChipText}> Expand Radius (10 km)</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -86,18 +87,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   icon: {
-    fontSize: 48,
+    fontSize: Typography.display.fontSize,
     marginBottom: Spacing.sm,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginBottom: Spacing.xs,
     textAlign: 'center',
   },
   message: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -120,7 +121,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   actionChipText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
@@ -139,10 +140,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingTop: Spacing.lg,
   },
   similarTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginBottom: Spacing.md,
   },
 });
-let styles = createStyles(lightColors);

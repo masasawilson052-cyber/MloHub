@@ -65,7 +65,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     stepLabel: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '500',
       color: colors.textMuted,
     },
@@ -79,7 +79,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     stepTime: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       fontWeight: '600',
     },
@@ -112,7 +112,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     failureTitle: {
       ...Typography.H3,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       color: colors.error,
       fontWeight: '700',
     },
@@ -137,7 +137,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     reasonValue: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     refundBox: {
@@ -169,7 +169,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     refundAmount: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       marginTop: 4,
@@ -189,7 +189,7 @@ export const createOrderProgressStyles = (colors: ThemeColors) =>
     },
     helpButtonText: {
       ...Typography.Body,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },

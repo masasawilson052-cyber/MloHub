@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 /**
  * Stage 11: Customer Discrepancy Reporting Modal
  * Enables customers to report wrong prices, out-of-stock items, or inaccurate hours.
@@ -24,8 +26,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface ReportDiscrepancyModalProps {
   visible: boolean;
   onClose: () => void;
@@ -51,7 +51,8 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
   userId,
   onSuccess,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { user } = useAuth();
   const [category, setCategory] = useState<ReportCategory>('PRICE_DISCREPANCY');
   const [reportedPrice, setReportedPrice] = useState<string>('');
@@ -229,7 +230,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
 
             {/* Anti-sabotage disclaimer */}
             <Text style={styles.disclaimerText}>
-              🛡️ To protect partner kitchens, discrepancy reports are corroborated by receipt evidence and audited before permanently adjusting trust badges.
+               To protect partner kitchens, discrepancy reports are corroborated by receipt evidence and audited before permanently adjusting trust badges.
             </Text>
 
             {/* Submit Button */}
@@ -274,17 +275,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   subTitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
   closeBtn: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -310,7 +311,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.success,
   },
   feedbackText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     lineHeight: 18,
   },
   feedbackTextError: {
@@ -322,7 +323,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
     marginBottom: 4,
@@ -344,14 +345,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   categoryCardSelected: {
-    borderColor: '#F97316',
+    borderColor: colors.primary,
     backgroundColor: colors.primarySoft,
   },
   categoryIcon: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
   },
   categoryLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -366,7 +367,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   listedPriceDisplay: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
     paddingVertical: 10,
@@ -377,7 +378,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     backgroundColor: colors.card,
   },
@@ -386,18 +387,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
     borderRadius: Radii.md,
     padding: 12,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     textAlignVertical: 'top',
     height: 70,
   },
   disclaimerText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     lineHeight: 16,
   },
   submitBtn: {
-    backgroundColor: '#F97316',
+    backgroundColor: colors.primary,
     paddingVertical: Spacing.md,
     borderRadius: Radii.md,
     alignItems: 'center',
@@ -409,7 +410,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   submitBtnText: {
     color: colors.onPrimary,
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
   },
 });
-let styles = createStyles(lightColors);

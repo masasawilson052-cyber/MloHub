@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,8 +9,6 @@ import { Typography } from '../../theme/typography';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface RatingProps {
   rating: number;
@@ -28,7 +27,8 @@ export const Rating: React.FC<RatingProps> = ({
   showCount = true,
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   if (rating === undefined || rating === null || rating <= 0) {
     return null;
   }
@@ -101,27 +101,26 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Typography.bodyMedium,
     color: colors.textPrimary,
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
   textSm: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   textLg: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
   },
   countText: {
     ...Typography.bodySmall,
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   countSm: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   countLg: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
   },
   verifiedBadge: {
     marginLeft: 1,
   },
 });
-let styles = createStyles(lightColors);

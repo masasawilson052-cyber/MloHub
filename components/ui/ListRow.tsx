@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -13,8 +14,6 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface ListRowProps {
   title: string;
@@ -43,7 +42,8 @@ export const ListRow: React.FC<ListRowProps> = ({
   style,
   disabled = false,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const content = (
     <View
@@ -156,4 +156,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: Spacing.xs,
   },
 });
-let styles = createStyles(lightColors);

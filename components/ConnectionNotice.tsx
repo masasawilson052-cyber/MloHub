@@ -1,3 +1,5 @@
+import { Typography } from '../theme/typography';
+import { Colors } from '../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,7 +19,7 @@ export function ConnectionNotice() {
 
   return (
     <View style={styles.bar} accessibilityRole="alert" testID="offline-banner">
-      <Ionicons name="cloud-offline-outline" size={16} color="#FFFFFF" />
+      <Ionicons name="cloud-offline-outline" size={16} color={Colors.white} />
       <Text style={styles.text}>
         {translate("customer.connectionNotice.noInternetConnectionShowing", language)}
       </Text>
@@ -27,7 +29,7 @@ export function ConnectionNotice() {
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: '#B91C1C',
+    backgroundColor: Colors.error,
     paddingVertical: 6,
     paddingHorizontal: 14,
     flexDirection: 'row',
@@ -36,8 +38,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   text: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
+    color: Colors.white,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });

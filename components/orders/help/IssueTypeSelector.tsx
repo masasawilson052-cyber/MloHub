@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../../i18n/translate';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -121,7 +122,7 @@ export const IssueTypeSelector: React.FC<IssueTypeSelectorProps> = ({
               <Ionicons
                 name={opt.icon}
                 size={20}
-                color={isSelected ? '#FFFFFF' : colors.text}
+                color={isSelected ? colors.white : colors.text}
               />
             </View>
             <View style={styles.textWrap}>
@@ -131,10 +132,10 @@ export const IssueTypeSelector: React.FC<IssueTypeSelectorProps> = ({
                   { color: isSelected ? colors.primary : colors.text },
                 ]}
               >
-                {language === 'sw' ? opt.title_sw : opt.title_en}
+                {pickLocalized(language, opt.title_en, opt.title_sw)}
               </Text>
               <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>
-                {language === 'sw' ? opt.desc_sw : opt.desc_en}
+                {pickLocalized(language, opt.desc_en, opt.desc_sw)}
               </Text>
             </View>
             <Ionicons

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
@@ -33,7 +34,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   return (
     <View style={styles.summaryCard}>
       <View style={styles.summaryTop}>
-        <Text style={styles.restaurantName}>🍽️ {restaurantName}</Text>
+        <Text style={styles.restaurantName}> {restaurantName}</Text>
         <View style={styles.badgePill}>
           <Text style={styles.badgePillText}>
             {isReservation ? '🪑 Reservation' : isCustomMeal ? '🍲 Custom' : '🍲 Order'}
@@ -70,7 +71,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 6,
     },
     restaurantName: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.text,
       flex: 1,
@@ -82,7 +83,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.full,
     },
     badgePillText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
     },
@@ -98,11 +99,11 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 4,
     },
     priceLabel: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     priceVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.text,
     },
@@ -113,12 +114,12 @@ const createStyles = (colors: ThemeColors) =>
       marginTop: 4,
     },
     totalLabel: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '900',
       color: colors.text,
     },
     totalVal: {
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '900',
       color: colors.primary,
     },

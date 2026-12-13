@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -16,8 +17,6 @@ import { Button } from '../ui/Button';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface PreferencesModalProps {
   visible: boolean;
@@ -43,7 +42,8 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
   initialPreferences,
   onSave,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [selected, setSelected] = useState<string[]>(initialPreferences);
 
   if (!visible) return null;
@@ -70,7 +70,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
         <View style={styles.container}>
           <View style={styles.header}>
             <Text style={styles.title}>Dietary Preferences</Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -181,7 +181,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -192,4 +192,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: Spacing.xs,
   },
 });
-let styles = createStyles(lightColors);

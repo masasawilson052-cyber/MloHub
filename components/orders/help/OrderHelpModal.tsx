@@ -1,3 +1,4 @@
+import { Colors } from '../../../theme/colors';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, Modal, ScrollView, TextInput,
@@ -170,7 +171,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 #{order.orderNumber || order.id.slice(0, 8)} • {order.restaurantName || 'MloHub'}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
@@ -266,12 +267,12 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 {translate("customer.orderHelp.weAreHereTo", language)}
               </Text>
               <View style={styles.contactRow}>
-                <TouchableOpacity style={[styles.contactBtn, { backgroundColor: '#25D366' }]} onPress={openWhatsApp}>
-                  <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" />
+                <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.success }]} onPress={openWhatsApp}>
+                  <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
                   <Text style={styles.contactBtnText}>WhatsApp</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
-                  <Ionicons name="call-outline" size={18} color="#FFFFFF" />
+                  <Ionicons name="call-outline" size={18} color={colors.white} />
                   <Text style={styles.contactBtnText}>
                     {translate("customer.orderHelp.callSupport", language)}
                   </Text>
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEEEEE',
+    borderBottomColor: Colors.borderLight,
   },
   headerTitle: {
     ...Typography.heading3,
@@ -382,7 +383,7 @@ const styles = StyleSheet.create({
   },
   contactBtnText: {
     ...Typography.label,
-    color: '#FFFFFF',
+    color: Colors.white,
     fontWeight: '700',
   },
 });

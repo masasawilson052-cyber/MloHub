@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   ScrollView,
@@ -38,8 +40,6 @@ import { isCustomerOnlyApp } from '../../lib/appVariant';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export default function ProfileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ showLanguage?: string }>();
@@ -51,7 +51,8 @@ export default function ProfileScreen() {
   const { user: dbUser, updateUser, loading: dbLoading } = useMloHubDB();
   const { location: customerLocation } = useCustomerLocation();
   const { showToast } = useToast();
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const user = authUser || dbUser;
 
   // Modal States
@@ -615,7 +616,7 @@ export default function ProfileScreen() {
         <Text
           style={{
             textAlign: 'center',
-            fontSize: 11.5,
+            fontSize: Typography.caption.fontSize,
             color: colors.textMuted,
             marginBottom: Spacing.xl,
           }}
@@ -715,7 +716,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   groupHeading: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -740,11 +741,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   rowSubtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     marginTop: 1,
   },
   logoutBtn: {
@@ -758,8 +759,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   logoutBtnText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

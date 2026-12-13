@@ -79,6 +79,7 @@ import { runP15PhoneAuthSuite } from './p15PhoneAuth.test';
 import { runP16DeclinesReminders4TabsSuite } from './p16DeclinesReminders4Tabs.test';
 import { runP21DesignFoundationSuite } from './p21DesignFoundation.test';
 import { runP22I18nFormattingSuite } from './p22I18nFormatting.test';
+import { runP23CustomerDesignFoundationSuite } from './p23CustomerDesignFoundation.test';
 
 
 let passed = 0;
@@ -914,6 +915,11 @@ async function runMasterTestSuite() {
   const p22Res = runP22I18nFormattingSuite();
   passed += p22Res.passed;
   failed += p22Res.failed;
+
+  // Prompt P2-3: Customer design foundation (zero customer baseline, useThemedStyles, notifications, desktop cart)
+  const p23Res = runP23CustomerDesignFoundationSuite();
+  passed += p23Res.passed;
+  failed += p23Res.failed;
 
   // Final Results
   console.log('\n================================================================');

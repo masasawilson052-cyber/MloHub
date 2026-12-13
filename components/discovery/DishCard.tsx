@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useRef, useState } from 'react';
 import {
   View,
@@ -22,8 +24,6 @@ import { FoodImage } from '../ui/FoodImage';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface DishCardProps {
   dish: DishDiscoveryResult;
   onPress?: () => void;
@@ -43,7 +43,8 @@ export const DishCard: React.FC<DishCardProps> = ({
   priority,
   isAboveFold,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language, t, getTrustBadgeLabel } = useLanguage();
   const isSwahili = language === 'sw';
@@ -155,7 +156,7 @@ export const DishCard: React.FC<DishCardProps> = ({
                   trustAssessment.badgeTone === 'neutral' && styles.trustTextNeutral,
                 ]}
               >
-                🛡️ {translatedTrustLabel}
+                 {translatedTrustLabel}
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -177,7 +178,7 @@ export const DishCard: React.FC<DishCardProps> = ({
         {/* Distance Tag on Image Bottom */}
         {dish.distanceKm != null ? (
           <View style={styles.distanceTag}>
-            <Text style={styles.distanceText}>📍 {formatDistance(dish.distanceKm)}</Text>
+            <Text style={styles.distanceText}> {formatDistance(dish.distanceKm)}</Text>
           </View>
         ) : null}
       </View>
@@ -351,10 +352,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.cardElevated,
   },
   placeholderEmoji: {
-    fontSize: 40,
+    fontSize: Typography.display.fontSize,
   },
   placeholderText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     fontWeight: '600',
     marginTop: 4,
@@ -378,7 +379,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
   },
   badgePillText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   availPill: {
@@ -393,11 +394,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10b981',
+    backgroundColor: colors.success,
     marginRight: 5,
   },
   availText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.success,
   },
@@ -405,7 +406,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.warningSoft,
   },
   lowStockDot: {
-    backgroundColor: '#f59e0b',
+    backgroundColor: colors.warning,
   },
   lowStockText: {
     color: colors.warning,
@@ -417,7 +418,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   unavailText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.danger,
   },
@@ -431,7 +432,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
   },
   distanceText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.onPrimary,
   },
@@ -449,18 +450,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   dishName: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   dishNameSw: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '500',
     color: colors.textSecondary,
     marginTop: 1,
   },
   priceText: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '900',
     color: colors.primary,
   },
@@ -470,7 +471,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   restaurantName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     maxWidth: '65%',
@@ -478,10 +479,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   dotSeparator: {
     marginHorizontal: 6,
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   neighborhood: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     fontWeight: '500',
     flexShrink: 1,
@@ -501,21 +502,21 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   starIcon: {
     color: colors.warning,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     marginRight: 3,
   },
   ratingNumber: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginRight: 4,
   },
   reviewsCount: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
   },
   newBadgeText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
@@ -537,7 +538,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   compareBtnText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -562,7 +563,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   addOrderBtnText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
@@ -601,4 +602,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textSecondary,
   },
 });
-let styles = createStyles(lightColors);

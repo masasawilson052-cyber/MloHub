@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { StyleSheet, Platform } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -30,13 +31,13 @@ export const createCheckoutModalStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.border,
     },
     headerTag: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
       color: colors.success,
       letterSpacing: 0.8,
     },
     headerTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '900',
       color: colors.text,
       marginTop: 2,

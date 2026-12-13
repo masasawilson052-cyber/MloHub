@@ -73,7 +73,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
             </View>
 
             <View style={styles.stepperWrap}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Decrease"
                 style={[
                   styles.stepBtn,
                   {
@@ -92,7 +92,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
 
               <Text style={[styles.qtyText, { color: colors.text }]}>{currentQty}</Text>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Increase"
                 style={[
                   styles.stepBtn,
                   {
@@ -105,7 +105,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
                 <Ionicons
                   name="add"
                   size={18}
-                  color={currentQty < maxQty ? '#FFFFFF' : colors.textSecondary}
+                  color={currentQty < maxQty ? colors.white : colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>

@@ -39,8 +39,6 @@ import { useCustomerAddressSync } from '../../hooks/useCustomerAddressSync';
 import { deliveryMinimumShortfall } from '../../config/platformFees';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface OrderReviewModalProps {
   visible: boolean;
   onClose: () => void;
@@ -56,8 +54,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   onOrderConfirmed,
   isVerifiedRestaurant = false,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
+  const { colors } = useTheme();
   const styles = createOrderReviewStyles(colors);
   const { user } = useAuth();
   const { language, t } = useLanguage();

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -16,8 +18,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface OtpVerificationModalProps {
   visible: boolean;
   phone: string;
@@ -35,7 +35,8 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   onCancel,
   language = 'sw',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,7 +96,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
             <View style={styles.iconCircle}>
               <Ionicons name="chatbox-ellipses-outline" size={24} color={colors.primary} />
             </View>
-            <TouchableOpacity onPress={onCancel} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onCancel} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -158,18 +159,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: 6,
   },
   title: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: 6,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: Spacing.md,
     lineHeight: 20,
   },
 });
-let styles = createStyles(lightColors);

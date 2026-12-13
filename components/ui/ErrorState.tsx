@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,8 +9,6 @@ import { Button } from './Button';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface ErrorStateProps {
   title?: string;
@@ -30,7 +29,8 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   isOffline = false,
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       <View style={[styles.iconCircle, isOffline && styles.offlineCircle]}>
@@ -104,4 +104,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     minWidth: 120,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -8,8 +10,6 @@ import { Colors } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface GuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
@@ -19,7 +19,8 @@ interface GuardProps {
  * 1. AuthGuard: Ensures the user has an active, authenticated Supabase session.
  */
 export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { isAuthenticated, loading } = useAuth();
 
@@ -55,6 +56,8 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
  * 2. RestaurantGuard: Requires authenticated restaurant membership (OWNER, MANAGER, STAFF).
  */
 export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) => {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { isAuthenticated, isRestaurantUser, loading, memberships } = useAuth();
 
@@ -76,7 +79,7 @@ export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) =>
     return (
       <View style={styles.centerContainer}>
         <View style={styles.card}>
-          <Ionicons name="storefront-outline" size={54} color="#ef4444" />
+          <Ionicons name="storefront-outline" size={54} color={colors.error} />
           <Text style={styles.title}>Hakuna Idhini ya Mgahawa</Text>
           <Text style={styles.subtitle}>
             Akaunti yako haina uanachama uliothibitishwa wa mgahawa wowote. Ukurasa huu ni wa wamiliki na wapishi wa migahawa pekee.
@@ -96,13 +99,15 @@ export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) =>
  * 3. AdminGuard: Requires verified ADMIN or SUPER_ADMIN role in trusted database records.
  */
 export const AdminGuard: React.FC<GuardProps> = ({ children, fallback }) => {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { isAuthenticated, isAdmin, loading } = useAuth();
 
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#0284c7" />
+        <ActivityIndicator size="large" color={Colors.info} />
       </View>
     );
   }
@@ -110,15 +115,15 @@ export const AdminGuard: React.FC<GuardProps> = ({ children, fallback }) => {
   if (!isAuthenticated || !isAdmin) {
     if (fallback) return <>{fallback}</>;
     return (
-      <View style={[styles.centerContainer, { backgroundColor: '#0b1329' }]}>
+      <View style={[styles.centerContainer, { backgroundColor: Colors.textPrimary }]}>
         <View style={[styles.card, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-          <Ionicons name="shield-outline" size={54} color="#f43f5e" />
+          <Ionicons name="shield-outline" size={54} color={Colors.textMuted} />
           <Text style={[styles.title, { color: colors.appBackground }]}>Ufikiaji Umepigwa Marufuku</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
             Ukurasa huu unahitaji ruhusa ya msimamizi mkuu (MloHub Back-Office Admin).
           </Text>
           <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: '#0284c7' }]}
+            style={[styles.primaryBtn, { backgroundColor: Colors.info }]}
             onPress={() => router.replace('/(tabs)')}
           >
             <Text style={styles.primaryBtnText}>Rudi Nyumbani</Text>
@@ -148,7 +153,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
   },
@@ -163,14 +168,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: '100%',
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginTop: 14,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 8,
@@ -178,7 +183,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 20,
   },
   primaryBtn: {
-    backgroundColor: '#113a26',
+    backgroundColor: colors.textPrimary,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -187,8 +192,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   primaryBtnText: {
     color: colors.onPrimary,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

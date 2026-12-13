@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -12,8 +14,6 @@ import { DiscoveryQuery } from '../../types/discovery';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface DiscoveryFiltersProps {
   filters: DiscoveryQuery;
   onChangeFilters: (updated: DiscoveryQuery) => void;
@@ -27,7 +27,8 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
   onClearFilters,
   activeCount,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const budgetOptions = [
     { label: 'Any Budget', value: undefined },
     { label: '≤ 6K', value: 6000 },
@@ -180,12 +181,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   sectionHeader: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   clearBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.danger,
   },
@@ -193,7 +194,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   groupLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
     marginBottom: 6,
@@ -216,7 +217,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   chipText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -246,7 +247,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   toggleText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -254,4 +255,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
 });
-let styles = createStyles(lightColors);

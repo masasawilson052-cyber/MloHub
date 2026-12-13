@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Language } from '../context/LanguageContext';
@@ -6,8 +8,6 @@ import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 interface LanguageModalProps {
   visible: boolean;
@@ -22,7 +22,8 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
   onSelectLanguage,
   onClose,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const options: { id: Language; label: string; subLabel: string; flag: string }[] = [
     { id: 'en', label: 'English', subLabel: 'Default International', flag: '🇬🇧' },
     { id: 'sw', label: 'Kiswahili', subLabel: 'Lugha ya Taifa (Tanzania)', flag: '🇹🇿' },
@@ -104,12 +105,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -117,7 +118,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: 6,
   },
   closeText: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     color: colors.textMuted,
     fontWeight: 'bold',
   },
@@ -146,10 +147,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   flagIcon: {
-    fontSize: 24,
+    fontSize: Typography.title.fontSize,
   },
   itemLabel: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -157,7 +158,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.onPrimary,
   },
   itemSub: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
@@ -167,7 +168,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   checkIcon: {
     color: colors.onPrimary,
     fontWeight: '900',
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
   },
 });
-let styles = createStyles(lightColors);

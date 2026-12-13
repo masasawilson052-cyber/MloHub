@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,7 +43,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
                 {translate("notifications.notificationActionModa.paymentReceipt", language)}
               </Text>
-              <TouchableOpacity onPress={onCloseReceipt}>
+              <TouchableOpacity accessibilityLabel="Close" onPress={onCloseReceipt}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -85,7 +87,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
                 {translate("notifications.notificationActionModa.reservationDetails", language)}
               </Text>
-              <TouchableOpacity onPress={onCloseReservation}>
+              <TouchableOpacity accessibilityLabel="Close" onPress={onCloseReservation}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -129,18 +131,18 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
                 {translate("notifications.notificationActionModa.rateYourExperience", language)}
               </Text>
-              <TouchableOpacity onPress={onCloseRating}>
+              <TouchableOpacity accessibilityLabel="Close" onPress={onCloseRating}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={modalStyles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
-                <TouchableOpacity key={star} onPress={() => setStars(star)}>
+                <TouchableOpacity accessibilityLabel="Action" key={star} onPress={() => setStars(star)}>
                   <Ionicons
                     name={star <= stars ? 'star' : 'star-outline'}
                     size={32}
-                    color={star <= stars ? '#FFB800' : colors.textMuted}
+                    color={star <= stars ? colors.border : colors.textMuted}
                   />
                 </TouchableOpacity>
               ))}
@@ -197,7 +199,7 @@ const modalStyles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   dialogTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
   },
   receiptContent: {
@@ -211,7 +213,7 @@ const modalStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   boldText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   starsRow: {
@@ -224,7 +226,7 @@ const modalStyles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Radii.md,
     padding: Spacing.md,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     textAlignVertical: 'top',
     marginBottom: Spacing.lg,
   },
@@ -234,8 +236,8 @@ const modalStyles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
+    color: Colors.white,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
 });

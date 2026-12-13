@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, useWindowDimensions } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
@@ -13,8 +15,6 @@ import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface CustomerDesktopNavProps {
   onOpenCart?: () => void;
 }
@@ -27,7 +27,8 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
   const { totalItems, setIsCartOpen } = useCart();
   const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
@@ -162,7 +163,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
               onSubmitEditing={handleSearchSubmit}
             />
             {searchQuery.length > 0 ? (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Clear"
                 onPress={() => setSearchQuery('')}
                 style={styles.clearSearchBtn}
               >
@@ -205,7 +206,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
                 <Text
                   style={[
                     styles.navLinkLabel,
-                    width < 1150 && { fontSize: 12 },
+                    width < 1150 && { fontSize: Typography.caption.fontSize },
                     { color: active ? colors.navActiveText : colors.navText },
                     active && styles.navLinkLabelActive,
                   ]}
@@ -390,15 +391,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   logoEmoji: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
   },
   logoBrand: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     letterSpacing: -0.5,
   },
   logoTagline: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '500',
   },
   searchBarContainer: {
@@ -429,7 +430,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     paddingVertical: 0,
   },
   clearSearchBtn: {
@@ -449,7 +450,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 8,
   },
   navLinkLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   navLinkLabelActive: {
@@ -470,7 +471,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
   },
   langBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   iconActionBtn: {
@@ -495,7 +496,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1.5,
   },
   notifBadgeText: {
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
   },
@@ -520,7 +521,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1.5,
   },
   cartBadgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
   },
@@ -545,7 +546,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
   },
   desktopLogoutText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   userAvatar: {
@@ -556,12 +557,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   userAvatarText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
   userName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     maxWidth: 80,
   },
@@ -571,9 +572,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 10,
   },
   loginBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
 });
-let styles = createStyles(lightColors);

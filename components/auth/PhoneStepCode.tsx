@@ -169,7 +169,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.surface,
       minHeight: 58,
       textAlign: 'center',
-      fontSize: 26,
+      fontSize: Typography.title.fontSize,
       fontWeight: '700',
       letterSpacing: 10,
       color: colors.text,

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,12 +10,9 @@ import { RestaurantMemberRepository } from '../../repositories/restaurantMembers
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export default function StaffInviteScreen() {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const { isAuthenticated } = useAuth();
@@ -78,7 +77,6 @@ export default function StaffInviteScreen() {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.appBackground },
   container: { flex: 1, justifyContent: 'center', padding: Spacing.xl, gap: Spacing.md },
-  title: { fontSize: 24, fontWeight: '800', color: colors.textPrimary },
-  message: { fontSize: 15, lineHeight: 22, color: colors.textSecondary },
+  title: { fontSize: Typography.title.fontSize, fontWeight: '800', color: colors.textPrimary },
+  message: { fontSize: Typography.body.fontSize, lineHeight: 22, color: colors.textSecondary },
 });
-let styles = createStyles(lightColors);

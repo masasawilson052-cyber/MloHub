@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,10 +25,10 @@ export const CheckoutErrorBanner: React.FC<CheckoutErrorBannerProps> = ({
   const isInfo = variant === 'info';
 
   const bgColor = isWarning
-    ? colors.warningSoft || '#FEF3C7'
+    ? colors.warningSoft || colors.warningSoft
     : isInfo
     ? colors.surfaceInteractive
-    : colors.dangerSoft || '#FEE2E2';
+    : colors.dangerSoft || colors.dangerSoft;
 
   const borderColor = isWarning
     ? colors.warning
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     lineHeight: 18,
     fontWeight: '600',
   },

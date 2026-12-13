@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
@@ -35,7 +36,7 @@ export const createRestaurantDetailStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     topTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       flex: 1,
@@ -67,13 +68,13 @@ export const createRestaurantDetailStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.xs,
     },
     mapSectionEyebrow: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
       color: colors.textMuted,
       letterSpacing: 0.5,
     },
     mapSectionTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -86,13 +87,13 @@ export const createRestaurantDetailStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
     },
     openMapsBtnText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
       marginLeft: 4,
     },
     mapAddressText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.sm,
     },

@@ -5,10 +5,8 @@ import { Colors } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export default function AuthLayout() {
-  const { colors: _tc } = useTheme(); colors = _tc;
+  const { colors } = useTheme();
   return (
     <Stack
       screenOptions={{

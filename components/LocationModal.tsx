@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -20,8 +22,6 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface LocationModalProps {
   visible?: boolean;
   onClose?: () => void;
@@ -36,7 +36,8 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   selectedLocation,
   onSelect,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { language } = useLanguage();
   const { user, isAuthenticated } = useAuth();
   const {
@@ -148,7 +149,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                 {translate("customer.location.discoverRealOpenRestaurants", language)}
               </Text>
             </View>
-            <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
+            <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={handleClose}>
               <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
@@ -182,7 +183,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
             {locationError ? (
               <View style={styles.errorNotice}>
-                <Ionicons name="information-circle" size={16} color="#ef4444" />
+                <Ionicons name="information-circle" size={16} color={colors.error} />
                 <Text style={styles.errorText}>{locationError}</Text>
               </View>
             ) : null}
@@ -332,12 +333,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -369,12 +370,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   deviceBtnTitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   deviceBtnSub: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
@@ -388,14 +389,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.danger,
   },
   section: {
     marginBottom: Spacing.lg,
   },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -426,12 +427,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   itemTitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   itemSub: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -442,7 +443,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   defaultBadgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.success,
   },
@@ -470,7 +471,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.surfaceInteractive,
   },
   cityName: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 6,
@@ -494,7 +495,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.divider,
   },
   cityBadgeText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
   },
   cityBadgeTextLive: {
@@ -504,7 +505,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textSecondary,
   },
   emptyAreaText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
     fontStyle: 'italic',
   },
@@ -529,7 +530,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   areaPillText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -537,4 +538,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.onPrimary,
   },
 });
-let styles = createStyles(lightColors);

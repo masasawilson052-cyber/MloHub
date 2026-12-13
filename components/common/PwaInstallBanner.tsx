@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -65,7 +66,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
         </Text>
       </TouchableOpacity>
       {mode === 'customer' && (
-        <TouchableOpacity onPress={() => PwaService.dismissInstallBanner()}>
+        <TouchableOpacity accessibilityLabel="Close" onPress={() => PwaService.dismissInstallBanner()}>
           <Ionicons name="close" size={18} color={colors.textSecondary} />
         </TouchableOpacity>
       )}
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexWrap: 'wrap',
   },
-  text: { flex: 1, minWidth: 160, fontSize: 12.5, fontWeight: '700' },
+  text: { flex: 1, minWidth: 160, fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
   btn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
-  btnText: { fontSize: 12, fontWeight: '800' },
+  btnText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

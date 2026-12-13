@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,11 +8,10 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export const AdminPreviewBanner: React.FC = () => {
   const { isAdminPreview, exitPreview } = useAdminPreview();
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   if (!isAdminPreview) {
     return null;
@@ -80,12 +81,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   bannerText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     letterSpacing: 0.2,
   },
   subText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '400',
   },
   returnButton: {
@@ -99,8 +100,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     }),
   },
   returnButtonText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

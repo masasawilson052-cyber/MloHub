@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Modal,
@@ -20,8 +22,6 @@ import { MenuModifierGroup } from '../../types/domain';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 import {
   MeasuredRect,
@@ -163,7 +163,8 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
   menuItem,
   onAddToCart,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
   const { showToast } = useToast();
   const [modifierGroups, setModifierGroups] = useState<MenuModifierGroup[]>([]);
@@ -603,10 +604,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   heroPlaceholderEmoji: {
-    fontSize: 40,
+    fontSize: Typography.display.fontSize,
   },
   heroPlaceholderLabel: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textMuted,
     textTransform: 'uppercase',
@@ -646,12 +647,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   itemName: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   restaurantName: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -663,7 +664,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: Spacing.md,
   },
   itemDescription: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
     lineHeight: 18,
     marginBottom: Spacing.md,
@@ -673,7 +674,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 24,
   },
   loaderText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 8,
   },
@@ -692,12 +693,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   groupTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   groupSubtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -708,7 +709,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   reqBadgeText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.warning,
   },
@@ -742,7 +743,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   optionName: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
   },
   optionNameActive: {
@@ -750,7 +751,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
   optionPrice: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -761,7 +762,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   notesLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 6,
@@ -772,7 +773,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.inputBorder,
     borderRadius: Radii.md,
     padding: 10,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     minHeight: 50,
   },
@@ -805,12 +806,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     opacity: 0.4,
   },
   qtyBtnText: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   qtyText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     paddingHorizontal: 12,
     color: colors.textPrimary,
@@ -834,7 +835,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   addBtnText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
   },
@@ -849,13 +850,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   errorTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     textAlign: 'center',
   },
   errorSubtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: 4,
@@ -873,7 +874,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   retryBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
@@ -886,9 +887,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   cancelErrorBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
 });
-let styles = createStyles(lightColors);

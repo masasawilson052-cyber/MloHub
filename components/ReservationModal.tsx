@@ -1,3 +1,6 @@
+import { pickLocalized } from '../i18n/translate';
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import { formatTimeOnly } from '../utils/format';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -24,8 +27,6 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface ReservationModalProps {
   visible: boolean;
   restaurant: Restaurant | null;
@@ -37,7 +38,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   restaurant,
   onClose,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -213,7 +215,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
             {!confirmed ? (
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.tagWrap}>
-                  <Text style={styles.tagText}>🪑 {t('tableReservationTitle').toUpperCase()}</Text>
+                  <Text style={styles.tagText}> {t('tableReservationTitle').toUpperCase()}</Text>
                 </View>
 
                 <Text style={styles.title}>{t('tableReservationTitle')}</Text>
@@ -251,7 +253,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                       onPress={() => setGuests(g)}
                     >
                       <Text style={[styles.pillText, guests === g && styles.pillTextActive]}>
-                        {g} {language === 'sw' ? (g === '1' ? 'Mgeni' : 'Wageni') : (g === '1' ? 'Guest' : 'Guests')}
+                        {g} {pickLocalized(language, (g === '1' ? 'Guest' : 'Guests'), (g === '1' ? 'Mgeni' : 'Wageni'))}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -260,7 +262,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 {/* 14-Day Date Selector */}
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.xs }}>
                   <Text style={styles.label}>{t('dateLabel')}</Text>
-                  <Text style={{ fontSize: 11, color: colors.textSecondary, fontWeight: '600' }}>{dateLabel}</Text>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '600' }}>{dateLabel}</Text>
                 </View>
                 <ScrollView
                   horizontal
@@ -319,7 +321,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     <ActivityIndicator size="small" color={colors.primary} />
                   </View>
                 ) : availableSlots.length === 0 ? (
-                  <Text style={{ fontSize: 12, color: colors.textSecondary, marginVertical: Spacing.xs }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, marginVertical: Spacing.xs }}>
                     {translate("customer.reservation.noAvailableSlotsFor", language)}
                   </Text>
                 ) : (
@@ -397,33 +399,33 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
             ) : (
               <View style={styles.successBox}>
                 <View style={styles.successCircle}>
-                  <Text style={styles.successIcon}>🎉</Text>
+                  <Text style={styles.successIcon}></Text>
                 </View>
                 <Text style={styles.successTitle}>{t('bookingSuccessTitle')}</Text>
                 <Text style={styles.successMsg}>
-                  {language === 'sw' ? (
-                    <>
-                      Meza ya <Text style={styles.boldText}>wageni {guests}</Text> katika{' '}
-                      <Text style={styles.boldText}>{restaurant.name}</Text> imehifadhiwa.{'\n'}
-                      Rejea: <Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
-                      {paidPayment ? (
-                        <Text style={{ color: '#113a26', fontWeight: '800' }}>
-                          {'\n\n'}✓ Amana ya TZS {paidPayment.amountTzs.toLocaleString()} imethibitishwa kupitia {paidPayment.paymentMethod}.
-                        </Text>
-                      ) : null}
-                    </>
-                  ) : (
+                  {pickLocalized(language, (
                     <>
                       A table for <Text style={styles.boldText}>{guests} guests</Text> at{' '}
                       <Text style={styles.boldText}>{restaurant.name}</Text> has been booked.{'\n'}
                       Reference: <Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
                       {paidPayment ? (
-                        <Text style={{ color: '#113a26', fontWeight: '800' }}>
+                        <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
                           {'\n\n'}✓ Deposit of TZS {paidPayment.amountTzs.toLocaleString()} verified via {paidPayment.paymentMethod}.
                         </Text>
                       ) : null}
                     </>
-                  )}
+                  ), (
+                    <>
+                      Meza ya <Text style={styles.boldText}>wageni {guests}</Text> katika{' '}
+                      <Text style={styles.boldText}>{restaurant.name}</Text> imehifadhiwa.{'\n'}
+                      Rejea: <Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
+                      {paidPayment ? (
+                        <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
+                          {'\n\n'}✓ Amana ya TZS {paidPayment.amountTzs.toLocaleString()} imethibitishwa kupitia {paidPayment.paymentMethod}.
+                        </Text>
+                      ) : null}
+                    </>
+                  ))}
                 </Text>
                 <TouchableOpacity style={styles.submitBtn} onPress={handleClose}>
                   <Text style={styles.submitBtnText}>{t('doneBtn')}</Text>
@@ -477,7 +479,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: 6,
   },
   closeText: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     color: colors.textMuted,
     fontWeight: 'bold',
   },
@@ -491,22 +493,22 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   tagText: {
     color: colors.primary,
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
   },
   title: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginBottom: Spacing.md,
   },
   label: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     textTransform: 'uppercase',
@@ -539,19 +541,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   dateCardWeekday: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     textTransform: 'uppercase',
   },
   dateCardDayNum: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginVertical: 2,
   },
   dateCardMonth: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '500',
     color: colors.textSecondary,
   },
@@ -571,7 +573,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   pillText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -594,18 +596,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 2,
   },
   depositNoticeTitle: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.success,
   },
   depositNoticeAmount: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
-    color: '#047857',
+    color: colors.success,
   },
   depositNoticeSub: {
-    fontSize: 10,
-    color: '#047857',
+    fontSize: Typography.caption.fontSize,
+    color: colors.success,
     lineHeight: 14,
   },
   submitBtn: {
@@ -618,7 +620,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   submitBtnText: {
     color: colors.onPrimary,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   successBox: {
@@ -635,16 +637,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   successIcon: {
-    fontSize: 28,
+    fontSize: Typography.display.fontSize,
   },
   successTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     marginBottom: Spacing.xs,
   },
   successMsg: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 18,
@@ -655,4 +657,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textPrimary,
   },
 });
-let styles = createStyles(lightColors);

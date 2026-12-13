@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,8 +9,6 @@ import { Radii } from '../../theme/radius';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface RatingBadgeProps {
   rating: number;
@@ -23,7 +23,8 @@ export const RatingBadge: React.FC<RatingBadgeProps> = ({
   size = 'md',
   style,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const isSmall = size === 'sm';
   const displayRating = rating > 0 ? rating.toFixed(1) : 'New';
 
@@ -44,7 +45,7 @@ export const RatingBadge: React.FC<RatingBadgeProps> = ({
       <Ionicons
         name="star"
         size={isSmall ? 11 : 13}
-        color="#F59E0B"
+        color={colors.warning}
         style={styles.star}
       />
       <Text style={[styles.ratingText, isSmall && styles.textSm]}>
@@ -73,18 +74,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: 3,
   },
   ratingText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.warning,
     marginRight: 2,
   },
   countText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.warning,
     fontWeight: '500',
   },
   textSm: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
 });
-let styles = createStyles(lightColors);

@@ -88,7 +88,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <View style={styles.titleBox}>
           <Text style={[styles.restaurantName, { color: colors.text }]}>{booking.restaurantName}</Text>
           <Text style={[styles.areaText, { color: colors.textSecondary }]}>
-            🪑 {areaLabel} {booking.specialNotes ? `• ${booking.specialNotes}` : ''}
+             {areaLabel} {booking.specialNotes ? `• ${booking.specialNotes}` : ''}
           </Text>
         </View>
         <Badge

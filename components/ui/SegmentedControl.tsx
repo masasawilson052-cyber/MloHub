@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -6,8 +7,6 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface SegmentOption<T extends string = string> {
   value: T;
@@ -28,7 +27,8 @@ export function SegmentedControl<T extends string = string>({
   onValueChange,
   style,
 }: SegmentedControlProps<T>) {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View
@@ -135,4 +135,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

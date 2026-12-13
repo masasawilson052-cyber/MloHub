@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -67,8 +68,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
             {t('checkoutDeliveryAddress')} ({customerLocation.cityName || 'Tanzania'})
           </Text>
           <TouchableOpacity onPress={openLocationSelector}>
-            <Text style={{ fontSize: 12, color: colors.primary, fontWeight: '600' }}>
-              📍 {t('checkoutChangeLocation')}
+            <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '600' }}>
+               {t('checkoutChangeLocation')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -119,10 +120,10 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
           <View style={[styles.routeQuoteCard, { borderColor: colors.danger, backgroundColor: colors.dangerSoft }]}>
             <Ionicons name="warning-outline" size={20} color={colors.danger} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.danger }}>
                 {t('checkoutOutsideRadius')}
               </Text>
-              <Text style={{ fontSize: 12, color: colors.danger, marginTop: 2 }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, marginTop: 2 }}>
                 {quoteError || t('deliveryRangeExceeded')}
               </Text>
             </View>
@@ -133,15 +134,15 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="navigate-circle" size={24} color={colors.primary} />
                 <View>
-                  <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                     {DeliveryQuoteApi.formatDistance(deliveryQuote.distanceMeters)} • {DeliveryQuoteApi.formatDuration(deliveryQuote.durationSeconds)}
                   </Text>
-                  <Text style={{ fontSize: 11, color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                     {t('checkoutRouteVerified')}
                   </Text>
                 </View>
               </View>
-              <Text style={{ fontSize: 15, fontWeight: '900', color: colors.primary }}>
+              <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '900', color: colors.primary }}>
                 TZS {deliveryQuote.deliveryFeeTzs.toLocaleString()}
               </Text>
             </View>

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { formatTimeOnly } from '../../utils/format';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -83,7 +84,7 @@ export const PaymentResult: React.FC<PaymentResultProps> = ({
           <Text style={styles.primaryActionBtnText}>
             {t('paymentContinueOrder')}
           </Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || '#FFFFFF'} />
+          <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || colors.white} />
         </TouchableOpacity>
       </View>
     );
@@ -119,13 +120,13 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 4,
     },
     successTitle: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '900',
       color: colors.text,
       textAlign: 'center',
     },
     successSubtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 18,
@@ -145,11 +146,11 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     receiptLabel: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     receiptVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.text,
     },
@@ -164,8 +165,8 @@ const createStyles = (colors: ThemeColors) =>
       marginTop: 4,
     },
     primaryActionBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
-      color: colors.onPrimary || '#FFFFFF',
+      color: colors.onPrimary || colors.white,
     },
   });

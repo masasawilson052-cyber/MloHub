@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -158,7 +159,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.card,
     },
     quantityBadgeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
       color: colors.textInverse,
     },

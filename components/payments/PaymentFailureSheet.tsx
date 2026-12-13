@@ -1,3 +1,6 @@
+import { pickLocalized } from '../../i18n/translate';
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,9 +36,9 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
       ? translate("customer.paymentFailure.paymentTimedOut", language)
       : translate("customer.paymentFailure.paymentUnsuccessful", language);
 
-  const message = language === 'sw' ? failure.messageSw : failure.messageEn;
+  const message = pickLocalized(language, failure.messageEn, failure.messageSw);
   const suggestedAction =
-    language === 'sw' ? failure.suggestedActionSw : failure.suggestedActionEn;
+    pickLocalized(language, failure.suggestedActionEn, failure.suggestedActionSw);
 
   return (
     <View
@@ -51,7 +54,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
         style={[
           styles.iconContainer,
           {
-            backgroundColor: colors.dangerSoft || '#FEE2E2',
+            backgroundColor: colors.dangerSoft || colors.dangerSoft,
           },
         ]}
       >
@@ -92,7 +95,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
             disabled={isRetrying}
             activeOpacity={0.8}
           >
-            <Ionicons name="refresh" size={18} color="#FFFFFF" />
+            <Ionicons name="refresh" size={18} color={colors.white} />
             <Text style={styles.primaryBtnText}>
               {translate("customer.paymentFailure.tryAgain", language)}
             </Text>
@@ -147,13 +150,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     textAlign: 'center',
     marginBottom: 8,
   },
   message: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 14,
@@ -169,7 +172,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   hintText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     flex: 1,
     lineHeight: 18,
   },
@@ -187,8 +190,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
+    color: Colors.white,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   secondaryBtn: {
@@ -202,7 +205,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   secondaryBtnText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '600',
   },
   cancelBtn: {
@@ -210,7 +213,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '500',
   },
 });

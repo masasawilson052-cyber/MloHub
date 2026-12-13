@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo, useRef } from 'react';
 import {
   TouchableOpacity,
@@ -184,7 +185,7 @@ const createStyles = (colors: ThemeColors, bottomOffset?: number) => {
     viewCartText: {
       color: colors.onPrimary,
       fontWeight: '600',
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
     },
     summaryRight: {
       flexDirection: 'row',
@@ -235,7 +236,7 @@ const createStyles = (colors: ThemeColors, bottomOffset?: number) => {
     countText: {
       color: colors.onPrimary,
       fontWeight: '700',
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
     },
   });
 };

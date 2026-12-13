@@ -1,3 +1,4 @@
+import { Colors } from '../../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -84,7 +85,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
             </View>
           )}
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Delete"
             style={[styles.removeBtn, { backgroundColor: colors.surface }]}
             onPress={handleRemove}
             activeOpacity={0.8}
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 3,
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOpacity: 0.2,
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 1 },

@@ -7,8 +7,6 @@ import { formatTzs } from '../../utils/formatters';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 export interface PriceTextProps {
   amountTzs: number;
   size?: 'sm' | 'md' | 'lg';
@@ -26,7 +24,7 @@ export const PriceText: React.FC<PriceTextProps> = ({
   prefix,
   suffix,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc;
+  const { colors } = useTheme();
   const getTypographyStyle = (): TextStyle => {
     switch (size) {
       case 'sm':

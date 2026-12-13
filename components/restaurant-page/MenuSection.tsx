@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useRef, useMemo } from 'react';
 import {
   View,
@@ -13,8 +15,6 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { FoodImage } from '../ui/FoodImage';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export interface MenuItem {
   id: string;
@@ -68,9 +68,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   onSectionLayout,
 }) => {
   const { t, language } = useLanguage();
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const imageRefs = useRef<Record<string, React.RefObject<View | null>>>({});
 
@@ -276,7 +275,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     emptyText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textMuted,
     },
     categoryGroup: {
@@ -292,12 +291,12 @@ const createStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.divider,
     },
     categoryTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     categoryCount: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       fontWeight: '500',
     },
@@ -343,7 +342,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     dishName: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -354,7 +353,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.full,
     },
     popBadgeText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.accentDark,
     },
@@ -367,12 +366,12 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.full,
     },
     lowPortionsText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.warning,
     },
     dishDesc: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -391,7 +390,7 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     addBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },

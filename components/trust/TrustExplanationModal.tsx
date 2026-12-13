@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 /**
  * Stage 11: Trust Explanation Modal
  * Transparently explains why a dish price or restaurant listing is trusted or unverified.
@@ -21,8 +23,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface TrustExplanationModalProps {
   visible: boolean;
   onClose: () => void;
@@ -38,7 +38,8 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
   restaurantAssessment,
   onOpenReportModal,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { getTrustBadgeLabel, getTrustBadgeExplanation } = useLanguage();
   if (!visible) return null;
 
@@ -61,7 +62,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
-              <Text style={styles.shieldIcon}>🛡️</Text>
+              <Text style={styles.shieldIcon}></Text>
               <Text style={styles.headerTitle}>Why You Can Trust This</Text>
             </View>
             <TouchableOpacity
@@ -178,7 +179,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
             {/* Transparency Guarantee Banner */}
             <View style={styles.guaranteeBox}>
-              <Text style={styles.guaranteeTitle}>💡 Our Verification Standards</Text>
+              <Text style={styles.guaranteeTitle}> Our Verification Standards</Text>
               <Text style={styles.guaranteeBody}>
                 Prices on MloHub are audited regularly with physical menus and kitchen staff.
                 If you encounter a price difference or an unavailable dish, report it below to help
@@ -197,7 +198,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Report a price or menu discrepancy"
               >
-                <Text style={styles.reportBtnText}>⚠️ Report Price or Menu Error</Text>
+                <Text style={styles.reportBtnText}> Report Price or Menu Error</Text>
               </TouchableOpacity>
             ) : null}
           </ScrollView>
@@ -243,15 +244,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   shieldIcon: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   closeBtn: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     color: colors.textSecondary,
     fontWeight: '600',
     padding: Spacing.xs,
@@ -271,7 +272,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   sectionCategory: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textSecondary,
     letterSpacing: 0.8,
@@ -303,7 +304,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.surfaceInteractive,
   },
   tierPillText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   tierTextPositive: {
@@ -319,13 +320,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textSecondary,
   },
   dishNameTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     flexShrink: 1,
   },
   explanationText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     lineHeight: 20,
     marginBottom: Spacing.sm,
@@ -340,12 +341,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   bulletDot: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     lineHeight: 18,
   },
   reasonText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     lineHeight: 18,
     flex: 1,
@@ -355,12 +356,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 2,
   },
   dimensionLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
   dimensionValue: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
   },
   guaranteeBox: {
@@ -371,20 +372,20 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.info,
   },
   guaranteeTitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.info,
     marginBottom: 4,
   },
   guaranteeBody: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.info,
     lineHeight: 18,
   },
   reportBtn: {
     backgroundColor: colors.card,
     borderWidth: 1.5,
-    borderColor: '#F97316',
+    borderColor: colors.primary,
     borderRadius: Radii.md,
     paddingVertical: Spacing.md,
     alignItems: 'center',
@@ -393,7 +394,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   reportBtnText: {
     color: colors.primary,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
   },
 });
-let styles = createStyles(lightColors);

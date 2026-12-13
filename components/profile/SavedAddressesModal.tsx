@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -21,8 +23,6 @@ import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface SavedAddressesModalProps {
   visible: boolean;
   onClose: () => void;
@@ -34,7 +34,8 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
   onClose,
   onSelectAddress,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { user } = useAuth();
   const { showToast } = useToast();
   const [addresses, setAddresses] = useState<CustomerSavedAddress[]>([]);
@@ -148,7 +149,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
               <Text style={styles.title}>Saved Delivery Addresses</Text>
               <Text style={styles.subtitle}>Dar es Salaam & active delivery zones</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
@@ -287,11 +288,11 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                               <Text style={styles.actionBtnText}>Set Default</Text>
                             </TouchableOpacity>
                           )}
-                          <TouchableOpacity
+                          <TouchableOpacity accessibilityLabel="Delete"
                             onPress={() => handleDelete(addr.id)}
                             style={styles.deleteBtn}
                           >
-                            <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                            <Ionicons name="trash-outline" size={18} color={colors.error} />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -357,12 +358,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -377,13 +378,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 32,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     marginTop: 12,
   },
   emptySub: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: 4,
@@ -413,7 +414,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 6,
   },
   addrLabel: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -424,7 +425,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 4,
   },
   defaultBadgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.success,
   },
@@ -438,7 +439,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 4,
   },
   actionBtnText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.primary,
   },
@@ -446,17 +447,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: 4,
   },
   addrStreet: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '500',
     color: colors.textPrimary,
   },
   addrArea: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
   addrNotes: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     fontStyle: 'italic',
     marginTop: 4,
@@ -465,7 +466,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.card,
   },
   formTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: Spacing.md,
@@ -474,7 +475,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.md,
   },
   label: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     marginBottom: 6,
@@ -485,7 +486,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     backgroundColor: colors.appBackground,
   },
@@ -504,10 +505,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   chipActive: {
     borderColor: colors.primary,
-    backgroundColor: colors.primaryLight || '#E8F5E9',
+    backgroundColor: colors.primaryLight || colors.surfaceInteractive,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   chipTextActive: {
@@ -521,11 +522,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   checkboxText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   formBtnRow: {
     flexDirection: 'row',
   },
 });
-let styles = createStyles(lightColors);

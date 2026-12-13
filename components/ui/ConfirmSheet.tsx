@@ -1,3 +1,4 @@
+import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, Platform, Modal, TouchableWithoutFeedback } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#CCCCCC',
+    backgroundColor: Colors.border,
     alignSelf: 'center',
     marginBottom: Spacing.md,
     display: Platform.OS === 'web' ? 'none' : 'flex',

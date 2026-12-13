@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -169,7 +170,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
           <Text style={styles.primaryActionBtnText}>
             {t('paymentRequestPrompt')}
           </Text>
-          <Ionicons name="phone-portrait-outline" size={18} color={colors.onPrimary || '#FFFFFF'} />
+          <Ionicons name="phone-portrait-outline" size={18} color={colors.onPrimary || colors.white} />
         </TouchableOpacity>
       </View>
     </View>
@@ -182,12 +183,12 @@ const createStyles = (colors: ThemeColors) =>
       gap: 12,
     },
     sectionHeading: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.text,
     },
     sectionSubtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       lineHeight: 18,
     },
@@ -207,12 +208,12 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     selectedMethodText: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.text,
     },
     changeMethodLink: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     suggestionPill: {
@@ -228,11 +229,11 @@ const createStyles = (colors: ThemeColors) =>
       alignSelf: 'flex-start',
     },
     suggestionText: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
     },
     switchLink: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       textDecorationLine: 'underline',
     },
@@ -240,7 +241,7 @@ const createStyles = (colors: ThemeColors) =>
       marginTop: 2,
     },
     inputLabel: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.text,
       marginBottom: 6,
@@ -249,19 +250,19 @@ const createStyles = (colors: ThemeColors) =>
       height: 48,
       borderRadius: Radii.md,
       paddingHorizontal: Spacing.md,
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '600',
       borderWidth: 1,
       letterSpacing: 0.8,
     },
     errorHelperText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.danger,
       marginTop: 4,
       fontWeight: '500',
     },
     phoneHint: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 4,
     },
@@ -277,7 +278,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     securityText: {
       flex: 1,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       lineHeight: 15,
     },
@@ -295,7 +296,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     backBtnText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     primaryActionBtn: {
@@ -308,8 +309,8 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     primaryActionBtnText: {
-      fontSize: 14.5,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
-      color: colors.onPrimary || '#FFFFFF',
+      color: colors.onPrimary || colors.white,
     },
   });

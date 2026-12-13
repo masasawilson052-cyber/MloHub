@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -10,8 +11,6 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export type AppCardVariant =
   | 'default'
@@ -35,7 +34,8 @@ export const AppCard: React.FC<AppCardProps> = ({
   style,
   padding = 18,
 }) => {
-  const { colors: _tc, isDark } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
@@ -113,4 +113,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
   },
 });
-let styles = createStyles(lightColors);

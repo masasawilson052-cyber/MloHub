@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../hooks/useThemedStyles';
+import { Typography } from '../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -27,17 +29,14 @@ interface WelcomeSheetProps {
   onChooseArea: () => void;
 }
 
-let colors: ThemeColors = lightColors;
-
 export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
   visible,
   onStart,
   onClose,
   onChooseArea,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const { t, language, setLanguage } = useLanguage();
   const { location, useDeviceLocation } = useCustomerLocation();
@@ -295,13 +294,13 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 12,
     },
     brandTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       letterSpacing: -0.3,
     },
     tagline: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       marginTop: 1,
@@ -320,7 +319,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
     },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
       textTransform: 'uppercase',
@@ -348,7 +347,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
     },
     languageChipText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -367,12 +366,12 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.xs,
     },
     currentAreaLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
     currentAreaValue: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       flex: 1,
@@ -387,7 +386,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.xs,
     },
     noticeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.warning,
       flex: 1,
       fontWeight: '600',
@@ -411,7 +410,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
     },
     deviceLocationBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -429,7 +428,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.surfaceInteractive,
     },
     chooseAreaBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -444,7 +443,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Shadows.md,
     },
     startBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.onPrimary,
       letterSpacing: 0.3,

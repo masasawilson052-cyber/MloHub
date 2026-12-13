@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React, { useMemo, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,7 +73,7 @@ export const RestaurantMenuList: React.FC<RestaurantMenuListProps> = ({
             <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
               {cat.dishes.map((dish, idx) => {
                 const primaryName = language === 'sw' && dish.nameSw ? dish.nameSw : dish.nameEn;
-                const secondaryRaw = language === 'sw' ? dish.nameEn : dish.nameSw;
+                const secondaryRaw = pickLocalized(language, dish.nameSw, dish.nameEn);
                 const secondaryName =
                   secondaryRaw && secondaryRaw.trim().toLowerCase() !== primaryName.trim().toLowerCase()
                     ? secondaryRaw

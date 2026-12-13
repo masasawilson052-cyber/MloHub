@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   Modal as RNModal,
@@ -19,8 +20,6 @@ import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface ModalProps {
   visible: boolean;
@@ -45,7 +44,8 @@ export const Modal: React.FC<ModalProps> = ({
   contentStyle,
   showCloseButton = true,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <RNModal
@@ -169,4 +169,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopWidth: 1,
   },
 });
-let styles = createStyles(lightColors);

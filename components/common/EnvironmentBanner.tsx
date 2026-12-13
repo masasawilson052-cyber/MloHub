@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { runtimeConfig } from '../../lib/runtimeConfig';
@@ -23,7 +25,7 @@ export const EnvironmentBanner: React.FC = () => {
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: '#FACC15',
+    backgroundColor: Colors.warning,
     paddingVertical: 3,
     paddingHorizontal: 10,
     alignItems: 'center',
@@ -31,8 +33,8 @@ const styles = StyleSheet.create({
     zIndex: 999,
   },
   text: {
-    color: '#1F2937',
-    fontSize: 11,
+    color: Colors.textPrimary,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 0.8,
   },

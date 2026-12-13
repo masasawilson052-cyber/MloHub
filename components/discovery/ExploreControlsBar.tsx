@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React, { useMemo } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -176,7 +177,7 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
         {activeCategory ? (
           <Chip
-            label={language === 'sw' ? activeCategory.labelSw : activeCategory.labelEn}
+            label={pickLocalized(language, activeCategory.labelEn, activeCategory.labelSw)}
             selected
             icon={<Ionicons name="close-circle" size={14} color={colors.onPrimary} />}
             onPress={onClearCategory}

@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,7 +34,7 @@ export const PopularDishCard: React.FC<PopularDishCardProps> = ({
   const [showTrustTooltip, setShowTrustTooltip] = useState(false);
 
   const primaryName = language === 'sw' && dish.nameSw ? dish.nameSw : dish.nameEn;
-  const secondaryRaw = language === 'sw' ? dish.nameEn : dish.nameSw;
+  const secondaryRaw = pickLocalized(language, dish.nameSw, dish.nameEn);
   const secondaryName =
     secondaryRaw && secondaryRaw.trim().toLowerCase() !== primaryName.trim().toLowerCase()
       ? secondaryRaw

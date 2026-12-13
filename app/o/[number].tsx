@@ -1,3 +1,4 @@
+import { Colors } from '../../theme/colors';
 import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -32,7 +33,7 @@ export default function OrderShortLinkRedirect() {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color="#E23744" />
+      <ActivityIndicator size="large" color={Colors.textMuted} />
     </View>
   );
 }
@@ -42,6 +43,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
   },
 });

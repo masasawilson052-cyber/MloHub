@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,8 +11,6 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
-let colors: ThemeColors = lightColors;
-
 interface PlatformAnnouncementBannerProps {
   audience: 'CUSTOMERS' | 'RESTAURANTS';
   language?: 'en' | 'sw';
@@ -20,7 +20,8 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
   audience,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [announcements, setAnnouncements] = useState<PlatformAnnouncement[]>([]);
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
     ? 'megaphone'
     : 'information-circle';
 
-  const iconColor = isUrgent ? '#DC2626' : isImportant ? '#EA580C' : '#0284C7';
+  const iconColor = isUrgent ? colors.error : isImportant ? colors.primary : colors.info;
 
   return (
     <View style={containerStyle}>
@@ -163,13 +164,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   titleText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 2,
   },
   bodyText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     lineHeight: 16,
   },
@@ -187,14 +188,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     }),
   },
   urgentCta: {
-    backgroundColor: '#EF4444',
+    backgroundColor: colors.error,
   },
   standardCta: {
-    backgroundColor: '#FA541C',
+    backgroundColor: colors.textMuted,
   },
   ctaText: {
     color: colors.onPrimary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   dismissButton: {
@@ -205,4 +206,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     }),
   },
 });
-let styles = createStyles(lightColors);

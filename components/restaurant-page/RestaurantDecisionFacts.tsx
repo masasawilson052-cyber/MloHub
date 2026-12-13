@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
+import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,8 +22,6 @@ import {
 import { matchDeliveryZone } from '../../utils/deliveryZoneMatcher';
 
 export { matchDeliveryZone };
-
-let colors: ThemeColors = lightColors;
 
 export interface RestaurantDecisionFactsProps {
   restaurant: any;
@@ -44,9 +45,8 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
   supportsReservations = false,
 }) => {
   const { t, language } = useLanguage();
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  const styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   // 1. Authoritative Opening Status
   const isRestaurantOpenFlag =
@@ -167,7 +167,7 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
         bg: colors.successSoft,
         text: colors.success,
         dot: colors.success,
-        label: language === 'sw' ? openingStatus.labelSw : openingStatus.labelEn,
+        label: pickLocalized(language, openingStatus.labelEn, openingStatus.labelSw),
       };
     }
     if (openingStatus.status === 'OPENS_LATER') {
@@ -175,7 +175,7 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
         bg: colors.warningSoft,
         text: colors.accentDark,
         dot: colors.warning,
-        label: language === 'sw' ? openingStatus.labelSw : openingStatus.labelEn,
+        label: pickLocalized(language, openingStatus.labelEn, openingStatus.labelSw),
       };
     }
     if (openingStatus.status === 'PAUSED') {
@@ -183,14 +183,14 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
         bg: colors.warningSoft,
         text: colors.accentDark,
         dot: colors.warning,
-        label: language === 'sw' ? openingStatus.labelSw : openingStatus.labelEn,
+        label: pickLocalized(language, openingStatus.labelEn, openingStatus.labelSw),
       };
     }
     return {
       bg: colors.surfaceInteractive,
       text: colors.textMuted,
       dot: colors.textMuted,
-      label: language === 'sw' ? openingStatus.labelSw : openingStatus.labelEn,
+      label: pickLocalized(language, openingStatus.labelEn, openingStatus.labelSw),
     };
   };
 
@@ -312,7 +312,7 @@ const createStyles = (colors: ThemeColors) =>
       marginRight: 6,
     },
     statusText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     distanceBadge: {
@@ -321,7 +321,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 3,
     },
     distanceText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -346,7 +346,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
     },
     deliveryHeadline: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
       fontWeight: '600',
     },
@@ -359,7 +359,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     deliveryDisclaimer: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 2,
     },
@@ -368,7 +368,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingLeft: 36, // align with delivery text
     },
     minOrderText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       fontWeight: '500',
     },
@@ -382,7 +382,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     deliveryUnavailableText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.accentDark,
       flex: 1,
@@ -405,7 +405,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
     },
     servicePillText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },

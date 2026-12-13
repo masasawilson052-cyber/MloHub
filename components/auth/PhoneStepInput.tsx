@@ -191,7 +191,7 @@ const createStyles = (colors: ThemeColors) =>
     input: {
       flex: 1,
       ...Typography.body,
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       color: colors.text,
       paddingVertical: Spacing.sm,
       ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),

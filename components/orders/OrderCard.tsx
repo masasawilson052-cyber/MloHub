@@ -180,7 +180,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.md,
       borderWidth: 1,
       borderColor: colors.divider,
-      shadowColor: '#000',
+      shadowColor: colors.black,
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05,
       shadowRadius: 2,
@@ -199,13 +199,13 @@ const createStyles = (colors: ThemeColors) =>
     },
     orderNumber: {
       ...Typography.H3,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     orderTime: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     statusBadge: {
@@ -224,7 +224,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     statusBadgeText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -236,7 +236,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     restaurantName: {
       ...Typography.Body,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       flex: 1,
@@ -253,7 +253,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     fulfillmentText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
     },
     arrivalTeaserRow: {
@@ -268,7 +268,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     arrivalTeaserText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -283,12 +283,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     itemsSummary: {
       ...Typography.Caption,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     totalPrice: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -310,7 +310,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     trackBtnText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -322,7 +322,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     payBtnText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.white,
     },
@@ -337,7 +337,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     reorderBtnText: {
       ...Typography.Caption,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },

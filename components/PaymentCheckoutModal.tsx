@@ -180,7 +180,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
           {/* Header */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.headerTag}>🔒 {t('paymentHeaderTag')}</Text>
+              <Text style={styles.headerTag}> {t('paymentHeaderTag')}</Text>
               <Text style={styles.headerTitle}>{modalTitle}</Text>
             </View>
             <TouchableOpacity

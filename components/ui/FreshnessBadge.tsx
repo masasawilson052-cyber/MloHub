@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,8 +9,6 @@ import { FreshnessTier } from '../../types/discovery';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface FreshnessBadgeProps {
   tier: FreshnessTier;
@@ -24,7 +23,8 @@ export const FreshnessBadge: React.FC<FreshnessBadgeProps> = ({
   style,
   size = 'md',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getConfig = () => {
     switch (tier) {
       case 'FRESH':
@@ -134,4 +134,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     lineHeight: 16,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -14,8 +16,6 @@ import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface SearchInputProps {
   value: string;
@@ -36,7 +36,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   style,
   autoFocus = false,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View
@@ -101,11 +102,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     paddingVertical: Platform.OS === 'ios' ? 12 : 8,
   },
   clearBtn: {
     padding: 4,
   },
 });
-let styles = createStyles(lightColors);

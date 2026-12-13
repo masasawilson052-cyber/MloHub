@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   ScrollView,
@@ -45,7 +46,7 @@ export default function NotificationSettingsScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
       <View style={styles.topHeader}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
+        <TouchableOpacity accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.titleWrap}>
@@ -155,23 +156,6 @@ export default function NotificationSettingsScreen() {
               thumbColor={colors.white}
             />
           </View>
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.offersPromotions", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.dealsCouponsAndNewly", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.offersPromotions}
-              onValueChange={(val) => handleToggle('offersPromotions', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -206,12 +190,12 @@ function createStyles(colors: ThemeColors) {
       flex: 1,
     },
     headerTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '700',
       color: colors.text,
     },
     headerSub: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 2,
     },
@@ -224,7 +208,7 @@ function createStyles(colors: ThemeColors) {
     },
     toastText: {
       color: colors.success,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       textAlign: 'center',
     },
@@ -237,7 +221,7 @@ function createStyles(colors: ThemeColors) {
       width: '100%',
     },
     sectionHeader: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
       textTransform: 'uppercase',
@@ -267,12 +251,12 @@ function createStyles(colors: ThemeColors) {
       marginRight: Spacing.md,
     },
     settingLabel: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '600',
       color: colors.text,
     },
     settingSub: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       lineHeight: 16,
       marginTop: 2,
