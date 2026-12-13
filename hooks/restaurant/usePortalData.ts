@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { RestaurantEntity } from '../../db/types';
 import {
   Order,
+  PortalRatingSummary,
+  PortalVerificationSummary,
   RestaurantDailyPerformance,
   RestaurantLaunchReadiness,
 } from '../../types/domain';
@@ -45,6 +47,8 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
   const [selectedBranchId, setSelectedBranchIdState] = useState<string>('');
   const [domainOrders, setDomainOrders] = useState<Order[]>([]);
   const [dailyPerformance, setDailyPerformance] = useState<RestaurantDailyPerformance | null>(null);
+  const [ratingSummary, setRatingSummary] = useState<PortalRatingSummary | null>(null);
+  const [verificationSummary, setVerificationSummary] = useState<PortalVerificationSummary | null>(null);
   const [tabCounts, setTabCounts] = useState<PortalWorkspaceCounts>(EMPTY_COUNTS);
   const [workspaceLoadError, setWorkspaceLoadError] = useState<string | null>(null);
   const [isWorkspaceLoading, setIsWorkspaceLoading] = useState<boolean>(true);
@@ -129,6 +133,8 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         setTabCounts(ws.counts);
         setDomainOrders(ws.activeOrders);
         setDailyPerformance(ws.todaySummary);
+        setRatingSummary(ws.ratingSummary);
+        setVerificationSummary(ws.verificationSummary);
         lastUpdatedAtRef.current = ws.lastUpdatedAt;
         if (!simpleModeUserToggledRef.current) {
           setPortalSimpleModeState(Boolean(ws.restaurant.portalSimpleMode));
@@ -317,6 +323,8 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     branchPrices: lazy.branchPrices,
     financialSummary: lazy.financialSummary,
     dailyPerformance,
+    ratingSummary,
+    verificationSummary,
     settlements: lazy.settlements,
     payouts: lazy.payouts,
     payoutDestinations: lazy.payoutDestinations,

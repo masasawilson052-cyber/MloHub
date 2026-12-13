@@ -9,6 +9,8 @@ import { translate } from '../../i18n/translate';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { createStyles } from './analytics/analyticsStyles';
 import { AnalyticsLowerSections } from './analytics/AnalyticsLowerSections';
+import { ServerAnalyticsPanel } from './analytics/ServerAnalyticsSection';
+import { isSupabaseConfigured } from '../../lib/supabase';
 
 export type AnalyticsDatePreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
 
@@ -30,6 +32,7 @@ export interface DiscoveryAnalyticsData {
 export interface AnalyticsPanelProps {
   data: DiscoveryAnalyticsData;
   restaurantId?: string;
+  branchId?: string;
   orders?: Order[];
   payments?: Payment[];
   menuItems?: MenuItem[];
@@ -41,6 +44,7 @@ export interface AnalyticsPanelProps {
 export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
   data,
   restaurantId = '',
+  branchId,
   orders,
   payments,
   menuItems,
@@ -48,6 +52,15 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
   financialSummary,
   language = 'en',
 }) => {
+  if (isSupabaseConfigured() && restaurantId) {
+    return (
+      <ServerAnalyticsPanel
+        restaurantId={restaurantId}
+        branchId={branchId}
+        language={language}
+      />
+    );
+  }
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 

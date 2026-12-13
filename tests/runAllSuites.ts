@@ -87,6 +87,7 @@ import { runP30Phase2GapClosureSuite } from './p30Phase2GapClosure.test';
 import { runP31PortalFastRealtimeSuite } from './p31PortalFastRealtime.test';
 import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
 import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
+import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
 
 
 let passed = 0;
@@ -962,6 +963,11 @@ async function runMasterTestSuite() {
   const p33Res = await runP33SimpleModeFewerTabsSuite();
   passed += p33Res.passed;
   failed += p33Res.failed;
+
+  // Prompt P3-4: Server numbers truth, canonical ratings, verification & analytics
+  const p34Res = await runP34ServerNumbersTruthSuite();
+  passed += p34Res.passed;
+  failed += p34Res.failed;
 
   // Final Results
   console.log('\n================================================================');

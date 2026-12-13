@@ -10,7 +10,8 @@ import { formatTzs } from '../../utils/formatters';
 import { AttentionCenter, AttentionAlert } from './AttentionCenter';
 import { RestaurantTab } from './RestaurantSidebar';
 import { DailySummaryCard } from './overview/DailySummaryCard';
-import { RestaurantDailyPerformance } from '../../types/domain';
+import { PortalRatingSummary, RestaurantDailyPerformance } from '../../types/domain';
+import { formatCanonicalRating } from '../../utils/ratingFormat';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './overview/dashboardStyles';
@@ -36,6 +37,7 @@ export interface DashboardOverviewProps {
   restaurantName: string;
   metrics: DashboardMetrics;
   dailyPerformance?: RestaurantDailyPerformance | null;
+  ratingSummary?: PortalRatingSummary | null;
   canViewEarnings?: boolean;
   alerts: AttentionAlert[];
   onNavigateTab: (tab: RestaurantTab) => void;
@@ -50,6 +52,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   restaurantName,
   metrics,
   dailyPerformance = null,
+  ratingSummary = null,
   canViewEarnings = false,
   alerts,
   onNavigateTab,
@@ -336,7 +339,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="star" size={16} color={colors.warning} />
             <Text style={styles.secondaryText}>
-              {(typeof metrics.averageRating === 'number' ? metrics.averageRating : 0).toFixed(1)} ({metrics.totalReviewsCount ?? 0} {translate("restaurant.dashboardOver.reviews", language)})
+              {formatCanonicalRating(
+                ratingSummary ?? { average: metrics.averageRating, count: metrics.totalReviewsCount ?? 0 },
+                language
+              )}
             </Text>
           </View>
         </TouchableOpacity>

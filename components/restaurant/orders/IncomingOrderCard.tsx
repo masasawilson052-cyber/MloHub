@@ -168,11 +168,13 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                 />
               ) : null}
 
-              {/* Bill & Actions */}
+              {/* Bill & Actions (server-computed earnings breakdown only) */}
               <View style={styles.orderFooter}>
-                <View>
-                  <Text style={styles.totalLabel}>{translate('portal.orders.restaurantEarnings', language)}</Text>
-                  <Text style={styles.totalVal}>{formatTzs((order.subtotalTzs ?? order.totalTzs) + (order.fulfillmentType === 'Delivery' ? (order.deliveryFeeTzs || 0) : 0))}</Text>
+                <View style={{ flex: 1, minWidth: 160 }}>
+                  <Text style={styles.totalLabel}>{translate('portal.earnings.youReceive', language)}</Text>
+                  <Text style={styles.totalVal}>
+                    {formatTzs(order.earningsBreakdown ? order.earningsBreakdown.youReceiveTzs : 0)}
+                  </Text>
                   <TouchableOpacity
                     onPress={() => setExpandedDetailIds((prev) => ({ ...prev, [order.id]: !prev[order.id] }))}
                     accessibilityRole="button"
@@ -183,16 +185,30 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                       {expandedDetailIds[order.id] ? translate('portal.orders.hideDetails', language) : translate('portal.orders.showDetails', language)}
                     </Text>
                   </TouchableOpacity>
-                  {expandedDetailIds[order.id] ? (
-                    <View style={{ marginTop: 4, gap: 2 }}>
+                  {expandedDetailIds[order.id] && order.earningsBreakdown ? (
+                    <View style={{ marginTop: 6, gap: 3, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.divider }}>
                       <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-                        {translate('portal.orders.customerTotal', language)}: {formatTzs(order.totalTzs)}
+                        {`${translate('portal.earnings.foodValue', language)}: ${formatTzs(order.earningsBreakdown.foodValueTzs)}`}
                       </Text>
-                      {order.fulfillmentType === 'Delivery' && typeof order.deliveryFeeTzs === 'number' && order.deliveryFeeTzs > 0 ? (
+                      {order.earningsBreakdown.deliveryFeeShareTzs > 0 ? (
                         <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-                          {translate("restaurant.earningsTransactions.deliveryFeePaidTo", language)}: {formatTzs(order.deliveryFeeTzs)}
+                          {`${translate('portal.earnings.deliveryShare', language)}: ${formatTzs(order.earningsBreakdown.deliveryFeeShareTzs)}`}
                         </Text>
                       ) : null}
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
+                        {`${translate('portal.earnings.commission', language)} (${order.earningsBreakdown.commissionReason}): -${formatTzs(order.earningsBreakdown.commissionTzs)}`}
+                      </Text>
+                      {order.earningsBreakdown.refundsTzs > 0 ? (
+                        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger }}>
+                          {`${translate('portal.earnings.refunds', language)}: -${formatTzs(order.earningsBreakdown.refundsTzs)}`}
+                        </Text>
+                      ) : null}
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary, fontWeight: '700' }}>
+                        {`${translate('portal.earnings.youReceive', language)}: ${formatTzs(order.earningsBreakdown.youReceiveTzs)}`}
+                      </Text>
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 2 }}>
+                        {`${translate('portal.earnings.customerPaid', language)}: ${formatTzs(order.earningsBreakdown.customerTotalTzs)}`}
+                      </Text>
                     </View>
                   ) : null}
                 </View>

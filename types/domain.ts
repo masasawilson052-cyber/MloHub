@@ -415,6 +415,70 @@ export interface RestaurantDailyPerformance {
   deliveryShareTzs: number | null;
   adjustmentsTzs: number | null;
   netEarningsTzs: number | null;
+  youReceiveTzs?: number | null;
+  inProgressOrdersCount?: number;
+  unpaidPendingCount?: number;
+}
+
+export interface OrderEarningsBreakdown {
+  foodValueTzs: number;
+  deliveryFeeShareTzs: number;
+  commissionBps: number;
+  commissionPct: number;
+  commissionTzs: number;
+  commissionReason: string;
+  refundsTzs: number;
+  youReceiveTzs: number;
+  customerServiceFeeTzs: number;
+  customerTotalTzs: number;
+  hasSnapshot: boolean;
+}
+
+export interface PortalRatingAspect {
+  aspectType: string;
+  average: number;
+  count: number;
+}
+
+export interface PortalRatingSummary {
+  average: number | null;
+  rawAverage?: number | null;
+  count: number;
+  isNew: boolean;
+  starCounts: Record<'1' | '2' | '3' | '4' | '5', number>;
+  aspects: PortalRatingAspect[];
+}
+
+export interface PortalVerificationSummary {
+  documentsApproved: boolean;
+  photosApproved: boolean;
+  isVerified: boolean;
+  kitchenVideoStatus: 'APPROVED' | 'PENDING' | 'NONE';
+}
+
+export interface ServerRestaurantAnalytics {
+  restaurantId: string;
+  branchId?: string | null;
+  fromDate: string;
+  toDate: string;
+  totals: {
+    ordersCount: number;
+    paidAttemptsCount: number;
+    missedOrdersCount: number;
+    acceptanceRatePct: number | null;
+    avgPrepMinutes: number | null;
+    avgPromisedMinutes: number | null;
+    onTimeReadyRatePct: number | null;
+    foodSalesTzs: number | null;
+    youReceiveTzs: number | null;
+    canViewFinance: boolean;
+  };
+  ordersByDay: { date: string; orders: number; foodSalesTzs: number | null }[];
+  ordersByHour: { hour: number; orders: number }[];
+  topDishes: { menuItemId: string; name: string; qty: number; revenueTzs: number | null }[];
+  slowDishes: { menuItemId: string; name: string; qty: number }[];
+  cancellationsByReason: { reasonCode: string; count: number }[];
+  customers: { newCustomers: number; repeatCustomers: number };
 }
 
 export interface ServerEarningsRow {
@@ -507,6 +571,7 @@ export interface Order {
   deliveryFeeTzs: number;
   platformCommissionTzs?: number;
   totalTzs: number;
+  earningsBreakdown?: OrderEarningsBreakdown;
   currency: string;
   fulfillmentType: 'Delivery' | 'Dine-In' | 'Takeaway';
   deliveryAddress?: string;

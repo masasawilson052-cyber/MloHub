@@ -82,6 +82,13 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, lan
         <View style={styles.metricTile}>
           <Text style={styles.metricLabel}>{t('portalOrders')}</Text>
           <Text style={styles.metricValue}>{summary.ordersCount}</Text>
+          {((summary.inProgressOrdersCount ?? 0) + (summary.unpaidPendingCount ?? 0)) > 0 && (
+            <Text style={styles.subNote}>
+              {translate('portal.summary.inProgress', isSw ? 'sw' : 'en', {
+                count: String((summary.inProgressOrdersCount ?? 0) + (summary.unpaidPendingCount ?? 0)),
+              })}
+            </Text>
+          )}
         </View>
         <View style={styles.metricTile}>
           <Text style={styles.metricLabel}>{t('portalMissedOrders')}</Text>

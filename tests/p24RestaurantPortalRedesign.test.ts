@@ -147,8 +147,8 @@ export function runP24RestaurantPortalRedesignSuite(): { passed: number; failed:
     fs.readFileSync(path.join(root, 'components', 'restaurant', 'orders', 'IncomingOrderCard.tsx'), 'utf8');
   assert(
     incomingSrc.includes('formatDateTime') &&
-      incomingSrc.includes('portal.orders.restaurantEarnings') &&
-      incomingSrc.includes('portal.orders.customerTotal'),
+      (incomingSrc.includes('portal.orders.restaurantEarnings') || incomingSrc.includes('portal.earnings.youReceive')) &&
+      (incomingSrc.includes('portal.orders.customerTotal') || incomingSrc.includes('portal.earnings.customerPaid')),
     'IncomingOrdersPanel uses formatDateTime and separates restaurant earnings from customer total'
   );
 

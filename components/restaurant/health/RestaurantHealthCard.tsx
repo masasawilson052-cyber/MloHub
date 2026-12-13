@@ -6,11 +6,15 @@ import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet 
 import { Ionicons } from '@expo/vector-icons';
 import { RestaurantHealthRepository } from '../../../repositories/restaurantHealth.repository';
 import type { RestaurantHealthReport } from '../../../types/restaurantHealth';
+import type { PortalRatingSummary, PortalVerificationSummary } from '../../../types/domain';
 import type { ThemeColors } from '../../../theme/palettes';
 import { translate } from '../../../i18n/translate';
+import { formatCanonicalRating } from '../../../utils/ratingFormat';
 
 interface Props {
   restaurantId: string;
+  ratingSummary?: PortalRatingSummary | null;
+  verificationSummary?: PortalVerificationSummary | null;
   language: 'en' | 'sw';
   colors: ThemeColors;
 }
@@ -23,7 +27,13 @@ const LEVEL_COLOR: Record<string, { bg: string; fg: string; en: string; sw: stri
   INSUFFICIENT_DATA: { bg: Colors.borderLight, fg: Colors.textSecondary, en: 'Not enough orders yet', sw: 'Bado oda hazijatosha' },
 };
 
-export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, colors }) => {
+export const RestaurantHealthCard: React.FC<Props> = ({
+  restaurantId,
+  ratingSummary = null,
+  verificationSummary = null,
+  language,
+  colors,
+}) => {
   const isSw = language === 'sw';
   const [report, setReport] = useState<RestaurantHealthReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -150,13 +160,20 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
           },
           {
             label: translate("restaurant.restaurantHealth.customerRating", isSw ? 'sw' : 'en'),
-            val: report.avgRating ? `${report.avgRating} (${report.publishedReviewsCount})` : '—',
+            val: formatCanonicalRating(
+              ratingSummary ?? { average: report.avgRating ?? null, count: report.publishedReviewsCount ?? 0 },
+              language
+            ),
             fix: translate("restaurant.restaurantHealth.hotFoodCarefulPackaging", isSw ? 'sw' : 'en'),
           },
           {
             label: translate("restaurant.restaurantHealth.verifiedKitchen20", isSw ? 'sw' : 'en'),
-            val: report.kitchenVerified ? (translate("restaurant.restaurantHealth.yes", isSw ? 'sw' : 'en')) : (translate("restaurant.restaurantHealth.no", isSw ? 'sw' : 'en')),
-            fix: translate("restaurant.restaurantHealth.uploadKitchenWalkThrough", isSw ? 'sw' : 'en'),
+            val: (verificationSummary ? verificationSummary.isVerified : report.kitchenVerified)
+              ? translate('portal.verification.verifiedYes', language)
+              : translate('portal.verification.verifiedPending', language),
+            fix: verificationSummary?.kitchenVideoStatus === 'NONE'
+              ? translate('portal.verification.optionalVideo', language)
+              : translate("restaurant.restaurantHealth.hotFoodCarefulPackaging", isSw ? 'sw' : 'en'),
           },
         ].map((m) => (
           <View key={m.label} style={[styles.metricBox, { borderColor: colors.border }]}>

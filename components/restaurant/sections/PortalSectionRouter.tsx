@@ -171,6 +171,7 @@ export const PortalSectionRouter: React.FC<Props> = ({
             restaurantName={data.activeRestaurant.name}
             metrics={data.metrics}
             dailyPerformance={data.dailyPerformance}
+            ratingSummary={data.ratingSummary}
             canViewEarnings={allowedTabs.includes('earnings')}
             alerts={data.alerts}
             onNavigateTab={onSelectTab}
@@ -185,6 +186,8 @@ export const PortalSectionRouter: React.FC<Props> = ({
           {(userRole === 'OWNER' || userRole === 'MANAGER') && (
             <RestaurantHealthCard
               restaurantId={data.activeRestaurant.id}
+              ratingSummary={data.ratingSummary}
+              verificationSummary={data.verificationSummary}
               language={portalLang}
               colors={colors}
             />
@@ -302,7 +305,8 @@ export const PortalSectionRouter: React.FC<Props> = ({
       {activeTab === 'reviews' && (
         <ReviewsPanel
           reviews={data.reviews}
-          averageRating={data.activeRestaurant.rating || 0}
+          averageRating={data.ratingSummary?.average ?? data.activeRestaurant.rating ?? 0}
+          ratingSummary={data.ratingSummary}
           onRespondToReview={org.handleRespondToReview}
           language={language as any}
         />
@@ -312,6 +316,7 @@ export const PortalSectionRouter: React.FC<Props> = ({
         <AnalyticsPanel
           data={data.discoveryAnalytics}
           restaurantId={data.activeRestaurant.id}
+          branchId={data.selectedBranchId}
           orders={data.domainOrders}
           payments={data.payments}
           menuItems={data.menuItems}

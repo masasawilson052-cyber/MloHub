@@ -15,7 +15,8 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Shadows } from '../../theme/shadows';
 import { Typography } from '../../theme/typography';
-import { Review, ReviewResponse } from '../../types/domain';
+import { Review, ReviewResponse, PortalRatingSummary } from '../../types/domain';
+import { formatCanonicalRating } from '../../utils/ratingFormat';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { useToast } from '../../context/ToastContext';
@@ -35,6 +36,7 @@ export interface ExtendedReview extends Omit<Review, 'response'> {
 export interface ReviewsPanelProps {
   reviews: ExtendedReview[];
   averageRating: number;
+  ratingSummary?: PortalRatingSummary | null;
   onRespondToReview: (reviewId: string, responseText: string) => Promise<void>;
   language?: 'en' | 'sw';
 }
@@ -42,6 +44,7 @@ export interface ReviewsPanelProps {
 export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
   reviews,
   averageRating,
+  ratingSummary = null,
   onRespondToReview,
   language = 'en',
 }) => {
@@ -70,50 +73,47 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Reputation Summary Card */}
+      {/* Reputation Summary Card — canonical restaurant_rating_aggregates only */}
       <View style={styles.summaryCard}>
         <View style={styles.ratingScoreCol}>
-          <Text style={styles.bigRatingText}>{averageRating.toFixed(1)}</Text>
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Ionicons
-                key={star}
-                name={star <= Math.round(averageRating) ? 'star' : 'star-outline'}
-                size={18}
-                color={colors.warning}
-              />
-            ))}
-          </View>
+          <Text style={styles.bigRatingText}>
+            {formatCanonicalRating(
+              ratingSummary ?? { average: averageRating, count: reviews.length },
+              language
+            )}
+          </Text>
+          {ratingSummary && !ratingSummary.isNew && typeof ratingSummary.average === 'number' ? (
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Ionicons
+                  key={star}
+                  name={star <= Math.round(ratingSummary.average || 0) ? 'star' : 'star-outline'}
+                  size={18}
+                  color={colors.warning}
+                />
+              ))}
+            </View>
+          ) : null}
           <Text style={styles.totalReviewsSub}>
-            {reviews.length} {translate("restaurant.reviews.verifiedDinerReviews", language)}
+            {`${ratingSummary?.count ?? reviews.length} ${translate("restaurant.reviews.verifiedDinerReviews", language)}`}
           </Text>
         </View>
 
-        {reviews.length > 0 ? (
+        {/* Real aspect averages from review_aspect_ratings ONLY when >= 3 exist */}
+        {ratingSummary && ratingSummary.aspects.length > 0 ? (
           <View style={styles.dimensionsCol}>
-            <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>{translate("ui.lit.k111")}</Text>
-              <View style={styles.progressBar}>
-                <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 100))}%` }]} />
+            <Text style={[styles.totalReviewsSub, { marginBottom: 4, fontWeight: '700' }]}>
+              {translate('portal.ratings.aspectsTitle', language)}
+            </Text>
+            {ratingSummary.aspects.map((asp) => (
+              <View key={asp.aspectType} style={styles.dimensionRow}>
+                <Text style={styles.dimensionLabel}>{asp.aspectType}</Text>
+                <View style={styles.progressBar}>
+                  <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((asp.average / 5) * 100))}%` }]} />
+                </View>
+                <Text style={styles.dimensionScore}>{asp.average.toFixed(1)}</Text>
               </View>
-              <Text style={styles.dimensionScore}>{averageRating.toFixed(1)}</Text>
-            </View>
-
-            <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>{translate("ui.lit.k308")}</Text>
-              <View style={styles.progressBar}>
-                <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 96))}%` }]} />
-              </View>
-              <Text style={styles.dimensionScore}>{averageRating.toFixed(1)}</Text>
-            </View>
-
-            <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>{translate("ui.lit.k151")}</Text>
-              <View style={styles.progressBar}>
-                <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 94))}%` }]} />
-              </View>
-              <Text style={styles.dimensionScore}>{averageRating.toFixed(1)}</Text>
-            </View>
+            ))}
           </View>
         ) : null}
       </View>
@@ -139,14 +139,24 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                 </View>
 
                 <View style={styles.ratingStars}>
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Ionicons
-                      key={s}
-                      name={s <= (rev.overallRating || (rev as any).rating || 5) ? 'star' : 'star-outline'}
-                      size={14}
-                      color={colors.warning}
-                    />
-                  ))}
+                  {(() => {
+                    const revRating = Number(rev.overallRating ?? (rev as any).rating ?? 0);
+                    if (!Number.isFinite(revRating) || revRating < 1) {
+                      return (
+                        <Text style={styles.totalReviewsSub}>
+                          {translate('portal.ratings.noRating', language)}
+                        </Text>
+                      );
+                    }
+                    return [1, 2, 3, 4, 5].map((s) => (
+                      <Ionicons
+                        key={s}
+                        name={s <= revRating ? 'star' : 'star-outline'}
+                        size={14}
+                        color={colors.warning}
+                      />
+                    ));
+                  })()}
                 </View>
               </View>
 
