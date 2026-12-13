@@ -82,6 +82,7 @@ import { runP22I18nFormattingSuite } from './p22I18nFormatting.test';
 import { runP23CustomerDesignFoundationSuite } from './p23CustomerDesignFoundation.test';
 import { runP24RestaurantPortalRedesignSuite } from './p24RestaurantPortalRedesign.test';
 import { runP25AdminDesignSystemSuite } from './p25AdminDesignSystem.test';
+import { runP26FinishingLayerSuite } from './p26FinishingLayer.test';
 
 
 let passed = 0;
@@ -932,6 +933,11 @@ async function runMasterTestSuite() {
   const p25Res = runP25AdminDesignSystemSuite();
   passed += p25Res.passed;
   failed += p25Res.failed;
+
+  // Prompt P2-6: Brand assets, AppImage transforms, empty-state illustrations & 20-screen visual suite
+  const p26Res = runP26FinishingLayerSuite();
+  passed += p26Res.passed;
+  failed += p26Res.failed;
 
   // Final Results
   console.log('\n================================================================');

@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-13T12:30:35.336Z",
+  "baseUrl": "http://127.0.0.1:4175",
+  "screens": {
+    "01_home_360_sw": {
+      "bytes": 56410,
+      "sha": "c17f7fc81d9a05f2",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "02_home_360_en": {
+      "bytes": 54612,
+      "sha": "4e7df80b8f72d729",
+      "width": 360,
+      "height": 800,
+      "lang": "en"
+    },
+    "03_home_1280_sw": {
+      "bytes": 81066,
+      "sha": "29dcd915d332bdaa",
+      "width": 1280,
+      "height": 800,
+      "lang": "sw"
+    },
+    "04_home_1280_en": {
+      "bytes": 79012,
+      "sha": "a15be293839d8d68",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "05_explore_360_sw": {
+      "bytes": 69233,
+      "sha": "8e0596d23fa874ba",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "06_explore_1280_en": {
+      "bytes": 127604,
+      "sha": "b486271ae2f0ce29",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "07_orders_360_sw": {
+      "bytes": 21109,
+      "sha": "71a309e9b8d678e9",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "08_orders_1280_en": {
+      "bytes": 30357,
+      "sha": "8232c6e489359d31",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "09_profile_360_sw": {
+      "bytes": 43338,
+      "sha": "d1b9d5c0d9547feb",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "10_profile_1280_en": {
+      "bytes": 59313,
+      "sha": "011ffd544e15019d",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "11_notifications_360_sw": {
+      "bytes": 21583,
+      "sha": "97d31b872cbb5362",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "12_notifications_settings_360_sw": {
+      "bytes": 30276,
+      "sha": "e72966dd843c55c4",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "13_auth_login_360_sw": {
+      "bytes": 49710,
+      "sha": "3cca55c668d2c5f5",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "14_auth_login_1280_en": {
+      "bytes": 57382,
+      "sha": "27af7ba827684e86",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "15_legal_privacy_360_sw": {
+      "bytes": 40289,
+      "sha": "68252128abb0a54e",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "16_legal_terms_360_sw": {
+      "bytes": 32066,
+      "sha": "3088e89b1c6825f3",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "17_portal_360_sw": {
+      "bytes": 34731,
+      "sha": "75cd236614f89843",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "18_portal_1280_en": {
+      "bytes": 39296,
+      "sha": "082ad48bdb7b2187",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    },
+    "19_admin_360_sw": {
+      "bytes": 25200,
+      "sha": "71fce381ff5d4153",
+      "width": 360,
+      "height": 800,
+      "lang": "sw"
+    },
+    "20_admin_1280_en": {
+      "bytes": 31001,
+      "sha": "a4e23f38d1f09f20",
+      "width": 1280,
+      "height": 800,
+      "lang": "en"
+    }
+  }
+}

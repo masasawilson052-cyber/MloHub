@@ -1,14 +1,11 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
 import { Button } from './Button';
-
-import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { EmptyIllustration } from './EmptyIllustrations';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
 
 export interface ErrorStateProps {
   title?: string;
@@ -25,27 +22,22 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   message,
   onRetry,
   onGoBack,
-  retryTitle = 'Try Again',
+  retryTitle = 'Try again',
   isOffline = false,
   style,
 }) => {
-  const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
-      <View style={[styles.iconCircle, isOffline && styles.offlineCircle]}>
-        <Ionicons
-          name={isOffline ? 'cloud-offline-outline' : 'alert-circle-outline'}
-          size={36}
-          color={isOffline ? colors.warning : colors.error}
-        />
+      <View style={styles.illustrationWrap}>
+        <EmptyIllustration kind={isOffline ? 'offline' : 'error'} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       <View style={styles.buttonRow}>
         {onGoBack ? (
           <Button
-            title="Go Back"
+            title="Go back"
             onPress={onGoBack}
             variant="outline"
             size="md"
@@ -66,41 +58,34 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.xl,
-  },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.dangerSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.md,
-  },
-  offlineCircle: {
-    backgroundColor: colors.warningSoft,
-  },
-  title: {
-    ...Typography.H2,
-    textAlign: 'center',
-    marginBottom: Spacing.xs,
-  },
-  message: {
-    ...Typography.Body,
-    textAlign: 'center',
-    color: colors.textSecondary,
-    maxWidth: 320,
-    marginBottom: Spacing.lg,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  btn: {
-    minWidth: 120,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: Spacing.xl,
+    },
+    illustrationWrap: {
+      marginBottom: Spacing.md,
+    },
+    title: {
+      ...Typography.H2,
+      color: colors.textPrimary,
+      textAlign: 'center',
+      marginBottom: Spacing.xs,
+    },
+    message: {
+      ...Typography.Body,
+      textAlign: 'center',
+      color: colors.textSecondary,
+      maxWidth: 320,
+      marginBottom: Spacing.lg,
+    },
+    buttonRow: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+    },
+    btn: {
+      minWidth: 120,
+    },
+  });

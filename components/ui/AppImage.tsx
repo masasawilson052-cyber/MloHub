@@ -1,5 +1,4 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Image as RNImage,
@@ -7,18 +6,25 @@ import {
   StyleProp,
   ViewStyle,
   ImageSourcePropType,
-  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../../theme/colors';
 import { Radii } from '../../theme/radius';
-
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
+import {
+  AppImagePreset,
+  IMAGE_PRESET_CONFIG,
+  buildTransformedImageUri,
+} from '../../utils/imagePresets';
+
+export { AppImagePreset, IMAGE_PRESET_CONFIG, buildTransformedImageUri };
 
 export interface AppImageProps {
   source?: ImageSourcePropType | string | null;
-  aspectRatio?: number; // e.g. 4/3 or 16/9 or 1
+  preset?: AppImagePreset;
+  aspectRatio?: number;
+  transformWidthPx?: number;
   borderRadius?: number;
   style?: StyleProp<ViewStyle>;
   fallbackIcon?: keyof typeof Ionicons.glyphMap;
@@ -28,7 +34,9 @@ export interface AppImageProps {
 
 export const AppImage: React.FC<AppImageProps> = ({
   source,
-  aspectRatio = 4 / 3,
+  preset = 'dishCard',
+  aspectRatio,
+  transformWidthPx,
   borderRadius = Radii.md,
   style,
   fallbackIcon = 'restaurant-outline',
@@ -40,27 +48,30 @@ export const AppImage: React.FC<AppImageProps> = ({
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const imageUri = typeof source === 'string' && source.trim().length > 0 ? { uri: source } : null;
+  const presetCfg = IMAGE_PRESET_CONFIG[preset];
+  const resolvedAspect = aspectRatio ?? presetCfg.aspectRatio;
+  const resolvedWidth = transformWidthPx ?? presetCfg.widthPx;
+
+  const imageUri = useMemo(() => {
+    if (typeof source !== 'string' || source.trim().length === 0) return null;
+    return { uri: buildTransformedImageUri(source.trim(), resolvedWidth) };
+  }, [source, resolvedWidth]);
 
   if (!imageUri || hasError) {
     return (
       <View
-        style={[
-          styles.placeholder,
-          { aspectRatio, borderRadius },
-          style,
-        ]}
+        style={[styles.placeholder, { aspectRatio: resolvedAspect, borderRadius }, style]}
         accessible={true}
         accessibilityRole="image"
         accessibilityLabel={`${accessibilityLabel} placeholder`}
       >
-        <Ionicons name={fallbackIcon} size={28} color={colors.textMuted} />
+        <Ionicons name={fallbackIcon} size={28} color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <View style={[styles.container, { aspectRatio, borderRadius }, style]}>
+    <View style={[styles.container, { aspectRatio: resolvedAspect, borderRadius }, style]}>
       <RNImage
         source={imageUri}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
@@ -77,31 +88,32 @@ export const AppImage: React.FC<AppImageProps> = ({
       />
       {isLoading ? (
         <View style={[styles.loadingOverlay, { borderRadius }]}>
-          <ActivityIndicator size="small" color={colors.brandInk} />
+          <Ionicons name={fallbackIcon} size={22} color={colors.textMuted} />
         </View>
       ) : null}
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    width: '100%',
-    backgroundColor: colors.surfaceInteractive,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  placeholder: {
-    width: '100%',
-    backgroundColor: colors.surfaceInteractive,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.surfaceInteractive,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      backgroundColor: colors.surfaceInteractive,
+      overflow: 'hidden',
+      position: 'relative',
+    },
+    placeholder: {
+      width: '100%',
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    loadingOverlay: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: colors.surfaceInteractive,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
