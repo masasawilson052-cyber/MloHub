@@ -81,6 +81,10 @@ export class OrderRepository {
       completedAt: row.completed_at,
       cancelledAt: row.cancelled_at,
       cancellationReason: row.cancellation_reason,
+      cancellationReasonCode: row.cancellation_reason_code || undefined,
+      cancellationSource: row.cancellation_source || undefined,
+      reminderCount: Number(row.reminder_count || 0),
+      lastRemindedAt: row.last_reminded_at || undefined,
       paymentMethod: paymentSummary.paymentMethod,
       paymentReference: paymentSummary.paymentReference,
       paidAt: paymentSummary.paidAt,
@@ -328,7 +332,8 @@ export class OrderRepository {
     orderId: string,
     nextStatus: OrderStatus,
     cancellationReason?: string,
-    estimatedPrepMinutes?: number
+    estimatedPrepMinutes?: number,
+    cancellationReasonCode?: string
   ): Promise<Order> {
     if (!isSupabaseConfigured()) {
       throw new Error('Supabase client is not configured.');
@@ -336,12 +341,28 @@ export class OrderRepository {
 
     // Map REJECTED to canonical CANCELLED
     const canonicalStatus = (nextStatus === 'REJECTED' ? 'CANCELLED' : nextStatus) as OrderStatus;
+    const isCancelOrReject = canonicalStatus === 'CANCELLED' || nextStatus === 'REJECTED';
+    const resolvedCode = isCancelOrReject
+      ? cancellationReasonCode ||
+        (cancellationReason?.toLowerCase().includes('sold out')
+          ? 'ITEM_SOLD_OUT'
+          : cancellationReason?.toLowerCase().includes('busy')
+          ? 'KITCHEN_TOO_BUSY'
+          : cancellationReason?.toLowerCase().includes('closing')
+          ? 'CLOSING_SOON'
+          : cancellationReason?.toLowerCase().includes('outside')
+          ? 'OUTSIDE_DELIVERY_AREA'
+          : cancellationReason?.toLowerCase().includes('note')
+          ? 'CANNOT_FULFIL_NOTE'
+          : 'OTHER')
+      : null;
 
     const { data: rpcResult, error: rpcError } = await supabase.rpc('transition_restaurant_order', {
       p_order_id: orderId,
       p_next_status: canonicalStatus,
       p_cancellation_reason: cancellationReason || null,
       p_estimated_prep_minutes: estimatedPrepMinutes || null,
+      p_cancellation_reason_code: resolvedCode,
     });
 
     if (rpcError) {
@@ -548,6 +569,46 @@ export class OrderRepository {
       expectedArrivalHours: Number(data.expected_arrival_hours ?? 24),
       updatedAt: data.updated_at ? String(data.updated_at) : undefined,
     };
+  }
+
+  public static async remindRestaurant(orderId: string): Promise<{
+    reminderId: string;
+    reminderCount: number;
+    remainingReminders: number;
+    stage: string;
+  }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { data, error } = await supabase.rpc('remind_restaurant_secure', {
+      p_order_id: orderId,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return {
+      reminderId: String((data as any)?.reminder_id || ''),
+      reminderCount: Number((data as any)?.reminder_count || 1),
+      remainingReminders: Number((data as any)?.remaining_reminders ?? 0),
+      stage: String((data as any)?.stage || 'WAITING_ACCEPT'),
+    };
+  }
+
+  public static async replyToOrderReminder(
+    orderId: string,
+    replyCode: 'COOKING_5_MIN' | 'READY_COMING_NOW' | 'SORRY_SMALL_DELAY'
+  ): Promise<{ success: boolean }> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase client is not configured.');
+    }
+    const { error } = await supabase.rpc('reply_to_order_reminder_secure', {
+      p_order_id: orderId,
+      p_reply_code: replyCode,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return { success: true };
   }
 }
 

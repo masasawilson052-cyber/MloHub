@@ -76,6 +76,7 @@ import { runP12HomeRebuildTests } from './p12HomeRebuild.test';
 import { runP13SearchExploreTests } from './p13SearchExplore.test';
 import { runP14RestaurantPageTests } from './p14RestaurantPage.test';
 import { runP15PhoneAuthSuite } from './p15PhoneAuth.test';
+import { runP16DeclinesReminders4TabsSuite } from './p16DeclinesReminders4Tabs.test';
 
 
 let passed = 0;
@@ -896,6 +897,11 @@ async function runMasterTestSuite() {
   const p15Res = await runP15PhoneAuthSuite();
   passed += p15Res.passed;
   failed += p15Res.failed;
+
+  // Prompt P1-6: Declines, reminders, call button & 4-tab navigation
+  const p16Res = runP16DeclinesReminders4TabsSuite();
+  passed += p16Res.passed;
+  failed += p16Res.failed;
 
   // Final Results
   console.log('\n================================================================');

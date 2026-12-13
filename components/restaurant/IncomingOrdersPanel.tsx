@@ -91,10 +91,12 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
 
   const rejectReasonOptions = [
-    { value: 'Sold out', labelEn: 'Sold out', labelSw: 'Chakula kimeisha' },
-    { value: 'Too busy', labelEn: 'Too busy', labelSw: 'Jiko lina shughuli nyingi' },
-    { value: 'Closing', labelEn: 'Closing', labelSw: 'Tunafunga' },
-    { value: 'Other', labelEn: 'Other', labelSw: 'Sababu nyingine' },
+    { value: 'Sold out', code: 'ITEM_SOLD_OUT', labelEn: 'Dish sold out', labelSw: 'Chakula kimeisha' },
+    { value: 'Too busy', code: 'KITCHEN_TOO_BUSY', labelEn: 'Kitchen too busy', labelSw: 'Jiko lina shughuli nyingi' },
+    { value: 'Closing', code: 'CLOSING_SOON', labelEn: 'Closing soon', labelSw: 'Tunakaribia kufunga' },
+    { value: 'Outside delivery area', code: 'OUTSIDE_DELIVERY_AREA', labelEn: 'Outside delivery area', labelSw: 'Nje ya eneo la usafirishaji' },
+    { value: 'Cannot fulfil note', code: 'CANNOT_FULFIL_NOTE', labelEn: 'Cannot fulfil special note', labelSw: 'Hatuwezi kutimiza maelezo maalum' },
+    { value: 'Other', code: 'OTHER', labelEn: 'Other (add note)', labelSw: 'Nyingine (andika maelezo)' },
   ];
 
   const openAcceptModal = (order: Order) => {

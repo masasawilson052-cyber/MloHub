@@ -6,6 +6,10 @@ import { getHonestKitchenTimer, getReadyUnlockRemainingSeconds } from '../../../
 import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
 import { OrderAcceptCountdown } from '../alerts/OrderAcceptCountdown';
 import { useTheme } from '../../../context/ThemeContext';
+import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
+import { OrderRepository } from '../../../repositories/orders.repository';
+import { REMINDER_QUICK_REPLY_CODES, ReminderQuickReplyCode } from '../../../utils/orderDeclineReasons';
 import { kitchenCardStyles as styles } from './kitchenBoardStyles';
 
 export interface KitchenOrderCardProps {
@@ -30,7 +34,23 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
   onPrintTicket,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
+  const { showToast } = useToast();
   const isSw = language === 'sw';
+  const [replyingCode, setReplyingCode] = React.useState<ReminderQuickReplyCode | null>(null);
+
+  const handleQuickReply = async (code: ReminderQuickReplyCode) => {
+    if (replyingCode) return;
+    setReplyingCode(code);
+    try {
+      await OrderRepository.replyToOrderReminder(order.id, code);
+      showToast(t('kitchenReplySent'), 'success');
+    } catch (err: any) {
+      showToast(err?.message || 'Could not send reply', 'error');
+    } finally {
+      setReplyingCode(null);
+    }
+  };
 
   const timer = getHonestKitchenTimer(order, currentTime);
   const isLate = timer.category === 'LATE';
@@ -128,6 +148,46 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           {isSw ? `Imechelewa +${order.delayMinutes} dak (mteja amejulishwa)` : `Delayed +${order.delayMinutes}m (customer notified)`}
         </Text>
       ) : null}
+
+      {(order.reminderCount || 0) > 0 && (
+        <View style={{ backgroundColor: colors.warningSoft, borderRadius: 8, padding: 8, gap: 6, marginBottom: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Ionicons name="notifications" size={16} color={colors.warning} />
+            <Text style={{ fontWeight: '700', fontSize: 13, color: colors.text }}>
+              {t('kitchenRemindedBadge').replace('{count}', String(order.reminderCount))}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {REMINDER_QUICK_REPLY_CODES.map((code) => {
+              const labelKey =
+                code === 'COOKING_5_MIN'
+                  ? 'kitchenReplyCooking5m'
+                  : code === 'READY_COMING_NOW'
+                  ? 'kitchenReplyReadyNow'
+                  : 'kitchenReplySmallDelay';
+              return (
+                <TouchableOpacity
+                  key={code}
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.warning,
+                    borderRadius: 6,
+                    paddingHorizontal: 8,
+                    paddingVertical: 5,
+                  }}
+                  disabled={Boolean(replyingCode)}
+                  onPress={() => handleQuickReply(code)}
+                >
+                  <Text style={{ fontSize: 11, fontWeight: '600', color: colors.text }}>
+                    {t(labelKey)}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      )}
 
       <View style={styles.utilityRow}>
         <TouchableOpacity

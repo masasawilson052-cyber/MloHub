@@ -5,6 +5,7 @@ import { Order } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { formatDarTime } from '../../utils/openingStatus';
+import { formatHonestTimeWindow } from '../../utils/orderDeclineReasons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -167,8 +168,14 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     );
   }
 
-  // 4. Normal active tracking arrival state
+  // 4. Normal active tracking arrival state — honest 10-minute time window
   const headingLabel = isDelivery ? t('trackingArrivesBy') : t('trackingReadyBy');
+  const honestWindow = formatHonestTimeWindow(order.estimatedReadyAt || order.promisedAt);
+  const windowLabel = honestWindow
+    ? (isDelivery ? t('arrivesBetweenWindow') : t('readyBetweenWindow'))
+        .replace('{start}', honestWindow.start)
+        .replace('{end}', honestWindow.end)
+    : null;
   const relativeText =
     diffMinutes > 0
       ? t('trackingInMinutes').replace('{min}', String(diffMinutes))
@@ -182,9 +189,11 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     <View style={styles.cardActive}>
       <View style={styles.arrivalRow}>
         <View style={styles.leftInfo}>
-          <Text style={styles.headingText}>{headingLabel}</Text>
+          <Text style={styles.headingText}>{windowLabel || headingLabel}</Text>
           <View style={styles.timeRow}>
-            <Text style={styles.timeBig}>{timeFormatted || '--:--'}</Text>
+            <Text style={styles.timeBig}>
+              {honestWindow ? `${honestWindow.start}–${honestWindow.end}` : timeFormatted || '--:--'}
+            </Text>
             {relativeText ? (
               <View style={styles.relativeBadge}>
                 <Text style={styles.relativeText}>{relativeText}</Text>

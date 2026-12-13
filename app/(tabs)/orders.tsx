@@ -23,6 +23,7 @@ import { markRatingOrderHandled } from '../../services/reviews/ratingTags';
 import { useActiveOrders } from '../../hooks/useActiveOrders';
 
 import { OrderCard } from '../../components/orders/OrderCard';
+import { OrdersHubHeader } from '../../components/orders/OrdersHubHeader';
 import { OrderDetailSheet } from '../../components/orders/OrderDetailSheet';
 import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
 import { PaymentRetryModal } from '../../components/checkout/PaymentRetryModal';
@@ -237,7 +238,10 @@ export default function OrdersScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Segmented Control */}
+      {/* Top 3-way Hub Segments: Orders / Custom requests / Bookings */}
+      <OrdersHubHeader activeSection="orders" />
+
+      {/* Active vs Past Segmented Control */}
       <View style={styles.tabBarContainer}>
         <SegmentedControl<'active' | 'past'>
           options={[

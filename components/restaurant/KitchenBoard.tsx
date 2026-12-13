@@ -8,6 +8,7 @@ import { KitchenOrderCard } from './kitchen/KitchenOrderCard';
 import { KitchenPrepAcceptSheet } from './kitchen/KitchenPrepAcceptSheet';
 import { KitchenDelaySheet } from './kitchen/KitchenDelaySheet';
 import { KitchenSoldOutModal } from './kitchen/KitchenSoldOutModal';
+import { KitchenRejectReasonModal } from './kitchen/KitchenRejectReasonModal';
 import { kitchenBoardStyles as styles } from './kitchen/kitchenBoardStyles';
 import { printKitchenTicket, getAutoPrintEnabled, setAutoPrintEnabled } from './kitchen/KitchenTicketPrinter';
 
@@ -51,6 +52,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   const [activeMobileCol, setActiveMobileCol] = useState<KitchenColumnKey>('NEW');
   const [acceptingOrder, setAcceptingOrder] = useState<Order | null>(null);
   const [delayingOrder, setDelayingOrder] = useState<Order | null>(null);
+  const [rejectingOrder, setRejectingOrder] = useState<Order | null>(null);
   const [busyUpdating, setBusyUpdating] = useState(false);
   const [autoPrintEnabled, setAutoPrintState] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -154,7 +156,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
               currentTime={currentTime}
               language={language}
               onRequestAccept={onAcceptOrder ? setAcceptingOrder : undefined}
-              onRequestReject={onRejectOrder ? (o) => void onRejectOrder(o.id, 'Too busy') : undefined}
+              onRequestReject={onRejectOrder ? setRejectingOrder : undefined}
               onAdvanceStatus={onAdvanceStatus}
               onRequestDelay={onDelayOrder ? setDelayingOrder : undefined}
               onPrintTicket={(o) => void printKitchenTicket(o, restaurantName, language)}
@@ -243,6 +245,17 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
         language={language}
         onClose={() => setIsSoldOutModalOpen(false)}
         onChanged={onMenuUpdated}
+      />
+
+      <KitchenRejectReasonModal
+        visible={Boolean(rejectingOrder)}
+        orderNumber={rejectingOrder?.orderNumber || ''}
+        onClose={() => setRejectingOrder(null)}
+        onConfirm={async (code, note) => {
+          if (rejectingOrder && onRejectOrder) {
+            await (onRejectOrder as any)(rejectingOrder.id, note, code);
+          }
+        }}
       />
     </View>
   );

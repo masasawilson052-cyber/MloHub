@@ -531,6 +531,10 @@ export interface Order {
   deliveryDestinationLongitude?: number;
   cancelledAt?: string;
   cancellationReason?: string;
+  cancellationReasonCode?: string;
+  cancellationSource?: string;
+  reminderCount?: number;
+  lastRemindedAt?: string;
   paymentMethod?: string;
   paymentReference?: string;
   paidAt?: string;
@@ -710,6 +714,10 @@ export interface Reservation {
   noShowEligibleAt?: string;
   cancelledAt?: string;
   cancellationReason?: string;
+  cancellationReasonCode?: string;
+  cancellationSource?: string;
+  reminderCount?: number;
+  lastRemindedAt?: string;
   paymentId?: string;
   areaPreference?: AreaPreference;
   refundEligibility?: RefundEligibility;

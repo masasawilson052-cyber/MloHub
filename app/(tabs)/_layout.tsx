@@ -72,9 +72,18 @@ export default function TabLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: t('tabExplore'),
+            title: t('tabHomeLabel'),
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? 'compass' : 'compass-outline'} size={22} color={color} />
+              <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="explore"
+          options={{
+            title: t('tabSearchLabel'),
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? 'search' : 'search-outline'} size={22} color={color} />
             ),
           }}
         />
@@ -84,24 +93,6 @@ export default function TabLayout() {
             title: t('tabOrders'),
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? 'receipt' : 'receipt-outline'} size={22} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="custom"
-          options={{
-            title: t('tabCustom'),
-            tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={22} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="bookings"
-          options={{
-            title: t('tabBookings'),
-            tabBarIcon: ({ color, focused }) => (
-              <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color} />
             ),
           }}
         />
@@ -116,7 +107,13 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="explore"
+          name="custom"
+          options={{
+            href: null,
+          }}
+        />
+        <Tabs.Screen
+          name="bookings"
           options={{
             href: null,
           }}

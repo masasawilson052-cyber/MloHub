@@ -58,10 +58,9 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
   };
 
   const navItems = [
-    { label: t('tabExplore'), path: '/(tabs)', icon: 'compass-outline', activeIcon: 'compass' },
+    { label: t('tabHomeLabel'), path: '/(tabs)', icon: 'home-outline', activeIcon: 'home' },
+    { label: t('tabSearchLabel'), path: '/(tabs)/explore', icon: 'search-outline', activeIcon: 'search' },
     { label: t('tabOrders'), path: '/(tabs)/orders', icon: 'receipt-outline', activeIcon: 'receipt' },
-    { label: t('tabCustom'), path: '/(tabs)/custom', icon: 'restaurant-outline', activeIcon: 'restaurant' },
-    { label: t('tabBookings'), path: '/(tabs)/bookings', icon: 'calendar-outline', activeIcon: 'calendar' },
     { label: t('tabProfile'), path: '/(tabs)/profile', icon: 'person-outline', activeIcon: 'person' },
   ];
 
@@ -100,7 +99,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
           accessibilityLabel="MloHub Home"
         >
           <View style={[styles.logoIconCircle, { backgroundColor: colors.primarySoft }]}>
-            <Text style={styles.logoEmoji}>🍲</Text>
+            <Ionicons name="restaurant" size={18} color={colors.primary} />
           </View>
           <View>
             <Text style={[styles.logoBrand, { color: colors.textPrimary }]}>MloHub</Text>

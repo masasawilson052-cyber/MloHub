@@ -10,6 +10,8 @@ import { DISCOVERY_EN, DiscoveryTranslations } from '../i18n/discovery.en';
 import { DISCOVERY_SW } from '../i18n/discovery.sw';
 import { PHONE_AUTH_EN, PhoneAuthTranslations } from '../i18n/phoneAuth.en';
 import { PHONE_AUTH_SW } from '../i18n/phoneAuth.sw';
+import { ORDERS_P16_EN, OrdersP16Translations } from '../i18n/ordersP16.en';
+import { ORDERS_P16_SW } from '../i18n/ordersP16.sw';
 
 export type SignupTranslations = Record<keyof typeof SIGNUP_EN, string>;
 export type Language = 'en' | 'sw';
@@ -19,7 +21,8 @@ export interface Translations
     SignupTranslations,
     AdminTranslations,
     DiscoveryTranslations,
-    PhoneAuthTranslations {
+    PhoneAuthTranslations,
+    OrdersP16Translations {
   // Tabs
   tabHome: string;
   tabExplore: string;
@@ -544,6 +547,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     ...ADMIN_EN,
     ...DISCOVERY_EN,
     ...PHONE_AUTH_EN,
+    ...ORDERS_P16_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',
@@ -1066,6 +1070,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     ...ADMIN_SW,
     ...DISCOVERY_SW,
     ...PHONE_AUTH_SW,
+    ...ORDERS_P16_SW,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',

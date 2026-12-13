@@ -12,6 +12,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { ArrivalCard } from './ArrivalCard';
+import { OrderDeclinedCard } from './OrderDeclinedCard';
+import { OrderRemindAndCallBar } from './OrderRemindAndCallBar';
 import { OrderProgress } from './OrderProgress';
 import { OrderReceipt } from './OrderReceipt';
 import { useLanguage } from '../../context/LanguageContext';
@@ -113,6 +115,9 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
+            {/* Declined / Cancelled Order Explanation, Refund Status & Similar Nearby */}
+            <OrderDeclinedCard order={order} onSelectAlternative={onClose} />
+
             {/* Arrival & Countdown */}
             <ArrivalCard order={order} onOpenHelp={onOpenHelp} />
 
@@ -145,22 +150,19 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
               <Text style={styles.shareBtnText}>{t('orderShareWhatsAppButton')}</Text>
             </TouchableOpacity>
 
-            {/* Help / Msaada Button */}
-            {onOpenHelp && order ? (
-              <TouchableOpacity
-                style={styles.helpBtn}
-                onPress={() => {
-                  onClose();
-                  onOpenHelp(order);
-                }}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
-                <Text style={styles.helpBtnText}>
-                  {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
+            {/* Remind Restaurant + Call Restaurant (after acceptance) + Order Help */}
+            <OrderRemindAndCallBar
+              order={order}
+              onReminded={onRefresh}
+              onOpenHelp={
+                onOpenHelp
+                  ? (ord) => {
+                      onClose();
+                      onOpenHelp(ord);
+                    }
+                  : undefined
+              }
+            />
 
             {/* Cancel Button if order is still PENDING */}
             {isPending && onCancelOrder ? (

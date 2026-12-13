@@ -245,7 +245,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
         return;
       }
       if (!deliveryQuote && !selectedDeliveryZone) {
-        setCheckoutError('Please set your delivery location on the map to compute your driving route and delivery fee.');
+        setCheckoutError(t('deliveryAddressRequired'));
         return;
       }
     }
