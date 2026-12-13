@@ -13,7 +13,11 @@ export type RestaurantTab =
   | 'earnings'
   | 'analytics'
   | 'staff'
-  | 'settings';
+  | 'settings'
+  | 'more'
+  | 'help';
+
+export type PortalPrimaryNavId = 'overview' | 'orders' | 'menu' | 'earnings' | 'more';
 
 export interface NavItemConfig {
   id: RestaurantTab;
@@ -24,19 +28,92 @@ export interface NavItemConfig {
   allowedRoles: RestaurantRole[];
 }
 
+export interface PrimaryNavItemConfig {
+  id: PortalPrimaryNavId;
+  labelKey: string;
+  label: string;
+  labelSw: string;
+  icon: ComponentProps<typeof Ionicons>['name'];
+  allowedRoles: RestaurantRole[];
+  matchesTabs: RestaurantTab[];
+}
+
+/**
+ * Prompt P3-3: Five-place primary navigation for full mode (Home, Orders, Menu, Money, More).
+ * - Chef sees Orders (with Kitchen board view inside) and Menu (availability-only).
+ * - Manager sees all 5 places (without payout setup or staff ownership changes).
+ * - Owner sees all 5 places.
+ */
+export const PORTAL_PRIMARY_NAV: PrimaryNavItemConfig[] = [
+  {
+    id: 'overview',
+    labelKey: 'portal.nav.home',
+    label: 'Home',
+    labelSw: 'Nyumbani',
+    icon: 'home-outline',
+    allowedRoles: ['OWNER', 'MANAGER'],
+    matchesTabs: ['overview'],
+  },
+  {
+    id: 'orders',
+    labelKey: 'portal.nav.orders',
+    label: 'Orders',
+    labelSw: 'Oda',
+    icon: 'receipt-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'CHEF', 'STAFF'],
+    matchesTabs: ['orders', 'kitchen'],
+  },
+  {
+    id: 'menu',
+    labelKey: 'portal.nav.menu',
+    label: 'Menu',
+    labelSw: 'Menyu',
+    icon: 'restaurant-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'CHEF'],
+    matchesTabs: ['menu'],
+  },
+  {
+    id: 'earnings',
+    labelKey: 'portal.nav.money',
+    label: 'Money',
+    labelSw: 'Fedha',
+    icon: 'cash-outline',
+    allowedRoles: ['OWNER', 'MANAGER'],
+    matchesTabs: ['earnings'],
+  },
+  {
+    id: 'more',
+    labelKey: 'portal.nav.more',
+    label: 'More',
+    labelSw: 'Zaidi',
+    icon: 'grid-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'STAFF'],
+    matchesTabs: ['more', 'reviews', 'reservations', 'custom-meals', 'analytics', 'staff', 'settings', 'help'],
+  },
+];
+
+export const MORE_HUB_TABS: RestaurantTab[] = [
+  'reviews',
+  'reservations',
+  'custom-meals',
+  'analytics',
+  'staff',
+  'settings',
+  'help',
+];
 
 export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
   {
     id: 'overview',
-    label: 'Overview',
-    labelSw: 'Muhtasari',
-    icon: 'grid-outline',
+    label: 'Home',
+    labelSw: 'Nyumbani',
+    icon: 'home-outline',
     allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
     id: 'orders',
     label: 'Orders',
-    labelSw: 'Maagizo',
+    labelSw: 'Oda',
     icon: 'receipt-outline',
     allowedRoles: ['OWNER', 'MANAGER', 'CHEF', 'STAFF'],
   },
@@ -48,24 +125,24 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     allowedRoles: ['OWNER', 'MANAGER', 'CHEF'],
   },
   {
-    id: 'custom-meals',
-    label: 'Custom Meals',
-    labelSw: 'Vyakula Maalum',
-    icon: 'sparkles-outline',
-    allowedRoles: ['OWNER', 'MANAGER'],
-  },
-  {
     id: 'menu',
     label: 'Menu',
     labelSw: 'Menyu',
     icon: 'restaurant-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'CHEF'],
+  },
+  {
+    id: 'earnings',
+    label: 'Money',
+    labelSw: 'Fedha',
+    icon: 'cash-outline',
     allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
-    id: 'reservations',
-    label: 'Reservations',
-    labelSw: 'Nafasi za Meza',
-    icon: 'calendar-outline',
+    id: 'more',
+    label: 'More',
+    labelSw: 'Zaidi',
+    icon: 'grid-outline',
     allowedRoles: ['OWNER', 'MANAGER', 'STAFF'],
   },
   {
@@ -76,11 +153,18 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
-    id: 'earnings',
-    label: 'Earnings',
-    labelSw: 'Mapato',
-    icon: 'cash-outline',
-    allowedRoles: ['OWNER'],
+    id: 'reservations',
+    label: 'Reservations',
+    labelSw: 'Nafasi za Meza',
+    icon: 'calendar-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'STAFF'],
+  },
+  {
+    id: 'custom-meals',
+    label: 'Food requests',
+    labelSw: 'Vyakula Maalum',
+    icon: 'sparkles-outline',
+    allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
     id: 'analytics',
@@ -94,7 +178,7 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     label: 'Staff',
     labelSw: 'Wafanyakazi',
     icon: 'people-outline',
-    allowedRoles: ['OWNER'],
+    allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
     id: 'settings',
@@ -103,9 +187,20 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     icon: 'settings-outline',
     allowedRoles: ['OWNER', 'MANAGER'],
   },
+  {
+    id: 'help',
+    label: 'Help',
+    labelSw: 'Msaada',
+    icon: 'help-circle-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'STAFF'],
+  },
 ];
 
-export const RESTAURANT_MOBILE_PRIMARY = ['overview', 'orders', 'kitchen', 'menu'] as const;
+export const RESTAURANT_MOBILE_PRIMARY = ['overview', 'orders', 'menu', 'earnings', 'more'] as const;
+
+export function getPrimaryNavForRole(role: RestaurantRole): PrimaryNavItemConfig[] {
+  return PORTAL_PRIMARY_NAV.filter((item) => item.allowedRoles.includes(role));
+}
 
 export function getAllowedPortalTabs(role: RestaurantRole): RestaurantTab[] {
   return RESTAURANT_NAV_ITEMS.filter((item) => item.allowedRoles.includes(role)).map((item) => item.id);
@@ -119,7 +214,6 @@ export function resolveSafePortalTab(
     return requestedTab as RestaurantTab;
   }
   if (allowedTabs.includes('overview')) return 'overview';
-  if (allowedTabs.includes('kitchen')) return 'kitchen';
+  if (allowedTabs.includes('orders')) return 'orders';
   return allowedTabs[0] || 'orders';
 }
-

@@ -1,59 +1,20 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
-import { pickLocalized } from '../../i18n/translate';
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
+import { Radii } from '../../theme/radius';
 import { RestaurantRole } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
+import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
+import {
+  RestaurantTab,
+  getPrimaryNavForRole,
+} from '../../constants/restaurantPortal';
 
 export { RestaurantTab, NavItemConfig, RESTAURANT_NAV_ITEMS } from '../../constants/restaurantPortal';
-import { RestaurantTab, RESTAURANT_NAV_ITEMS, NavItemConfig } from '../../constants/restaurantPortal';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-import { translate } from '../../i18n/translate';
-export interface RestaurantNavGroup {
-  titleEn: string;
-  titleSw: string;
-  tabIds: RestaurantTab[];
-}
-
-export const RESTAURANT_NAV_GROUPS: RestaurantNavGroup[] = [
-  {
-    titleEn: 'OPERATIONS',
-    titleSw: 'UENDESHAJI',
-    tabIds: ['overview', 'orders', 'kitchen'],
-  },
-  {
-    titleEn: 'CATALOG',
-    titleSw: 'ORODHA YA VYAKULA',
-    tabIds: ['menu', 'custom-meals'],
-  },
-  {
-    titleEn: 'CUSTOMERS',
-    titleSw: 'WATEJA',
-    tabIds: ['reservations', 'reviews'],
-  },
-  {
-    titleEn: 'BUSINESS',
-    titleSw: 'BIASHARA & MAPATO',
-    tabIds: ['earnings', 'analytics'],
-  },
-  {
-    titleEn: 'TEAM & STORE',
-    titleSw: 'TIMU & DUKA',
-    tabIds: ['staff', 'settings'],
-  },
-];
 
 export interface RestaurantSidebarProps {
   activeTab: RestaurantTab;
@@ -62,6 +23,8 @@ export interface RestaurantSidebarProps {
   language?: 'en' | 'sw';
   orderBadgeCount?: number;
   kitchenBadgeCount?: number;
+  moneyBadgeCount?: number;
+  moreBadgeCount?: number;
   reservationBadgeCount?: number;
   compact?: boolean;
 }
@@ -73,244 +36,199 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
   language = 'en',
   orderBadgeCount = 0,
   kitchenBadgeCount = 0,
+  moneyBadgeCount = 0,
+  moreBadgeCount = 0,
   reservationBadgeCount = 0,
   compact = false,
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const items = getPrimaryNavForRole(userRole);
 
-  const itemMap = new Map<RestaurantTab, NavItemConfig>();
-  for (const item of RESTAURANT_NAV_ITEMS) {
-    if (item.allowedRoles.includes(userRole)) {
-      itemMap.set(item.id, item);
-    }
-  }
+  const resolvedMoreBadge = moreBadgeCount || reservationBadgeCount;
+  const resolvedOrdersBadge = orderBadgeCount + kitchenBadgeCount;
 
   return (
     <View
       style={[
         styles.sidebarContainer,
-        compact && { width: 72 },
-        {
-          backgroundColor: colors.sidebarBackground,
-          borderRightColor: colors.border,
-        },
+        compact && { width: 76 },
+        { backgroundColor: colors.sidebarBackground, borderRightColor: colors.border },
       ]}
     >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        {RESTAURANT_NAV_GROUPS.map((group, gIdx) => {
-          const groupItems = group.tabIds
-            .map((id) => itemMap.get(id))
-            .filter((item): item is NavItemConfig => Boolean(item));
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        {items.map((item) => {
+          const isActive = item.matchesTabs.includes(activeTab);
+          let badge = 0;
+          if (item.id === 'orders') badge = resolvedOrdersBadge;
+          if (item.id === 'earnings') badge = moneyBadgeCount;
+          if (item.id === 'more') badge = resolvedMoreBadge;
 
-          if (groupItems.length === 0) return null;
+          const label = translate(item.labelKey, language);
 
           return (
-            <View
-              key={group.titleEn}
+            <TouchableOpacity
+              key={item.id}
               style={[
-                styles.groupBlock,
-                gIdx > 0 && {
-                  paddingTop: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: colors.divider,
-                },
+                styles.navItem,
+                compact && styles.navItemCompact,
+                isActive && { backgroundColor: colors.navActiveBackground },
               ]}
+              onPress={() => onSelectTab(item.id)}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
+              accessibilityLabel={label}
             >
-              {!compact && (
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-                    {pickLocalized(language, group.titleEn, group.titleSw)}
-                  </Text>
-                </View>
-              )}
-
-              {groupItems.map((item) => {
-                const isActive = activeTab === item.id;
-                let badge = 0;
-                if (item.id === 'orders') badge = orderBadgeCount;
-                if (item.id === 'kitchen') badge = kitchenBadgeCount;
-                if (item.id === 'reservations') badge = reservationBadgeCount;
-
-                return (
-                  <TouchableOpacity
-                    key={item.id}
+              {isActive && <View style={[styles.activeBar, { backgroundColor: colors.primary }]} />}
+              <View style={[styles.navItemLeft, compact && styles.navItemLeftCompact]}>
+                <Ionicons
+                  name={item.icon}
+                  size={compact ? 22 : 20}
+                  color={isActive ? colors.primary : colors.navText}
+                  style={compact ? undefined : styles.navIcon}
+                />
+                {!compact ? (
+                  <Text
                     style={[
-                      styles.navItem,
-                      isActive && {
-                        backgroundColor: colors.navActiveBackground,
+                      styles.navLabel,
+                      {
+                        color: isActive ? colors.navActiveText : colors.navText,
+                        fontWeight: isActive ? '700' : '600',
                       },
                     ]}
-                    onPress={() => onSelectTab(item.id)}
-                    activeOpacity={0.75}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={pickLocalized(language, item.label, item.labelSw)}
+                    numberOfLines={1}
                   >
-                    {isActive && (
-                      <View
-                        style={[
-                          styles.activeBar,
-                          { backgroundColor: colors.primary },
-                        ]}
-                      />
-                    )}
-                    <View style={[styles.navItemLeft, compact && { justifyContent: 'center' }]}>
-                      <Ionicons
-                        name={item.icon}
-                        size={compact ? 22 : 18}
-                        color={isActive ? colors.primary : colors.navText}
-                        style={compact ? undefined : styles.navIcon}
-                      />
-                      {!compact && (
-                        <Text
-                          style={[
-                            styles.navLabel,
-                            {
-                              color: isActive ? colors.navActiveText : colors.navText,
-                              fontWeight: isActive ? '700' : '500',
-                            },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {pickLocalized(language, item.label, item.labelSw)}
-                        </Text>
-                      )}
-                    </View>
+                    {label}
+                  </Text>
+                ) : (
+                  <Text
+                    style={[
+                      styles.compactLabel,
+                      { color: isActive ? colors.primary : colors.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {label}
+                  </Text>
+                )}
+              </View>
 
-                    {badge > 0 && (
-                      <View
-                        style={[
-                          styles.badge,
-                          {
-                            backgroundColor: isActive
-                              ? colors.primary
-                              : colors.surfaceInteractive,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.badgeText,
-                            {
-                              color: isActive ? colors.card : colors.textSecondary,
-                            },
-                          ]}
-                        >
-                          {badge > 99 ? '99+' : badge}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+              {badge > 0 && (
+                <View
+                  style={[
+                    compact ? styles.compactBadge : styles.badge,
+                    { backgroundColor: isActive ? colors.primary : colors.accent },
+                  ]}
+                >
+                  <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
           );
         })}
       </ScrollView>
 
-      {/* Footer Role Notice */}
-      <View
-        style={[
-          styles.footer,
-          {
-            borderTopColor: colors.divider,
-            backgroundColor: colors.surfaceMuted,
-          },
-        ]}
-      >
-        <Text style={[styles.footerRoleText, { color: colors.textSecondary }]}>{translate("ui.lit.k255")}{' '}
-          <Text style={[styles.footerRoleBold, { color: colors.primary }]}>
-            {userRole}
-          </Text>
+      <View style={[styles.footer, { borderTopColor: colors.divider, backgroundColor: colors.surfaceMuted }]}>
+        <Text style={[styles.footerRoleText, { color: colors.textSecondary }]} numberOfLines={1}>
+          {compact ? userRole : `${translate('ui.lit.k255', language)} ${userRole}`}
         </Text>
-        <Text style={[styles.footerSecurityText, { color: colors.textMuted }]}>{translate("ui.lit.k180")}</Text>
       </View>
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  sidebarContainer: {
-    width: 240,
-    borderRightWidth: 1,
-    height: '100%',
-    justifyContent: 'space-between',
-  },
-  scrollContent: {
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-  },
-  groupBlock: {
-    marginBottom: 10,
-  },
-  sectionHeader: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginBottom: 2,
-  },
-  sectionTitle: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  navItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 44,
-    paddingHorizontal: 12,
-    borderRadius: 9,
-    marginBottom: 2,
-    position: 'relative',
-    ...Platform.select({
-      web: { cursor: 'pointer' } as any,
-    }),
-  },
-  activeBar: {
-    position: 'absolute',
-    left: 0,
-    top: 9,
-    bottom: 9,
-    width: 3,
-    borderTopRightRadius: 3,
-    borderBottomRightRadius: 3,
-  },
-  navItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  navIcon: {
-    marginRight: 10,
-  },
-  navLabel: {
-    fontSize: Typography.bodySmall.fontSize,
-  },
-  badge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  badgeText: {
-    fontSize: Typography.caption.fontSize,
-    fontWeight: '700',
-  },
-  footer: {
-    padding: Spacing.md,
-    borderTopWidth: 1,
-  },
-  footerRoleText: {
-    fontSize: Typography.caption.fontSize,
-  },
-  footerRoleBold: {
-    fontWeight: '700',
-  },
-  footerSecurityText: {
-    fontSize: Typography.caption.fontSize,
-    marginTop: 2,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    sidebarContainer: {
+      width: 224,
+      borderRightWidth: 1,
+      height: '100%',
+      justifyContent: 'space-between',
+    },
+    scrollContent: {
+      paddingVertical: Spacing.md,
+      paddingHorizontal: Spacing.sm,
+      gap: 4,
+    },
+    navItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: 46,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: Radii.md,
+      position: 'relative',
+    },
+    navItemCompact: {
+      flexDirection: 'column',
+      justifyContent: 'center',
+      paddingHorizontal: 6,
+      paddingVertical: 10,
+      minHeight: 58,
+    },
+    activeBar: {
+      position: 'absolute',
+      left: 0,
+      top: 8,
+      bottom: 8,
+      width: 3,
+      borderTopRightRadius: 3,
+      borderBottomRightRadius: 3,
+    },
+    navItemLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    navItemLeftCompact: {
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 4,
+    },
+    navIcon: {
+      marginRight: 10,
+    },
+    navLabel: {
+      fontSize: Typography.bodySmall.fontSize,
+    },
+    compactLabel: {
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '600',
+    },
+    badge: {
+      minWidth: 22,
+      height: 22,
+      borderRadius: Radii.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 6,
+    },
+    compactBadge: {
+      position: 'absolute',
+      top: 6,
+      right: 8,
+      minWidth: 18,
+      height: 18,
+      borderRadius: Radii.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 4,
+    },
+    badgeText: {
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '800',
+      color: colors.onPrimary,
+    },
+    footer: {
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderTopWidth: 1,
+      alignItems: 'center',
+    },
+    footerRoleText: {
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '700',
+    },
+  });

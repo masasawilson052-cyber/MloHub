@@ -86,6 +86,7 @@ import { runP26FinishingLayerSuite } from './p26FinishingLayer.test';
 import { runP30Phase2GapClosureSuite } from './p30Phase2GapClosure.test';
 import { runP31PortalFastRealtimeSuite } from './p31PortalFastRealtime.test';
 import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
+import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 
 
 let passed = 0;
@@ -956,6 +957,11 @@ async function runMasterTestSuite() {
   const p32Res = runP32OneTapAutoAcceptSuite();
   passed += p32Res.passed;
   failed += p32Res.failed;
+
+  // Prompt P3-3: Fewer tabs, role views & simple mode
+  const p33Res = await runP33SimpleModeFewerTabsSuite();
+  passed += p33Res.passed;
+  failed += p33Res.failed;
 
   // Final Results
   console.log('\n================================================================');

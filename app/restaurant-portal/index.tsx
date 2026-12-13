@@ -131,6 +131,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     if ((lazyTabs as readonly string[]).includes(activeTab)) void data.loadTab(activeTab as any);
   }, [activeTab, data.loadTab]);
 
+  // Simple mode also displays the Sold Out menu toggles — load menu lazily once when Simple mode is active
+  useEffect(() => {
+    if (data.portalSimpleMode && userRole !== 'CHEF') {
+      void data.loadTab('menu');
+    }
+  }, [data.portalSimpleMode, userRole, data.loadTab]);
+
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [isCategoryManagerVisible, setIsCategoryManagerVisible] = useState(false);
@@ -211,6 +218,10 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
     [data.branches, data.branchPrices, editingItem?.id]
   );
 
+  const isSimpleModeActive = Boolean(data.portalSimpleMode && userRole !== 'CHEF' && activeTab === 'overview');
+  const moneyBadgeCount = Number(data.tabCounts?.openDisputesCount ?? 0);
+  const moreBadgeCount = Number(data.tabCounts?.pendingReservations ?? 0) + Number(data.tabCounts?.openCustomMeals ?? 0);
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <RestaurantPortalHeader
@@ -268,14 +279,16 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
       />
 
       <View style={styles.workspaceRow}>
-        {isLargeScreen && (
-          <View style={[styles.sidebarWrapper, isTabletRail && { width: 72 }]}>
+        {!isSimpleModeActive && isLargeScreen && (
+          <View style={[styles.sidebarWrapper, isTabletRail && { width: 76 }]}>
             <RestaurantSidebar
               activeTab={activeTab}
               onSelectTab={setActiveTab}
               userRole={userRole}
               orderBadgeCount={data.pendingOrders.length}
               kitchenBadgeCount={data.kitchenOrders.length}
+              moneyBadgeCount={moneyBadgeCount}
+              moreBadgeCount={moreBadgeCount}
               language={language as any}
               compact={isTabletRail}
             />
@@ -284,31 +297,10 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
 
         <View style={styles.viewport}>
           {data.workspaceLoadError ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: colors.dangerSoft,
-                borderBottomWidth: 1,
-                borderBottomColor: colors.danger,
-                paddingHorizontal: Spacing.md,
-                paddingVertical: Spacing.sm,
-                gap: Spacing.sm,
-              }}
-            >
-              <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.danger }}>
-                {data.workspaceLoadError}
-              </Text>
-              <TouchableOpacity
-                onPress={() => void data.loadRestaurantWorkspace()}
-                style={{ backgroundColor: colors.danger, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radii.sm }}
-                accessibilityRole="button"
-                accessibilityLabel="Retry loading workspace"
-              >
-                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.onPrimary }}>
-                  {translate("restaurant.index.retry", language)}
-                </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.dangerSoft, borderBottomWidth: 1, borderBottomColor: colors.danger, paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, gap: Spacing.sm }}>
+              <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.danger }}>{data.workspaceLoadError}</Text>
+              <TouchableOpacity onPress={() => void data.loadRestaurantWorkspace()} style={{ backgroundColor: colors.danger, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radii.sm }} accessibilityRole="button" accessibilityLabel="Retry loading workspace">
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.onPrimary }}>{translate("restaurant.index.retry", language)}</Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -318,6 +310,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
             allowedTabs={allowedTabs}
             userRole={userRole}
             authUserId={authUser?.id || ''}
+            isSimpleModeActive={isSimpleModeActive}
             portalLang={portalLang}
             language={language}
             colors={colors}
@@ -327,25 +320,26 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
             org={org}
             acknowledgeOrder={orderAlerts.acknowledgeOrder}
             onSelectTab={setActiveTab}
-            onAddNewDish={() => {
-              setEditingItem(null);
-              setIsEditorVisible(true);
-            }}
-            onEditDish={(item) => {
-              setEditingItem(item);
-              setIsEditorVisible(true);
-            }}
+            onAddNewDish={() => { setEditingItem(null); setIsEditorVisible(true); }}
+            onEditDish={(item) => { setEditingItem(item); setIsEditorVisible(true); }}
             onOpenCategoriesManager={() => setIsCategoryManagerVisible(true)}
             onOpenStorefront={() => router.push(`/restaurant/${data.activeRestaurant.id}` as any)}
+            onOpenHelpCenter={() => router.push('/(tabs)/profile' as any)}
+            onToggleSimpleMode={(enabled) => {
+              void data.togglePortalSimpleMode(enabled);
+              if (enabled) setActiveTab('overview');
+            }}
           />
 
-          {!isLargeScreen && (
+          {!isSimpleModeActive && !isLargeScreen && (
             <RestaurantMobileNav
               activeTab={activeTab}
               onSelectTab={setActiveTab}
               userRole={userRole}
               orderBadgeCount={data.pendingOrders.length}
               kitchenBadgeCount={data.kitchenOrders.length}
+              moneyBadgeCount={moneyBadgeCount}
+              moreBadgeCount={moreBadgeCount}
               language={language as any}
             />
           )}

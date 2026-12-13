@@ -299,23 +299,24 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   console.log('\n--- Scenario 8: Mobile Navigation Structure ---');
 
   assert(
-    Array.isArray(RESTAURANT_MOBILE_PRIMARY) && RESTAURANT_MOBILE_PRIMARY.length === 4,
-    '8.1: RESTAURANT_MOBILE_PRIMARY contains exactly 4 tabs'
+    Array.isArray(RESTAURANT_MOBILE_PRIMARY) && RESTAURANT_MOBILE_PRIMARY.length === 5,
+    '8.1: RESTAURANT_MOBILE_PRIMARY contains exactly 5 places (P3-3)'
   );
   assert(
     RESTAURANT_MOBILE_PRIMARY[0] === 'overview' &&
     RESTAURANT_MOBILE_PRIMARY[1] === 'orders' &&
-    RESTAURANT_MOBILE_PRIMARY[2] === 'kitchen' &&
-    RESTAURANT_MOBILE_PRIMARY[3] === 'menu',
-    '8.2: Primary mobile tabs are [overview, orders, kitchen, menu]'
+    RESTAURANT_MOBILE_PRIMARY[2] === 'menu' &&
+    RESTAURANT_MOBILE_PRIMARY[3] === 'earnings' &&
+    RESTAURANT_MOBILE_PRIMARY[4] === 'more',
+    '8.2: Primary mobile tabs are [overview, orders, menu, earnings, more]'
   );
 
-  const mobileNavSource = fs.readFileSync(
-    path.join(rootDir, 'components', 'restaurant', 'RestaurantMobileNav.tsx'),
+  const moreHubSource = fs.readFileSync(
+    path.join(rootDir, 'components', 'restaurant', 'sections', 'PortalMoreHub.tsx'),
     'utf8'
   );
-  assert(mobileNavSource.includes('isMoreOpen'), '8.3: Mobile nav includes "More" modal sheet state');
-  assert(mobileNavSource.includes('secondaryItems'), '8.4: Secondary tabs render in "More" action sheet');
+  assert(moreHubSource.includes('portal.more.title'), '8.3: Portal includes dedicated "More" hub screen');
+  assert(moreHubSource.includes('portalSimpleMode'), '8.4: More hub includes Simple/Full mode switcher');
   assert(
     RESTAURANT_NAV_ITEMS.some((i) => i.id === 'custom-meals') &&
     RESTAURANT_NAV_ITEMS.some((i) => i.id === 'reservations') &&

@@ -162,10 +162,10 @@ export async function runRestaurantFinancePhase3Tests(): Promise<{ passed: numbe
   assert(
     Boolean(earningsNav) &&
       earningsNav!.allowedRoles.includes('OWNER') &&
-      !earningsNav!.allowedRoles.includes('MANAGER') &&
+      earningsNav!.allowedRoles.includes('MANAGER') &&
       !earningsNav!.allowedRoles.includes('CHEF') &&
       !earningsNav!.allowedRoles.includes('STAFF'),
-    '4.1: Earnings navigation tab is restricted strictly to OWNER (MANAGER, CHEF, STAFF blocked)'
+    '4.1: Money navigation tab is restricted to OWNER and MANAGER (CHEF and STAFF blocked)'
   );
   assert(
     Boolean(analyticsNav) &&

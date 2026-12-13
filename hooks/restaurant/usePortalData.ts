@@ -35,6 +35,8 @@ const EMPTY_COUNTS: PortalWorkspaceCounts = {
   openCustomMeals: 0,
   reviewsCount: 0,
   staffCount: 0,
+  openDisputesCount: 0,
+  onlineDevicesCount: 0,
 };
 
 export function usePortalData(initialRestaurant: RestaurantEntity, language: string) {
@@ -49,6 +51,9 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
   const [hasConfiguredHoursState, setHasConfiguredHoursState] = useState(false);
   const [launchReadiness, setLaunchReadiness] = useState<RestaurantLaunchReadiness | null>(null);
   const [launchReadinessLoading, setLaunchReadinessLoading] = useState(false);
+  const [portalSimpleMode, setPortalSimpleModeState] = useState<boolean>(false);
+  const [simpleModeDefaultReason, setSimpleModeDefaultReason] = useState<string | null>(null);
+  const simpleModeUserToggledRef = useRef<boolean>(false);
 
   const selectedBranchIdRef = useRef<string>('');
   const lastUpdatedAtRef = useRef<string | null>(null);
@@ -125,6 +130,10 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         setDomainOrders(ws.activeOrders);
         setDailyPerformance(ws.todaySummary);
         lastUpdatedAtRef.current = ws.lastUpdatedAt;
+        if (!simpleModeUserToggledRef.current) {
+          setPortalSimpleModeState(Boolean(ws.restaurant.portalSimpleMode));
+          setSimpleModeDefaultReason(ws.restaurant.simpleModeDefaultReason ?? null);
+        }
 
         // Pick default branch on first open WITHOUT triggering a second workspace load
         if (ws.branches.length > 0 && branchOverride === undefined && !selectedBranchIdRef.current) {
@@ -336,5 +345,16 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     syncActiveOrdersSince,
     refreshLaunchReadiness,
     handleFinanceDateFilterChange,
+    portalSimpleMode,
+    simpleModeDefaultReason,
+    togglePortalSimpleMode: async (enabled: boolean) => {
+      simpleModeUserToggledRef.current = true;
+      setPortalSimpleModeState(enabled);
+      try {
+        await PortalWorkspaceRepository.setPortalSimpleMode(activeRestaurant.id, enabled);
+      } catch (err) {
+        console.warn('[RestaurantPortal] Failed to persist portal simple mode:', err);
+      }
+    },
   };
 }

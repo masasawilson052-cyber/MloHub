@@ -16,6 +16,8 @@ export interface PortalWorkspaceCounts {
   openCustomMeals: number;
   reviewsCount: number;
   staffCount: number;
+  openDisputesCount: number;
+  onlineDevicesCount: number;
 }
 
 export interface PortalBranchSummary extends RestaurantBranch {
@@ -35,6 +37,10 @@ export interface PortalWorkspacePayload {
     name: string;
     slug?: string;
     cuisineType?: string;
+    businessType?: string | null;
+    portalSimpleMode: boolean;
+    portalSimpleModeOverride?: boolean | null;
+    simpleModeDefaultReason?: string | null;
     isOpen: boolean;
     isPublished: boolean;
     isVerified: boolean;
@@ -214,6 +220,10 @@ export class PortalWorkspaceRepository {
         name: String(r.name || ''),
         slug: r.slug ?? undefined,
         cuisineType: r.cuisine_type ?? undefined,
+        businessType: r.business_type ?? null,
+        portalSimpleMode: Boolean(r.portal_simple_mode),
+        portalSimpleModeOverride: r.portal_simple_mode_override ?? null,
+        simpleModeDefaultReason: r.simple_mode_default_reason ?? null,
         isOpen: Boolean(r.is_open),
         isPublished: Boolean(r.is_published),
         isVerified: Boolean(r.is_verified),
@@ -236,6 +246,8 @@ export class PortalWorkspaceRepository {
         openCustomMeals: Number(c.open_custom_meals ?? 0),
         reviewsCount: Number(c.reviews_count ?? 0),
         staffCount: Number(c.staff_count ?? 0),
+        openDisputesCount: Number(c.open_disputes_count ?? 0),
+        onlineDevicesCount: Number(c.online_devices_count ?? 0),
       },
       activeOrders: Array.isArray(data?.active_orders)
         ? data.active_orders.map(mapPortalOrderJson)
@@ -355,5 +367,21 @@ export class PortalWorkspaceRepository {
     });
     if (error) throw new Error(error.message || 'Failed to create test order');
     return { orderId: String(data?.order_id || ''), orderNumber: String(data?.order_number || '') };
+  }
+
+  public static async setPortalSimpleMode(
+    restaurantId: string,
+    enabled: boolean
+  ): Promise<{ success: boolean; portalSimpleMode: boolean }> {
+    if (!isSupabaseConfigured()) return { success: true, portalSimpleMode: enabled };
+    const { data, error } = await supabase.rpc('set_portal_simple_mode_secure', {
+      p_restaurant_id: restaurantId,
+      p_enabled: enabled,
+    });
+    if (error) throw new Error(error.message || 'Failed to update portal mode');
+    return {
+      success: Boolean(data?.success),
+      portalSimpleMode: Boolean(data?.portal_simple_mode),
+    };
   }
 }

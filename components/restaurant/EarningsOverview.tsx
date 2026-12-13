@@ -232,6 +232,7 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
     return transactions.filter((tx) => tx.paymentStatus === txFilter);
   }, [transactions, txFilter]);
 
+  const canSetupPayouts = userRole === 'OWNER';
   const tabItems: { key: FinanceSection; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
     { key: 'OVERVIEW', icon: 'pie-chart-outline', label: translate("restaurant.earningsOver.overview", language) },
     {
@@ -244,7 +245,9 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
       icon: 'briefcase-outline',
       label: translate("restaurant.earningsOver.settlements", language, { v0: settlements.length }),
     },
-    { key: 'PAYOUTS', icon: 'card-outline', label: translate("restaurant.earningsOver.payoutsDestinations", language) },
+    ...(canSetupPayouts
+      ? [{ key: 'PAYOUTS' as FinanceSection, icon: 'card-outline' as const, label: translate("restaurant.earningsOver.payoutsDestinations", language) }]
+      : []),
     {
       key: 'REFUNDS_DISPUTES',
       icon: 'shield-outline',

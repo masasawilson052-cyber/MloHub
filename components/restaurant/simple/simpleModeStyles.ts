@@ -1,0 +1,103 @@
+import { StyleSheet } from 'react-native';
+import { ThemeColors } from '../../../theme/palettes';
+import { Spacing } from '../../../theme/spacing';
+import { Radii } from '../../../theme/radius';
+import { Typography } from '../../../theme/typography';
+
+export const createSimpleModeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: { flex: 1 },
+    scroll: { flex: 1 },
+    content: {
+      padding: Spacing.md,
+      gap: Spacing.md,
+      maxWidth: 640,
+      width: '100%',
+      alignSelf: 'center',
+      paddingBottom: Spacing.xl,
+    },
+    todayStrip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+    },
+    todayText: { flex: 1, fontSize: Typography.body.fontSize, fontWeight: '700' },
+    modePill: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: Radii.full,
+      borderWidth: 1,
+    },
+    modePillText: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
+    shopCard: {
+      padding: Spacing.md,
+      borderRadius: Radii.lg,
+      borderWidth: 1.5,
+      gap: Spacing.sm,
+    },
+    shopInfo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+    shopTitle: { fontSize: Typography.H3.fontSize, fontWeight: '800' },
+    shopSub: { fontSize: Typography.bodySmall.fontSize, fontWeight: '600' },
+    bigBtn: {
+      minHeight: 56,
+      borderRadius: Radii.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      paddingHorizontal: Spacing.md,
+    },
+    bigBtnText: {
+      fontSize: Typography.body.fontSize,
+      fontWeight: '800',
+      color: colors.onPrimary,
+    },
+    section: { gap: Spacing.xs },
+    sectionTitle: { fontSize: Typography.H3.fontSize, fontWeight: '800' },
+    sectionHint: { fontSize: Typography.bodySmall.fontSize },
+    emptyCard: {
+      padding: Spacing.md,
+      borderRadius: Radii.md,
+      borderWidth: 1,
+      alignItems: 'center',
+    },
+    emptyText: { fontSize: Typography.body.fontSize, fontWeight: '600' },
+    orderCard: {
+      padding: Spacing.md,
+      borderRadius: Radii.lg,
+      borderWidth: 1.5,
+      gap: Spacing.sm,
+    },
+    orderHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    orderNumber: { fontSize: Typography.H3.fontSize, fontWeight: '800' },
+    orderTotal: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+    statusBadge: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+    itemLine: { fontSize: Typography.body.fontSize, fontWeight: '600' },
+    noteText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
+    soldOutCard: { borderRadius: Radii.lg, borderWidth: 1, overflow: 'hidden' },
+    dishRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: 56,
+      paddingHorizontal: Spacing.md,
+      gap: Spacing.sm,
+    },
+    dishName: { flex: 1, fontSize: Typography.body.fontSize, fontWeight: '700' },
+    availPill: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radii.full },
+    availPillText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+    moreBtn: {
+      minHeight: 56,
+      borderRadius: Radii.lg,
+      borderWidth: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: Spacing.md,
+    },
+    moreBtnText: { flex: 1, marginLeft: Spacing.sm, fontSize: Typography.body.fontSize, fontWeight: '800' },
+  });

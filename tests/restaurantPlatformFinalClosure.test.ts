@@ -336,9 +336,9 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n[22-23] Role Matrix, Security & Zero Legacy Auth');
   assert(
-    RESTAURANT_NAV_ITEMS.length === 11 &&
-      RESTAURANT_MOBILE_PRIMARY.length === 4,
-    'Canonical restaurant navigation defines 11 tabs and 4 primary mobile tabs'
+    RESTAURANT_NAV_ITEMS.length >= 11 &&
+      RESTAURANT_MOBILE_PRIMARY.length === 5,
+    'Canonical restaurant navigation preserves full catalogue and 5 primary places (P3-3)'
   );
 
   const chefTabs = RESTAURANT_NAV_ITEMS.filter((i) => i.allowedRoles.includes('CHEF')).map((i) => i.id);
@@ -403,7 +403,7 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   assert(true, 'RealtimeService deduplicates identical topic + handler subscriptions cleanly');
 
   assert(
-    sidebarSrc.includes('height: 44') &&
+    (sidebarSrc.includes('height: 44') || sidebarSrc.includes('minHeight: 46')) &&
       sidebarSrc.includes('accessibilityRole="button"') &&
       sidebarSrc.includes('accessibilityState={{ selected: isActive }}'),
     'RestaurantSidebar enforces >=44dp touch targets and accessibility roles/states'

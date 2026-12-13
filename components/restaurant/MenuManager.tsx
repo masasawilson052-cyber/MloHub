@@ -41,6 +41,7 @@ export interface MenuManagerProps {
   onVerifyFullMenu: () => Promise<void>;
   onVerifySingleDish: (itemId: string) => Promise<void>;
   onOpenCategoriesManager: () => void;
+  availabilityOnly?: boolean;
   language?: 'en' | 'sw';
 }
 
@@ -55,6 +56,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
   onVerifyFullMenu,
   onVerifySingleDish,
   onOpenCategoriesManager,
+  availabilityOnly = false,
   language = 'en',
 }) => {
   const { colors } = useTheme();
@@ -139,34 +141,43 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           ) : null}
         </View>
 
-        <View style={styles.topActionsRow}>
-          <TouchableOpacity
-            style={styles.categoriesBtn}
-            onPress={onOpenCategoriesManager}
-            accessibilityRole="button"
-          >
-            <Ionicons name="folder-outline" size={16} color={colors.textPrimary} />
-            <Text style={styles.categoriesBtnText}>
-              {translate("restaurant.menuManager.categories", language)}
+        {!availabilityOnly ? (
+          <View style={styles.topActionsRow}>
+            <TouchableOpacity
+              style={styles.categoriesBtn}
+              onPress={onOpenCategoriesManager}
+              accessibilityRole="button"
+            >
+              <Ionicons name="folder-outline" size={16} color={colors.textPrimary} />
+              <Text style={styles.categoriesBtnText}>
+                {translate("restaurant.menuManager.categories", language)}
+              </Text>
+            </TouchableOpacity>
+
+            <Button
+              title={isVerifyingFull ? 'Verifying...' : 'Verify Menu Freshness '}
+              onPress={handleFullMenuVerify}
+              loading={isVerifyingFull}
+              variant="outline"
+              size="sm"
+              style={styles.verifyMenuBtn}
+            />
+
+            <Button
+              title="+ Add New Dish"
+              onPress={onAddNewDish}
+              variant="primary"
+              size="sm"
+            />
+          </View>
+        ) : (
+          <View style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.primarySoft, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+            <Text style={{ flex: 1, fontSize: Typography.caption.fontSize, color: colors.textPrimary, fontWeight: '600' }}>
+              {translate('portal.chef.availabilityOnlyNotice', language)}
             </Text>
-          </TouchableOpacity>
-
-          <Button
-            title={isVerifyingFull ? 'Verifying...' : 'Verify Menu Freshness '}
-            onPress={handleFullMenuVerify}
-            loading={isVerifyingFull}
-            variant="outline"
-            size="sm"
-            style={styles.verifyMenuBtn}
-          />
-
-          <Button
-            title="+ Add New Dish"
-            onPress={onAddNewDish}
-            variant="primary"
-            size="sm"
-          />
-        </View>
+          </View>
+        )}
       </View>
 
       {/* Category Filter Chips */}
@@ -299,36 +310,38 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                   </View>
                 </View>
 
-                {/* Bottom Actions Row */}
-                <View style={styles.dishCardBottom}>
-                  <TouchableOpacity
-                    style={styles.verifyDishBtn}
-                    onPress={() => onVerifySingleDish(dish.id)}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
-                    <Text style={styles.verifyDishBtnText}>{translate("ui.lit.k313")}</Text>
-                  </TouchableOpacity>
-
-                  <View style={styles.rightCardActions}>
+                {/* Bottom Actions Row (hidden in Chef availability-only mode) */}
+                {!availabilityOnly && (
+                  <View style={styles.dishCardBottom}>
                     <TouchableOpacity
-                      style={styles.editBtn}
-                      onPress={() => onEditDish(dish)}
+                      style={styles.verifyDishBtn}
+                      onPress={() => onVerifySingleDish(dish.id)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="pencil-outline" size={15} color={colors.textSecondary} />
-                      <Text style={styles.editBtnText}>{translate("ui.lit.k099")}</Text>
+                      <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+                      <Text style={styles.verifyDishBtnText}>{translate("ui.lit.k313")}</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity accessibilityLabel="Action"
-                      style={styles.archiveBtn}
-                      onPress={() => setPendingArchiveDish(dish)}
-                      activeOpacity={0.8}
-                    >
-                      <Ionicons name="trash-outline" size={15} color={colors.error} />
-                    </TouchableOpacity>
+                    <View style={styles.rightCardActions}>
+                      <TouchableOpacity
+                        style={styles.editBtn}
+                        onPress={() => onEditDish(dish)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="pencil-outline" size={15} color={colors.textSecondary} />
+                        <Text style={styles.editBtnText}>{translate("ui.lit.k099")}</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity accessibilityLabel="Action"
+                        style={styles.archiveBtn}
+                        onPress={() => setPendingArchiveDish(dish)}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="trash-outline" size={15} color={colors.error} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
+                )}
               </View>
             );
           })

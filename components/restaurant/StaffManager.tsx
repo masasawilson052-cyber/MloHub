@@ -41,6 +41,7 @@ export interface StaffMember {
 export interface StaffManagerProps {
   staffList: StaffMember[];
   currentUserId: string;
+  userRole?: RestaurantRole;
   onInviteStaff?: (email: string, role: RestaurantRole, fullName: string) => Promise<void>;
   onChangeRole: (membershipId: string, newRole: RestaurantRole) => Promise<void>;
   onDeactivateStaff: (membershipId: string) => Promise<void>;
@@ -57,11 +58,14 @@ const ROLES: { role: RestaurantRole; label: string; desc: string }[] = [
 export const StaffManager: React.FC<StaffManagerProps> = ({
   staffList,
   currentUserId,
+  userRole = 'OWNER',
   onInviteStaff,
   onChangeRole,
   onDeactivateStaff,
   language = 'en',
 }) => {
+  const canManageOwnership = userRole === 'OWNER';
+  const assignableRoles = canManageOwnership ? ROLES : ROLES.filter((r) => r.role !== 'OWNER');
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { showToast } = useToast();
@@ -184,23 +188,25 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
                 <Text style={styles.rolePillText}>{member.role}</Text>
               </View>
 
-              <View style={styles.actionsRow}>
-                <TouchableOpacity
-                  style={styles.actionBtn}
-                  onPress={() => handleOpenEditRole(member)}
-                >
-                  <Text style={styles.actionBtnText}>{translate("ui.lit.k056")}</Text>
-                </TouchableOpacity>
-
-                {member.userId !== currentUserId && member.isActive && (
+              {(canManageOwnership || member.role !== 'OWNER') && (
+                <View style={styles.actionsRow}>
                   <TouchableOpacity
-                    style={[styles.actionBtn, { borderColor: colors.danger }]}
-                    onPress={() => handleDeactivate(member)}
+                    style={styles.actionBtn}
+                    onPress={() => handleOpenEditRole(member)}
                   >
-                    <Text style={[styles.actionBtnText, { color: colors.danger }]}>{translate("ui.lit.k078")}</Text>
+                    <Text style={styles.actionBtnText}>{translate("ui.lit.k056")}</Text>
                   </TouchableOpacity>
-                )}
-              </View>
+
+                  {member.userId !== currentUserId && member.isActive && (
+                    <TouchableOpacity
+                      style={[styles.actionBtn, { borderColor: colors.danger }]}
+                      onPress={() => handleDeactivate(member)}
+                    >
+                      <Text style={[styles.actionBtnText, { color: colors.danger }]}>{translate("ui.lit.k078")}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
             </View>
           </View>
         ))}
@@ -241,7 +247,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
 
             <Text style={styles.inputLabel}>{translate("ui.lit.k270")}</Text>
             <View style={styles.rolesRadioList}>
-              {ROLES.map((r) => (
+              {assignableRoles.map((r) => (
                 <TouchableOpacity
                   key={r.role}
                   style={[styles.roleOption, inviteRole === r.role && styles.roleOptionActive]}
@@ -287,7 +293,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
             </View>
 
             <View style={styles.rolesRadioList}>
-              {ROLES.map((r) => (
+              {assignableRoles.map((r) => (
                 <TouchableOpacity
                   key={r.role}
                   style={[styles.roleOption, selectedNewRole === r.role && styles.roleOptionActive]}
