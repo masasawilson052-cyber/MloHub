@@ -244,14 +244,14 @@ BEGIN
         (v_order_1, 'MLO-P40-001', v_cust_id, v_rest_a, v_branch_a, 'Takeaway', 'PENDING', 'PENDING', 11000, 0, 500, 11500, now(), now()),
         (v_order_2, 'MLO-P40-002', v_cust_id, v_rest_b, v_branch_b, 'Takeaway', 'PENDING', 'SUCCESS', 12000, 0, 500, 12500, now(), now());
 
-    INSERT INTO public.order_items (order_id, menu_item_id, item_name_snapshot, unit_price_tzs, quantity, total_price_tzs)
+    INSERT INTO public.order_items (order_id, menu_item_id, item_name, unit_price_tzs, quantity, total_price_tzs)
     VALUES
         (v_order_1, v_item_a1, 'Pilau A', 11000, 1, 11000),
         (v_order_2, v_item_b1, 'Pilau B', 12000, 1, 12000);
 
-    INSERT INTO public.payments (id, order_id, user_id, restaurant_id, amount_tzs, method_code, status, provider, merchant_reference, created_at, updated_at)
+    INSERT INTO public.payments (id, order_id, user_id, restaurant_id, amount_tzs, net_restaurant_payout_tzs, payment_method, phone_number, status, provider, merchant_reference, created_at, updated_at)
     VALUES
-        (v_pay_1, v_order_1, v_cust_id, v_rest_a, 11500, 'MPESA', 'PENDING', 'SELCOM', 'REF-P40-001', now(), now());
+        (v_pay_1, v_order_1, v_cust_id, v_rest_a, 11500, 11000, 'M_PESA'::public.payment_method_enum, '+255712000001', 'PENDING', 'SELCOM', 'REF-P40-001', now(), now());
 
     -- 4a. authenticated must be refused confirm_payment_webhook_rpc and maybe_auto_accept_order
     SET LOCAL ROLE authenticated;
@@ -351,17 +351,17 @@ BEGIN
         v_batch_1 UUID := gen_random_uuid();
         v_batch_2 UUID := gen_random_uuid();
     BEGIN
-        INSERT INTO public.financial_posting_batches (id, batch_type, entity_type, entity_id, idempotency_key, created_at)
+        INSERT INTO public.financial_posting_batches (id, batch_type, total_amount_tzs, is_balanced, idempotency_key, created_at)
         VALUES
-            (v_batch_1, 'ORDER_SETTLEMENT', 'ORDER', v_order_1, 'p40_settle_b1', v_mid_day),
-            (v_batch_2, 'REFUND_ADJUSTMENT', 'ORDER', v_order_1, 'p40_settle_b2', v_mid_day);
+            (v_batch_1, 'ORDER_SETTLEMENT', 10000, TRUE, 'p40_settle_b1', v_mid_day),
+            (v_batch_2, 'REFUND_ADJUSTMENT', 2000, TRUE, 'p40_settle_b2', v_mid_day);
 
         INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at)
         VALUES
-            (v_batch_1, 'ORDER_PAYMENT_CAPTURED', 'ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day),
-            (v_batch_1, 'RESTAURANT_PAYABLE_ACCRUED', 'ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'CREDIT', 'RESTAURANT_PAYABLE', v_mid_day),
-            (v_batch_2, 'REFUND_MERCHANT_CLAWBACK', 'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'DEBIT',  'RESTAURANT_PAYABLE', v_mid_day),
-            (v_batch_2, 'CUSTOMER_REFUND_ISSUED',   'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'CREDIT', 'REFUND_CLEARING',    v_mid_day);
+            (v_batch_1, 'PAYMENT_COLLECTION',       'ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day),
+            (v_batch_1, 'RESTAURANT_PAYABLE_CREDIT','ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day),
+            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'DEBIT',  'RESTAURANT_PAYABLE',  v_mid_day),
+            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'CREDIT', 'REFUND_PAYABLE',      v_mid_day);
     END;
 
     -- 6a. authenticated refused on run_daily_merchant_settlements_job
@@ -419,13 +419,52 @@ BEGIN
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
     PERFORM public.approve_merchant_settlement(v_settlement_id);
     RESET ROLE;
-    RAISE NOTICE 'PASS [6/7]: settlement calculation, daily job & approve_merchant_settlement (service_role/admin+AAL2/idempotent/refund-adjusted)';
+
+    -- 6d. calculate_merchant_settlement: anon & owner refused; admin+AAL2 calculates for Restaurant B
+    DECLARE
+        v_batch_b UUID := gen_random_uuid();
+    BEGIN
+        INSERT INTO public.financial_posting_batches (id, batch_type, total_amount_tzs, is_balanced, idempotency_key, created_at)
+        VALUES (v_batch_b, 'ORDER_SETTLEMENT', 12000, TRUE, 'p40_settle_b3', v_mid_day);
+
+        INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at)
+        VALUES
+            (v_batch_b, 'PAYMENT_COLLECTION',        'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day),
+            (v_batch_b, 'RESTAURANT_PAYABLE_CREDIT', 'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day);
+    END;
+
+    SET LOCAL ROLE anon;
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    v_failed := FALSE;
+    BEGIN
+        PERFORM public.calculate_merchant_settlement(v_rest_b, v_period_start, v_period_end);
+    EXCEPTION WHEN OTHERS THEN v_failed := TRUE; END;
+    RESET ROLE;
+    IF NOT v_failed THEN RAISE EXCEPTION 'FAIL: anon must be refused calculate_merchant_settlement'; END IF;
+
+    SET LOCAL ROLE authenticated;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_b, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+    v_failed := FALSE;
+    BEGIN
+        PERFORM public.calculate_merchant_settlement(v_rest_b, v_period_start, v_period_end);
+    EXCEPTION WHEN OTHERS THEN v_failed := TRUE; END;
+    RESET ROLE;
+    IF NOT v_failed THEN RAISE EXCEPTION 'FAIL: Owner B must be refused calculate_merchant_settlement'; END IF;
+
+    SET LOCAL ROLE authenticated;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+    v_res := public.calculate_merchant_settlement(v_rest_b, v_period_start, v_period_end);
+    RESET ROLE;
+    IF COALESCE((v_res->>'net_payable_tzs')::bigint, 0) <> 12000 THEN
+        RAISE EXCEPTION 'FAIL: calculate_merchant_settlement expected 12000 for Restaurant B, got %', v_res;
+    END IF;
+    RAISE NOTICE 'PASS [6/7]: calculate_merchant_settlement, run_daily_merchant_settlements_job & approve_merchant_settlement';
 
     -- ========================================================================
     -- TEST 7: approve_refund_secure
     -- ========================================================================
-    INSERT INTO public.refund_requests (id, order_id, payment_id, customer_user_id, restaurant_id, requested_amount_tzs, reason, status)
-    VALUES (v_refund_req, v_order_1, v_pay_1, v_cust_id, v_rest_a, 2000, 'P40 test missing item', 'PENDING');
+    INSERT INTO public.refund_requests (id, order_id, payment_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, reason_detail, status, requested_by)
+    VALUES (v_refund_req, v_order_1, v_pay_1, v_cust_id, v_rest_a, 2000, 'MISSING_ITEM', 'P40 test missing item', 'REQUESTED', v_cust_id);
 
     -- 7a. anon refused
     SET LOCAL ROLE anon;

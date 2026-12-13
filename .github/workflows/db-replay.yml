@@ -89,6 +89,18 @@ jobs:
             echo "=== Running SQL test: $f ==="
             psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$f"
           done
+          # Re-unschedule any cron jobs re-created by p0_2_cron.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "
+            DO \$\$
+            DECLARE r RECORD;
+            BEGIN
+              IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
+                FOR r IN SELECT jobid FROM cron.job LOOP
+                  PERFORM cron.unschedule(r.jobid);
+                END LOOP;
+              END IF;
+            END \$\$;
+          "
 
       - name: Run unit & contract test suite
         run: npm test
