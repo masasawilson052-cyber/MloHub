@@ -61,15 +61,15 @@ BEGIN
         (v_admin_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'p40.admin@test.local', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P40 SuperAdmin"}'::jsonb)
     ON CONFLICT (id) DO NOTHING;
 
-    INSERT INTO public.profiles (id, email, full_name, phone, role, admin_role)
+    INSERT INTO public.profiles (id, email, full_name, phone, role, roles)
     VALUES
-        (v_cust_id,  'p40.cust@test.local',   'P40 Customer',   '+255712000001', 'CUSTOMER', NULL),
-        (v_owner_a,  'p40.ownera@test.local', 'P40 Owner A',    '+255712000002', 'RESTAURANT_OWNER', NULL),
-        (v_mgr_a,    'p40.mgra@test.local',   'P40 Manager A',  '+255712000003', 'RESTAURANT_STAFF', NULL),
-        (v_chef_a,   'p40.chefa@test.local',  'P40 Chef A',     '+255712000004', 'RESTAURANT_STAFF', NULL),
-        (v_owner_b,  'p40.ownerb@test.local', 'P40 Owner B',    '+255712000005', 'RESTAURANT_OWNER', NULL),
-        (v_admin_id, 'p40.admin@test.local',  'P40 SuperAdmin', '+255712000006', 'SUPER_ADMIN', 'SUPER_ADMIN')
-    ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, admin_role = EXCLUDED.admin_role;
+        (v_cust_id,  'p40.cust@test.local',   'P40 Customer',   '+255712000001', 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum]),
+        (v_owner_a,  'p40.ownera@test.local', 'P40 Owner A',    '+255712000002', 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum]),
+        (v_mgr_a,    'p40.mgra@test.local',   'P40 Manager A',  '+255712000003', 'RESTAURANT_STAFF', ARRAY['RESTAURANT_STAFF'::public.user_role_enum]),
+        (v_chef_a,   'p40.chefa@test.local',  'P40 Chef A',     '+255712000004', 'RESTAURANT_STAFF', ARRAY['RESTAURANT_STAFF'::public.user_role_enum]),
+        (v_owner_b,  'p40.ownerb@test.local', 'P40 Owner B',    '+255712000005', 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum]),
+        (v_admin_id, 'p40.admin@test.local',  'P40 SuperAdmin', '+255712000006', 'SUPER_ADMIN',      ARRAY['SUPER_ADMIN'::public.user_role_enum])
+    ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, roles = EXCLUDED.roles;
 
     -- Restaurants A and B
     INSERT INTO public.restaurants (id, name, owner_user_id, is_open, is_published, is_verified, launched_at)
