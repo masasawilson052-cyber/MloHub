@@ -72,12 +72,13 @@ export function mapPortalOrderJson(row: any): Order {
         id: String(it.id ?? ''),
         orderId: String(row.id ?? ''),
         menuItemId: String(it.menu_item_id ?? ''),
-        dishName: String(it.dish_name ?? ''),
+        itemNameSnapshot: String(it.item_name_snapshot ?? it.dish_name ?? ''),
+        priceSnapshot: Number(it.unit_price_tzs ?? 0),
         quantity: Number(it.quantity ?? 1),
-        unitPriceTzs: Number(it.unit_price_tzs ?? 0),
-        lineTotalTzs: Number(it.line_total_tzs ?? 0),
+        subtotal: Number(it.total_price_tzs ?? it.line_total_tzs ?? Number(it.unit_price_tzs ?? 0) * Number(it.quantity ?? 1)),
         selectedModifiers: Array.isArray(it.selected_modifiers) ? it.selected_modifiers : [],
         specialNotes: it.special_notes ?? undefined,
+        createdAt: row.created_at || new Date().toISOString(),
       }))
     : [];
 

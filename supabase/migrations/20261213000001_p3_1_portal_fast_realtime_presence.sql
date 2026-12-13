@@ -160,7 +160,6 @@ AS $$
         'special_instructions', o.special_instructions,
         'delivery_address', o.delivery_address,
         'customer_name', COALESCE(
-            NULLIF(trim(o.customer_name), ''),
             (SELECT NULLIF(trim(p.full_name), '') FROM public.profiles p WHERE p.id = o.user_id),
             'Customer'
         ),
@@ -197,10 +196,10 @@ AS $$
                     jsonb_build_object(
                         'id', oi.id,
                         'menu_item_id', oi.menu_item_id,
-                        'dish_name', oi.dish_name,
+                        'item_name_snapshot', oi.item_name_snapshot,
                         'quantity', oi.quantity,
                         'unit_price_tzs', oi.unit_price_tzs,
-                        'line_total_tzs', oi.line_total_tzs,
+                        'total_price_tzs', oi.total_price_tzs,
                         'selected_modifiers', COALESCE(oi.selected_modifiers, '[]'::JSONB),
                         'special_notes', oi.special_notes
                     )
