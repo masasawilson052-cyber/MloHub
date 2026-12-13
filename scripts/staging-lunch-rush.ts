@@ -128,6 +128,27 @@ async function main() {
       }
       const orderId = String(created.order_id);
 
+      const createPayRes = await fetch(`${supabaseUrl}/functions/v1/create-payment`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          apikey: anonKey,
+        },
+        body: JSON.stringify({
+          orderId,
+          methodCode: 'MPESA',
+          paymentType: 'ORDER_FULL',
+          payerPhone: '+255712345678',
+          idempotencyKey: `pay_${idempotencyKey}`,
+        }),
+      });
+      const createPayJson: any = await createPayRes.json().catch(() => ({}));
+      if (!createPayRes.ok || !createPayJson?.payment?.id) {
+        throw new Error(`create-payment HTTP ${createPayRes.status}: ${JSON.stringify(createPayJson).slice(0, 160)}`);
+      }
+      const paymentId = String(createPayJson.payment.id);
+
       const payRes = await fetch(`${supabaseUrl}/functions/v1/staging-test-payment`, {
         method: 'POST',
         headers: {
@@ -135,7 +156,7 @@ async function main() {
           Authorization: `Bearer ${accessToken}`,
           apikey: anonKey,
         },
-        body: JSON.stringify({ order_id: orderId, outcome: 'SUCCESS' }),
+        body: JSON.stringify({ paymentId, orderId }),
       });
       if (!payRes.ok) {
         const body = await payRes.text();
