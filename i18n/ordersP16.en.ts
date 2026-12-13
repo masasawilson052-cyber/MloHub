@@ -54,6 +54,12 @@ export const ORDERS_P16_EN = {
   ordersSegmentBookings: 'Bookings',
   startCustomRequestCta: 'New custom request',
   startBookingCta: 'Browse restaurants to book',
+
+  // P2-1 Design Foundation (BannerHost & Gallery)
+  bannerMoreCount: '{count} more',
+  bannerShowLess: 'Show less',
+  devGalleryTitle: 'MloHub UI Gallery',
+  devGalleryBlocked: 'Component gallery is only available on staging and local builds.',
 } as const;
 
 export type OrdersP16Translations = Record<keyof typeof ORDERS_P16_EN, string>;

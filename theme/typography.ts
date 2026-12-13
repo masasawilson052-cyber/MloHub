@@ -1,30 +1,35 @@
 import type { TextStyle } from 'react-native';
 import { Colors } from './colors';
+import { FontFamilies } from './fonts';
 
-const baseFont =
-  typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent || '')
-    ? 'System'
-    : typeof navigator !== 'undefined' && /Android/.test(navigator.userAgent || '')
-    ? 'Roboto'
-    : 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const baseFont = FontFamilies.regular;
+const mediumFont = FontFamilies.medium;
+const semiBoldFont = FontFamilies.semiBold;
+const boldFont = FontFamilies.bold;
+
+export type CanonicalTypographyKey =
+  | 'display'
+  | 'title'
+  | 'heading'
+  | 'body'
+  | 'label'
+  | 'caption'
+  | 'price';
 
 export type SemanticTypographyKey =
+  | CanonicalTypographyKey
   | 'displayLarge'
   | 'displayMedium'
   | 'heading1'
   | 'heading2'
   | 'heading3'
   | 'bodyLarge'
-  | 'body'
   | 'bodyMedium'
   | 'bodySemiBold'
   | 'bodySmall'
-  | 'caption'
   | 'labelLarge'
-  | 'label'
   | 'labelSmall'
   | 'priceLarge'
-  | 'price'
   | 'metadata';
 
 export type LegacyTypographyKey =
@@ -45,8 +50,32 @@ export type LegacyTypographyKey =
 export type TypographyKey = SemanticTypographyKey | LegacyTypographyKey;
 
 const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
+  display: {
+    fontFamily: boldFont,
+    fontSize: 32,
+    lineHeight: 40,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+    letterSpacing: -0.6,
+  },
+  title: {
+    fontFamily: boldFont,
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+    letterSpacing: -0.3,
+  },
+  heading: {
+    fontFamily: semiBoldFont,
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    letterSpacing: -0.2,
+  },
   displayLarge: {
-    fontFamily: baseFont,
+    fontFamily: boldFont,
     fontSize: 32,
     lineHeight: 40,
     fontWeight: '700',
@@ -54,7 +83,7 @@ const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
     letterSpacing: -0.6,
   },
   displayMedium: {
-    fontFamily: baseFont,
+    fontFamily: boldFont,
     fontSize: 28,
     lineHeight: 34,
     fontWeight: '700',
@@ -62,7 +91,7 @@ const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
     letterSpacing: -0.4,
   },
   heading1: {
-    fontFamily: baseFont,
+    fontFamily: boldFont,
     fontSize: 24,
     lineHeight: 30,
     fontWeight: '700',
@@ -70,7 +99,7 @@ const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
     letterSpacing: -0.3,
   },
   heading2: {
-    fontFamily: baseFont,
+    fontFamily: semiBoldFont,
     fontSize: 20,
     lineHeight: 26,
     fontWeight: '600',
@@ -78,7 +107,7 @@ const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
     letterSpacing: -0.2,
   },
   heading3: {
-    fontFamily: baseFont,
+    fontFamily: semiBoldFont,
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '600',
@@ -99,14 +128,14 @@ const semanticStyles: Record<SemanticTypographyKey, TextStyle> = {
     color: Colors.textSecondary,
   },
   bodyMedium: {
-    fontFamily: baseFont,
+    fontFamily: mediumFont,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '500',
     color: Colors.textPrimary,
   },
   bodySemiBold: {
-    fontFamily: baseFont,
+    fontFamily: semiBoldFont,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '600',

@@ -7,10 +7,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
 
 export type IconButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'surface';
 
@@ -29,59 +27,48 @@ export const IconButton: React.FC<IconButtonProps> = ({
   icon,
   onPress,
   variant = 'ghost',
-  size = 44,
+  size = 48,
   disabled = false,
   loading = false,
   style,
   accessibilityLabel,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const hitSize = Math.max(48, size);
 
-  const getVariantStyle = (): ViewStyle => {
-    switch (variant) {
-      case 'primary':
-        return { backgroundColor: colors.primary };
-      case 'secondary':
-        return { backgroundColor: colors.primarySoft };
-      case 'surface':
-        return {
-          backgroundColor: colors.surfaceInteractive,
-          borderWidth: 1,
-          borderColor: colors.border,
-        };
-      case 'outline':
-        return {
-          backgroundColor: 'transparent',
-          borderWidth: 1.5,
-          borderColor: colors.borderStrong,
-        };
-      case 'ghost':
-      default:
-        return { backgroundColor: 'transparent' };
-    }
-  };
+  const variantStyle: ViewStyle =
+    variant === 'primary'
+      ? { backgroundColor: colors.primaryCta }
+      : variant === 'secondary'
+      ? { backgroundColor: colors.primarySoft }
+      : variant === 'surface'
+      ? { backgroundColor: colors.surfaceInteractive, borderWidth: 1, borderColor: colors.border }
+      : variant === 'outline'
+      ? { backgroundColor: colors.transparent, borderWidth: 1.5, borderColor: colors.borderStrong }
+      : { backgroundColor: colors.transparent };
 
   return (
     <TouchableOpacity
       style={[
         styles.base,
-        { width: size, height: size, borderRadius: size / 2 },
-        getVariantStyle(),
+        { width: hitSize, height: hitSize, borderRadius: hitSize / 2 },
+        variantStyle,
         disabled && styles.disabled,
         style,
       ]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
-      accessible={true}
+      accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
     >
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? colors.card : colors.primary}
+          color={variant === 'primary' ? colors.onPrimary : colors.primary}
         />
       ) : (
         icon
@@ -90,13 +77,15 @@ export const IconButton: React.FC<IconButtonProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-});
-let styles = createStyles(lightColors);
+const createStyles = (_colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: 48,
+      minHeight: 48,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+  });

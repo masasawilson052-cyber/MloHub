@@ -77,6 +77,7 @@ import { runP13SearchExploreTests } from './p13SearchExplore.test';
 import { runP14RestaurantPageTests } from './p14RestaurantPage.test';
 import { runP15PhoneAuthSuite } from './p15PhoneAuth.test';
 import { runP16DeclinesReminders4TabsSuite } from './p16DeclinesReminders4Tabs.test';
+import { runP21DesignFoundationSuite } from './p21DesignFoundation.test';
 
 
 let passed = 0;
@@ -902,6 +903,11 @@ async function runMasterTestSuite() {
   const p16Res = runP16DeclinesReminders4TabsSuite();
   passed += p16Res.passed;
   failed += p16Res.failed;
+
+  // Prompt P2-1: Design foundation (tokens, contrast, font, UI kit, Icon, BannerHost, /dev/ui)
+  const p21Res = runP21DesignFoundationSuite();
+  passed += p21Res.passed;
+  failed += p21Res.failed;
 
   // Final Results
   console.log('\n================================================================');

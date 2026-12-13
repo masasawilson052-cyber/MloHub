@@ -452,7 +452,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '900',
     color: colors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
+    fontFamily: undefined,
   },
   body: {
     fontSize: 14,

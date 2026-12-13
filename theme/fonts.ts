@@ -1,0 +1,21 @@
+/**
+ * Pure TypeScript font token definitions (Node/tsx-safe, zero react-native imports).
+ * Native/Web font asset loading lives in lib/loadFonts.ts.
+ */
+const IS_WEB = typeof document !== 'undefined';
+const WEB_FALLBACK = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+export const FontFamilies = {
+  regular: IS_WEB
+    ? `"PlusJakartaSans_400Regular", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_400Regular',
+  medium: IS_WEB
+    ? `"PlusJakartaSans_500Medium", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_500Medium',
+  semiBold: IS_WEB
+    ? `"PlusJakartaSans_600SemiBold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_600SemiBold',
+  bold: IS_WEB
+    ? `"PlusJakartaSans_700Bold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_700Bold',
+} as const;

@@ -1,6 +1,9 @@
 import '../lib/alertPolyfill';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import { MLOHUB_FONT_ASSETS } from '../lib/loadFonts';
+import { FontFamilies } from '../theme/fonts';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
@@ -35,6 +38,8 @@ function RootNavigationLayout() {
   const { isReady, hasCompletedOnboarding } = useMloHubDB();
   const { isAuthLoading, isAuthenticated, currentRole, activeWorkspace, user } = useAuth();
   const { isDark, resolvedMode, isThemeHydrated, colors } = useTheme();
+  const [fontsLoaded, fontError] = useFonts(MLOHUB_FONT_ASSETS);
+  const fontsReady = fontsLoaded || Boolean(fontError);
   const [splashFallbackReady, setSplashFallbackReady] = useState(Platform.OS === 'web');
 
   useEffect(() => {
@@ -48,7 +53,7 @@ function RootNavigationLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
-    if (isThemeHydrated) {
+    if (isThemeHydrated && fontsReady) {
       setSplashFallbackReady(true);
       SplashScreen.hideAsync().catch(() => {});
       return;
@@ -56,9 +61,9 @@ function RootNavigationLayout() {
     const timer = setTimeout(() => {
       setSplashFallbackReady(true);
       SplashScreen.hideAsync().catch(() => {});
-    }, 1200);
+    }, 1500);
     return () => clearTimeout(timer);
-  }, [isThemeHydrated]);
+  }, [isThemeHydrated, fontsReady]);
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -69,9 +74,10 @@ function RootNavigationLayout() {
       if (document.body) {
         document.body.style.backgroundColor = colors.appBackground;
         document.body.style.color = colors.textPrimary;
+        document.body.style.fontFamily = FontFamilies.regular;
       }
     }
-  }, [resolvedMode, colors]);
+  }, [resolvedMode, colors, fontsLoaded]);
 
   useEffect(() => {
     if (!isReady || isAuthLoading || (!isThemeHydrated && !splashFallbackReady)) return;

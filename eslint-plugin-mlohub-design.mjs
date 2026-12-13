@@ -1,0 +1,137 @@
+/**
+ * Custom ESLint plugin enforcing Prompt P2-1 design foundation rules across
+ * app/, components/, and hooks/:
+ *   1. mlohub-design/no-hex-color        — no hex colours outside theme/
+ *   2. mlohub-design/no-numeric-fontsize — no numeric fontSize outside theme/
+ *   3. mlohub-design/no-emoji-jsx        — no emoji characters in JSX text
+ *   4. mlohub-design/no-language-ternary — no `language === 'sw'` ternaries (use t())
+ *   5. mlohub-design/touchable-a11y      — touchables need accessibilityLabel or visible text
+ */
+
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const EMOJI_RE = /\p{Extended_Pictographic}/u;
+
+function hasVisibleTextChild(node) {
+  if (!node || !Array.isArray(node.children)) return false;
+  for (const child of node.children) {
+    if (child.type === 'JSXText' && child.value.trim().length > 0) return true;
+    if (child.type === 'JSXExpressionContainer') return true;
+    if (child.type === 'JSXElement') {
+      const name = child.openingElement?.name?.name;
+      if (name === 'Text' || name === 'Animated.Text') return true;
+      if (hasVisibleTextChild(child)) return true;
+    }
+  }
+  return false;
+}
+
+export default {
+  meta: {
+    name: 'eslint-plugin-mlohub-design',
+    version: '1.0.0',
+  },
+  rules: {
+    'no-hex-color': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          Literal(node) {
+            if (typeof node.value === 'string' && HEX_COLOR_RE.test(node.value.trim())) {
+              context.report({
+                node,
+                message: `Hard-coded hex colour "${node.value}" is forbidden outside theme/. Use theme tokens (useTheme / useThemedStyles).`,
+              });
+            }
+          },
+        };
+      },
+    },
+
+    'no-numeric-fontsize': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          Property(node) {
+            const keyName =
+              node.key?.type === 'Identifier'
+                ? node.key.name
+                : node.key?.type === 'Literal'
+                ? String(node.key.value)
+                : '';
+            if (
+              keyName === 'fontSize' &&
+              node.value?.type === 'Literal' &&
+              typeof node.value.value === 'number'
+            ) {
+              context.report({
+                node,
+                message: `Numeric fontSize (${node.value.value}) is forbidden outside theme/. Use Typography tokens.`,
+              });
+            }
+          },
+        };
+      },
+    },
+
+    'no-emoji-jsx': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          JSXText(node) {
+            if (typeof node.value === 'string' && EMOJI_RE.test(node.value)) {
+              context.report({
+                node,
+                message: 'Emoji characters are forbidden in JSX text. Use <Icon name="..." /> from components/ui.',
+              });
+            }
+          },
+        };
+      },
+    },
+
+    'no-language-ternary': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          ConditionalExpression(node) {
+            const test = node.test;
+            if (test?.type !== 'BinaryExpression') return;
+            if (test.operator !== '===' && test.operator !== '!==') return;
+            const leftIsLang = test.left?.type === 'Identifier' && test.left.name === 'language';
+            const rightIsSw = test.right?.type === 'Literal' && (test.right.value === 'sw' || test.right.value === 'en');
+            const rightIsLang = test.right?.type === 'Identifier' && test.right.name === 'language';
+            const leftIsSw = test.left?.type === 'Literal' && (test.left.value === 'sw' || test.left.value === 'en');
+            if ((leftIsLang && rightIsSw) || (rightIsLang && leftIsSw)) {
+              context.report({
+                node,
+                message: "Avoid inline `language === 'sw'` ternaries. Use t('...') with i18n keys instead.",
+              });
+            }
+          },
+        };
+      },
+    },
+
+    'touchable-a11y': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          JSXElement(node) {
+            const tag = node.openingElement?.name?.name;
+            if (tag !== 'TouchableOpacity' && tag !== 'Pressable') return;
+            const attrs = node.openingElement.attributes || [];
+            const hasA11yLabel = attrs.some(
+              (a) => a.type === 'JSXAttribute' && a.name?.name === 'accessibilityLabel'
+            );
+            if (!hasA11yLabel && !hasVisibleTextChild(node)) {
+              context.report({
+                node: node.openingElement,
+                message: `<${tag}> without visible text must provide an accessibilityLabel.`,
+              });
+            }
+          },
+        };
+      },
+    },
+  },
+};

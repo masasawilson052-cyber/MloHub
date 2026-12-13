@@ -56,4 +56,10 @@ export const ORDERS_P16_SW: OrdersP16Translations = {
   ordersSegmentBookings: 'Meza',
   startCustomRequestCta: 'Omba chakula maalum',
   startBookingCta: 'Chagua mgahawa wa kuweka meza',
+
+  // Msingi wa Muundo P2-1 (BannerHost & Galari)
+  bannerMoreCount: 'Nyingine {count}',
+  bannerShowLess: 'Ficha',
+  devGalleryTitle: 'Galari ya Vipengele vya MloHub',
+  devGalleryBlocked: 'Galari ya vipengele inapatikana kwenye majaribio pekee.',
 };

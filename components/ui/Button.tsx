@@ -10,13 +10,19 @@ import {
 } from 'react-native';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
+import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
 
-import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
-
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'destructive'
+  | 'outline'
+  | 'ghost'
+  | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -48,114 +54,72 @@ export const Button: React.FC<ButtonProps> = ({
   accessibilityLabel,
   fullWidth = false,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
-  const getContainerStyle = (): ViewStyle[] => {
-    const stylesList: ViewStyle[] = [styles.base];
+  const containerStyle: ViewStyle[] = [styles.base];
+  if (fullWidth) containerStyle.push(styles.fullWidth);
 
-    if (fullWidth) stylesList.push(styles.fullWidth);
+  if (size === 'sm') containerStyle.push(styles.sizeSm);
+  else if (size === 'lg') containerStyle.push(styles.sizeLg);
+  else containerStyle.push(styles.sizeMd);
 
-    switch (size) {
-      case 'sm':
-        stylesList.push(styles.sizeSm);
-        break;
-      case 'lg':
-        stylesList.push(styles.sizeLg);
-        break;
-      case 'md':
-      default:
-        stylesList.push(styles.sizeMd);
-        break;
-    }
+  switch (variant) {
+    case 'secondary':
+      containerStyle.push(styles.variantSecondary);
+      break;
+    case 'outline':
+      containerStyle.push(styles.variantOutline);
+      break;
+    case 'tertiary':
+    case 'ghost':
+      containerStyle.push(styles.variantTertiary);
+      break;
+    case 'destructive':
+    case 'danger':
+      containerStyle.push(styles.variantDestructive);
+      break;
+    case 'primary':
+    default:
+      containerStyle.push(styles.variantPrimary);
+      break;
+  }
 
-    switch (variant) {
-      case 'secondary':
-        stylesList.push({
-          backgroundColor: colors.surfaceInteractive,
-          borderWidth: 1,
-          borderColor: colors.border,
-        });
-        break;
-      case 'outline':
-        stylesList.push({
-          backgroundColor: 'transparent',
-          borderWidth: 1.5,
-          borderColor: colors.primary,
-        });
-        break;
-      case 'ghost':
-        stylesList.push({ backgroundColor: 'transparent' });
-        break;
-      case 'danger':
-        stylesList.push({ backgroundColor: colors.danger });
-        break;
-      case 'primary':
-      default:
-        stylesList.push({ backgroundColor: colors.primaryCta });
-        break;
-    }
+  if (disabled || loading) containerStyle.push(styles.disabled);
 
-    if (disabled || loading) {
-      stylesList.push(styles.disabled);
-    }
-
-    return stylesList;
-  };
-
-  const getTextStyle = (): TextStyle[] => {
-    const stylesList: TextStyle[] = [styles.textBase];
-
-    switch (size) {
-      case 'sm':
-        stylesList.push(styles.textSm);
-        break;
-      case 'lg':
-        stylesList.push(styles.textLg);
-        break;
-      case 'md':
-      default:
-        stylesList.push(styles.textMd);
-        break;
-    }
-
-    switch (variant) {
-      case 'secondary':
-        stylesList.push({ color: colors.textPrimary });
-        break;
-      case 'outline':
-        stylesList.push({ color: colors.primary });
-        break;
-      case 'ghost':
-        stylesList.push({ color: colors.primary });
-        break;
-      case 'danger':
-        stylesList.push({ color: colors.onPrimary });
-        break;
-      case 'primary':
-      default:
-        stylesList.push({ color: colors.onPrimary });
-        break;
-    }
-
-    if (disabled) {
-      stylesList.push({ color: colors.textMuted });
-    }
-
-    return stylesList;
-  };
+  const textStyleList: TextStyle[] = [
+    size === 'sm' ? styles.textSm : size === 'lg' ? styles.textLg : styles.textMd,
+  ];
+  switch (variant) {
+    case 'secondary':
+      textStyleList.push({ color: colors.textPrimary });
+      break;
+    case 'outline':
+    case 'tertiary':
+    case 'ghost':
+      textStyleList.push({ color: colors.primary });
+      break;
+    case 'destructive':
+    case 'danger':
+    case 'primary':
+    default:
+      textStyleList.push({ color: colors.onPrimary });
+      break;
+  }
+  if (disabled) textStyleList.push({ color: colors.textMuted });
 
   const spinnerColor =
-    variant === 'outline' || variant === 'ghost' || variant === 'secondary'
+    variant === 'outline' || variant === 'ghost' || variant === 'tertiary' || variant === 'secondary'
       ? colors.primary
-      : colors.card;
+      : colors.onPrimary;
 
   return (
     <TouchableOpacity
-      style={[getContainerStyle(), style]}
+      style={[containerStyle, style]}
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.8}
-      accessible={true}
+      accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
     >
@@ -166,12 +130,8 @@ export const Button: React.FC<ButtonProps> = ({
           {icon && iconPosition === 'left' ? <>{icon}</> : null}
           <Text
             style={[
-              getTextStyle(),
-              icon
-                ? iconPosition === 'left'
-                  ? styles.iconLeftMargin
-                  : styles.iconRightMargin
-                : null,
+              textStyleList,
+              icon ? (iconPosition === 'left' ? styles.iconLeftMargin : styles.iconRightMargin) : null,
               textStyle,
             ]}
           >
@@ -184,53 +144,36 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    minHeight: 48,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  sizeSm: {
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    minHeight: 38,
-  },
-  sizeMd: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    minHeight: 48,
-  },
-  sizeLg: {
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.xl,
-    minHeight: 54,
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-  textBase: {
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  textSm: {
-    fontSize: 13,
-  },
-  textMd: {
-    fontSize: 15,
-  },
-  textLg: {
-    fontSize: 16,
-  },
-  iconLeftMargin: {
-    marginLeft: Spacing.xs,
-  },
-  iconRightMargin: {
-    marginRight: Spacing.xs,
-  },
-});
-let styles = createStyles(lightColors);
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: Radii.md,
+      minHeight: 44,
+    },
+    fullWidth: { width: '100%' },
+    sizeSm: { paddingVertical: Spacing.xs, paddingHorizontal: Spacing.md, minHeight: 44 },
+    sizeMd: { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.lg, minHeight: 48 },
+    sizeLg: { paddingVertical: Spacing.md, paddingHorizontal: Spacing.xl, minHeight: 52 },
+    variantPrimary: { backgroundColor: colors.primaryCta },
+    variantSecondary: {
+      backgroundColor: colors.surfaceInteractive,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    variantOutline: {
+      backgroundColor: colors.transparent,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+    },
+    variantTertiary: { backgroundColor: colors.transparent },
+    variantDestructive: { backgroundColor: colors.danger },
+    disabled: { opacity: 0.55 },
+    textSm: { ...Typography.labelLarge, textAlign: 'center' },
+    textMd: { ...Typography.bodySemiBold, textAlign: 'center' },
+    textLg: { ...Typography.heading3, textAlign: 'center' },
+    iconLeftMargin: { marginLeft: Spacing.xs },
+    iconRightMargin: { marginRight: Spacing.xs },
+  });

@@ -168,16 +168,16 @@ export const lightColors: ThemeColors = {
   borderStrong: '#D6D9D5',
   divider: '#ECEDEA',
 
-  // Typography
+  // Typography (WCAG AA >= 4.5:1 on white & warm ivory surfaces)
   textPrimary: '#172033',
-  textSecondary: '#566174',
-  textMuted: '#647080',
+  textSecondary: '#4E596C',
+  textMuted: '#5E6A7A',
   textInverse: '#FFFFFF',
 
   // Inputs
   inputBackground: '#F7F7F5',
   inputBorder: '#DDE0DC',
-  inputPlaceholder: '#647080',
+  inputPlaceholder: '#5E6A7A',
 
   // Brand
   primary: '#FF541F',
@@ -186,17 +186,17 @@ export const lightColors: ThemeColors = {
   primaryCta: '#D63D0F',
   primarySoft: '#FFF0E9',
 
-  // Semantic
-  success: '#16A34A',
+  // Semantic (WCAG AA >= 4.5:1 for text on white)
+  success: '#15803D',
   successSoft: '#EAF8EF',
 
-  warning: '#D97706',
+  warning: '#B45309',
   warningSoft: '#FFF6DF',
 
-  danger: '#DC2626',
+  danger: '#C81E1E',
   dangerSoft: '#FDECEC',
 
-  info: '#2563EB',
+  info: '#1D4ED8',
   infoSoft: '#EBF2FF',
 
   // Focus

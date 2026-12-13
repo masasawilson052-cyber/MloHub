@@ -290,7 +290,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: 22,
     fontWeight: '900',
     color: colors.textPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
+    fontFamily: undefined,
   },
   restaurantName: {
     fontSize: 13,
