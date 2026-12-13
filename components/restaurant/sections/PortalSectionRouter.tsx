@@ -231,6 +231,9 @@ export const PortalSectionRouter: React.FC<Props> = ({
         <MenuManager
           items={data.menuItems}
           categories={data.categories}
+          branchId={data.selectedBranchId || data.branches[0]?.id}
+          pricesConfirmedAt={data.activeBranchObj?.pricesConfirmedAt}
+          onMenuReload={() => data.loadTab('menu', true)}
           onAddNewDish={onAddNewDish}
           onEditDish={onEditDish}
           onArchiveDish={orderMenu.handleArchiveDish}

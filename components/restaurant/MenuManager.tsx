@@ -1,38 +1,28 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { pickLocalized } from '../../i18n/translate';
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Image,
-} from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../../theme/colors';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Shadows } from '../../theme/shadows';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized, translate } from '../../i18n/translate';
 import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { MenuItem, MenuCategory } from '../../types/domain';
 import { Button } from '../ui/Button';
-import { ConfirmSheet } from '../ui/ConfirmSheet';
 import { FreshnessBadge } from '../ui/FreshnessBadge';
 import { EmptyState } from '../ui/EmptyState';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
-
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './menu/menuManagerStyles';
-import { translate } from '../../i18n/translate';
+import { MenuCompletenessCard } from './menu/MenuCompletenessCard';
+import { MenuOperationsModals } from './menu/MenuOperationsModals';
+import { MenuOperationsRepository } from '../../repositories/menuOperations.repository';
 
 export interface MenuManagerProps {
   items: MenuItem[];
   categories: MenuCategory[];
+  branchId?: string;
+  pricesConfirmedAt?: string | null;
+  onMenuReload?: () => Promise<void>;
   onAddNewDish: () => void;
   onEditDish: (item: MenuItem) => void;
   onArchiveDish: (itemId: string) => Promise<void>;
@@ -48,6 +38,9 @@ export interface MenuManagerProps {
 export const MenuManager: React.FC<MenuManagerProps> = ({
   items,
   categories,
+  branchId,
+  pricesConfirmedAt,
+  onMenuReload,
   onAddNewDish,
   onEditDish,
   onArchiveDish,
@@ -68,6 +61,9 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [isVerifyingFull, setIsVerifyingFull] = useState(false);
   const [pendingArchiveDish, setPendingArchiveDish] = useState<MenuItem | null>(null);
+  const [soldOutTarget, setSoldOutTarget] = useState<MenuItem | null>(null);
+  const [bulkPriceOpen, setBulkPriceOpen] = useState(false);
+  const [savingBulkPrices, setSavingBulkPrices] = useState(false);
 
   const filteredItems = items.filter((item) => {
     if (selectedCategory !== 'ALL' && item.categoryId !== selectedCategory) {
@@ -238,9 +234,21 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
             >
               <Text style={[styles.bulkBtnText, { color: colors.danger }]}>{translate("ui.lit.k173")}</Text>
             </TouchableOpacity>
+            {!availabilityOnly && branchId ? (
+              <TouchableOpacity
+                style={[styles.bulkBtn, { backgroundColor: colors.primarySoft }]}
+                onPress={() => setBulkPriceOpen(true)}
+              >
+                <Text style={[styles.bulkBtnText, { color: colors.primary }]}>{translate('portal.menu.bulkPricesBtn', language)}</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </View>
       )}
+
+      {!availabilityOnly ? (
+        <MenuCompletenessCard items={items} pricesConfirmedAt={pricesConfirmedAt} language={language} />
+      ) : null}
 
       {/* Dishes List */}
       <ScrollView
@@ -297,10 +305,10 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                   <View style={styles.priceActionCol}>
                     <Text style={styles.priceText}>{formatTzs(dish.basePrice || dish.priceTzs)}</Text>
 
-                    {/* Quick Availability Toggle */}
+                    {/* Quick Availability Toggle -> opens duration sheet when branchId present */}
                     <TouchableOpacity
                       style={[styles.availPill, dish.isAvailable ? styles.availOn : styles.availOff]}
-                      onPress={() => onToggleAvailability(dish.id, !dish.isAvailable)}
+                      onPress={() => (branchId ? setSoldOutTarget(dish) : void onToggleAvailability(dish.id, !dish.isAvailable))}
                       activeOpacity={0.8}
                     >
                       <Text style={[styles.availText, dish.isAvailable ? styles.availTextOn : styles.availTextOff]}>
@@ -323,6 +331,19 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                     </TouchableOpacity>
 
                     <View style={styles.rightCardActions}>
+                      <TouchableOpacity
+                        style={styles.editBtn}
+                        onPress={() => {
+                          void MenuOperationsRepository.duplicateMenuItem(dish.id)
+                            .then(() => { showToast({ message: translate('portal.menu.duplicatedToast', language), type: 'success' }); return onMenuReload?.(); })
+                            .catch((err: any) => showToast({ message: err?.message || t('portalErrorTitle'), type: 'error' }));
+                        }}
+                        activeOpacity={0.8}
+                      >
+                        <Ionicons name="copy-outline" size={15} color={colors.textSecondary} />
+                        <Text style={styles.editBtnText}>{translate('portal.menu.duplicate', language)}</Text>
+                      </TouchableOpacity>
+
                       <TouchableOpacity
                         style={styles.editBtn}
                         onPress={() => onEditDish(dish)}
@@ -348,19 +369,24 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
         )}
       </ScrollView>
 
-      <ConfirmSheet
-        visible={Boolean(pendingArchiveDish)}
-        title={t('portalMenuArchiveTitle')}
-        message={t('portalMenuArchiveMsg')}
-        confirmLabel={t('portalArchive')}
-        cancelLabel={t('portalCancel')}
-        confirmVariant="danger"
-        onCancel={() => setPendingArchiveDish(null)}
-        onConfirm={() => {
-          const target = pendingArchiveDish;
-          setPendingArchiveDish(null);
-          if (target) void onArchiveDish(target.id);
-        }}
+      <MenuOperationsModals
+        branchId={branchId}
+        items={items}
+        selectedItemIds={selectedItemIds}
+        soldOutTarget={soldOutTarget}
+        pendingArchiveDish={pendingArchiveDish}
+        bulkPriceOpen={bulkPriceOpen}
+        savingBulkPrices={savingBulkPrices}
+        language={language}
+        onCloseSoldOut={() => setSoldOutTarget(null)}
+        onCancelArchive={() => setPendingArchiveDish(null)}
+        onConfirmArchive={onArchiveDish}
+        onCloseBulkPrice={() => setBulkPriceOpen(false)}
+        onSetSavingBulkPrices={setSavingBulkPrices}
+        onClearSelection={() => setSelectedItemIds([])}
+        onReload={onMenuReload}
+        showToast={showToast}
+        t={t}
       />
     </View>
   );

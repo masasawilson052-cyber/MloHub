@@ -19,9 +19,10 @@ export interface SimplePauseSheetProps {
 
 const REASON_OPTIONS = [
   { key: 'BUSY', labelKey: 'portal.simple.reasonBusy' },
-  { key: 'OUT_OF_STOCK', labelKey: 'portal.simple.reasonStock' },
-  { key: 'SHORT_BREAK', labelKey: 'portal.simple.reasonBreak' },
   { key: 'CLOSING_EARLY', labelKey: 'portal.simple.reasonClosing' },
+  { key: 'NO_POWER', labelKey: 'portal.pause.noPower' },
+  { key: 'NO_GAS', labelKey: 'portal.pause.noGas' },
+  { key: 'STAFF_SHORTAGE', labelKey: 'portal.pause.staff' },
 ] as const;
 
 const DURATION_OPTIONS = [

@@ -16,6 +16,7 @@ import { SettingsStatusAndInfoSection } from './settings/SettingsStatusAndInfoSe
 import { SettingsMediaSection } from './settings/SettingsMediaSection';
 import { SettingsHoursSection } from './settings/SettingsHoursSection';
 import { SettingsOrderSection } from './settings/SettingsOrderSection';
+import { BranchScheduleOverridesPanel } from './settings/BranchScheduleOverridesPanel';
 import { translate } from '../../i18n/translate';
 
 export type OperatingOverride = 'OPEN' | 'BUSY' | 'PAUSED' | 'CLOSED';
@@ -291,6 +292,10 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         onToggleDayOpen={toggleDayOpen}
         onSaveHoursOnly={handleSaveHoursOnly}
       />
+
+      {activeBranchId ? (
+        <BranchScheduleOverridesPanel branchId={activeBranchId} language={language} />
+      ) : null}
 
       <Button
         title={isSaving ? 'Saving Changes...' : 'Save All Settings'}

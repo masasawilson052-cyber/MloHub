@@ -88,6 +88,7 @@ import { runP31PortalFastRealtimeSuite } from './p31PortalFastRealtime.test';
 import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
 import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
+import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 
 
 let passed = 0;
@@ -968,6 +969,11 @@ async function runMasterTestSuite() {
   const p34Res = await runP34ServerNumbersTruthSuite();
   passed += p34Res.passed;
   failed += p34Res.failed;
+
+  // Prompt P3-5: Menu, sold-out durations, bulk audited prices & schedule overrides
+  const p35Res = await runP35MenuStockHoursSuite();
+  passed += p35Res.passed;
+  failed += p35Res.failed;
 
   // Final Results
   console.log('\n================================================================');
