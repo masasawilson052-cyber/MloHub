@@ -294,6 +294,42 @@ export class PortalWorkspaceRepository {
     return data;
   }
 
+  public static async updatePrinterSettings(
+    branchId: string,
+    updates: {
+      paperWidthMm?: 58 | 80;
+      ticketLanguage?: 'en' | 'sw';
+      printerMode?: 'BROWSER' | 'BLE';
+    }
+  ): Promise<{ success: boolean; ticketPaperWidthMm: 58 | 80; ticketLanguage: 'en' | 'sw'; printerMode: 'BROWSER' | 'BLE' }> {
+    if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.rpc('update_branch_printer_settings_secure', {
+      p_branch_id: branchId,
+      p_paper_width_mm: updates.paperWidthMm ?? null,
+      p_ticket_language: updates.ticketLanguage ?? null,
+      p_printer_mode: updates.printerMode ?? null,
+    });
+    if (error) throw new Error(error.message || 'Failed to update printer settings');
+    return {
+      success: Boolean(data?.success),
+      ticketPaperWidthMm: data?.ticket_paper_width_mm === 58 ? 58 : 80,
+      ticketLanguage: data?.ticket_language === 'en' ? 'en' : 'sw',
+      printerMode: data?.printer_mode === 'BLE' ? 'BLE' : 'BROWSER',
+    };
+  }
+
+  public static async incrementOrderPrintCount(orderId: string): Promise<{ success: boolean; printCount: number }> {
+    if (!isSupabaseConfigured()) return { success: true, printCount: 1 };
+    const { data, error } = await supabase.rpc('increment_order_print_count_secure', {
+      p_order_id: orderId,
+    });
+    if (error) throw new Error(error.message || 'Failed to record ticket print');
+    return {
+      success: Boolean(data?.success),
+      printCount: Number(data?.print_count ?? 1),
+    };
+  }
+
   public static async createBranchTestOrder(branchId: string): Promise<{ orderId: string; orderNumber: string }> {
     if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
     const { data, error } = await supabase.rpc('create_branch_test_order_secure', { p_branch_id: branchId });

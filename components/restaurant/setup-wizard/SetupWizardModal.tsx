@@ -14,15 +14,13 @@ import { Step5PayoutSetup } from './Step5PayoutSetup';
 import { Step6PreviewAndSubmit } from './Step6PreviewAndSubmit';
 import { translate } from '../../../i18n/translate';
 
-export type WizardStepKey = 'photos' | 'hours' | 'menu' | 'delivery' | 'payout' | 'preview';
+export type WizardStepKey = 'menu' | 'hours_delivery' | 'payout' | 'preview';
 
-const WIZARD_STEPS: { key: WizardStepKey; en: string; sw: string }[] = [
-  { key: 'photos', en: 'Photos', sw: 'Picha' },
-  { key: 'hours', en: 'Hours', sw: 'Masaa' },
-  { key: 'menu', en: 'Menu', sw: 'Menyu' },
-  { key: 'delivery', en: 'Delivery', sw: 'Uwasilishaji' },
-  { key: 'payout', en: 'Payout', sw: 'Malipo' },
-  { key: 'preview', en: 'Go Live', sw: 'Zindua' },
+const WIZARD_STEPS: { key: WizardStepKey; labelKey: string }[] = [
+  { key: 'menu', labelKey: 'portal.setupWizard.stepMenu' },
+  { key: 'hours_delivery', labelKey: 'portal.setupWizard.stepHoursDelivery' },
+  { key: 'payout', labelKey: 'portal.setupWizard.stepPayout' },
+  { key: 'preview', labelKey: 'portal.setupWizard.stepPreview' },
 ];
 
 interface Props {
@@ -39,11 +37,9 @@ interface Props {
 }
 
 function firstMissingStep(r: RestaurantLaunchReadiness | null): WizardStepKey {
-  if (!r) return 'photos';
-  if (!r.criteria?.hasCoverImage || !r.criteria?.hasLogo) return 'photos';
-  if (!r.criteria?.hasOperatingHours) return 'hours';
-  if (!r.criteria?.hasValidMenuItem) return 'menu';
-  if (!r.deliveryConfigured) return 'delivery';
+  if (!r) return 'menu';
+  if (!r.criteria?.hasValidMenuItem || !r.criteria?.hasCoverImage || !r.criteria?.hasLogo) return 'menu';
+  if (!r.criteria?.hasOperatingHours || !r.deliveryConfigured) return 'hours_delivery';
   if (!r.criteria?.hasPayoutConfigured) return 'payout';
   return 'preview';
 }
@@ -74,10 +70,8 @@ export const SetupWizardModal: React.FC<Props> = ({
 
   const isStepDone = useMemo<Record<WizardStepKey, boolean>>(
     () => ({
-      photos: Boolean(readiness?.criteria?.hasCoverImage && readiness?.criteria?.hasLogo),
-      hours: Boolean(readiness?.criteria?.hasOperatingHours),
-      menu: Boolean(readiness?.criteria?.hasValidMenuItem),
-      delivery: Boolean(readiness?.deliveryConfigured),
+      menu: Boolean(readiness?.criteria?.hasValidMenuItem && readiness?.criteria?.hasCoverImage && readiness?.criteria?.hasLogo),
+      hours_delivery: Boolean(readiness?.criteria?.hasOperatingHours && readiness?.deliveryConfigured),
       payout: Boolean(readiness?.criteria?.hasPayoutConfigured),
       preview: Boolean(readiness?.canSubmitForReview && pct >= 100),
     }),
@@ -121,6 +115,9 @@ export const SetupWizardModal: React.FC<Props> = ({
                 <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                   {restaurant.name} • {pct}% {translate("restaurant.setupWizard.ready", isSw ? 'sw' : 'en')}
                 </Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 2 }}>
+                  {translate("portal.setupWizard.timeEstimate", isSw ? 'sw' : 'en')}
+                </Text>
               </View>
               <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={{ padding: 6 }}>
                 <Ionicons name="close" size={22} color={colors.textPrimary} />
@@ -153,7 +150,7 @@ export const SetupWizardModal: React.FC<Props> = ({
                   >
                     {done && <Ionicons name="checkmark-circle" size={13} color={colors.success} />}
                     <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: active ? colors.primary : done ? colors.success : colors.textSecondary }}>
-                      {isSw ? s.sw : s.en}
+                      {translate(s.labelKey, isSw ? 'sw' : 'en')}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -161,47 +158,47 @@ export const SetupWizardModal: React.FC<Props> = ({
             </ScrollView>
           </View>
 
-          <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
-            {activeStep === 'photos' && (
-              <Step1BrandingPhotos
-                restaurant={restaurant}
-                language={language}
-                colors={colors}
-                onSaveProfile={onSaveProfile}
-                onComplete={handleSavedAndAdvance}
-                onSkip={advanceStep}
-              />
-            )}
-            {activeStep === 'hours' && (
-              <Step2OpeningHours
-                branchId={branchId}
-                language={language}
-                colors={colors}
-                onSaved={handleSavedAndAdvance}
-                onSkip={advanceStep}
-              />
-            )}
+          <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28, gap: 16 }} keyboardShouldPersistTaps="handled">
             {activeStep === 'menu' && (
-              <Step3FastMenu
-                restaurantId={restaurant.id}
-                branchId={branchId}
-                cuisine={restaurant.cuisine}
-                existingMenuCount={readiness?.menuItemCount ?? menuItems.length}
-                menuPhotoPercent={readiness?.menuPhotoPercent ?? 0}
-                language={language}
-                colors={colors}
-                onSaved={handleSavedAndAdvance}
-                onSkip={advanceStep}
-              />
+              <>
+                <Step3FastMenu
+                  restaurantId={restaurant.id}
+                  branchId={branchId}
+                  cuisine={restaurant.cuisine}
+                  existingMenuCount={readiness?.menuItemCount ?? menuItems.length}
+                  menuPhotoPercent={readiness?.menuPhotoPercent ?? 0}
+                  language={language}
+                  colors={colors}
+                  onSaved={handleSavedAndAdvance}
+                  onSkip={advanceStep}
+                />
+                <Step1BrandingPhotos
+                  restaurant={restaurant}
+                  language={language}
+                  colors={colors}
+                  onSaveProfile={onSaveProfile}
+                  onComplete={handleSavedAndAdvance}
+                  onSkip={advanceStep}
+                />
+              </>
             )}
-            {activeStep === 'delivery' && (
-              <Step4DeliverySettings
-                branchId={branchId}
-                language={language}
-                colors={colors}
-                onSaved={handleSavedAndAdvance}
-                onSkip={advanceStep}
-              />
+            {activeStep === 'hours_delivery' && (
+              <>
+                <Step2OpeningHours
+                  branchId={branchId}
+                  language={language}
+                  colors={colors}
+                  onSaved={onRefreshAll}
+                  onSkip={advanceStep}
+                />
+                <Step4DeliverySettings
+                  branchId={branchId}
+                  language={language}
+                  colors={colors}
+                  onSaved={handleSavedAndAdvance}
+                  onSkip={advanceStep}
+                />
+              </>
             )}
             {activeStep === 'payout' && (
               <Step5PayoutSetup
@@ -225,7 +222,11 @@ export const SetupWizardModal: React.FC<Props> = ({
                   await onSubmitToGoLive();
                   onClose();
                 }}
-                onJumpToStep={(k) => setActiveStep(k)}
+                onJumpToStep={(k) => {
+                  if (k === 'photos' || k === 'menu') setActiveStep('menu');
+                  else if (k === 'hours' || k === 'delivery') setActiveStep('hours_delivery');
+                  else setActiveStep('payout');
+                }}
               />
             )}
           </ScrollView>

@@ -13,13 +13,17 @@ import {
   SignupDocMap,
   RequiredDocType,
   REQUIRED_SIGNUP_DOCS,
+  DocumentRequirementMap,
 } from './signupTypes';
 import { SignupStyles } from './signupStyles';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   draft: SignupDraftState;
   userId: string;
   docs: SignupDocMap;
+  docRequirements?: DocumentRequirementMap;
+  language?: 'en' | 'sw';
   isSaving: boolean;
   t: (key: any) => string;
   colors: ThemeColors;
@@ -28,12 +32,15 @@ interface Props {
   onChangeDraft: (patch: Partial<SignupDraftState>) => void;
   onBack: () => void;
   onNext: () => Promise<void>;
+  hideFooter?: boolean;
 }
 
 export const Step4DocumentsUpload: React.FC<Props> = ({
   draft,
   userId,
   docs,
+  docRequirements,
+  language = 'sw',
   isSaving,
   t,
   colors,
@@ -42,6 +49,7 @@ export const Step4DocumentsUpload: React.FC<Props> = ({
   onChangeDraft,
   onBack,
   onNext,
+  hideFooter = false,
 }) => {
   const [lastPicked, setLastPicked] = useState<
     Partial<Record<RequiredDocType, { uri: string; mimeType: string; fileName?: string }>>
@@ -164,6 +172,15 @@ export const Step4DocumentsUpload: React.FC<Props> = ({
             </View>
 
             <Text style={styles.helperText}>{t(spec.whereKey)}</Text>
+            <Text style={[styles.helperText, { color: colors.primary, fontWeight: '700' }]}>
+              {(() => {
+                const req = docRequirements?.[spec.type] || 'GO_LIVE';
+                if (req === 'SUBMIT') return translate('signup.p36.reqSubmit', language);
+                if (req === 'FIRST_PAYOUT') return translate('signup.p36.reqFirstPayout', language);
+                if (req === 'OPTIONAL') return translate('signup.p36.reqOptional', language);
+                return translate('signup.p36.reqGoLive', language);
+              })()}
+            </Text>
 
             {slot.doc?.rejectionReason ? (
               <Text style={styles.errorText}>{slot.doc.rejectionReason}</Text>
@@ -234,22 +251,24 @@ export const Step4DocumentsUpload: React.FC<Props> = ({
 
       {!!formError && <Text style={styles.errorText}>{formError}</Text>}
 
-      <View style={styles.footerRow}>
-        <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={onBack} disabled={isSaving || anyUploading}>
-          <Text style={styles.secondaryBtnText}>{t('signupBack')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.primaryBtn, { flex: 1.5 }, (isSaving || anyUploading) && { opacity: 0.7 }]}
-          onPress={handleNext}
-          disabled={isSaving || anyUploading}
-        >
-          {isSaving ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <Text style={styles.primaryBtnText}>{t('signupNext')}</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      {!hideFooter && (
+        <View style={styles.footerRow}>
+          <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={onBack} disabled={isSaving || anyUploading}>
+            <Text style={styles.secondaryBtnText}>{t('signupBack')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { flex: 1.5 }, (isSaving || anyUploading) && { opacity: 0.7 }]}
+            onPress={handleNext}
+            disabled={isSaving || anyUploading}
+          >
+            {isSaving ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <Text style={styles.primaryBtnText}>{t('signupNext')}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

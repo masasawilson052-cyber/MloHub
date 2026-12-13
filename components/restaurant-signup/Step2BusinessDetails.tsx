@@ -20,6 +20,7 @@ interface Props {
   onChangeDraft: (patch: Partial<SignupDraftState>) => void;
   onBack: () => void;
   onNext: () => Promise<void>;
+  hideFooter?: boolean;
 }
 
 export const Step2BusinessDetails: React.FC<Props> = ({
@@ -31,6 +32,7 @@ export const Step2BusinessDetails: React.FC<Props> = ({
   onChangeDraft,
   onBack,
   onNext,
+  hideFooter = false,
 }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -155,22 +157,24 @@ export const Step2BusinessDetails: React.FC<Props> = ({
 
       {!!errors.form && <Text style={styles.errorText}>{errors.form}</Text>}
 
-      <View style={styles.footerRow}>
-        <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={onBack} disabled={isSaving}>
-          <Text style={styles.secondaryBtnText}>{t('signupBack')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.primaryBtn, { flex: 1.5 }, isSaving && { opacity: 0.7 }]}
-          onPress={handleNext}
-          disabled={isSaving}
-        >
-          {isSaving ? (
-            <ActivityIndicator color={colors.onPrimary} />
-          ) : (
-            <Text style={styles.primaryBtnText}>{t('signupNext')}</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      {!hideFooter && (
+        <View style={styles.footerRow}>
+          <TouchableOpacity style={[styles.secondaryBtn, { flex: 1 }]} onPress={onBack} disabled={isSaving}>
+            <Text style={styles.secondaryBtnText}>{t('signupBack')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.primaryBtn, { flex: 1.5 }, isSaving && { opacity: 0.7 }]}
+            onPress={handleNext}
+            disabled={isSaving}
+          >
+            {isSaving ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <Text style={styles.primaryBtnText}>{t('signupNext')}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

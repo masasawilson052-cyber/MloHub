@@ -103,6 +103,9 @@ export interface RestaurantBranch {
   basePrepMinutes?: number;
   minPrepMinutes?: number;
   maxPrepMinutes?: number;
+  ticketPaperWidthMm?: 58 | 80;
+  ticketLanguage?: 'en' | 'sw';
+  printerMode?: 'BROWSER' | 'BLE';
   capacityControlMode?: CapacityControlMode;
   maxOrdersPerInterval?: number;
   maxItemsPerInterval?: number;
@@ -601,6 +604,7 @@ export interface Order {
   reminderCount?: number;
   autoAccepted?: boolean;
   isTestOrder?: boolean;
+  printCount?: number;
   lastRemindedAt?: string;
   paymentMethod?: string;
   paymentReference?: string;
@@ -786,6 +790,7 @@ export interface Reservation {
   reminderCount?: number;
   autoAccepted?: boolean;
   isTestOrder?: boolean;
+  printCount?: number;
   lastRemindedAt?: string;
   paymentId?: string;
   areaPreference?: AreaPreference;

@@ -7,7 +7,9 @@ import {
   RestaurantStoreEvidence,
 } from '../../types/domain';
 
-export type SignupStep = 1 | 2 | 3 | 4 | 5 | 6;
+export type SignupStep = 1 | 2 | 3 | 4;
+export type DocumentRequirementStage = 'SUBMIT' | 'GO_LIVE' | 'FIRST_PAYOUT' | 'OPTIONAL';
+export type DocumentRequirementMap = Partial<Record<string, DocumentRequirementStage>>;
 
 export interface SignupDraftState {
   applicationId: string | null;

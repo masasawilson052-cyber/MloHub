@@ -1,7 +1,7 @@
 import { Typography } from '../../../theme/typography';
 import { pickLocalized } from '../../../i18n/translate';
-import React from 'react';
-import { View, Text, Linking, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Linking, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
@@ -10,6 +10,8 @@ import { GoogleMapView } from '../../GoogleMapView';
 import { computeApplicationWaitSla } from './reviewReasons';
 import { normalizeTanzaniaPhone } from '../../../services/RestaurantSignupOtpService';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useToast } from '../../../context/ToastContext';
+import { supabase } from '../../../lib/supabase';
 import { translate } from '../../../i18n/translate';
 
 export function isApplicationPhoneVerified(app: Pick<RestaurantApplication, 'ownerPhone' | 'phoneVerifiedAt' | 'verifiedPhone'>): boolean {
@@ -33,7 +35,30 @@ export const ReviewOverviewCards: React.FC<Props> = ({
   colors,
 }) => {
   const { t } = useLanguage();
-  const phoneVerified = isApplicationPhoneVerified(application);
+  const { showToast } = useToast();
+  const [locallyVerified, setLocallyVerified] = useState(false);
+  const [showCallVerify, setShowCallVerify] = useState(false);
+  const [callNote, setCallNote] = useState('');
+  const [verifyingCall, setVerifyingCall] = useState(false);
+  const phoneVerified = locallyVerified || isApplicationPhoneVerified(application);
+
+  const handleConfirmCallVerify = async () => {
+    setVerifyingCall(true);
+    try {
+      const { error } = await supabase.rpc('record_application_admin_phone_verification_secure', {
+        p_application_id: application.id,
+        p_note: callNote.trim() || null,
+      });
+      if (error) throw error;
+      setLocallyVerified(true);
+      setShowCallVerify(false);
+      showToast({ message: translate('admin.phoneVerify.verifiedToast', language), type: 'success' });
+    } catch (e: any) {
+      showToast({ message: e?.message || 'Verification failed', type: 'error' });
+    } finally {
+      setVerifyingCall(false);
+    }
+  };
   const sla = computeApplicationWaitSla(application.submittedAt || application.createdAt);
   const slaColor =
     sla.severity === 'danger'
@@ -116,11 +141,52 @@ export const ReviewOverviewCards: React.FC<Props> = ({
               </Text>
             </View>
           ) : (
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.warning }}>
-              {t('adminPhoneNotVerified')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.warning }}>
+                {t('adminPhoneNotVerified')}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowCallVerify((v) => !v)}
+                accessibilityRole="button"
+                style={{
+                  paddingHorizontal: 8,
+                  paddingVertical: 3,
+                  borderRadius: Radii.full,
+                  backgroundColor: colors.primarySoft,
+                }}
+              >
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
+                  {translate('admin.phoneVerify.markVerifiedBtn', language)}
+                </Text>
+              </TouchableOpacity>
+            </View>
           )}
         </View>
+        {showCallVerify && !phoneVerified && (
+          <View style={{ gap: 6, marginTop: 6, padding: 8, backgroundColor: colors.surface, borderRadius: Radii.sm }}>
+            <TextInput
+              value={callNote}
+              onChangeText={setCallNote}
+              placeholder={translate('admin.phoneVerify.notePlaceholder', language)}
+              placeholderTextColor={colors.textMuted}
+              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, paddingHorizontal: 8, paddingVertical: 6, color: colors.textPrimary, fontSize: Typography.caption.fontSize }}
+            />
+            <TouchableOpacity
+              onPress={() => void handleConfirmCallVerify()}
+              disabled={verifyingCall}
+              accessibilityRole="button"
+              style={{ backgroundColor: colors.primary, paddingVertical: 8, borderRadius: Radii.sm, alignItems: 'center' }}
+            >
+              {verifyingCall ? (
+                <ActivityIndicator size="small" color={colors.onPrimary} />
+              ) : (
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.onPrimary }}>
+                  {translate('admin.phoneVerify.confirmBtn', language)}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
         {!!application.ownerEmail && (
           <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>{application.ownerEmail}</Text>
         )}

@@ -9,10 +9,12 @@ import { SignupDraftState } from './signupTypes';
 import { SignupStyles } from './signupStyles';
 import { Step1AccountFields, getPasswordChecks } from './Step1AccountFields';
 import { Step1OtpBox } from './Step1OtpBox';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   draft: SignupDraftState;
   isAuthenticated: boolean;
+  smsVerificationAvailable?: boolean;
   language: 'en' | 'sw';
   t: (key: any) => string;
   colors: ThemeColors;
@@ -23,12 +25,12 @@ interface Props {
     ownerPhone: string;
     ownerEmail: string;
     password: string;
-    phoneVerifiedAt: string;
+    phoneVerifiedAt: string | null;
   }) => Promise<void>;
   onContinueAuthenticated: (params: {
     ownerName: string;
     ownerPhone: string;
-    phoneVerifiedAt: string;
+    phoneVerifiedAt: string | null;
   }) => Promise<void>;
   onGoToSignIn: () => void;
 }
@@ -36,6 +38,7 @@ interface Props {
 export const Step1PhoneAndOwner: React.FC<Props> = ({
   draft,
   isAuthenticated,
+  smsVerificationAvailable = true,
   language,
   t,
   colors,
@@ -57,6 +60,7 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isPhoneVerified = Boolean(draft.phoneVerifiedAt);
+  const canProceedAccount = isPhoneVerified || !smsVerificationAvailable;
   const clearErr = (k: string) => setErrors((e) => ({ ...e, [k]: '' }));
 
   useEffect(() => {
@@ -134,7 +138,7 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
     if (!draft.ownerName.trim()) nextErrs.ownerName = t('signupErrNameRequired');
     const norm = normalizeTanzaniaPhone(draft.ownerPhone);
     if (!norm) nextErrs.ownerPhone = t('signupErrPhoneInvalid');
-    if (!isPhoneVerified) nextErrs.ownerPhone = t('signupErrPhoneVerifyFirst');
+    if (smsVerificationAvailable && !isPhoneVerified) nextErrs.ownerPhone = t('signupErrPhoneVerifyFirst');
 
     if (!isAuthenticated) {
       const checks = getPasswordChecks(password);
@@ -156,7 +160,7 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
         await onContinueAuthenticated({
           ownerName: draft.ownerName.trim(),
           ownerPhone: norm!,
-          phoneVerifiedAt: draft.phoneVerifiedAt!,
+          phoneVerifiedAt: draft.phoneVerifiedAt || null,
         });
       } else {
         await onCreateAccountAndDraft({
@@ -164,7 +168,7 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
           ownerPhone: norm!,
           ownerEmail: draft.ownerEmail.trim().toLowerCase(),
           password,
-          phoneVerifiedAt: draft.phoneVerifiedAt!,
+          phoneVerifiedAt: draft.phoneVerifiedAt || null,
         });
       }
     } catch (err: any) {
@@ -212,24 +216,27 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
         {!!errors.ownerPhone && <Text style={styles.errorText}>{errors.ownerPhone}</Text>}
       </View>
 
-      <Step1OtpBox
-        isPhoneVerified={isPhoneVerified}
-        otpSent={otpSent}
-        otpCode={otpCode}
-        cooldown={cooldown}
-        isSending={isSending}
-        isVerifying={isVerifying}
-        otpError={errors.otpCode}
-        t={t}
-        colors={colors}
-        styles={styles}
-        onChangeOtpCode={(v) => {
-          setOtpCode(v);
-          clearErr('otpCode');
-        }}
-        onSendOtp={handleSendOtp}
-        onVerifyOtp={handleVerifyOtp}
-      />
+      {smsVerificationAvailable ? (
+        <Step1OtpBox
+          isPhoneVerified={isPhoneVerified}
+          otpSent={otpSent}
+          otpCode={otpCode}
+          cooldown={cooldown}
+          isSending={isSending}
+          isVerifying={isVerifying}
+          otpError={errors.otpCode}
+          t={t}
+          colors={colors}
+          styles={styles}
+          onChangeOtpCode={(v) => { setOtpCode(v); clearErr('otpCode'); }}
+          onSendOtp={handleSendOtp}
+          onVerifyOtp={handleVerifyOtp}
+        />
+      ) : (
+        <View style={styles.warningBox}>
+          <Text style={styles.warningText}>{translate('signup.p36.smsUnavailableNote', language)}</Text>
+        </View>
+      )}
 
       {accountExists && !isAuthenticated && (
         <View style={styles.warningBox}>
@@ -241,7 +248,7 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
         </View>
       )}
 
-      {isPhoneVerified && !isAuthenticated && !accountExists && (
+      {canProceedAccount && !isAuthenticated && !accountExists && (
         <Step1AccountFields
           ownerEmail={draft.ownerEmail}
           password={password}
@@ -250,24 +257,15 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
           t={t}
           colors={colors}
           styles={styles}
-          onChangeEmail={(v) => {
-            onChangeDraft({ ownerEmail: v });
-            clearErr('ownerEmail');
-          }}
-          onChangePassword={(v) => {
-            setPassword(v);
-            clearErr('password');
-          }}
-          onChangeConfirmPassword={(v) => {
-            setConfirmPassword(v);
-            clearErr('confirmPassword');
-          }}
+          onChangeEmail={(v) => { onChangeDraft({ ownerEmail: v }); clearErr('ownerEmail'); }}
+          onChangePassword={(v) => { setPassword(v); clearErr('password'); }}
+          onChangeConfirmPassword={(v) => { setConfirmPassword(v); clearErr('confirmPassword'); }}
         />
       )}
 
       {!!errors.form && <Text style={styles.errorText}>{errors.form}</Text>}
 
-      {isPhoneVerified && !accountExists && (
+      {canProceedAccount && !accountExists && (
         <TouchableOpacity
           style={[styles.primaryBtn, isSaving && { opacity: 0.7 }]}
           onPress={handleSubmitStep1}
@@ -276,7 +274,11 @@ export const Step1PhoneAndOwner: React.FC<Props> = ({
           {isSaving ? (
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.primaryBtnText}>{t('signupCreateAndContinue')}</Text>
+            <Text style={styles.primaryBtnText}>
+              {isPhoneVerified
+                ? t('signupCreateAndContinue')
+                : translate('signup.p36.continueWithoutSms', language)}
+            </Text>
           )}
         </TouchableOpacity>
       )}

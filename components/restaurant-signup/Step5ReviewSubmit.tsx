@@ -12,12 +12,14 @@ import {
   SERVICE_OFFERING_OPTIONS,
 } from './signupTypes';
 import { SignupStyles } from './signupStyles';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   draft: SignupDraftState;
   docs: SignupDocMap;
   evidence: StoreEvidenceSlotMap;
   isSubmitting: boolean;
+  language?: 'en' | 'sw';
   t: (key: any) => string;
   colors: ThemeColors;
   styles: SignupStyles;
@@ -31,6 +33,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
   docs,
   evidence,
   isSubmitting,
+  language = 'sw',
   t,
   colors,
   styles,
@@ -83,6 +86,11 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
         <Text style={styles.helperText}>
           {draft.ownerPhone} {draft.ownerEmail ? `• ${draft.ownerEmail}` : ''}
         </Text>
+        {!draft.phoneVerifiedAt && (
+          <View style={[styles.warningBox, { marginTop: 6 }]}>
+            <Text style={styles.warningText}>{translate('signup.p36.phoneNotVerifiedBadge', language)}</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.reviewRow}>
@@ -102,7 +110,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
       <View style={styles.reviewRow}>
         <View style={styles.reviewHeader}>
           <Text style={styles.reviewLabel}>{t('signupReviewLocation')}</Text>
-          <TouchableOpacity onPress={() => onJumpToStep(3)}>
+          <TouchableOpacity onPress={() => onJumpToStep(2)}>
             <Text style={styles.editLink}>{t('signupEdit')}</Text>
           </TouchableOpacity>
         </View>
@@ -118,7 +126,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
       <View style={styles.reviewRow}>
         <View style={styles.reviewHeader}>
           <Text style={styles.reviewLabel}>{t('signupReviewDocs')}</Text>
-          <TouchableOpacity onPress={() => onJumpToStep(4)}>
+          <TouchableOpacity onPress={() => onJumpToStep(3)}>
             <Text style={styles.editLink}>{t('signupEdit')}</Text>
           </TouchableOpacity>
         </View>
@@ -135,7 +143,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
       <View style={[styles.reviewRow, { borderBottomWidth: 0, paddingBottom: 0 }]}>
         <View style={styles.reviewHeader}>
           <Text style={styles.reviewLabel}>{t('signupReviewStoreEvidence')}</Text>
-          <TouchableOpacity onPress={() => onJumpToStep(5)}>
+          <TouchableOpacity onPress={() => onJumpToStep(3)}>
             <Text style={styles.editLink}>{t('signupEdit')}</Text>
           </TouchableOpacity>
         </View>

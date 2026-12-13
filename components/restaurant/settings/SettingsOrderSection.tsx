@@ -5,6 +5,7 @@ import { Button } from '../../ui/Button';
 import { PortalBranchSummary, PortalWorkspaceRepository } from '../../../repositories/portalWorkspace.repository';
 import { getAlertVolume, setAlertVolume, playChime, unlockAlertAudio } from '../../../services/orderAlertAudio';
 import { getAutoPrintEnabled, setAutoPrintEnabled } from '../kitchen/KitchenTicketPrinter';
+import { SettingsPrinterSubsection } from './SettingsPrinterSubsection';
 import { useTheme } from '../../../context/ThemeContext';
 import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { useToast } from '../../../context/ToastContext';
@@ -218,6 +219,8 @@ export const SettingsOrderSection: React.FC<SettingsOrderSectionProps> = ({
           trackColor={{ false: colors.border, true: colors.primary }}
         />
       </View>
+
+      <SettingsPrinterSubsection branch={branch} language={language} onUpdated={onUpdated} />
 
       <View style={styles.actionsRow}>
         <Button

@@ -14,6 +14,8 @@ import { Typography } from '../../../theme/typography';
 import { ThemeColors } from '../../../theme/palettes';
 import { translate } from '../../../i18n/translate';
 import { OrderActionBar } from './OrderActionBar';
+import { PortalWorkspaceRepository } from '../../../repositories/portalWorkspace.repository';
+import { printKitchenTicketUnified } from '../../../utils/webBluetoothPrinter';
 
 export interface IncomingOrderCardProps {
   order: Order;
@@ -209,6 +211,61 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                       <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 2 }}>
                         {`${translate('portal.earnings.customerPaid', language)}: ${formatTzs(order.earningsBreakdown.customerTotalTzs)}`}
                       </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            void (async () => {
+                              const nextCount = (order.printCount ?? 0) + 1;
+                              await PortalWorkspaceRepository.incrementOrderPrintCount(order.id).catch(() => null);
+                              await printKitchenTicketUnified(
+                                {
+                                  orderNumber: order.orderNumber,
+                                  restaurantName: 'MloHub Kitchen',
+                                  fulfillmentType: order.fulfillmentType,
+                                  createdAtLabel: formatDateTime(order.createdAt, language),
+                                  readyByLabel: order.estimatedReadyAt ? formatDateTime(order.estimatedReadyAt, language) : undefined,
+                                  deliveryArea: order.fulfillmentType === 'Delivery' ? order.deliveryAddress : undefined,
+                                  specialInstructions: order.specialInstructions,
+                                  printCount: nextCount,
+                                  items: (order.items || []).map((it) => ({
+                                    name: it.itemNameSnapshot,
+                                    quantity: it.quantity,
+                                    modifiers: Array.isArray((it as any).selectedModifiers)
+                                      ? (it as any).selectedModifiers
+                                          .map((m: any) => m.option_name || m.optionName || m.name || '')
+                                          .filter(Boolean)
+                                      : [],
+                                    notes: it.specialNotes,
+                                  })),
+                                },
+                                { paperWidthMm: 80, language, printerMode: 'BROWSER' }
+                              ).catch(() => null);
+                            })();
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={translate('portal.printer.reprint', language)}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 4,
+                            paddingHorizontal: 8,
+                            paddingVertical: 4,
+                            borderRadius: 6,
+                            borderWidth: 1,
+                            borderColor: colors.border,
+                          }}
+                        >
+                          <Ionicons name="print-outline" size={14} color={colors.primary} />
+                          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700' }}>
+                            {translate('portal.printer.reprint', language)}
+                          </Text>
+                        </TouchableOpacity>
+                        {(order.printCount ?? 0) > 0 ? (
+                          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
+                            {translate('portal.printer.printedCount', language, { count: order.printCount ?? 0 })}
+                          </Text>
+                        ) : null}
+                      </View>
                     </View>
                   ) : null}
                 </View>

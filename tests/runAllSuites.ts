@@ -89,6 +89,7 @@ import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
 import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
+import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 
 
 let passed = 0;
@@ -974,6 +975,11 @@ async function runMasterTestSuite() {
   const p35Res = await runP35MenuStockHoursSuite();
   passed += p35Res.passed;
   failed += p35Res.failed;
+
+  // Prompt P3-6: Kitchen ticket builder golden tests & 4-step fast sign-up
+  const p36Res = await runP36PrintingAndSignupSuite();
+  passed += p36Res.passed;
+  failed += p36Res.failed;
 
   // Final Results
   console.log('\n================================================================');

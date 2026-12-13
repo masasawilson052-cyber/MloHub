@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ApplicationRepository } from '../repositories/applications.repository';
 import { listDocumentsForApplication } from '../services/MerchantVerificationService';
 import { listStoreEvidenceForApplication } from '../services/StoreEvidenceService';
@@ -11,6 +12,7 @@ import {
   RequiredDocType,
   StoreEvidenceSlotMap,
   StoreEvidenceSlotStatus,
+  DocumentRequirementMap,
   INITIAL_SIGNUP_DRAFT,
   EMPTY_DOC_MAP,
   EMPTY_EVIDENCE_MAP,
@@ -54,6 +56,35 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [savedIndicator, setSavedIndicator] = useState(false);
+  const [smsVerificationAvailable, setSmsVerificationAvailable] = useState(false);
+  const [docRequirements, setDocRequirements] = useState<DocumentRequirementMap>({});
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    (async () => {
+      try {
+        const [{ data: sw }, { data: reqs }] = await Promise.all([
+          supabase.rpc('get_public_platform_switches'),
+          supabase.from('document_requirement_configs').select('document_type, required_stage'),
+        ]);
+        if (!active) return;
+        setSmsVerificationAvailable(Boolean((sw as any)?.phone_login_enabled));
+        if (Array.isArray(reqs)) {
+          const map: DocumentRequirementMap = {};
+          for (const r of reqs as any[]) {
+            map[String(r.document_type)] = r.required_stage;
+          }
+          setDocRequirements(map);
+        }
+      } catch {
+        // Default to allowing submit without SMS when switches cannot be fetched
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const hydrateDocs = useCallback(async (applicationId: string) => {
     try {
@@ -94,8 +125,8 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
         if (editable) {
           setDraft(appToDraftState(editable));
           setHasResumableDraft(true);
-          const targetStep = Math.min(6, Math.max(1, editable.currentStep || 2)) as SignupStep;
-          setStep(editable.phoneVerifiedAt ? targetStep : 1);
+          const targetStep = Math.min(4, Math.max(1, editable.currentStep || 2)) as SignupStep;
+          setStep(targetStep);
           await hydrateDocs(editable.id);
         } else {
           const submitted = apps.find(
@@ -174,7 +205,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
       ownerPhone: string;
       ownerEmail: string;
       password: string;
-      phoneVerifiedAt: string;
+      phoneVerifiedAt: string | null;
     }) => {
       const res = await signUpCustomer({
         fullName: params.ownerName,
@@ -196,7 +227,7 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
   );
 
   const handleContinueAuthenticated = useCallback(
-    async (params: { ownerName: string; ownerPhone: string; phoneVerifiedAt: string }) => {
+    async (params: { ownerName: string; ownerPhone: string; phoneVerifiedAt: string | null }) => {
       await persistServerDraft(2, params);
     },
     [persistServerDraft]
@@ -228,6 +259,8 @@ export function useRestaurantSignupFlow(onSubmitted: () => void) {
     isSaving,
     isSubmitting,
     savedIndicator,
+    smsVerificationAvailable,
+    docRequirements,
     onChangeDraft,
     onUpdateDocSlot,
     onUpdateEvidenceSlot,

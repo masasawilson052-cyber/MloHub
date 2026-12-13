@@ -62,15 +62,15 @@ export default function RegisterRestaurantScreen() {
 
         <View style={styles.headerBlock}>
           <Text style={styles.headerTitle}>{t('signupHeaderTitle')}</Text>
-          <Text style={styles.headerSub}>{t('signupHeaderSubtitle')}</Text>
+          <Text style={styles.headerSub}>{translate('signup.p36.timeEstimate', lang)}</Text>
         </View>
 
         <View style={styles.progressRow}>
           <Text style={styles.progressLabel}>
-            {t('signupStepOf')} {flow.step} / 6
+            {t('signupStepOf')} {flow.step} / 4
           </Text>
           <View style={styles.progressBarTrack}>
-            <View style={[styles.progressBarFill, { width: `${(flow.step / 6) * 100}%` }]} />
+            <View style={[styles.progressBarFill, { width: `${(flow.step / 4) * 100}%` }]} />
           </View>
           {flow.isSaving ? (
             <Text style={styles.savedBadge}>{t('signupSavingDraft')}</Text>
@@ -92,6 +92,7 @@ export default function RegisterRestaurantScreen() {
           <Step1PhoneAndOwner
             draft={flow.draft}
             isAuthenticated={flow.isAuthenticated}
+            smsVerificationAvailable={flow.smsVerificationAvailable}
             language={lang}
             t={t}
             colors={colors}
@@ -104,74 +105,77 @@ export default function RegisterRestaurantScreen() {
         )}
 
         {flow.step === 2 && (
-          <Step2BusinessDetails
-            draft={flow.draft}
-            isSaving={flow.isSaving}
-            t={t}
-            colors={colors}
-            styles={styles}
-            onChangeDraft={flow.onChangeDraft}
-            onBack={() => flow.setStep(1)}
-            onNext={() => flow.persistServerDraft(3)}
-          />
+          <View style={{ gap: 16 }}>
+            <Step2BusinessDetails
+              draft={flow.draft}
+              isSaving={flow.isSaving}
+              t={t}
+              colors={colors}
+              styles={styles}
+              onChangeDraft={flow.onChangeDraft}
+              onBack={() => flow.setStep(1)}
+              onNext={() => flow.persistServerDraft(3)}
+              hideFooter
+            />
+            <Step3LocationPin
+              draft={flow.draft}
+              isSaving={flow.isSaving}
+              language={lang}
+              t={t}
+              colors={colors}
+              styles={styles}
+              onChangeDraft={flow.onChangeDraft}
+              onBack={() => flow.setStep(1)}
+              onNext={() => flow.persistServerDraft(3)}
+            />
+          </View>
         )}
 
         {flow.step === 3 && (
-          <Step3LocationPin
-            draft={flow.draft}
-            isSaving={flow.isSaving}
-            language={lang}
-            t={t}
-            colors={colors}
-            styles={styles}
-            onChangeDraft={flow.onChangeDraft}
-            onBack={() => flow.setStep(2)}
-            onNext={() => flow.persistServerDraft(4)}
-          />
+          <View style={{ gap: 16 }}>
+            <Step4DocumentsUpload
+              draft={flow.draft}
+              userId={flow.userId}
+              docs={flow.docs}
+              docRequirements={flow.docRequirements}
+              language={lang}
+              isSaving={flow.isSaving}
+              t={t}
+              colors={colors}
+              styles={styles}
+              onUpdateDocSlot={flow.onUpdateDocSlot}
+              onChangeDraft={flow.onChangeDraft}
+              onBack={() => flow.setStep(2)}
+              onNext={() => flow.persistServerDraft(4)}
+              hideFooter
+            />
+            <Step5StoreEvidence
+              applicationId={flow.draft.applicationId}
+              userId={flow.userId}
+              evidence={flow.evidence}
+              isSaving={flow.isSaving}
+              t={t}
+              colors={colors}
+              styles={styles}
+              onUpdateSlot={flow.onUpdateEvidenceSlot}
+              onBack={() => flow.setStep(2)}
+              onNext={() => flow.persistServerDraft(4)}
+            />
+          </View>
         )}
 
         {flow.step === 4 && (
-          <Step4DocumentsUpload
-            draft={flow.draft}
-            userId={flow.userId}
-            docs={flow.docs}
-            isSaving={flow.isSaving}
-            t={t}
-            colors={colors}
-            styles={styles}
-            onUpdateDocSlot={flow.onUpdateDocSlot}
-            onChangeDraft={flow.onChangeDraft}
-            onBack={() => flow.setStep(3)}
-            onNext={() => flow.persistServerDraft(5)}
-          />
-        )}
-
-        {flow.step === 5 && (
-          <Step5StoreEvidence
-            applicationId={flow.draft.applicationId}
-            userId={flow.userId}
-            evidence={flow.evidence}
-            isSaving={flow.isSaving}
-            t={t}
-            colors={colors}
-            styles={styles}
-            onUpdateSlot={flow.onUpdateEvidenceSlot}
-            onBack={() => flow.setStep(4)}
-            onNext={() => flow.persistServerDraft(6)}
-          />
-        )}
-
-        {flow.step === 6 && (
           <Step5ReviewSubmit
             draft={flow.draft}
             docs={flow.docs}
             evidence={flow.evidence}
             isSubmitting={flow.isSubmitting}
+            language={lang}
             t={t}
             colors={colors}
             styles={styles}
             onJumpToStep={flow.setStep}
-            onBack={() => flow.setStep(5)}
+            onBack={() => flow.setStep(3)}
             onSubmit={flow.handleSubmitApplication}
           />
         )}
