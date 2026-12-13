@@ -284,9 +284,11 @@ max_frequency = "60s"
 "255754000102" = "123456"
 "255712000103" = "123456"
 
-# Custom Send SMS Hook (Prompt P1-5) — routes Auth SMS through our Tanzania SMS adapter
+# Custom Send SMS Hook (Prompt P1-5) — routes Auth SMS through our Tanzania SMS adapter.
+# Local dev: set enabled = true and export SEND_SMS_HOOK_SECRET="v1,whsec_<base64_32+chars>".
+# Staging / Production: register the hook in Supabase Dashboard -> Authentication -> Hooks.
 [auth.hook.send_sms]
-enabled = true
+enabled = false
 uri = "http://host.docker.internal:54321/functions/v1/send-sms-hook"
 secrets = "env(SEND_SMS_HOOK_SECRET)"
 
