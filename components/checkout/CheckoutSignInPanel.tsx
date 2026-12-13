@@ -13,6 +13,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { normalizeTanzaniaPhone, isValidTanzaniaPhone } from '../../utils/phone';
 import { createCheckoutSignInStyles } from './checkoutSignInStyles';
+import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
+import { PhoneAuthFlow } from '../auth/PhoneAuthFlow';
 
 export interface CheckoutSignInPanelProps {
   colors: ThemeColors;
@@ -30,8 +32,10 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
   const router = useRouter();
   const { language, t } = useLanguage();
   const { login, registerCustomer } = useAuth();
+  const { phoneLoginEnabled } = usePhoneLoginSwitch();
   const styles = createCheckoutSignInStyles(colors);
 
+  const [useEmailFallback, setUseEmailFallback] = useState(false);
   const [activeTab, setActiveTab] = useState<AuthTab>('SIGN_IN');
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -141,6 +145,16 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
           </TouchableOpacity>
         )}
       </View>
+
+      {phoneLoginEnabled && !useEmailFallback ? (
+        <PhoneAuthFlow
+          mode="signin"
+          onSuccess={onSuccess}
+          onUseEmail={() => setUseEmailFallback(true)}
+          showEmailFallback
+        />
+      ) : (
+        <>
 
       {/* Tabs */}
       <View style={styles.tabRow}>
@@ -262,6 +276,8 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
           </Text>
         )}
       </TouchableOpacity>
+      </>
+      )}
     </View>
   );
 };

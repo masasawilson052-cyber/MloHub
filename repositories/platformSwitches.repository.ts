@@ -16,6 +16,7 @@ const DEFAULT_SWITCHES: PublicPlatformSwitches = {
   pausedZones: [],
   disabledPaymentMethods: [],
   restaurantApplicationsEnabled: true,
+  phoneLoginEnabled: false,
   customerBanner: { enabled: false, textEn: '', textSw: '', endsAt: null },
   supportContact: { phone: '', whatsapp: '', email: '', hours: '' },
   updatedAt: new Date(0).toISOString(),
@@ -33,6 +34,7 @@ function mapSwitches(raw: any): PublicPlatformSwitches {
       ? raw.disabled_payment_methods.map((m: any) => String(m).toUpperCase())
       : [],
     restaurantApplicationsEnabled: raw.restaurant_applications_enabled !== false,
+    phoneLoginEnabled: Boolean(raw.phone_login_enabled),
     customerBanner: {
       enabled: Boolean(banner.enabled),
       textEn: String(banner.text_en || ''),

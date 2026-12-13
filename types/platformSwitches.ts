@@ -26,6 +26,7 @@ export interface PublicPlatformSwitches {
   pausedZones: string[];
   disabledPaymentMethods: string[];
   restaurantApplicationsEnabled: boolean;
+  phoneLoginEnabled: boolean;
   customerBanner: CustomerBannerState;
   supportContact: SupportContactInfo;
   updatedAt: string;

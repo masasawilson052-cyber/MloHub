@@ -75,6 +75,7 @@ import { runP11DiscoveryFeedTests } from './p11DiscoveryFeed.test';
 import { runP12HomeRebuildTests } from './p12HomeRebuild.test';
 import { runP13SearchExploreTests } from './p13SearchExplore.test';
 import { runP14RestaurantPageTests } from './p14RestaurantPage.test';
+import { runP15PhoneAuthSuite } from './p15PhoneAuth.test';
 
 
 let passed = 0;
@@ -890,6 +891,11 @@ async function runMasterTestSuite() {
   const p14Res = runP14RestaurantPageTests();
   passed += p14Res.passed;
   failed += p14Res.failed;
+
+  // Prompt P1-5: Phone-first customer auth & Send SMS Hook
+  const p15Res = await runP15PhoneAuthSuite();
+  passed += p15Res.passed;
+  failed += p15Res.failed;
 
   // Final Results
   console.log('\n================================================================');

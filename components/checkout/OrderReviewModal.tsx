@@ -22,6 +22,8 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { FulfillmentSelector, FulfillmentType } from './FulfillmentSelector';
 import { DeliveryMinimumNudge } from './DeliveryMinimumNudge';
 import { CheckoutSignInPanel } from './CheckoutSignInPanel';
+import { LinkPhoneModal } from '../auth/LinkPhoneModal';
+import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
 import { CheckoutErrorBanner } from './CheckoutErrorBanner';
 import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
 import { translateCheckoutError } from '../../utils/branchOrderErrors';
@@ -97,6 +99,8 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState<string>('');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [showSignInPanel, setShowSignInPanel] = useState(false);
+  const [showLinkPhoneModal, setShowLinkPhoneModal] = useState(false);
+  const { phoneLoginEnabled } = usePhoneLoginSwitch();
 
   // Double-tap & idempotency defense
   const { isOnline } = useNetworkStatus();
@@ -205,6 +209,12 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     // 1. Authenticated user required before order placement
     if (!user?.id) {
       setShowSignInPanel(true);
+      return;
+    }
+
+    // 1b. Verified phone required on the customer account (payer phone can still differ)
+    if (phoneLoginEnabled && !(user as any)?.isPhoneVerified) {
+      setShowLinkPhoneModal(true);
       return;
     }
 
@@ -557,6 +567,13 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
           initialPhone={payerPhone}
         />
       )}
+      <LinkPhoneModal
+        visible={showLinkPhoneModal}
+        allowSkip
+        noticeText={t('phoneLinkCheckoutNotice')}
+        onSuccess={() => setShowLinkPhoneModal(false)}
+        onDismiss={() => setShowLinkPhoneModal(false)}
+      />
     </Modal>
   );
 };

@@ -270,17 +270,25 @@ content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-enable_signup = false
+enable_signup = true
 # If enabled, users need to confirm their phone number before signing in.
-enable_confirmations = false
+enable_confirmations = true
 # Template for sending OTP to users
-template = "Your code is {{ .Code }}"
+template = "MloHub: Your code is {{ .Code }}. Never share it."
 # Controls the minimum amount of time that must pass before sending another sms otp.
-max_frequency = "5s"
+max_frequency = "60s"
 
-# Use pre-defined map of phone number to OTP for testing.
-# [auth.sms.test_otp]
-# 4152127777 = "123456"
+# Pre-defined test phone numbers (local / staging only — bypasses real SMS provider)
+[auth.sms.test_otp]
+"255754000101" = "123456"
+"255754000102" = "123456"
+"255712000103" = "123456"
+
+# Custom Send SMS Hook (Prompt P1-5) — routes Auth SMS through our Tanzania SMS adapter
+[auth.hook.send_sms]
+enabled = true
+uri = "http://host.docker.internal:54321/functions/v1/send-sms-hook"
+secrets = "env(SEND_SMS_HOOK_SECRET)"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
@@ -454,4 +462,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.process-notification-outbox]
+verify_jwt = false
+
+[functions.send-sms-hook]
 verify_jwt = false

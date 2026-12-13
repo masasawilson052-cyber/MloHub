@@ -97,7 +97,10 @@ export function runPack5aCustomerTestSuite() {
   assert(fs.existsSync(authLandingPath), 'app/auth/index.tsx exists');
   const authLandingContent = fs.readFileSync(authLandingPath, 'utf-8');
   assert(!authLandingContent.includes('Escrow'), 'Zero escrow terminology in customer auth landing');
-  assert(authLandingContent.includes('Explore Food First'), 'Browse as guest discovery option present');
+  assert(
+    authLandingContent.includes('Explore Food First') || authLandingContent.includes("t('authExploreAsGuest')"),
+    'Browse as guest discovery option present'
+  );
   assert(authLandingContent.includes('/partner'), 'Discrete partner portal route present');
 
   const loginPath = path.join(rootDir, 'app/auth/login.tsx');
