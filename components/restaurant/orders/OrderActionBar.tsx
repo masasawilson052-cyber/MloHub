@@ -160,7 +160,7 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
                     accessibilityRole="button"
                   >
                     <Text style={[styles.chipText, selectedPrep === m && styles.chipTextActive]}>
-                      {`${m} ${translate('ui.lit.k336', language)}`}
+                      {`${m} ${translate('common.ui.min', language)}`}
                     </Text>
                   </TouchableOpacity>
                 ))}

@@ -110,7 +110,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
                   ) : null}
                 </View>
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                  {translate("admin.adminRestaurantHealth.orders", isSw ? 'sw' : 'en')}: {r.paidOrdersCount}{' '}{translate("ui.lit.k350")}{' '}{r.operationsIssueRatePct}{translate("ui.lit.k002")}{' '}{r.avoidableCancelRatePct}{translate("ui.lit.k005")}{' '}{r.wrongMissingRatePct}{translate("ui.lit.k004")}{' '}{r.lateReadyRatePct}{translate("ui.lit.k003")}{' '}{r.downtimeRatePct}%
+                  {translate("admin.adminRestaurantHealth.orders", isSw ? 'sw' : 'en')}: {r.paidOrdersCount}{' '}{translate("admin.ui.ops")}{' '}{r.operationsIssueRatePct}{translate("admin.ui.cancel")}{' '}{r.avoidableCancelRatePct}{translate("admin.ui.wrongMiss")}{' '}{r.wrongMissingRatePct}{translate("admin.ui.late")}{' '}{r.lateReadyRatePct}{translate("admin.ui.down")}{' '}{r.downtimeRatePct}%
                 </Text>
               </View>
               <View style={[styles.badge, { backgroundColor: st.bg }]}>

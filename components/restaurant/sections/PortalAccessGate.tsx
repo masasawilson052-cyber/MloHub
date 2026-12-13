@@ -75,7 +75,7 @@ export const PortalAccessGate: React.FC<Props> = ({
     return (
       <SafeAreaView style={styles.gateContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.gateSubtitle}>{translate("ui.lit.k138")}</Text>
+        <Text style={styles.gateSubtitle}>{translate("portal.ui.loadingRestaurantPortal")}</Text>
       </SafeAreaView>
     );
   }
@@ -85,13 +85,13 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="lock-closed-outline" size={54} color={colors.primary} />
-          <Text style={styles.gateTitle}>{translate("ui.lit.k153")}</Text>
-          <Text style={styles.gateSubtitle}>{translate("ui.lit.k305")}</Text>
+          <Text style={styles.gateTitle}>{translate("common.ui.signInRequired")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("portal.ui.youMustSignInTo")}</Text>
           <TouchableOpacity style={styles.gatePrimaryBtn} onPress={() => router.replace('/auth/login?type=restaurant')}>
-            <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k144")}</Text>
+            <Text style={styles.gatePrimaryBtnText}>{translate("portal.ui.signInAsRestaurant")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-            <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k256")}</Text>
+            <Text style={styles.gateSecondaryBtnText}>{translate("portal.ui.backToHome")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -106,9 +106,9 @@ export const PortalAccessGate: React.FC<Props> = ({
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
               <Ionicons name="close-circle-outline" size={38} color={colors.error} />
             </View>
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k201")}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("portal.ui.applicationRejected")}</Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-            <Text style={styles.gateSubtitle}>{translate("ui.lit.k203")}</Text>
+            <Text style={styles.gateSubtitle}>{translate("portal.ui.yourRestaurantRegistrationApplicationWas")}</Text>
             <View style={{ width: '100%', backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.danger, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback", language)}
@@ -118,13 +118,13 @@ export const PortalAccessGate: React.FC<Props> = ({
               </Text>
             </View>
             <TouchableOpacity style={[styles.gatePrimaryBtn, { marginBottom: 8 }]} onPress={() => router.replace('/auth/register-restaurant')}>
-              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k242")}</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("portal.ui.editAndResubmitApplication")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.gateSecondaryBtn, { marginBottom: 6 }]} onPress={() => void refreshAppStatus(false)}>
               <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("common.ui.backToHome")}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -143,9 +143,9 @@ export const PortalAccessGate: React.FC<Props> = ({
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
               <Ionicons name="alert-circle-outline" size={38} color={colors.warning} />
             </View>
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k166")}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("portal.ui.revisionRequested")}</Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-            <Text style={styles.gateSubtitle}>{translate("ui.lit.k186")}</Text>
+            <Text style={styles.gateSubtitle}>{translate("portal.ui.mlohubReviewedYourApplicationAnd")}</Text>
             <View style={{ width: '100%', backgroundColor: colors.warningSoft, borderWidth: 1.5, borderColor: colors.warning, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback2", language)}
@@ -162,13 +162,13 @@ export const PortalAccessGate: React.FC<Props> = ({
             />
 
             <TouchableOpacity style={[styles.gatePrimaryBtn, { marginBottom: 8 }]} onPress={() => router.replace('/auth/register-restaurant')}>
-              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k241")}</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("portal.ui.editOtherApplicationDetails")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.gateSecondaryBtn, { marginBottom: 6 }]} onPress={() => void refreshAppStatus(false)}>
               <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("common.ui.backToHome")}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -181,19 +181,19 @@ export const PortalAccessGate: React.FC<Props> = ({
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
             <Ionicons name="time-outline" size={36} color={colors.warning} />
           </View>
-          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k200")}</Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("portal.ui.underAdminReview")}</Text>
           <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-          <Text style={styles.gateSubtitle}>{translate("ui.lit.k170")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("portal.ui.yourRestaurantApplicationHasBeen")}</Text>
           <View style={{ width: '100%', backgroundColor: colors.appBackground, borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
             <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-              <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k154")}{' '}</Text>{userApp.id}
+              <Text style={{ fontWeight: '700' }}>{translate("portal.ui.applicationReference")}{' '}</Text>{userApp.id}
             </Text>
             <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-              <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k128")}{' '}</Text>{userApp.status}
+              <Text style={{ fontWeight: '700' }}>{translate("portal.ui.currentStatus")}{' '}</Text>{userApp.status}
             </Text>
             {userApp.createdAt && (
               <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-                <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k292")}{' '}</Text>{formatDateOnly(userApp.createdAt, 'en')}
+                <Text style={{ fontWeight: '700' }}>{translate("portal.ui.submittedDate")}{' '}</Text>{formatDateOnly(userApp.createdAt, 'en')}
               </Text>
             )}
           </View>
@@ -222,8 +222,8 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="shield-outline" size={54} color={colors.error} />
-          <Text style={styles.gateTitle}>{translate("ui.lit.k129")}</Text>
-          <Text style={styles.gateSubtitle}>{translate("ui.lit.k025")}</Text>
+          <Text style={styles.gateTitle}>{translate("portal.ui.accessDenied")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("portal.ui.thisAccountIsRegisteredAs")}</Text>
           <TouchableOpacity
             style={styles.gatePrimaryBtn}
             onPress={async () => {
@@ -239,7 +239,7 @@ export const PortalAccessGate: React.FC<Props> = ({
           </TouchableOpacity>
           {!isPartnerOnlyApp() && (
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/(tabs)/profile')}>
-              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k297")}</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("portal.ui.viewMyProfile")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -252,8 +252,8 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="storefront-outline" size={54} color={colors.primary} />
-          <Text style={styles.gateTitle}>{translate("ui.lit.k175")}</Text>
-          <Text style={styles.gateSubtitle}>{translate("ui.lit.k155")}</Text>
+          <Text style={styles.gateTitle}>{translate("portal.ui.customerMode")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("portal.ui.youAreCurrentlyInCustomer")}</Text>
           {(access.availableRestaurants || []).map((r: any) => (
             <TouchableOpacity
               key={r.id}
@@ -266,11 +266,11 @@ export const PortalAccessGate: React.FC<Props> = ({
                 }
               }}
             >
-              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k275")}{' '}{r.name}</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("portal.ui.manage")}{' '}{r.name}</Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-            <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
+            <Text style={styles.gateSecondaryBtnText}>{translate("common.ui.backToHome")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -281,13 +281,13 @@ export const PortalAccessGate: React.FC<Props> = ({
     <SafeAreaView style={styles.gateContainer}>
       <View style={styles.gateCard}>
         <Ionicons name="restaurant-outline" size={54} color={colors.primary} />
-        <Text style={styles.gateTitle}>{translate("ui.lit.k140")}</Text>
-        <Text style={styles.gateSubtitle}>{translate("ui.lit.k026")}</Text>
+        <Text style={styles.gateTitle}>{translate("portal.ui.waitingForRestaurantLink")}</Text>
+        <Text style={styles.gateSubtitle}>{translate("portal.ui.yourAccountIsNotLinked")}</Text>
         <TouchableOpacity style={styles.gatePrimaryBtn} onPress={() => router.replace('/auth/register-restaurant')}>
-          <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k260")}</Text>
+          <Text style={styles.gatePrimaryBtnText}>{translate("portal.ui.registerRestaurant")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
+          <Text style={styles.gateSecondaryBtnText}>{translate("common.ui.backToHome")}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

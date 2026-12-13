@@ -24,6 +24,7 @@ import {
 import { UserProfile, AuthenticatedUser, RestaurantRole } from '../../types/auth';
 import { CryptoEngine } from '../../db/auth/crypto';
 import { getSmsProvider } from '../sms/SmsProvider';
+import { formatMonthYear } from '../../utils/format';
 
 export class DemoAuthAdapter {
   /**
@@ -334,7 +335,7 @@ export class DemoAuthAdapter {
       securityPin: '1234',
       isEmailVerified: false,
       isPhoneVerified: false,
-      memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      memberSince: formatMonthYear(new Date()),
       createdAt: now,
       updatedAt: now,
     };
@@ -436,7 +437,7 @@ export class DemoAuthAdapter {
       avatarEmoji: '👑',
       securityPin: '1234',
       companyOrGroup: cleanRestName,
-      memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      memberSince: formatMonthYear(new Date()),
       createdAt: now,
       updatedAt: now,
     };

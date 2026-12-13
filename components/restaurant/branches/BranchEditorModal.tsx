@@ -202,7 +202,7 @@ export const BranchEditorModal: React.FC<BranchEditorModalProps> = ({
                 </View>
                 {latStr && lngStr ? (
                   <View style={{ backgroundColor: colors.successSoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radii.sm }}>
-                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>{translate("ui.lit.k357", language)}</Text>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>{translate("portal.ui.gpsSet", language)}</Text>
                   </View>
                 ) : null}
               </TouchableOpacity>

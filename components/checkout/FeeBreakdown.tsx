@@ -18,6 +18,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { translate } from '../../i18n/translate';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { formatNumber } from '../../utils/format';
 
 export interface FeeBreakdownProps {
   foodSubtotalTzs?: number;
@@ -65,8 +66,8 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
 
   // Dynamic service fee explanation built from authoritative feeRules (never hard-coded 3%, 200, 500)
   const servicePct = (feeRules.serviceFeeBps / 100);
-  const minTzs = feeRules.serviceFeeMinTzs.toLocaleString();
-  const maxTzs = feeRules.serviceFeeMaxTzs.toLocaleString();
+  const minTzs = formatNumber(feeRules.serviceFeeMinTzs);
+  const maxTzs = formatNumber(feeRules.serviceFeeMaxTzs);
 
   const serviceFeeExplanation = translate("customer.feeBreakdown.minTzsMaxTzs", language, { v0: servicePct, v1: minTzs, v2: maxTzs });
 

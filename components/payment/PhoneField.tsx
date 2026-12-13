@@ -1,3 +1,4 @@
+import { formatNumber } from '../../utils/format';
 import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
@@ -80,7 +81,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
       <Text style={styles.sectionHeading}>{t('paymentStepPhone')}</Text>
       <Text style={styles.sectionSubtitle}>
         {t('paymentPhoneSub')
-          .replace('{amount}', totalBill.toLocaleString())
+          .replace('{amount}', formatNumber(totalBill))
           .replace('{carrier}', selectedMethod.displayName)}
       </Text>
 

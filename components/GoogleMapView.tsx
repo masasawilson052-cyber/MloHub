@@ -108,8 +108,8 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
         ) : (
           <View style={styles.nativeMapBackdrop}>
             <View style={styles.gridLinesRow} />
-            <Text style={styles.nativeMapTitle}>{' '}{translate("ui.lit.k122")}</Text>
-            <Text style={styles.nativeMapSub}>{translate("ui.lit.k077")}</Text>
+            <Text style={styles.nativeMapTitle}>{' '}{translate("common.ui.googleMapsNavigation")}</Text>
+            <Text style={styles.nativeMapSub}>{translate("common.ui.darEsSalaamLiveGps")}</Text>
           </View>
         )}
       </View>

@@ -70,7 +70,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>{translate("ui.lit.k085")}</Text>
+            <Text style={styles.title}>{translate("common.ui.dietaryPreferences")}</Text>
             <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
@@ -81,7 +81,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
           </View>
 
           <View style={styles.body}>
-            <Text style={styles.subtitle}>{translate("ui.lit.k271")}</Text>
+            <Text style={styles.subtitle}>{translate("common.ui.selectDietaryTagsToPrioritize")}</Text>
 
             <View style={styles.chipsGrid}>
               {AVAILABLE_DIETS.map((diet) => {

@@ -11,9 +11,8 @@ import { createStyles } from './analytics/analyticsStyles';
 import { AnalyticsLowerSections } from './analytics/AnalyticsLowerSections';
 import { ServerAnalyticsPanel } from './analytics/ServerAnalyticsSection';
 import { isSupabaseConfigured } from '../../lib/supabase';
-
+import { formatNumber } from '../../utils/format';
 export type AnalyticsDatePreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
-
 export interface DiscoveryAnalyticsData {
   menuFreshnessPercentage: number;
   averageOrderValueTzs: number;
@@ -28,7 +27,6 @@ export interface DiscoveryAnalyticsData {
   unavailableItemDemand?: RestaurantAnalyticsReport['unavailableItemDemand'];
   branchPerformance?: RestaurantAnalyticsReport['branchPerformance'];
 }
-
 export interface AnalyticsPanelProps {
   data: DiscoveryAnalyticsData;
   restaurantId?: string;
@@ -166,7 +164,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
   const fmtMoney = (v: number | null | undefined) =>
     AnalyticsService.formatMetric(v, (n) => formatTzs(n));
   const fmtCount = (v: number | null | undefined) =>
-    AnalyticsService.formatMetric(v, (n) => n.toLocaleString());
+    AnalyticsService.formatMetric(v, (n) => formatNumber(n));
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
@@ -219,7 +217,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         {datePreset === 'CUSTOM' && (
           <View style={styles.customDateRow}>
             <View style={styles.dateInputWrap}>
-              <Text style={styles.dateInputLabel}>{translate("ui.lit.k115")}</Text>
+              <Text style={styles.dateInputLabel}>{translate("portal.ui.fromYyyyMmDd")}</Text>
               <TextInput
                 style={styles.dateInput}
                 placeholder="2026-09-01"
@@ -229,7 +227,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
               />
             </View>
             <View style={styles.dateInputWrap}>
-              <Text style={styles.dateInputLabel}>{translate("ui.lit.k299")}</Text>
+              <Text style={styles.dateInputLabel}>{translate("portal.ui.toYyyyMmDd")}</Text>
               <TextInput
                 style={styles.dateInput}
                 placeholder="2026-09-28"
@@ -258,61 +256,61 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k302")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.totalOrders")}</Text>
             <Text style={styles.kpiValue}>{fmtCount(report.operational.totalOrders)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k208")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.ordersInSelectedWindow")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k014")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.acceptanceRate")}</Text>
             <Text style={[styles.kpiValue, { color: colors.success }]}>
               {fmtPct(report.operational.acceptanceRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k015")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.acceptedVsTotalIncoming")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k053")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.cancellationRate")}</Text>
             <Text style={[styles.kpiValue, { color: colors.danger }]}>
               {fmtPct(report.operational.cancellationRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k054")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.cancelledOrRejectedOrders")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k045")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.averagePrepTime")}</Text>
             <Text style={styles.kpiValue}>{fmtMins(report.operational.avgPrepTimeMinutes)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k296")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.targetKitchenPreparationTime")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k046")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.avgAcceptanceTime")}</Text>
             <Text style={styles.kpiValue}>
               {fmtMins(report.operational.avgAcceptanceTimeMinutes)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k205")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.orderPaidToKitchenAcceptance")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k158")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.lateOrderRate")}</Text>
             <Text style={[styles.kpiValue, { color: colors.warning }]}>
               {fmtPct(report.operational.lateOrderRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k107")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.exceededPromisedPrepWindow")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k277")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.soldOutItemRate")}</Text>
             <Text style={styles.kpiValue}>{fmtPct(report.operational.soldOutItemRatePct)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k094")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.dishesCurrentlyMarked86")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k178")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.menuFreshnessScore")}</Text>
             <Text style={[styles.kpiValue, { color: colors.primary }]}>
               {report.menuFreshnessPercentage}%
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k312")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.verifiedWithinLast7Days")}</Text>
           </View>
         </View>
       </View>
@@ -333,23 +331,23 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k125")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.grossFoodSales")}</Text>
             <Text style={styles.kpiValue}>{fmtMoney(report.commercial.grossFoodSalesTzs)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k050")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.beforePlatformCommission")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k189")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.netSales")}</Text>
             <Text style={[styles.kpiValue, { color: colors.success }]}>
               {fmtMoney(report.commercial.netSalesTzs)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k190")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.netRestaurantEntitlement")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k044")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.averageOrderValue")}</Text>
             <Text style={styles.kpiValue}>{fmtMoney(report.commercial.averageOrderValueTzs)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k064")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.completedPaidOrders")}</Text>
           </View>
         </View>
 
@@ -362,19 +360,19 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           ) : (
             <View style={styles.channelRow}>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>{translate("ui.lit.k082")}</Text>
+                <Text style={styles.channelLabel}>{translate("portal.ui.delivery")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.deliverySharePct)} ({report.commercial.deliveryOrdersCount})
                 </Text>
               </View>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>{translate("ui.lit.k219")}</Text>
+                <Text style={styles.channelLabel}>{translate("portal.ui.pickup")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.pickupSharePct)} ({report.commercial.pickupOrdersCount})
                 </Text>
               </View>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>{translate("ui.lit.k087")}</Text>
+                <Text style={styles.channelLabel}>{translate("portal.ui.dineIn")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.dineInSharePct)} ({report.commercial.dineInOrdersCount})
                 </Text>

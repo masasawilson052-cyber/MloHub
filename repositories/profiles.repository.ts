@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { UserEntity, UserRole, WorkspaceType } from '../db/types';
+import { formatMonthYear } from '../utils/format';
 
 export class ProfileAdminRepository {
   private static mapRowToUserEntity(row: any): UserEntity {
@@ -34,7 +35,7 @@ export class ProfileAdminRepository {
       isPhoneVerified: !!row.is_phone_verified,
       isEmailVerified: !!row.is_email_verified,
       memberSince: row.created_at
-        ? new Date(row.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        ? formatMonthYear(row.created_at)
         : undefined,
       createdAt: row.created_at || new Date().toISOString(),
       updatedAt: row.updated_at || new Date().toISOString(),

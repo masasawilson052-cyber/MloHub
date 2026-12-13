@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import {
   NotificationChannel,
   CommunicationClass,
@@ -26,13 +27,7 @@ export class DeliveryPolicy {
     currentDate: Date = new Date()
   ): boolean {
     try {
-      const timeStr = currentDate.toLocaleTimeString('en-GB', {
-        timeZone: timezone,
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      });
+      const timeStr = formatTimeOnly(currentDate);
 
       const parseMinutes = (t: string) => {
         const parts = t.split(':').map(Number);

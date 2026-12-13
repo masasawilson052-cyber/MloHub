@@ -4,7 +4,7 @@ import { FontFamilies } from '../theme/fonts';
 import { pickLocalized } from '../i18n/translate';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
-import { formatTimeOnly } from '../utils/format';
+import { formatTimeOnly, formatMoney, formatNumber, formatWeekdayMonth } from '../utils/format';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
@@ -60,8 +60,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       const d = new Date(today);
       d.setDate(today.getDate() + i);
       const iso = d.toISOString().split('T')[0];
-      const weekday = d.toLocaleDateString(translate("customer.reservation.enUs", language), { weekday: 'short' });
-      const month = d.toLocaleDateString(translate("customer.reservation.enUs", language), { month: 'short' });
+      const { weekday, month } = formatWeekdayMonth(d, language);
       const dayNum = d.getDate();
       let label = `${weekday} ${dayNum} ${month}`;
       if (i === 0) label = translate("customer.reservation.today", language, { v0: dayNum });
@@ -367,13 +366,13 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                           : (translate("customer.reservation.noDepositRequired", language))}
                       </Text>
                       {selectedSlot.depositRequired && (
-                        <Text style={styles.depositNoticeAmount}>{translate("ui.lit.k287")}{' '}{selectedSlot.depositAmountTzs.toLocaleString()}
+                        <Text style={styles.depositNoticeAmount}>{formatMoney(selectedSlot.depositAmountTzs)}
                         </Text>
                       )}
                     </View>
                     <Text style={styles.depositNoticeSub}>
                       {selectedSlot.depositRequired
-                        ? (translate("customer.reservation.theRestaurantRequiresA", language, { v0: selectedSlot.depositAmountTzs.toLocaleString() }))
+                        ? (translate("customer.reservation.theRestaurantRequiresA", language, { v0: formatNumber(selectedSlot.depositAmountTzs) }))
                         : (selectedSlot.confirmationMode === 'MANUAL'
                             ? (translate("customer.reservation.yourBookingWillBe", language))
                             : (translate("customer.reservation.yourTableWillBe", language)))}
@@ -392,7 +391,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                   ) : (
                     <Text style={styles.submitBtnText}>
                       {selectedSlot?.depositRequired
-                        ? (translate("customer.reservation.payDepositTzsBook", language, { v0: selectedSlot.depositAmountTzs.toLocaleString() }))
+                        ? (translate("customer.reservation.payDepositTzsBook", language, { v0: formatNumber(selectedSlot.depositAmountTzs) }))
                         : (translate("customer.reservation.confirmTableBooking", language))}
                     </Text>
                   )}
@@ -406,8 +405,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 <Text style={styles.successTitle}>{t('bookingSuccessTitle')}</Text>
                 <Text style={styles.successMsg}>
                   {pickLocalized(language, (
-                    <>{translate("ui.lit.k012")}{' '}<Text style={styles.boldText}>{guests}{' '}{translate("ui.lit.k330")}</Text>{' '}{translate("ui.lit.k327")}{' '}
-                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("ui.lit.k332")}{'\n'}{translate("ui.lit.k238")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
+                    <>{translate("common.ui.aTableFor")}{' '}<Text style={styles.boldText}>{guests}{' '}{translate("common.ui.guests")}</Text>{' '}{translate("common.ui.at")}{' '}
+                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("common.ui.hasBeenBooked")}{'\n'}{translate("common.ui.reference")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
                       {paidPayment ? (
                         <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
                           {'\n\n'}{translate('reservation.depositVerified', language, { amount: formatTzs(paidPayment.amountTzs), method: paidPayment.paymentMethod })}
@@ -415,8 +414,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                       ) : null}
                     </>
                   ), (
-                    <>{translate("ui.lit.k181")}{' '}<Text style={styles.boldText}>{translate("ui.lit.k348")}{' '}{guests}</Text>{' '}{translate("ui.lit.k334")}{' '}
-                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("ui.lit.k333")}{'\n'}{translate("ui.lit.k240")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
+                    <>{translate("common.ui.tableFor")}{' '}<Text style={styles.boldText}>{translate("common.ui.guests2")}{' '}{guests}</Text>{' '}{translate("common.ui.at2")}{' '}
+                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("common.ui.hasBeenBooked2")}{'\n'}{translate("common.ui.ref2")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
                       {paidPayment ? (
                         <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
                           {'\n\n'}{translate('reservation.depositVerified', language, { amount: formatTzs(paidPayment.amountTzs), method: paidPayment.paymentMethod })}

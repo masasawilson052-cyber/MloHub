@@ -158,8 +158,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </View>
         {!compact && (
           <View style={styles.brandTextWrap}>
-            <Text style={[styles.brandName, { color: colors.textPrimary }]}>{translate("ui.lit.k184")}</Text>
-            <Text style={[styles.brandSub, { color: colors.textMuted }]}>{translate("ui.lit.k123")}</Text>
+            <Text style={[styles.brandName, { color: colors.textPrimary }]}>{translate("admin.ui.mlohubConsole")}</Text>
+            <Text style={[styles.brandSub, { color: colors.textMuted }]}>{translate("admin.ui.governanceOperations")}</Text>
           </View>
         )}
         {onToggleCollapse ? (

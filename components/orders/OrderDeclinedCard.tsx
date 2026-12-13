@@ -14,6 +14,7 @@ import { DiscoveryFeedRepository } from '../../repositories/discoveryFeed.reposi
 import { DiscoveryFeedItem } from '../../types/discoveryFeed';
 
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 export interface OrderDeclinedCardProps {
   order: Order;
   onSelectAlternative?: () => void;
@@ -79,7 +80,7 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
     .replace('{restaurant}', order.restaurantName || 'Restaurant')
     .replace('{reason}', reasonLabel);
 
-  const amountStr = Number(order.totalTzs || 0).toLocaleString();
+  const amountStr = formatNumber(Number(order.totalTzs || 0));
   const hasPaid = order.paymentStatus === 'SUCCESS' || order.paymentStatus === 'REFUNDED';
   const refundText =
     order.paymentStatus === 'REFUNDED'
@@ -127,7 +128,7 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
                   {alt.restaurantName}
                 </Text>
                 <Text style={styles.altMeta} numberOfLines={1}>
-                  {alt.cuisine} · {alt.areaLabel} · {alt.etaMin}–{alt.etaMax}{' '}{translate("ui.lit.k336")}</Text>
+                  {alt.cuisine} · {alt.areaLabel} · {alt.etaMin}–{alt.etaMax}{' '}{translate("common.ui.min")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.primary} />
             </TouchableOpacity>

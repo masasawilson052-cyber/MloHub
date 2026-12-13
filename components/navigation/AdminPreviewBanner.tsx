@@ -31,8 +31,8 @@ export const AdminPreviewBanner: React.FC = () => {
       <View style={styles.contentRow}>
         <View style={styles.labelGroup}>
           <Ionicons name="eye-outline" size={18} color={colors.primary} />
-          <Text style={[styles.bannerText, { color: colors.textPrimary }]}>{translate("ui.lit.k024")}{' '}
-            <Text style={[styles.subText, { color: colors.textSecondary }]}>{translate("ui.lit.k006")}</Text>
+          <Text style={[styles.bannerText, { color: colors.textPrimary }]}>{translate("common.ui.adminPreviewMode")}{' '}
+            <Text style={[styles.subText, { color: colors.textSecondary }]}>{translate("common.ui.customerView")}</Text>
           </Text>
         </View>
 
@@ -48,7 +48,7 @@ export const AdminPreviewBanner: React.FC = () => {
             color={colors.onPrimary}
             style={{ marginRight: 4 }}
           />
-          <Text style={[styles.returnButtonText, { color: colors.onPrimary }]}>{translate("ui.lit.k253")}</Text>
+          <Text style={[styles.returnButtonText, { color: colors.onPrimary }]}>{translate("common.ui.returnToAdmin")}</Text>
         </TouchableOpacity>
       </View>
     </View>

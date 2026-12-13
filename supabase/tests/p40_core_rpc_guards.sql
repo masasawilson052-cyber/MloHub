@@ -72,15 +72,15 @@ BEGIN
     ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, roles = EXCLUDED.roles;
 
     -- Restaurants A and B
-    INSERT INTO public.restaurants (id, name, owner_user_id, is_open, is_published, is_verified, launched_at)
+    INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_user_id, is_open, is_published, is_verified, launched_at)
     VALUES
-        (v_rest_a, 'P40 Kitchen A', v_owner_a, TRUE, TRUE, TRUE, now() - INTERVAL '60 days'),
-        (v_rest_b, 'P40 Kitchen B', v_owner_b, TRUE, TRUE, TRUE, now() - INTERVAL '60 days');
+        (v_rest_a, 'P40 Kitchen A', 'p40-kitchen-a', 'Swahili', 'Sinza Mori, Dar es Salaam', v_owner_a, TRUE, TRUE, TRUE, now() - INTERVAL '60 days'),
+        (v_rest_b, 'P40 Kitchen B', 'p40-kitchen-b', 'Swahili', 'Mikocheni, Dar es Salaam', v_owner_b, TRUE, TRUE, TRUE, now() - INTERVAL '60 days');
 
-    INSERT INTO public.restaurant_branches (id, restaurant_id, name, is_active, is_primary, operational_mode, auto_accept_enabled, auto_accept_max_tzs, auto_accept_max_items, kitchen_staff_can_accept, portal_heartbeat_at)
+    INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, phone, is_active, is_primary, operational_mode, auto_accept_enabled, auto_accept_max_tzs, auto_accept_max_items, kitchen_staff_can_accept, portal_heartbeat_at)
     VALUES
-        (v_branch_a, v_rest_a, 'Branch A', TRUE, TRUE, 'OPEN', TRUE, 150000, 15, TRUE, now()),
-        (v_branch_b, v_rest_b, 'Branch B', TRUE, TRUE, 'OPEN', FALSE, 150000, 15, TRUE, now());
+        (v_branch_a, v_rest_a, 'Branch A', 'Sinza Mori', '+255712000010', TRUE, TRUE, 'OPEN', TRUE, 150000, 15, TRUE, now()),
+        (v_branch_b, v_rest_b, 'Branch B', 'Mikocheni',  '+255712000011', TRUE, TRUE, 'OPEN', FALSE, 150000, 15, TRUE, now());
 
     INSERT INTO public.restaurant_members (restaurant_id, user_id, role, is_active, permissions)
     VALUES

@@ -107,7 +107,7 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                   return (
                     <View key={item.id || idx} style={{ marginBottom: 4 }}>
                       <View style={styles.itemRow}>
-                        <Text style={styles.itemQty}>{item.quantity}{translate("ui.lit.k349")}</Text>
+                        <Text style={styles.itemQty}>{item.quantity}{translate("common.ui.x")}</Text>
                         <Text style={styles.itemName} numberOfLines={1}>
                           {item.itemNameSnapshot}
                         </Text>
@@ -137,7 +137,7 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                         </View>
                       )}
                       {item.specialNotes ? (
-                        <Text style={{ paddingLeft: 28, fontSize: Typography.caption.fontSize, fontStyle: 'italic', color: colors.textMuted, marginTop: 2 }}>{translate("ui.lit.k198")}{' '}{item.specialNotes}
+                        <Text style={{ paddingLeft: 28, fontSize: Typography.caption.fontSize, fontStyle: 'italic', color: colors.textMuted, marginTop: 2 }}>{translate("common.ui.note")}{' '}{item.specialNotes}
                         </Text>
                       ) : null}
                     </View>

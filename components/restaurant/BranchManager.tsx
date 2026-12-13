@@ -256,7 +256,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                 {b.latitude != null && b.longitude != null ? (
                   <View style={styles.detailRow}>
                     <Ionicons name="navigate-outline" size={14} color={colors.textMuted} style={styles.detailIcon} />
-                    <Text style={styles.coordText}>{translate("ui.lit.k121")}{' '}{b.latitude.toFixed(4)}, {b.longitude.toFixed(4)}</Text>
+                    <Text style={styles.coordText}>{translate("portal.ui.gps")}{' '}{b.latitude.toFixed(4)}, {b.longitude.toFixed(4)}</Text>
                   </View>
                 ) : null}
               </View>

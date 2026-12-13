@@ -171,5 +171,90 @@ export default {
         };
       },
     },
+
+    'no-ui-lit-key': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        function check(node, val) {
+          if (typeof val === 'string' && val.includes('ui.lit.')) {
+            context.report({
+              node,
+              message: `Generated key "${val}" is forbidden. Use a meaningful semantic i18n key with placeholders.`,
+            });
+          }
+        }
+        return {
+          Literal(node) {
+            if (typeof node.value === 'string') check(node, node.value);
+          },
+          TemplateElement(node) {
+            check(node, node.value?.raw);
+          },
+        };
+      },
+    },
+
+    'no-to-locale': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        const filename = String(context.filename || context.getFilename?.() || '').replace(/\\/g, '/');
+        if (filename.includes('utils/format')) return {};
+        return {
+          CallExpression(node) {
+            if (
+              node.callee?.type === 'MemberExpression' &&
+              node.callee.property?.type === 'Identifier' &&
+              /^(toLocaleString|toLocaleDateString|toLocaleTimeString)$/.test(node.callee.property.name)
+            ) {
+              context.report({
+                node,
+                message: `Avoid .${node.callee.property.name}(). Use formatMoney / formatNumber / formatDateTime / formatDateOnly / formatTimeOnly from utils/format.`,
+              });
+            }
+          },
+        };
+      },
+    },
+
+    'no-concat-translate': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        function isTranslateCall(n) {
+          if (!n || n.type !== 'CallExpression') return false;
+          const name = n.callee?.type === 'Identifier' ? n.callee.name : '';
+          return name === 't' || name === 'translate';
+        }
+        function isInsideJsx(node) {
+          let cur = node.parent;
+          while (cur) {
+            if (cur.type === 'JSXExpressionContainer') return true;
+            cur = cur.parent;
+          }
+          return false;
+        }
+        return {
+          BinaryExpression(node) {
+            if (node.operator !== '+' || !isInsideJsx(node)) return;
+            if (isTranslateCall(node.left) || isTranslateCall(node.right)) {
+              context.report({
+                node,
+                message: 'Do not concatenate t()/translate() with "+" inside JSX. Use a whole-sentence key with {placeholder} interpolation.',
+              });
+            }
+          },
+          TemplateLiteral(node) {
+            if (!isInsideJsx(node)) return;
+            const hasTranslateExpr = node.expressions.some((e) => isTranslateCall(e));
+            const hasNonTrivialText = node.quasis.some((q) => /[A-Za-z0-9]/.test(q.value?.raw || ''));
+            if (hasTranslateExpr && hasNonTrivialText) {
+              context.report({
+                node,
+                message: 'Do not mix t()/translate() with literal text inside a JSX template literal. Use a whole-sentence key with {placeholder} interpolation.',
+              });
+            }
+          },
+        };
+      },
+    },
   },
 };

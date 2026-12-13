@@ -23,6 +23,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 
 interface MarketValidationDashboardProps {
   language?: 'en' | 'sw';
@@ -65,12 +66,12 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
           <Text style={styles.title}>
             {translate("admin.marketValidationDashbo.marketValidationFoodDemand", language)}
           </Text>
-          <Text style={styles.subtitle}>{translate("ui.lit.k230")}</Text>
+          <Text style={styles.subtitle}>{translate("admin.ui.privacyCoarsenedSearchSignalsAnd")}</Text>
         </View>
 
         {funnelReport.isFixtureData || supplyGaps.some((g) => g.isFixtureData) ? (
           <View style={styles.demoBadge}>
-            <Text style={styles.demoBadgeText}>{translate("ui.lit.k074")}</Text>
+            <Text style={styles.demoBadgeText}>{translate("admin.ui.demoFixtureData")}</Text>
           </View>
         ) : null}
       </View>
@@ -78,29 +79,29 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
       {/* Summary KPIs */}
       <View style={styles.kpiRow}>
         <View style={styles.kpiCard}>
-          <Text style={styles.kpiVal}>{funnelReport.totalSearches.toLocaleString()}</Text>
-          <Text style={styles.kpiLabel}>{translate("ui.lit.k268")}</Text>
-          <Text style={styles.kpiSub}>{translate("ui.lit.k215")}</Text>
+          <Text style={styles.kpiVal}>{formatNumber(funnelReport.totalSearches)}</Text>
+          <Text style={styles.kpiLabel}>{translate("admin.ui.searchesAnalyzed")}</Text>
+          <Text style={styles.kpiSub}>{translate("admin.ui.past7DaysWardCoarsened")}</Text>
         </View>
 
         <View style={styles.kpiCard}>
           <Text style={[styles.kpiVal, { color: colors.danger }]}>{criticalGapsCount}</Text>
-          <Text style={styles.kpiLabel}>{translate("ui.lit.k068")}</Text>
-          <Text style={styles.kpiSub}>{translate("ui.lit.k134")}</Text>
+          <Text style={styles.kpiLabel}>{translate("admin.ui.criticalSupplyGaps")}</Text>
+          <Text style={styles.kpiSub}>{translate("admin.ui.highDemandNearZeroSupply")}</Text>
         </View>
 
         <View style={styles.kpiCard}>
           <Text style={[styles.kpiVal, { color: colors.warning }]}>{highGapsCount}</Text>
-          <Text style={styles.kpiLabel}>{translate("ui.lit.k133")}</Text>
-          <Text style={styles.kpiSub}>{translate("ui.lit.k113")}</Text>
+          <Text style={styles.kpiLabel}>{translate("admin.ui.highDemandAlerts")}</Text>
+          <Text style={styles.kpiSub}>{translate("admin.ui.frequentZeroResultSearches")}</Text>
         </View>
 
         <View style={styles.kpiCard}>
           <Text style={[styles.kpiVal, { color: colors.success }]}>
             {Math.round(funnelReport.clickToOrderRate * 100)}%
           </Text>
-          <Text style={styles.kpiLabel}>{translate("ui.lit.k059")}</Text>
-          <Text style={styles.kpiSub}>{translate("ui.lit.k116")}</Text>
+          <Text style={styles.kpiLabel}>{translate("admin.ui.clickToOrderConversion")}</Text>
+          <Text style={styles.kpiSub}>{translate("admin.ui.fromDiscoveryToCheckout")}</Text>
         </View>
       </View>
 
@@ -109,48 +110,48 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
         <Text style={styles.sectionTitle}>
           {translate("admin.marketValidationDashbo.discoveryConversionFunnel", language)}
         </Text>
-        <Text style={styles.sectionSub}>{translate("ui.lit.k072")}</Text>
+        <Text style={styles.sectionSub}>{translate("admin.ui.customerProgressionFromSearchExecution")}</Text>
 
         <View style={styles.funnelStepsRow}>
           <View style={styles.funnelStep}>
             <Text style={styles.stepNum}>{funnelReport.totalSearches}</Text>
-            <Text style={styles.stepName}>{translate("ui.lit.k267")}</Text>
+            <Text style={styles.stepName}>{translate("admin.ui.searches")}</Text>
           </View>
           <Text style={styles.stepArrow}>→</Text>
 
           <View style={styles.funnelStep}>
             <Text style={styles.stepNum}>{funnelReport.dishImpressions}</Text>
-            <Text style={styles.stepName}>{translate("ui.lit.k137")}</Text>
+            <Text style={styles.stepName}>{translate("admin.ui.impressions")}</Text>
           </View>
           <Text style={styles.stepArrow}>→</Text>
 
           <View style={styles.funnelStep}>
             <Text style={styles.stepNum}>{funnelReport.dishClicks}</Text>
-            <Text style={styles.stepName}>{translate("ui.lit.k089")}</Text>
+            <Text style={styles.stepName}>{translate("admin.ui.dishClicks")}</Text>
           </View>
           <Text style={styles.stepArrow}>→</Text>
 
           <View style={styles.funnelStep}>
             <Text style={styles.stepNum}>{funnelReport.restaurantViews}</Text>
-            <Text style={styles.stepName}>{translate("ui.lit.k281")}</Text>
+            <Text style={styles.stepName}>{translate("admin.ui.storeViews")}</Text>
           </View>
           <Text style={styles.stepArrow}>→</Text>
 
           <View style={styles.funnelStep}>
             <Text style={styles.stepNum}>{funnelReport.cartAdditions}</Text>
-            <Text style={styles.stepName}>{translate("ui.lit.k055")}</Text>
+            <Text style={styles.stepName}>{translate("admin.ui.cartAdds")}</Text>
           </View>
           <Text style={styles.stepArrow}>→</Text>
 
           <View style={[styles.funnelStep, styles.funnelStepSuccess]}>
             <Text style={[styles.stepNum, { color: colors.success }]}>{funnelReport.ordersCompleted}</Text>
-            <Text style={[styles.stepName, { color: colors.success }]}>{translate("ui.lit.k207")}</Text>
+            <Text style={[styles.stepName, { color: colors.success }]}>{translate("admin.ui.orders")}</Text>
           </View>
         </View>
 
         <View style={styles.funnelInsightBox}>
           <Text style={styles.funnelInsightText}>
-             <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k227")}</Text>{' '}
+             <Text style={{ fontWeight: '700' }}>{translate("admin.ui.primaryFrictionPoint")}</Text>{' '}
             {funnelReport.funnelDropoffStage}
           </Text>
         </View>
@@ -158,7 +159,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
 
       {/* Ward Filter Pills */}
       <View style={styles.filterSection}>
-        <Text style={styles.filterTitle}>{translate("ui.lit.k109")}</Text>
+        <Text style={styles.filterTitle}>{translate("admin.ui.filterDemandByWardNeighborhood")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScroll}>
           {wards.map((w) => {
             const isSelected = selectedWard === w;
@@ -182,7 +183,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
         <Text style={styles.sectionTitle}>
           {translate("admin.marketValidationDashbo.unmetFoodDemandSupply", language)}
         </Text>
-        <Text style={styles.sectionSub}>{translate("ui.lit.k235")}</Text>
+        <Text style={styles.sectionSub}>{translate("admin.ui.rankedBySupplyGapIndex")}</Text>
 
         {filteredGaps.map((gap) => {
           const isCritical = gap.urgencyLevel === 'CRITICAL';
@@ -217,7 +218,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
                       isHigh && styles.urgencyTextHigh,
                     ]}
                   >
-                    {gap.urgencyLevel}{' '}{translate("ui.lit.k120")}{' '}{gap.supplyGapIndex})
+                    {gap.urgencyLevel}{' '}{translate("admin.ui.gapIndex")}{' '}{gap.supplyGapIndex})
                   </Text>
                 </View>
               </View>
@@ -225,22 +226,22 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
               <View style={styles.metricsRow}>
                 <View style={styles.metricBox}>
                   <Text style={styles.metricValText}>{gap.searchDemandScore}</Text>
-                  <Text style={styles.metricLabelText}>{translate("ui.lit.k267")}</Text>
+                  <Text style={styles.metricLabelText}>{translate("admin.ui.searches")}</Text>
                 </View>
                 <View style={styles.metricBox}>
                   <Text style={[styles.metricValText, { color: colors.danger }]}>
                     {gap.zeroResultCount} ({Math.round(gap.zeroResultRate * 100)}%)
                   </Text>
-                  <Text style={styles.metricLabelText}>{translate("ui.lit.k325")}</Text>
+                  <Text style={styles.metricLabelText}>{translate("admin.ui.zeroResults")}</Text>
                 </View>
                 <View style={styles.metricBox}>
                   <Text style={styles.metricValText}>{gap.verifiedServingRestaurants}</Text>
-                  <Text style={styles.metricLabelText}>{translate("ui.lit.k311")}</Text>
+                  <Text style={styles.metricLabelText}>{translate("admin.ui.verifiedVendors")}</Text>
                 </View>
               </View>
 
               <View style={styles.actionBox}>
-                <Text style={styles.actionLabel}>{translate("ui.lit.k293")}</Text>
+                <Text style={styles.actionLabel}>{translate("admin.ui.targetAction")}</Text>
                 <Text style={styles.actionText}>{gap.recommendedAction}</Text>
               </View>
             </View>

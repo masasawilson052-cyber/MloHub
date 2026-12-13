@@ -71,7 +71,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>{translate("ui.lit.k287")}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>{translate("portal.ui.tzs")}</Text>
               <TextInput
                 style={{
                   flex: 1,

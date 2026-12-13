@@ -12,6 +12,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 
 import { translate } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 export interface RestaurantMenuListProps {
   categories: RestaurantPageCategory[];
   isTwoCol: boolean;
@@ -148,7 +149,7 @@ export const RestaurantMenuList: React.FC<RestaurantMenuListProps> = ({
                           </View>
 
                           <View style={styles.priceActionRow}>
-                            <Text style={styles.price}>{translate("ui.lit.k287")}{' '}{dish.priceTzs.toLocaleString()}</Text>
+                            <Text style={styles.price}>{formatMoney(dish.priceTzs)}</Text>
 
                             <TouchableOpacity
                               style={[

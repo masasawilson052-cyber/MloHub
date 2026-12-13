@@ -56,7 +56,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
   return (
     <View>
       {/* SECTION 1: CUSTOMER SERVICE FEE (DELIVERY ORDERS) */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k009")}</Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("admin.ui.1CustomerServiceFeeDelivery")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
@@ -108,7 +108,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
       </View>
 
       {/* SECTION 2: MINIMUM ORDER THRESHOLDS */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k010")}</Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("admin.ui.2MinimumOrderFloors")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
@@ -144,7 +144,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
       </View>
 
       {/* SECTION 3: RESTAURANT COMMISSION RATES & INCENTIVES */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k011")}</Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("admin.ui.3RestaurantCommissionRatesGrace")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>

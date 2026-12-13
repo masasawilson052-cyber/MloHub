@@ -13,6 +13,7 @@ import { Typography } from '../../theme/typography';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { FoodImage } from '../ui/FoodImage';
+import { formatNumber } from '../../utils/format';
 
 export interface DiscoveryFeedCardProps {
   item: DiscoveryFeedItem;
@@ -52,12 +53,12 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
     : item.deliveryFeeFromTzs != null
       ? item.deliveryFeeFromTzs === 0
         ? t('discoveryFreeDelivery')
-        : t('discoveryDeliveryFrom').replace('{amount}', item.deliveryFeeFromTzs.toLocaleString())
+        : t('discoveryDeliveryFrom').replace('{amount}', formatNumber(item.deliveryFeeFromTzs))
       : t('discoveryBadgeTakeawayOnly');
 
   const minPriceLabel =
     item.minPriceTzs != null && item.minPriceTzs > 0
-      ? t('discoveryMealsFrom').replace('{amount}', item.minPriceTzs.toLocaleString())
+      ? t('discoveryMealsFrom').replace('{amount}', formatNumber(item.minPriceTzs))
       : null;
 
   const closedLabel = item.isPaused

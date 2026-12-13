@@ -28,6 +28,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 interface ReportDiscrepancyModalProps {
   visible: boolean;
   onClose: () => void;
@@ -103,8 +104,8 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
         menuItemName: dishName,
         reportType: reportTypeMap[category] as any,
         message: description.trim() || `Customer reported: ${category.replace(/_/g, ' ').toLowerCase()}`,
-        reportedValue: numericPrice != null ? `TZS ${numericPrice.toLocaleString()}` : category,
-        catalogValue: listedPrice != null ? `TZS ${listedPrice.toLocaleString()}` : undefined,
+        reportedValue: numericPrice != null ? `${formatMoney(numericPrice)}` : category,
+        catalogValue: listedPrice != null ? `${formatMoney(listedPrice)}` : undefined,
         status: 'OPEN',
       });
 
@@ -139,7 +140,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.headerTitle}>{translate("ui.lit.k243")}</Text>
+              <Text style={styles.headerTitle}>{translate("common.ui.reportDiscrepancy")}</Text>
               <Text style={styles.subTitle}>
                 {dishName} • {restaurantName}
               </Text>
@@ -171,7 +172,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             ) : null}
 
             {/* Category Selector */}
-            <Text style={styles.fieldLabel}>{translate("ui.lit.k320")}</Text>
+            <Text style={styles.fieldLabel}>{translate("common.ui.whatIsTheIssue")}</Text>
             <View style={styles.categoryGrid}>
               {categories.map((c) => {
                 const isSelected = category === c.key;
@@ -199,13 +200,13 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             {category === 'PRICE_DISCREPANCY' ? (
               <View style={styles.priceRow}>
                 <View style={styles.priceCol}>
-                  <Text style={styles.fieldLabel}>{translate("ui.lit.k162")}</Text>
+                  <Text style={styles.fieldLabel}>{translate("common.ui.listedPrice")}</Text>
                   <Text style={styles.listedPriceDisplay}>
-                    {listedPrice != null ? `TZS ${listedPrice.toLocaleString()}` : 'N/A'}
+                    {listedPrice != null ? `${formatMoney(listedPrice)}` : 'N/A'}
                   </Text>
                 </View>
                 <View style={styles.priceCol}>
-                  <Text style={styles.fieldLabel}>{translate("ui.lit.k019")}</Text>
+                  <Text style={styles.fieldLabel}>{translate("common.ui.actualPriceSeen")}</Text>
                   <TextInput
                     style={styles.priceInput}
                     placeholder="e.g. 15000"
@@ -219,7 +220,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             ) : null}
 
             {/* Details input */}
-            <Text style={styles.fieldLabel}>{translate("ui.lit.k022")}</Text>
+            <Text style={styles.fieldLabel}>{translate("common.ui.additionalDetailsOptional")}</Text>
             <TextInput
               style={styles.textArea}
               placeholder="e.g. Waiter mentioned price changed last week..."
@@ -231,7 +232,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             />
 
             {/* Anti-sabotage disclaimer */}
-            <Text style={styles.disclaimerText}>{translate("ui.lit.k300")}</Text>
+            <Text style={styles.disclaimerText}>{translate("common.ui.toProtectPartnerKitchensDiscrepancy")}</Text>
 
             {/* Submit Button */}
             <TouchableOpacity
@@ -244,7 +245,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
               {submitting ? (
                 <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
-                <Text style={styles.submitBtnText}>{translate("ui.lit.k283")}</Text>
+                <Text style={styles.submitBtnText}>{translate("common.ui.submitReportForVerification")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>

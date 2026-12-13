@@ -139,7 +139,7 @@ export const ThemeQuickSwitcher: React.FC<ThemeQuickSwitcherProps> = ({ compact 
             accessibilityRole="menu"
           >
             <View style={[styles.menuHeader, { borderBottomColor: colors.divider }]}>
-              <Text style={[styles.menuTitle, { color: colors.textMuted }]}>{translate("ui.lit.k034")}</Text>
+              <Text style={[styles.menuTitle, { color: colors.textMuted }]}>{translate("common.ui.appearance")}</Text>
               {mode === 'SYSTEM' && (
                 <Text style={[styles.systemResolvedBadge, { color: colors.textSecondary }]}>
                   {resolvedMode === 'DARK' ? 'Dark' : 'Light'}

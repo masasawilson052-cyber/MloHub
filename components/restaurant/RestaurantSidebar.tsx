@@ -131,7 +131,7 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
 
       <View style={[styles.footer, { borderTopColor: colors.divider, backgroundColor: colors.surfaceMuted }]}>
         <Text style={[styles.footerRoleText, { color: colors.textSecondary }]} numberOfLines={1}>
-          {compact ? userRole : `${translate('ui.lit.k255', language)} ${userRole}`}
+          {compact ? userRole : `${translate('portal.ui.role', language)} ${userRole}`}
         </Text>
       </View>
     </View>

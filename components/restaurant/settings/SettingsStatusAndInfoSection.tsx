@@ -49,8 +49,8 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
       <View style={styles.sectionHeader}>
         <Ionicons name="flash-outline" size={20} color={colors.primary} />
         <View>
-          <Text style={styles.sectionTitle}>{translate("ui.lit.k163")}</Text>
-          <Text style={styles.sectionSub}>{translate("ui.lit.k298")}</Text>
+          <Text style={styles.sectionTitle}>{translate("portal.ui.liveKitchenOperatingStatus")}</Text>
+          <Text style={styles.sectionSub}>{translate("portal.ui.temporaryStatusOverrideShownTo")}</Text>
         </View>
       </View>
 
@@ -86,24 +86,24 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
       <View style={styles.sectionHeader}>
         <Ionicons name="storefront-outline" size={20} color={colors.primary} />
         <View>
-          <Text style={styles.sectionTitle}>{translate("ui.lit.k246")}</Text>
-          <Text style={styles.sectionSub}>{translate("ui.lit.k231")}</Text>
+          <Text style={styles.sectionTitle}>{translate("portal.ui.restaurantInformation")}</Text>
+          <Text style={styles.sectionSub}>{translate("portal.ui.publicCulinaryProfileAndContact")}</Text>
         </View>
       </View>
 
       <View style={styles.formGrid}>
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>{translate("ui.lit.k247")}</Text>
+          <Text style={styles.inputLabel}>{translate("portal.ui.restaurantName")}</Text>
           <TextInput style={styles.textInput} value={name} onChangeText={onChangeName} />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>{translate("ui.lit.k202")}</Text>
+          <Text style={styles.inputLabel}>{translate("portal.ui.officialPhoneWhatsapp")}</Text>
           <TextInput style={styles.textInput} value={phone} onChangeText={onChangePhone} />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>{translate("ui.lit.k228")}</Text>
+          <Text style={styles.inputLabel}>{translate("portal.ui.primaryNeighborhood")}</Text>
           <TextInput style={styles.textInput} value={neighborhood} onChangeText={onChangeNeighborhood} />
         </View>
 

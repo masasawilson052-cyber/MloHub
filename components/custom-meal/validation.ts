@@ -1,5 +1,6 @@
 import { CustomMealFormErrors } from './types';
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 
 export const MIN_BUDGET_TZS = 5000;
 
@@ -67,12 +68,12 @@ export function validateStep3(
   if (bType === 'FIXED') {
     if (minVal < MIN_BUDGET_TZS) {
       errors.budgetTzs =
-        translate("customer.validation.fixedBudgetMustBe", language, { v0: MIN_BUDGET_TZS.toLocaleString() });
+        translate("customer.validation.fixedBudgetMustBe", language, { v0: formatNumber(MIN_BUDGET_TZS) });
     }
   } else if (bType === 'RANGE') {
     if (minVal < MIN_BUDGET_TZS) {
       errors.budgetTzs =
-        translate("customer.validation.minimumBudgetMustBe", language, { v0: MIN_BUDGET_TZS.toLocaleString() });
+        translate("customer.validation.minimumBudgetMustBe", language, { v0: formatNumber(MIN_BUDGET_TZS) });
     }
     if (maxVal < minVal) {
       errors.budgetMaxTzs =

@@ -374,7 +374,7 @@ export default function PaymentsScreen() {
                   <Text style={styles.modalTitle}>
                     {translate("customer.payments.digitalPaymentReceipt", language)}
                   </Text>
-                  <Text style={styles.modalSub}>{translate("ui.lit.k237")}{' '}{selectedPayment.providerTransactionId || selectedPayment.externalReference || selectedPayment.id}
+                  <Text style={styles.modalSub}>{translate("common.ui.ref")}{' '}{selectedPayment.providerTransactionId || selectedPayment.externalReference || selectedPayment.id}
                   </Text>
                 </View>
                 <TouchableOpacity accessibilityLabel="Close"

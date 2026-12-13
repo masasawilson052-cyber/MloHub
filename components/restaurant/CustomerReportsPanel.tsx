@@ -67,8 +67,8 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>{translate("ui.lit.k071")}</Text>
-          <Text style={styles.sub}>{translate("ui.lit.k088")}</Text>
+          <Text style={styles.title}>{translate("portal.ui.customerReportsDataTrust")}</Text>
+          <Text style={styles.sub}>{translate("portal.ui.discrepanciesReportedByDinersOn")}</Text>
         </View>
       </View>
 
@@ -94,12 +94,12 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
               </View>
 
               {rep.dishName && (
-                <Text style={styles.dishName}>{translate("ui.lit.k090")}{' '}{rep.dishName}</Text>
+                <Text style={styles.dishName}>{translate("portal.ui.dishImpacted")}{' '}{rep.dishName}</Text>
               )}
 
               {rep.details && <Text style={styles.detailsText}>"{rep.details}"</Text>}
 
-              <Text style={styles.dateText}>{translate("ui.lit.k245")}{' '}{formatDateOnly(rep.reportedAt, 'en')}
+              <Text style={styles.dateText}>{translate("portal.ui.reported")}{' '}{formatDateOnly(rep.reportedAt, 'en')}
               </Text>
 
               <View style={styles.footerRow}>

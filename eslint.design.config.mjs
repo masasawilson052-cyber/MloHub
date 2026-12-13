@@ -22,6 +22,29 @@ export default [
       'mlohub-design/no-language-ternary': 'error',
       'mlohub-design/touchable-a11y': 'error',
       'mlohub-design/no-literal-jsx-text': 'error',
+      'mlohub-design/no-ui-lit-key': 'error',
+      'mlohub-design/no-to-locale': 'error',
+      'mlohub-design/no-concat-translate': 'error',
+    },
+  },
+  {
+    files: ['services/**/*.{ts,tsx}', 'repositories/**/*.{ts,tsx}', 'lib/**/*.{ts,tsx}', 'utils/**/*.{ts,tsx}'],
+    ignores: ['utils/format.ts', 'utils/formatters.ts'],
+    linterOptions: {
+      noInlineConfig: true,
+    },
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+    },
+    plugins: {
+      'mlohub-design': designPlugin,
+    },
+    rules: {
+      'mlohub-design/no-to-locale': 'error',
     },
   },
   {

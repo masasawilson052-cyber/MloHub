@@ -134,7 +134,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                   <Text style={styles.reviewerName}>{rev.customerName || 'Verified Diner'}</Text>
                   <View style={styles.verifiedTag}>
                     <Ionicons name="shield-checkmark" size={11} color={colors.primary} />
-                    <Text style={styles.verifiedTagText}>{translate("ui.lit.k065")}</Text>
+                    <Text style={styles.verifiedTagText}>{translate("portal.ui.completedOrderVerified")}</Text>
                   </View>
                 </View>
 
@@ -170,7 +170,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                 <View style={styles.responseBubble}>
                   <View style={styles.responseHeader}>
                     <Ionicons name="return-down-forward" size={14} color={colors.primaryDark} />
-                    <Text style={styles.responseAuthor}>{translate("ui.lit.k249")}</Text>
+                    <Text style={styles.responseAuthor}>{translate("portal.ui.restaurantResponse")}</Text>
                     {(rev.respondedAt || (typeof rev.response === 'object' && (rev.response as ReviewResponse)?.createdAt)) && (
                       <Text style={styles.responseDate}>
                         • {formatDateOnly(rev.respondedAt || (rev.response as ReviewResponse).createdAt, 'en')}

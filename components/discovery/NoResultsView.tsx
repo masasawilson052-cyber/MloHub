@@ -40,9 +40,9 @@ export const NoResultsView: React.FC<NoResultsViewProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.icon}></Text>
-      <Text style={styles.title}>{translate("ui.lit.k195")}</Text>
+      <Text style={styles.title}>{translate("customer.ui.noMatchingFoodFound")}</Text>
 
-      <Text style={styles.message}>{translate("ui.lit.k319")}{' '}{queryText ? `"${queryText}"` : 'dishes'}
+      <Text style={styles.message}>{translate("customer.ui.weCouldnTFind")}{' '}{queryText ? `"${queryText}"` : 'dishes'}
         {maxBudget ? ` under ${formatTzs(maxBudget)}` : ''}
         {maxDistanceKm ? ` within ${formatDistance(maxDistanceKm)}` : ''}.
       </Text>
@@ -51,19 +51,19 @@ export const NoResultsView: React.FC<NoResultsViewProps> = ({
       <View style={styles.actionsRow}>
         {maxBudget && onIncreaseBudget ? (
           <TouchableOpacity style={styles.actionChip} onPress={onIncreaseBudget}>
-            <Text style={styles.actionChipText}>{' '}{translate("ui.lit.k141")}</Text>
+            <Text style={styles.actionChipText}>{' '}{translate("customer.ui.increaseBudget")}</Text>
           </TouchableOpacity>
         ) : null}
 
         {maxDistanceKm && maxDistanceKm < 10 && onExpandDistance ? (
           <TouchableOpacity style={styles.actionChip} onPress={onExpandDistance}>
-            <Text style={styles.actionChipText}>{' '}{translate("ui.lit.k108")}</Text>
+            <Text style={styles.actionChipText}>{' '}{translate("customer.ui.expandRadius10Km")}</Text>
           </TouchableOpacity>
         ) : null}
 
         {onClearFilters ? (
           <TouchableOpacity style={[styles.actionChip, styles.clearChip]} onPress={onClearFilters}>
-            <Text style={[styles.actionChipText, styles.clearChipText]}>{translate("ui.lit.k354")}</Text>
+            <Text style={[styles.actionChipText, styles.clearChipText]}>{translate("customer.ui.clearAllFilters")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -71,7 +71,7 @@ export const NoResultsView: React.FC<NoResultsViewProps> = ({
       {/* Similar Dishes Section */}
       {similarDishes.length > 0 ? (
         <View style={styles.similarSection}>
-          <Text style={styles.similarTitle}>{translate("ui.lit.k276")}</Text>
+          <Text style={styles.similarTitle}>{translate("customer.ui.similarDishesYouMightEnjoy")}</Text>
           {similarDishes.slice(0, 3).map((dish) => (
             <DishCard key={dish.menuItemId} dish={dish} showCompareButton={false} />
           ))}

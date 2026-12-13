@@ -7,6 +7,7 @@ import { BranchOperationsRepository } from '../../repositories/branchOperations.
 import { TrustService } from '../../services/TrustService';
 import { MenuItem, CategoryItem } from './MenuSection';
 import { translate } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 
 function parsePriceTzs(priceStr: string | number): number {
   if (typeof priceStr === 'number') return priceStr;
@@ -169,7 +170,7 @@ export function useRestaurantPageData(
             name: language === 'sw' && item.nameSw ? item.nameSw : item.nameEn || item.name,
             nameSw: item.nameSw,
             desc: language === 'sw' && item.descriptionSw ? item.descriptionSw : item.description || '',
-            price: `TZS ${effectivePrice.toLocaleString()}`,
+            price: `${formatMoney(effectivePrice)}`,
             priceNum: effectivePrice,
             popular: (item as any).isPopular ?? (item as any).popular ?? false,
             category: resolvedCat,

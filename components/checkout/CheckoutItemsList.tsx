@@ -28,7 +28,7 @@ export const CheckoutItemsList: React.FC<CheckoutItemsListProps> = ({
       </Text>
       {items.map((it) => (
         <View key={it.dishId} style={styles.itemSummaryRow}>
-          <Text style={styles.itemSummaryQty}>{it.quantity}{translate("ui.lit.k349")}</Text>
+          <Text style={styles.itemSummaryQty}>{it.quantity}{translate("common.ui.x")}</Text>
           <Text style={styles.itemSummaryName} numberOfLines={1}>
             {it.dishName}
           </Text>

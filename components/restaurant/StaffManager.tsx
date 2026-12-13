@@ -174,7 +174,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
                   <Text style={styles.memberName}>{member.fullName}</Text>
                   {member.userId === currentUserId && (
                     <View style={styles.youBadge}>
-                      <Text style={styles.youBadgeText}>{translate("ui.lit.k323")}</Text>
+                      <Text style={styles.youBadgeText}>{translate("portal.ui.you")}</Text>
                     </View>
                   )}
                 </View>
@@ -194,7 +194,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
                     style={styles.actionBtn}
                     onPress={() => handleOpenEditRole(member)}
                   >
-                    <Text style={styles.actionBtnText}>{translate("ui.lit.k056")}</Text>
+                    <Text style={styles.actionBtnText}>{translate("portal.ui.changeRole")}</Text>
                   </TouchableOpacity>
 
                   {member.userId !== currentUserId && member.isActive && (
@@ -202,7 +202,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
                       style={[styles.actionBtn, { borderColor: colors.danger }]}
                       onPress={() => handleDeactivate(member)}
                     >
-                      <Text style={[styles.actionBtnText, { color: colors.danger }]}>{translate("ui.lit.k078")}</Text>
+                      <Text style={[styles.actionBtnText, { color: colors.danger }]}>{translate("portal.ui.deactivate")}</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -217,14 +217,14 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{translate("ui.lit.k146")}</Text>
+              <Text style={styles.modalTitle}>{translate("portal.ui.inviteTeamMember")}</Text>
               <TouchableOpacity accessibilityLabel="Action" onPress={() => setInviteModalVisible(false)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{translate("ui.lit.k119")}</Text>
+              <Text style={styles.inputLabel}>{translate("portal.ui.fullName")}</Text>
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. Juma Hamisi"
@@ -234,7 +234,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{translate("ui.lit.k102")}</Text>
+              <Text style={styles.inputLabel}>{translate("portal.ui.emailAddress")}</Text>
               <TextInput
                 style={styles.textInput}
                 placeholder="juma.hamisi@mlohub.tz"
@@ -245,7 +245,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
               />
             </View>
 
-            <Text style={styles.inputLabel}>{translate("ui.lit.k270")}</Text>
+            <Text style={styles.inputLabel}>{translate("portal.ui.selectPortalRole")}</Text>
             <View style={styles.rolesRadioList}>
               {assignableRoles.map((r) => (
                 <TouchableOpacity
@@ -286,7 +286,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{translate("ui.lit.k306")}{' '}{editingMember?.fullName}</Text>
+              <Text style={styles.modalTitle}>{translate("portal.ui.updateRoleFor")}{' '}{editingMember?.fullName}</Text>
               <TouchableOpacity accessibilityLabel="Action" onPress={() => setEditingMember(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>

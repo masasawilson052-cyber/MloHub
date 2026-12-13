@@ -8,6 +8,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
+import { formatNumber } from '../../utils/format';
 
 export const RESTAURANT_CART_BAR_HEIGHT = 68;
 
@@ -33,7 +34,7 @@ export const RestaurantBottomCartBar: React.FC<RestaurantBottomCartBarProps> = (
   const label = t('restPageViewCartBar')
     .replace('{count}', String(itemCount))
     .replace('{unit}', unit)
-    .replace('{total}', subtotalTzs.toLocaleString());
+    .replace('{total}', formatNumber(subtotalTzs));
 
   return (
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>

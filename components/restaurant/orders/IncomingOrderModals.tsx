@@ -44,14 +44,14 @@ export const IncomingOrderModals: React.FC<IncomingOrderModalsProps> = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{translate("ui.lit.k358", language)}{acceptingOrder?.orderNumber}</Text>
+              <Text style={styles.modalTitle}>{translate("portal.ui.acceptOrder", language)}{acceptingOrder?.orderNumber}</Text>
               <TouchableOpacity accessibilityLabel="Action" onPress={() => setAcceptingOrder(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <Text style={styles.modalPrompt}>
-              {translate("ui.lit.k359", language)}
+              {translate("portal.ui.setEstimatedPreparationTimeFor", language)}
             </Text>
 
             <View style={styles.prepOptionsRow}>
@@ -67,7 +67,7 @@ export const IncomingOrderModals: React.FC<IncomingOrderModalsProps> = ({
                   accessibilityLabel={`${mins} mins`}
                 >
                   <Text style={[styles.prepPillText, !isCustomPrep && prepMinutes === mins && styles.prepPillTextActive]}>
-                    {mins}{translate("ui.lit.k335")}</Text>
+                    {mins}{translate("portal.ui.m")}</Text>
                 </TouchableOpacity>
               ))}
               <TouchableOpacity
@@ -77,7 +77,7 @@ export const IncomingOrderModals: React.FC<IncomingOrderModalsProps> = ({
                 accessibilityLabel="Custom preparation time"
               >
                 <Text style={[styles.prepPillText, isCustomPrep && styles.prepPillTextActive]}>
-                  {translate("ui.lit.k360", language)}
+                  {translate("portal.ui.custom", language)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -133,7 +133,7 @@ export const IncomingOrderModals: React.FC<IncomingOrderModalsProps> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.danger }]}>
-                {translate("ui.lit.k361", language)}{rejectingOrder?.orderNumber}
+                {translate("portal.ui.rejectOrder", language)}{rejectingOrder?.orderNumber}
               </Text>
               <TouchableOpacity accessibilityLabel="Action" onPress={() => setRejectingOrder(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />

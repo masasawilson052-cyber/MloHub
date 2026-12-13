@@ -10,6 +10,7 @@ import { DiscoveryRepository } from '../repositories/discovery.repository';
 import { DiscoveryQuery, DishDiscoveryResult, SearchAutocompleteSuggestion } from '../types/discovery';
 import { expandSearchTerms } from '../config/foodSynonyms';
 import { SupplyGapService } from './SupplyGapService';
+import { formatMoney } from '../utils/format';
 
 const SEARCH_SESSION_ID = `search_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -203,7 +204,7 @@ export class DiscoveryService {
         suggestions.push({
           text: d.name,
           type: 'dish',
-          subtext: `${d.restaurant_name} • ${d.price_tzs?.toLocaleString()} TZS`,
+          subtext: `${d.restaurant_name} • ${formatMoney(d.price_tzs)}`,
         });
       });
 

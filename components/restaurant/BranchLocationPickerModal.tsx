@@ -39,7 +39,7 @@ export const BranchLocationPickerModal: React.FC<BranchLocationPickerModalProps>
   const button=(label:string,action:()=>void,disabled=false)=><TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={action} style={{padding:14,backgroundColor:colors.primary,borderRadius:8,opacity:disabled?0.5:1}}><Text style={{color:colors.onPrimary}}>{label}</Text></TouchableOpacity>;
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}><ScrollView contentContainerStyle={{padding:24,gap:16,backgroundColor:colors.card,flexGrow:1}}>
     <Text style={{fontSize:Typography.title.fontSize,fontWeight:'700',color:colors.textPrimary}}>{translate("restaurant.branchLocationPicker.exactBranchLocation", language)}</Text>
-    <Text style={{color:colors.textSecondary}}>{translate("ui.lit.k307")}</Text>
+    <Text style={{color:colors.textSecondary}}>{translate("portal.ui.useGpsWhileAtThe")}</Text>
     {button(busy?'Locating…':'Use current GPS location',()=>{void locate();},busy)}
     {input('Latitude (-90 to 90)',latitude,setLatitude)}{input('Longitude (-180 to 180)',longitude,setLongitude)}
     {button('Check pin on map',()=>{void Linking.openURL(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=19/${lat}/${lng}`).catch(()=>setError('Could not open map'));},!valid)}

@@ -31,6 +31,7 @@ import {
   computeCustomizationPricing,
 } from '../../services/cart/cartCore';
 import { translate } from '../../i18n/translate';
+import { formatMoney, formatNumber } from '../../utils/format';
 
 export type { MeasuredRect, ModifierOptionSelection };
 export {
@@ -402,7 +403,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
               </Text>
               <Text style={styles.restaurantName} numberOfLines={1}>{menuItem.restaurantName}</Text>
             </View>
-            <Text style={styles.basePriceBadge}>{translate("ui.lit.k287")}{' '}{menuItem.price.toLocaleString()}</Text>
+            <Text style={styles.basePriceBadge}>{formatMoney(menuItem.price)}</Text>
           </View>
 
           <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>
@@ -493,7 +494,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
                               </Text>
                             </View>
                             <Text style={[styles.optionPrice, isChecked && styles.optionPriceActive]}>
-                              {opt.priceDeltaTzs > 0 ? `+TZS ${opt.priceDeltaTzs.toLocaleString()}` : t('dishModalFree')}
+                              {opt.priceDeltaTzs > 0 ? `+${formatMoney(opt.priceDeltaTzs)}` : t('dishModalFree')}
                             </Text>
                           </TouchableOpacity>
                         );
@@ -552,7 +553,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
                 </View>
               ) : (
                 <Text style={styles.addBtnText}>
-                  {t('dishModalAddToCart').replace('{amount}', totalPrice.toLocaleString())}
+                  {t('dishModalAddToCart').replace('{amount}', formatNumber(totalPrice))}
                 </Text>
               )}
             </TouchableOpacity>

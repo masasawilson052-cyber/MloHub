@@ -35,7 +35,7 @@ export const FeeRulesExample: React.FC<FeeRulesExampleProps> = ({
           {t('feeRulesLiveExampleTitle')}
         </Text>
       </View>
-      <Text style={[styles.fieldHint, { color: colors.textMuted, marginBottom: 10 }]}>{translate("ui.lit.k262")}</Text>
+      <Text style={[styles.fieldHint, { color: colors.textMuted, marginBottom: 10 }]}>{translate("admin.ui.sampleOrderCalculationForA")}</Text>
 
       <View style={styles.exampleRow}>
         <Text style={[styles.exampleLabel, { color: colors.textSecondary }]}>{t('feeRulesExampleSubtotal')}:</Text>

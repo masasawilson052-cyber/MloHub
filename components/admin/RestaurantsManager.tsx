@@ -102,7 +102,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
           <Text style={[styles.title, { color: colors.textPrimary }]}>
             {translate("admin.restaurantsManager.restaurantsVendorsDirectory", language)}
           </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k211")}</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{translate("admin.ui.overseeLiveFoodSpotsEnforce")}</Text>
         </View>
       </View>
 
@@ -123,7 +123,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'ALL' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k028")}{allCount})
+            >{translate("admin.ui.all")}{allCount})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -176,7 +176,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'LAUNCH_REVIEW' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k159")}{launchReviewCount})
+            >{translate("admin.ui.launchReview")}{launchReviewCount})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -193,7 +193,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'VERIFIED' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k310")}{verifiedCount})
+            >{translate("admin.ui.verified")}{verifiedCount})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -210,7 +210,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'BASIC_SELLER' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k049")}{basicCount})
+            >{translate("admin.ui.basicSellers")}{basicCount})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -227,7 +227,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'SUSPENDED' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k285")}{suspendedCount})
+            >{translate("admin.ui.suspended")}{suspendedCount})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -244,7 +244,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 { color: colors.textSecondary },
                 filter === 'ARCHIVED' && styles.filterPillTextActive,
               ]}
-            >{translate("ui.lit.k037")}{archivedCount})
+            >{translate("admin.ui.archived")}{archivedCount})
             </Text>
           </TouchableOpacity>
         </View>
@@ -284,8 +284,8 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
         {filtered.length === 0 ? (
           <View style={styles.emptyState}>
             <Ionicons name="restaurant-outline" size={48} color={colors.textMuted} />
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k193")}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>{translate("ui.lit.k197")}</Text>
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{translate("admin.ui.noRestaurantsFound")}</Text>
+            <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>{translate("admin.ui.noSpotsMatchTheSelected")}</Text>
           </View>
         ) : (
           <View style={styles.cardsGrid}>
@@ -347,12 +347,12 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                     <View style={styles.metaRow}>
                       <Ionicons name="star" size={13} color={colors.warning} />
                       <Text style={styles.metaText}>
-                        {r.rating} ({r.reviewsCount || 0}{' '}{translate("ui.lit.k341")}</Text>
+                        {r.rating} ({r.reviewsCount || 0}{' '}{translate("common.ui.reviews")}</Text>
                     </View>
                     {r.tinNumber && (
                       <View style={styles.metaRow}>
                         <Ionicons name="document-text-outline" size={13} color={colors.success} />
-                        <Text style={styles.metaText}>{translate("ui.lit.k286")}{' '}{r.tinNumber}</Text>
+                        <Text style={styles.metaText}>{translate("admin.ui.tin")}{' '}{r.tinNumber}</Text>
                       </View>
                     )}
                     {(() => {
@@ -394,7 +394,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                       <Text style={styles.openText}>{r.isOpen ? 'Open Now' : 'Closed'}</Text>
                     </View>
                     <View style={styles.inspectAction}>
-                      <Text style={styles.inspectText}>{translate("ui.lit.k167")}</Text>
+                      <Text style={styles.inspectText}>{translate("admin.ui.manage")}</Text>
                       <Ionicons name="chevron-forward" size={14} color={colors.primary} />
                     </View>
                   </View>

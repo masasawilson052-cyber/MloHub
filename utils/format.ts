@@ -24,14 +24,21 @@ function pad2(n: number): string {
 }
 
 /**
- * Formats integer TZS with thousands separators and zero decimals, e.g. "TZS 4,500".
+ * Formats an integer with thousands separators (no currency prefix), e.g. "4,500".
  */
-export function formatMoney(amountTzs: number | null | undefined): string {
-  const rounded = Math.round(Number(amountTzs || 0));
+export function formatNumber(value: number | null | undefined): string {
+  const rounded = Math.round(Number(value || 0));
   const safe = Number.isFinite(rounded) ? rounded : 0;
   const sign = safe < 0 ? '-' : '';
   const absStr = Math.abs(safe).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${sign}TZS ${absStr}`;
+  return `${sign}${absStr}`;
+}
+
+/**
+ * Formats integer TZS with thousands separators and zero decimals, e.g. "TZS 4,500".
+ */
+export function formatMoney(amountTzs: number | null | undefined): string {
+  return `TZS ${formatNumber(amountTzs)}`.replace('TZS -', '-TZS ');
 }
 
 /**
@@ -115,6 +122,35 @@ export function formatDateOnly(
   if (!eat) return '';
   const mon = lang === 'sw' ? MONTHS_SW[eat.getUTCMonth()] : MONTHS_EN[eat.getUTCMonth()];
   return `${eat.getUTCDate()} ${mon} ${eat.getUTCFullYear()}`;
+}
+
+/**
+ * Formats month & year in Africa/Dar_es_Salaam, e.g. "Dec 2026" / "Des 2026".
+ */
+export function formatMonthYear(
+  input: string | Date | number | null | undefined,
+  lang: FormatLang = 'en'
+): string {
+  if (input == null) return '';
+  const eat = toEatDate(input);
+  if (!eat) return '';
+  const mon = lang === 'sw' ? MONTHS_SW[eat.getUTCMonth()] : MONTHS_EN[eat.getUTCMonth()];
+  return `${mon} ${eat.getUTCFullYear()}`;
+}
+
+/**
+ * Formats short weekday & short month in Africa/Dar_es_Salaam, e.g. { weekday: "Fri", month: "Dec" }.
+ */
+export function formatWeekdayMonth(
+  input: string | Date | number | null | undefined,
+  lang: FormatLang = 'en'
+): { weekday: string; month: string } {
+  const eat = input != null ? toEatDate(input) : null;
+  if (!eat) return { weekday: '', month: '' };
+  return {
+    weekday: lang === 'sw' ? DAYS_SW[eat.getUTCDay()] : DAYS_EN[eat.getUTCDay()],
+    month: lang === 'sw' ? MONTHS_SW[eat.getUTCMonth()] : MONTHS_EN[eat.getUTCMonth()],
+  };
 }
 
 /**

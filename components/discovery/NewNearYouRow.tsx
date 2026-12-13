@@ -15,6 +15,7 @@ import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { SectionHeader } from '../ui/SectionHeader';
 import { FoodImage } from '../ui/FoodImage';
+import { formatNumber } from '../../utils/format';
 
 interface Props {
   restaurants: DiscoveryFeedItem[];
@@ -95,7 +96,7 @@ export const NewNearYouRow: React.FC<Props> = ({ restaurants }) => {
                   </View>
                   {r.minPriceTzs != null && r.minPriceTzs > 0 ? (
                     <Text style={styles.price}>
-                      {t('discoveryMealsFrom').replace('{amount}', r.minPriceTzs.toLocaleString())}
+                      {t('discoveryMealsFrom').replace('{amount}', formatNumber(r.minPriceTzs))}
                     </Text>
                   ) : null}
                 </View>

@@ -12,6 +12,7 @@ import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { translate } from '../../../i18n/translate';
+import { formatTimeOnly } from '../../../utils/format';
 
 interface Props {
   branch: PortalBranchSummary;
@@ -74,7 +75,7 @@ export const SettingsPrinterSubsection: React.FC<Props> = ({ branch, language, o
           restaurantName: branch.name || 'MloHub Kitchen',
           branchName: branch.name,
           fulfillmentType: 'Delivery',
-          createdAtLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAtLabel: formatTimeOnly(new Date()),
           readyByLabel: '+20 min',
           deliveryArea: branch.ward || branch.district || 'Dar es Salaam',
           specialInstructions: ticketLang === 'sw' ? 'Pilipili pembeni' : 'Chili on the side',

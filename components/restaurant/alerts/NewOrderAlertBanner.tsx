@@ -8,6 +8,7 @@ import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
 import { translate } from '../../../i18n/translate';
+import { formatNumber } from '../../../utils/format';
 
 export interface NewOrderAlertBannerProps {
   unacknowledgedCount: number;
@@ -92,7 +93,7 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
             {headline}
           </Text>
           <Text style={styles.subline} numberOfLines={1}>
-            {translate("restaurant.newOrderAlertBanner.tzs", isSw ? 'sw' : 'en', { v0: oldestOrder.orderNumber, v1: oldestOrder.totalTzs.toLocaleString() })}
+            {translate("restaurant.newOrderAlertBanner.tzs", isSw ? 'sw' : 'en', { v0: oldestOrder.orderNumber, v1: formatNumber(oldestOrder.totalTzs) })}
           </Text>
         </View>
       </View>

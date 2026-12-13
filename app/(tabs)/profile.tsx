@@ -274,7 +274,7 @@ export default function ProfileScreen() {
             },
           ]}
         >
-          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("ui.lit.k221")}</Text>
+          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("common.ui.preferencesSaved")}</Text>
 
           <TouchableOpacity
             style={[styles.menuRow, { borderBottomColor: colors.divider }]}
@@ -286,7 +286,7 @@ export default function ProfileScreen() {
               <Ionicons name="nutrition-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k085")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.dietaryPreferences")}</Text>
               <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
                 {preferences.join(', ') || 'None set'}
               </Text>
@@ -304,8 +304,8 @@ export default function ProfileScreen() {
               <Ionicons name="heart-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k264")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k317")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.savedFavorites")}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.viewAndManageYourFavorite")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
@@ -320,7 +320,7 @@ export default function ProfileScreen() {
               <Ionicons name="location-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k263")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.savedDeliveryAddresses")}</Text>
               <Text
                 style={[styles.rowSubtitle, { color: colors.textSecondary }]}
                 numberOfLines={1}
@@ -363,8 +363,8 @@ export default function ProfileScreen() {
               <Ionicons name="notifications-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k199")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k206")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.notifications")}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.orderUpdatesAndAlerts")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
@@ -379,7 +379,7 @@ export default function ProfileScreen() {
               <Ionicons name="globe-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k157")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.languageLugha")}</Text>
               <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
                 {translate("customer.profile.english", language)}
               </Text>
@@ -399,7 +399,7 @@ export default function ProfileScreen() {
             },
           ]}
         >
-          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("ui.lit.k213")}</Text>
+          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("common.ui.partnerMerchant")}</Text>
 
           {isRestaurantOwner ? (
             <TouchableOpacity
@@ -416,8 +416,8 @@ export default function ProfileScreen() {
                 <Ionicons name="restaurant-outline" size={20} color={colors.info} />
               </View>
               <View style={styles.rowTextCol}>
-                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k248")}</Text>
-                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k152")}</Text>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.restaurantPartnerPortal")}</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.kitchenManagementAndMenuUpdates")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>
@@ -436,8 +436,8 @@ export default function ProfileScreen() {
                 <Ionicons name="storefront-outline" size={20} color={colors.warning} />
               </View>
               <View style={styles.rowTextCol}>
-                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k214")}</Text>
-                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k126")}</Text>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.partnerWithMlohub")}</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.growYourKitchenListDishes")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>
@@ -454,8 +454,8 @@ export default function ProfileScreen() {
                 <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
               </View>
               <View style={styles.rowTextCol}>
-                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k220")}</Text>
-                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k041")}</Text>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.platformAdminConsole")}</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.auditingApplicationsAndSecurity")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </TouchableOpacity>
@@ -473,7 +473,7 @@ export default function ProfileScreen() {
             },
           ]}
         >
-          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("ui.lit.k284")}</Text>
+          <Text style={[styles.groupHeading, { color: colors.textMuted }]}>{translate("common.ui.supportAbout")}</Text>
 
           <TouchableOpacity
             style={[styles.menuRow, { borderBottomColor: colors.divider }]}
@@ -485,8 +485,8 @@ export default function ProfileScreen() {
               <Ionicons name="help-circle-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k132")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k218")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.helpCustomerSupport")}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.phoneWhatsappEmailDesk")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
@@ -501,8 +501,8 @@ export default function ProfileScreen() {
               <Ionicons name="lock-closed-outline" size={20} color={colors.primary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k229")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k169")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.privacyDataProtection")}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.manageYourPrivacyAndAccount")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
@@ -512,8 +512,8 @@ export default function ProfileScreen() {
               <Ionicons name="information-circle-outline" size={20} color={colors.textMuted} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k013")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k314")}</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.aboutMlohub")}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.version100Official")}</Text>
             </View>
           </View>
         </View>

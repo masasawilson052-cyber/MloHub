@@ -99,7 +99,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
             <View key={item.id || String(index)} style={styles.itemRow}>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName} numberOfLines={1}>
-                  {qty}{translate("ui.lit.k349")}{' '}{name}
+                  {qty}{translate("common.ui.x")}{' '}{name}
                 </Text>
               </View>
               <Text style={styles.itemPrice}>{formatTzs(lineTotal)}</Text>
@@ -171,7 +171,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
             <Text style={styles.paymentLabel}>
               {translate("customer.orderReceipt.paidTime", isSw ? 'sw' : 'en')}
             </Text>
-            <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)}{' '}{translate("ui.lit.k098")}</Text>
+            <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)}{' '}{translate("customer.ui.eat")}</Text>
           </View>
         ) : null}
       </View>

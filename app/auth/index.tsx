@@ -41,7 +41,7 @@ export default function AuthLandingScreen() {
       <View style={styles.topBar}>
         <View style={styles.logoRow}>
           <Image source={APP_ICON} style={styles.logoIcon} resizeMode="contain" />
-          <Text style={styles.logoText}>{translate("ui.lit.k183")}</Text>
+          <Text style={styles.logoText}>{translate("common.ui.mlohub")}</Text>
         </View>
 
         <TouchableOpacity

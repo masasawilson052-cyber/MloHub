@@ -8,6 +8,7 @@ import { RestaurantEntity } from '../../../db/types';
 import { MenuItem, RestaurantLaunchReadiness } from '../../../types/domain';
 import { RestaurantHeader } from '../../restaurant-page/RestaurantHeader';
 import { translate } from '../../../i18n/translate';
+import { formatMoney } from '../../../utils/format';
 
 interface Props {
   restaurant: RestaurantEntity;
@@ -135,7 +136,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
                 <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                   {isSw ? dish.nameSw || dish.name : dish.name}
                 </Text>
-                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>{translate("ui.lit.k287")}{' '}{dishPrice(dish).toLocaleString()}
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>{formatMoney(dishPrice(dish))}
                 </Text>
               </View>
             </View>

@@ -59,7 +59,7 @@ export default function RegisterCustomerScreen() {
         >
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.brandTitle}>{translate("ui.lit.k183")}</Text>
+        <Text style={styles.brandTitle}>{translate("common.ui.mlohub")}</Text>
         <TouchableOpacity
           onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
           style={styles.langBtn}

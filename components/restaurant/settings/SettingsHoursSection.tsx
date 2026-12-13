@@ -93,7 +93,7 @@ export const SettingsHoursSection: React.FC<Props> = ({
                 </View>
               ) : (
                 <View style={styles.closedPill}>
-                  <Text style={styles.closedPillText}>{translate("ui.lit.k060")}</Text>
+                  <Text style={styles.closedPillText}>{translate("portal.ui.closed")}</Text>
                 </View>
               )}
             </View>

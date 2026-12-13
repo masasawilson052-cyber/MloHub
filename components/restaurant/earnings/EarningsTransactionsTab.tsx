@@ -55,7 +55,7 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
         <View key={tx.orderId} style={styles.txCard}>
           <View style={styles.txCardHeader}>
             <View>
-              <Text style={styles.txOrderNum}>{translate("ui.lit.k204")}{tx.orderNumber}</Text>
+              <Text style={styles.txOrderNum}>{translate("portal.ui.order")}{tx.orderNumber}</Text>
               <Text style={styles.txDate}>
                 {formatDateOnly(tx.createdAt, 'en')}
               </Text>

@@ -67,18 +67,18 @@ export const MenuItemFormFields: React.FC<Props> = ({
   <>
     <View style={styles.fieldRow}>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k091")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.dishNameEnglish")}</Text>
         <TextInput style={styles.textInput} value={nameEn} onChangeText={onChangeNameEn} placeholder="e.g. Chicken Biryani" />
       </View>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k149")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.swahiliName")}</Text>
         <TextInput style={styles.textInput} value={nameSw} onChangeText={onChangeNameSw} placeholder="mf. Biriani ya Kuku" />
       </View>
     </View>
 
     <View style={styles.fieldRow}>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k177")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.menuCategory")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catChipsRow}>
           {categories.map((c) => (
             <TouchableOpacity
@@ -94,7 +94,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
         </ScrollView>
       </View>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k048")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.basePriceTzs")}</Text>
         <TextInput
           style={styles.textInput}
           value={basePriceTzs}
@@ -113,7 +113,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
             {translate("restaurant.menuItemFormFields.branchSpecificPricing", language)}
           </Text>
         </View>
-        <Text style={styles.branchSectionSub}>{translate("ui.lit.k160")}</Text>
+        <Text style={styles.branchSectionSub}>{translate("portal.ui.leaveBlankToUseThe")}</Text>
         <View style={styles.branchInputsGrid}>
           {branches.map((b) => (
             <View key={b.id} style={styles.branchPriceRow}>
@@ -133,11 +133,11 @@ export const MenuItemFormFields: React.FC<Props> = ({
 
     <View style={styles.fieldRow}>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k103")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.estPrepTimeMins")}</Text>
         <TextInput style={styles.textInput} value={prepTime} onChangeText={onChangePrepTime} keyboardType="numeric" placeholder="20" />
       </View>
       <View style={styles.fieldCol}>
-        <Text style={styles.fieldLabel}>{translate("ui.lit.k279")}</Text>
+        <Text style={styles.fieldLabel}>{translate("portal.ui.spiceLevel")}</Text>
         <View style={styles.spiceRow}>
           {(['Mild', 'Medium', 'Hot', 'Very Hot'] as const).map((level) => (
             <TouchableOpacity
@@ -155,7 +155,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
     </View>
 
     <View style={styles.fieldContainer}>
-      <Text style={styles.fieldLabel}>{translate("ui.lit.k086")}</Text>
+      <Text style={styles.fieldLabel}>{translate("portal.ui.dietaryTags")}</Text>
       <View style={styles.tagsRow}>
         {AVAILABLE_DIETARY_TAGS.map((tag) => {
           const isSelected = dietaryTags.includes(tag);
@@ -175,7 +175,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
     </View>
 
     <View style={styles.fieldContainer}>
-      <Text style={styles.fieldLabel}>{translate("ui.lit.k084")}</Text>
+      <Text style={styles.fieldLabel}>{translate("portal.ui.descriptionEnglish")}</Text>
       <TextInput
         style={[styles.textInput, styles.textArea]}
         value={descEn}
@@ -188,7 +188,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
 
     <View style={styles.availabilityRow}>
       <View>
-        <Text style={styles.availTitle}>{translate("ui.lit.k150")}</Text>
+        <Text style={styles.availTitle}>{translate("portal.ui.kitchenAvailability")}</Text>
         <Text style={styles.availSub}>
           {isAvailable ? 'Currently active on MloHub' : 'Marked unavailable / out of stock'}
         </Text>

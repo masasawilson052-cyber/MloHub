@@ -163,7 +163,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
                   <View style={styles.diffList}>
                     {line.affectedOrders.map((o, idx) => (
                       <Text key={`${line.key}-${idx}`} style={styles.diffItem}>
-                        • {o.orderNumber || o.orderId || o.paymentId || o.payoutId || o.batchId}: {formatTzs(o.differenceTzs)}{' '}{translate("ui.lit.k008")}{' '}{formatTzs(o.expectedTzs)}{' '}{translate("ui.lit.k347")}{' '}{formatTzs(o.actualTzs)})
+                        • {o.orderNumber || o.orderId || o.paymentId || o.payoutId || o.batchId}: {formatTzs(o.differenceTzs)}{' '}{translate("admin.ui.exp")}{' '}{formatTzs(o.expectedTzs)}{' '}{translate("admin.ui.vs")}{' '}{formatTzs(o.actualTzs)})
                       </Text>
                     ))}
                   </View>

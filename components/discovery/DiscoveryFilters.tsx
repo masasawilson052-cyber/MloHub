@@ -60,17 +60,17 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.sectionHeader}>{translate("ui.lit.k110")}{' '}{activeCount > 0 ? `(${activeCount})` : ''}</Text>
+        <Text style={styles.sectionHeader}>{translate("customer.ui.filters")}{' '}{activeCount > 0 ? `(${activeCount})` : ''}</Text>
         {activeCount > 0 ? (
           <TouchableOpacity onPress={onClearFilters} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.clearBtnText}>{translate("ui.lit.k058")}</Text>
+            <Text style={styles.clearBtnText}>{translate("customer.ui.clearAll")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
 
       {/* Budget Row */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>{translate("ui.lit.k174")}</Text>
+        <Text style={styles.groupLabel}>{translate("customer.ui.maximumBudget")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {budgetOptions.map((opt) => {
             const isSelected = filters.maxPriceTzs === opt.value;
@@ -91,7 +91,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
 
       {/* Distance Radius Row */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>{translate("ui.lit.k097")}</Text>
+        <Text style={styles.groupLabel}>{translate("customer.ui.distanceRadius")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {distanceOptions.map((opt) => {
             const isSelected = filters.maxDistanceKm === opt.value;
@@ -112,7 +112,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
 
       {/* Neighborhood Fallback */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>{translate("ui.lit.k187")}</Text>
+        <Text style={styles.groupLabel}>{translate("customer.ui.neighborhood")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {neighborhoodOptions.map((n) => {
             const isSelected = (filters.neighborhood || 'All') === n;

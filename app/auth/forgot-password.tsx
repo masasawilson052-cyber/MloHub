@@ -115,7 +115,7 @@ export default function ForgotPasswordScreen() {
               style={styles.logoSquircle}
               resizeMode="contain"
             />
-            <Text style={styles.brandLabel}>{translate("ui.lit.k183")}</Text>
+            <Text style={styles.brandLabel}>{translate("common.ui.mlohub")}</Text>
 
             <Text style={styles.cardTitle}>
               {translate("customer.forgotpassword.forgotPassword", language)}

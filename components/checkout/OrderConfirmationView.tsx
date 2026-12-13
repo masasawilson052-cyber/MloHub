@@ -151,7 +151,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           {items.map((item, idx) => (
             <View key={idx} style={styles.itemRow}>
               <Text style={[styles.itemQty, { color: colors.primary }]}>
-                {item.quantity}{translate("ui.lit.k349")}</Text>
+                {item.quantity}{translate("common.ui.x")}</Text>
               <View style={styles.itemInfo}>
                 <Text style={[styles.itemName, { color: colors.textPrimary }]}>
                   {item.dishName}

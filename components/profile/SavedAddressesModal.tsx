@@ -147,8 +147,8 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>{translate("ui.lit.k263")}</Text>
-              <Text style={styles.subtitle}>{translate("ui.lit.k076")}</Text>
+              <Text style={styles.title}>{translate("common.ui.savedDeliveryAddresses")}</Text>
+              <Text style={styles.subtitle}>{translate("common.ui.darEsSalaamActiveDelivery")}</Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.text} />
@@ -160,10 +160,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
               <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
             ) : isAddingNew ? (
               <View style={styles.formCard}>
-                <Text style={styles.formTitle}>{translate("ui.lit.k020")}</Text>
+                <Text style={styles.formTitle}>{translate("common.ui.addNewDeliveryAddress")}</Text>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>{translate("ui.lit.k156")}</Text>
+                  <Text style={styles.label}>{translate("common.ui.label")}</Text>
                   <View style={styles.chipsRow}>
                     {['Home', 'Work', 'Other'].map((l) => (
                       <TouchableOpacity
@@ -178,7 +178,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>{translate("ui.lit.k038")}</Text>
+                  <Text style={styles.label}>{translate("common.ui.areaWard")}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row' }}>
                     {serviceAreas.map((area) => (
                       <TouchableOpacity
@@ -195,7 +195,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>{translate("ui.lit.k282")}</Text>
+                  <Text style={styles.label}>{translate("common.ui.streetAddressHouseLandmark")}</Text>
                   <TextInput
                     style={styles.input}
                     value={streetAddress}
@@ -206,7 +206,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>{translate("ui.lit.k083")}</Text>
+                  <Text style={styles.label}>{translate("common.ui.deliveryInstructionsOptional")}</Text>
                   <TextInput
                     style={styles.input}
                     value={deliveryInstructions}
@@ -225,7 +225,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                     size={20}
                     color={isDefault ? colors.primary : colors.textMuted}
                   />
-                  <Text style={styles.checkboxText}>{translate("ui.lit.k273")}</Text>
+                  <Text style={styles.checkboxText}>{translate("common.ui.setAsDefaultDeliveryAddress")}</Text>
                 </TouchableOpacity>
 
                 <View style={styles.formBtnRow}>
@@ -251,8 +251,8 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 {addresses.length === 0 ? (
                   <View style={styles.emptyContainer}>
                     <Ionicons name="location-outline" size={48} color={colors.textMuted} />
-                    <Text style={styles.emptyTitle}>{translate("ui.lit.k196")}</Text>
-                    <Text style={styles.emptySub}>{translate("ui.lit.k021")}</Text>
+                    <Text style={styles.emptyTitle}>{translate("common.ui.noSavedAddressesYet")}</Text>
+                    <Text style={styles.emptySub}>{translate("common.ui.addYourHomeOrOffice")}</Text>
                   </View>
                 ) : (
                   addresses.map((addr) => (
@@ -276,7 +276,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                           <Text style={styles.addrLabel}>{addr.label}</Text>
                           {addr.isDefault && (
                             <View style={styles.defaultBadge}>
-                              <Text style={styles.defaultBadgeText}>{translate("ui.lit.k073")}</Text>
+                              <Text style={styles.defaultBadgeText}>{translate("common.ui.default")}</Text>
                             </View>
                           )}
                         </View>
@@ -286,7 +286,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                               onPress={() => handleSetDefault(addr.id)}
                               style={styles.actionBtn}
                             >
-                              <Text style={styles.actionBtnText}>{translate("ui.lit.k272")}</Text>
+                              <Text style={styles.actionBtnText}>{translate("common.ui.setDefault")}</Text>
                             </TouchableOpacity>
                           )}
                           <TouchableOpacity accessibilityLabel="Delete"
@@ -303,7 +303,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                         {addr.areaName ? `${addr.areaName}, ` : ''}{addr.city}
                       </Text>
                       {addr.deliveryInstructions ? (
-                        <Text style={styles.addrNotes}>{translate("ui.lit.k198")}{' '}{addr.deliveryInstructions}</Text>
+                        <Text style={styles.addrNotes}>{translate("common.ui.note")}{' '}{addr.deliveryInstructions}</Text>
                       ) : null}
                     </TouchableOpacity>
                   ))

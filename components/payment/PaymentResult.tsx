@@ -1,5 +1,5 @@
 import { Typography } from '../../theme/typography';
-import { formatTimeOnly } from '../../utils/format';
+import { formatTimeOnly, formatMoney } from '../../utils/format';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,7 +56,7 @@ export const PaymentResult: React.FC<PaymentResultProps> = ({
         <View style={[styles.receiptBox, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}>
           <View style={styles.receiptRow}>
             <Text style={styles.receiptLabel}>{t('paymentReceiptAmount')}</Text>
-            <Text style={[styles.receiptVal, { color: colors.success, fontWeight: '800' }]}>{translate("ui.lit.k287")}{' '}{verifiedPayment.amountTzs.toLocaleString()}
+            <Text style={[styles.receiptVal, { color: colors.success, fontWeight: '800' }]}>{formatMoney(verifiedPayment.amountTzs)}
             </Text>
           </View>
           <View style={styles.receiptRow}>

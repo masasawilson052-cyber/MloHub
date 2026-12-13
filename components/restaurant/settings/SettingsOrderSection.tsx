@@ -129,7 +129,7 @@ export const SettingsOrderSection: React.FC<SettingsOrderSectionProps> = ({
               accessibilityRole="button"
             >
               <Text style={[styles.chipText, usualPrep === m && styles.chipTextActive]}>
-                {`${m} ${translate('ui.lit.k336', language)}`}
+                {`${m} ${translate('common.ui.min', language)}`}
               </Text>
             </TouchableOpacity>
           ))}

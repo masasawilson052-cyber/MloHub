@@ -175,9 +175,9 @@ export const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
               disabled={page <= 1 || loading}
               onPress={() => void loadPage(page - 1)}
               accessibilityRole="button"
-              accessibilityLabel={translate('ui.lit.k223', language)}
+              accessibilityLabel={translate('common.ui.prev', language)}
             >
-              <Text style={styles.pageBtnText}>{translate('ui.lit.k223', language)}</Text>
+              <Text style={styles.pageBtnText}>{translate('common.ui.prev', language)}</Text>
             </TouchableOpacity>
 
             <Text style={styles.pageSummary}>
@@ -189,9 +189,9 @@ export const OrderHistoryModal: React.FC<OrderHistoryModalProps> = ({
               disabled={!hasMore || loading}
               onPress={() => void loadPage(page + 1)}
               accessibilityRole="button"
-              accessibilityLabel={translate('ui.lit.k191', language)}
+              accessibilityLabel={translate('common.ui.next', language)}
             >
-              <Text style={styles.pageBtnText}>{translate('ui.lit.k191', language)}</Text>
+              <Text style={styles.pageBtnText}>{translate('common.ui.next', language)}</Text>
             </TouchableOpacity>
           </View>
         </View>

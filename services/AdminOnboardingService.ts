@@ -15,6 +15,7 @@ import { SmsService } from './sms/SmsService';
 import { OtpSecurityEngine } from './sms/OtpSecurityEngine';
 import { normalizeTanzanianPhone } from '../utils/phoneNormalization';
 import { runtimeConfig } from '../lib/runtimeConfig';
+import { formatMoney, formatMonthYear } from '../utils/format';
 
 export interface OnboardRestaurantDTO {
   businessName: string;
@@ -252,7 +253,7 @@ export class AdminOnboardingService {
       avatarEmoji: '👑',
       securityPin: tempPin,
       companyOrGroup: dto.businessName.trim(),
-      memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      memberSince: formatMonthYear(new Date()),
       isPhoneVerified: true,
       isEmailVerified: true,
       createdAt: new Date().toISOString(),
@@ -307,7 +308,7 @@ export class AdminOnboardingService {
       maxPrice: primaryItem.priceTzs * 3,
       minPriceTzs: primaryItem.priceTzs,
       maxPriceTzs: primaryItem.priceTzs * 3,
-      price: `TZS ${primaryItem.priceTzs.toLocaleString()}`,
+      price: `${formatMoney(primaryItem.priceTzs)}`,
       address: dto.address.trim(),
       neighborhood: dto.neighborhood.trim(),
       regionCity: 'Dar es Salaam',
@@ -565,7 +566,7 @@ export class AdminOnboardingService {
       avatarEmoji: '👑',
       securityPin: tempPin,
       companyOrGroup: app.businessName.trim(),
-      memberSince: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      memberSince: formatMonthYear(new Date()),
       isPhoneVerified: true,
       isEmailVerified: true,
       createdAt: new Date().toISOString(),

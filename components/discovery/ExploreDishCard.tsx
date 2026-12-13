@@ -17,6 +17,7 @@ import { Badge } from '../ui/Badge';
 import { FoodImage } from '../ui/FoodImage';
 
 import { translate } from '../../i18n/translate';
+import { formatMoney, formatNumber } from '../../utils/format';
 export interface ExploreDishCardProps {
   dish: ExploreDishItem;
   service: DiscoveryServiceMode;
@@ -55,7 +56,7 @@ export const ExploreDishCard: React.FC<ExploreDishCardProps> = ({
     : dish.deliveryFeeFromTzs != null
       ? dish.deliveryFeeFromTzs === 0
         ? t('discoveryFreeDelivery')
-        : t('discoveryDeliveryFrom').replace('{amount}', dish.deliveryFeeFromTzs.toLocaleString())
+        : t('discoveryDeliveryFrom').replace('{amount}', formatNumber(dish.deliveryFeeFromTzs))
       : t('discoveryBadgeTakeawayOnly');
 
   const opensAt = !dish.isOpenNow ? formatOpensAtEat(dish.nextOpenAt) : null;
@@ -106,7 +107,7 @@ export const ExploreDishCard: React.FC<ExploreDishCardProps> = ({
                 </Text>
               ) : null}
             </View>
-            <Text style={styles.price}>{translate("ui.lit.k287")}{' '}{dish.priceTzs.toLocaleString()}</Text>
+            <Text style={styles.price}>{formatMoney(dish.priceTzs)}</Text>
           </View>
 
           <Text style={styles.placeLine} numberOfLines={1}>

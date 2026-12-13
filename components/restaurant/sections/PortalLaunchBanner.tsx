@@ -73,7 +73,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             </Text>
           ) : launchReadiness ? (
             <View style={{ marginTop: 8, gap: 4 }}>
-              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>{translate("ui.lit.k259")}{launchReadiness.readinessPercent}%)
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>{translate("portal.ui.storeLaunchReadiness")}{launchReadiness.readinessPercent}%)
               </Text>
               <View style={{ gap: 3, marginTop: 2 }}>
                 {[

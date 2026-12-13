@@ -35,6 +35,7 @@ import { Button } from '../../components/ui/Button';
 import { Spacing } from '../../theme/spacing';
 import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 
 export default function OrdersScreen() {
   const { colors } = useTheme();
@@ -104,7 +105,7 @@ export default function OrdersScreen() {
       if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
         const amount = orderObj?.totalTzs || 0;
         setCancelSuccessMsg(
-          translate("customer.orders.refundRequestedWeLl", isSw ? 'sw' : 'en', { v0: amount.toLocaleString() })
+          translate("customer.orders.refundRequestedWeLl", isSw ? 'sw' : 'en', { v0: formatNumber(amount) })
         );
       } else {
         showToast(translate("customer.orders.orderCancelled", isSw ? 'sw' : 'en'), 'info');

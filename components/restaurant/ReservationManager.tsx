@@ -22,6 +22,7 @@ import { Button } from '../ui/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { formatMoney, formatNumber } from '../../utils/format';
 
 export interface ReservationManagerProps {
   reservations: Reservation[];
@@ -110,13 +111,13 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
               {translate("restaurant.reservationManager.todaySTableCapacity", language)}
             </Text>
             <Text style={styles.capacitySub}>
-              {todayConfirmedCount} / {maxTablesCapacity}{' '}{translate("ui.lit.k343")}</Text>
+              {todayConfirmedCount} / {maxTablesCapacity}{' '}{translate("portal.ui.seatsCurrentlyOccupiedBookedToday")}</Text>
           </View>
         </View>
 
         {isNearCapacity && (
           <View style={styles.busyPill}>
-            <Text style={styles.busyPillText}>{translate("ui.lit.k032")}</Text>
+            <Text style={styles.busyPillText}>{translate("portal.ui.almostFull")}</Text>
           </View>
         )}
       </View>
@@ -174,7 +175,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                   <Text style={styles.customerName}>
                     {(res as any).customerName || 'Dine-in Guest'}
                   </Text>
-                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '700' }}>{translate("ui.lit.k237")}{' '}{res.reference || res.id}
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '700' }}>{translate("common.ui.ref")}{' '}{res.reference || res.id}
                   </Text>
                 </View>
                 <View style={styles.headerRight}>
@@ -194,33 +195,33 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                 </View>
                 <View style={styles.detailItem}>
                   <Ionicons name="people-outline" size={15} color={colors.textMuted} />
-                  <Text style={styles.detailText}>{res.partySize}{' '}{translate("ui.lit.k127")}</Text>
+                  <Text style={styles.detailText}>{res.partySize}{' '}{translate("portal.ui.guests")}</Text>
                 </View>
                 <View style={styles.detailItem}>
                   <Ionicons name="card-outline" size={15} color={colors.textMuted} />
                   <Text style={styles.detailText}>
                     {res.isDepositPaid
-                      ? `Deposit Paid (TZS ${res.depositAmountTzs?.toLocaleString() || 0})`
+                      ? `Deposit Paid (TZS ${formatNumber(res.depositAmountTzs) || 0})`
                       : res.depositAmountTzs && res.depositAmountTzs > 0
-                      ? `Deposit Due (TZS ${res.depositAmountTzs.toLocaleString()})`
+                      ? `Deposit Due (${formatMoney(res.depositAmountTzs)})`
                       : 'No Deposit'}
                   </Text>
                 </View>
               </View>
 
               {res.areaPreference && res.areaPreference !== 'ANY' && (
-                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 4 }}>{translate("ui.lit.k039")}{' '}{res.areaPreference}
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 4 }}>{translate("portal.ui.area")}{' '}{res.areaPreference}
                 </Text>
               )}
 
               {res.tableName && (
-                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700', marginTop: 2 }}>{translate("ui.lit.k288")}{' '}{res.tableName}
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700', marginTop: 2 }}>{translate("portal.ui.table")}{' '}{res.tableName}
                 </Text>
               )}
 
               {(res.customerNote || (res as any).specialRequest) && (
                 <View style={styles.notesBox}>
-                  <Text style={styles.notesLabel}>{translate("ui.lit.k278")}</Text>
+                  <Text style={styles.notesLabel}>{translate("portal.ui.specialRequest")}</Text>
                   <Text style={styles.notesText}>{res.customerNote || (res as any).specialRequest}</Text>
                 </View>
               )}

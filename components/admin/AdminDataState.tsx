@@ -61,7 +61,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
         ]}
       >
         <Ionicons name="alert-circle" size={40} color={colors.danger} />
-        <Text style={[styles.errorTitle, { color: colors.danger }]}>{translate("ui.lit.k042")}</Text>
+        <Text style={[styles.errorTitle, { color: colors.danger }]}>{translate("admin.ui.authoritativeDataUnavailable")}</Text>
         <Text style={[styles.errorSubtitle, { color: colors.textSecondary }]}>
           {error}
         </Text>
@@ -73,7 +73,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
             accessibilityLabel="Retry loading platform data"
           >
             <Ionicons name="refresh" size={14} color={colors.onPrimary} />
-            <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>{translate("ui.lit.k252")}</Text>
+            <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>{translate("admin.ui.retryQuery")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -95,7 +95,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
             accessibilityLabel="Refresh records"
           >
             <Ionicons name="refresh" size={14} color={colors.textPrimary} />
-            <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>{translate("ui.lit.k239")}</Text>
+            <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>{translate("admin.ui.refresh")}</Text>
           </TouchableOpacity>
         )}
       </View>

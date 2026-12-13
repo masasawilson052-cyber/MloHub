@@ -17,6 +17,7 @@ import { createMenuItemEditorStyles } from './menu/menuItemEditorStyles';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 
 export interface BranchPriceOverride {
   branchId: string;
@@ -274,7 +275,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
                 <Text style={styles.confirmTitle}>{t('portalLargePriceConfirmTitle')}</Text>
               </View>
               <Text style={styles.confirmText}>
-                {`${t('portalLargePriceConfirmPrompt')} ${pendingLargePrice.oldPrice.toLocaleString()} -> ${pendingLargePrice.newPrice.toLocaleString()}`}
+                {`${t('portalLargePriceConfirmPrompt')} ${formatNumber(pendingLargePrice.oldPrice)} -> ${formatNumber(pendingLargePrice.newPrice)}`}
               </Text>
               <View style={styles.confirmActions}>
                 <TouchableOpacity

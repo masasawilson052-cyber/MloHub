@@ -14,6 +14,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { OpenShopDishRow } from './OpenShopPricesStep';
 import { translate } from '../../../i18n/translate';
+import { formatMoney } from '../../../utils/format';
 
 interface OpenShopSoldOutStepProps {
   dishes: OpenShopDishRow[];
@@ -76,7 +77,7 @@ export const OpenShopSoldOutStep: React.FC<OpenShopSoldOutStepProps> = ({
                 <Text style={styles.subText}>
                   {isTicked
                     ? translate("restaurant.openShopSoldOutStep.soldOutTodayReturns", language)
-                    : `TZS ${dish.currentPriceTzs.toLocaleString()}`}
+                    : `${formatMoney(dish.currentPriceTzs)}`}
                 </Text>
               </View>
             </TouchableOpacity>

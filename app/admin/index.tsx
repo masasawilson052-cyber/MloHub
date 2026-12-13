@@ -256,9 +256,9 @@ export default function AdminPortalScreen() {
               <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
                 {createdVendorModal?.ownerName} • {createdVendorModal?.ownerPhone}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("ui.lit.k135")}{' '}{createdVendorModal?.restaurantId}
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("admin.ui.id")}{' '}{createdVendorModal?.restaurantId}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("ui.lit.k258")}{' '}{createdVendorModal?.ownerPhone}.
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("admin.ui.smsDispatchNoticeActivationSms")}{' '}{createdVendorModal?.ownerPhone}.
               </Text>
               <TouchableOpacity
                 style={[styles.primaryBtn, { backgroundColor: colors.primary }]}

@@ -265,7 +265,7 @@ export default function ResetPasswordScreen() {
           style={styles.logoSquircle}
           resizeMode="contain"
         />
-        <Text style={styles.brand}>{translate("ui.lit.k183")}</Text>
+        <Text style={styles.brand}>{translate("common.ui.mlohub")}</Text>
 
         {!ready ? (
           <View style={styles.loadingWrap}>

@@ -31,6 +31,10 @@ function runEslintJson() {
     'app',
     'components',
     'hooks',
+    'services',
+    'repositories',
+    'lib',
+    'utils',
   ];
   try {
     const out = execFileSync(npxCmd, args, {

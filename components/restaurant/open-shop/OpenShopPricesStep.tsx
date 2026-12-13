@@ -15,6 +15,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { isLargePriceChange } from '../../../hooks/useOpenShopChecklist';
 import { translate } from '../../../i18n/translate';
+import { formatNumber } from '../../../utils/format';
 
 export interface OpenShopDishRow {
   id: string;
@@ -124,7 +125,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
           </View>
           {pendingLargeChanges.map((entry) => (
             <Text key={entry.id} style={styles.confirmLine}>
-              {translate("restaurant.openShopPricesStep.areYouSureTzs", language, { v0: entry.name, v1: entry.oldPrice.toLocaleString(), v2: entry.newPrice.toLocaleString() })}
+              {translate("restaurant.openShopPricesStep.areYouSureTzs", language, { v0: entry.name, v1: formatNumber(entry.oldPrice), v2: formatNumber(entry.newPrice) })}
             </Text>
           ))}
           <View style={styles.confirmActions}>
@@ -175,12 +176,12 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
                 </Text>
                 {isEdited && (
                   <Text style={styles.editedNote}>
-                    {translate("restaurant.openShopPricesStep.wasTzs", language, { v0: dish.currentPriceTzs.toLocaleString() })}
+                    {translate("restaurant.openShopPricesStep.wasTzs", language, { v0: formatNumber(dish.currentPriceTzs) })}
                   </Text>
                 )}
               </View>
               <View style={styles.priceInputWrap}>
-                <Text style={styles.currency}>{translate("ui.lit.k287")}</Text>
+                <Text style={styles.currency}>{translate("portal.ui.tzs")}</Text>
                 <TextInput
                   style={styles.priceInput}
                   value={val}

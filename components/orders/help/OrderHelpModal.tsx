@@ -269,7 +269,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
               <View style={styles.contactRow}>
                 <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.success }]} onPress={openWhatsApp}>
                   <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
-                  <Text style={styles.contactBtnText}>{translate("ui.lit.k321")}</Text>
+                  <Text style={styles.contactBtnText}>{translate("common.ui.whatsapp")}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
                   <Ionicons name="call-outline" size={18} color={colors.white} />

@@ -105,7 +105,8 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
     files.adminPortal.includes('handleApproveApp') &&
     files.adminPortal.includes('createdVendorModal') &&
     (files.adminPortal.includes('SMS dispatch notice') ||
-      fs.readFileSync(path.join(process.cwd(), 'i18n/areas/uiLiterals.en.ts'), 'utf8').includes('SMS dispatch notice'));
+      (fs.readFileSync(path.join(process.cwd(), 'i18n/areas/uiSemantic.part1.en.ts'), 'utf8') +
+       fs.readFileSync(path.join(process.cwd(), 'i18n/areas/uiSemantic.part2.en.ts'), 'utf8')).includes('SMS dispatch notice'));
   assert(step3, 3, 'Admin Review & Approval', 'Admin approval executes real RPC and displays real restaurant ID with truthful SMS notice.');
 
   // ---------------------------------------------------------------------------

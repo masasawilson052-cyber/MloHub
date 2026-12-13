@@ -29,7 +29,7 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>{translate("ui.lit.k139")}</Text>
+        <Text style={styles.loadingText}>{translate("common.ui.loading")}</Text>
       </View>
     );
   }
@@ -40,10 +40,10 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
       <View style={styles.centerContainer}>
         <View style={styles.card}>
           <Ionicons name="lock-closed-outline" size={54} color={colors.primary} />
-          <Text style={styles.title}>{translate("ui.lit.k153")}</Text>
-          <Text style={styles.subtitle}>{translate("ui.lit.k289")}</Text>
+          <Text style={styles.title}>{translate("common.ui.signInRequired")}</Text>
+          <Text style={styles.subtitle}>{translate("common.ui.pleaseSignInToYour")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/auth')}>
-            <Text style={styles.primaryBtnText}>{translate("ui.lit.k143")}</Text>
+            <Text style={styles.primaryBtnText}>{translate("common.ui.signInRegister")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -81,10 +81,10 @@ export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) =>
       <View style={styles.centerContainer}>
         <View style={styles.card}>
           <Ionicons name="storefront-outline" size={54} color={colors.error} />
-          <Text style={styles.title}>{translate("ui.lit.k130")}</Text>
-          <Text style={styles.subtitle}>{translate("ui.lit.k027")}</Text>
+          <Text style={styles.title}>{translate("common.ui.noRestaurantAccess")}</Text>
+          <Text style={styles.subtitle}>{translate("common.ui.yourAccountHasNoVerified")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/(tabs)')}>
-            <Text style={styles.primaryBtnText}>{translate("ui.lit.k257")}</Text>
+            <Text style={styles.primaryBtnText}>{translate("common.ui.backToHome")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -117,13 +117,13 @@ export const AdminGuard: React.FC<GuardProps> = ({ children, fallback }) => {
       <View style={[styles.centerContainer, { backgroundColor: Colors.textPrimary }]}>
         <View style={[styles.card, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
           <Ionicons name="shield-outline" size={54} color={Colors.textMuted} />
-          <Text style={[styles.title, { color: colors.appBackground }]}>{translate("ui.lit.k303")}</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>{translate("ui.lit.k304")}</Text>
+          <Text style={[styles.title, { color: colors.appBackground }]}>{translate("common.ui.accessForbidden")}</Text>
+          <Text style={[styles.subtitle, { color: colors.textMuted }]}>{translate("common.ui.thisPageRequiresMlohubBack")}</Text>
           <TouchableOpacity
             style={[styles.primaryBtn, { backgroundColor: Colors.info }]}
             onPress={() => router.replace('/(tabs)')}
           >
-            <Text style={styles.primaryBtnText}>{translate("ui.lit.k257")}</Text>
+            <Text style={styles.primaryBtnText}>{translate("common.ui.backToHome")}</Text>
           </TouchableOpacity>
         </View>
       </View>

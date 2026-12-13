@@ -80,7 +80,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
               <Text style={styles.modalTitle}>
                 {translate("restaurant.categoryManager.manageMenuCategories", language)}
               </Text>
-              <Text style={styles.modalSub}>{translate("ui.lit.k209")}</Text>
+              <Text style={styles.modalSub}>{translate("portal.ui.organizeYourDishesIntoSections")}</Text>
             </View>
             <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
@@ -96,7 +96,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
 
           {/* Add New Category Input Row */}
           <View style={styles.addCard}>
-            <Text style={styles.addCardTitle}>{translate("ui.lit.k067")}</Text>
+            <Text style={styles.addCardTitle}>{translate("portal.ui.createNewCategory")}</Text>
             <View style={styles.addInputsRow}>
               <TextInput
                 style={[styles.textInput, { flex: 1 }]}
@@ -122,7 +122,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
           </View>
 
           {/* Existing Categories List */}
-          <Text style={styles.existingTitle}>{translate("ui.lit.k069")}{categories.length})</Text>
+          <Text style={styles.existingTitle}>{translate("portal.ui.currentCategories")}{categories.length})</Text>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.catList}>
             {categories.map((cat, index) => (

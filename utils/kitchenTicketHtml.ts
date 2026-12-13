@@ -1,4 +1,5 @@
 import { Order } from '../types/domain';
+import { formatTimeOnly } from './format';
 
 function escapeHtml(raw: string): string {
   return String(raw || '')
@@ -12,12 +13,7 @@ export function formatTicketTimeEat(iso?: string): string {
   const date = iso ? new Date(iso) : new Date();
   if (Number.isNaN(date.getTime())) return '--:--';
   try {
-    return date.toLocaleTimeString('en-GB', {
-      timeZone: 'Africa/Dar_es_Salaam',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
+    return formatTimeOnly(date);
   } catch {
     return date.toISOString().slice(11, 16);
   }

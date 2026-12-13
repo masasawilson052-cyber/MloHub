@@ -7,6 +7,7 @@
 
 import { MloHubDB, CustomMealRequestEntity } from '../../db';
 import { RealtimeEventEngine, RealtimeEventPayload } from '../../db/realtime/eventEngine';
+import { formatMoney } from '../../utils/format';
 
 export interface SubmitOrderDTO {
   userId: string;
@@ -164,8 +165,8 @@ export class DemoOrderPipelineAdapter {
       budgetTzs: quote.quotedPriceTzs,
       targetRestaurantId: restaurantId,
       restaurantName,
-      statusMessageEn: `Quoted TZS ${quote.quotedPriceTzs.toLocaleString()} by ${restaurantName}. Delivery: ${quote.estimatedDeliveryTime}`,
-      statusMessageSw: `Imekadiriwa TZS ${quote.quotedPriceTzs.toLocaleString()} na ${restaurantName}. Uwasilishaji: ${quote.estimatedDeliveryTime}`,
+      statusMessageEn: `Quoted ${formatMoney(quote.quotedPriceTzs)} by ${restaurantName}. Delivery: ${quote.estimatedDeliveryTime}`,
+      statusMessageSw: `Imekadiriwa ${formatMoney(quote.quotedPriceTzs)} na ${restaurantName}. Uwasilishaji: ${quote.estimatedDeliveryTime}`,
     });
 
     if (!updated) throw new Error('Failed to quote custom meal');

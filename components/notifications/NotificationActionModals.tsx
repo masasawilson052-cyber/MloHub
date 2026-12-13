@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { translate } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 
 export interface ActionModalsProps {
   receiptNotif: Notification | null;
@@ -57,7 +58,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               </View>
               <View style={modalStyles.receiptRow}>
                 <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.amountPaid", language)}</Text>
-                <Text style={[modalStyles.boldText, { color: colors.primary }]}>{translate("ui.lit.k287")}{' '}{Number(receiptNotif?.data?.amount || 0).toLocaleString()}
+                <Text style={[modalStyles.boldText, { color: colors.primary }]}>{formatMoney(Number(receiptNotif?.data?.amount || 0))}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>

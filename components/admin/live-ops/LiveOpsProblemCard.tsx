@@ -10,6 +10,7 @@ import {
 } from '../../../repositories/adminLiveOps.repository';
 import { PendingLiveOpsAction } from './LiveOpsActionModal';
 import { translate } from '../../../i18n/translate';
+import { formatMoney, formatNumber } from '../../../utils/format';
 
 interface Props {
   problem: LiveOpsProblem;
@@ -83,7 +84,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           {problem.branchName ? ` • ${problem.branchName}` : ''}
         </Text>
         <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-          {problem.orderStatus} • {problem.diningOption}{' '}{translate("ui.lit.k353")}{' '}{problem.totalTzs.toLocaleString()}
+          {problem.orderStatus} • {problem.diningOption}{' '}{translate("admin.ui.tzs3")}{' '}{formatNumber(problem.totalTzs)}
           {problem.issueType ? ` • ${problem.issueType}` : ''}
         </Text>
       </View>
@@ -181,7 +182,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
                 targetId: problem.orderId,
                 titleEn: 'Cancel & Refund Order (ADMIN)',
                 titleSw: 'Ghairi na Rejesha Pesa (ADMIN)',
-                subtitle: `#${problem.orderNumber} • ${problem.restaurantName} • TZS ${problem.totalTzs.toLocaleString()}`,
+                subtitle: `#${problem.orderNumber} • ${problem.restaurantName} • ${formatMoney(problem.totalTzs)}`,
               })
             }
           >

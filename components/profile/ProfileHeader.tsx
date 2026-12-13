@@ -70,7 +70,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Sign in"
             >
-              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>{translate("ui.lit.k142")}</Text>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>{translate("common.ui.signIn")}</Text>
             </TouchableOpacity>
           ) : null
         ) : (

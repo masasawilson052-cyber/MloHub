@@ -11,6 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { formatNumber } from '../../utils/format';
 
 interface SearchQueryRow {
   query: string;
@@ -185,14 +186,14 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
       {loading && (
         <View style={styles.loadingCard}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>{translate("ui.lit.k165")}</Text>
+          <Text style={styles.loadingText}>{translate("admin.ui.loadingSearchTelemetry")}</Text>
         </View>
       )}
 
       {error && !loading && (
         <View style={styles.errorCard}>
           <Ionicons name="alert-circle-outline" size={32} color={colors.error} />
-          <Text style={styles.errorTitle}>{translate("ui.lit.k033")}</Text>
+          <Text style={styles.errorTitle}>{translate("admin.ui.analyticsUnavailable")}</Text>
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
@@ -202,7 +203,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
           {/* Discovery Funnel KPIs */}
           <View style={styles.kpiRow}>
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiValue}>{totalSearches.toLocaleString()}</Text>
+              <Text style={styles.kpiValue}>{formatNumber(totalSearches)}</Text>
               <Text style={styles.kpiLabel}>
                 {translate("admin.platformAnalytics.dishSearchQueries", language)}
               </Text>
@@ -258,7 +259,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                   <View key={idx} style={styles.tableRow}>
                     <Text style={[styles.tdBold, { flex: 3 }]}>{item.query}</Text>
                     <Text style={[styles.td, { flex: 1, textAlign: 'right' }]}>
-                      {item.count.toLocaleString()}
+                      {formatNumber(item.count)}
                     </Text>
                   </View>
                 ))}
@@ -289,7 +290,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                   </Text>
                 </View>
                 <View style={styles.onboardingOpportunityPill}>
-                  <Text style={styles.opportunityText}>{translate("ui.lit.k309")}</Text>
+                  <Text style={styles.opportunityText}>{translate("admin.ui.vendorRecruitment")}</Text>
                 </View>
               </View>
 
@@ -299,7 +300,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                     <View style={styles.gapTop}>
                       <Text style={styles.gapNeighborhood}>{gap.ward_name || 'Unknown'}</Text>
                       <View style={styles.demandPill}>
-                        <Text style={styles.demandScoreText}>{gap.count}{' '}{translate("ui.lit.k338")}</Text>
+                        <Text style={styles.demandScoreText}>{gap.count}{' '}{translate("admin.ui.misses")}</Text>
                       </View>
                     </View>
                     <Text style={styles.gapDish}>

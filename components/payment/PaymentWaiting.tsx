@@ -11,6 +11,7 @@ import { getUssdFallbackCode } from '../../config/mobileNetworkPrefixes';
 import { PaymentProgressIndicator } from '../payments/PaymentProgressIndicator';
 import { runtimeConfig } from '../../lib/runtimeConfig';
 import { translate } from '../../i18n/translate';
+import { formatMoney, formatNumber } from '../../utils/format';
 
 export const PAYMENT_PROMPT_SECONDS = 120;
 
@@ -58,7 +59,7 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
 
         <View style={styles.amountWrap}>
           <Text style={styles.amountLabel}>{t('cartTotal')}</Text>
-          <Text style={[styles.bigAmountText, { color: colors.primary }]}>{translate("ui.lit.k287")}{' '}{totalBill.toLocaleString()}
+          <Text style={[styles.bigAmountText, { color: colors.primary }]}>{formatMoney(totalBill)}
           </Text>
         </View>
 
@@ -66,7 +67,8 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
           <View style={[styles.timerBadge, { backgroundColor: colors.surfaceHover }]}>
             <Ionicons name="time-outline" size={15} color={colors.primary} />
             <Text style={[styles.timerText, { color: colors.primary }]}>
-              {countdownSeconds}{translate("ui.lit.k342")}</Text>
+              {translate('customer.payment.waiting.countdown', language, { seconds: countdownSeconds })}
+            </Text>
           </View>
         )}
       </View>
@@ -81,7 +83,7 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
         </Text>
         <Text style={styles.instructionsText}>
           {t('paymentPromptSent')
-            .replace('{amount}', totalBill.toLocaleString())
+            .replace('{amount}', formatNumber(totalBill))
             .replace('{phone}', payerPhone)
             .replace('{guidance}', method.ussdGuidanceSw || method.ussdGuidanceEn)}
         </Text>

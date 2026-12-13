@@ -65,7 +65,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
               <Text style={styles.shieldIcon}></Text>
-              <Text style={styles.headerTitle}>{translate("ui.lit.k322")}</Text>
+              <Text style={styles.headerTitle}>{translate("common.ui.whyYouCanTrustThis")}</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -81,7 +81,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
             {/* Dish Trust Section */}
             {dishAssessment ? (
               <View style={styles.sectionCard}>
-                <Text style={styles.sectionCategory}>{translate("ui.lit.k075")}</Text>
+                <Text style={styles.sectionCategory}>{translate("common.ui.dishPriceFreshness")}</Text>
                 <View style={styles.badgeRow}>
                   <View
                     style={[
@@ -127,7 +127,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
             {/* Restaurant Trust Section */}
             {restaurantAssessment ? (
               <View style={styles.sectionCard}>
-                <Text style={styles.sectionCategory}>{translate("ui.lit.k234")}</Text>
+                <Text style={styles.sectionCategory}>{translate("common.ui.restaurantReliability")}</Text>
                 <View style={styles.badgeRow}>
                   <View
                     style={[
@@ -155,7 +155,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Identity & Legal */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k161")}</Text>
+                  <Text style={styles.dimensionLabel}>{translate("common.ui.legalRegistration")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.identity}
                   </Text>
@@ -163,7 +163,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Order Fulfillment */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k117")}</Text>
+                  <Text style={styles.dimensionLabel}>{translate("common.ui.fulfillmentRecord")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.fulfillment}
                   </Text>
@@ -171,7 +171,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Report Health */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k225")}</Text>
+                  <Text style={styles.dimensionLabel}>{translate("common.ui.priceComplaints")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.reportHealth}
                   </Text>
@@ -181,8 +181,8 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
             {/* Transparency Guarantee Banner */}
             <View style={styles.guaranteeBox}>
-              <Text style={styles.guaranteeTitle}>{' '}{translate("ui.lit.k210")}</Text>
-              <Text style={styles.guaranteeBody}>{translate("ui.lit.k226")}</Text>
+              <Text style={styles.guaranteeTitle}>{' '}{translate("common.ui.ourVerificationStandards")}</Text>
+              <Text style={styles.guaranteeBody}>{translate("common.ui.pricesOnMlohubAreAudited")}</Text>
             </View>
 
             {/* Action Buttons */}
@@ -196,7 +196,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Report a price or menu discrepancy"
               >
-                <Text style={styles.reportBtnText}>{' '}{translate("ui.lit.k244")}</Text>
+                <Text style={styles.reportBtnText}>{' '}{translate("common.ui.reportPriceOrMenuError")}</Text>
               </TouchableOpacity>
             ) : null}
           </ScrollView>

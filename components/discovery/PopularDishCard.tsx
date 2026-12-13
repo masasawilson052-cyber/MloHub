@@ -16,6 +16,7 @@ import { Badge } from '../ui/Badge';
 import { FoodImage } from '../ui/FoodImage';
 
 import { translate } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 export interface PopularDishCardProps {
   dish: HomePopularDish;
   onPress: () => void;
@@ -129,7 +130,7 @@ export const PopularDishCard: React.FC<PopularDishCardProps> = ({
           </View>
         ) : null}
 
-        <Text style={styles.price}>{translate("ui.lit.k287")}{' '}{dish.priceTzs.toLocaleString()}</Text>
+        <Text style={styles.price}>{formatMoney(dish.priceTzs)}</Text>
 
         <Text style={styles.placeLine} numberOfLines={1}>
           {placeLine}

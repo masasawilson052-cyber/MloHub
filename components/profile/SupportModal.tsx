@@ -115,7 +115,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                       <Ionicons name="logo-whatsapp" size={22} color={colors.success} />
                     </View>
                     <View style={styles.cardContent}>
-                      <Text style={styles.cardTitle}>{translate("ui.lit.k321")}</Text>
+                      <Text style={styles.cardTitle}>{translate("common.ui.whatsapp")}</Text>
                       <Text style={styles.cardVal}>{whatsapp}</Text>
                       <Text style={styles.cardSub}>{hours}</Text>
                     </View>
@@ -155,7 +155,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                       <Text style={styles.cardVal}>{email}</Text>
                     </View>
                     <TouchableOpacity onPress={handleEmail} style={styles.actionBtn}>
-                      <Text style={styles.actionBtnText}>{translate("ui.lit.k100")}</Text>
+                      <Text style={styles.actionBtnText}>{translate("common.ui.email")}</Text>
                     </TouchableOpacity>
                   </View>
                 )}

@@ -45,23 +45,23 @@ export const AnalyticsLowerSections: React.FC<AnalyticsLowerSectionsProps> = ({
 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k266")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.searchImpressions")}</Text>
             <Text style={styles.kpiValue}>{fmtCount(report.discovery.searchImpressions)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k035")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.appearancesInDinerSearch")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k250")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.restaurantViews")}</Text>
             <Text style={styles.kpiValue}>{fmtCount(report.discovery.restaurantViews)}</Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k176")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.menuDishDetailOpens")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>{translate("ui.lit.k066")}</Text>
+            <Text style={styles.kpiLabel}>{translate("portal.ui.conversionRateViewsOrders")}</Text>
             <Text style={[styles.kpiValue, { color: colors.primary }]}>
               {fmtPct(report.discovery.conversionRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>{translate("ui.lit.k318")}</Text>
+            <Text style={styles.kpiSub}>{translate("portal.ui.viewsConvertedIntoOrders")}</Text>
           </View>
         </View>
 
@@ -80,7 +80,7 @@ export const AnalyticsLowerSections: React.FC<AnalyticsLowerSectionsProps> = ({
                     <Text style={styles.lostReason}>{opp.reason}</Text>
                   </View>
                   <View style={styles.lostBadge}>
-                    <Text style={styles.lostBadgeText}>{translate("ui.lit.k182")}</Text>
+                    <Text style={styles.lostBadgeText}>{translate("portal.ui.missedDemand")}</Text>
                   </View>
                 </View>
               ))}
@@ -123,7 +123,7 @@ export const AnalyticsLowerSections: React.FC<AnalyticsLowerSectionsProps> = ({
                   )}
                 </View>
                 <View style={styles.orderConversionBadge}>
-                  <Text style={styles.orderConversionText}>{d.ordersCount}{' '}{translate("ui.lit.k340")}</Text>
+                  <Text style={styles.orderConversionText}>{d.ordersCount}{' '}{translate("portal.ui.orders")}</Text>
                 </View>
               </View>
             ))
@@ -143,11 +143,11 @@ export const AnalyticsLowerSections: React.FC<AnalyticsLowerSectionsProps> = ({
                 <View style={styles.dishNameCol}>
                   <Text style={styles.dishNameText}>{d.name}</Text>
                   <Text style={styles.dishSearchSub}>
-                    {d.viewsCount}{' '}{translate("ui.lit.k346")}{' '}{d.ordersCount}{' '}{translate("ui.lit.k340")}</Text>
+                    {d.viewsCount}{' '}{translate("portal.ui.views")}{' '}{d.ordersCount}{' '}{translate("portal.ui.orders")}</Text>
                 </View>
                 <View style={[styles.orderConversionBadge, { backgroundColor: colors.warningSoft }]}>
                   <Text style={[styles.orderConversionText, { color: colors.warning }]}>
-                    {d.conversionPct}{translate("ui.lit.k001")}</Text>
+                    {d.conversionPct}{translate("portal.ui.conv")}</Text>
                 </View>
               </View>
             ))
@@ -211,15 +211,15 @@ export const AnalyticsLowerSections: React.FC<AnalyticsLowerSectionsProps> = ({
                 </View>
                 <View style={styles.branchMetricsRow}>
                   <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>{translate("ui.lit.k261")}</Text>
+                    <Text style={styles.branchMetricLabel}>{translate("portal.ui.sales")}</Text>
                     <Text style={styles.branchMetricValue}>{fmtMoney(branch.salesTzs)}</Text>
                   </View>
                   <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>{translate("ui.lit.k222")}</Text>
+                    <Text style={styles.branchMetricLabel}>{translate("portal.ui.prepSpeed")}</Text>
                     <Text style={styles.branchMetricValue}>{fmtMins(branch.avgPrepMinutes)}</Text>
                   </View>
                   <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>{translate("ui.lit.k052")}</Text>
+                    <Text style={styles.branchMetricLabel}>{translate("portal.ui.cancelRate")}</Text>
                     <Text style={styles.branchMetricValue}>
                       {fmtPct(branch.cancellationRatePct)}
                     </Text>

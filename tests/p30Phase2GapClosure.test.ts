@@ -1,7 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { UI_LITERALS_EN } from '../i18n/areas/uiLiterals.en';
-import { UI_LITERALS_SW } from '../i18n/areas/uiLiterals.sw';
+import { UI_SEMANTIC_PART1_EN } from '../i18n/areas/uiSemantic.part1.en';
+import { UI_SEMANTIC_PART1_SW } from '../i18n/areas/uiSemantic.part1.sw';
+import { UI_SEMANTIC_PART2_EN } from '../i18n/areas/uiSemantic.part2.en';
+import { UI_SEMANTIC_PART2_SW } from '../i18n/areas/uiSemantic.part2.sw';
 
 const ROOT = process.cwd();
 
@@ -92,12 +94,12 @@ export function runP30Phase2GapClosureSuite(): { passed: number; failed: number 
   const over400 = splitFiles.filter((f) => lineCount(f) > 400);
   assert(over400.length === 0, `All 16 split Phase 3 files are <= 400 lines (over: ${over400.join(', ') || 'none'})`);
 
-  // 5. EN/SW parity for uiLiterals
-  const enKeys = Object.keys(UI_LITERALS_EN).sort();
-  const swKeys = Object.keys(UI_LITERALS_SW).sort();
+  // 5. EN/SW parity for semantic UI dictionaries (replaced uiLiterals in P4-0)
+  const enKeys = Object.keys({ ...UI_SEMANTIC_PART1_EN, ...UI_SEMANTIC_PART2_EN }).sort();
+  const swKeys = Object.keys({ ...UI_SEMANTIC_PART1_SW, ...UI_SEMANTIC_PART2_SW }).sort();
   assert(
     enKeys.length === swKeys.length && enKeys.every((k, i) => k === swKeys[i]),
-    `UI_LITERALS_EN and UI_LITERALS_SW have exact 1:1 key parity (${enKeys.length} keys)`
+    `UI_SEMANTIC EN and SW have exact 1:1 key parity (${enKeys.length} keys)`
   );
 
   // 6. Whole-repo file-size check covers all 6 directories and reads docs/tech-debt.md

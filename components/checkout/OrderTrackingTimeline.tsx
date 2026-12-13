@@ -76,8 +76,8 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
     <View style={[styles.container, style]}>
       {estimatedMinutes ? (
         <View style={styles.etaHeader}>
-          <Text style={styles.etaLabel}>{translate("ui.lit.k104")}</Text>
-          <Text style={styles.etaTime}>~{estimatedMinutes}{' '}{translate("ui.lit.k337")}</Text>
+          <Text style={styles.etaLabel}>{translate("customer.ui.estimatedKitchenPreparation")}</Text>
+          <Text style={styles.etaTime}>~{estimatedMinutes}{' '}{translate("common.ui.mins")}</Text>
         </View>
       ) : null}
 

@@ -30,7 +30,7 @@ export default function PrivacyPolicyScreen() {
           <Text style={[styles.draftText, { color: colors.warning }]}>
             {isSw ? PRIVACY_DRAFT_NOTICE.sw : PRIVACY_DRAFT_NOTICE.en}
           </Text>
-          <Text style={[styles.verText, { color: colors.textSecondary }]}>{translate("ui.lit.k315")}{' '}{PRIVACY_POLICY_VERSION}
+          <Text style={[styles.verText, { color: colors.textSecondary }]}>{translate("common.ui.version")}{' '}{PRIVACY_POLICY_VERSION}
           </Text>
         </View>
         {PRIVACY_SECTIONS.map((s) => (

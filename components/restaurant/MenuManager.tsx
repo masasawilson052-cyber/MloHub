@@ -186,7 +186,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           style={[styles.catFilterChip, selectedCategory === 'ALL' && styles.catFilterChipActive]}
           onPress={() => setSelectedCategory('ALL')}
         >
-          <Text style={[styles.catFilterText, selectedCategory === 'ALL' && styles.catFilterTextActive]}>{translate("ui.lit.k029")}{items.length})
+          <Text style={[styles.catFilterText, selectedCategory === 'ALL' && styles.catFilterTextActive]}>{translate("portal.ui.allDishes")}{items.length})
           </Text>
         </TouchableOpacity>
 
@@ -213,7 +213,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
         <View style={styles.bulkActionBar}>
           <View style={styles.bulkInfo}>
             <Text style={styles.bulkCountText}>
-              {selectedItemIds.length}{' '}{translate("ui.lit.k329")}</Text>
+              {selectedItemIds.length}{' '}{translate("portal.ui.dishesSelected")}</Text>
             <TouchableOpacity onPress={handleSelectAll}>
               <Text style={styles.bulkSelectAllText}>
                 {selectedItemIds.length === filteredItems.length ? 'Deselect All' : 'Select All'}
@@ -226,13 +226,13 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
               style={[styles.bulkBtn, { backgroundColor: colors.successSoft }]}
               onPress={() => handleBulkAvailability(true)}
             >
-              <Text style={[styles.bulkBtnText, { color: colors.success }]}>{translate("ui.lit.k171")}</Text>
+              <Text style={[styles.bulkBtnText, { color: colors.success }]}>{translate("portal.ui.markAvailable")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.bulkBtn, { backgroundColor: colors.dangerSoft }]}
               onPress={() => handleBulkAvailability(false)}
             >
-              <Text style={[styles.bulkBtnText, { color: colors.danger }]}>{translate("ui.lit.k173")}</Text>
+              <Text style={[styles.bulkBtnText, { color: colors.danger }]}>{translate("portal.ui.markSoldOut")}</Text>
             </TouchableOpacity>
             {!availabilityOnly && branchId ? (
               <TouchableOpacity
@@ -297,7 +297,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                         </Text>
                       </View>
                       <FreshnessBadge tier={isFresh ? 'FRESH' : 'AGING'} />
-                      <Text style={styles.prepTimeText}> {dish.preparationMinutes}{translate("ui.lit.k335")}</Text>
+                      <Text style={styles.prepTimeText}> {dish.preparationMinutes}{translate("portal.ui.m")}</Text>
                     </View>
                   </View>
 
@@ -327,7 +327,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                       activeOpacity={0.8}
                     >
                       <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
-                      <Text style={styles.verifyDishBtnText}>{translate("ui.lit.k313")}</Text>
+                      <Text style={styles.verifyDishBtnText}>{translate("portal.ui.verifyPriceToday")}</Text>
                     </TouchableOpacity>
 
                     <View style={styles.rightCardActions}>
@@ -350,7 +350,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                         activeOpacity={0.8}
                       >
                         <Ionicons name="pencil-outline" size={15} color={colors.textSecondary} />
-                        <Text style={styles.editBtnText}>{translate("ui.lit.k099")}</Text>
+                        <Text style={styles.editBtnText}>{translate("portal.ui.edit")}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity accessibilityLabel="Action"

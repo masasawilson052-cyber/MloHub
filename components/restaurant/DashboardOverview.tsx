@@ -296,7 +296,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <Ionicons name="time-outline" size={18} color={colors.info} />
             </View>
           </View>
-          <Text style={styles.metricValue}>{prepTime}{translate("ui.lit.k335")}</Text>
+          <Text style={styles.metricValue}>{prepTime}{translate("portal.ui.m")}</Text>
           <Text style={styles.metricSub}>
             {translate("restaurant.dashboardOver.targetCookingElapsedTime", language)}
           </Text>

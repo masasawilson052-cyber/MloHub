@@ -153,7 +153,7 @@ export const StoreEvidenceSlotCard: React.FC<Props> = ({
             </Text>
           )}
           {ev.durationSeconds != null && (
-            <Text style={styles.helperText}>• {Math.round(ev.durationSeconds)}{translate("ui.lit.k342")}</Text>
+            <Text style={styles.helperText}>• {Math.round(ev.durationSeconds)}{translate("customer.payment.waiting.secondsUnit")}</Text>
           )}
         </View>
       )}

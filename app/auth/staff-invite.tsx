@@ -47,7 +47,7 @@ export default function StaffInviteScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <Text style={styles.title}>{translate("ui.lit.k251")}</Text>
+        <Text style={styles.title}>{translate("common.ui.restaurantTeamInvitation")}</Text>
         <Text style={styles.message}>{message || translate('ui.staffInvite.reviewPrompt')}</Text>
         {!isAuthenticated ? (
           <Button

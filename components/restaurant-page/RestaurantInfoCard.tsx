@@ -10,6 +10,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { formatNumber } from '../../utils/format';
 
 export interface RestaurantInfoCardProps {
   page: RestaurantPageData;
@@ -53,12 +54,12 @@ export const RestaurantInfoCard: React.FC<RestaurantInfoCardProps> = ({ page }) 
     serviceFacts.deliveryFeeFromTzs != null
       ? serviceFacts.deliveryFeeFromTzs === 0
         ? t('discoveryFreeDelivery')
-        : t('discoveryDeliveryFrom').replace('{amount}', serviceFacts.deliveryFeeFromTzs.toLocaleString())
+        : t('discoveryDeliveryFrom').replace('{amount}', formatNumber(serviceFacts.deliveryFeeFromTzs))
       : null;
 
   const minOrderText =
     serviceFacts.minOrderTzs > 0
-      ? t('restPageMinOrder').replace('{amount}', serviceFacts.minOrderTzs.toLocaleString())
+      ? t('restPageMinOrder').replace('{amount}', formatNumber(serviceFacts.minOrderTzs))
       : null;
 
   const takeawayLine = distanceLabel

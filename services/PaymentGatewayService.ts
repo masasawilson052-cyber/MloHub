@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/format';
 /**
  * MloHub Production Payment Gateway Service
  * Server-Authoritative Tanzanian Mobile Money Architecture (ClickPesa Primary, Selcom Secondary, Sandbox Mode)
@@ -273,7 +274,7 @@ export class PaymentGatewayService {
     });
 
     const promptMsg = pushResponse.carrierPromptText ||
-      `Lipa TZS ${paidAmount.toLocaleString()} kwa ${dto.restaurantName}. Weka PIN yako ya ${carrier.name} kwenye simu yako.`;
+      `Lipa ${formatMoney(paidAmount)} kwa ${dto.restaurantName}. Weka PIN yako ya ${carrier.name} kwenye simu yako.`;
 
     return {
       success: pushResponse.success,
@@ -294,7 +295,7 @@ export class PaymentGatewayService {
         carrierName: carrier.name,
         ussdString: carrier.ussd,
         promptMessage: promptMsg,
-        amountFormatted: `TZS ${paidAmount.toLocaleString()}`,
+        amountFormatted: `${formatMoney(paidAmount)}`,
       },
       error: pushResponse.error,
     };
@@ -440,8 +441,8 @@ export class PaymentGatewayService {
           await MloHubDB.customOrders.update(payment.orderId, {
             status: 'Confirmed',
             paymentStatus: 'PAID',
-            statusMessageEn: `Payment verified (TZS ${payment.amountTzs.toLocaleString()}) via ${payment.paymentMethod}. Kitchen prep locked!`,
-            statusMessageSw: `Malipo yamethibitishwa (TZS ${payment.amountTzs.toLocaleString()}) kupitia ${payment.paymentMethod}. Mapishi yamefungwa!`,
+            statusMessageEn: `Payment verified (${formatMoney(payment.amountTzs)}) via ${payment.paymentMethod}. Kitchen prep locked!`,
+            statusMessageSw: `Malipo yamethibitishwa (${formatMoney(payment.amountTzs)}) kupitia ${payment.paymentMethod}. Mapishi yamefungwa!`,
           });
 
           // Alert Kitchen Realtime
@@ -465,10 +466,10 @@ export class PaymentGatewayService {
           await MloHubDB.notifications.create({
             userId: ownerId,
             type: 'order',
-            titleEn: `💰 Payment Verified: #${order.orderNumber} (TZS ${payment.amountTzs.toLocaleString()})`,
-            titleSw: `💰 Malipo Yamethibitishwa: #${order.orderNumber} (TZS ${payment.amountTzs.toLocaleString()})`,
-            messageEn: `Customer paid TZS ${payment.amountTzs.toLocaleString()} via ${payment.paymentMethod}. Please start kitchen batch prep!`,
-            messageSw: `Mteja amelipa TZS ${payment.amountTzs.toLocaleString()} kupitia ${payment.paymentMethod}. Tafadhali anza mapishi jikoni!`,
+            titleEn: `💰 Payment Verified: #${order.orderNumber} (${formatMoney(payment.amountTzs)})`,
+            titleSw: `💰 Malipo Yamethibitishwa: #${order.orderNumber} (${formatMoney(payment.amountTzs)})`,
+            messageEn: `Customer paid ${formatMoney(payment.amountTzs)} via ${payment.paymentMethod}. Please start kitchen batch prep!`,
+            messageSw: `Mteja amelipa ${formatMoney(payment.amountTzs)} kupitia ${payment.paymentMethod}. Tafadhali anza mapishi jikoni!`,
             data: { orderId: order.id, paymentId: payment.id },
           });
 
@@ -478,8 +479,8 @@ export class PaymentGatewayService {
             type: 'order',
             titleEn: `🍲 Payment Confirmed! Kitchen Prep Started`,
             titleSw: `🍲 Malipo Yamethibitishwa! Mapishi Yameanza`,
-            messageEn: `Your payment of TZS ${payment.amountTzs.toLocaleString()} was verified by ${payment.provider}. ${payment.restaurantName} is preparing your feast.`,
-            messageSw: `Malipo yako ya TZS ${payment.amountTzs.toLocaleString()} yamethibitishwa na ${payment.provider}. ${payment.restaurantName} anakuandalia mlo wako.`,
+            messageEn: `Your payment of ${formatMoney(payment.amountTzs)} was verified by ${payment.provider}. ${payment.restaurantName} is preparing your feast.`,
+            messageSw: `Malipo yako ya ${formatMoney(payment.amountTzs)} yamethibitishwa na ${payment.provider}. ${payment.restaurantName} anakuandalia mlo wako.`,
             data: { orderId: order.id, paymentId: payment.id },
           });
         }
@@ -501,8 +502,8 @@ export class PaymentGatewayService {
             category: 'reservation',
             titleEn: `🪑 Table Reserved & Deposit Paid!`,
             titleSw: `🪑 Meza Imehifadhiwa & Amana Imelipwa!`,
-            messageEn: `Deposit of TZS ${payment.amountTzs.toLocaleString()} received for ${res.restaurantName} (${res.timeSlot}, ${res.reservationDate}).`,
-            messageSw: `Amana ya TZS ${payment.amountTzs.toLocaleString()} imepokelewa kwa ${res.restaurantName} (${res.timeSlot}, ${res.reservationDate}).`,
+            messageEn: `Deposit of ${formatMoney(payment.amountTzs)} received for ${res.restaurantName} (${res.timeSlot}, ${res.reservationDate}).`,
+            messageSw: `Amana ya ${formatMoney(payment.amountTzs)} imepokelewa kwa ${res.restaurantName} (${res.timeSlot}, ${res.reservationDate}).`,
             data: { reservationId: res.id, paymentId: payment.id },
           });
         }
@@ -655,8 +656,8 @@ export class PaymentGatewayService {
     await MloHubDB.notifications.create({
       userId: payment.userId,
       type: 'order',
-      titleEn: `💸 Refund Processed (TZS ${payment.amountTzs.toLocaleString()})`,
-      titleSw: `💸 Marejesho ya Pesa Yametumwa (TZS ${payment.amountTzs.toLocaleString()})`,
+      titleEn: `💸 Refund Processed (${formatMoney(payment.amountTzs)})`,
+      titleSw: `💸 Marejesho ya Pesa Yametumwa (${formatMoney(payment.amountTzs)})`,
       messageEn: `Your payment for ${payment.restaurantName} was refunded to your ${payment.paymentMethod} account. Reason: ${reason}`,
       messageSw: `Malipo yako ya ${payment.restaurantName} yamerejeshwa kwenye akaunti yako ya ${payment.paymentMethod}. Sababu: ${reason}`,
       data: { paymentId: payment.id, amountTzs: payment.amountTzs },

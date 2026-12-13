@@ -117,10 +117,9 @@ async function main() {
     const idempotencyKey = `rush_${Date.now()}_${i}_${crypto.randomBytes(4).toString('hex')}`;
     try {
       const { data: created, error: cErr } = await client.rpc('create_order_secure', {
-        p_restaurant_id: branch.restaurant_id,
         p_branch_id: branch.id,
-        p_dining_option: 'Takeaway',
         p_items: [{ menu_item_id: dish.id, quantity: 1 }],
+        p_fulfillment_type: 'Takeaway',
         p_special_instructions: `Lunch rush order #${i}`,
         p_idempotency_key: idempotencyKey,
       });

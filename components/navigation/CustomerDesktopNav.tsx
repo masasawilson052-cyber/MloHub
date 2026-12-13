@@ -102,9 +102,9 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
             <Ionicons name="restaurant" size={18} color={colors.primary} />
           </View>
           <View>
-            <Text style={[styles.logoBrand, { color: colors.textPrimary }]}>{translate("ui.lit.k183")}</Text>
+            <Text style={[styles.logoBrand, { color: colors.textPrimary }]}>{translate("common.ui.mlohub")}</Text>
             {showLogoTagline && (
-              <Text style={[styles.logoTagline, { color: colors.textMuted }]}>{translate("ui.lit.k290")}</Text>
+              <Text style={[styles.logoTagline, { color: colors.textMuted }]}>{translate("common.ui.tanzaniaFoodMarketplace")}</Text>
             )}
           </View>
         </TouchableOpacity>
@@ -350,7 +350,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
               style={[styles.loginBtn, { backgroundColor: colors.primary }]}
               onPress={() => router.push('/auth/login?type=customer')}
             >
-              <Text style={styles.loginBtnText}>{translate("ui.lit.k274")}</Text>
+              <Text style={styles.loginBtnText}>{translate("common.ui.signIn2")}</Text>
             </TouchableOpacity>
           )}
         </View>

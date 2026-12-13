@@ -46,7 +46,7 @@ export const FeeRulesConfirmModal: React.FC<FeeRulesConfirmModalProps> = ({
             {t('feeRulesConfirmDesc')}
           </Text>
           <View style={[styles.confirmAuditBox, { backgroundColor: colors.surfaceInteractive }]}>
-            <Text style={[styles.auditReasonPrompt, { color: colors.textMuted }]}>{translate("ui.lit.k040")}</Text>
+            <Text style={[styles.auditReasonPrompt, { color: colors.textMuted }]}>{translate("admin.ui.auditReason")}</Text>
             <Text style={[styles.auditReasonVal, { color: colors.textPrimary }]}>"{changeReason}"</Text>
           </View>
 

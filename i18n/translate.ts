@@ -8,7 +8,8 @@ import { ADMIN_PART1_EN } from './areas/admin.part1.en';
 import { ADMIN_PART2_EN } from './areas/admin.part2.en';
 import { SIGNUP_EN } from './areas/signup.en';
 import { NOTIFICATIONS_EN } from './areas/notifications.en';
-import { UI_LITERALS_EN } from './areas/uiLiterals.en';
+import { UI_SEMANTIC_PART1_EN } from './areas/uiSemantic.part1.en';
+import { UI_SEMANTIC_PART2_EN } from './areas/uiSemantic.part2.en';
 import { COMMON_SW } from './areas/common.sw';
 import { CUSTOMER_PART1_SW } from './areas/customer.part1.sw';
 import { CUSTOMER_PART2_SW } from './areas/customer.part2.sw';
@@ -19,7 +20,8 @@ import { ADMIN_PART1_SW } from './areas/admin.part1.sw';
 import { ADMIN_PART2_SW } from './areas/admin.part2.sw';
 import { SIGNUP_SW } from './areas/signup.sw';
 import { NOTIFICATIONS_SW } from './areas/notifications.sw';
-import { UI_LITERALS_SW } from './areas/uiLiterals.sw';
+import { UI_SEMANTIC_PART1_SW } from './areas/uiSemantic.part1.sw';
+import { UI_SEMANTIC_PART2_SW } from './areas/uiSemantic.part2.sw';
 
 export const AREA_TRANSLATIONS_EN: Record<string, string> = {
   ...COMMON_EN,
@@ -32,7 +34,8 @@ export const AREA_TRANSLATIONS_EN: Record<string, string> = {
   ...ADMIN_PART2_EN,
   ...SIGNUP_EN,
   ...NOTIFICATIONS_EN,
-  ...UI_LITERALS_EN,
+  ...UI_SEMANTIC_PART1_EN,
+  ...UI_SEMANTIC_PART2_EN,
 };
 
 export const AREA_TRANSLATIONS_SW: Record<string, string> = {
@@ -46,7 +49,8 @@ export const AREA_TRANSLATIONS_SW: Record<string, string> = {
   ...ADMIN_PART2_SW,
   ...SIGNUP_SW,
   ...NOTIFICATIONS_SW,
-  ...UI_LITERALS_SW,
+  ...UI_SEMANTIC_PART1_SW,
+  ...UI_SEMANTIC_PART2_SW,
 };
 
 let activeLanguage: 'en' | 'sw' = 'en';
