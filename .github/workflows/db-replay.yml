@@ -82,14 +82,13 @@ jobs:
             END \$\$;
           "
 
-      - name: Run SQL test suite (p0_1, p0_2, p40_core_rpc_guards)
+      - name: Run SQL test p0_1_safety.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p0_1_safety.sql
+
+      - name: Run SQL test p0_2_cron.sql
         run: |
           DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-          for f in supabase/tests/p0_1_safety.sql supabase/tests/p0_2_cron.sql supabase/tests/p40_core_rpc_guards.sql; do
-            echo "=== Running SQL test: $f ==="
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$f"
-          done
-          # Re-unschedule any cron jobs re-created by p0_2_cron.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/p0_2_cron.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -c "
             DO \$\$
             DECLARE r RECORD;
@@ -101,6 +100,9 @@ jobs:
               END IF;
             END \$\$;
           "
+
+      - name: Run SQL test p40_core_rpc_guards.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p40_core_rpc_guards.sql
 
       - name: Run unit & contract test suite
         run: npm test

@@ -344,7 +344,10 @@ BEGIN
     VALUES
         (v_order_canc, 'MLO-P40-003', v_cust_id, v_rest_a, v_branch_a, 'Takeaway', 'CANCELLED', 'SUCCESS', 10000, 0, 500, 10500, v_mid_day, v_mid_day);
 
+    UPDATE public.orders SET status = 'READY', ready_at = v_mid_day WHERE id = v_order_1;
     UPDATE public.orders SET status = 'COMPLETED', completed_at = v_mid_day, created_at = v_mid_day WHERE id = v_order_1;
+    UPDATE public.orders SET status = 'READY', ready_at = v_mid_day WHERE id = v_order_2;
+    UPDATE public.orders SET status = 'COMPLETED', completed_at = v_mid_day, created_at = v_mid_day WHERE id = v_order_2;
 
     -- Create balanced ledger posting batch for v_settle_date (order credit 10000, refund debit 2000 => net 8000)
     DECLARE
