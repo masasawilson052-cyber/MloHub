@@ -336,7 +336,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="star" size={16} color={colors.warning} />
             <Text style={styles.secondaryText}>
-              {metrics.averageRating.toFixed(1)} ({metrics.totalReviewsCount} {translate("restaurant.dashboardOver.reviews", language)})
+              {(typeof metrics.averageRating === 'number' ? metrics.averageRating : 0).toFixed(1)} ({metrics.totalReviewsCount ?? 0} {translate("restaurant.dashboardOver.reviews", language)})
             </Text>
           </View>
         </TouchableOpacity>

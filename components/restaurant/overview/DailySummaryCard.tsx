@@ -35,18 +35,18 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, lan
   if (!summary) return null;
 
   const showFinance =
-    summary.canViewFinance &&
-    summary.foodSalesTzs !== null &&
-    summary.netEarningsTzs !== null;
+    Boolean(summary.canViewFinance) &&
+    typeof summary.foodSalesTzs === 'number' &&
+    typeof summary.netEarningsTzs === 'number';
 
   const onTimeLabel =
-    summary.onTimeReadyRatePct !== null
+    typeof summary.onTimeReadyRatePct === 'number'
       ? `${Math.round(summary.onTimeReadyRatePct)}%`
       : '—';
 
   const ratingLabel =
-    summary.averageRatingToday !== null
-      ? `${summary.averageRatingToday.toFixed(1)} (${summary.reviewsCountToday})`
+    typeof summary.averageRatingToday === 'number'
+      ? `${summary.averageRatingToday.toFixed(1)} (${summary.reviewsCountToday ?? 0})`
       : '—';
 
   return (
