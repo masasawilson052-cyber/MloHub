@@ -6,6 +6,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantLaunchReadiness } from '../../../types/domain';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { useToast } from '../../../context/ToastContext';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurantId: string;
@@ -54,14 +55,12 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
       await onApproveLaunch(restaurantId);
       setConfirmApproveOpen(false);
       showToast({
-        message: isSw
-          ? `"${restaurantName}" umezinduliwa rasmi!`
-          : `"${restaurantName}" has been published live!`,
+        message: translate("admin.launchReviewDecision.hasBeenPublishedLive", isSw ? 'sw' : 'en', { v0: restaurantName }),
         type: 'success',
       });
       onDone();
     } catch (err: any) {
-      const msg = err?.message || (isSw ? 'Imeshindwa kuidhinisha uzinduzi.' : 'Failed to approve launch.');
+      const msg = err?.message || (translate("admin.launchReviewDecision.failedToApproveLaunch", isSw ? 'sw' : 'en'));
       setErrMsg(msg);
       showToast({ message: msg, type: 'error' });
     } finally {
@@ -73,9 +72,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
     if (!onRequestLaunchCorrections) return;
     if (correctionsReason.trim().length < 5) {
       setErrMsg(
-        isSw
-          ? 'Andika maelekezo ya marekebisho kabla ya kutuma.'
-          : 'Enter clear correction instructions before sending.'
+        translate("admin.launchReviewDecision.enterClearCorrectionInstructions", isSw ? 'sw' : 'en')
       );
       return;
     }
@@ -86,14 +83,12 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
       setCorrectionsMode(false);
       setCorrectionsReason('');
       showToast({
-        message: isSw
-          ? 'Marekebisho yametumwa kwa mmiliki wa mgahawa.'
-          : 'Launch correction instructions sent to merchant.',
+        message: translate("admin.launchReviewDecision.launchCorrectionInstructionsSent", isSw ? 'sw' : 'en'),
         type: 'success',
       });
       onDone();
     } catch (err: any) {
-      const msg = err?.message || (isSw ? 'Imeshindwa kutuma marekebisho.' : 'Failed to send corrections.');
+      const msg = err?.message || (translate("admin.launchReviewDecision.failedToSendCorrections", isSw ? 'sw' : 'en'));
       setErrMsg(msg);
       showToast({ message: msg, type: 'error' });
     } finally {
@@ -106,12 +101,8 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
       {!canApprove && onApproveLaunch && (
         <Text style={{ fontSize: 11.5, color: colors.warning, fontWeight: '700' }}>
           {!readiness?.hasVerifiedPayoutDestination
-            ? isSw
-              ? 'Hakiki kwanza jina la akaunti ya malipo (Kadi ya 4) kabla ya kuidhinisha uzinduzi.'
-              : 'Verify the payout account name (Card 4) before approving launch.'
-            : isSw
-            ? 'Vigezo vyote vya utayari (100%) lazima vikamilike kabla ya kuidhinisha.'
-            : 'All launch readiness requirements (100%) must be met before approving.'}
+            ? translate("admin.launchReviewDecision.verifyThePayoutAccount", isSw ? 'sw' : 'en')
+            : translate("admin.launchReviewDecision.allLaunchReadinessRequirements", isSw ? 'sw' : 'en')}
         </Text>
       )}
 
@@ -120,7 +111,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
       {correctionsMode ? (
         <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 10, borderWidth: 1, borderColor: colors.border, gap: 8 }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
-            {isSw ? 'Maelekezo ya marekebisho kwa mmiliki:' : 'Correction instructions for the owner:'}
+            {translate("admin.launchReviewDecision.correctionInstructionsForThe", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={{
@@ -137,9 +128,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
             onChangeText={setCorrectionsReason}
             multiline
             placeholder={
-              isSw
-                ? 'Mfano: Jina la namba ya M-Pesa halifanani na jina la mmiliki...'
-                : 'e.g. M-Pesa registered name does not match owner/business...'
+              translate("admin.launchReviewDecision.eGMPesa", isSw ? 'sw' : 'en')
             }
             placeholderTextColor={colors.textMuted}
           />
@@ -150,7 +139,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
               disabled={busy}
             >
               <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-                {isSw ? 'Ghairi' : 'Cancel'}
+                {translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -162,7 +151,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
-                  {isSw ? 'Tuma Marekebisho' : 'Send Corrections'}
+                  {translate("admin.launchReviewDecision.sendCorrections", isSw ? 'sw' : 'en')}
                 </Text>
               )}
             </TouchableOpacity>
@@ -185,7 +174,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
               disabled={busy}
             >
               <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textPrimary }}>
-                {isSw ? 'Omba Marekebisho' : 'Request Corrections'}
+                {translate("admin.launchReviewDecision.requestCorrections", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
           )}
@@ -210,7 +199,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
                 color={canApprove ? colors.onPrimary : colors.textMuted}
               />
               <Text style={{ fontSize: 12.5, fontWeight: '800', color: canApprove ? colors.onPrimary : colors.textMuted }}>
-                {isSw ? 'Idhinisha Kuzindua (Gate B)' : 'Approve Launch (Gate B)'}
+                {translate("admin.launchReviewDecision.approveLaunchGateB", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
           )}
@@ -219,14 +208,12 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
 
       <ConfirmSheet
         visible={confirmApproveOpen}
-        title={isSw ? 'Thibitisha Kuzindua Mgahawa' : 'Approve Restaurant Launch'}
+        title={translate("admin.launchReviewDecision.approveRestaurantLaunch", isSw ? 'sw' : 'en')}
         message={
-          isSw
-            ? `Una uhakika unataka kuzindua "${restaurantName}"? Mgahawa utaonekana kwa wateja wote mara moja (inahitaji AAL2).`
-            : `Approve Gate B launch for "${restaurantName}"? The store will immediately go live for customers (requires AAL2).`
+          translate("admin.launchReviewDecision.approveGateBLaunch", isSw ? 'sw' : 'en', { v0: restaurantName })
         }
-        confirmLabel={isSw ? 'Idhinisha Sasa' : 'Approve & Publish'}
-        cancelLabel={isSw ? 'Ghairi' : 'Cancel'}
+        confirmLabel={translate("admin.launchReviewDecision.approvePublish", isSw ? 'sw' : 'en')}
+        cancelLabel={translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}
         isLoading={busy}
         onConfirm={() => void handleConfirmApprove()}
         onCancel={() => setConfirmApproveOpen(false)}

@@ -14,6 +14,7 @@ import {
   isLikelyOfflineError,
   ResolvedScreenPhase,
 } from '../../utils/screenState';
+import { translate } from '../../i18n/translate';
 
 export { resolveScreenState, isLikelyOfflineError };
 export type { ResolvedScreenPhase };
@@ -164,25 +165,17 @@ export const ScreenState: React.FC<ScreenStateProps> = ({
   if (phase === 'error') {
     const offline = isLikelyOfflineError(error);
     const defaultTitle = offline
-      ? isSw
-        ? 'Hakuna Mtandao'
-        : 'Connection Problem'
-      : isSw
-      ? 'Imeshindikana Kupakia'
-      : 'Could Not Load';
+      ? translate("common.screenState.connectionProblem", isSw ? 'sw' : 'en')
+      : translate("common.screenState.couldNotLoad", isSw ? 'sw' : 'en');
     const defaultMsg = offline
-      ? isSw
-        ? 'Tafadhali angalia muunganisho wako wa intaneti kisha ujaribu tena.'
-        : 'Please check your internet connection and try again.'
-      : isSw
-      ? 'Hitilafu imetokea wakati wa kupakia taarifa. Tafadhali jaribu tena.'
-      : 'Something went wrong while loading this screen. Please try again.';
+      ? translate("common.screenState.pleaseCheckYourInternet", isSw ? 'sw' : 'en')
+      : translate("common.screenState.somethingWentWrongWhile", isSw ? 'sw' : 'en');
 
     return (
       <ErrorState
         title={errorTitle || defaultTitle}
         message={errorMessage || defaultMsg}
-        retryTitle={retryLabel || (isSw ? 'Jaribu Tena' : 'Retry')}
+        retryTitle={retryLabel || (translate("common.screenState.retry", isSw ? 'sw' : 'en'))}
         onRetry={onRetry}
         isOffline={offline}
         style={style}
@@ -194,7 +187,7 @@ export const ScreenState: React.FC<ScreenStateProps> = ({
     return (
       <EmptyState
         icon={emptyIcon}
-        title={emptyTitle || (isSw ? 'Hakuna taarifa bado' : 'Nothing here yet')}
+        title={emptyTitle || (translate("common.screenState.nothingHereYet", isSw ? 'sw' : 'en'))}
         message={emptyMessage}
         actionTitle={emptyActionTitle}
         onAction={onEmptyAction}

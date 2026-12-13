@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
+import { translate } from '../../i18n/translate';
 
 interface SupportTicketFormProps {
   orderId?: string | null;
@@ -24,9 +25,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
 
   const [subject, setSubject] = useState(
     orderNumber
-      ? isSw
-        ? `Msaada wa agizo ${orderNumber}`
-        : `Help with order ${orderNumber}`
+      ? translate("common.supportTicketForm.helpWithOrder", isSw ? 'sw' : 'en', { v0: orderNumber })
       : ''
   );
   const [message, setMessage] = useState('');
@@ -37,9 +36,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
   const handleSubmit = async () => {
     if (subject.trim().length < 3 || message.trim().length < 5) {
       showToast({
-        message: isSw
-          ? 'Tafadhali jaza kichwa cha ujumbe na maelezo.'
-          : 'Please enter a subject and your message.',
+        message: translate("common.supportTicketForm.pleaseEnterASubject", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -54,7 +51,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
       });
       if (!res.success) {
         showToast({
-          message: res.error || (isSw ? 'Imeshindikana kutuma ujumbe.' : 'Could not send message.'),
+          message: res.error || (translate("common.supportTicketForm.couldNotSendMessage", isSw ? 'sw' : 'en')),
           type: 'error',
         });
         return;
@@ -62,9 +59,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
       setSentId(res.ticketId || 'ok');
       setMessage('');
       showToast({
-        message: isSw
-          ? 'Ujumbe wako umepokelewa. Tutakujibu hivi karibuni.'
-          : 'Message received. Our support team will reply soon.',
+        message: translate("common.supportTicketForm.messageReceivedOurSupport", isSw ? 'sw' : 'en'),
         type: 'success',
       });
       onSubmitted?.(res.ticketId);
@@ -78,12 +73,10 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
       <View style={[styles.doneBox, { backgroundColor: colors.successSoft, borderColor: colors.success }]}>
         <Ionicons name="checkmark-circle" size={24} color={colors.success} />
         <Text style={[styles.doneTitle, { color: colors.success }]}>
-          {isSw ? 'Ujumbe umetumwa!' : 'Message sent!'}
+          {translate("common.supportTicketForm.messageSent", isSw ? 'sw' : 'en')}
         </Text>
         <Text style={[styles.doneSub, { color: colors.textSecondary }]}>
-          {isSw
-            ? 'Timu yetu ya MloHub imeupokea na itawasiliana nawe.'
-            : 'Our MloHub support team has received your ticket and will follow up.'}
+          {translate("common.supportTicketForm.ourMlohubSupportTeam", isSw ? 'sw' : 'en')}
         </Text>
       </View>
     );
@@ -92,16 +85,14 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
   return (
     <View style={[styles.card, { backgroundColor: colors.appBackground, borderColor: colors.border }]}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>
-        {isSw ? 'Tutumie ujumbe' : 'Send us a message'}
+        {translate("common.supportTicketForm.sendUsAMessage", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={[styles.sub, { color: colors.textSecondary }]}>
-        {isSw
-          ? 'Andika tatizo lako hapa chini na timu ya MloHub itakusaidia moja kwa moja.'
-          : 'Write your question below and the MloHub admin desk will assist you.'}
+        {translate("common.supportTicketForm.writeYourQuestionBelow", isSw ? 'sw' : 'en')}
       </Text>
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Kichwa cha habari' : 'Subject'}
+        {translate("common.supportTicketForm.subject", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[
@@ -110,12 +101,12 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
         ]}
         value={subject}
         onChangeText={setSubject}
-        placeholder={isSw ? 'Mf. Malipo au agizo limechelewa' : 'e.g. Payment or delayed order'}
+        placeholder={translate("common.supportTicketForm.eGPaymentOr", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.textMuted}
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Ujumbe wako' : 'Your message'}
+        {translate("common.supportTicketForm.yourMessage", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[
@@ -127,12 +118,12 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
         onChangeText={setMessage}
         multiline
         numberOfLines={4}
-        placeholder={isSw ? 'Eleza jinsi tunaweza kukusaidia...' : 'Describe how we can help...'}
+        placeholder={translate("common.supportTicketForm.describeHowWeCan", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.textMuted}
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Namba ya simu ya mawasiliano (hiari)' : 'Callback phone (optional)'}
+        {translate("common.supportTicketForm.callbackPhoneOptional", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[
@@ -154,7 +145,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
           <ActivityIndicator size="small" color={colors.onPrimary} />
         ) : (
           <Text style={[styles.btnText, { color: colors.onPrimary }]}>
-            {isSw ? 'Tuma ujumbe' : 'Send message'}
+            {translate("common.supportTicketForm.sendMessage", isSw ? 'sw' : 'en')}
           </Text>
         )}
       </TouchableOpacity>

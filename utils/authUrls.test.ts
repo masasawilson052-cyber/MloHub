@@ -187,15 +187,16 @@ export function runAuthUrlsAndRecoveryTestSuite(): {
       'AuthContext.tsx maps rate limits to a clean user-facing message'
     );
     assert(
-      forgotSrc.includes(
+      (forgotSrc.includes(
         'If an MloHub account exists for this email address, password reset instructions have been sent.'
-      ) && !forgotSrc.toLowerCase().includes('no user exists'),
+      ) || forgotSrc.includes('customer.forgotpassword.ifAnMlohubAccount')) &&
+        !forgotSrc.toLowerCase().includes('no user exists'),
       'forgot-password.tsx uses privacy-safe generic response without account enumeration'
     );
     assert(
       forgotSrc.includes('RESEND_COOLDOWN_SECONDS = 60') &&
-        forgotSrc.includes('Send Again') &&
-        forgotSrc.includes('Back to Sign In'),
+        (forgotSrc.includes('Send Again') || forgotSrc.includes('sendAgain')) &&
+        (forgotSrc.includes('Back to Sign In') || forgotSrc.includes('backToSignIn')),
       'forgot-password.tsx enforces 60s resend cooldown and renders Back to Sign In + Send Again actions'
     );
     assert(

@@ -1,3 +1,4 @@
+import { formatDateOnly, formatDateTime } from '../../utils/format';
 import React, { useState } from 'react';
 import {
   View,
@@ -25,6 +26,7 @@ import { createStyles } from './earnings/refundsStyles';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DisputeEvidenceModal } from './earnings/DisputeEvidenceModal';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -69,7 +71,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
     if (!selectedDispute) return;
     if (!evidenceDescription.trim()) {
       showToast({
-        message: language === 'sw' ? 'Tafadhali eleza ushahidi wako.' : 'Please provide an explanation of the evidence.',
+        message: translate("restaurant.refundsDisputes.pleaseProvideAnExplanation", language),
         type: 'warning',
       });
       return;
@@ -100,23 +102,23 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
     switch (status) {
       case 'COMPLETED':
       case 'APPROVED':
-        return <Badge label={language === 'sw' ? 'Imerudishwa' : 'Refund Approved'} variant="error" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.refundApproved", language)} variant="error" size="sm" />;
       case 'REJECTED':
-        return <Badge label={language === 'sw' ? 'Imekataliwa' : 'Declined'} variant="success" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.declined", language)} variant="success" size="sm" />;
       default:
-        return <Badge label={language === 'sw' ? 'Inakaguliwa' : 'Under Review'} variant="warning" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.underReview", language)} variant="warning" size="sm" />;
     }
   };
 
   const getDisputeBadge = (status: string) => {
     switch (status) {
       case 'RESOLVED':
-        return <Badge label={language === 'sw' ? 'Imetatuliwa' : 'Resolved'} variant="success" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.resolved", language)} variant="success" size="sm" />;
       case 'UNDER_REVIEW':
       case 'EVIDENCE_PERIOD':
-        return <Badge label={language === 'sw' ? 'Ushahidi Unahitajika' : 'Action Required'} variant="error" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.actionRequired", language)} variant="error" size="sm" />;
       default:
-        return <Badge label={language === 'sw' ? 'Wazi' : 'Open Claim'} variant="warning" size="sm" />;
+        return <Badge label={translate("restaurant.refundsDisputes.openClaim", language)} variant="warning" size="sm" />;
     }
   };
 
@@ -127,12 +129,10 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
         <Ionicons name="shield-checkmark-outline" size={20} color={colors.info} />
         <View style={{ flex: 1 }}>
           <Text style={styles.authorityTitle}>
-            {language === 'sw' ? 'Mamlaka ya Kifedha ya Jukwaa' : 'Platform Dispute Governance'}
+            {translate("restaurant.refundsDisputes.platformDisputeGovernance", language)}
           </Text>
           <Text style={styles.authoritySub}>
-            {language === 'sw'
-              ? 'MloHub inasimamia marejesho na migogoro ya fedha kwa uadilifu. Migahawa haiwezi kujiridhia marejesho binafsi bali inaweza kuwasilisha ushahidi na kuthibitisha.'
-              : 'Customer refunds and disputes are audited authoritatively by MloHub Platform Admin. Merchants can review claims, provide kitchen logs, and submit dispute evidence.'}
+            {translate("restaurant.refundsDisputes.customerRefundsAndDisputes", language)}
           </Text>
         </View>
       </View>
@@ -150,7 +150,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
             color={activeTab === 'REFUNDS' ? colors.primary : colors.textMuted}
           />
           <Text style={[styles.switchBtnText, activeTab === 'REFUNDS' && styles.switchBtnTextActive]}>
-            {language === 'sw' ? `Marejesho (${refunds.length})` : `Customer Refunds (${refunds.length})`}
+            {translate("restaurant.refundsDisputes.customerRefunds", language, { v0: refunds.length })}
           </Text>
         </TouchableOpacity>
 
@@ -165,7 +165,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
             color={activeTab === 'DISPUTES' ? colors.primary : colors.textMuted}
           />
           <Text style={[styles.switchBtnText, activeTab === 'DISPUTES' && styles.switchBtnTextActive]}>
-            {language === 'sw' ? `Migogoro (${disputes.length})` : `Financial Disputes (${disputes.length})`}
+            {translate("restaurant.refundsDisputes.financialDisputes", language, { v0: disputes.length })}
           </Text>
         </TouchableOpacity>
       </View>
@@ -175,11 +175,9 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContainer}>
           {refunds.length === 0 ? (
             <EmptyState
-              title={language === 'sw' ? 'Hakuna Marejesho' : 'Zero Refund Requests'}
+              title={translate("restaurant.refundsDisputes.zeroRefundRequests", language)}
               message={
-                language === 'sw'
-                  ? 'Hakuna madai ya kurudishiwa pesa yaliyowasilishwa kwa mgahawa wako.'
-                  : 'No customer refund claims are currently registered for your store.'
+                translate("restaurant.refundsDisputes.noCustomerRefundClaims", language)
               }
               icon="checkmark-circle-outline"
             />
@@ -197,11 +195,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
                         {ref.orderId ? `Order #${ref.orderId}` : `Payment Ref #${ref.paymentId}`}
                       </Text>
                       <Text style={styles.cardDate}>
-                        {new Date(ref.requestedAt).toLocaleDateString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {formatDateOnly(ref.requestedAt, 'en')}
                       </Text>
                     </View>
                     {getRefundBadge(ref.status)}
@@ -209,26 +203,26 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
 
                   <View style={styles.cardBody}>
                     <View style={styles.infoRow}>
-                      <Text style={styles.infoLabel}>{language === 'sw' ? 'Sababu:' : 'Customer Claim:'}</Text>
+                      <Text style={styles.infoLabel}>{translate("restaurant.refundsDisputes.customerClaim", language)}</Text>
                       <Text style={styles.infoVal}>{ref.reasonCode} {ref.reasonDetail ? `• ${ref.reasonDetail}` : ''}</Text>
                     </View>
 
                     <View style={styles.amountsRow}>
                       <View>
-                        <Text style={styles.amountLabel}>{language === 'sw' ? 'Kiasi Kilichoombwa' : 'Requested'}</Text>
+                        <Text style={styles.amountLabel}>{translate("restaurant.refundsDisputes.requested", language)}</Text>
                         <Text style={styles.amountVal}>{formatTzs(requestedAmt)}</Text>
                       </View>
                       <View>
-                        <Text style={styles.amountLabel}>{language === 'sw' ? 'Athari ya Kifedha' : 'Settlement Deduction'}</Text>
+                        <Text style={styles.amountLabel}>{translate("restaurant.refundsDisputes.settlementDeduction", language)}</Text>
                         <Text style={[styles.amountVal, { color: colors.danger }]}>
-                          {approvedAmt !== null ? formatTzs(approvedAmt) : language === 'sw' ? 'Inasubiri ukaguzi' : 'Pending Review'}
+                          {approvedAmt !== null ? formatTzs(approvedAmt) : translate("restaurant.refundsDisputes.pendingReview", language)}
                         </Text>
                       </View>
                     </View>
 
                     {ref.failureReason && (
                       <View style={styles.resolutionBox}>
-                        <Text style={styles.resolutionTitle}>{language === 'sw' ? 'Uamuzi:' : 'Resolution:'}</Text>
+                        <Text style={styles.resolutionTitle}>{translate("restaurant.refundsDisputes.resolution", language)}</Text>
                         <Text style={styles.resolutionText}>{ref.failureReason}</Text>
                       </View>
                     )}
@@ -247,7 +241,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
                         color={isAck ? colors.success : colors.textPrimary}
                       />
                       <Text style={[styles.ackBtnText, isAck && { color: colors.success }]}>
-                        {isAck ? (language === 'sw' ? 'Imethibitishwa' : 'Acknowledged') : language === 'sw' ? 'Thibitisha' : 'Acknowledge'}
+                        {isAck ? (translate("restaurant.refundsDisputes.acknowledged", language)) : translate("restaurant.refundsDisputes.acknowledge", language)}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -263,11 +257,9 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContainer}>
           {disputes.length === 0 ? (
             <EmptyState
-              title={language === 'sw' ? 'Hakuna Migogoro' : 'Zero Financial Disputes'}
+              title={translate("restaurant.refundsDisputes.zeroFinancialDisputes", language)}
               message={
-                language === 'sw'
-                  ? 'Akaunti yako ya biashara haina mgogoro wowote wa kifedha.'
-                  : 'No customer dispute claims or chargeback investigations are open.'
+                translate("restaurant.refundsDisputes.noCustomerDisputeClaims", language)
               }
               icon="shield-checkmark-outline"
             />
@@ -285,11 +277,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
                         {disp.orderId ? `Order #${disp.orderId}` : `Dispute Ref #${disp.id.slice(0, 8)}`}
                       </Text>
                       <Text style={styles.cardDate}>
-                        {new Date(disp.openedAt).toLocaleDateString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {formatDateOnly(disp.openedAt, 'en')}
                       </Text>
                     </View>
                     {getDisputeBadge(disp.status)}
@@ -297,23 +285,23 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
 
                   <View style={styles.cardBody}>
                     <View style={styles.infoRow}>
-                      <Text style={styles.infoLabel}>{language === 'sw' ? 'Madai ya Mteja:' : 'Dispute Reason:'}</Text>
+                      <Text style={styles.infoLabel}>{translate("restaurant.refundsDisputes.disputeReason", language)}</Text>
                       <Text style={styles.infoVal}>{disp.reasonCode} {disp.description ? `• ${disp.description}` : ''}</Text>
                     </View>
 
                     <View style={styles.amountsRow}>
                       <View>
-                        <Text style={styles.amountLabel}>{language === 'sw' ? 'Kiasi Kwenye Mgogoro' : 'Disputed Amount'}</Text>
+                        <Text style={styles.amountLabel}>{translate("restaurant.refundsDisputes.disputedAmount", language)}</Text>
                         <Text style={[styles.amountVal, { color: colors.danger }]}>{formatTzs(disputedAmt)}</Text>
                       </View>
 
                       {deadlineDate && (
                         <View>
                           <Text style={styles.amountLabel}>
-                            {language === 'sw' ? 'Mwisho wa Ushahidi' : 'Evidence Deadline'}
+                            {translate("restaurant.refundsDisputes.evidenceDeadline", language)}
                           </Text>
                           <Text style={[styles.amountVal, isOverdue ? { color: colors.danger } : { color: colors.warning }]}>
-                            {deadlineDate.toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                            {formatDateTime(deadlineDate, 'en')}
                           </Text>
                         </View>
                       )}
@@ -321,7 +309,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
 
                     {disp.resolution && (
                       <View style={styles.resolutionBox}>
-                        <Text style={styles.resolutionTitle}>{language === 'sw' ? 'Uamuzi wa Jukwaa:' : 'Platform Resolution:'}</Text>
+                        <Text style={styles.resolutionTitle}>{translate("restaurant.refundsDisputes.platformResolution", language)}</Text>
                         <Text style={styles.resolutionText}>{disp.resolution}</Text>
                       </View>
                     )}
@@ -336,7 +324,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
                       >
                         <Ionicons name="document-attach-outline" size={16} color={colors.onPrimary} />
                         <Text style={styles.evidenceBtnText}>
-                          {language === 'sw' ? 'Wasilisha Ushahidi' : 'Submit Evidence'}
+                          {translate("restaurant.refundsDisputes.submitEvidence", language)}
                         </Text>
                       </TouchableOpacity>
                     )}

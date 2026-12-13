@@ -7,6 +7,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { useAuth } from '../../../context/AuthContext';
 import { supabase } from '../../../lib/supabase';
 import { EarningsPayoutStyles } from './earningsModalStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: EarningsPayoutStyles;
@@ -80,7 +81,7 @@ export const EarningsModals: React.FC<Props> = ({
 
   const handleSendOtp = async () => {
     if (!ownerPhone) {
-      setOtpErr(language === 'sw' ? 'Namba ya simu ya mmiliki haijapatikana.' : 'Owner phone number not found.');
+      setOtpErr(translate("restaurant.earningsModals.ownerPhoneNumberNot", language));
       return;
     }
     setOtpBusy(true);
@@ -122,7 +123,7 @@ export const EarningsModals: React.FC<Props> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {language === 'sw' ? 'Ongeza Akaunti ya Malipo' : 'Add Payout Destination'}
+                {translate("restaurant.earningsModals.addPayoutDestination", language)}
               </Text>
               <TouchableOpacity onPress={onCloseAddModal}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -130,9 +131,7 @@ export const EarningsModals: React.FC<Props> = ({
             </View>
 
             <Text style={styles.modalSub}>
-              {language === 'sw'
-                ? 'Akaunti mpya hupitia ulinzi wa saa 24 kabla ya kupokea malipo na inahitaji OTP ya mmiliki.'
-                : 'New payout numbers have a 24-hour cooling hold and require owner phone OTP verification.'}
+              {translate("restaurant.earningsModals.newPayoutNumbersHave", language)}
             </Text>
 
             <View style={styles.typeSelectorRow}>
@@ -183,13 +182,13 @@ export const EarningsModals: React.FC<Props> = ({
             />
 
             <Text style={styles.inputLabel}>
-              {language === 'sw' ? 'Jina Lililosajiliwa la Akaunti' : 'Registered Account Name'}
+              {translate("restaurant.earningsModals.registeredAccountName", language)}
             </Text>
             <TextInput
               style={styles.textInput}
               value={accountName}
               onChangeText={onChangeAccountName}
-              placeholder={language === 'sw' ? 'Jina la mmiliki au biashara' : 'Legal merchant / owner name'}
+              placeholder={translate("restaurant.earningsModals.legalMerchantOwnerName", language)}
               placeholderTextColor={colors.textMuted}
             />
 
@@ -200,7 +199,7 @@ export const EarningsModals: React.FC<Props> = ({
                 color={isDefaultDest ? colors.primary : colors.textMuted}
               />
               <Text style={styles.checkboxLabel}>
-                {language === 'sw' ? 'Weka kama akaunti kuu ya kupokea malipo' : 'Set as primary default destination'}
+                {translate("restaurant.earningsModals.setAsPrimaryDefault", language)}
               </Text>
             </TouchableOpacity>
 
@@ -209,13 +208,13 @@ export const EarningsModals: React.FC<Props> = ({
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={[styles.inputLabel, { marginTop: 0 }]}>
                   {otpVerified
-                    ? (language === 'sw' ? 'OTP ya mmiliki imethibitishwa' : 'Owner OTP verified')
-                    : (language === 'sw' ? `Thibitisha OTP ya mmiliki (${ownerPhone || '—'})` : `Owner phone OTP (${ownerPhone || '—'})`)}
+                    ? (translate("restaurant.earningsModals.ownerOtpVerified", language))
+                    : (translate("restaurant.earningsModals.ownerPhoneOtp", language, { v0: ownerPhone || '—' }))}
                 </Text>
                 {!otpVerified && (
                   <TouchableOpacity onPress={handleSendOtp} disabled={otpBusy}>
                     <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>
-                      {otpSent ? (language === 'sw' ? 'Tuma tena' : 'Resend') : (language === 'sw' ? 'Tuma OTP' : 'Send OTP')}
+                      {otpSent ? (translate("restaurant.earningsModals.resend", language)) : (translate("restaurant.earningsModals.sendOtp", language))}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -235,7 +234,7 @@ export const EarningsModals: React.FC<Props> = ({
                     onPress={handleVerifyOtp}
                     disabled={otpBusy || otpCode.trim().length < 4}
                   >
-                    <Text style={styles.confirmBtnText}>{language === 'sw' ? 'Thibitisha' : 'Verify'}</Text>
+                    <Text style={styles.confirmBtnText}>{translate("restaurant.earningsModals.verify", language)}</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -244,7 +243,7 @@ export const EarningsModals: React.FC<Props> = ({
 
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelBtn} onPress={onCloseAddModal} disabled={isSavingDest}>
-                <Text style={styles.cancelBtnText}>{language === 'sw' ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={styles.cancelBtnText}>{translate("restaurant.branchManager.cancel", language)}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -255,7 +254,7 @@ export const EarningsModals: React.FC<Props> = ({
                 {isSavingDest ? (
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <Text style={styles.confirmBtnText}>{language === 'sw' ? 'Hifadhi Akaunti' : 'Save Destination'}</Text>
+                  <Text style={styles.confirmBtnText}>{translate("restaurant.earningsModals.saveDestination", language)}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -271,7 +270,7 @@ export const EarningsModals: React.FC<Props> = ({
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="warning" size={24} color={colors.warning} />
-                <Text style={styles.modalTitle}>{language === 'sw' ? 'Tahadhari ya Kusalimisha' : 'High-Risk Action'}</Text>
+                <Text style={styles.modalTitle}>{translate("restaurant.earningsModals.highRiskAction", language)}</Text>
               </View>
               <TouchableOpacity onPress={onCancelReplace}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -279,19 +278,17 @@ export const EarningsModals: React.FC<Props> = ({
             </View>
 
             <Text style={styles.modalSub}>
-              {language === 'sw'
-                ? `Kubadilisha akaunti ya malipo ya "${replacingDest.provider} (${replacingDest.maskedAccountIdentifier})" kutahitaji uthibitisho na kutaelekeza malipo yote yajayo kwenye akaunti mpya.`
-                : `Replacing payout destination "${replacingDest.provider} (${replacingDest.maskedAccountIdentifier})" will redirect all future automated settlements. You will be prompted to register the new destination.`}
+              {translate("restaurant.earningsModals.replacingPayoutDestinationWill", language, { v0: replacingDest.provider, v1: replacingDest.maskedAccountIdentifier })}
             </Text>
 
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelBtn} onPress={onCancelReplace}>
-                <Text style={styles.cancelBtnText}>{language === 'sw' ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={styles.cancelBtnText}>{translate("restaurant.branchManager.cancel", language)}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.confirmBtn, { backgroundColor: colors.warning }]} onPress={onConfirmReplace}>
                 <Text style={[styles.confirmBtnText, { color: colors.white }]}>
-                  {language === 'sw' ? 'Endelea Kubadilisha' : 'Proceed to Replace'}
+                  {translate("restaurant.earningsModals.proceedToReplace", language)}
                 </Text>
               </TouchableOpacity>
             </View>

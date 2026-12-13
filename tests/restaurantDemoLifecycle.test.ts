@@ -124,8 +124,8 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
   // Step 6: Setup Checklist Displayed for 0 Branches
   // ---------------------------------------------------------------------------
   const step6 =
-    files.portalIndex.includes('Setup Progress') &&
-    files.portalIndex.includes('Add at least one operating branch') &&
+    (files.portalIndex.includes('Setup Progress') || files.portalIndex.includes('restaurantSetupProgress')) &&
+    (files.portalIndex.includes('Add at least one operating branch') || files.portalIndex.includes('addAtLeastOne')) &&
     files.portalIndex.includes('hasActiveBranch');
   assert(step6, 6, 'Setup Progress Verification', 'Portal guides merchant with 5-point setup checklist when branches are empty.');
 

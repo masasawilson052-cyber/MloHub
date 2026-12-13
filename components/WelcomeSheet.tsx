@@ -18,6 +18,7 @@ import { useCustomerLocation } from '../context/CustomerLocationContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { Spacing, Radii, Shadows } from '../constants/theme';
+import { translate } from '../i18n/translate';
 
 interface WelcomeSheetProps {
   visible: boolean;
@@ -139,7 +140,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                 onPress={() => handleSelectLanguage('sw')}
                 accessibilityRole="button"
                 accessibilityState={{ selected: language === 'sw' }}
-                accessibilityLabel={language === 'sw' ? 'Kiswahili kimechaguliwa' : 'Chagua Kiswahili'}
+                accessibilityLabel={translate("customer.welcome.chaguaKiswahili", language)}
                 activeOpacity={0.8}
               >
                 <Text
@@ -160,7 +161,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                 onPress={() => handleSelectLanguage('en')}
                 accessibilityRole="button"
                 accessibilityState={{ selected: language === 'en' }}
-                accessibilityLabel={language === 'en' ? 'English selected' : 'Select English'}
+                accessibilityLabel={translate("customer.welcome.englishSelected", language)}
                 activeOpacity={0.8}
               >
                 <Text
@@ -199,9 +200,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                 disabled={isDetectingLocation}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  language === 'sw'
-                    ? 'Tumia eneo langu la GPS'
-                    : 'Use my current device location'
+                  translate("customer.welcome.useMyCurrentDevice", language)
                 }
                 activeOpacity={0.8}
               >
@@ -236,9 +235,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
             onPress={onStart}
             accessibilityRole="button"
             accessibilityLabel={
-              language === 'sw'
-                ? 'Anza kutumia MloHub'
-                : 'Start using MloHub'
+              translate("customer.welcome.startUsingMlohub", language)
             }
             activeOpacity={0.85}
           >

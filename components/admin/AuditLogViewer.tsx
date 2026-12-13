@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -16,6 +17,7 @@ import { AuditLogEntity } from '../../db/types';
 import { AuditLogRepository } from '../../repositories/auditLogs.repository';
 import { AdminDataState } from './AdminDataState';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -154,7 +156,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {language === 'sw' ? 'Kumbukumbu ya Ulinzi na Utawala' : 'Immutable Governance Audit Trail'}
+            {translate("admin.auditLogViewer.immutableGovernanceAuditTrail", language)}
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Append-only security log recording administrative decisions, approvals, suspensions, and role changes.
@@ -174,7 +176,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
             <Ionicons name="refresh" size={16} color={colors.textPrimary} />
           )}
           <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>
-            {language === 'sw' ? 'Sasisha' : 'Refresh'}
+            {translate("admin.adminRestaurantHealth.refresh", language)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -314,7 +316,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                       </View>
                     </View>
                     <Text style={[styles.timestamp, { color: colors.textMuted }]}>
-                      {new Date(log.createdAt).toLocaleString()}
+                      {formatDateTime(log.createdAt, 'en')}
                     </Text>
                   </View>
 

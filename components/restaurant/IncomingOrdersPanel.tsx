@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -28,6 +29,7 @@ import { supabase } from '../../lib/supabase';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -258,7 +260,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                     )}
                   </View>
                   <Text style={styles.orderTime}>
-                    {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {formatTimeOnly(order.createdAt, 'en')}
                   </Text>
                 </View>
               </View>
@@ -345,7 +347,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                   <Text style={styles.totalVal}>{formatTzs(order.totalTzs)}</Text>
                   {order.fulfillmentType === 'Delivery' && typeof order.deliveryFeeTzs === 'number' && order.deliveryFeeTzs > 0 ? (
                     <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>
-                      {language === 'sw' ? 'Ada ya usafirishaji (unalipwa wewe)' : 'Delivery fee (paid to you)'}: {formatTzs(order.deliveryFeeTzs)}
+                      {translate("restaurant.earningsTransactions.deliveryFeePaidTo", language)}: {formatTzs(order.deliveryFeeTzs)}
                     </Text>
                   ) : null}
                 </View>
@@ -364,20 +366,20 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                               setRejectingOrder(order);
                             }}
                             accessibilityRole="button"
-                            accessibilityLabel={language === 'sw' ? 'Kataa agizo' : 'Reject'}
+                            accessibilityLabel={translate("restaurant.incomingOrders.reject", language)}
                           >
                             <Text style={styles.rejectBtnText}>
-                              {language === 'sw' ? 'Kataa' : 'Reject'}
+                              {translate("restaurant.incomingOrders.reject2", language)}
                             </Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.acceptBtn}
                             onPress={() => openAcceptModal(order)}
                             accessibilityRole="button"
-                            accessibilityLabel={language === 'sw' ? 'Kubali agizo' : 'Accept & Set Prep Time'}
+                            accessibilityLabel={translate("restaurant.incomingOrders.acceptSetPrepTime", language)}
                           >
                             <Text style={styles.acceptBtnText}>
-                              {language === 'sw' ? 'Kubali agizo' : 'Accept Order'}
+                              {translate("restaurant.incomingOrders.acceptOrder", language)}
                             </Text>
                           </TouchableOpacity>
                         </>
@@ -385,9 +387,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                         <View style={styles.unpaidWarningBox}>
                           <Ionicons name="time-outline" size={14} color={colors.warning} />
                           <Text style={styles.unpaidWarningText}>
-                            {language === 'sw'
-                              ? "Inasubiri malipo ya mteja. Huwezi kukubali oda hii bado."
-                              : "Waiting for customer payment. You can't accept this order yet."}
+                            {translate("restaurant.incomingOrders.waitingForCustomerPayment", language)}
                           </Text>
                         </View>
                       )}
@@ -503,7 +503,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             {isCustomPrep && (
               <View style={styles.customPrepBox}>
                 <Text style={styles.customPrepLabel}>
-                  {language === 'sw' ? 'Weka dakika maalum:' : 'Custom prep time:'}
+                  {translate("restaurant.incomingOrders.customPrepTime", language)}
                 </Text>
                 <TextInput
                   style={styles.customPrepInput}
@@ -521,7 +521,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                   placeholderTextColor={colors.textMuted}
                 />
                 <Text style={styles.customPrepUnit}>
-                  {language === 'sw' ? 'dakika' : 'mins'}
+                  {translate("restaurant.incomingOrders.mins", language)}
                 </Text>
               </View>
             )}
@@ -559,9 +559,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             </View>
 
             <Text style={styles.modalPrompt}>
-              {language === 'sw'
-                ? 'Chagua sababu ya kukataa agizo hili (mteja atajulishwa):'
-                : 'Select reason for rejecting this order (customer will be notified):'}
+              {translate("restaurant.incomingOrders.selectReasonForRejecting", language)}
             </Text>
 
             {rejectReasonOptions.map((opt) => (
@@ -578,7 +576,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             {rejectionReason === 'Other' && (
               <TextInput
                 style={styles.customReasonInput}
-                placeholder={language === 'sw' ? 'Andika sababu ya kukataa...' : 'Specify rejection reason...'}
+                placeholder={translate("restaurant.incomingOrders.specifyRejectionReason", language)}
                 value={customReason}
                 onChangeText={setCustomReason}
               />
@@ -586,7 +584,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
 
             <View style={styles.modalActionsRow}>
               <Button
-                title={language === 'sw' ? 'Weka Agizo' : 'Keep Order'}
+                title={translate("restaurant.incomingOrders.keepOrder", language)}
                 onPress={() => setRejectingOrder(null)}
                 variant="outline"
                 style={{ flex: 1 }}
@@ -594,12 +592,8 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
               <Button
                 title={
                   isSubmittingReject
-                    ? language === 'sw'
-                      ? 'Inakataa...'
-                      : 'Rejecting...'
-                    : language === 'sw'
-                    ? 'Thibitisha Kukataa'
-                    : 'Confirm Rejection'
+                    ? translate("restaurant.incomingOrders.rejecting", language)
+                    : translate("restaurant.incomingOrders.confirmRejection", language)
                 }
                 onPress={handleConfirmReject}
                 loading={isSubmittingReject}

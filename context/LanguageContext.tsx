@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { DishTrustBadgeCode } from '../types/trust';
 import { portalEn, PortalTranslations } from '../i18n/portal.en';
 import { portalSw } from '../i18n/portal.sw';
@@ -12,6 +12,10 @@ import { PHONE_AUTH_EN, PhoneAuthTranslations } from '../i18n/phoneAuth.en';
 import { PHONE_AUTH_SW } from '../i18n/phoneAuth.sw';
 import { ORDERS_P16_EN, OrdersP16Translations } from '../i18n/ordersP16.en';
 import { ORDERS_P16_SW } from '../i18n/ordersP16.sw';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+
+const LANGUAGE_STORAGE_KEY = 'mlohub_language';
 
 export type SignupTranslations = Record<keyof typeof SIGNUP_EN, string>;
 export type Language = 'en' | 'sw';
@@ -1653,31 +1657,165 @@ export interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
-  t: (key: keyof Translations) => string;
+  t: (key: keyof Translations | (string & {}), params?: Record<string, string | number>) => string;
   getTrustBadgeLabel: (code?: DishTrustBadgeCode | string | null) => string;
   getTrustBadgeExplanation: (code?: DishTrustBadgeCode | string | null) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+function readStoredLanguageSync(): Language | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (saved === 'en' || saved === 'sw') return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function persistLanguageLocal(lang: Language): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    } else if (typeof navigator !== 'undefined' && navigator.product === 'ReactNative') {
+      import('@react-native-async-storage/async-storage')
+        .then((mod) => mod.default.setItem(LANGUAGE_STORAGE_KEY, lang))
+        .catch(() => {});
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function persistLanguageToProfile(lang: Language): Promise<void> {
+  if (!isSupabaseConfigured() || !supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const userId = data?.session?.user?.id;
+    if (!userId) return;
+    await supabase.from('profiles').update({ language: lang }).eq('id', userId);
+  } catch {
+    // non-fatal: local preference already applied
+  }
+}
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>(() => readStoredLanguageSync() ?? 'en');
 
-  const toggleLanguage = () => {
-    setLanguage((prev) => (prev === 'en' ? 'sw' : 'en'));
-  };
+  // Hydrate persisted language on native or from authenticated profile
+  useEffect(() => {
+    let active = true;
+    const hydrate = async () => {
+      if (typeof navigator !== 'undefined' && navigator.product === 'ReactNative') {
+        try {
+          const mod = await import('@react-native-async-storage/async-storage');
+          const saved = await mod.default.getItem(LANGUAGE_STORAGE_KEY);
+          if (active && (saved === 'en' || saved === 'sw')) {
+            setLanguageState(saved);
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (isSupabaseConfigured() && supabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          const userId = data?.session?.user?.id;
+          if (userId) {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('language')
+              .eq('id', userId)
+              .maybeSingle();
+            const profLang = (profile as { language?: string } | null)?.language;
+            if (active && (profLang === 'en' || profLang === 'sw')) {
+              setLanguageState(profLang);
+              persistLanguageLocal(profLang);
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+    };
+    void hydrate();
 
-  const t = (key: keyof Translations): string => {
-    return TRANSLATIONS[language][key] || TRANSLATIONS['en'][key] || String(key);
-  };
+    if (!isSupabaseConfigured() || !supabase) {
+      return () => {
+        active = false;
+      };
+    }
 
-  const boundGetTrustBadgeLabel = (code?: DishTrustBadgeCode | string | null): string => {
-    return getTrustBadgeLabel(code, language);
-  };
+    const { data: authSub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user?.id;
+      if (!userId) return;
+      void (async () => {
+        try {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('language')
+            .eq('id', userId)
+            .maybeSingle();
+          const profLang = (profile as { language?: string } | null)?.language;
+          if (active && (profLang === 'en' || profLang === 'sw')) {
+            setLanguageState(profLang);
+            persistLanguageLocal(profLang);
+          }
+        } catch {
+          // ignore
+        }
+      })();
+    });
 
-  const boundGetTrustBadgeExplanation = (code?: DishTrustBadgeCode | string | null): string => {
-    return getTrustBadgeExplanation(code, language);
-  };
+    return () => {
+      active = false;
+      authSub?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    persistLanguageLocal(lang);
+    void persistLanguageToProfile(lang);
+  }, []);
+
+  const toggleLanguage = useCallback(() => {
+    setLanguageState((prev) => {
+      const next: Language = prev === 'en' ? 'sw' : 'en';
+      persistLanguageLocal(next);
+      void persistLanguageToProfile(next);
+      return next;
+    });
+  }, []);
+
+  const t = useCallback(
+    (key: keyof Translations | (string & {}), params?: Record<string, string | number>): string => {
+      const k = String(key);
+      const areaDict = language === 'sw' ? AREA_TRANSLATIONS_SW : AREA_TRANSLATIONS_EN;
+      const raw =
+        (TRANSLATIONS[language] as unknown as Record<string, string>)[k] ??
+        areaDict[k] ??
+        (TRANSLATIONS.en as unknown as Record<string, string>)[k] ??
+        AREA_TRANSLATIONS_EN[k] ??
+        k;
+      if (!params) return raw;
+      return raw.replace(/\{(\w+)\}/g, (_, name) => (params[name] !== undefined ? String(params[name]) : `{${name}}`));
+    },
+    [language]
+  );
+
+  const boundGetTrustBadgeLabel = useCallback(
+    (code?: DishTrustBadgeCode | string | null): string => getTrustBadgeLabel(code, language),
+    [language]
+  );
+
+  const boundGetTrustBadgeExplanation = useCallback(
+    (code?: DishTrustBadgeCode | string | null): string => getTrustBadgeExplanation(code, language),
+    [language]
+  );
 
   return (
     <LanguageContext.Provider

@@ -1,9 +1,11 @@
+import { formatDateTime } from '../../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../config/platformFees';
 import type { MerchantSettlement, MerchantSettlementItem, MerchantPayout, MerchantPayoutDestination } from '../../../types/domain';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   language: 'en' | 'sw';
@@ -81,11 +83,11 @@ export const SettlementModals: React.FC<Props> = ({
         <View style={styles.backdrop}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {holdTarget?.status === 'ON_HOLD' ? (isSw ? 'Ondoa Hold' : 'Release Hold') : (isSw ? 'Shikilia Malipo' : 'Place Settlement On Hold')}
+              {holdTarget?.status === 'ON_HOLD' ? (translate("admin.settlementModals.releaseHold", isSw ? 'sw' : 'en')) : (translate("admin.settlementModals.placeSettlementOnHold", isSw ? 'sw' : 'en'))}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-              placeholder={isSw ? 'Sababu (angalau herufi 5)...' : 'Audit reason (min 5 chars)...'}
+              placeholder={translate("admin.settlementModals.auditReasonMin5", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={reason}
               onChangeText={setReason}
@@ -93,14 +95,14 @@ export const SettlementModals: React.FC<Props> = ({
             />
             <View style={styles.actions}>
               <TouchableOpacity style={[styles.btn, { borderColor: colors.border }]} onPress={onCloseHold}>
-                <Text style={{ color: colors.textPrimary }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.btn, { backgroundColor: '#DC2626', borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
                 disabled={reason.trim().length < 5 || busy}
                 onPress={() => holdTarget && onSubmitHold(holdTarget, reason.trim())}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{isSw ? 'Thibitisha' : 'Confirm'}</Text>}
+                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -112,7 +114,7 @@ export const SettlementModals: React.FC<Props> = ({
         <View style={styles.backdrop}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Chagua Akaunti ya Kutoa Malipo' : 'Select Verified Destination to Release'}
+              {translate("admin.settlementModals.selectVerifiedDestinationTo", isSw ? 'sw' : 'en')}
             </Text>
             <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
               {releaseTarget?.settlement.reference} · {formatTzs(Number(releaseTarget?.settlement.netPayableTzs || 0))}
@@ -141,7 +143,7 @@ export const SettlementModals: React.FC<Props> = ({
                     </Text>
                     <Text style={{ color: cooling ? '#DC2626' : colors.textSecondary, fontSize: 11 }}>
                       {d.verificationStatus}
-                      {cooling ? ` · ${isSw ? 'Subiri saa 24 hadi' : '24h cooling until'} ${new Date(eligibleMs).toLocaleString()}` : ''}
+                      {cooling ? ` · ${translate("admin.settlementModals.24hCoolingUntil", isSw ? 'sw' : 'en')} ${formatDateTime(eligibleMs, 'en')}` : ''}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -149,14 +151,14 @@ export const SettlementModals: React.FC<Props> = ({
             </ScrollView>
             <View style={styles.actions}>
               <TouchableOpacity style={[styles.btn, { borderColor: colors.border }]} onPress={onCloseRelease}>
-                <Text style={{ color: colors.textPrimary }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.btn, { backgroundColor: '#16A34A', borderWidth: 0, opacity: selectedDestId && !busy ? 1 : 0.45 }]}
                 disabled={!selectedDestId || busy}
                 onPress={() => releaseTarget && onSubmitRelease(releaseTarget.settlement.id, selectedDestId)}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{isSw ? 'Toa Malipo' : 'Release Payout'}</Text>}
+                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.releasePayout", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -168,11 +170,11 @@ export const SettlementModals: React.FC<Props> = ({
         <View style={styles.backdrop}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Jaribu Tena Malipo' : 'Retry Failed Payout'}
+              {translate("admin.settlementModals.retryFailedPayout", isSw ? 'sw' : 'en')}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-              placeholder={isSw ? 'Sababu ya kujaribu tena (herufi 5+)...' : 'Retry reason (min 5 chars)...'}
+              placeholder={translate("admin.settlementModals.retryReasonMin5", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={reason}
               onChangeText={setReason}
@@ -180,14 +182,14 @@ export const SettlementModals: React.FC<Props> = ({
             />
             <View style={styles.actions}>
               <TouchableOpacity style={[styles.btn, { borderColor: colors.border }]} onPress={onCloseRetry}>
-                <Text style={{ color: colors.textPrimary }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.btn, { backgroundColor: '#EA580C', borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
                 disabled={reason.trim().length < 5 || busy}
                 onPress={() => retryTarget && onSubmitRetry(retryTarget, reason.trim())}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{isSw ? 'Jaribu Tena' : 'Retry'}</Text>}
+                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.retry", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>

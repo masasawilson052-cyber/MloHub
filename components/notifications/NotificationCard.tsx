@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { Notification } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { getTypeConfig, createNotificationStyles } from './notificationStyles';
+import { translate } from '../../i18n/translate';
 
 export interface NotificationCardProps {
   notification: Notification;
@@ -28,12 +30,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
   const formattedTime = React.useMemo(() => {
     try {
       const d = new Date(notification.createdAt);
-      return d.toLocaleTimeString('en-GB', {
-        timeZone: 'Africa/Dar_es_Salaam',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      });
+      return formatTimeOnly(d, 'en');
     } catch {
       return '';
     }
@@ -76,7 +73,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               activeOpacity={0.7}
             >
               <Text style={styles.actionBtnText}>
-                {language === 'sw' ? 'Tazama Zaidi' : 'View Details'}
+                {translate("notifications.notification.viewDetails", language)}
               </Text>
               <Ionicons name="chevron-forward" size={14} color={colors.primary} />
             </TouchableOpacity>

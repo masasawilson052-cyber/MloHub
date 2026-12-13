@@ -18,6 +18,7 @@ import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
+import { translate } from '../../i18n/translate';
 
 export default function NotificationSettingsScreen() {
   const { colors } = useTheme();
@@ -49,10 +50,10 @@ export default function NotificationSettingsScreen() {
         </TouchableOpacity>
         <View style={styles.titleWrap}>
           <Text style={styles.headerTitle}>
-            {language === 'sw' ? 'Mipangilio ya Taarifa' : 'Notification Preferences'}
+            {translate("notifications.settings.notificationPreferences", language)}
           </Text>
           <Text style={styles.headerSub}>
-            {language === 'sw' ? 'Chagua jinsi ya kupokea taarifa za oda zako' : 'Choose how you receive order updates'}
+            {translate("notifications.settings.chooseHowYouReceive", language)}
           </Text>
         </View>
       </View>
@@ -61,7 +62,7 @@ export default function NotificationSettingsScreen() {
       {savedToast && (
         <View style={styles.toastBanner}>
           <Text style={styles.toastText}>
-            {language === 'sw' ? '✓ Mipangilio imehifadhiwa' : '✓ Preferences saved'}
+            {translate("notifications.settings.preferencesSaved", language)}
           </Text>
         </View>
       )}
@@ -75,7 +76,7 @@ export default function NotificationSettingsScreen() {
       >
         {/* SECTION 1: DELIVERY CHANNELS */}
         <Text style={styles.sectionHeader}>
-          {language === 'sw' ? 'NJIA ZA TAARIFA' : 'NOTIFICATION CHANNELS'}
+          {translate("notifications.settings.notificationChannels", language)}
         </Text>
         <View style={{ marginBottom: 12, marginHorizontal: -16 }}>
           <WebPushAlertButton variant="customer" />
@@ -84,12 +85,10 @@ export default function NotificationSettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Ujumbe Mfupi (SMS)' : 'SMS Messages'}
+                {translate("notifications.settings.smsMessages", language)}
               </Text>
               <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Taarifa za oda kwa njia ya SMS hata ukiwa nje ya mtandao'
-                  : 'Receive SMS alerts for order confirmation, arrival, and ready times'}
+                {translate("notifications.settings.receiveSmsAlertsFor", language)}
               </Text>
             </View>
             <Switch
@@ -103,12 +102,10 @@ export default function NotificationSettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Taarifa za Simu (Push)' : 'Push Notifications'}
+                {translate("notifications.settings.pushNotifications", language)}
               </Text>
               <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pokea arifa za haraka kwenye skrini ya simu yako'
-                  : 'Receive instant push updates when the food is out for delivery'}
+                {translate("notifications.settings.receiveInstantPushUpdates", language)}
               </Text>
             </View>
             <Switch
@@ -122,18 +119,16 @@ export default function NotificationSettingsScreen() {
 
         {/* SECTION 2: ORDER & DINING UPDATES */}
         <Text style={styles.sectionHeader}>
-          {language === 'sw' ? 'AINA ZA TAARIFA' : 'NOTIFICATION CATEGORIES'}
+          {translate("notifications.settings.notificationCategories", language)}
         </Text>
         <View style={styles.groupCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Taarifa za Malipo' : 'Payment Confirmations'}
+                {translate("notifications.settings.paymentConfirmations", language)}
               </Text>
               <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Uthibitisho wa malipo na marejesho ya fedha'
-                  : 'Payment receipts and refund status notifications'}
+                {translate("notifications.settings.paymentReceiptsAndRefund", language)}
               </Text>
             </View>
             <Switch
@@ -147,12 +142,10 @@ export default function NotificationSettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Taarifa za Meza' : 'Reservation Updates'}
+                {translate("notifications.settings.reservationUpdates", language)}
               </Text>
               <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pokea taarifa mgahawa unapothibitisha nafasi yako'
-                  : 'Table booking confirmations and reservation updates'}
+                {translate("notifications.settings.tableBookingConfirmationsAnd", language)}
               </Text>
             </View>
             <Switch
@@ -166,12 +159,10 @@ export default function NotificationSettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingTextWrap}>
               <Text style={styles.settingLabel}>
-                {language === 'sw' ? 'Punguzo na Matoleo' : 'Offers & Promotions'}
+                {translate("notifications.settings.offersPromotions", language)}
               </Text>
               <Text style={styles.settingSub}>
-                {language === 'sw'
-                  ? 'Pata punguzo maalum na chakula kipya kwenye mikahawa unayopenda'
-                  : 'Deals, coupons, and newly added menus near you'}
+                {translate("notifications.settings.dealsCouponsAndNewly", language)}
               </Text>
             </View>
             <Switch

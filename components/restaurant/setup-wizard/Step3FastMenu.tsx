@@ -13,6 +13,7 @@ import {
   AiMenuDraftDish, checkMenuImportStatus, extractDraftDishesFromPhoto, generateDishDescription,
 } from '../../../services/MenuImportService';
 import { MenuDraftReviewList } from './MenuDraftReviewList';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurantId: string;
@@ -90,12 +91,12 @@ export const Step3FastMenu: React.FC<Props> = ({
         mimeType: picked.mimeType,
       });
       if (res.dishes.length === 0) {
-        setErrMsg(isSw ? 'Hatukuweza kusoma vyakula kwenye picha hiyo.' : 'Could not read dishes from that photo.');
+        setErrMsg(translate("restaurant.step3FastMenu.couldNotReadDishes", isSw ? 'sw' : 'en'));
         return;
       }
       setDrafts((prev) => [...prev, ...res.dishes]);
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kusoma picha ya menyu.' : 'Menu photo import failed.'));
+      setErrMsg(err?.message || (translate("restaurant.step3FastMenu.menuPhotoImportFailed", isSw ? 'sw' : 'en')));
     } finally {
       setImportingPhoto(false);
     }
@@ -130,9 +131,7 @@ export const Step3FastMenu: React.FC<Props> = ({
     const invalid = drafts.find((d) => !d.name.trim() || !d.priceTzs.trim() || Number(d.priceTzs) <= 0);
     if (invalid) {
       setErrMsg(
-        isSw
-          ? `Weka bei halali (TZS) kwa "${invalid.nameSw || invalid.name}" kabla ya kuhifadhi.`
-          : `Enter a valid TZS price for "${invalid.name}" before saving.`
+        translate("restaurant.step3FastMenu.enterAValidTzs", isSw ? 'sw' : 'en', { v0: invalid.nameSw || invalid.name, v1: invalid.name })
       );
       return;
     }
@@ -173,7 +172,7 @@ export const Step3FastMenu: React.FC<Props> = ({
       setDrafts([]);
       await onSaved();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kuhifadhi vyakula.' : 'Failed to save dishes.'));
+      setErrMsg(err?.message || (translate("restaurant.step3FastMenu.failedToSaveDishes", isSw ? 'sw' : 'en')));
     } finally {
       setSaving(false);
     }
@@ -182,20 +181,16 @@ export const Step3FastMenu: React.FC<Props> = ({
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '3. Menyu ya haraka' : '3. Fast menu setup'}
+        {translate("restaurant.step3FastMenu.3FastMenuSetup", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-        {isSw
-          ? 'Chagua vyakula vilivyoandaliwa kisha weka bei yako kwa kila sahani. Hakuna bei inayowekwa bila idhini yako.'
-          : 'Pick Tanzanian starter dishes and enter your own price for each. No price is ever saved without your confirmation.'}
+        {translate("restaurant.step3FastMenu.pickTanzanianStarterDishes", isSw ? 'sw' : 'en')}
       </Text>
 
       {/* Soft 60% Dish Photo Goal (non-blocking) */}
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.sm, borderWidth: 1, borderColor: colors.border, padding: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ fontSize: 12, color: colors.textSecondary, flex: 1 }}>
-          {isSw
-            ? `Lengo laini: Angalau 60% ya vyakula viwe na picha (sasa ${menuPhotoPercent}% • vyakula ${existingMenuCount})`
-            : `Soft goal: At least 60% of dishes with photos (now ${menuPhotoPercent}% • ${existingMenuCount} dishes)`}
+          {translate("restaurant.step3FastMenu.softGoalAtLeast", isSw ? 'sw' : 'en', { v0: menuPhotoPercent, v1: existingMenuCount })}
         </Text>
         <Ionicons
           name={menuPhotoPercent >= 60 ? 'checkmark-circle' : 'camera-outline'}
@@ -217,7 +212,7 @@ export const Step3FastMenu: React.FC<Props> = ({
             <>
               <Ionicons name="scan-outline" size={18} color={colors.primary} />
               <Text style={{ fontSize: 13, fontWeight: '800', color: colors.primary }}>
-                {isSw ? 'Piga picha menyu yako ya karatasi (AI)' : 'Photo of your paper menu (AI)'}
+                {translate("restaurant.step3FastMenu.photoOfYourPaper", isSw ? 'sw' : 'en')}
               </Text>
             </>
           )}
@@ -287,7 +282,7 @@ export const Step3FastMenu: React.FC<Props> = ({
         onPress={onSkip}
       >
         <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>
-          {existingMenuCount > 0 ? (isSw ? 'Endelea →' : 'Continue →') : isSw ? 'Ruka kwa sasa' : 'Skip for now'}
+          {existingMenuCount > 0 ? (translate("restaurant.step1BrandingPhotos.continue", isSw ? 'sw' : 'en')) : translate("restaurant.step1BrandingPhotos.skipForNow", isSw ? 'sw' : 'en')}
         </Text>
       </TouchableOpacity>
     </View>

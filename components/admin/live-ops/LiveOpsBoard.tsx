@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +11,7 @@ import { LiveOpsCountsBar } from './LiveOpsCountsBar';
 import { LiveOpsProblemCard } from './LiveOpsProblemCard';
 import { LiveOpsActionModal, PendingLiveOpsAction } from './LiveOpsActionModal';
 import { OrderPiiDetailModal } from './OrderPiiDetailModal';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   language?: 'en' | 'sw';
@@ -35,16 +37,16 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
     try {
       if (pendingAction.kind === 'NUDGE_ACCEPT') {
         await AdminLiveOpsRepository.nudgeRestaurantAccept(pendingAction.targetId, reason);
-        showToast({ message: isSw ? 'Ujumbe wa kukumbusha umetumwa (Push + SMS).' : 'Push + SMS reminder sent to restaurant.', type: 'success' });
+        showToast({ message: translate("admin.liveOpsBoard.pushSmsReminderSent", isSw ? 'sw' : 'en'), type: 'success' });
       } else if (pendingAction.kind === 'PAUSE_BRANCH') {
         await AdminLiveOpsRepository.pauseBranch(pendingAction.targetId, reason, 30);
-        showToast({ message: isSw ? 'Tawi limesimamishwa kwa dakika 30.' : 'Branch paused for 30 minutes.', type: 'success' });
+        showToast({ message: translate("admin.liveOpsBoard.branchPausedFor30", isSw ? 'sw' : 'en'), type: 'success' });
       } else if (pendingAction.kind === 'CANCEL_AND_REFUND') {
         await AdminLiveOpsRepository.cancelAndRefundOrder(pendingAction.targetId, reason);
-        showToast({ message: isSw ? 'Oda imeghairiwa na marejesho yameombwa.' : 'Order cancelled and refund requested.', type: 'success' });
+        showToast({ message: translate("admin.liveOpsBoard.orderCancelledAndRefund", isSw ? 'sw' : 'en'), type: 'success' });
       } else if (pendingAction.kind === 'MARK_ISSUE_HANDLED') {
         await AdminLiveOpsRepository.markIssueHandled(pendingAction.targetId, reason);
-        showToast({ message: isSw ? 'Tatizo limewekwa kuwa limetatuliwa.' : 'Order issue marked as handled.', type: 'success' });
+        showToast({ message: translate("admin.liveOpsBoard.orderIssueMarkedAs", isSw ? 'sw' : 'en'), type: 'success' });
       }
       setPendingAction(null);
       await live.refresh();
@@ -65,13 +67,13 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: live.realtimeLive ? colors.success : colors.warning }} />
             <Text style={{ fontSize: 18, fontWeight: '900', color: colors.textPrimary }}>
-              {isSw ? 'Uendeshaji wa Moja kwa Moja (Live)' : 'Live Operations Board'}
+              {translate("admin.liveOpsBoard.liveOperationsBoard", isSw ? 'sw' : 'en')}
             </Text>
           </View>
           <Text style={{ fontSize: 12, color: colors.textSecondary }}>
             {live.realtimeLive
-              ? isSw ? 'Realtime imeunganishwa • Inasasisha papo hapo' : 'Realtime connected • Updating live'
-              : isSw ? 'Inasasisha kila sekunde 20 (fallback)' : 'Polling fallback every 20s'}
+              ? translate("admin.liveOpsBoard.realtimeConnectedUpdatingLive", isSw ? 'sw' : 'en')
+              : translate("admin.liveOpsBoard.pollingFallbackEvery20s", isSw ? 'sw' : 'en')}
           </Text>
         </View>
 
@@ -97,8 +99,8 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             />
             <Text style={{ fontSize: 12, fontWeight: '800', color: live.soundShiftActive ? colors.success : colors.onPrimary }}>
               {live.soundShiftActive
-                ? isSw ? 'Sauti Imewashwa' : 'Alerts Active'
-                : isSw ? 'Anza Zamu (Sauti)' : 'Start Shift (Sound)'}
+                ? translate("admin.liveOpsBoard.alertsActive", isSw ? 'sw' : 'en')
+                : translate("admin.liveOpsBoard.startShiftSound", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
 
@@ -108,7 +110,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
           >
             <Ionicons name="refresh" size={15} color={colors.textPrimary} />
             <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
-              {isSw ? 'Sasisha' : 'Refresh'}
+              {translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -124,7 +126,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name="warning" size={16} color={colors.danger} />
               <Text style={{ fontSize: 13.5, fontWeight: '900', color: colors.danger }}>
-                {isSw ? `Matukio Yaliyo Wazi (${openIncidents.length})` : `Open Platform Incidents (${openIncidents.length})`}
+                {translate("admin.liveOpsBoard.openPlatformIncidents", isSw ? 'sw' : 'en', { v0: openIncidents.length })}
               </Text>
             </View>
             {openIncidents.map((inc) => (
@@ -134,7 +136,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                 </Text>
                 <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>{inc.openReason}</Text>
                 <Text style={{ fontSize: 11, color: colors.textTertiary, marginTop: 3 }}>
-                  {inc.openedByName} • {new Date(inc.openedAt).toLocaleString()}
+                  {inc.openedByName} • {formatDateTime(inc.openedAt, 'en')}
                 </Text>
               </View>
             ))}
@@ -154,12 +156,12 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             <View style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
-                  {isSw ? `Oda Zenye Matatizo (${problems.length})` : `Problem Orders (${problems.length})`}
+                  {translate("admin.liveOpsBoard.problemOrders", isSw ? 'sw' : 'en', { v0: problems.length })}
                 </Text>
                 {live.redCount > 0 && (
                   <View style={{ backgroundColor: colors.danger, paddingHorizontal: 9, paddingVertical: 3, borderRadius: Radii.full }}>
                     <Text style={{ fontSize: 11, fontWeight: '800', color: colors.onPrimary }}>
-                      {live.redCount} {isSw ? 'DHARURA' : 'CRITICAL'}
+                      {live.redCount} {translate("admin.liveOpsBoard.critical", isSw ? 'sw' : 'en')}
                     </Text>
                   </View>
                 )}
@@ -169,7 +171,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                 <View style={{ backgroundColor: colors.successSoft, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.success, padding: 18, alignItems: 'center', gap: 4 }}>
                   <Ionicons name="checkmark-circle" size={28} color={colors.success} />
                   <Text style={{ fontSize: 14, fontWeight: '800', color: colors.success }}>
-                    {isSw ? 'Kila kitu kiko sawa — hakuna oda zenye matatizo!' : 'All clear — zero problem orders right now!'}
+                    {translate("admin.liveOpsBoard.allClearZeroProblem", isSw ? 'sw' : 'en')}
                   </Text>
                 </View>
               ) : (
@@ -189,13 +191,11 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             {/* Open Branches Not Answering (> 3 min silent during opening hours) */}
             <View style={{ gap: 8 }}>
               <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
-                {isSw
-                  ? `Migahawa Iliyo Wazi Isiyojibu (${silentBranches.length})`
-                  : `Open Branches Not Answering (${silentBranches.length})`}
+                {translate("admin.liveOpsBoard.openBranchesNotAnswering", isSw ? 'sw' : 'en', { v0: silentBranches.length })}
               </Text>
               {silentBranches.length === 0 ? (
                 <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
-                  {isSw ? 'Migahawa yote iliyo wazi ina mawasiliano mazuri.' : 'All open branches are answering normally.'}
+                  {translate("admin.liveOpsBoard.allOpenBranchesAre", isSw ? 'sw' : 'en')}
                 </Text>
               ) : (
                 silentBranches.map((b) => (
@@ -209,8 +209,8 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                       </Text>
                       <Text style={{ fontSize: 12, color: colors.warning, fontWeight: '700' }}>
                         {b.minutesSilent != null
-                          ? isSw ? `Kimya kwa dakika ${b.minutesSilent}` : `Silent for ${b.minutesSilent} min`
-                          : isSw ? 'Hakuna zamu iliyoanza (heartbeat)' : 'No shift heartbeat yet'}
+                          ? translate("admin.liveOpsBoard.silentForMin", isSw ? 'sw' : 'en', { v0: b.minutesSilent })
+                          : translate("admin.liveOpsBoard.noShiftHeartbeatYet", isSw ? 'sw' : 'en')}
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -221,7 +221,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                         >
                           <Ionicons name="call-outline" size={14} color={colors.primary} />
                           <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
-                            {isSw ? 'Piga' : 'Call'}
+                            {translate("admin.liveOpsBoard.call", isSw ? 'sw' : 'en')}
                           </Text>
                         </TouchableOpacity>
                       ) : null}
@@ -239,7 +239,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                       >
                         <Ionicons name="pause-circle-outline" size={14} color={colors.warning} />
                         <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.warning }}>
-                          {isSw ? 'Simamisha' : 'Pause'}
+                          {translate("admin.liveOpsBoard.pause", isSw ? 'sw' : 'en')}
                         </Text>
                       </TouchableOpacity>
                     </View>

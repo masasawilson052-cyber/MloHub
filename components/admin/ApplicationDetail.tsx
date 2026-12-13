@@ -28,6 +28,7 @@ import { ReviewOverviewCards } from './application-review/ReviewOverviewCards';
 import { ReviewItemsCard, ReviewItemDescriptor } from './application-review/ReviewItemsCard';
 import { ReviewDecisionBar } from './application-review/ReviewDecisionBar';
 import { getItemLabel, parseStoredReason } from './application-review/reviewReasons';
+import { translate } from '../../i18n/translate';
 
 interface ApplicationDetailProps {
   application: RestaurantApplication | null;
@@ -170,7 +171,7 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
         await reviewStoreEvidence({ evidenceId: item.id, decision: accept ? 'ACCEPTED' : 'REJECTED', reason });
         setEvidence(await listStoreEvidenceForApplication(application.id));
       }
-      showToast({ message: accept ? (language === 'sw' ? 'Imekubaliwa.' : 'Accepted.') : (language === 'sw' ? 'Imekataliwa.' : 'Rejected.'), type: 'success' });
+      showToast({ message: accept ? (translate("admin.applicationDetail.accepted", language)) : (translate("admin.applicationDetail.rejected", language)), type: 'success' });
     } catch (err: any) {
       showToast({ message: err?.message || 'Review update failed', type: 'error' });
     } finally {
@@ -242,13 +243,13 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
               isProcessing={isProcessing}
               language={language}
               colors={colors}
-              onApprove={() => runDecision(() => onApprove(application.id), language === 'sw' ? 'Ombi limeidhinishwa.' : 'Application approved.')}
+              onApprove={() => runDecision(() => onApprove(application.id), translate("admin.applicationDetail.applicationApproved", language))}
               onSendBack={(reason, items) =>
                 onRequestChanges
-                  ? runDecision(() => onRequestChanges(application.id, reason, items), language === 'sw' ? 'Ombi limerudishwa.' : 'Sent back for changes.')
+                  ? runDecision(() => onRequestChanges(application.id, reason, items), translate("admin.applicationDetail.sentBackForChanges", language))
                   : Promise.resolve()
               }
-              onReject={(reason) => runDecision(() => onReject(application.id, reason), language === 'sw' ? 'Ombi limekataliwa.' : 'Application rejected.', 'info')}
+              onReject={(reason) => runDecision(() => onReject(application.id, reason), translate("admin.applicationDetail.applicationRejected", language), 'info')}
             />
           )}
         </View>

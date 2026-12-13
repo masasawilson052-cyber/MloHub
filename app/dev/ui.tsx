@@ -38,6 +38,7 @@ import {
   TabBar,
   DataTable,
 } from '../../components/ui';
+import { translate } from '../../i18n/translate';
 
 const SAMPLE_TABLE_ROWS = [
   { id: '1', name: 'Mama Amina Lishe', area: 'Sinza', orders: 42 },
@@ -79,7 +80,7 @@ export default function DevUiGalleryScreen() {
             title={language.toUpperCase()}
             size="sm"
             variant="secondary"
-            onPress={() => setLanguage(language === 'en' ? 'sw' : 'en')}
+            onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
           />
           <IconButton
             icon={<Icon name={isDark ? 'sun' : 'moon'} size={20} color={colors.textPrimary} />}

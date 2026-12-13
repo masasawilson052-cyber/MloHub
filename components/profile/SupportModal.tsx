@@ -18,6 +18,7 @@ import { SupportTicketForm } from '../common/SupportTicketForm';
 import { Button } from '../ui/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 interface SupportModalProps {
   visible: boolean;
@@ -69,7 +70,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
   const handleWhatsApp = () => {
     if (!whatsapp) return;
     const clean = whatsapp.replace(/[^0-9]/g, '');
-    const msg = encodeURIComponent(isSw ? 'Habari MloHub, nahitaji msaada.' : 'Hello MloHub, I need help.');
+    const msg = encodeURIComponent(translate("customer.support.helloMlohubINeed", isSw ? 'sw' : 'en'));
     Linking.openURL(`https://wa.me/${clean}?text=${msg}`);
   };
 
@@ -85,10 +86,10 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {isSw ? 'Msaada na Huduma kwa Wateja' : 'Help & Customer Support'}
+                {translate("customer.support.helpCustomerSupport", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={styles.subtitle}>
-                {isSw ? 'Timu ya Huduma Tanzania' : 'Official Tanzania Operations Support'}
+                {translate("customer.support.officialTanzaniaOperationsSupport", isSw ? 'sw' : 'en')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -101,7 +102,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
               <View style={styles.center}>
                 <ActivityIndicator size="small" color={colors.primary} />
                 <Text style={styles.cardSub}>
-                  {isSw ? 'Inapakia maelezo...' : 'Loading support details...'}
+                  {translate("customer.support.loadingSupportDetails", isSw ? 'sw' : 'en')}
                 </Text>
               </View>
             ) : (
@@ -117,7 +118,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                       <Text style={styles.cardSub}>{hours}</Text>
                     </View>
                     <TouchableOpacity onPress={handleWhatsApp} style={styles.actionBtn}>
-                      <Text style={styles.actionBtnText}>{isSw ? 'Tuma' : 'Chat'}</Text>
+                      <Text style={styles.actionBtnText}>{translate("customer.support.chat", isSw ? 'sw' : 'en')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -129,13 +130,13 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                     </View>
                     <View style={styles.cardContent}>
                       <Text style={styles.cardTitle}>
-                        {isSw ? 'Simu ya Huduma' : 'Telephone Desk'}
+                        {translate("customer.support.telephoneDesk", isSw ? 'sw' : 'en')}
                       </Text>
                       <Text style={styles.cardVal}>{phone}</Text>
                       <Text style={styles.cardSub}>{hours}</Text>
                     </View>
                     <TouchableOpacity onPress={handleCall} style={styles.actionBtn}>
-                      <Text style={styles.actionBtnText}>{isSw ? 'Piga' : 'Call'}</Text>
+                      <Text style={styles.actionBtnText}>{translate("customer.support.call", isSw ? 'sw' : 'en')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -147,7 +148,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                     </View>
                     <View style={styles.cardContent}>
                       <Text style={styles.cardTitle}>
-                        {isSw ? 'Barua Pepe Rasmi' : 'Official Support Email'}
+                        {translate("customer.support.officialSupportEmail", isSw ? 'sw' : 'en')}
                       </Text>
                       <Text style={styles.cardVal}>{email}</Text>
                     </View>
@@ -166,7 +167,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
                   >
                     <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.primary} />
                     <Text style={styles.messageToggleText}>
-                      {isSw ? 'Tutumie ujumbe ndani ya programu' : 'Send us a message in-app'}
+                      {translate("customer.support.sendUsAMessage", isSw ? 'sw' : 'en')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -174,7 +175,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({ visible, onClose }) 
             )}
 
             <Button
-              title={isSw ? 'Funga' : 'Close'}
+              title={translate("customer.orders.close", isSw ? 'sw' : 'en')}
               onPress={onClose}
               variant="outline"
               size="md"

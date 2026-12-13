@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../utils/format';
 import { RestaurantEntity } from '../../db/types';
 import {
   Order,
@@ -13,6 +14,7 @@ import {
   EarningsRecord,
   DiscoveryAnalyticsData,
 } from '../../components/restaurant';
+import { translate } from '../../i18n/translate';
 
 export function mapDomainRestaurantToEntity(rest: any): RestaurantEntity {
   return {
@@ -78,12 +80,10 @@ export function buildPortalAlerts(params: {
       type: 'ORDER',
       severity: 'HIGH',
       priority: 1,
-      title: language === 'sw' ? 'Oda Mpya Zilizolipwa' : 'New Paid Orders',
+      title: translate("restaurant.portalDerivedMetrics.newPaidOrders", language),
       description:
-        language === 'sw'
-          ? `Kuna oda ${paidPendingOrders.length} zilizolipwa zinazosubiri kukubaliwa na kupangiwa muda wa maandalizi.`
-          : `You have ${paidPendingOrders.length} paid order(s) waiting for acceptance and prep time.`,
-      actionLabel: language === 'sw' ? 'Tazama Oda' : 'Review Orders',
+        translate("restaurant.portalDerivedMetrics.youHavePaidOrder", language, { v0: paidPendingOrders.length }),
+      actionLabel: translate("restaurant.portalDerivedMetrics.reviewOrders", language),
       targetTab: 'orders',
     });
   }
@@ -100,12 +100,10 @@ export function buildPortalAlerts(params: {
       type: 'KITCHEN_LATE',
       severity: 'HIGH',
       priority: 2,
-      title: language === 'sw' ? 'Oda Zimechelewa Jikoni (>30m)' : 'Late Kitchen Orders (>30m)',
+      title: translate("restaurant.portalDerivedMetrics.lateKitchenOrders30m", language),
       description:
-        language === 'sw'
-          ? `Oda ${lateKitchenOrders.length} zimezidi dakika 30 katika uandaaji jikoni.`
-          : `${lateKitchenOrders.length} active order(s) have exceeded 30 minutes in preparation.`,
-      actionLabel: language === 'sw' ? 'Tazama Jikoni' : 'Open Kitchen',
+        translate("restaurant.portalDerivedMetrics.activeOrderSHave", language, { v0: lateKitchenOrders.length }),
+      actionLabel: translate("restaurant.portalDerivedMetrics.openKitchen", language),
       targetTab: 'kitchen',
     });
   }
@@ -117,12 +115,10 @@ export function buildPortalAlerts(params: {
       type: 'STOCK',
       severity: 'MEDIUM',
       priority: 3,
-      title: language === 'sw' ? 'Vyakula Vilivyoisha' : 'Sold-out Items',
+      title: translate("restaurant.dashboardOver.soldOutItems", language),
       description:
-        language === 'sw'
-          ? `Vyakula ${unavailableItems.length} vimewekwa kuwa havipatikani.`
-          : `${unavailableItems.length} menu items are currently marked sold out.`,
-      actionLabel: language === 'sw' ? 'Sasisha Upatikanaji' : 'Manage Stock',
+        translate("restaurant.portalDerivedMetrics.menuItemsAreCurrently", language, { v0: unavailableItems.length }),
+      actionLabel: translate("restaurant.portalDerivedMetrics.manageStock", language),
       targetTab: 'menu',
     });
   }
@@ -137,12 +133,10 @@ export function buildPortalAlerts(params: {
       type: 'VERIFICATION',
       severity: 'MEDIUM',
       priority: 3,
-      title: language === 'sw' ? 'Thibitisha Bei za Menyu' : 'Price Verification Overdue',
+      title: translate("restaurant.portalDerivedMetrics.priceVerificationOverdue", language),
       description:
-        language === 'sw'
-          ? `Vyakula ${itemsNeedingVerification.length} havijathibitishwa kwa zaidi ya siku 7.`
-          : `${itemsNeedingVerification.length} dish(es) have unverified prices. Verify to maintain discovery ranking.`,
-      actionLabel: language === 'sw' ? 'Thibitisha Menyu' : 'Verify Menu',
+        translate("restaurant.portalDerivedMetrics.dishEsHaveUnverified", language, { v0: itemsNeedingVerification.length }),
+      actionLabel: translate("restaurant.portalDerivedMetrics.verifyMenu", language),
       targetTab: 'menu',
     });
   }
@@ -157,12 +151,10 @@ export function buildPortalAlerts(params: {
       type: 'RESERVATION',
       severity: 'INFO',
       priority: 4,
-      title: language === 'sw' ? 'Nafasi za Meza za Leo' : "Today's Table Bookings",
+      title: translate("restaurant.portalDerivedMetrics.todaySTableBookings", language),
       description:
-        language === 'sw'
-          ? `Kuna wageni ${reservationsToday.length} wameweka nafasi ya meza leo.`
-          : `${reservationsToday.length} confirmed table reservations scheduled for today.`,
-      actionLabel: language === 'sw' ? 'Tazama Meza' : 'View Bookings',
+        translate("restaurant.portalDerivedMetrics.confirmedTableReservationsScheduled", language, { v0: reservationsToday.length }),
+      actionLabel: translate("restaurant.portalDerivedMetrics.viewBookings", language),
       targetTab: 'reservations',
     });
   }
@@ -221,10 +213,8 @@ export function buildEarningsTransactions(
   activeRestaurant: RestaurantEntity
 ): EarningsRecord[] {
   const freeMonthEnd = activeRestaurant?.launchedAt
-    ? new Date(
-        new Date(activeRestaurant.launchedAt).getTime() +
-          (activeRestaurant.newRestaurantFreeDays || 30) * 24 * 60 * 60 * 1000
-      ).toLocaleDateString()
+    ? formatDateOnly(new Date(activeRestaurant.launchedAt).getTime() +
+          (activeRestaurant.newRestaurantFreeDays || 30) * 24 * 60 * 60 * 1000, 'en')
     : undefined;
 
   return serverEarningsRows.map((row) => ({

@@ -5,6 +5,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
 import { RestaurantEntity } from '../../../db/types';
+import { translate } from '../../../i18n/translate';
 
 interface RestaurantActionPanelProps {
   restaurant: RestaurantEntity;
@@ -55,7 +56,7 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>
-        {isSw ? 'Hatua za Udhibiti' : 'Governance Actions'}
+        {translate("admin.restaurantAction.governanceActions", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -73,11 +74,11 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
             onPress={() =>
               runAction(
                 () => onReactivate(restaurant.id),
-                isSw ? 'Mgahawa umewashwa tena.' : 'Restaurant reactivated.'
+                translate("admin.restaurantAction.restaurantReactivated", isSw ? 'sw' : 'en')
               )
             }
           >
-            <Text style={styles.btnText}>{isSw ? 'Washa Tena' : 'Reactivate'}</Text>
+            <Text style={styles.btnText}>{translate("admin.restaurantAction.reactivate", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -91,7 +92,7 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
               setConfirmKind('SUSPEND');
             }}
           >
-            <Text style={styles.btnText}>{isSw ? 'Sitisha' : 'Suspend'}</Text>
+            <Text style={styles.btnText}>{translate("admin.restaurantAction.suspend", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
 
@@ -107,7 +108,7 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
               setConfirmKind('ARCHIVE');
             }}
           >
-            <Text style={styles.btnText}>{isSw ? 'Hifadhi (Archive)' : 'Archive'}</Text>
+            <Text style={styles.btnText}>{translate("admin.restaurantAction.archive", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
 
@@ -118,11 +119,11 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
             onPress={() =>
               runAction(
                 () => onUnarchive(restaurant.id),
-                isSw ? 'Mgahawa umerudishwa.' : 'Restaurant restored.'
+                translate("admin.restaurantAction.restaurantRestored", isSw ? 'sw' : 'en')
               )
             }
           >
-            <Text style={styles.btnText}>{isSw ? 'Rudisha' : 'Restore'}</Text>
+            <Text style={styles.btnText}>{translate("admin.restaurantAction.restore", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
 
@@ -133,7 +134,7 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
             onPress={() => setConfirmKind('DELETE')}
           >
             <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '800' }}>
-              {isSw ? 'Futa' : 'Delete'}
+              {translate("admin.restaurantAction.delete", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         )}
@@ -145,10 +146,10 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
         visible={confirmKind !== null}
         title={
           confirmKind === 'SUSPEND'
-            ? isSw ? 'Sitisha Mgahawa?' : 'Suspend Restaurant?'
+            ? translate("admin.restaurantAction.suspendRestaurant", isSw ? 'sw' : 'en')
             : confirmKind === 'ARCHIVE'
-            ? isSw ? 'Hifadhi Mgahawa?' : 'Archive Restaurant?'
-            : isSw ? 'Futa Mgahawa?' : 'Delete Restaurant?'
+            ? translate("admin.restaurantAction.archiveRestaurant", isSw ? 'sw' : 'en')
+            : translate("admin.restaurantAction.deleteRestaurant", isSw ? 'sw' : 'en')
         }
         message={`${restaurant.name}${reason.trim() ? ` — ${reason.trim()}` : ''}`}
         confirmLabel={t('adminConfirm')}
@@ -159,17 +160,17 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
           if (confirmKind === 'SUSPEND') {
             void runAction(
               () => onSuspend(restaurant.id, reason.trim()),
-              isSw ? 'Mgahawa umesitishwa.' : 'Restaurant suspended.'
+              translate("admin.restaurantAction.restaurantSuspended", isSw ? 'sw' : 'en')
             );
           } else if (confirmKind === 'ARCHIVE' && onArchive) {
             void runAction(
               () => onArchive(restaurant.id, reason.trim()),
-              isSw ? 'Mgahawa umehifadhiwa.' : 'Restaurant archived.'
+              translate("admin.restaurantAction.restaurantArchived", isSw ? 'sw' : 'en')
             );
           } else if (confirmKind === 'DELETE' && onDelete) {
             void runAction(
               () => onDelete(restaurant.id),
-              isSw ? 'Mgahawa umefutwa.' : 'Restaurant deleted.'
+              translate("admin.restaurantAction.restaurantDeleted", isSw ? 'sw' : 'en')
             );
           }
         }}

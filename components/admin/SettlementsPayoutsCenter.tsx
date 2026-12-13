@@ -9,6 +9,7 @@ import { PayoutLimitsCard } from './settlements/PayoutLimitsCard';
 import { SettlementsListPanel } from './settlements/SettlementsListPanel';
 import { PayoutsListPanel } from './settlements/PayoutsListPanel';
 import { SettlementModals } from './settlements/SettlementModals';
+import { translate } from '../../i18n/translate';
 
 interface SettlementsPayoutsCenterProps {
   language?: 'en' | 'sw';
@@ -34,17 +35,15 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {isSw ? 'Kituo cha Malipo ya Migahawa (Watu Wawili)' : 'Safe Settlements & Payouts (Four-Eyes)'}
+            {translate("admin.settlementsPayoutsCent.safeSettlementsPayoutsFour", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            {isSw
-              ? 'Msimamizi mmoja anaidhinisha (Maker), msimamizi mwingine anatoa malipo (Checker). Mfumo huandaa malipo ya jana saa 07:00 EAT.'
-              : 'One admin approves (Maker), a different admin releases (Checker). Daily settlements run at 07:00 EAT.'}
+            {translate("admin.settlementsPayoutsCent.oneAdminApprovesMaker", isSw ? 'sw' : 'en')}
           </Text>
         </View>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border, backgroundColor: colors.card }]} onPress={s.loadData}>
           <Ionicons name="refresh" size={16} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>{isSw ? 'Sasisha' : 'Refresh'}</Text>
+          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -53,15 +52,15 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
       {s.financeSummary ? (
         <View style={styles.kpiRow}>
           <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{isSw ? 'Inasubiri Idhini' : 'Awaiting Approval'}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{translate("admin.settlementsPayoutsCent.awaitingApproval", isSw ? 'sw' : 'en')}</Text>
             <Text style={[styles.kpiVal, { color: colors.textPrimary }]}>{s.financeSummary.calculatedSettlements}</Text>
           </View>
           <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{isSw ? 'Imeidhinishwa' : 'Approved'}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{translate("admin.refundTracker.approved", isSw ? 'sw' : 'en')}</Text>
             <Text style={[styles.kpiVal, { color: '#2563EB' }]}>{s.financeSummary.approvedSettlements}</Text>
           </View>
           <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{isSw ? 'Jumla Iliyolipwa' : 'Total Disbursed'}</Text>
+            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{translate("admin.settlementsPayoutsCent.totalDisbursed", isSw ? 'sw' : 'en')}</Text>
             <Text style={[styles.kpiVal, { color: '#16A34A' }]}>{formatTzs(s.financeSummary.paidOutTzs)}</Text>
           </View>
         </View>
@@ -82,14 +81,14 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
               }}
             >
               <Text style={{ color: activeTab === t ? '#FFF' : colors.textPrimary, fontWeight: '800', fontSize: 12 }}>
-                {t === 'SETTLEMENTS' ? (isSw ? 'Marekebisho' : 'Settlements') : (isSw ? 'Malipo' : 'Payouts')}
+                {t === 'SETTLEMENTS' ? (translate("admin.settlementsPayoutsCent.settlements", isSw ? 'sw' : 'en')) : (translate("admin.settlementsPayoutsCent.payouts", isSw ? 'sw' : 'en'))}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
         <TextInput
           style={[styles.search, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.card }]}
-          placeholder={isSw ? 'Tafuta kumbukumbu...' : 'Search reference...'}
+          placeholder={translate("admin.settlementsPayoutsCent.searchReference", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}

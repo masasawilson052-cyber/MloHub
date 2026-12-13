@@ -17,6 +17,7 @@ import { FeeBreakdown } from './FeeBreakdown';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { formatTzs } from '../../utils/formatters';
+import { translate } from '../../i18n/translate';
 
 export interface OrderConfirmationItem {
   dishName: string;
@@ -73,9 +74,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
     const appUrl = process.env.EXPO_PUBLIC_APP_URL || 'https://mlohub.expo.app';
     const itemsSummary = items.map((i) => `${i.quantity}x ${i.dishName}`).join(', ');
 
-    const text = language === 'sw'
-      ? `Agizo la MloHub: ${orderNumber}\nMgahawa: ${restaurantName}\nVyakula: ${itemsSummary}\nJumla Iliyolipwa: ${formatTzs(totalPaidTzs)}\nHali: Imethibitishwa\nFuatilia hapa: ${appUrl}/(tabs)/orders`
-      : `MloHub Order: ${orderNumber}\nRestaurant: ${restaurantName}\nItems: ${itemsSummary}\nTotal Paid: ${formatTzs(totalPaidTzs)}\nStatus: Confirmed\nTrack at: ${appUrl}/(tabs)/orders`;
+    const text = translate("customer.orderConfirmation.mlohubOrderRestaurantItems", language, { v0: orderNumber, v1: restaurantName, v2: itemsSummary, v3: formatTzs(totalPaidTzs), v4: appUrl });
 
     const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
     try {
@@ -135,7 +134,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           <View style={[styles.estTimeRow, { backgroundColor: colors.surfaceInteractive }]}>
             <Ionicons name="time-outline" size={18} color={colors.primary} />
             <Text style={[styles.estTimeText, { color: colors.textPrimary }]}>
-              {t('orderEstimatedTimeLabel')}: ~{totalEstimatedMins} {language === 'sw' ? 'dakika' : 'mins'}
+              {t('orderEstimatedTimeLabel')}: ~{totalEstimatedMins} {translate("customer.orderConfirmation.mins", language)}
             </Text>
           </View>
         )}

@@ -6,6 +6,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { PayoutDestinationType } from '../../../types/domain';
 import { supabase } from '../../../lib/supabase';
 import { normalizeTanzaniaPhone } from '../../../services/RestaurantSignupOtpService';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurantId: string;
@@ -52,30 +53,22 @@ export const Step5PayoutSetup: React.FC<Props> = ({
     if (!cleanedNumber) {
       setErrMsg(
         provider.type === 'MOBILE_MONEY'
-          ? isSw
-            ? 'Weka namba sahihi ya simu ya Tanzania (mfano 0712 345 678).'
-            : 'Enter a valid Tanzanian mobile money number (e.g. 0712 345 678).'
-          : isSw
-          ? 'Weka namba sahihi ya akaunti ya benki.'
-          : 'Enter a valid bank account number.'
+          ? translate("restaurant.step5PayoutSetup.enterAValidTanzanian", isSw ? 'sw' : 'en')
+          : translate("restaurant.step5PayoutSetup.enterAValidBank", isSw ? 'sw' : 'en')
       );
       return;
     }
 
     if (registeredName.trim().length < 3) {
       setErrMsg(
-        isSw
-          ? 'Andika jina kamili lililosajiliwa kwenye laini au akaunti hii.'
-          : 'Enter the exact registered name on this mobile wallet or bank account.'
+        translate("restaurant.step5PayoutSetup.enterTheExactRegistered", isSw ? 'sw' : 'en')
       );
       return;
     }
 
     if (!confirmedOwnership) {
       setErrMsg(
-        isSw
-          ? 'Thibitisha kuwa jina lililosajiliwa linafanana na mmiliki au biashara.'
-          : 'Confirm that the registered name matches the owner or business name.'
+        translate("restaurant.step5PayoutSetup.confirmThatTheRegistered", isSw ? 'sw' : 'en')
       );
       return;
     }
@@ -99,7 +92,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
       }
       await onSaved();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kuhifadhi akaunti ya malipo.' : 'Failed to save payout account.'));
+      setErrMsg(err?.message || (translate("restaurant.step5PayoutSetup.failedToSavePayout", isSw ? 'sw' : 'en')));
     } finally {
       setSaving(false);
     }
@@ -108,12 +101,10 @@ export const Step5PayoutSetup: React.FC<Props> = ({
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '5. Akaunti ya kupokea malipo (Payout)' : '5. Payout account'}
+        {translate("restaurant.step5PayoutSetup.5PayoutAccount", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 19 }}>
-        {isSw
-          ? 'Chagua mtandao na uweke namba yako ya malipo. MloHub hailipi namba ambayo jina lake halifanani na mmiliki au biashara.'
-          : 'Choose your network and enter your payout number. MloHub never pays out to a number whose registered name does not match the owner or business.'}
+        {translate("restaurant.step5PayoutSetup.chooseYourNetworkAnd", isSw ? 'sw' : 'en')}
       </Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -143,8 +134,8 @@ export const Step5PayoutSetup: React.FC<Props> = ({
       <View style={{ gap: 4 }}>
         <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
           {provider.type === 'MOBILE_MONEY'
-            ? isSw ? 'Namba ya simu ya malipo' : 'Mobile money number'
-            : isSw ? 'Namba ya akaunti ya benki' : 'Bank account number'}
+            ? translate("restaurant.step5PayoutSetup.mobileMoneyNumber", isSw ? 'sw' : 'en')
+            : translate("restaurant.step5PayoutSetup.bankAccountNumber", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
           style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -158,7 +149,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
 
       <View style={{ gap: 4 }}>
         <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-          {isSw ? 'Jina lililosajiliwa kwenye laini / akaunti' : 'Registered account name'}
+          {translate("restaurant.step5PayoutSetup.registeredAccountName", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
           style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -170,9 +161,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
         {registeredName.trim().length >= 3 && (
           <View style={{ backgroundColor: colors.primarySoft, padding: 8, borderRadius: Radii.sm }}>
             <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
-              {isSw
-                ? `Jina lililosajiliwa: ${registeredName.trim()} (litahakikiwa na msimamizi kabla ya kuzindua)`
-                : `Registered name: ${registeredName.trim()} (checked by admin at launch review)`}
+              {translate("restaurant.step5PayoutSetup.registeredNameCheckedBy", isSw ? 'sw' : 'en', { v0: registeredName.trim() })}
             </Text>
           </View>
         )}
@@ -188,9 +177,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
           color={confirmedOwnership ? colors.success : colors.textSecondary}
         />
         <Text style={{ flex: 1, fontSize: 12.5, color: colors.textPrimary, fontWeight: '600' }}>
-          {isSw
-            ? `Nathibitisha jina hili ni la mmiliki au "${restaurantName}".`
-            : `I confirm this registered name belongs to the owner or "${restaurantName}".`}
+          {translate("restaurant.step5PayoutSetup.iConfirmThisRegistered", isSw ? 'sw' : 'en', { v0: restaurantName })}
         </Text>
       </TouchableOpacity>
 
@@ -201,7 +188,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
           style={{ flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
           onPress={onSkip}
         >
-          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{isSw ? 'Ruka' : 'Skip'}</Text>
+          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{translate("restaurant.step2OpeningHours.skip", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={{ flex: 1.5, backgroundColor: colors.primary, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
@@ -212,7 +199,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={{ color: colors.onPrimary, fontWeight: '800' }}>
-              {isSw ? 'Hifadhi Akaunti →' : 'Save Payout Account →'}
+              {translate("restaurant.step5PayoutSetup.savePayoutAccount", isSw ? 'sw' : 'en')}
             </Text>
           )}
         </TouchableOpacity>

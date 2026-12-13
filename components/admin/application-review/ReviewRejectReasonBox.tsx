@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { REVIEW_REJECT_REASONS } from './reviewReasons';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   selectedCode: string;
@@ -38,7 +39,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
     }}
   >
     <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
-      {language === 'sw' ? 'Chagua sababu ya kukataa:' : 'Choose rejection reason:'}
+      {translate("admin.reviewRejectReasonBox.chooseRejectionReason", language)}
     </Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {REVIEW_REJECT_REASONS.map((r) => {
@@ -75,13 +76,13 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
       }}
       value={customNote}
       onChangeText={onChangeNote}
-      placeholder={language === 'sw' ? 'Maelezo ya ziada (hiari)...' : 'Optional note...'}
+      placeholder={translate("admin.reviewRejectReasonBox.optionalNote", language)}
       placeholderTextColor={colors.textMuted}
     />
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
       <TouchableOpacity onPress={onCancel} style={{ padding: 6 }}>
         <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-          {language === 'sw' ? 'Ghairi' : 'Cancel'}
+          {translate("admin.adminRestaurantHealth.cancel", language)}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
@@ -90,7 +91,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
         disabled={busy}
       >
         <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
-          {language === 'sw' ? 'Thibitisha Kukataa' : 'Confirm Reject'}
+          {translate("admin.reviewRejectReasonBox.confirmReject", language)}
         </Text>
       </TouchableOpacity>
     </View>

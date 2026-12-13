@@ -18,6 +18,7 @@ import { FoodImage } from '../ui/FoodImage';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -147,7 +148,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                   <Text style={styles.starIcon}>★</Text>
                   <Text style={styles.ratingText}>{dish.rating.toFixed(1)}</Text>
                   {dish.reviews && dish.reviews > 0 ? (
-                    <Text style={styles.reviewsText}>({dish.reviews} {language === 'sw' ? 'maoni' : 'reviews'})</Text>
+                    <Text style={styles.reviewsText}>({dish.reviews} {translate("customer.dishDetail.reviews", language)})</Text>
                   ) : null}
                 </View>
               ) : null}
@@ -169,7 +170,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               {/* Description */}
               {dish.desc ? (
                 <View style={styles.descSection}>
-                  <Text style={styles.descTitle}>{language === 'sw' ? 'Maelezo' : 'Description'}</Text>
+                  <Text style={styles.descTitle}>{translate("customer.dishDetail.description", language)}</Text>
                   <Text style={styles.descBody}>{dish.desc}</Text>
                 </View>
               ) : null}
@@ -218,10 +219,10 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
             >
               <Text style={styles.addCartText}>
                 {!Boolean(dish.branchId)
-                  ? (language === 'sw' ? 'Tawi Halipatikani' : 'Branch Unavailable')
+                  ? (translate("customer.dishDetail.branchUnavailable", language))
                   : isAddPending
-                  ? (language === 'sw' ? 'Inaweka...' : 'Adding...')
-                  : (language === 'sw' ? `Ongeza • ${formatTzs(totalPrice)}` : `Add to Cart • ${formatTzs(totalPrice)}`)}
+                  ? (translate("customer.dishDetail.adding", language))
+                  : (translate("customer.dishDetail.addToCart", language, { v0: formatTzs(totalPrice) }))}
               </Text>
             </TouchableOpacity>
           </View>

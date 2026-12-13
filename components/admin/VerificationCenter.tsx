@@ -5,6 +5,7 @@ import { PlatformSettingsRepository } from '../../repositories/platformSettings.
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { translate } from '../../i18n/translate';
 
 interface VerificationCenterProps {
   restaurants: RestaurantEntity[];
@@ -52,7 +53,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
     try {
       await onTriggerReverification(r.id);
       showToast({
-        message: isSw ? `Ukumbusho umetumwa kwa ${r.name}.` : `Verification reminder sent to ${r.name}.`,
+        message: translate("admin.verificationCenter.verificationReminderSentTo", isSw ? 'sw' : 'en', { v0: r.name }),
         type: 'success',
       });
     } catch (e: any) {
@@ -89,7 +90,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{r.name}</Text>
                 <Text style={{ fontSize: 12, color: isFresh ? colors.success : colors.warning }}>
-                  {isFresh ? (isSw ? 'Imethibitishwa hivi karibuni' : 'Fresh') : (isSw ? 'Inahitaji uhakiki' : 'Needs verification')}
+                  {isFresh ? (translate("admin.verificationCenter.fresh", isSw ? 'sw' : 'en')) : (translate("admin.verificationCenter.needsVerification", isSw ? 'sw' : 'en'))}
                 </Text>
               </View>
               {onTriggerReverification && (
@@ -99,7 +100,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
                   onPress={() => void sendReminder(r)}
                 >
                   <Text style={styles.btnText}>
-                    {sendingId === r.id ? '...' : isSw ? 'Kumbusha' : 'Remind'}
+                    {sendingId === r.id ? '...' : translate("admin.verificationCenter.remind", isSw ? 'sw' : 'en')}
                   </Text>
                 </TouchableOpacity>
               )}

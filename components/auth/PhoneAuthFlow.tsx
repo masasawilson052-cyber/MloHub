@@ -16,6 +16,7 @@ import {
 import { PhoneStepInput } from './PhoneStepInput';
 import { PhoneStepCode } from './PhoneStepCode';
 import { PhoneStepProfile } from './PhoneStepProfile';
+import { translate } from '../../i18n/translate';
 
 export type PhoneAuthStep = 1 | 2 | 3;
 

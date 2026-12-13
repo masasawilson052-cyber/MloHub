@@ -13,6 +13,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { OpenShopDishRow } from './OpenShopPricesStep';
+import { translate } from '../../../i18n/translate';
 
 interface OpenShopPortionsStepProps {
   dishes: OpenShopDishRow[];
@@ -70,9 +71,7 @@ export const OpenShopPortionsStep: React.FC<OpenShopPortionsStepProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.hint}>
-        {language === 'sw'
-          ? 'Hiari: weka idadi ya sahani za leo kwa chakula chenye kikomo. Acha wazi kama hakuna kikomo.'
-          : 'Optional: enter today’s portion limit for limited dishes. Leave blank for no limit.'}
+        {translate("restaurant.openShopPortionsStep.optionalEnterTodayS", language)}
       </Text>
 
       {errorMessage && (
@@ -92,12 +91,8 @@ export const OpenShopPortionsStep: React.FC<OpenShopPortionsStepProps> = ({
                 </Text>
                 <Text style={styles.subText}>
                   {val
-                    ? language === 'sw'
-                      ? `Kikomo: sahani ${val} leo`
-                      : `Limit: ${val} portions today`
-                    : language === 'sw'
-                    ? 'Bila kikomo'
-                    : 'No limit'}
+                    ? translate("restaurant.openShopPortionsStep.limitPortionsToday", language, { v0: val })
+                    : translate("restaurant.openShopPortionsStep.noLimit", language)}
                 </Text>
               </View>
               <TextInput
@@ -105,7 +100,7 @@ export const OpenShopPortionsStep: React.FC<OpenShopPortionsStepProps> = ({
                 value={val}
                 onChangeText={(t) => handleLimitChange(dish.id, t)}
                 keyboardType="number-pad"
-                placeholder={language === 'sw' ? 'Bila kikomo' : 'No limit'}
+                placeholder={translate("restaurant.openShopPortionsStep.noLimit", language)}
                 placeholderTextColor={colors.inputPlaceholder}
                 editable={!isSaving}
                 accessibilityLabel={`${dish.name} daily portions`}
@@ -122,7 +117,7 @@ export const OpenShopPortionsStep: React.FC<OpenShopPortionsStepProps> = ({
           disabled={isSaving}
           accessibilityRole="button"
         >
-          <Text style={styles.backBtnText}>{language === 'sw' ? 'Rudi' : 'Back'}</Text>
+          <Text style={styles.backBtnText}>{translate("restaurant.openShopPortionsStep.back", language)}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.primaryBtn, isSaving && styles.btnDisabled]}
@@ -138,7 +133,7 @@ export const OpenShopPortionsStep: React.FC<OpenShopPortionsStepProps> = ({
             <>
               <Ionicons name="storefront" size={20} color={colors.onPrimary} />
               <Text style={styles.primaryBtnText}>
-                {language === 'sw' ? 'Fungua duka' : 'Open shop'}
+                {translate("restaurant.openShopPortionsStep.openShop", language)}
               </Text>
             </>
           )}

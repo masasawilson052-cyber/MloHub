@@ -34,6 +34,7 @@ import { ScreenState } from '../../components/ui/ScreenState';
 import { Button } from '../../components/ui/Button';
 import { Spacing } from '../../theme/spacing';
 import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
+import { translate } from '../../i18n/translate';
 
 export default function OrdersScreen() {
   const { colors } = useTheme();
@@ -103,15 +104,13 @@ export default function OrdersScreen() {
       if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
         const amount = orderObj?.totalTzs || 0;
         setCancelSuccessMsg(
-          isSw
-            ? `Marejesho yameombwa. Tutarudisha TZS ${amount.toLocaleString()} kwenye namba uliyolipia. Unaweza kuyafuatilia hapa.`
-            : `Refund requested. We'll send TZS ${amount.toLocaleString()} back to the number you paid with. You can follow it here.`
+          translate("customer.orders.refundRequestedWeLl", isSw ? 'sw' : 'en', { v0: amount.toLocaleString() })
         );
       } else {
-        showToast(isSw ? 'Oda imeghairiwa.' : 'Order cancelled.', 'info');
+        showToast(translate("customer.orders.orderCancelled", isSw ? 'sw' : 'en'), 'info');
       }
     } catch (err: any) {
-      showToast(err?.message || (isSw ? 'Imeshindikana kughairi oda.' : 'Could not cancel order.'), 'error');
+      showToast(err?.message || (translate("customer.orders.couldNotCancelOrder", isSw ? 'sw' : 'en')), 'error');
     } finally {
       setIsActionLoading(false);
     }
@@ -129,10 +128,8 @@ export default function OrdersScreen() {
       if (result.status === 'LOOKUP_FAILED') {
         showToast({
           type: 'error',
-          message: isSw
-            ? 'Imeshindikana kuhakiki bei za sasa za menyu. Hakuna kilichoongezwa kwenye kikapu.'
-            : 'Could not verify today\'s menu prices. Nothing was added to your cart.',
-          actionText: isSw ? 'Jaribu Tena' : 'Retry',
+          message: translate("customer.orders.couldNotVerifyToday", isSw ? 'sw' : 'en'),
+          actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
           onAction: () => handleReorder(order),
           duration: 6000,
         });
@@ -142,9 +139,7 @@ export default function OrdersScreen() {
       if (result.status === 'ALL_UNAVAILABLE') {
         showToast({
           type: 'warning',
-          message: isSw
-            ? 'Vyakula vyote vya oda hii havipatikani leo.'
-            : 'All dishes from this order are currently unavailable.',
+          message: translate("customer.orders.allDishesFromThis", isSw ? 'sw' : 'en'),
           duration: 5000,
         });
         return;
@@ -155,22 +150,20 @@ export default function OrdersScreen() {
         const skippedList = result.unavailableItemNames.join(', ');
         showToast({
           type: 'warning',
-          message: isSw
-            ? `Vyakula vinavyopatikana vimeongezwa kwa bei ya leo. Havipatikani leo: ${skippedList}`
-            : `Available dishes added at today's prices. Unavailable today: ${skippedList}`,
+          message: translate("customer.orders.availableDishesAddedAt", isSw ? 'sw' : 'en', { v0: skippedList }),
           duration: 6000,
         });
       } else {
         showToast(
-          isSw ? 'Vyakula vimeongezwa kwenye kikapu kwa bei ya leo.' : "Added to cart at today's prices.",
+          translate("customer.orders.addedToCartAt", isSw ? 'sw' : 'en'),
           'success'
         );
       }
     } catch (err: any) {
       showToast({
         type: 'error',
-        message: err?.message || (isSw ? 'Imeshindikana kuagiza tena.' : 'Could not reorder.'),
-        actionText: isSw ? 'Jaribu Tena' : 'Retry',
+        message: err?.message || (translate("customer.orders.couldNotReorder", isSw ? 'sw' : 'en')),
+        actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
         onAction: () => handleReorder(order),
       });
     } finally {
@@ -184,8 +177,8 @@ export default function OrdersScreen() {
     } catch {
       showToast({
         type: 'error',
-        message: isSw ? 'Imeshindikana kupakia oda zaidi.' : 'Could not load more orders.',
-        actionText: isSw ? 'Jaribu Tena' : 'Retry',
+        message: translate("customer.orders.couldNotLoadMore", isSw ? 'sw' : 'en'),
+        actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
         onAction: handleLoadMore,
       });
     }
@@ -197,15 +190,13 @@ export default function OrdersScreen() {
         <View style={styles.unauthContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.primary} />
           <Text style={styles.unauthTitle}>
-            {isSw ? 'Tafadhali Ingia Kwanza' : 'Sign In Required'}
+            {translate("customer.orders.signInRequired", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={styles.unauthSub}>
-            {isSw
-              ? 'Ingia kwenye akaunti yako kuona maendeleo ya maagizo na stakabadhi.'
-              : 'Sign in to view real-time kitchen progress, order history, and receipts.'}
+            {translate("customer.orders.signInToView", isSw ? 'sw' : 'en')}
           </Text>
           <Button
-            title={isSw ? 'Ingia kwenye Akaunti' : 'Sign In'}
+            title={translate("customer.orders.signIn", isSw ? 'sw' : 'en')}
             onPress={() => router.push('/auth/login?type=customer')}
             variant="primary"
             size="lg"
@@ -226,7 +217,7 @@ export default function OrdersScreen() {
         <View>
           <Text style={styles.headerTitle}>{t('tabOrders')}</Text>
           <Text style={styles.headerSub}>
-            {isSw ? 'Maagizo ya jikoni na historia ya oda' : 'Live kitchen tracking & order history'}
+            {translate("customer.orders.liveKitchenTrackingOrder", isSw ? 'sw' : 'en')}
           </Text>
         </View>
         <TouchableOpacity
@@ -247,13 +238,13 @@ export default function OrdersScreen() {
           options={[
             {
               value: 'active',
-              label: `${isSw ? 'Zinazoendelea' : 'Active Orders'}${
+              label: `${translate("customer.orders.activeOrders", isSw ? 'sw' : 'en')}${
                 activeOrders.length > 0 ? ` (${activeOrders.length})` : ''
               }`,
             },
             {
               value: 'past',
-              label: `${isSw ? 'Zilizopita' : 'Past Orders'}${
+              label: `${translate("customer.orders.pastOrders", isSw ? 'sw' : 'en')}${
                 pastOrders.length > 0 ? ` (${pastOrders.length})` : ''
               }`,
             },
@@ -274,19 +265,15 @@ export default function OrdersScreen() {
         emptyIcon={activeTab === 'active' ? 'restaurant-outline' : 'receipt-outline'}
         emptyTitle={
           activeTab === 'active'
-            ? isSw ? 'Hakuna oda inayoendelea' : 'No Active Orders'
-            : isSw ? 'Hakuna historia ya oda' : 'No Order History'
+            ? translate("customer.orders.noActiveOrders", isSw ? 'sw' : 'en')
+            : translate("customer.orders.noOrderHistory", isSw ? 'sw' : 'en')
         }
         emptyMessage={
           activeTab === 'active'
-            ? isSw
-              ? 'Gundua vyakula halisi kutoka kwa migahawa iliyo karibu nawe.'
-              : 'Hungry? Discover authentic dishes prepared fresh by local verified kitchens.'
-            : isSw
-            ? 'Utakapokamilisha maagizo yako, stakabadhi na maelezo yataonekana hapa.'
-            : 'Completed orders and digital receipts will appear here.'
+            ? translate("customer.orders.hungryDiscoverAuthenticDishes", isSw ? 'sw' : 'en')
+            : translate("customer.orders.completedOrdersAndDigital", isSw ? 'sw' : 'en')
         }
-        emptyActionTitle={isSw ? 'Tafuta chakula' : 'Find food'}
+        emptyActionTitle={translate("customer.orders.findFood", isSw ? 'sw' : 'en')}
         onEmptyAction={() => router.push('/(tabs)')}
         style={{ flex: 1 }}
       >
@@ -308,7 +295,7 @@ export default function OrdersScreen() {
             activeTab === 'past' && hasMorePastOrders ? (
               <View style={{ paddingVertical: Spacing.md }}>
                 <Button
-                  title={isSw ? 'Pakia zaidi' : 'Load more'}
+                  title={translate("customer.orders.loadMore", isSw ? 'sw' : 'en')}
                   variant="outline"
                   loading={isLoadingMorePast}
                   onPress={handleLoadMore}
@@ -334,14 +321,12 @@ export default function OrdersScreen() {
       {/* Confirmation Sheet for Order Cancellation */}
       <ConfirmSheet
         visible={Boolean(orderToCancelId)}
-        title={isSw ? 'Ghairi Oda' : 'Cancel Order'}
+        title={translate("customer.orders.cancelOrder", isSw ? 'sw' : 'en')}
         message={
-          isSw
-            ? 'Je, una uhakika unataka kughairi oda hii?'
-            : 'Are you sure you want to cancel this order?'
+          translate("customer.orders.areYouSureYou", isSw ? 'sw' : 'en')
         }
-        confirmLabel={isSw ? 'Ndio, Ghairi' : 'Yes, Cancel'}
-        cancelLabel={isSw ? 'Hapana' : 'Keep Order'}
+        confirmLabel={translate("customer.orders.yesCancel", isSw ? 'sw' : 'en')}
+        cancelLabel={translate("customer.orders.keepOrder", isSw ? 'sw' : 'en')}
         confirmVariant="danger"
         isLoading={isActionLoading}
         onConfirm={handleConfirmCancel}
@@ -351,10 +336,10 @@ export default function OrdersScreen() {
       {/* Refund Requested Notice Sheet */}
       <ConfirmSheet
         visible={Boolean(cancelSuccessMsg)}
-        title={isSw ? 'Marejesho Yameombwa' : 'Refund Requested'}
+        title={translate("customer.orders.refundRequested", isSw ? 'sw' : 'en')}
         message={cancelSuccessMsg || ''}
-        confirmLabel={isSw ? 'Sawa' : 'OK'}
-        cancelLabel={isSw ? 'Funga' : 'Close'}
+        confirmLabel={translate("customer.orders.ok", isSw ? 'sw' : 'en')}
+        cancelLabel={translate("customer.orders.close", isSw ? 'sw' : 'en')}
         onConfirm={() => setCancelSuccessMsg(null)}
         onCancel={() => setCancelSuccessMsg(null)}
       />

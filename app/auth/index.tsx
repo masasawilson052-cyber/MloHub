@@ -19,6 +19,7 @@ import { LanguageModal } from '../../components/LanguageModal';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Button } from '../../components/ui/Button';
+import { translate } from '../../i18n/translate';
 
 const APP_ICON = require('../../assets/icon.png');
 
@@ -51,7 +52,7 @@ export default function AuthLandingScreen() {
         >
           <Ionicons name="globe-outline" size={16} color={colors.text} />
           <Text style={styles.langPillText}>
-            {language === 'sw' ? 'Kiswahili' : 'English'}
+            {translate("customer.profile.english", language)}
           </Text>
         </TouchableOpacity>
       </View>

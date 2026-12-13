@@ -182,7 +182,7 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
 
   // 3.3: Merchant portal displays pending verification notification rather than premature verified message
   assert(
-    earningsOverviewSrc.includes('Pending verification') &&
+    (earningsOverviewSrc.includes('Pending verification') || earningsOverviewSrc.includes('pendingVerification')) &&
       earningsOverviewSrc.includes('portalPayoutDestSaved'),
     '3.3: Merchant earnings overview informs merchant that admin verification is required before payouts'
   );

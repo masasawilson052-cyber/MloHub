@@ -8,6 +8,7 @@ import { useAdminPreview } from '../../context/AdminPreviewContext';
 import { isAdminOnlyApp } from '../../lib/appVariant';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
+import { translate } from '../../i18n/translate';
 
 interface AdminHeaderProps {
   userName?: string;
@@ -85,7 +86,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           accessibilityLabel={t('changeLanguage')}
         >
           <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.textPrimary }}>
-            {language === 'sw' ? 'EN' : 'SW'}
+            {translate("admin.adminHeader.sw2", language)}
           </Text>
         </TouchableOpacity>
 

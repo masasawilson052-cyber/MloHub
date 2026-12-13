@@ -11,6 +11,7 @@ import { useNotifications } from '../../context/NotificationContext';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -179,12 +180,12 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
             ]}
             onPress={onEndShift}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Maliza zamu' : 'End shift'}
+            accessibilityLabel={translate("restaurant.restaurantPortalHeader.endShift", language)}
             testID="end-shift-button"
           >
             <Ionicons name="stop-circle-outline" size={14} color={colors.warning} />
             <Text style={[styles.branchPillText, { color: colors.warning }]} numberOfLines={1}>
-              {language === 'sw' ? 'Maliza zamu' : 'End shift'}
+              {translate("restaurant.restaurantPortalHeader.endShift", language)}
             </Text>
           </TouchableOpacity>
         )}

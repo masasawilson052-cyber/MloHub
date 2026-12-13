@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../utils/format';
 import React from 'react';
 import {
   View,
@@ -100,7 +101,7 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
               {rep.details && <Text style={styles.detailsText}>"{rep.details}"</Text>}
 
               <Text style={styles.dateText}>
-                Reported {new Date(rep.reportedAt).toLocaleDateString()}
+                Reported {formatDateOnly(rep.reportedAt, 'en')}
               </Text>
 
               <View style={styles.footerRow}>

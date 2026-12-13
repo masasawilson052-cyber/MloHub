@@ -22,6 +22,7 @@ import { NotificationCard } from '../../components/notifications/NotificationCar
 import { NotificationFilterTabs, TabItem } from '../../components/notifications/NotificationFilterTabs';
 import { NotificationActionModals } from '../../components/notifications/NotificationActionModals';
 import { createNotificationStyles } from '../../components/notifications/notificationStyles';
+import { translate } from '../../i18n/translate';
 
 export default function NotificationsScreen() {
   const { colors } = useTheme();
@@ -137,9 +138,7 @@ export default function NotificationsScreen() {
   const handleRatingSubmit = (stars: number, _comment: string) => {
     setSelectedRatingNotif(null);
     showToast(
-      language === 'sw'
-        ? `Asante! Tathmini yako ya nyota ${stars} imepokelewa.`
-        : `Thank you! Your ${stars}-star rating has been submitted.`,
+      translate("notifications.index.thankYouYourStar", language, { v0: stars }),
       'success'
     );
   };
@@ -153,7 +152,7 @@ export default function NotificationsScreen() {
             <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>
-            {language === 'sw' ? 'Taarifa' : 'Notifications'}
+            {translate("notifications.index.notifications", language)}
           </Text>
           {unreadCount > 0 && (
             <View style={styles.unreadBadge}>
@@ -168,7 +167,7 @@ export default function NotificationsScreen() {
           {unreadCount > 0 && (
             <TouchableOpacity onPress={() => markAllAsRead()} activeOpacity={0.7}>
               <Text style={styles.markAllText}>
-                {language === 'sw' ? 'Soma Zote' : 'Mark all read'}
+                {translate("notifications.index.markAllRead", language)}
               </Text>
             </TouchableOpacity>
           )}
@@ -199,20 +198,18 @@ export default function NotificationsScreen() {
           hasData={filteredNotifications.length > 0}
           onRetry={refreshNotifications}
           emptyIcon="notifications-off-outline"
-          emptyTitle={language === 'sw' ? 'Hakuna Taarifa Bado' : 'No Notifications Yet'}
+          emptyTitle={translate("notifications.index.noNotificationsYet", language)}
           emptyMessage={
-            language === 'sw'
-              ? 'Utapata taarifa hapa oda yako inaposafirishwa au iko tayari.'
-              : 'You will receive updates here when your order is confirmed, prepared, and ready.'
+            translate("notifications.index.youWillReceiveUpdates", language)
           }
-          emptyActionTitle={language === 'sw' ? 'Tafuta chakula' : 'Find food'}
+          emptyActionTitle={translate("notifications.index.findFood", language)}
           onEmptyAction={() => router.push('/(tabs)')}
         >
           <>
             {todayList.length > 0 && (
               <>
                 <Text style={styles.sectionTitle}>
-                  {language === 'sw' ? 'Leo' : 'Today'}
+                  {translate("notifications.index.today", language)}
                 </Text>
                 {todayList.map((notif) => (
                   <NotificationCard
@@ -229,7 +226,7 @@ export default function NotificationsScreen() {
             {earlierList.length > 0 && (
               <>
                 <Text style={styles.sectionTitle}>
-                  {language === 'sw' ? 'Zilizopita' : 'Earlier'}
+                  {translate("notifications.index.earlier", language)}
                 </Text>
                 {earlierList.map((notif) => (
                   <NotificationCard

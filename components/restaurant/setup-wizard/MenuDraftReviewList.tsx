@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { AiMenuDraftDish } from '../../../services/MenuImportService';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   drafts: AiMenuDraftDish[];
@@ -37,9 +38,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
     <View style={{ gap: 10, marginTop: 8 }}>
       <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.sm, padding: 10 }}>
         <Text style={{ fontSize: 12, fontWeight: '800', color: colors.warning }}>
-          {isSw
-            ? `Kagua rasimu (${drafts.length}): Hakuna chakula kilichohifadhiwa bado. Hakiki kila bei kisha bonyeza "Hifadhi vyakula hivi".`
-            : `Review drafts (${drafts.length}): Nothing is saved yet. Confirm every price, then tap "Save these dishes".`}
+          {translate("restaurant.menuDraftReviewList.reviewDraftsNothingIs", isSw ? 'sw' : 'en', { v0: drafts.length })}
         </Text>
       </View>
 
@@ -62,7 +61,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                 style={{ flex: 1, fontSize: 14, fontWeight: '800', color: colors.textPrimary, borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: 4 }}
                 value={isSw ? d.nameSw || d.name : d.name}
                 onChangeText={(v) => onChangeDraft(d.id, isSw ? { nameSw: v, name: d.name || v } : { name: v })}
-                placeholder={isSw ? 'Jina la chakula' : 'Dish name'}
+                placeholder={translate("restaurant.menuDraftReviewList.dishName", isSw ? 'sw' : 'en')}
                 placeholderTextColor={colors.textMuted}
               />
               <TouchableOpacity onPress={() => onRemoveDraft(d.id)} style={{ padding: 4 }}>
@@ -88,7 +87,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                 keyboardType="number-pad"
                 value={d.priceTzs}
                 onChangeText={(v) => onChangeDraft(d.id, { priceTzs: v.replace(/[^0-9]/g, '') })}
-                placeholder={isSw ? 'Weka bei (lazima)' : 'Enter price (required)'}
+                placeholder={translate("restaurant.menuDraftReviewList.enterPriceRequired", isSw ? 'sw' : 'en')}
                 placeholderTextColor={colors.textMuted}
               />
             </View>
@@ -108,7 +107,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
               onChangeText={(v) =>
                 onChangeDraft(d.id, isSw ? { descriptionSw: v } : { descriptionEn: v })
               }
-              placeholder={isSw ? 'Maelezo ya chakula...' : 'Dish description...'}
+              placeholder={translate("restaurant.menuDraftReviewList.dishDescription", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
             />
 
@@ -124,7 +123,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                   <>
                     <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
                     <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
-                      {isSw ? 'Andika maelezo' : 'Write description'}
+                      {translate("restaurant.menuDraftReviewList.writeDescription", isSw ? 'sw' : 'en')}
                     </Text>
                   </>
                 )}
@@ -143,7 +142,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: 14 }}>
-            {isSw ? `Hifadhi vyakula hivi (${drafts.length})` : `Save these dishes (${drafts.length})`}
+            {translate("restaurant.menuDraftReviewList.saveTheseDishes", isSw ? 'sw' : 'en', { v0: drafts.length })}
           </Text>
         )}
       </TouchableOpacity>

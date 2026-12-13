@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +10,7 @@ import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ReservationEntity } from '../../db/types';
 import { formatTzs } from '../../utils/formatters';
+import { translate } from '../../i18n/translate';
 
 export interface BookingCardProps {
   booking: ReservationEntity & {
@@ -57,27 +59,18 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     if (booking.depositDueAt) {
       try {
         const d = new Date(booking.depositDueAt);
-        const timeStr = d.toLocaleTimeString('en-GB', {
-          timeZone: 'Africa/Dar_es_Salaam',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        });
-        return language === 'sw'
-          ? `Amana ${formattedAmount} inatakiwa kabla ya ${timeStr}`
-          : `Deposit ${formattedAmount} due by ${timeStr}`;
+        const timeStr = formatTimeOnly(d, 'en');
+        return translate("customer.booking.depositDueBy", language, { v0: formattedAmount, v1: timeStr });
       } catch {}
     }
-    return language === 'sw'
-      ? `Amana ${formattedAmount} inatakiwa`
-      : `Deposit ${formattedAmount} due`;
+    return translate("customer.booking.depositDue", language, { v0: formattedAmount });
   };
 
   // Resolve table area
   const rawArea = (booking.areaPreference || 'ANY').toUpperCase();
   const areaLabel = AREA_LABELS[rawArea]
     ? AREA_LABELS[rawArea][language]
-    : booking.tableName || (language === 'sw' ? 'Eneo Lolote' : 'Any Area');
+    : booking.tableName || (translate("customer.booking.anyArea", language));
 
   const handleDirections = () => {
     const clean = (booking.address || booking.restaurantName || '').trim();
@@ -101,12 +94,12 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <Badge
           label={
             isConfirmed
-              ? language === 'sw' ? 'Imethibitishwa' : 'Confirmed'
+              ? translate("customer.booking.confirmed", language)
               : isPending
-              ? language === 'sw' ? 'Inasubiri' : 'Pending'
+              ? translate("customer.payments.pending", language)
               : isCompleted
-              ? language === 'sw' ? 'Imekamilika' : 'Completed'
-              : language === 'sw' ? 'Imesitishwa' : 'Cancelled'
+              ? translate("customer.booking.completed", language)
+              : translate("customer.booking.cancelled", language)
           }
           variant={isConfirmed ? 'success' : isPending ? 'warning' : 'neutral'}
           size="sm"
@@ -124,7 +117,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <View style={styles.metaItem}>
           <Ionicons name="people-outline" size={15} color={colors.textSecondary} />
           <Text style={[styles.metaVal, { color: colors.text }]}>
-            {booking.guestsCount?.replace(/[^0-9]/g, '') || '2'} {language === 'sw' ? 'Watu' : 'Guests'}
+            {booking.guestsCount?.replace(/[^0-9]/g, '') || '2'} {translate("customer.booking.guests", language)}
           </Text>
         </View>
       </View>
@@ -139,14 +132,12 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           />
           <Text style={[styles.depositText, { color: isDepositPaid ? colors.success : colors.text }]}>
             {isDepositPaid
-              ? language === 'sw'
-                ? `✓ Amana ${formatTzs(depositAmount)} imelipwa`
-                : `✓ Deposit ${formatTzs(depositAmount)} paid`
+              ? translate("customer.booking.depositPaid", language, { v0: formatTzs(depositAmount) })
               : formatDepositNotice()}
           </Text>
           {!isDepositPaid && (
             <Button
-              title={language === 'sw' ? 'Lipa Amana' : 'Pay Deposit'}
+              title={translate("customer.booking.payDeposit", language)}
               size="sm"
               variant="primary"
               onPress={() => onPayDeposit(booking)}
@@ -161,7 +152,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <View style={[styles.refundNoticeBox, { backgroundColor: `${colors.primary}12`, borderColor: colors.primary }]}>
           <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
           <Text style={[styles.refundNoticeText, { color: colors.text }]}>
-            {language === 'sw' ? 'Marejesho ya amana yatakaguliwa.' : 'Deposit refund will be reviewed.'}
+            {translate("customer.booking.depositRefundWillBe", language)}
           </Text>
         </View>
       )}
@@ -171,7 +162,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         <TouchableOpacity style={[styles.pillBtn, { borderColor: colors.border }]} onPress={handleDirections}>
           <Ionicons name="navigate-outline" size={14} color={colors.text} />
           <Text style={[styles.pillBtnText, { color: colors.text }]}>
-            {language === 'sw' ? 'Mwelekeo' : 'Directions'}
+            {translate("customer.booking.directions", language)}
           </Text>
         </TouchableOpacity>
 
@@ -179,7 +170,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           <TouchableOpacity style={[styles.pillBtn, styles.cancelBtn, { borderColor: `${colors.error}40` }]} onPress={() => onRequestCancel(booking)}>
             <Ionicons name="close-outline" size={14} color={colors.error} />
             <Text style={[styles.pillBtnText, { color: colors.error }]}>
-              {language === 'sw' ? 'Sitisha' : 'Cancel'}
+              {translate("customer.booking.cancel", language)}
             </Text>
           </TouchableOpacity>
         )}

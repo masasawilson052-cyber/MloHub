@@ -11,6 +11,7 @@ import { Step3FastMenu } from './Step3FastMenu';
 import { Step4DeliverySettings } from './Step4DeliverySettings';
 import { Step5PayoutSetup } from './Step5PayoutSetup';
 import { Step6PreviewAndSubmit } from './Step6PreviewAndSubmit';
+import { translate } from '../../../i18n/translate';
 
 export type WizardStepKey = 'photos' | 'hours' | 'menu' | 'delivery' | 'payout' | 'preview';
 
@@ -114,10 +115,10 @@ export const SetupWizardModal: React.FC<Props> = ({
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 17, fontWeight: '800', color: colors.textPrimary }}>
-                  {isSw ? 'Fungua duka lako' : 'Open your store'}
+                  {translate("restaurant.setupWizard.openYourStore", isSw ? 'sw' : 'en')}
                 </Text>
                 <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-                  {restaurant.name} • {pct}% {isSw ? 'tayari' : 'ready'}
+                  {restaurant.name} • {pct}% {translate("restaurant.setupWizard.ready", isSw ? 'sw' : 'en')}
                 </Text>
               </View>
               <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>

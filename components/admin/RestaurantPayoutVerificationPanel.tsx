@@ -12,6 +12,7 @@ import { MerchantPayoutDestination } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { translate } from '../../i18n/translate';
 
 interface RestaurantPayoutVerificationPanelProps {
   restaurantId: string;
@@ -55,7 +56,7 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
   const handleVerify = async (destinationId: string) => {
     if (!verifiedName.trim() || !verificationRef.trim()) {
       showToast({
-        message: isSw ? 'Weka jina lililothibitishwa na rejea.' : 'Enter verified account name and reference.',
+        message: translate("admin.restaurantPayoutVerifi.enterVerifiedAccountName", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -66,7 +67,7 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
         verifiedAccountName: verifiedName.trim(),
         verificationReference: verificationRef.trim(),
       });
-      showToast({ message: isSw ? 'Akaunti ya malipo imethibitishwa.' : 'Payout destination verified.', type: 'success' });
+      showToast({ message: translate("admin.restaurantPayoutVerifi.payoutDestinationVerified", isSw ? 'sw' : 'en'), type: 'success' });
       setActiveId(null);
       setMode(null);
       await load();
@@ -88,7 +89,7 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
       await PayoutsRepository.reviewDestination(destinationId, 'REJECTED', {
         reason: rejectReason.trim(),
       });
-      showToast({ message: isSw ? 'Akaunti imekataliwa.' : 'Payout destination rejected.', type: 'success' });
+      showToast({ message: translate("admin.restaurantPayoutVerifi.payoutDestinationRejected", isSw ? 'sw' : 'en'), type: 'success' });
       setActiveId(null);
       setMode(null);
       await load();
@@ -106,7 +107,7 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
     <View style={styles.wrap}>
       {destinations.length === 0 ? (
         <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>
-          {isSw ? 'Hakuna akaunti za malipo zilizosajiliwa.' : 'No payout destinations configured.'}
+          {translate("admin.restaurantPayoutVerifi.noPayoutDestinationsConfigured", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
         destinations.map((dest) => (
@@ -125,13 +126,13 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
                   style={[styles.btn, { backgroundColor: colors.success }]}
                   onPress={() => { setActiveId(dest.id); setMode('VERIFY'); setVerifiedName(dest.accountName || ''); }}
                 >
-                  <Text style={styles.btnText}>{isSw ? 'Thibitisha' : 'Verify'}</Text>
+                  <Text style={styles.btnText}>{translate("admin.restaurantPayoutVerifi.verify", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.btn, { backgroundColor: colors.danger }]}
                   onPress={() => { setActiveId(dest.id); setMode('REJECT'); setRejectReason(''); }}
                 >
-                  <Text style={styles.btnText}>{isSw ? 'Kataa' : 'Reject'}</Text>
+                  <Text style={styles.btnText}>{translate("admin.reviewDecision.reject", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -142,14 +143,14 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
                   style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
                   value={verifiedName}
                   onChangeText={setVerifiedName}
-                  placeholder={isSw ? 'Jina lililosajiliwa' : 'Verified account name'}
+                  placeholder={translate("admin.restaurantPayoutVerifi.verifiedAccountName", isSw ? 'sw' : 'en')}
                   placeholderTextColor={colors.inputPlaceholder}
                 />
                 <TextInput
                   style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
                   value={verificationRef}
                   onChangeText={setVerificationRef}
-                  placeholder={isSw ? 'Rejea ya uthibitisho' : 'Verification reference'}
+                  placeholder={translate("admin.restaurantPayoutVerifi.verificationReference", isSw ? 'sw' : 'en')}
                   placeholderTextColor={colors.inputPlaceholder}
                 />
                 <TouchableOpacity disabled={busy} style={[styles.btn, { backgroundColor: colors.primary }]} onPress={() => handleVerify(dest.id)}>

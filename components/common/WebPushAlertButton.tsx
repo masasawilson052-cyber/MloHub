@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { PwaService } from '../../services/pwa.service';
+import { translate } from '../../i18n/translate';
 
 interface WebPushAlertButtonProps {
   variant?: 'customer' | 'kitchen';
@@ -46,16 +47,14 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
       if (res.success) {
         setSubscribed(true);
         showToast({
-          message: isSw
-            ? 'Arifa za skrini iliyofungwa zimewashwa!'
-            : 'Background & lock-screen alerts enabled!',
+          message: translate("common.webPushAlertButton.backgroundLockScreenAlerts", isSw ? 'sw' : 'en'),
           type: 'success',
         });
       } else {
         showToast({
           message:
             res.error ||
-            (isSw ? 'Imeshindikana kuwasha arifa.' : 'Could not turn on browser alerts.'),
+            (translate("common.webPushAlertButton.couldNotTurnOn", isSw ? 'sw' : 'en')),
           type: 'error',
         });
       }
@@ -75,12 +74,8 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
         <Ionicons name="notifications-circle" size={18} color={colors.success} />
         <Text style={[styles.text, { color: colors.success }]}>
           {variant === 'kitchen'
-            ? isSw
-              ? 'Arifa za jikoni (hata skrini ikifungwa) zimewashwa'
-              : 'Kitchen background & lock-screen alerts active'
-            : isSw
-            ? 'Arifa za kivinjari zimewashwa'
-            : 'Browser push alerts active'}
+            ? translate("common.webPushAlertButton.kitchenBackgroundLockScreen", isSw ? 'sw' : 'en')
+            : translate("common.webPushAlertButton.browserPushAlertsActive", isSw ? 'sw' : 'en')}
         </Text>
       </View>
     );
@@ -92,18 +87,12 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
       <View style={styles.textCol}>
         <Text style={[styles.text, { color: colors.textPrimary }]}>
           {variant === 'kitchen'
-            ? isSw
-              ? 'Pata arifa za oda mpya hata skrini ikifungwa'
-              : 'Get new-order alerts even when screen is locked'
-            : isSw
-            ? 'Washa arifa za oda kwenye simu yako'
-            : 'Get instant order updates on your phone'}
+            ? translate("common.webPushAlertButton.getNewOrderAlerts", isSw ? 'sw' : 'en')
+            : translate("common.webPushAlertButton.getInstantOrderUpdates", isSw ? 'sw' : 'en')}
         </Text>
         {permission === 'denied' && (
           <Text style={[styles.sub, { color: colors.danger }]}>
-            {isSw
-              ? 'Ruhusa ya arifa imezuiwa kwenye Chrome. Ruhusu kwenye mipangilio ya tovuti.'
-              : 'Notifications are blocked in Chrome. Allow them in site settings.'}
+            {translate("common.webPushAlertButton.notificationsAreBlockedIn", isSw ? 'sw' : 'en')}
           </Text>
         )}
       </View>
@@ -119,7 +108,7 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
           <ActivityIndicator size="small" color={colors.onPrimary} />
         ) : (
           <Text style={[styles.btnText, { color: colors.onPrimary }]}>
-            {isSw ? 'Washa arifa' : 'Turn on alerts'}
+            {translate("common.webPushAlertButton.turnOnAlerts", isSw ? 'sw' : 'en')}
           </Text>
         )}
       </TouchableOpacity>

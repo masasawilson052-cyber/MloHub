@@ -17,6 +17,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface KitchenSoldOutModalProps {
   visible: boolean;
@@ -52,7 +53,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
       const rows = await MenuRepository.getBranchMenuItems(branchId);
       setOverrides(rows || []);
     } catch (e: any) {
-      setErrorMsg(e?.message || (isSw ? 'Imeshindikana kupakia menyu.' : 'Failed to load menu.'));
+      setErrorMsg(e?.message || (translate("restaurant.kitchenSoldOut.failedToLoadMenu", isSw ? 'sw' : 'en')));
     } finally {
       setLoading(false);
     }
@@ -101,7 +102,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
       await loadOverrides();
       if (onChanged) await onChanged();
     } catch (e: any) {
-      setErrorMsg(e?.message || (isSw ? 'Imeshindikana kusasisha hali.' : 'Failed to update status.'));
+      setErrorMsg(e?.message || (translate("restaurant.kitchenSoldOut.failedToUpdateStatus", isSw ? 'sw' : 'en')));
     } finally {
       setBusyItemId(null);
     }
@@ -116,7 +117,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <Ionicons name="ban-outline" size={20} color={colors.danger} />
-              <Text style={styles.title}>{isSw ? 'Vimeisha leo' : 'Sold out today'}</Text>
+              <Text style={styles.title}>{translate("restaurant.kitchenSoldOut.soldOutToday", isSw ? 'sw' : 'en')}</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
               <Ionicons name="close" size={20} color={colors.textSecondary} />
@@ -124,9 +125,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
           </View>
 
           <Text style={styles.subtitle}>
-            {isSw
-              ? 'Washa swichi kwa chakula kilichoisha leo. Kitarudi chenyewe kesho saa ya kufungua.'
-              : 'Toggle dishes sold out for today. They come back automatically at next opening.'}
+            {translate("restaurant.kitchenSoldOut.toggleDishesSoldOut", isSw ? 'sw' : 'en')}
           </Text>
 
           {errorMsg && (
@@ -153,12 +152,8 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
                       </Text>
                       <Text style={styles.itemStatus}>
                         {soldOut
-                          ? isSw
-                            ? 'Imeisha leo'
-                            : 'Sold out today'
-                          : isSw
-                          ? 'Inapatikana'
-                          : 'Available'}
+                          ? translate("restaurant.kitchenSoldOut.soldOutToday2", isSw ? 'sw' : 'en')
+                          : translate("restaurant.kitchenSoldOut.available", isSw ? 'sw' : 'en')}
                       </Text>
                     </View>
                     {isBusy ? (

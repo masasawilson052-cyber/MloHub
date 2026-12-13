@@ -182,17 +182,25 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   // --------------------------------------------------------------------------
   console.log('\n--- Scenario 4: Unpaid Orders Cannot Be Accepted ---');
 
+  const { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } = require('../i18n/translate');
+  const areaEnAll = Object.values(AREA_TRANSLATIONS_EN).join('\n');
+  const areaSwAll = Object.values(AREA_TRANSLATIONS_SW).join('\n');
+
   assert(
-    incomingOrdersSource.includes("Waiting for customer payment. You can't accept this order yet."),
+    incomingOrdersSource.includes("Waiting for customer payment. You can't accept this order yet.") ||
+      (incomingOrdersSource.includes('waitingForCustomerPayment') &&
+        areaEnAll.includes("Waiting for customer payment. You can't accept this order yet.")),
     '4.1: Displays explicit English warning for unpaid incoming orders'
   );
   assert(
-    incomingOrdersSource.includes("Inasubiri malipo ya mteja. Huwezi kukubali oda hii bado."),
+    incomingOrdersSource.includes("Inasubiri malipo ya mteja. Huwezi kukubali oda hii bado.") ||
+      (incomingOrdersSource.includes('waitingForCustomerPayment') &&
+        areaSwAll.includes("Inasubiri malipo ya mteja. Huwezi kukubali oda hii bado.")),
     '4.2: Displays explicit Swahili warning for unpaid incoming orders'
   );
 
   // Verify accept button is ONLY rendered when order.paymentStatus === 'SUCCESS'
-  const paidBranchRegex = /order\.paymentStatus === 'SUCCESS'\s*\?\s*\([\s\S]*?Accept & Set Prep Time[\s\S]*?\)\s*:\s*\(/;
+  const paidBranchRegex = /order\.paymentStatus === 'SUCCESS'\s*\?\s*\([\s\S]*?(?:Accept & Set Prep Time|acceptSetPrepTime)[\s\S]*?\)\s*:\s*\(/;
   assert(
     paidBranchRegex.test(incomingOrdersSource),
     '4.3: "Accept & Set Prep Time" button is strictly conditioned on paymentStatus === SUCCESS'

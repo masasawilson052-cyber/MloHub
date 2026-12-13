@@ -4,6 +4,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
+import { translate } from '../../i18n/translate';
 
 export interface ProgressBarProps {
   currentStep: 1 | 2 | 3;
@@ -33,7 +34,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep, language 
       </View>
       <View style={styles.labelRow}>
         <Text style={[styles.stepBadge, { color: colors.primary }]}>
-          {language === 'sw' ? `Hatua ya ${currentStep} kati ya 3` : `Step ${currentStep} of 3`}
+          {translate("customer.progress.stepOf3", language, { v0: currentStep })}
         </Text>
         <Text style={[styles.stepTitle, { color: colors.text }]}>{title}</Text>
       </View>

@@ -9,6 +9,7 @@ import {
   RefundResponsibility,
 } from '../../../types/domain';
 import { formatTzs } from '../../../config/platformFees';
+import { translate } from '../../../i18n/translate';
 
 interface RefundActionModalsProps {
   selectedRefund: RefundRequest | null;
@@ -55,7 +56,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
         <View style={styles.backdrop}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Idhinisha Marejesho' : 'Approve Refund Request'}
+              {translate("admin.refundActionModals.approveRefundRequest", isSw ? 'sw' : 'en')}
             </Text>
             {selectedRefund && (
               <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>
@@ -96,7 +97,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
         <View style={styles.backdrop}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Tatua Mgogoro wa Kifedha' : 'Resolve Financial Dispute'}
+              {translate("admin.refundActionModals.resolveFinancialDispute", isSw ? 'sw' : 'en')}
             </Text>
             <View style={styles.chipRow}>
               {(['RESOLVED_CUSTOMER', 'RESOLVED_MERCHANT', 'CLOSED'] as FinancialDisputeStatus[]).map((st) => (
@@ -114,7 +115,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
               value={resolutionExplanation}
               onChangeText={onChangeExplanation}
               multiline
-              placeholder={isSw ? 'Maelezo ya uamuzi (angalau herufi 10)...' : 'Resolution explanation (min 10 chars)...'}
+              placeholder={translate("admin.refundActionModals.resolutionExplanationMin10", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.inputPlaceholder}
             />
             <View style={styles.actions}>

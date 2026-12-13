@@ -13,6 +13,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { isLargePriceChange } from '../../../hooks/useOpenShopChecklist';
+import { translate } from '../../../i18n/translate';
 
 export interface OpenShopDishRow {
   id: string;
@@ -73,9 +74,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
       const parsed = Number.parseInt(raw, 10);
       if (!Number.isFinite(parsed) || parsed <= 0) {
         setValidationError(
-          language === 'sw'
-            ? `Weka bei halali kwa "${dish.name}".`
-            : `Enter a valid price for "${dish.name}".`
+          translate("restaurant.openShopPricesStep.enterAValidPrice", language, { v0: dish.name })
         );
         return;
       }
@@ -111,9 +110,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.hint}>
-        {language === 'sw'
-          ? 'Kagua bei za menyu ya leo. Gusa bei yoyote ili kuirekebisha haraka kabla ya kufungua duka.'
-          : 'Review today’s menu prices. Tap any price to adjust inline before opening.'}
+        {translate("restaurant.openShopPricesStep.reviewTodaySMenu", language)}
       </Text>
 
       {pendingLargeChanges && (
@@ -121,14 +118,12 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
           <View style={styles.confirmHeader}>
             <Ionicons name="warning" size={20} color={colors.warning} />
             <Text style={styles.confirmTitle}>
-              {language === 'sw' ? 'Una uhakika na mabadiliko haya makubwa?' : 'Confirm large price change'}
+              {translate("restaurant.openShopPricesStep.confirmLargePriceChange", language)}
             </Text>
           </View>
           {pendingLargeChanges.map((entry) => (
             <Text key={entry.id} style={styles.confirmLine}>
-              {language === 'sw'
-                ? `Una uhakika? ${entry.name}: ${entry.oldPrice.toLocaleString()} -> ${entry.newPrice.toLocaleString()} TZS`
-                : `Are you sure? ${entry.name}: ${entry.oldPrice.toLocaleString()} -> ${entry.newPrice.toLocaleString()} TZS`}
+              {translate("restaurant.openShopPricesStep.areYouSureTzs", language, { v0: entry.name, v1: entry.oldPrice.toLocaleString(), v2: entry.newPrice.toLocaleString() })}
             </Text>
           ))}
           <View style={styles.confirmActions}>
@@ -141,7 +136,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
               disabled={isSaving}
             >
               <Text style={styles.secondaryBtnText}>
-                {language === 'sw' ? 'Rudi urekebishe' : 'Go back'}
+                {translate("restaurant.openShopPricesStep.goBack", language)}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -152,7 +147,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
               disabled={isSaving}
             >
               <Text style={styles.primarySmallBtnText}>
-                {language === 'sw' ? 'Ndiyo, hifadhi' : 'Yes, save'}
+                {translate("restaurant.openShopPricesStep.yesSave", language)}
               </Text>
             </TouchableOpacity>
           </View>
@@ -179,9 +174,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
                 </Text>
                 {isEdited && (
                   <Text style={styles.editedNote}>
-                    {language === 'sw'
-                      ? `Awali: TZS ${dish.currentPriceTzs.toLocaleString()}`
-                      : `Was: TZS ${dish.currentPriceTzs.toLocaleString()}`}
+                    {translate("restaurant.openShopPricesStep.wasTzs", language, { v0: dish.currentPriceTzs.toLocaleString() })}
                   </Text>
                 )}
               </View>
@@ -215,7 +208,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
           <>
             <Ionicons name="checkmark-circle" size={20} color={colors.onPrimary} />
             <Text style={styles.primaryBtnText}>
-              {language === 'sw' ? 'Bei ni sahihi' : 'Prices are correct'}
+              {translate("restaurant.openShopPricesStep.pricesAreCorrect", language)}
             </Text>
           </>
         )}

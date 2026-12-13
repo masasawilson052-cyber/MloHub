@@ -9,6 +9,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
 import { Shadows } from '../../../theme/shadows';
+import { translate } from '../../../i18n/translate';
 
 export interface DailySummaryCardProps {
   summary: RestaurantDailyPerformance | null;
@@ -17,11 +18,11 @@ export interface DailySummaryCardProps {
 
 function formatAcceptSeconds(seconds: number | null, isSw: boolean): string {
   if (seconds === null || !Number.isFinite(seconds)) return '—';
-  if (seconds < 60) return isSw ? `sek ${Math.round(seconds)}` : `${Math.round(seconds)}s`;
+  if (seconds < 60) return translate("restaurant.dailySummary.s", isSw ? 'sw' : 'en', { v0: Math.round(seconds) });
   const mins = Math.floor(seconds / 60);
   const rem = Math.round(seconds % 60);
-  if (rem === 0) return isSw ? `dak ${mins}` : `${mins}m`;
-  return isSw ? `dak ${mins} sek ${rem}` : `${mins}m ${rem}s`;
+  if (rem === 0) return translate("restaurant.dailySummary.m", isSw ? 'sw' : 'en', { v0: mins });
+  return translate("restaurant.dailySummary.mS", isSw ? 'sw' : 'en', { v0: mins, v1: rem });
 }
 
 export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({ summary, language }) => {

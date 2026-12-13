@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { translate } from '../../i18n/translate';
 
 interface UsersManagerProps {
   users: UserEntity[];
@@ -55,7 +56,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
         style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
         value={searchQuery}
         onChangeText={setSearchQuery}
-        placeholder={isSw ? 'Tafuta mtumiaji...' : 'Search user by name, email or phone...'}
+        placeholder={translate("admin.usersManager.searchUserByName", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.inputPlaceholder}
       />
       <View style={styles.chipRow}>
@@ -82,7 +83,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
               {onToggleSuspendUser && (
                 <TouchableOpacity onPress={() => setConfirmUser({ user: u, suspend: !isSuspended })}>
                   <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: 12.5, fontWeight: '800' }}>
-                    {isSuspended ? (isSw ? 'Washa' : 'Reactivate') : (isSw ? 'Sitisha' : 'Suspend')}
+                    {isSuspended ? (translate("admin.usersManager.reactivate", isSw ? 'sw' : 'en')) : (translate("admin.restaurantAction.suspend", isSw ? 'sw' : 'en'))}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -93,7 +94,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
 
       <ConfirmSheet
         visible={Boolean(confirmUser)}
-        title={confirmUser?.suspend ? (isSw ? 'Sitisha Mtumiaji?' : 'Suspend User?') : (isSw ? 'Washa Mtumiaji?' : 'Reactivate User?')}
+        title={confirmUser?.suspend ? (translate("admin.usersManager.suspendUser", isSw ? 'sw' : 'en')) : (translate("admin.usersManager.reactivateUser", isSw ? 'sw' : 'en'))}
         message={confirmUser ? `${confirmUser.user.fullName || confirmUser.user.email}` : ''}
         confirmLabel={t('adminConfirm')}
         cancelLabel={t('adminCancel')}

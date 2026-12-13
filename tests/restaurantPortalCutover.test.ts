@@ -259,7 +259,8 @@ export async function runRestaurantPortalCutoverTests(): Promise<{ passed: numbe
   // C. Empty payment rows produce empty financial state
   record(
     earningsCompContent.includes('No payment activity yet.') ||
-    earningsCompContent.includes('portalNoPaymentActivity'),
+    earningsCompContent.includes('portalNoPaymentActivity') ||
+    earningsCompContent.includes('noPaymentActivityYet'),
     'Criterion C: Empty payment rows produce honest empty financial state'
   );
 

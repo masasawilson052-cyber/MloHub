@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { formatDarTime } from '../../utils/openingStatus';
 import { formatTzs } from '../../utils/formatters';
 import type { CustomerOrderRefundTimeline } from '../../types/moneyControl';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   refund: CustomerOrderRefundTimeline | null;
@@ -34,21 +35,21 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
   const steps = [
     {
       key: 'requested',
-      label: isSw ? 'Imeombwa' : 'Requested',
+      label: translate("customer.refundTimeline.requested", isSw ? 'sw' : 'en'),
       time: formatDarTime(refund?.requestedAt),
       done: true,
       active: !isFailed && rank === 0,
     },
     {
       key: 'approved',
-      label: isSw ? 'Imeidhinishwa' : 'Approved',
+      label: translate("customer.refundTimeline.approved", isSw ? 'sw' : 'en'),
       time: formatDarTime(refund?.approvedAt),
       done: !isFailed && rank >= 1,
       active: !isFailed && rank === 1,
     },
     {
       key: 'sent',
-      label: isSw ? 'Imetumwa kwa mtoa huduma' : 'Sent to provider',
+      label: translate("customer.refundTimeline.sentToProvider", isSw ? 'sw' : 'en'),
       time: formatDarTime(refund?.sentToProviderAt),
       done: !isFailed && rank >= 2,
       active: !isFailed && rank === 2,
@@ -56,8 +57,8 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
     {
       key: 'confirmed',
       label: isFailed
-        ? isSw ? 'Imeshindikana — timu yetu inashughulikia' : 'Failed — our team is resolving'
-        : isSw ? 'Imethibitishwa na mtoa huduma' : 'Confirmed by provider',
+        ? translate("customer.refundTimeline.failedOurTeamIs", isSw ? 'sw' : 'en')
+        : translate("customer.refundTimeline.confirmedByProvider", isSw ? 'sw' : 'en'),
       time: formatDarTime(refund?.confirmedAt),
       done: isConfirmed,
       active: isConfirmed || isFailed,
@@ -66,16 +67,10 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
   ];
 
   const plainNote = isConfirmed
-    ? isSw
-      ? `Pesa yako imethibitishwa na kutumwa.${refund?.providerRefundReference ? ` Kumb: ${refund.providerRefundReference}` : ''}`
-      : `Your money has been confirmed and sent.${refund?.providerRefundReference ? ` Ref: ${refund.providerRefundReference}` : ''}`
+    ? translate("customer.refundTimeline.yourMoneyHasBeen", isSw ? 'sw' : 'en', { v0: refund?.providerRefundReference ? ` Kumb: ${refund.providerRefundReference}` : '', v1: refund?.providerRefundReference ? ` Ref: ${refund.providerRefundReference}` : '' })
     : isFailed
-    ? isSw
-      ? 'Rejesho lilishindikana. Timu ya MloHub itawasiliana nawe kutuma pesa kwenye namba yako.'
-      : 'The refund failed to deliver. MloHub support is working to resend your money.'
-    : isSw
-    ? `Kawaida pesa hufika ndani ya saa ${etaHours}. Utapokea SMS ikithibitishwa.`
-    : `Usually arrives within ${etaHours} hours. You will receive an SMS once confirmed.`;
+    ? translate("customer.refundTimeline.theRefundFailedTo", isSw ? 'sw' : 'en')
+    : translate("customer.refundTimeline.usuallyArrivesWithinHours", isSw ? 'sw' : 'en', { v0: etaHours });
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -83,7 +78,7 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
         <View style={styles.titleRow}>
           <Ionicons name="card-outline" size={16} color={colors.primary} />
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {isSw ? 'Ufuatiliaji wa Rejesho' : 'Refund Tracking'}
+            {translate("customer.refundTimeline.refundTracking", isSw ? 'sw' : 'en')}
           </Text>
         </View>
         <Text style={[styles.amount, { color: colors.primary }]}>{formatTzs(amountTzs)}</Text>

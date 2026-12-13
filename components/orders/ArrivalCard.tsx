@@ -13,6 +13,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { SupportContactInfo } from '../../types/platformSwitches';
 import { SupportTicketModal } from '../common/SupportTicketModal';
+import { translate } from '../../i18n/translate';
 
 export interface ArrivalCardProps {
   order: Order;
@@ -102,9 +103,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     if (supportWhatsApp) {
       const cleanPhone = supportWhatsApp.replace(/[^0-9]/g, '');
       const msg = encodeURIComponent(
-        language === 'sw'
-          ? `Habari, nahitaji msaada kuhusu agizo namba ${order.orderNumber}.`
-          : `Hello, I need help regarding order ${order.orderNumber}.`
+        translate("customer.arrival.helloINeedHelp", language, { v0: order.orderNumber })
       );
       Linking.openURL(`https://wa.me/${cleanPhone}?text=${msg}`);
       return;
@@ -145,7 +144,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
           {onOpenHelp ? (
             <TouchableOpacity style={styles.helpBtn} onPress={() => onOpenHelp(order)} activeOpacity={0.8}>
               <Ionicons name="help-buoy-outline" size={15} color={colors.textPrimary} />
-              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (language === 'sw' ? 'Pata Msaada' : 'Get Help')}</Text>
+              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (translate("customer.arrival.getHelp", language))}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.helpBtn} onPress={handleHelp} activeOpacity={0.8}>
@@ -154,7 +153,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
                 size={15}
                 color={colors.textPrimary}
               />
-              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (language === 'sw' ? 'Pata Msaada' : 'Get Help')}</Text>
+              <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (translate("customer.arrival.getHelp", language))}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -180,9 +179,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     diffMinutes > 0
       ? t('trackingInMinutes').replace('{min}', String(diffMinutes))
       : diffMinutes === 0
-      ? language === 'sw'
-        ? 'sasa hivi'
-        : 'any moment'
+      ? translate("customer.arrival.anyMoment", language)
       : '';
 
   return (

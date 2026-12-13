@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { PublicPlatformSwitches } from '../../types/platformSwitches';
+import { translate } from '../../i18n/translate';
 
 export const PlatformBanner: React.FC = () => {
   const { language } = useLanguage();
@@ -36,16 +38,11 @@ export const PlatformBanner: React.FC = () => {
     ? isSw
       ? switches.customerBanner.textSw || switches.customerBanner.textEn
       : switches.customerBanner.textEn || switches.customerBanner.textSw
-    : isSw
-    ? 'Oda mpya zimesimamishwa kwa muda mfupi. Tafadhali jaribu tena baadaye.'
-    : 'New orders are temporarily paused across MloHub. Please try again shortly.';
+    : translate("common.platformBanner.newOrdersAreTemporarily", isSw ? 'sw' : 'en');
 
   const endsLabel =
     hasBanner && switches.customerBanner.endsAt
-      ? new Date(switches.customerBanner.endsAt).toLocaleTimeString(isSw ? 'sw-TZ' : 'en-TZ', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+      ? formatTimeOnly(switches.customerBanner.endsAt, 'en')
       : null;
 
   const bg = isPaused ? colors.dangerSoft : colors.warningSoft;
@@ -62,7 +59,7 @@ export const PlatformBanner: React.FC = () => {
         <Text style={[styles.text, { color: colors.textPrimary }]}>{message}</Text>
         {endsLabel && (
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            {isSw ? `Hadi saa ${endsLabel}` : `Until ${endsLabel}`}
+            {translate("common.platformBanner.until", isSw ? 'sw' : 'en', { v0: endsLabel })}
           </Text>
         )}
       </View>

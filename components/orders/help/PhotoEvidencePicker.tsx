@@ -6,6 +6,7 @@ import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { StorageService } from '../../../services/StorageService';
+import { translate } from '../../../i18n/translate';
 
 export interface PhotoEvidencePickerProps {
   userId: string;
@@ -48,7 +49,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
 
       onPhotoUploaded(res.storagePath);
     } catch (err: any) {
-      setErrorMessage(err.message || (language === 'sw' ? 'Imeshindwa kupakia picha' : 'Photo upload failed'));
+      setErrorMessage(err.message || (translate("customer.photoEvidencePicker.photoUploadFailed", language)));
       setPreviewUri(null);
     } finally {
       setIsUploading(false);
@@ -64,12 +65,10 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
   return (
     <View style={styles.container}>
       <Text style={[styles.title, { color: colors.text }]}>
-        {language === 'sw' ? 'Picha ya ushahidi (Hiari):' : 'Photo evidence (Optional):'}
+        {translate("customer.photoEvidencePicker.photoEvidenceOptional", language)}
       </Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-        {language === 'sw'
-          ? 'Picha husaidia mkahawa na MloHub kushughulikia haraka (Chini ya MB 2)'
-          : 'Helps restaurant and support resolve faster (Under 2 MB)'}
+        {translate("customer.photoEvidencePicker.helpsRestaurantAndSupport", language)}
       </Text>
 
       {previewUri || photoPath ? (
@@ -80,7 +79,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
             <View style={[styles.placeholderPreview, { backgroundColor: `${colors.primary}15` }]}>
               <Ionicons name="image-outline" size={32} color={colors.primary} />
               <Text style={[styles.uploadedText, { color: colors.text }]}>
-                {language === 'sw' ? 'Picha imepakiwa' : 'Photo attached'}
+                {translate("customer.photoEvidencePicker.photoAttached", language)}
               </Text>
             </View>
           )}
@@ -114,7 +113,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
                 <Ionicons name="camera-outline" size={24} color={colors.primary} />
               </View>
               <Text style={[styles.uploadText, { color: colors.primary }]}>
-                {language === 'sw' ? 'Pakia Picha ya Ushahidi' : 'Upload Evidence Photo'}
+                {translate("customer.photoEvidencePicker.uploadEvidencePhoto", language)}
               </Text>
               <Text style={[styles.formatText, { color: colors.textSecondary }]}>
                 JPG, PNG au WEBP

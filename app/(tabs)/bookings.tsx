@@ -24,6 +24,7 @@ import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
 import { BookingCard } from '../../components/bookings';
 import { ReservationRepository } from '../../repositories/reservations.repository';
 import { useAuth } from '../../context/AuthContext';
+import { translate } from '../../i18n/translate';
 
 type BookingStatusTab = 'UPCOMING' | 'PAST' | 'CANCELLED';
 
@@ -96,12 +97,8 @@ export default function BookingsScreen() {
       await cancelReservation(cancelModalBooking.id);
       setNoticeMessage(
         wasPaid
-          ? language === 'sw'
-            ? 'Uhifadhi umesitishwa. Marejesho ya amana yatakaguliwa.'
-            : 'Reservation cancelled. Deposit refund will be reviewed.'
-          : language === 'sw'
-          ? 'Uhifadhi wako umesitishwa kikamilifu.'
-          : 'Your reservation was cancelled successfully.'
+          ? translate("customer.bookings.reservationCancelledDepositRefund", language)
+          : translate("customer.bookings.yourReservationWasCancelled", language)
       );
     } catch (err: any) {
       setNoticeMessage(err?.message || 'Failed to cancel reservation');
@@ -117,10 +114,10 @@ export default function BookingsScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.text }]}>
-            {language === 'sw' ? 'Nafasi za Meza' : 'Table Bookings'}
+            {translate("customer.bookings.tableBookings", language)}
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {language === 'sw' ? 'Dhibiti nafasi zako za meza zilizothibitishwa migahawani' : 'Manage your dining reservations and table bookings'}
+            {translate("customer.bookings.manageYourDiningReservations", language)}
           </Text>
         </View>
 
@@ -130,10 +127,10 @@ export default function BookingsScreen() {
             const isSelected = activeTab === tabKey;
             const tabTitle =
               tabKey === 'UPCOMING'
-                ? language === 'sw' ? 'Zinazokuja' : 'Upcoming'
+                ? translate("customer.bookings.upcoming", language)
                 : tabKey === 'PAST'
-                ? language === 'sw' ? 'Zilizopita' : 'Past'
-                : language === 'sw' ? 'Zilizositishwa' : 'Cancelled';
+                ? translate("customer.bookings.past", language)
+                : translate("customer.bookings.cancelled", language);
             return (
               <TouchableOpacity
                 key={tabKey}
@@ -167,17 +164,17 @@ export default function BookingsScreen() {
           emptyIcon="calendar-outline"
           emptyTitle={
             activeTab === 'UPCOMING'
-              ? language === 'sw' ? 'Hakuna nafasi inayokuja' : 'No upcoming reservations'
+              ? translate("customer.bookings.noUpcomingReservations", language)
               : activeTab === 'PAST'
-              ? language === 'sw' ? 'Hakuna historia ya meza' : 'No past reservations'
-              : language === 'sw' ? 'Hakuna meza zilizositishwa' : 'No cancelled reservations'
+              ? translate("customer.bookings.noPastReservations", language)
+              : translate("customer.bookings.noCancelledReservations", language)
           }
           emptyMessage={
             activeTab === 'UPCOMING'
-              ? language === 'sw' ? 'Huna nafasi ya meza iliyohifadhiwa. Weka meza sasa.' : 'Book a table for your next meal or special occasion.'
-              : language === 'sw' ? 'Historia yako ya meza zilizopita itaonekana hapa.' : 'Your completed dining table history will be listed here.'
+              ? translate("customer.bookings.bookATableFor", language)
+              : translate("customer.bookings.yourCompletedDiningTable", language)
           }
-          emptyActionTitle={language === 'sw' ? 'Weka Meza Sasa' : 'Book a Table'}
+          emptyActionTitle={translate("customer.bookings.bookATable", language)}
           onEmptyAction={() => {
             if (bookableRestaurants.length > 0) setSelectedRestaurant(bookableRestaurants[0]);
           }}
@@ -198,7 +195,7 @@ export default function BookingsScreen() {
         {/* Book Nearby Restaurants Section */}
         <View style={styles.nearbySection}>
           <Text style={[styles.nearbyHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Weka Meza Kwenye Migahawa Hii' : 'Book a Table Nearby'}
+            {translate("customer.bookings.bookATableNearby", language)}
           </Text>
           <View style={styles.restaurantList}>
             {bookableRestaurants.slice(0, 6).map((r) => (
@@ -211,7 +208,7 @@ export default function BookingsScreen() {
                   style={[styles.bookBtn, { backgroundColor: colors.primary }]}
                   onPress={() => setSelectedRestaurant(r)}
                 >
-                  <Text style={[styles.bookBtnText, { color: colors.textInverse }]}>{language === 'sw' ? 'Weka Meza' : 'Book Table'}</Text>
+                  <Text style={[styles.bookBtnText, { color: colors.textInverse }]}>{translate("customer.bookings.bookTable", language)}</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -222,18 +219,14 @@ export default function BookingsScreen() {
       {/* Cross-Platform Confirm Cancellation Sheet */}
       <ConfirmSheet
         visible={cancelModalBooking !== null}
-        title={language === 'sw' ? 'Sitisha Uhifadhi wa Meza' : 'Cancel Reservation'}
+        title={translate("customer.bookings.cancelReservation", language)}
         message={
           cancelModalBooking?.isDepositPaid
-            ? language === 'sw'
-              ? 'Je, una uhakika unataka kusitisha uhifadhi huu? Amana uliyolipa itakaguliwa kwa marejesho.'
-              : 'Are you sure you want to cancel? Your paid deposit will be submitted for refund review.'
-            : language === 'sw'
-            ? 'Je, una uhakika unataka kusitisha uhifadhi huu wa meza?'
-            : 'Are you sure you want to cancel this reservation?'
+            ? translate("customer.bookings.areYouSureYou", language)
+            : translate("customer.bookings.areYouSureYou2", language)
         }
-        confirmLabel={language === 'sw' ? 'Ndio, Sitisha' : 'Yes, Cancel'}
-        cancelLabel={language === 'sw' ? 'Baki Nayo' : 'Keep'}
+        confirmLabel={translate("customer.bookings.yesCancel", language)}
+        cancelLabel={translate("customer.bookings.keep", language)}
         confirmVariant="danger"
         isLoading={isCancelling}
         onConfirm={handleConfirmCancel}
@@ -254,14 +247,14 @@ export default function BookingsScreen() {
           onClose={() => setPaymentBooking(null)}
           onPaymentSuccess={() => {
             setPaymentBooking(null);
-            setNoticeMessage(language === 'sw' ? 'Amana imelipwa kikamilifu!' : 'Deposit paid successfully!');
+            setNoticeMessage(translate("customer.bookings.depositPaidSuccessfully", language));
           }}
           restaurantName={paymentBooking.restaurantName || 'Restaurant'}
           restaurantId={paymentBooking.restaurantId}
           reservationId={paymentBooking.id}
           amountTzs={paymentBooking.depositAmountTzs || 0}
           paymentTypeOverride="RESERVATION_DEPOSIT_50"
-          title={language === 'sw' ? 'Lipa Amana ya Meza' : 'Table Reservation Deposit'}
+          title={translate("customer.bookings.tableReservationDeposit", language)}
         />
       )}
     </SafeAreaView>

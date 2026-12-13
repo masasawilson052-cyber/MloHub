@@ -24,6 +24,7 @@ import { BranchLocationPickerModal } from './BranchLocationPickerModal';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -114,15 +115,15 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
     const trimmedPhone = phone.trim();
 
     if (!trimmedName) {
-      setErrorMsg(language === 'sw' ? 'Jina la tawi linahitajika.' : 'Branch name is required.');
+      setErrorMsg(translate("restaurant.branchManager.branchNameIsRequired", language));
       return;
     }
     if (!trimmedAddress) {
-      setErrorMsg(language === 'sw' ? 'Anuani ya mtaa inahitajika.' : 'Street address is required.');
+      setErrorMsg(translate("restaurant.branchManager.streetAddressIsRequired", language));
       return;
     }
     if (!trimmedPhone) {
-      setErrorMsg(language === 'sw' ? 'Nambari ya simu inahitajika.' : 'Contact phone is required.');
+      setErrorMsg(translate("restaurant.branchManager.contactPhoneIsRequired", language));
       return;
     }
 
@@ -130,11 +131,11 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
     const longitude = lngStr.trim() ? parseFloat(lngStr.trim()) : undefined;
 
     if (latStr.trim() && isNaN(latitude as number)) {
-      setErrorMsg(language === 'sw' ? 'Latitude si sahihi.' : 'Invalid latitude value.');
+      setErrorMsg(translate("restaurant.branchManager.invalidLatitudeValue", language));
       return;
     }
     if (lngStr.trim() && isNaN(longitude as number)) {
-      setErrorMsg(language === 'sw' ? 'Longitude si sahihi.' : 'Invalid longitude value.');
+      setErrorMsg(translate("restaurant.branchManager.invalidLongitudeValue", language));
       return;
     }
 
@@ -173,7 +174,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
       await onBranchUpdated();
     } catch (err: any) {
       console.error('[BranchManager] Save error:', err);
-      setErrorMsg(err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi tawi.' : 'Failed to save branch.'));
+      setErrorMsg(err?.message || (translate("restaurant.branchManager.failedToSaveBranch", language)));
     } finally {
       setIsSaving(false);
     }
@@ -184,18 +185,16 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
       <View style={styles.headerRow}>
         <View style={styles.titleWrap}>
           <Text style={styles.title}>
-            {language === 'sw' ? 'Matawi ya Mgahawa' : 'Restaurant Branches'}
+            {translate("restaurant.branchManager.restaurantBranches", language)}
           </Text>
           <Text style={styles.subtitle}>
-            {language === 'sw'
-              ? 'Tawi linahitajika ili menyu ionekane na wateja waweze kuagiza.'
-              : 'At least one active branch is required for food discovery and online orders.'}
+            {translate("restaurant.branchManager.atLeastOneActive", language)}
           </Text>
         </View>
         <TouchableOpacity style={styles.addBtn} onPress={openAddModal} activeOpacity={0.8}>
           <Ionicons name="add" size={18} color={colors.white} />
           <Text style={styles.addBtnText}>
-            {language === 'sw' ? 'Ongeza Tawi' : 'Add Branch'}
+            {translate("restaurant.branchManager.addBranch", language)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -204,12 +203,10 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
         <View style={styles.emptyCard}>
           <Ionicons name="business-outline" size={36} color={colors.textMuted} style={{ marginBottom: Spacing.sm }} />
           <Text style={styles.emptyTitle}>
-            {language === 'sw' ? 'Hakuna tawi lililoongezwa bado' : 'No branches added yet'}
+            {translate("restaurant.branchManager.noBranchesAddedYet", language)}
           </Text>
           <Text style={styles.emptyDesc}>
-            {language === 'sw'
-              ? 'Bofya kitufe cha "Ongeza Tawi" hapo juu ili kusanidi eneo lako la biashara na kuanza kupokea oda.'
-              : 'Click "+ Add Branch" to configure your operating location and enable food discovery.'}
+            {translate("restaurant.branchManager.clickAddBranchTo", language)}
           </Text>
         </View>
       ) : (
@@ -222,8 +219,8 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                   <View style={[styles.statusBadge, b.isActive ? styles.statusActive : styles.statusInactive]}>
                     <Text style={[styles.statusText, b.isActive ? styles.statusTextActive : styles.statusTextInactive]}>
                       {b.isActive
-                        ? (language === 'sw' ? 'Inafanya Kazi' : 'Active')
-                        : (language === 'sw' ? 'Imefungwa' : 'Inactive')}
+                        ? (translate("restaurant.branchManager.active", language))
+                        : (translate("restaurant.branchManager.inactive", language))}
                     </Text>
                   </View>
                 </View>
@@ -234,7 +231,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                 >
                   <Ionicons name="pencil" size={16} color={colors.primary} />
                   <Text style={styles.editBtnText}>
-                    {language === 'sw' ? 'Hariri' : 'Edit'}
+                    {translate("restaurant.branchManager.edit", language)}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -273,8 +270,8 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
                 {editingBranch
-                  ? (language === 'sw' ? 'Hariri Tawi' : 'Edit Branch')
-                  : (language === 'sw' ? 'Ongeza Tawi Jipya' : 'Add New Branch')}
+                  ? (translate("restaurant.branchManager.editBranch", language))
+                  : (translate("restaurant.branchManager.addNewBranch", language))}
               </Text>
               <TouchableOpacity onPress={() => setIsModalOpen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Ionicons name="close" size={22} color={colors.brandInk} />
@@ -308,20 +305,20 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               >
                 <Ionicons name="map-outline" size={18} color="#1d6637" />
                 <Text style={{ fontSize: 13, fontWeight: '700', color: '#1d6637' }}>
-                  {language === 'sw' ? 'Chagua Eneo kwenye Ramani na Vituo (Presets)' : 'Pick Location from Map & Presets'}
+                  {translate("restaurant.branchManager.pickLocationFromMap", language)}
                 </Text>
               </TouchableOpacity>
 
               {/* Branch Name */}
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
-                  {language === 'sw' ? 'Jina la Tawi *' : 'Branch Name *'}
+                  {translate("restaurant.branchManager.branchName", language)}
                 </Text>
                 <TextInput
                   style={styles.input}
                   value={name}
                   onChangeText={setName}
-                  placeholder={language === 'sw' ? 'Mf. Tawi Kuu - Sinza' : 'e.g. Main Branch - Sinza'}
+                  placeholder={translate("restaurant.branchManager.eGMainBranch", language)}
                   placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
@@ -330,7 +327,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               <View style={styles.fieldRow}>
                 <View style={[styles.fieldGroup, { flex: 1, marginRight: Spacing.sm }]}>
                   <Text style={styles.fieldLabel}>
-                    {language === 'sw' ? 'Mkoa' : 'Region'}
+                    {translate("restaurant.branchManager.region", language)}
                   </Text>
                   <TextInput
                     style={styles.input}
@@ -343,7 +340,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
 
                 <View style={[styles.fieldGroup, { flex: 1 }]}>
                   <Text style={styles.fieldLabel}>
-                    {language === 'sw' ? 'Wilaya' : 'District'}
+                    {translate("restaurant.branchManager.district", language)}
                   </Text>
                   <TextInput
                     style={styles.input}
@@ -358,13 +355,13 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               {/* Ward / Neighborhood */}
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
-                  {language === 'sw' ? 'Kata / Eneo (Ward)' : 'Ward / Neighborhood'}
+                  {translate("restaurant.branchManager.wardNeighborhood", language)}
                 </Text>
                 <TextInput
                   style={styles.input}
                   value={ward}
                   onChangeText={setWard}
-                  placeholder={language === 'sw' ? 'Mf. Sinza, Mikocheni, n.k.' : 'e.g. Sinza, Mikocheni, etc.'}
+                  placeholder={translate("restaurant.branchManager.eGSinzaMikocheni", language)}
                   placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
@@ -372,13 +369,13 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               {/* Street Address */}
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
-                  {language === 'sw' ? 'Anuani ya Mtaa *' : 'Street Address *'}
+                  {translate("restaurant.branchManager.streetAddress", language)}
                 </Text>
                 <TextInput
                   style={styles.input}
                   value={address}
                   onChangeText={setAddress}
-                  placeholder={language === 'sw' ? 'Mf. Shekilango Road, Plot 14' : 'e.g. Shekilango Road, Plot 14'}
+                  placeholder={translate("restaurant.branchManager.eGShekilangoRoad", language)}
                   placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
@@ -386,7 +383,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               {/* Contact Phone */}
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
-                  {language === 'sw' ? 'Nambari ya Simu ya Tawi *' : 'Branch Contact Phone *'}
+                  {translate("restaurant.branchManager.branchContactPhone", language)}
                 </Text>
                 <TextInput
                   style={styles.input}
@@ -417,7 +414,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Ionicons name={showAdvancedGps ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.textSecondary} />
                   <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
-                    {language === 'sw' ? 'Mipangilio ya Kina ya GPS (Advanced GPS)' : 'Advanced GPS Coordinates'}
+                    {translate("restaurant.branchManager.advancedGpsCoordinates", language)}
                   </Text>
                 </View>
                 {latStr && lngStr ? (
@@ -431,7 +428,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                 <View style={styles.fieldRow}>
                   <View style={[styles.fieldGroup, { flex: 1, marginRight: Spacing.sm }]}>
                     <Text style={styles.fieldLabel}>
-                      {language === 'sw' ? 'Latitude (GPS)' : 'Latitude (GPS)'}
+                      {translate("restaurant.branchManager.latitudeGps", language)}
                     </Text>
                     <TextInput
                       style={styles.input}
@@ -445,7 +442,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
 
                   <View style={[styles.fieldGroup, { flex: 1 }]}>
                     <Text style={styles.fieldLabel}>
-                      {language === 'sw' ? 'Longitude (GPS)' : 'Longitude (GPS)'}
+                      {translate("restaurant.branchManager.longitudeGps", language)}
                     </Text>
                     <TextInput
                       style={styles.input}
@@ -463,12 +460,10 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               <View style={styles.toggleRow}>
                 <View style={{ flex: 1, marginRight: Spacing.md }}>
                   <Text style={styles.toggleLabel}>
-                    {language === 'sw' ? 'Tawi Liko Wazi' : 'Branch Active'}
+                    {translate("restaurant.branchManager.branchActive", language)}
                   </Text>
                   <Text style={styles.toggleSub}>
-                    {language === 'sw'
-                      ? 'Washa ili kuruhusu wateja kupata vyakula vya tawi hili.'
-                      : 'Enable to allow customers to discover dishes from this branch.'}
+                    {translate("restaurant.branchManager.enableToAllowCustomers", language)}
                   </Text>
                 </View>
                 <Switch
@@ -486,7 +481,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                 disabled={isSaving}
               >
                 <Text style={styles.cancelBtnText}>
-                  {language === 'sw' ? 'Ghairi' : 'Cancel'}
+                  {translate("restaurant.branchManager.cancel", language)}
                 </Text>
               </TouchableOpacity>
 
@@ -499,7 +494,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                   <ActivityIndicator size="small" color={colors.white} />
                 ) : (
                   <Text style={styles.saveBtnText}>
-                    {language === 'sw' ? 'Hifadhi Tawi' : 'Save Branch'}
+                    {translate("restaurant.branchManager.saveBranch", language)}
                   </Text>
                 )}
               </TouchableOpacity>

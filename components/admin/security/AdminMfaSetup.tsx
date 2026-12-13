@@ -21,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../../lib/supabase';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { translate } from '../../../i18n/translate';
 
 interface AdminMfaSetupProps {
   onSuccess: () => void;
@@ -82,9 +83,7 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
     const trimmed = code.trim();
     if (trimmed.length !== 6 || !/^\d{6}$/.test(trimmed)) {
       setError(
-        language === 'sw'
-          ? 'Tafadhali weka nambari 6 sahihi za uthibitishaji.'
-          : 'Please enter a valid 6-digit authenticator code.'
+        translate("admin.adminMfaChallenge.pleaseEnterAValid", language)
       );
       return;
     }
@@ -132,7 +131,7 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>
-          {language === 'sw' ? 'Inaandaa uthibitishaji wa MFA...' : 'Initializing MFA setup...'}
+          {translate("admin.adminMfaSetup.initializingMfaSetup", language)}
         </Text>
       </View>
     );
@@ -146,12 +145,10 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
         </View>
 
         <Text style={styles.title}>
-          {language === 'sw' ? 'Washa Ulinzi wa Hatua Mbili (MFA)' : 'Enable Admin Two-Factor Authentication'}
+          {translate("admin.adminMfaSetup.enableAdminTwoFactor", language)}
         </Text>
         <Text style={styles.subtitle}>
-          {language === 'sw'
-            ? 'Akaunti zote za Wasimamizi (Admin & Super Admin) zinahitaji Google Authenticator au app inayofanana kulinda mfumo.'
-            : 'All Administrator accounts require mandatory TOTP authentication (Google Authenticator, Authy, or 1Password).'}
+          {translate("admin.adminMfaSetup.allAdministratorAccountsRequire", language)}
         </Text>
 
         {error && (
@@ -163,12 +160,10 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
 
         <View style={styles.stepBox}>
           <Text style={styles.stepTitle}>
-            {language === 'sw' ? 'Hatua 1: Sajili Ufunguo Kwenye App Yako' : 'Step 1: Add Account to Authenticator'}
+            {translate("admin.adminMfaSetup.step1AddAccount", language)}
           </Text>
           <Text style={styles.instructionText}>
-            {language === 'sw'
-              ? 'Fungua app yako ya Authenticator, chagua "Add account manually", kisha weka ufunguo huu:'
-              : 'Open your Authenticator app, select "Add account manually / Enter key", and input this key:'}
+            {translate("admin.adminMfaSetup.openYourAuthenticatorApp", language)}
           </Text>
 
           <View style={styles.secretContainer}>
@@ -180,12 +175,10 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
 
         <View style={styles.stepBox}>
           <Text style={styles.stepTitle}>
-            {language === 'sw' ? 'Hatua 2: Weka Nambari ya Uthibitisho' : 'Step 2: Enter Verification Code'}
+            {translate("admin.adminMfaSetup.step2EnterVerification", language)}
           </Text>
           <Text style={styles.instructionText}>
-            {language === 'sw'
-              ? 'Weka nambari 6 zinazotolewa na app yako sasa hivi:'
-              : 'Enter the 6-digit code currently displayed in your Authenticator app:'}
+            {translate("admin.adminMfaSetup.enterThe6Digit", language)}
           </Text>
 
           <TextInput
@@ -210,7 +203,7 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
             <ActivityIndicator size="small" color={colors.textOnPrimary} />
           ) : (
             <Text style={styles.primaryBtnText}>
-              {language === 'sw' ? 'Thibitisha na Washa MFA' : 'Verify & Enable MFA'}
+              {translate("admin.adminMfaSetup.verifyEnableMfa", language)}
             </Text>
           )}
         </TouchableOpacity>
@@ -218,7 +211,7 @@ export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCance
         {onCancel && (
           <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} disabled={submitting}>
             <Text style={styles.cancelBtnText}>
-              {language === 'sw' ? 'Ghairi na Toka' : 'Cancel & Sign Out'}
+              {translate("admin.adminMfaChallenge.cancelSignOut", language)}
             </Text>
           </TouchableOpacity>
         )}

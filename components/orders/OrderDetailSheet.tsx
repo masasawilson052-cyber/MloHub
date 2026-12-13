@@ -22,6 +22,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 export interface OrderDetailSheetProps {
   order: Order | null;
@@ -57,9 +58,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
       .join(', ');
 
     const text =
-      language === 'sw'
-        ? `Nimeagiza kutoka ${order.restaurantName || 'MloHub'}!\nOda #${order.orderNumber}: ${itemsSummary}.\nFuatilia: ${appUrl}`
-        : `Ordered from ${order.restaurantName || 'MloHub'}!\nOrder #${order.orderNumber}: ${itemsSummary}.\nTrack here: ${appUrl}`;
+      translate("customer.orderDetail.orderedFromOrderTrack", language, { v0: order.restaurantName || 'MloHub', v1: order.orderNumber, v2: itemsSummary, v3: appUrl });
 
     Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`);
   };
@@ -130,7 +129,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                 <View style={styles.addressRow}>
                   <Ionicons name="location-outline" size={18} color={colors.primary} />
                   <Text style={styles.addressLabel}>
-                    {language === 'sw' ? 'Mahali pa Kupeleka:' : 'Delivery Address:'}
+                    {translate("customer.orderDetail.deliveryAddress", language)}
                   </Text>
                 </View>
                 <Text style={styles.addressText}>{order.deliveryAddress}</Text>
@@ -172,7 +171,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
                 activeOpacity={0.8}
               >
                 <Text style={styles.cancelOrderBtnText}>
-                  {language === 'sw' ? 'Ghairi Agizo' : 'Cancel Order'}
+                  {translate("customer.orderDetail.cancelOrder", language)}
                 </Text>
               </TouchableOpacity>
             ) : null}

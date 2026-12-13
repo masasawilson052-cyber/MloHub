@@ -21,6 +21,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -77,7 +78,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
           <View style={styles.modalHeader}>
             <View>
               <Text style={styles.modalTitle}>
-                {language === 'sw' ? 'Simamia Makundi ya Menyu' : 'Manage Menu Categories'}
+                {translate("restaurant.categoryManager.manageMenuCategories", language)}
               </Text>
               <Text style={styles.modalSub}>
                 Organize your dishes into sections (e.g. Biryani, Grills, Drinks)

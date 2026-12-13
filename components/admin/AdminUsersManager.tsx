@@ -14,6 +14,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { translate } from '../../i18n/translate';
 
 interface AdminUsersManagerProps {
   currentUserId?: string;
@@ -48,7 +49,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
       <View style={[styles.restricted, { backgroundColor: colors.appBackground }]}>
         <Ionicons name="lock-closed-outline" size={48} color={colors.danger} />
         <Text style={[styles.restrictedTitle, { color: colors.textPrimary }]}>
-          {isSw ? 'Ufikiaji wa SUPER_ADMIN Pekee' : 'Super Admin Access Required'}
+          {translate("admin.adminUsersManager.superAdminAccessRequired", isSw ? 'sw' : 'en')}
         </Text>
       </View>
     );
@@ -57,7 +58,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
   const handleGrant = async () => {
     if (!inviteEmail.trim() || !inviteName.trim()) {
       showToast({
-        message: isSw ? 'Weka barua pepe na jina kamili.' : 'Please enter email address and full name.',
+        message: translate("admin.adminUsersManager.pleaseEnterEmailAddress", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -66,7 +67,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
     try {
       await onGrantAdmin(inviteEmail.trim(), inviteName.trim(), selectedRole);
       showToast({
-        message: isSw ? `Ruhusa imetolewa kwa ${inviteName}.` : `Admin access granted to ${inviteName}.`,
+        message: translate("admin.adminUsersManager.adminAccessGrantedTo", isSw ? 'sw' : 'en', { v0: inviteName }),
         type: 'success',
       });
       setInviteEmail('');
@@ -81,7 +82,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
   const requestRevoke = (target: UserEntity) => {
     if (target.id === currentUserId) {
       showToast({
-        message: isSw ? 'Huwezi kujiondolea ruhusa yako mwenyewe.' : 'You cannot revoke your own Super Admin access.',
+        message: translate("admin.adminUsersManager.youCannotRevokeYour", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -89,7 +90,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
     const superAdmins = adminUsers.filter((u) => u.role === UserRole.SUPER_ADMIN);
     if (target.role === UserRole.SUPER_ADMIN && superAdmins.length <= 1) {
       showToast({
-        message: isSw ? 'Huwezi kuondoa SUPER_ADMIN pekee aliyebaki.' : 'Cannot revoke the sole remaining Super Admin.',
+        message: translate("admin.adminUsersManager.cannotRevokeTheSole", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -103,7 +104,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
     try {
       await onRevokeAdmin(revokeTarget.id);
       showToast({
-        message: isSw ? `Ruhusa imeondolewa kwa ${revokeTarget.fullName}.` : `Access revoked for ${revokeTarget.fullName}.`,
+        message: translate("admin.adminUsersManager.accessRevokedFor", isSw ? 'sw' : 'en', { v0: revokeTarget.fullName }),
         type: 'success',
       });
       setRevokeTarget(null);
@@ -123,13 +124,13 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
 
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {isSw ? 'Ongeza Msimamizi' : 'Grant Administrator Access'}
+          {translate("admin.adminUsersManager.grantAdministratorAccess", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
           style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
           value={inviteName}
           onChangeText={setInviteName}
-          placeholder={isSw ? 'Jina kamili' : 'Full name'}
+          placeholder={translate("admin.adminUsersManager.fullName", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.inputPlaceholder}
         />
         <TextInput
@@ -153,7 +154,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
           ))}
         </View>
         <TouchableOpacity disabled={submitting} style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleGrant}>
-          {submitting ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.btnText}>{isSw ? 'Toa Ruhusa' : 'Grant Access'}</Text>}
+          {submitting ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.btnText}>{translate("admin.adminUsersManager.grantAccess", isSw ? 'sw' : 'en')}</Text>}
         </TouchableOpacity>
       </View>
 
@@ -167,7 +168,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
             {u.id !== currentUserId && (
               <TouchableOpacity onPress={() => requestRevoke(u)}>
                 <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '800' }}>
-                  {isSw ? 'Ondoa' : 'Revoke'}
+                  {translate("admin.adminUsersManager.revoke", isSw ? 'sw' : 'en')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -177,7 +178,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
 
       <ConfirmSheet
         visible={Boolean(revokeTarget)}
-        title={isSw ? 'Ondoa Ruhusa ya Admin?' : 'Revoke Admin Access?'}
+        title={translate("admin.adminUsersManager.revokeAdminAccess", isSw ? 'sw' : 'en')}
         message={revokeTarget ? `${revokeTarget.fullName} (${revokeTarget.email})` : ''}
         confirmLabel={t('adminConfirm')}
         cancelLabel={t('adminCancel')}

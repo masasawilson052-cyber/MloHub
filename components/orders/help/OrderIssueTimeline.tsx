@@ -8,6 +8,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { Button } from '../../ui/Button';
 import { formatTzs } from '../../../utils/formatters';
 import { OrderIssue } from '../../../repositories/orderIssues.repository';
+import { translate } from '../../../i18n/translate';
 
 export interface OrderIssueTimelineProps {
   issue: OrderIssue;
@@ -28,41 +29,33 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
     switch (issue.status) {
       case 'OPEN':
         return {
-          title: language === 'sw' ? 'Ombi Linakaguliwa' : 'Issue Under Review',
+          title: translate("customer.orderIssueTimeline.issueUnderReview", language),
           subtitle:
-            language === 'sw'
-              ? 'Mkahawa au timu ya MloHub inalipitia sasa.'
-              : 'The restaurant or MloHub team is reviewing your report.',
+            translate("customer.orderIssueTimeline.theRestaurantOrMlohub", language),
           badgeColor: colors.warning,
           icon: 'time-outline' as keyof typeof Ionicons.glyphMap,
         };
       case 'RESOLVED':
         return {
-          title: language === 'sw' ? 'Tatizo Limetatuliwa' : 'Issue Resolved',
+          title: translate("customer.orderIssueTimeline.issueResolved", language),
           subtitle:
-            language === 'sw'
-              ? 'Marejesho ya fedha yamethibitishwa na yanashughulikiwa.'
-              : 'A refund has been approved and is being processed.',
+            translate("customer.orderIssueTimeline.aRefundHasBeen", language),
           badgeColor: colors.success,
           icon: 'checkmark-circle-outline' as keyof typeof Ionicons.glyphMap,
         };
       case 'DECLINED':
         return {
-          title: language === 'sw' ? 'Ombi Limekataliwa' : 'Issue Declined',
+          title: translate("customer.orderIssueTimeline.issueDeclined", language),
           subtitle:
-            language === 'sw'
-              ? 'Mkahawa haujakubali ombi hili. Unaweza kuomba ukaguzi wa MloHub.'
-              : 'The restaurant declined this request. You can request a MloHub admin review.',
+            translate("customer.orderIssueTimeline.theRestaurantDeclinedThis", language),
           badgeColor: colors.error,
           icon: 'close-circle-outline' as keyof typeof Ionicons.glyphMap,
         };
       case 'ESCALATED':
         return {
-          title: language === 'sw' ? 'Inakaguliwa na Wasimamizi' : 'MloHub Admin Review',
+          title: translate("customer.orderIssueTimeline.mlohubAdminReview", language),
           subtitle:
-            language === 'sw'
-              ? 'Timu maalum ya MloHub inachunguza kesi hii.'
-              : 'A senior MloHub specialist is investigating your case.',
+            translate("customer.orderIssueTimeline.aSeniorMlohubSpecialist", language),
           badgeColor: colors.info,
           icon: 'shield-checkmark-outline' as keyof typeof Ionicons.glyphMap,
         };
@@ -104,10 +97,10 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
       {/* Claim details */}
       <View style={[styles.detailBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.detailHeading, { color: colors.text }]}>
-          {language === 'sw' ? 'Maelezo ya Tatizo:' : 'Report Details:'}
+          {translate("customer.orderIssueTimeline.reportDetails", language)}
         </Text>
         <Text style={[styles.detailRow, { color: colors.textSecondary }]}>
-          {language === 'sw' ? 'Aina:' : 'Type:'}{' '}
+          {translate("customer.orderIssueTimeline.type", language)}{' '}
           <Text style={{ color: colors.text, fontWeight: '600' }}>{issue.issue_type}</Text>
         </Text>
 
@@ -124,7 +117,7 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
 
         {issue.claim_amount_tzs > 0 ? (
           <Text style={[styles.claimAmount, { color: colors.primary }]}>
-            {language === 'sw' ? 'Thamani ya dai:' : 'Claim total:'}{' '}
+            {translate("customer.orderIssueTimeline.claimTotal", language)}{' '}
             {formatTzs(issue.claim_amount_tzs)}
           </Text>
         ) : null}
@@ -140,20 +133,14 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
       {issue.restaurant_response_action ? (
         <View style={[styles.responseBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.responseHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Majibu ya Mkahawa:' : 'Restaurant Response:'}
+            {translate("customer.orderIssueTimeline.restaurantResponse", language)}
           </Text>
           <Text style={[styles.responseAction, { color: colors.text }]}>
             {issue.restaurant_response_action === 'REFUND_FULL'
-              ? language === 'sw'
-                ? 'Marejesho Kamili ya Chakula'
-                : 'Full Food Refund'
+              ? translate("customer.orderIssueTimeline.fullFoodRefund", language)
               : issue.restaurant_response_action === 'REFUND_ITEMS'
-              ? language === 'sw'
-                ? 'Marejesho ya Vitu Vilivyoathirika'
-                : 'Items Refund'
-              : language === 'sw'
-              ? 'Ombi limekataliwa'
-              : 'Declined'}
+              ? translate("customer.orderIssueTimeline.itemsRefund", language)
+              : translate("customer.orderIssueTimeline.declined", language)}
           </Text>
           {issue.restaurant_note ? (
             <Text style={[styles.responseNote, { color: colors.textSecondary }]}>
@@ -167,7 +154,7 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
       {issue.admin_resolution_action ? (
         <View style={[styles.responseBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.responseHeading, { color: colors.text }]}>
-            {language === 'sw' ? 'Uamuzi wa Wasimamizi wa MloHub:' : 'MloHub Admin Resolution:'}
+            {translate("customer.orderIssueTimeline.mlohubAdminResolution", language)}
           </Text>
           <Text style={[styles.responseAction, { color: colors.text }]}>
             {issue.admin_resolution_action} ({issue.admin_resolution_responsibility})
@@ -184,12 +171,10 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
       {issue.status === 'DECLINED' && onEscalate ? (
         <View style={styles.escalateWrap}>
           <Text style={[styles.escalatePrompt, { color: colors.textSecondary }]}>
-            {language === 'sw'
-              ? 'Hujaridhika na jibu la mkahawa? Tuma ombi kwa timu yetu ya usuluhishi.'
-              : 'Not satisfied with the restaurant response? Escalate to MloHub admin review.'}
+            {translate("customer.orderIssueTimeline.notSatisfiedWithThe", language)}
           </Text>
           <Button
-            title={language === 'sw' ? 'Omba Ukaguzi wa MloHub' : 'Request MloHub Review'}
+            title={translate("customer.orderIssueTimeline.requestMlohubReview", language)}
             variant="primary"
             onPress={onEscalate}
             loading={isEscalating}

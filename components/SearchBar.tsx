@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -64,7 +65,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             (filtersOpen || activeFilterCount > 0) && styles.filterBtnTextActive,
           ]}
         >
-          {language === 'sw' ? '⚙ Vichujio' : '⚙ Filters'}
+          {translate("customer.search.filters", language)}
         </Text>
         {activeFilterCount > 0 && (
           <View style={styles.badge}>

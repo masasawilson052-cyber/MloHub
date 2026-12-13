@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -17,6 +18,7 @@ import { AdminFinanceRepository } from '../../../repositories/adminFinance.repos
 import { supabase } from '../../../lib/supabase';
 import { formatTzs } from '../../../config/platformFees';
 import { PaymentDetailModal } from './PaymentDetailModal';
+import { translate } from '../../../i18n/translate';
 
 type PaymentFilter = 'ALL' | 'CAPTURED' | 'PENDING' | 'FAILED' | 'REFUNDED';
 
@@ -75,7 +77,7 @@ export const PaymentsListPanel: React.FC = () => {
         return;
       }
       showToast({
-        message: isSw ? 'Malipo yamehakikiwa na mtoa huduma.' : 'Payment reconciled with provider.',
+        message: translate("admin.paymentsList.paymentReconciledWithProvider", isSw ? 'sw' : 'en'),
         type: 'success',
       });
       setSelected(null);
@@ -93,15 +95,15 @@ export const PaymentsListPanel: React.FC = () => {
         <View style={styles.kpiRow}>
           <View style={[styles.kpi, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.kpiVal, { color: colors.success }]}>{formatTzs(summary.capturedVolumeTzs)}</Text>
-            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{isSw ? 'Yaliyopokelewa' : 'Captured Volume'}</Text>
+            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{translate("admin.paymentsList.capturedVolume", isSw ? 'sw' : 'en')}</Text>
           </View>
           <View style={[styles.kpi, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.kpiVal, { color: colors.warning }]}>{summary.pendingPayments}</Text>
-            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{isSw ? 'Yanasubiri' : 'Pending'}</Text>
+            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{translate("admin.paymentsList.pending", isSw ? 'sw' : 'en')}</Text>
           </View>
           <View style={[styles.kpi, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.kpiVal, { color: colors.danger }]}>{summary.failedPayments}</Text>
-            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{isSw ? 'Yameshindwa' : 'Failed'}</Text>
+            <Text style={[styles.kpiLbl, { color: colors.textSecondary }]}>{translate("admin.paymentsList.failed", isSw ? 'sw' : 'en')}</Text>
           </View>
         </View>
       )}
@@ -110,7 +112,7 @@ export const PaymentsListPanel: React.FC = () => {
         style={[styles.search, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
         value={searchQuery}
         onChangeText={(v) => { setSearchQuery(v); setPage(1); }}
-        placeholder={isSw ? 'Tafuta kwa rejea au oda...' : 'Search by reference or order...'}
+        placeholder={translate("admin.paymentsList.searchByReferenceOr", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.inputPlaceholder}
       />
 
@@ -138,7 +140,7 @@ export const PaymentsListPanel: React.FC = () => {
         <ActivityIndicator style={{ marginVertical: 24 }} color={colors.primary} />
       ) : payments.length === 0 ? (
         <Text style={{ color: colors.textSecondary, textAlign: 'center', padding: 24 }}>
-          {isSw ? 'Hakuna malipo yaliyopatikana.' : 'No payments found.'}
+          {translate("admin.paymentsList.noPaymentsFound", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
         payments.map((p) => (
@@ -157,7 +159,7 @@ export const PaymentsListPanel: React.FC = () => {
               {p.paymentMethod} • {p.externalReference || p.id}
             </Text>
             <Text style={[styles.meta, { color: colors.textTertiary }]}>
-              {new Date(p.createdAt).toLocaleString()}
+              {formatDateTime(p.createdAt, 'en')}
             </Text>
           </TouchableOpacity>
         ))
@@ -166,15 +168,15 @@ export const PaymentsListPanel: React.FC = () => {
       <View style={styles.pager}>
         <TouchableOpacity disabled={page <= 1} onPress={() => setPage((p) => Math.max(1, p - 1))}>
           <Text style={{ color: page <= 1 ? colors.textTertiary : colors.primary, fontWeight: '800' }}>
-            ← {isSw ? 'Nyuma' : 'Prev'}
+            ← {translate("admin.paymentsList.prev", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
         <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
-          {isSw ? `Ukurasa ${page} (${totalCount})` : `Page ${page} (${totalCount} total)`}
+          {translate("admin.paymentsList.pageTotal", isSw ? 'sw' : 'en', { v0: page, v1: totalCount })}
         </Text>
         <TouchableOpacity disabled={!hasNext} onPress={() => setPage((p) => p + 1)}>
           <Text style={{ color: !hasNext ? colors.textTertiary : colors.primary, fontWeight: '800' }}>
-            {isSw ? 'Mbele' : 'Next'} →
+            {translate("admin.paymentsList.next", isSw ? 'sw' : 'en')} →
           </Text>
         </TouchableOpacity>
       </View>

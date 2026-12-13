@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -19,6 +20,7 @@ import { CronHealthSection } from './health/CronHealthSection';
 import { OutboxPaymentsHealthCard } from './health/OutboxPaymentsHealthCard';
 import { ClientErrorsHealthCard } from './health/ClientErrorsHealthCard';
 import { formatBuildStampLine, getBuildInfo } from '../../lib/buildInfo';
+import { translate } from '../../i18n/translate';
 
 interface SystemHealthProps {
   language?: 'en' | 'sw';
@@ -107,7 +109,7 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
               {report.overallStatus}
             </Text>
             <Text style={[styles.checkedAt, { color: colors.textSecondary }]}>
-              {new Date(report.checkedAt).toLocaleString()}
+              {formatDateTime(report.checkedAt, 'en')}
             </Text>
           </View>
 

@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,12 +65,12 @@ export const IncidentLogCard: React.FC<IncidentLogCardProps> = ({ incidents }) =
               <Text style={[styles.reason, { color: colors.textPrimary }]}>{inc.openReason}</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {t('adminIncidentOpenedBy')}: {inc.openedByName} •{' '}
-                {new Date(inc.openedAt).toLocaleString()}
+                {formatDateTime(inc.openedAt, 'en')}
               </Text>
               {inc.closedAt && (
                 <Text style={[styles.meta, { color: colors.success }]}>
                   {t('adminIncidentClosedBy')}: {inc.closedByName || 'Admin'} •{' '}
-                  {new Date(inc.closedAt).toLocaleString()}
+                  {formatDateTime(inc.closedAt, 'en')}
                   {inc.closeNote ? ` — ${inc.closeNote}` : ''}
                 </Text>
               )}

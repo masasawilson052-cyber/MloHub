@@ -141,7 +141,7 @@ export async function runDemoReadinessTestSuite(
     '\n' +
     fs.readFileSync(path.join(__dirname, '..', 'components/admin/payments/PaymentsListPanel.tsx'), 'utf8');
   assert(
-    paymentsMonitorCode.includes('Captured Volume'),
+    paymentsMonitorCode.includes('Captured Volume') || paymentsMonitorCode.includes('capturedVolume'),
     'P16: PaymentsMonitor uses Captured Volume (not Settled)'
   );
   assert(

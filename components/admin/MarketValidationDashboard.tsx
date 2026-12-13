@@ -20,6 +20,7 @@ import { SupplyGapMetric, ConversionFunnelReport } from '../../types/analytics';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 let colors: ThemeColors = lightColors;
 
 interface MarketValidationDashboardProps {
@@ -60,9 +61,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.title}>
-            {language === 'sw'
-              ? 'Uchambuzi wa Mahitaji na Mapengo ya Soko'
-              : 'Market Validation & Food Demand Intelligence'}
+            {translate("admin.marketValidationDashbo.marketValidationFoodDemand", language)}
           </Text>
           <Text style={styles.subtitle}>
             Privacy-coarsened search signals and zero-result tracking across Dar es Salaam wards.
@@ -108,7 +107,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
       {/* Conversion Funnel Breakdown */}
       <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>
-          {language === 'sw' ? 'Mfuatano wa Ugunduzi (Funnel)' : 'Discovery Conversion Funnel'}
+          {translate("admin.marketValidationDashbo.discoveryConversionFunnel", language)}
         </Text>
         <Text style={styles.sectionSub}>
           Customer progression from search execution to completed order.
@@ -183,7 +182,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
       {/* Unmet Food Demand Table / Cards */}
       <View style={styles.gapsList}>
         <Text style={styles.sectionTitle}>
-          {language === 'sw' ? 'Mapengo ya Ugavi Yanayohitaji Migahawa' : 'Unmet Food Demand & Supply Gaps'}
+          {translate("admin.marketValidationDashbo.unmetFoodDemandSupply", language)}
         </Text>
         <Text style={styles.sectionSub}>
           Ranked by Supply Gap Index: Demand × (1 + Zero Result Rate) ÷ (Suppliers + 1)

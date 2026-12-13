@@ -6,6 +6,7 @@ import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { OrderIssueType } from '../../../repositories/orderIssues.repository';
+import { translate } from '../../../i18n/translate';
 
 interface IssueOption {
   type: OrderIssueType;
@@ -91,7 +92,7 @@ export const IssueTypeSelector: React.FC<IssueTypeSelectorProps> = ({
   return (
     <View style={styles.container}>
       <Text style={[styles.sectionTitle, { color: colors.text }]}>
-        {language === 'sw' ? 'Chagua tatizo lililotokea:' : 'What went wrong?'}
+        {translate("customer.issueTypeSelector.whatWentWrong", language)}
       </Text>
 
       {ISSUE_OPTIONS.map((opt) => {

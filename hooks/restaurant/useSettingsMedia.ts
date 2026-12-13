@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { RestaurantEntity } from '../../db/types';
 import { StorageService } from '../../services/StorageService';
+import { translate } from '../../i18n/translate';
 
 interface UseSettingsMediaParams {
   restaurant: RestaurantEntity;
@@ -113,7 +114,7 @@ export function useSettingsMedia({
   const handleAddGalleryPhoto = async () => {
     if (foodSpotPhotos.length >= 12) {
       showToast({
-        message: language === 'sw' ? 'Kikomo cha picha 12 kimefikiwa.' : 'A maximum of 12 food spot photos is allowed.',
+        message: translate("restaurant.useSettingsMedia.aMaximumOf12", language),
         type: 'warning',
       });
       return;

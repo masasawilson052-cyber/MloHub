@@ -16,6 +16,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 export interface OrderReceiptProps {
   order: Order;
@@ -38,7 +39,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
         const nav: any = typeof navigator !== 'undefined' ? navigator : null;
         if (nav?.share) {
           await nav.share({
-            title: isSw ? `Stakabadhi #${order.orderNumber}` : `Receipt #${order.orderNumber}`,
+            title: translate("customer.orderReceipt.receipt", isSw ? 'sw' : 'en', { v0: order.orderNumber }),
             text,
           });
           return;
@@ -46,19 +47,19 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
         if (nav?.clipboard?.writeText) {
           await nav.clipboard.writeText(text);
           showToast(
-            isSw ? 'Stakabadhi imenakiliwa tayari kushiriki' : 'Receipt copied and ready to share',
+            translate("customer.orderReceipt.receiptCopiedAndReady", isSw ? 'sw' : 'en'),
             'success'
           );
           return;
         }
       }
       await Share.share({
-        title: isSw ? `Stakabadhi #${order.orderNumber}` : `Receipt #${order.orderNumber}`,
+        title: translate("customer.orderReceipt.receipt", isSw ? 'sw' : 'en', { v0: order.orderNumber }),
         message: text,
       });
     } catch {
       showToast(
-        isSw ? 'Imeshindikana kushiriki stakabadhi' : 'Could not share receipt',
+        translate("customer.orderReceipt.couldNotShareReceipt", isSw ? 'sw' : 'en'),
         'error'
       );
     }
@@ -68,7 +69,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.headerMeta}>
-          <Text style={styles.title}>{isSw ? 'Stakabadhi' : 'Receipt'}</Text>
+          <Text style={styles.title}>{translate("customer.payments.receipt", isSw ? 'sw' : 'en')}</Text>
           <Text style={styles.subTitle} numberOfLines={1}>
             #{order.orderNumber} • {order.restaurantName || 'MloHub'}
           </Text>
@@ -78,10 +79,10 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
           onPress={handleShareReceipt}
           activeOpacity={0.75}
           accessibilityRole="button"
-          accessibilityLabel={isSw ? 'Shiriki Stakabadhi' : 'Share Receipt'}
+          accessibilityLabel={translate("customer.orderReceipt.shareReceipt", isSw ? 'sw' : 'en')}
         >
           <Ionicons name="share-outline" size={16} color={colors.primary} />
-          <Text style={styles.shareText}>{isSw ? 'Shiriki' : 'Share'}</Text>
+          <Text style={styles.shareText}>{translate("customer.orderReceipt.share", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -122,7 +123,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
       <View style={styles.paymentDetailsBlock}>
         <View style={styles.metaRow}>
           <Text style={styles.paymentLabel}>
-            {isSw ? 'Hali ya Malipo' : 'Payment Status'}
+            {translate("customer.orderReceipt.paymentStatus", isSw ? 'sw' : 'en')}
           </Text>
           <View
             style={[
@@ -138,7 +139,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
               }
             >
               {order.paymentStatus === 'SUCCESS'
-                ? isSw ? 'IMELIPWA' : 'PAID'
+                ? translate("customer.orderReceipt.paid", isSw ? 'sw' : 'en')
                 : order.paymentStatus}
             </Text>
           </View>
@@ -146,7 +147,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
 
         <View style={styles.metaRow}>
           <Text style={styles.paymentLabel}>
-            {isSw ? 'Njia ya Malipo' : 'Payment Method'}
+            {translate("customer.orderReceipt.paymentMethod", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={styles.paymentValue}>
             {formatPaymentMethodLabel(order.paymentMethod, isSw ? 'sw' : 'en')}
@@ -156,7 +157,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
         {order.paymentReference ? (
           <View style={styles.metaRow}>
             <Text style={styles.paymentLabel}>
-              {isSw ? 'Kumbukumbu' : 'Reference'}
+              {translate("customer.orderReceipt.reference", isSw ? 'sw' : 'en')}
             </Text>
             <Text style={styles.paymentValue} selectable>
               {order.paymentReference}
@@ -167,7 +168,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
         {order.paidAt ? (
           <View style={styles.metaRow}>
             <Text style={styles.paymentLabel}>
-              {isSw ? 'Muda wa Malipo' : 'Paid Time'}
+              {translate("customer.orderReceipt.paidTime", isSw ? 'sw' : 'en')}
             </Text>
             <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)} EAT</Text>
           </View>

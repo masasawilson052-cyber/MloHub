@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { RefundTrackerPanel } from './money-control/RefundTrackerPanel';
 import { RefundsManagePanel } from './refunds/RefundsManagePanel';
+import { translate } from '../../i18n/translate';
 
 interface RefundsDisputesCenterProps {
   language?: 'en' | 'sw';
@@ -26,8 +27,8 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = () =>
       <View style={styles.tabRow}>
         {(
           [
-            { key: 'TRACKER', label: isSw ? 'Ufuatiliaji wa Marejesho' : 'Refund Tracker' },
-            { key: 'MANAGE', label: isSw ? 'Idhinisha & Migogoro' : 'Approvals & Disputes' },
+            { key: 'TRACKER', label: translate("admin.refundsDisputesCenter.refundTracker", isSw ? 'sw' : 'en') },
+            { key: 'MANAGE', label: translate("admin.refundsDisputesCenter.approvalsDisputes", isSw ? 'sw' : 'en') },
           ] as const
         ).map((tb) => {
           const active = mode === tb.key;

@@ -78,6 +78,7 @@ import { runP14RestaurantPageTests } from './p14RestaurantPage.test';
 import { runP15PhoneAuthSuite } from './p15PhoneAuth.test';
 import { runP16DeclinesReminders4TabsSuite } from './p16DeclinesReminders4Tabs.test';
 import { runP21DesignFoundationSuite } from './p21DesignFoundation.test';
+import { runP22I18nFormattingSuite } from './p22I18nFormatting.test';
 
 
 let passed = 0;
@@ -908,6 +909,11 @@ async function runMasterTestSuite() {
   const p21Res = runP21DesignFoundationSuite();
   passed += p21Res.passed;
   failed += p21Res.failed;
+
+  // Prompt P2-2: i18n area files, zero language ternaries, Swahili glossary & unified formatting
+  const p22Res = runP22I18nFormattingSuite();
+  passed += p22Res.passed;
+  failed += p22Res.failed;
 
   // Final Results
   console.log('\n================================================================');

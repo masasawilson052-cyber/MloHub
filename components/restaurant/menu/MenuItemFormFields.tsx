@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { MenuCategory } from '../../../types/domain';
 import { ThemeColors } from '../../../theme/palettes';
 import { MenuItemEditorStyles } from './menuItemEditorStyles';
+import { translate } from '../../../i18n/translate';
 
 const AVAILABLE_DIETARY_TAGS = ['Halal', 'Vegetarian', 'Vegan', 'High Protein', 'Gluten-Free', 'Spicy'];
 
@@ -108,7 +109,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
         <View style={styles.branchSectionHeader}>
           <Ionicons name="git-branch-outline" size={16} color={colors.primary} />
           <Text style={styles.branchSectionTitle}>
-            {language === 'sw' ? 'Bei Maalum kwa Matawi' : 'Branch-Specific Pricing'}
+            {translate("restaurant.menuItemFormFields.branchSpecificPricing", language)}
           </Text>
         </View>
         <Text style={styles.branchSectionSub}>

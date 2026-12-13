@@ -13,6 +13,7 @@ import { DataReport, DataReportStatus } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { translate } from '../../i18n/translate';
 
 interface CustomerReportsAdminProps {
   reports: DataReport[];
@@ -76,7 +77,7 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
         style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
         value={searchQuery}
         onChangeText={setSearchQuery}
-        placeholder={isSw ? 'Tafuta ripoti...' : 'Search reports...'}
+        placeholder={translate("admin.customerReportsAdmin.searchReports", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.inputPlaceholder}
       />
       <View style={styles.chipRow}>
@@ -93,7 +94,7 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
 
       {filtered.length === 0 ? (
         <Text style={{ color: colors.textSecondary, textAlign: 'center', padding: 24 }}>
-          {isSw ? 'Hakuna ripoti.' : 'No reports matching filter.'}
+          {translate("admin.customerReportsAdmin.noReportsMatchingFilter", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
         filtered.map((r) => (
@@ -127,7 +128,7 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
               value={notes}
               onChangeText={setNotes}
               multiline
-              placeholder={isSw ? 'Maelezo ya utatuzi...' : 'Resolution notes...'}
+              placeholder={translate("admin.customerReportsAdmin.resolutionNotes", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.inputPlaceholder}
             />
             {busy ? (
@@ -135,13 +136,13 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
             ) : (
               <View style={styles.chipRow}>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: colors.success }]} onPress={() => handleUpdate('RESOLVED')}>
-                  <Text style={styles.btnText}>{isSw ? 'Tatuliwa' : 'Resolve'}</Text>
+                  <Text style={styles.btnText}>{translate("admin.customerReportsAdmin.resolve", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: colors.warning }]} onPress={() => handleUpdate('INVESTIGATING')}>
-                  <Text style={styles.btnText}>{isSw ? 'Chunguza' : 'Investigate'}</Text>
+                  <Text style={styles.btnText}>{translate("admin.customerReportsAdmin.investigate", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btn, { backgroundColor: colors.danger }]} onPress={() => handleUpdate('REJECTED')}>
-                  <Text style={styles.btnText}>{isSw ? 'Kataa' : 'Reject'}</Text>
+                  <Text style={styles.btnText}>{translate("admin.reviewDecision.reject", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.border }]} onPress={() => setSelected(null)}>
                   <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>{t('adminCancel')}</Text>

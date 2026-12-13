@@ -16,6 +16,7 @@ import { Spacing } from '../../constants/theme';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 

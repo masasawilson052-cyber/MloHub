@@ -22,6 +22,7 @@ import {
   ProgressBar, Step1DishPreferences, Step2TimeLocation, Step3BudgetReview, QuoteCard,
   validateStep1, validateStep2, validateCustomMealForm,
 } from '../../components/custom-meal';
+import { translate } from '../../i18n/translate';
 
 const DRAFT_KEY = '@mlohub_custom_meal_draft_';
 
@@ -127,7 +128,7 @@ export default function CustomMealScreen() {
 
   const handleSubmitRequest = async () => {
     if (!user?.id) {
-      setNoticeMessage(language === 'sw' ? 'Tafadhali ingia kwenye akaunti kwanza.' : 'Please sign in first.');
+      setNoticeMessage(translate("customer.custom.pleaseSignInFirst", language));
       return;
     }
     const v = validateCustomMealForm({ ...draft, exactPhone }, language as any);
@@ -168,7 +169,7 @@ export default function CustomMealScreen() {
       setActiveTab('QUOTES');
       setFormStep(1);
       setQuotes(await CustomMealRepository.listQuotesForRequest(created.id));
-      setNoticeMessage(language === 'sw' ? 'Ombi lako limetumwa kwa wapishi!' : 'Meal request dispatched to chefs!');
+      setNoticeMessage(translate("customer.custom.mealRequestDispatchedTo", language));
     } catch (e: any) {
       setNoticeMessage(e?.message || 'Failed to submit request');
     } finally { setIsSubmitting(false); }
@@ -194,7 +195,7 @@ export default function CustomMealScreen() {
     try {
       await CustomMealRepository.convertCustomMealToOrder(activeRequestId, payment.id);
       await loadUserRequests();
-      setNoticeMessage(language === 'sw' ? 'Mlo maalum umelipwa na agizo limethibitishwa!' : 'Custom meal paid and confirmed!');
+      setNoticeMessage(translate("customer.custom.customMealPaidAnd", language));
     } catch (err: any) {
       setNoticeMessage(err?.message || 'Payment confirmed.');
     }
@@ -205,22 +206,22 @@ export default function CustomMealScreen() {
       <ScrollView contentContainerStyle={[styles.content, isLargeScreen && styles.largeContainer]} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.text }]}>
-            {language === 'sw' ? 'Omba Mlo Maalum' : 'Request a Custom Meal'}
+            {translate("customer.custom.requestACustomMeal", language)}
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {language === 'sw' ? 'Chagua viungo na vionjo, pokea ofa, na uagize kwa usalama.' : 'Specify your meal, receive chef quotes, and order securely.'}
+            {translate("customer.custom.specifyYourMealReceive", language)}
           </Text>
         </View>
 
         <View style={[styles.tabs, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <TouchableOpacity style={[styles.tab, activeTab === 'REQUEST' && { backgroundColor: colors.primary }]} onPress={() => setActiveTab('REQUEST')}>
             <Text style={[styles.tabText, { color: activeTab === 'REQUEST' ? colors.textInverse : colors.text }]}>
-              {language === 'sw' ? '1. Ombi la Mlo' : '1. Meal Request'}
+              {translate("customer.custom.1MealRequest", language)}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.tab, activeTab === 'QUOTES' && { backgroundColor: colors.primary }]} onPress={() => { setActiveTab('QUOTES'); if (activeRequestId) CustomMealRepository.listQuotesForRequest(activeRequestId).then(setQuotes); }}>
             <Text style={[styles.tabText, { color: activeTab === 'QUOTES' ? colors.textInverse : colors.text }]}>
-              {language === 'sw' ? `2. Ofa za Wapishi (${quotes.length})` : `2. Chef Quotes (${quotes.length})`}
+              {translate("customer.custom.2ChefQuotes", language, { v0: quotes.length })}
             </Text>
           </TouchableOpacity>
         </View>
@@ -243,12 +244,12 @@ export default function CustomMealScreen() {
               {formStep > 1 && (
                 <TouchableOpacity style={[styles.backBtn, { borderColor: colors.border }]} onPress={() => setFormStep((s) => (s - 1) as any)}>
                   <Ionicons name="arrow-back" size={16} color={colors.text} />
-                  <Text style={[styles.backText, { color: colors.text }]}>{language === 'sw' ? 'Nyuma' : 'Back'}</Text>
+                  <Text style={[styles.backText, { color: colors.text }]}>{translate("customer.custom.back", language)}</Text>
                 </TouchableOpacity>
               )}
               {formStep < 3 && (
                 <TouchableOpacity style={[styles.nextBtn, { backgroundColor: colors.primary }]} onPress={handleNextStep}>
-                  <Text style={[styles.nextText, { color: colors.textInverse }]}>{language === 'sw' ? 'Endelea' : 'Next'}</Text>
+                  <Text style={[styles.nextText, { color: colors.textInverse }]}>{translate("customer.custom.next", language)}</Text>
                   <Ionicons name="arrow-forward" size={16} color={colors.textInverse} />
                 </TouchableOpacity>
               )}
@@ -263,9 +264,9 @@ export default function CustomMealScreen() {
             hasData={quotes.length > 0}
             onRetry={loadUserRequests}
             emptyIcon="flame-outline"
-            emptyTitle={language === 'sw' ? 'Hakuna ofa zilizopokelewa bado' : 'No quotes received yet'}
-            emptyMessage={language === 'sw' ? 'Ombi lako limepelekwa kwa wapishi walio karibu. Subiri ofa zao hapa.' : 'Your request is being reviewed by kitchens. Check back shortly.'}
-            emptyActionTitle={language === 'sw' ? 'Unda Ombi Jipya' : 'Create Request'}
+            emptyTitle={translate("customer.custom.noQuotesReceivedYet", language)}
+            emptyMessage={translate("customer.custom.yourRequestIsBeing", language)}
+            emptyActionTitle={translate("customer.custom.createRequest", language)}
             onEmptyAction={() => setActiveTab('REQUEST')}
           >
             <View style={{ gap: Spacing.sm }}>
@@ -286,7 +287,7 @@ export default function CustomMealScreen() {
           quoteId={selectedQuoteForPayment.id}
           amountTzs={lockedTotalForPayment}
           paymentTypeOverride="CUSTOM_MEAL_FULL"
-          title={language === 'sw' ? 'Malipo ya Chakula Maalum' : 'Custom Meal Payment'}
+          title={translate("customer.custom.customMealPayment", language)}
         />
       )}
     </SafeAreaView>

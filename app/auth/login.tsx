@@ -26,6 +26,7 @@ import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
 import { PhoneAuthFlow } from '../../components/auth/PhoneAuthFlow';
 import { EmailPasswordLoginCard } from '../../components/auth/EmailPasswordLoginCard';
 import { LinkPhoneModal } from '../../components/auth/LinkPhoneModal';
+import { translate } from '../../i18n/translate';
 
 const LINK_PHONE_PROMPTED_KEY = 'MLOHUB_LINK_PHONE_PROMPTED';
 
@@ -87,13 +88,13 @@ export default function LoginScreen() {
     setErrorMsg(null);
     if (!emailOrPhone.trim()) {
       setErrorMsg(
-        language === 'sw' ? 'Tafadhali weka barua pepe yako.' : 'Please enter your email address.'
+        translate("customer.forgotpassword.pleaseEnterYourEmail", language)
       );
       return;
     }
     if (!password) {
       setErrorMsg(
-        language === 'sw' ? 'Tafadhali weka nenosiri lako.' : 'Please enter your password.'
+        translate("customer.login.pleaseEnterYourPassword", language)
       );
       return;
     }
@@ -207,9 +208,7 @@ export default function LoginScreen() {
             ? 'Administrator Sign In'
             : isRestaurantLogin
             ? 'Restaurant Partner Login'
-            : language === 'sw'
-            ? 'Ingia MloHub'
-            : 'Customer Sign In'}
+            : translate("customer.login.customerSignIn", language)}
         </Text>
         <View style={{ width: 40 }} />
       </View>
@@ -226,7 +225,7 @@ export default function LoginScreen() {
             resizeMode="contain"
           />
           <Text style={styles.welcomeHeading}>
-            {language === 'sw' ? 'Karibu Tena' : 'Welcome Back'}
+            {translate("customer.login.welcomeBack", language)}
           </Text>
         </View>
 
@@ -287,12 +286,8 @@ export default function LoginScreen() {
             />
             <Text style={styles.switchPortalText}>
               {isRestaurantLogin
-                ? language === 'sw'
-                  ? 'Unataka kuagiza chakula? Ingia kama Mteja'
-                  : 'Looking for meals? Customer Sign In'
-                : language === 'sw'
-                ? 'Mmiliki wa Mgahawa? Ingia hapa'
-                : 'Restaurant Partner? Sign in to Kitchen Portal'}
+                ? translate("customer.login.lookingForMealsCustomer", language)
+                : translate("customer.login.restaurantPartnerSignIn", language)}
             </Text>
           </TouchableOpacity>
         )}

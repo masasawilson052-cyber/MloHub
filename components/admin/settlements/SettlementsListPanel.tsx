@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../config/platformFees';
 import type { MerchantSettlement } from '../../../types/domain';
 import type { PayoutLimitsState } from './useSettlementsPayouts';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   settlements: MerchantSettlement[];
@@ -57,9 +59,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
       {selectedIds.length > 0 ? (
         <View style={[styles.bulkBar, { backgroundColor: colors.card, borderColor: colors.primary }]}>
           <Text style={[styles.bulkText, { color: colors.textPrimary }]}>
-            {isSw
-              ? `Umechagua ${selectedIds.length} · Jumla ${formatTzs(selectedTotalTzs)}`
-              : `Selected ${selectedIds.length} · Total ${formatTzs(selectedTotalTzs)}`}
+            {translate("admin.settlementsList.selectedTotal", isSw ? 'sw' : 'en', { v0: selectedIds.length, v1: formatTzs(selectedTotalTzs) })}
           </Text>
           <View style={styles.btnRow}>
             {selectedApproveIds.length > 0 ? (
@@ -69,7 +69,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
                 onPress={() => onBulkApprove(selectedApproveIds)}
               >
                 <Text style={styles.btnText}>
-                  {isSw ? `Idhinisha (${selectedApproveIds.length})` : `Bulk Approve (${selectedApproveIds.length})`}
+                  {translate("admin.settlementsList.bulkApprove", isSw ? 'sw' : 'en', { v0: selectedApproveIds.length })}
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -80,7 +80,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
                 onPress={() => onBulkRelease(selectedReleaseIds)}
               >
                 <Text style={styles.btnText}>
-                  {isSw ? `Toa Malipo (${selectedReleaseIds.length})` : `Bulk Release (${selectedReleaseIds.length})`}
+                  {translate("admin.settlementsList.bulkRelease", isSw ? 'sw' : 'en', { v0: selectedReleaseIds.length })}
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -91,7 +91,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
       {settlements.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
-            {isSw ? 'Hakuna taarifa za malipo kwa vichujio hivi.' : 'No settlements match the current filters.'}
+            {translate("admin.settlementsList.noSettlementsMatchThe", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       ) : (
@@ -115,8 +115,8 @@ export const SettlementsListPanel: React.FC<Props> = ({
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.ref, { color: colors.textPrimary }]}>{s.reference}</Text>
                     <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                      {s.restaurantId} · {s.settlementDate || new Date(s.periodStart).toLocaleDateString()}
-                      {s.expectedPayoutDate ? ` · ${isSw ? 'Inatarajiwa' : 'Expected'}: ${s.expectedPayoutDate}` : ''}
+                      {s.restaurantId} · {s.settlementDate || formatDateOnly(s.periodStart, 'en')}
+                      {s.expectedPayoutDate ? ` · ${translate("admin.settlementsList.expected", isSw ? 'sw' : 'en')}: ${s.expectedPayoutDate}` : ''}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -131,19 +131,19 @@ export const SettlementsListPanel: React.FC<Props> = ({
 
               {aboveSingleLimit ? (
                 <Text style={styles.warn}>
-                  {isSw ? 'Zaidi ya kikomo cha malipo moja — SUPER_ADMIN anahitajika kutoa.' : 'Above single payout limit — requires SUPER_ADMIN to release.'}
+                  {translate("admin.settlementsList.aboveSinglePayoutLimit", isSw ? 'sw' : 'en')}
                 </Text>
               ) : null}
 
               {isApproved && sameAdminAsMaker ? (
                 <Text style={styles.warn}>
-                  {isSw ? 'Uliidhinisha hili — msimamizi mwingine lazima atoe malipo.' : 'You approved this settlement — a different admin must release it.'}
+                  {translate("admin.settlementsList.youApprovedThisSettlement", isSw ? 'sw' : 'en')}
                 </Text>
               ) : null}
 
               <View style={styles.btnRow}>
                 <TouchableOpacity style={[styles.ghostBtn, { borderColor: colors.border }]} onPress={() => onInspect(s)}>
-                  <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{isSw ? 'Maelezo' : 'Details'}</Text>
+                  <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.settlementsList.details", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
 
                 {isApprovable ? (
@@ -152,7 +152,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
                     disabled={busy}
                     onPress={() => onApproveSingle(s)}
                   >
-                    <Text style={styles.btnText}>{isSw ? 'Idhinisha (Maker)' : 'Approve (Maker)'}</Text>
+                    <Text style={styles.btnText}>{translate("admin.settlementsList.approveMaker", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
 
@@ -162,14 +162,14 @@ export const SettlementsListPanel: React.FC<Props> = ({
                     disabled={busy || sameAdminAsMaker}
                     onPress={() => onOpenRelease(s)}
                   >
-                    <Text style={styles.btnText}>{isSw ? 'Toa Malipo (Checker)' : 'Release Payout (Checker)'}</Text>
+                    <Text style={styles.btnText}>{translate("admin.settlementsList.releasePayoutChecker", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
 
                 {s.status !== 'PAID' && s.status !== 'CANCELLED' ? (
                   <TouchableOpacity style={[styles.ghostBtn, { borderColor: '#DC2626' }]} onPress={() => onOpenHold(s)}>
                     <Text style={{ color: '#DC2626', fontSize: 12, fontWeight: '700' }}>
-                      {s.status === 'ON_HOLD' ? (isSw ? 'Ondoa Hold' : 'Unhold') : (isSw ? 'Shikilia' : 'Hold')}
+                      {s.status === 'ON_HOLD' ? (translate("admin.settlementsList.unhold", isSw ? 'sw' : 'en')) : (translate("admin.settlementsList.hold", isSw ? 'sw' : 'en'))}
                     </Text>
                   </TouchableOpacity>
                 ) : null}

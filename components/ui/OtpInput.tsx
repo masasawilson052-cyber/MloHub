@@ -13,6 +13,7 @@ import { Colors, Spacing, Radii, Typography } from '../../constants/theme';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -112,14 +113,14 @@ export const OtpInput: React.FC<OtpInputProps> = ({
       <View style={styles.phoneBadge}>
         <Ionicons name="shield-checkmark" size={16} color={colors.primary} />
         <Text style={styles.phoneText}>
-          {language === 'sw' ? 'Imetumwa kwa: ' : 'Sent to: '}
+          {translate("common.otpInput.sentTo", language)}
           <Text style={styles.phoneHighlight}>{phone}</Text>
         </Text>
       </View>
 
       {carrierName ? (
         <Text style={styles.carrierText}>
-          {language === 'sw' ? `Mtandao: ${carrierName}` : `Carrier: ${carrierName}`}
+          {translate("common.otpInput.carrier", language, { v0: carrierName })}
         </Text>
       ) : null}
 
@@ -161,7 +162,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="small" color={colors.primary} />
           <Text style={styles.loadingText}>
-            {language === 'sw' ? 'Inathibitisha...' : 'Verifying code...'}
+            {translate("common.otpInput.verifyingCode", language)}
           </Text>
         </View>
       ) : null}
@@ -170,9 +171,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
       <View style={styles.resendContainer}>
         {secondsRemaining > 0 ? (
           <Text style={styles.cooldownText}>
-            {language === 'sw'
-              ? `Hujapata ujumbe? Omba tena baada ya sekunde ${secondsRemaining}`
-              : `Didn't receive SMS? Resend in ${secondsRemaining}s`}
+            {translate("common.otpInput.didnTReceiveSms", language, { v0: secondsRemaining })}
           </Text>
         ) : (
           <TouchableOpacity
@@ -186,7 +185,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
               <>
                 <Ionicons name="refresh" size={16} color={colors.primary} />
                 <Text style={styles.resendButtonText}>
-                  {language === 'sw' ? 'Tuma tena msimbo wa SMS' : 'Resend SMS Code'}
+                  {translate("common.otpInput.resendSmsCode", language)}
                 </Text>
               </>
             )}

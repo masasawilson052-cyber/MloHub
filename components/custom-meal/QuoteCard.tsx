@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +10,7 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { RestaurantQuote } from '../../types/domain';
 import { formatTzs } from '../../utils/formatters';
+import { translate } from '../../i18n/translate';
 
 export interface QuoteCardProps {
   quote: RestaurantQuote;
@@ -38,12 +40,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
     if (!isoString) return null;
     try {
       const d = new Date(isoString);
-      return d.toLocaleTimeString('en-GB', {
-        timeZone: 'Africa/Dar_es_Salaam',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-      });
+      return formatTimeOnly(d, 'en');
     } catch {
       return null;
     }
@@ -65,22 +62,22 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.restaurantName, { color: colors.text }]}>
-            {quote.restaurantName || (language === 'sw' ? 'Jiko Lililothibitishwa' : 'Verified Kitchen')}
+            {quote.restaurantName || (translate("customer.quote.verifiedKitchen", language))}
           </Text>
           <Text style={[styles.revisionText, { color: colors.textSecondary }]}>
-            {language === 'sw' ? 'Toleo la ofa' : 'Revision'} v{quote.revisionNumber || 1}
+            {translate("customer.quote.revision", language)} v{quote.revisionNumber || 1}
           </Text>
         </View>
 
         <Badge
           label={
             isAccepted
-              ? language === 'sw' ? 'Imekubaliwa' : 'Accepted'
+              ? translate("customer.quote.accepted", language)
               : isExpired
-              ? language === 'sw' ? 'Imekwisha Muda' : 'Expired'
+              ? translate("customer.quote.expired", language)
               : isSuperseded
-              ? language === 'sw' ? 'Imebadilishwa' : 'Superseded'
-              : language === 'sw' ? 'Ofa Imepokelewa' : 'Offer Received'
+              ? translate("customer.quote.superseded", language)
+              : translate("customer.quote.offerReceived", language)
           }
           variant={isAccepted ? 'success' : isExpired || isSuperseded ? 'neutral' : 'info'}
           size="sm"
@@ -91,7 +88,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       {quote.items && quote.items.length > 0 && (
         <View style={[styles.lineItemsBox, { backgroundColor: `${colors.primary}08`, borderColor: colors.border }]}>
           <Text style={[styles.lineItemsHeader, { color: colors.text }]}>
-            {language === 'sw' ? 'Mchanganuo wa Chakula:' : 'Quote Line Items:'}
+            {translate("customer.quote.quoteLineItems", language)}
           </Text>
           {quote.items.map((it: any, idx: number) => (
             <View key={idx} style={styles.lineItemRow}>
@@ -105,10 +102,10 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       {/* Financial Summary */}
       <View style={{ marginVertical: 2 }}>
         <Text style={[styles.subtotalText, { color: colors.textSecondary }]}>
-          {language === 'sw' ? 'Chakula' : 'Subtotal'}: {formatTzs(subtotalVal)} | {language === 'sw' ? 'Usafiri' : 'Delivery'}: {formatTzs(deliveryVal)}
+          {translate("customer.quote.subtotal", language)}: {formatTzs(subtotalVal)} | {translate("customer.quote.delivery", language)}: {formatTzs(deliveryVal)}
         </Text>
         <Text style={[styles.grandTotalText, { color: colors.text }]}>
-          {language === 'sw' ? 'Jumla Kuu' : 'Grand Total'}: {formatTzs(totalVal)}
+          {translate("customer.quote.grandTotal", language)}: {formatTzs(totalVal)}
         </Text>
       </View>
 
@@ -128,7 +125,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
         {expiryTime && !isExpired && (
           <View style={styles.metaItem}>
             <Ionicons name="hourglass-outline" size={14} color={colors.textSecondary} />
-            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{language === 'sw' ? `Mwisho: ${expiryTime}` : `Valid until ${expiryTime}`}</Text>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{translate("customer.quote.validUntil", language, { v0: expiryTime })}</Text>
           </View>
         )}
       </View>
@@ -138,7 +135,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
         <View style={[styles.expiredNotice, { backgroundColor: `${colors.error}12`, borderColor: colors.error }]}>
           <Ionicons name="alert-circle-outline" size={16} color={colors.error} />
           <Text style={[styles.expiredNoticeText, { color: colors.error }]}>
-            {language === 'sw' ? 'Hii ofa imekwisha muda wake na haiwezi kukubaliwa.' : 'This quote has expired and can no longer be accepted.'}
+            {translate("customer.quote.thisQuoteHasExpired", language)}
           </Text>
         </View>
       )}
@@ -148,12 +145,12 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
         {isAccepted ? (
           <View style={[styles.wonPill, { backgroundColor: `${colors.success}18` }]}>
             <Text style={[styles.wonPillText, { color: colors.success }]}>
-              {language === 'sw' ? '✓ Ofa Imelipwa & Imethibitishwa' : '✓ Quote Accepted & Confirmed'}
+              {translate("customer.quote.quoteAcceptedConfirmed", language)}
             </Text>
           </View>
         ) : isExpired || isSuperseded ? (
           <Button
-            title={language === 'sw' ? 'Ofa Imekwisha' : 'Quote Expired'}
+            title={translate("customer.quote.quoteExpired", language)}
             variant="secondary"
             size="sm"
             disabled
@@ -161,7 +158,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
           />
         ) : (
           <Button
-            title={isLocking ? (language === 'sw' ? 'Inafunga...' : 'Locking...') : (language === 'sw' ? 'Kubali Ofa & Lipa' : 'Accept Quote & Pay')}
+            title={isLocking ? (translate("customer.quote.locking", language)) : (translate("customer.quote.acceptQuotePay", language))}
             onPress={() => onAccept(quote)}
             variant="primary"
             size="sm"

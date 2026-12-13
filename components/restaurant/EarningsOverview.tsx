@@ -23,6 +23,7 @@ import { EarningsTransactionsTab } from './earnings/EarningsTransactionsTab';
 import { EarningsSettlementsTab } from './earnings/EarningsSettlementsTab';
 import { EarningsPayoutsTab } from './earnings/EarningsPayoutsTab';
 import { EarningsModals } from './earnings/EarningsModals';
+import { translate } from '../../i18n/translate';
 
 export interface EarningsRecord {
   orderId: string;
@@ -167,7 +168,7 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   const handleSaveDestination = async () => {
     if (!accountName.trim() || !rawAccountIdentifier.trim()) {
       showToast({
-        message: language === 'sw' ? 'Tafadhali jaza taarifa zote za akaunti.' : 'Please enter all account details.',
+        message: translate("restaurant.earningsOver.pleaseEnterAllAccount", language),
         type: 'warning',
       });
       return;
@@ -232,22 +233,22 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   }, [transactions, txFilter]);
 
   const tabItems: { key: FinanceSection; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
-    { key: 'OVERVIEW', icon: 'pie-chart-outline', label: language === 'sw' ? 'Muhtasari' : 'Overview' },
+    { key: 'OVERVIEW', icon: 'pie-chart-outline', label: translate("restaurant.earningsOver.overview", language) },
     {
       key: 'TRANSACTIONS',
       icon: 'receipt-outline',
-      label: language === 'sw' ? `Miamala (${transactions.length})` : `Transactions (${transactions.length})`,
+      label: translate("restaurant.earningsOver.transactions", language, { v0: transactions.length }),
     },
     {
       key: 'SETTLEMENTS',
       icon: 'briefcase-outline',
-      label: language === 'sw' ? `Marekebisho (${settlements.length})` : `Settlements (${settlements.length})`,
+      label: translate("restaurant.earningsOver.settlements", language, { v0: settlements.length }),
     },
-    { key: 'PAYOUTS', icon: 'card-outline', label: language === 'sw' ? 'Malipo & Akaunti' : 'Payouts & Destinations' },
+    { key: 'PAYOUTS', icon: 'card-outline', label: translate("restaurant.earningsOver.payoutsDestinations", language) },
     {
       key: 'REFUNDS_DISPUTES',
       icon: 'shield-outline',
-      label: language === 'sw' ? 'Marejesho & Migogoro' : 'Refunds & Disputes',
+      label: translate("restaurant.earningsOver.refundsDisputes", language),
     },
   ];
 

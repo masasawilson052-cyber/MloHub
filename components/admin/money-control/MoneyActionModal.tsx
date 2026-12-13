@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
+import { translate } from '../../../i18n/translate';
 
 export interface MoneyActionModalProps {
   visible: boolean;
@@ -86,7 +87,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
           {showOrderIdField ? (
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-              placeholder={isSw ? 'ID ya oda ya kuunganisha (mf. ord_...)' : 'Target Order ID (e.g. ord_...)'}
+              placeholder={translate("admin.moneyAction.targetOrderIdE", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={targetOrderId}
               onChangeText={setTargetOrderId}
@@ -96,7 +97,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
           {showProviderRefField ? (
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-              placeholder={isSw ? 'Namba ya kumbukumbu ya Selcom' : 'Selcom dispatch reference'}
+              placeholder={translate("admin.moneyAction.selcomDispatchReference", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={providerRef}
               onChangeText={setProviderRef}
@@ -107,14 +108,12 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
             <View style={{ gap: 8 }}>
               {customerVerifiedPhone ? (
                 <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                  {isSw
-                    ? `Namba iliyothibitishwa ya mteja: ${customerVerifiedPhone}`
-                    : `Customer verified phone: ${customerVerifiedPhone}`}
+                  {translate("admin.moneyAction.customerVerifiedPhone", isSw ? 'sw' : 'en', { v0: customerVerifiedPhone })}
                 </Text>
               ) : null}
               <TextInput
                 style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-                placeholder={isSw ? 'Namba mpya (+2557...)' : 'Alternate phone (+2557...)'}
+                placeholder={translate("admin.moneyAction.alternatePhone2557", isSw ? 'sw' : 'en')}
                 placeholderTextColor={colors.textMuted}
                 value={altPhone}
                 onChangeText={setAltPhone}
@@ -130,9 +129,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
                   color={customerConfirmed ? colors.primary : colors.textSecondary}
                 />
                 <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>
-                  {isSw
-                    ? 'Mteja amethibitisha namba hii. Kama si namba yake iliyothibitishwa, msimamizi wa pili atahitajika kuidhinisha.'
-                    : 'Customer confirmed this number. If it differs from their verified phone, a second admin must approve.'}
+                  {translate("admin.moneyAction.customerConfirmedThisNumber", isSw ? 'sw' : 'en')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -140,7 +137,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
 
           <TextInput
             style={[styles.input, styles.textArea, { color: colors.textPrimary, borderColor: colors.border }]}
-            placeholder={isSw ? 'Sababu (angalau herufi 3, itaandikwa kwenye ukaguzi)...' : 'Audit reason (min 3 chars)...'}
+            placeholder={translate("admin.moneyAction.auditReasonMin3", isSw ? 'sw' : 'en')}
             placeholderTextColor={colors.textMuted}
             value={reason}
             onChangeText={setReason}
@@ -151,7 +148,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
 
           <View style={styles.actions}>
             <TouchableOpacity style={[styles.btn, { borderColor: colors.border }]} onPress={onClose} disabled={submitting}>
-              <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+              <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.btn, styles.primaryBtn, { backgroundColor: colors.primary, opacity: canSubmit ? 1 : 0.45 }]}
@@ -169,7 +166,7 @@ export const MoneyActionModal: React.FC<MoneyActionModalProps> = ({
               {submitting ? (
                 <ActivityIndicator size="small" color="#FFF" />
               ) : (
-                <Text style={{ color: '#FFF', fontWeight: '800' }}>{isSw ? 'Thibitisha' : 'Confirm'}</Text>
+                <Text style={{ color: '#FFF', fontWeight: '800' }}>{translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}</Text>
               )}
             </TouchableOpacity>
           </View>

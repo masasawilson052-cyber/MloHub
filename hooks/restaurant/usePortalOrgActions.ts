@@ -13,6 +13,7 @@ import {
   RestaurantMemberRepository,
   BranchOperationsRepository,
 } from '../../repositories';
+import { translate } from '../../i18n/translate';
 
 interface Params {
   activeRestaurant: RestaurantEntity;
@@ -190,9 +191,7 @@ export function usePortalOrgActions({
       if (!selectedBranchId) {
         showToast({
           message:
-            language === 'sw'
-              ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kubadili hali ya uendeshaji.'
-              : 'Select a branch before changing operating status.',
+            translate("restaurant.usePortalOrgActions.selectABranchBefore", language),
           type: 'warning',
         });
         return;
@@ -213,9 +212,7 @@ export function usePortalOrgActions({
     if (!hasActiveBranch) {
       showToast({
         message:
-          language === 'sw'
-            ? 'Mgahawa lazima uwe na angalau tawi 1 hai kabla ya kuzinduliwa.'
-            : 'Your restaurant must have at least one active branch before publishing.',
+          translate("restaurant.usePortalOrgActions.yourRestaurantMustHave", language),
         type: 'warning',
       });
       return;
@@ -223,9 +220,7 @@ export function usePortalOrgActions({
     if (!hasValidMenuItem) {
       showToast({
         message:
-          language === 'sw'
-            ? 'Mgahawa lazima uwe na angalau chakula 1 chenye bei halali kabla ya kuzinduliwa.'
-            : 'Your restaurant must have at least one available menu item with price > 0 before publishing.',
+          translate("restaurant.usePortalOrgActions.yourRestaurantMustHave2", language),
         type: 'warning',
       });
       return;
@@ -233,9 +228,7 @@ export function usePortalOrgActions({
     if (!hasConfiguredHours) {
       showToast({
         message:
-          language === 'sw'
-            ? 'Weka saa halisi za kufungua na kufunga kabla ya kutuma ombi la uzinduzi.'
-            : 'Set and confirm your real operating hours before submitting your restaurant for launch review.',
+          translate("restaurant.usePortalOrgActions.setAndConfirmYour", language),
         type: 'warning',
       });
       return;

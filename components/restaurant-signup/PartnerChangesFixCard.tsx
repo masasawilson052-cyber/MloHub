@@ -19,6 +19,7 @@ import {
 import { ApplicationRepository } from '../../repositories/applications.repository';
 import { SignupStyles } from './signupStyles';
 import { getItemLabel, parseStoredReason } from '../admin/application-review/reviewReasons';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   applicationId: string;
@@ -150,12 +151,8 @@ export const PartnerChangesFixCard: React.FC<Props> = ({
                   ) : (
                     <Text style={styles.secondaryBtnText}>
                       {isFixed
-                        ? language === 'sw'
-                          ? 'Imepakiwa upya ✓'
-                          : 'Re-uploaded ✓'
-                        : language === 'sw'
-                        ? 'Pakia upya kipengele hiki'
-                        : 'Re-upload this item'}
+                        ? translate("signup.partnerChangesFix.reUploaded", language)
+                        : translate("signup.partnerChangesFix.reUploadThisItem", language)}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -174,7 +171,7 @@ export const PartnerChangesFixCard: React.FC<Props> = ({
               <ActivityIndicator color={colors.onPrimary} />
             ) : (
               <Text style={styles.primaryBtnText}>
-                {language === 'sw' ? 'Tuma ombi tena' : 'Resubmit application'}
+                {translate("signup.partnerChangesFix.resubmitApplication", language)}
               </Text>
             )}
           </TouchableOpacity>

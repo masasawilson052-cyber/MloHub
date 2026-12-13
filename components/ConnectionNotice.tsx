@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useLanguage } from '../context/LanguageContext';
+import { translate } from '../i18n/translate';
 
 /**
  * Global offline banner shown strictly when the device has no network connection.
@@ -18,9 +19,7 @@ export function ConnectionNotice() {
     <View style={styles.bar} accessibilityRole="alert" testID="offline-banner">
       <Ionicons name="cloud-offline-outline" size={16} color="#FFFFFF" />
       <Text style={styles.text}>
-        {language === 'sw'
-          ? 'Hakuna mtandao — unaona taarifa zilizohifadhiwa'
-          : 'No internet connection — showing saved data'}
+        {translate("customer.connectionNotice.noInternetConnectionShowing", language)}
       </Text>
     </View>
   );

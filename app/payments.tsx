@@ -1,3 +1,4 @@
+import { formatDateTime } from '../utils/format';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
@@ -28,6 +29,7 @@ import { Button } from '../components/ui/Button';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { PaymentProviderLogo } from '../components/payments/PaymentProviderLogo';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -126,27 +128,27 @@ export default function PaymentsScreen() {
       case 'SUCCESS':
         return {
           status: 'SUCCESS' as const,
-          label: language === 'sw' ? 'Imelipwa' : 'Paid',
+          label: translate("customer.payments.paid", language),
         };
       case 'PENDING':
         return {
           status: 'PENDING' as const,
-          label: language === 'sw' ? 'Inasubiri' : 'Pending',
+          label: translate("customer.payments.pending", language),
         };
       case 'FAILED':
         return {
           status: 'BUSY' as const,
-          label: language === 'sw' ? 'Imeshindwa' : 'Failed',
+          label: translate("customer.payments.failed", language),
         };
       case 'REFUNDED':
         return {
           status: 'AVAILABLE' as const,
-          label: language === 'sw' ? 'Imerudishwa' : 'Refunded',
+          label: translate("customer.payments.refunded", language),
         };
       case 'CANCELLED':
         return {
           status: 'OFFLINE' as const,
-          label: language === 'sw' ? 'Imeghairiwa' : 'Cancelled',
+          label: translate("customer.payments.cancelled", language),
         };
       default:
         return {
@@ -160,13 +162,7 @@ export default function PaymentsScreen() {
     if (!isoString) return '';
     try {
       const d = new Date(isoString);
-      return d.toLocaleDateString(language === 'sw' ? 'sw-TZ' : 'en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      return formatDateTime(d, 'en');
     } catch {
       return isoString;
     }
@@ -186,12 +182,10 @@ export default function PaymentsScreen() {
         </TouchableOpacity>
         <View style={styles.headerTitleCol}>
           <Text style={styles.headerTitle}>
-            {language === 'sw' ? 'Historia ya Malipo' : 'Payment History'}
+            {translate("customer.payments.paymentHistory", language)}
           </Text>
           <Text style={styles.headerSub}>
-            {language === 'sw'
-              ? 'Miamala ya simu na stakabadhi rasmi'
-              : 'Mobile money transactions & digital receipts'}
+            {translate("customer.payments.mobileMoneyTransactionsDigital", language)}
           </Text>
         </View>
       </View>
@@ -201,7 +195,7 @@ export default function PaymentsScreen() {
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>
-            {language === 'sw' ? 'Inapakia miamala...' : 'Loading transactions...'}
+            {translate("customer.payments.loadingTransactions", language)}
           </Text>
         </View>
       ) : (
@@ -217,24 +211,24 @@ export default function PaymentsScreen() {
           <View style={styles.statsContainer}>
             <View style={styles.statCardPrimary}>
               <Text style={styles.statLabelLight}>
-                {language === 'sw' ? 'Jumla Iliyolipwa' : 'Total Paid Out'}
+                {translate("customer.payments.totalPaidOut", language)}
               </Text>
               <Text style={styles.statValLight}>{formatTzs(stats.totalPaid)}</Text>
               <Text style={styles.statSubLight}>
-                {stats.successCount} {language === 'sw' ? 'miamala iliyofanikiwa' : 'successful transactions'}
+                {stats.successCount} {translate("customer.payments.successfulTransactions", language)}
               </Text>
             </View>
 
             <View style={styles.statsRow}>
               <View style={styles.statCardSmall}>
                 <Text style={styles.statLabelSmall}>
-                  {language === 'sw' ? 'Yote' : 'Total'}
+                  {translate("customer.payments.total", language)}
                 </Text>
                 <Text style={styles.statValSmall}>{stats.totalCount}</Text>
               </View>
               <View style={styles.statCardSmall}>
                 <Text style={styles.statLabelSmall}>
-                  {language === 'sw' ? 'Inasubiri' : 'Pending'}
+                  {translate("customer.payments.pending", language)}
                 </Text>
                 <Text style={[styles.statValSmall, { color: colors.warning }]}>
                   {stats.pendingCount}
@@ -242,7 +236,7 @@ export default function PaymentsScreen() {
               </View>
               <View style={styles.statCardSmall}>
                 <Text style={styles.statLabelSmall}>
-                  {language === 'sw' ? 'Marejesho' : 'Refunds'}
+                  {translate("customer.payments.refunds", language)}
                 </Text>
                 <Text style={[styles.statValSmall, { color: colors.info }]}>
                   {stats.refundedCount}
@@ -259,11 +253,11 @@ export default function PaymentsScreen() {
           >
             {(
               [
-                { id: 'ALL', label: language === 'sw' ? 'Zote' : 'All' },
-                { id: 'SUCCESS', label: language === 'sw' ? 'Mafanikio' : 'Successful' },
-                { id: 'PENDING', label: language === 'sw' ? 'Zinazosubiri' : 'Pending' },
-                { id: 'FAILED', label: language === 'sw' ? 'Zilizoshindwa' : 'Failed' },
-                { id: 'REFUNDED', label: language === 'sw' ? 'Zilizorudishwa' : 'Refunded' },
+                { id: 'ALL', label: translate("customer.payments.all", language) },
+                { id: 'SUCCESS', label: translate("customer.payments.successful", language) },
+                { id: 'PENDING', label: translate("customer.payments.pending2", language) },
+                { id: 'FAILED', label: translate("customer.payments.failed2", language) },
+                { id: 'REFUNDED', label: translate("customer.payments.refunded2", language) },
               ] as { id: FilterTab; label: string }[]
             ).map((tab) => {
               const active = selectedFilter === tab.id;
@@ -290,19 +284,13 @@ export default function PaymentsScreen() {
               icon="card-outline"
               title={
                 selectedFilter === 'ALL'
-                  ? language === 'sw'
-                    ? 'Hakuna miamala bado'
-                    : 'No Payment History'
-                  : language === 'sw'
-                  ? `Hakuna miamala ya ${selectedFilter.toLowerCase()}`
-                  : `No ${selectedFilter.toLowerCase()} transactions`
+                  ? translate("customer.payments.noPaymentHistory", language)
+                  : translate("customer.payments.noTransactions", language, { v0: selectedFilter.toLowerCase() })
               }
               message={
-                language === 'sw'
-                  ? 'Ukiagiza chakula na kukamilisha malipo kupitia mitandao ya simu, stakabadhi zako zitaonekana hapa.'
-                  : 'When you place food orders and complete mobile money payments, your verified receipts will appear here.'
+                translate("customer.payments.whenYouPlaceFood", language)
               }
-              actionTitle={language === 'sw' ? 'Gundua Vyakula' : 'Explore Dishes'}
+              actionTitle={translate("customer.payments.exploreDishes", language)}
               onAction={() => router.push('/(tabs)')}
             />
           ) : (
@@ -336,7 +324,7 @@ export default function PaymentsScreen() {
                     <View style={styles.paymentCardBottom}>
                       <View>
                         <Text style={styles.amountLabel}>
-                          {language === 'sw' ? 'Kiasi' : 'Amount'}
+                          {translate("customer.payments.amount", language)}
                         </Text>
                         <Text style={styles.amountValue}>{formatTzs(payment.amountTzs)}</Text>
                       </View>
@@ -349,14 +337,14 @@ export default function PaymentsScreen() {
                           >
                             <Ionicons name="receipt-outline" size={14} color={colors.primary} />
                             <Text style={styles.viewOrderBtnText}>
-                              {language === 'sw' ? 'Oda' : 'Order'}
+                              {translate("customer.payments.order", language)}
                             </Text>
                           </TouchableOpacity>
                         ) : null}
 
                         <View style={styles.viewReceiptBtn}>
                           <Text style={styles.viewReceiptText}>
-                            {language === 'sw' ? 'Stakabadhi' : 'Receipt'}
+                            {translate("customer.payments.receipt", language)}
                           </Text>
                           <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
                         </View>
@@ -383,7 +371,7 @@ export default function PaymentsScreen() {
               <View style={styles.modalHeader}>
                 <View>
                   <Text style={styles.modalTitle}>
-                    {language === 'sw' ? 'Stakabadhi ya Malipo' : 'Digital Payment Receipt'}
+                    {translate("customer.payments.digitalPaymentReceipt", language)}
                   </Text>
                   <Text style={styles.modalSub}>
                     Ref: {selectedPayment.providerTransactionId || selectedPayment.externalReference || selectedPayment.id}
@@ -401,7 +389,7 @@ export default function PaymentsScreen() {
                 {/* Status Hero */}
                 <View style={styles.receiptHero}>
                   <Text style={styles.receiptHeroLabel}>
-                    {language === 'sw' ? 'Kiasi Kilicholipwa' : 'Amount Transacted'}
+                    {translate("customer.payments.amountTransacted", language)}
                   </Text>
                   <Text style={styles.receiptHeroAmount}>
                     {formatTzs(selectedPayment.amountTzs)}
@@ -417,7 +405,7 @@ export default function PaymentsScreen() {
                 <View style={styles.receiptDetailsCard}>
                   <View style={styles.receiptRow}>
                     <Text style={styles.receiptKey}>
-                      {language === 'sw' ? 'Mtandao wa Malipo' : 'Payment Method'}
+                      {translate("customer.payments.paymentMethod", language)}
                     </Text>
                     <Text style={styles.receiptVal}>
                       {getProviderInfo(selectedPayment).name}
@@ -426,7 +414,7 @@ export default function PaymentsScreen() {
 
                   <View style={styles.receiptRow}>
                     <Text style={styles.receiptKey}>
-                      {language === 'sw' ? 'Namba ya Simu' : 'Phone Number'}
+                      {translate("customer.payments.phoneNumber", language)}
                     </Text>
                     <Text style={styles.receiptVal}>
                       {selectedPayment.phoneNumber
@@ -437,7 +425,7 @@ export default function PaymentsScreen() {
 
                   <View style={styles.receiptRow}>
                     <Text style={styles.receiptKey}>
-                      {language === 'sw' ? 'Tarehe na Saa' : 'Date & Time'}
+                      {translate("customer.payments.dateTime", language)}
                     </Text>
                     <Text style={styles.receiptVal}>
                       {formatDate(selectedPayment.paidAt || selectedPayment.createdAt)}
@@ -447,7 +435,7 @@ export default function PaymentsScreen() {
                   {selectedPayment.providerTransactionId ? (
                     <View style={styles.receiptRow}>
                       <Text style={styles.receiptKey}>
-                        {language === 'sw' ? 'Namba ya Muamala' : 'Provider Trans ID'}
+                        {translate("customer.payments.providerTransId", language)}
                       </Text>
                       <Text style={styles.receiptVal}>
                         {selectedPayment.providerTransactionId}
@@ -458,7 +446,7 @@ export default function PaymentsScreen() {
                   {selectedPayment.orderId ? (
                     <View style={styles.receiptRow}>
                       <Text style={styles.receiptKey}>
-                        {language === 'sw' ? 'Namba ya Oda' : 'Order ID'}
+                        {translate("customer.payments.orderId", language)}
                       </Text>
                       <Text style={styles.receiptVal}>#{selectedPayment.orderId.slice(0, 12)}</Text>
                     </View>
@@ -467,7 +455,7 @@ export default function PaymentsScreen() {
                   {selectedPayment.status === 'REFUNDED' && selectedPayment.refundedAt ? (
                     <View style={styles.receiptRow}>
                       <Text style={[styles.receiptKey, { color: colors.info }]}>
-                        {language === 'sw' ? 'Tarehe ya Marejesho' : 'Refund Processed'}
+                        {translate("customer.payments.refundProcessed", language)}
                       </Text>
                       <Text style={[styles.receiptVal, { color: colors.info }]}>
                         {formatDate(selectedPayment.refundedAt)}
@@ -480,9 +468,7 @@ export default function PaymentsScreen() {
                 <View style={styles.receiptGuaranteeCard}>
                   <Ionicons name="shield-checkmark" size={18} color="#15803D" />
                   <Text style={styles.receiptGuaranteeText}>
-                    {language === 'sw'
-                      ? 'Muamala huu umethibitishwa na kuhifadhiwa kwa usalama kulingana na sheria ya Tanzania PDPA 2022.'
-                      : 'This transaction is authoritatively verified and settled under Tanzania PDPA 2022 compliance.'}
+                    {translate("customer.payments.thisTransactionIsAuthoritatively", language)}
                   </Text>
                 </View>
               </ScrollView>
@@ -490,7 +476,7 @@ export default function PaymentsScreen() {
               <View style={styles.modalFooter}>
                 {selectedPayment.orderId && (
                   <Button
-                    title={language === 'sw' ? 'Tazama Oda Hii' : 'View Associated Order'}
+                    title={translate("customer.payments.viewAssociatedOrder", language)}
                     onPress={() => {
                       const oid = selectedPayment.orderId;
                       setSelectedPayment(null);
@@ -503,7 +489,7 @@ export default function PaymentsScreen() {
                   />
                 )}
                 <Button
-                  title={language === 'sw' ? 'Funga Stakabadhi' : 'Close Receipt'}
+                  title={translate("customer.payments.closeReceipt", language)}
                   onPress={() => setSelectedPayment(null)}
                   variant="primary"
                   size="md"

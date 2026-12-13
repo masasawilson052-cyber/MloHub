@@ -14,6 +14,7 @@ import {
 } from '../../../types/domain';
 import { formatTzs } from '../../../config/platformFees';
 import { RefundActionModals } from './RefundActionModals';
+import { translate } from '../../../i18n/translate';
 
 type FilterTab = 'ALL' | 'REQUESTED' | 'APPROVED' | 'COMPLETED' | 'FAILED' | 'DISPUTES';
 
@@ -65,7 +66,7 @@ export const RefundsManagePanel: React.FC = () => {
   const handleOpenApprove = (refund: RefundRequest) => {
     if (!isSuperAdmin) {
       showToast({
-        message: isSw ? 'SUPER_ADMIN anahitajika kuidhinisha marejesho.' : 'Super Admin required to approve refunds.',
+        message: translate("admin.refundsManage.superAdminRequiredTo", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -103,7 +104,7 @@ export const RefundsManagePanel: React.FC = () => {
     if (!selectedDispute) return;
     if (resolutionExplanation.trim().length < 10) {
       showToast({
-        message: isSw ? 'Weka maelezo ya angalau herufi 10.' : 'Please enter at least 10 characters.',
+        message: translate("admin.refundsManage.pleaseEnterAtLeast", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -147,7 +148,7 @@ export const RefundsManagePanel: React.FC = () => {
         style={[styles.search, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
         value={searchQuery}
         onChangeText={setSearchQuery}
-        placeholder={isSw ? 'Tafuta rejesho au oda...' : 'Search refund or order...'}
+        placeholder={translate("admin.refundsManage.searchRefundOrOrder", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.inputPlaceholder}
       />
       <View style={styles.tabRow}>
@@ -187,7 +188,7 @@ export const RefundsManagePanel: React.FC = () => {
                   setResolutionExplanation('');
                 }}
               >
-                <Text style={styles.actionBtnText}>{isSw ? 'Tatua Mgogoro' : 'Resolve Dispute'}</Text>
+                <Text style={styles.actionBtnText}>{translate("admin.refundsManage.resolveDispute", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -209,7 +210,7 @@ export const RefundsManagePanel: React.FC = () => {
                 style={[styles.actionBtn, { backgroundColor: colors.primary }]}
                 onPress={() => handleOpenApprove(r)}
               >
-                <Text style={styles.actionBtnText}>{isSw ? 'Idhinisha' : 'Approve Refund'}</Text>
+                <Text style={styles.actionBtnText}>{translate("admin.refundsManage.approveRefund", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             )}
           </View>

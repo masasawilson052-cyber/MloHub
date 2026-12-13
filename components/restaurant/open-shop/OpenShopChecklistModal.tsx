@@ -17,6 +17,7 @@ import { MenuRepository } from '../../../repositories/menus.repository';
 import { OpenShopPricesStep, OpenShopDishRow } from './OpenShopPricesStep';
 import { OpenShopSoldOutStep } from './OpenShopSoldOutStep';
 import { OpenShopPortionsStep } from './OpenShopPortionsStep';
+import { translate } from '../../../i18n/translate';
 
 export interface OpenShopChecklistModalProps {
   visible: boolean;
@@ -149,7 +150,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
       await onDataUpdated();
       setStep(2);
     } catch (e: any) {
-      setErrorMessage(e?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi bei.' : 'Failed to save prices.'));
+      setErrorMessage(e?.message || (translate("restaurant.openShopChecklist.failedToSavePrices", language)));
     } finally {
       setIsSaving(false);
     }
@@ -198,7 +199,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
       setStep(3);
     } catch (e: any) {
       setErrorMessage(
-        e?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi upatikanaji.' : 'Failed to update sold-out dishes.')
+        e?.message || (translate("restaurant.openShopChecklist.failedToUpdateSold", language))
       );
     } finally {
       setIsSaving(false);
@@ -218,7 +219,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
       await onCompleted();
     } catch (e: any) {
       setErrorMessage(
-        e?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi vikomo vya sahani.' : 'Failed to save daily portion limits.')
+        e?.message || (translate("restaurant.openShopChecklist.failedToSaveDaily", language))
       );
     } finally {
       setIsSaving(false);
@@ -226,9 +227,9 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
   };
 
   const stepTitles: Record<1 | 2 | 3, string> = {
-    1: language === 'sw' ? 'Bei za leo' : "Today's prices",
-    2: language === 'sw' ? 'Vimeisha leo' : 'Sold out today',
-    3: language === 'sw' ? 'Sahani za leo' : 'Portions today',
+    1: translate("restaurant.openShopChecklist.todaySPrices", language),
+    2: translate("restaurant.kitchenSoldOut.soldOutToday", language),
+    3: translate("restaurant.openShopChecklist.portionsToday", language),
   };
 
   return (
@@ -238,9 +239,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <Text style={styles.kicker}>
-                {language === 'sw'
-                  ? `Kufungua duka • Hatua ${step}/3`
-                  : `Open-shop checklist • Step ${step}/3`}
+                {translate("restaurant.openShopChecklist.openShopChecklistStep", language, { v0: step })}
                 {branchName ? ` • ${branchName}` : ''}
               </Text>
               <Text style={styles.title}>{stepTitles[step]}</Text>
@@ -249,7 +248,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
               style={styles.closeBtn}
               onPress={onDismiss}
               disabled={isSaving}
-              accessibilityLabel={language === 'sw' ? 'Funga baadaye' : 'Close for now'}
+              accessibilityLabel={translate("restaurant.openShopChecklist.closeForNow", language)}
             >
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </TouchableOpacity>

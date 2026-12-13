@@ -8,6 +8,7 @@ import { MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { PaymentProviderLogo } from '../payments/PaymentProviderLogo';
 import { createOrderReviewStyles } from './orderReviewStyles';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
+import { translate } from '../../i18n/translate';
 
 export interface CheckoutPaymentMethodSectionProps {
   colors: ThemeColors;
@@ -80,9 +81,7 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
         >
           <Ionicons name="alert-circle" size={16} color={colors.warning} />
           <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: colors.textPrimary }}>
-            {language === 'sw'
-              ? `${disabledLabels.join(', ')} haifanyi kazi kwa sasa, tumia njia nyingine`
-              : `${disabledLabels.join(', ')} is currently unavailable, please use another method`}
+            {translate("customer.checkoutPaymentMethod.isCurrentlyUnavailablePlease", language, { v0: disabledLabels.join(', ') })}
           </Text>
         </View>
       )}

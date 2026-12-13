@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,6 +6,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Payment } from '../../../types/domain';
 import { formatTzs } from '../../../config/platformFees';
+import { translate } from '../../../i18n/translate';
 
 interface PaymentDetailModalProps {
   payment: Payment | null;
@@ -26,14 +28,14 @@ export const PaymentDetailModal: React.FC<PaymentDetailModalProps> = ({
   if (!payment) return null;
 
   const rows: [string, string][] = [
-    [isSw ? 'Kitambulisho' : 'Payment ID', payment.id],
-    [isSw ? 'Oda' : 'Order ID', payment.orderId || '—'],
-    [isSw ? 'Kiasi' : 'Amount', formatTzs(payment.amountTzs)],
-    [isSw ? 'Hali' : 'Status', String(payment.status)],
-    [isSw ? 'Njia' : 'Method', String(payment.paymentMethod)],
-    [isSw ? 'Mtoa Huduma' : 'Provider', String(payment.provider || 'SELCOM')],
-    [isSw ? 'Rejea' : 'Reference', payment.externalReference || payment.merchantReference || '—'],
-    [isSw ? 'Tarehe' : 'Created', new Date(payment.createdAt).toLocaleString()],
+    [translate("admin.paymentDetail.paymentId", isSw ? 'sw' : 'en'), payment.id],
+    [translate("admin.paymentDetail.orderId", isSw ? 'sw' : 'en'), payment.orderId || '—'],
+    [translate("admin.paymentDetail.amount", isSw ? 'sw' : 'en'), formatTzs(payment.amountTzs)],
+    [translate("admin.paymentDetail.status", isSw ? 'sw' : 'en'), String(payment.status)],
+    [translate("admin.paymentDetail.method", isSw ? 'sw' : 'en'), String(payment.paymentMethod)],
+    [translate("admin.paymentDetail.provider", isSw ? 'sw' : 'en'), String(payment.provider || 'SELCOM')],
+    [translate("admin.paymentDetail.reference", isSw ? 'sw' : 'en'), payment.externalReference || payment.merchantReference || '—'],
+    [translate("admin.paymentDetail.created", isSw ? 'sw' : 'en'), formatDateTime(payment.createdAt, 'en')],
   ];
 
   return (
@@ -42,7 +44,7 @@ export const PaymentDetailModal: React.FC<PaymentDetailModalProps> = ({
         <View style={[styles.sheet, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Maelezo ya Malipo' : 'Payment Details'}
+              {translate("admin.paymentDetail.paymentDetails", isSw ? 'sw' : 'en')}
             </Text>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
@@ -72,7 +74,7 @@ export const PaymentDetailModal: React.FC<PaymentDetailModalProps> = ({
                   <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <Text style={styles.btnText}>
-                    {isSw ? 'Hakiki na Selcom Sasa' : 'Reconcile with Provider'}
+                    {translate("admin.paymentDetail.reconcileWithProvider", isSw ? 'sw' : 'en')}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -82,7 +84,7 @@ export const PaymentDetailModal: React.FC<PaymentDetailModalProps> = ({
               onPress={onClose}
             >
               <Text style={[styles.btnOutlineText, { color: colors.textPrimary }]}>
-                {isSw ? 'Funga' : 'Close'}
+                {translate("admin.paymentDetail.close", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
           </View>

@@ -1,9 +1,11 @@
+import { formatDateOnly } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { RestaurantHealthRepository } from '../../../repositories/restaurantHealth.repository';
 import type { RestaurantHealthReport } from '../../../types/restaurantHealth';
 import type { ThemeColors } from '../../../theme/palettes';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurantId: string;
@@ -51,7 +53,7 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
     setReplyMsg(null);
     try {
       await RestaurantHealthRepository.replyToHealthReview(restaurantId, replyText.trim());
-      setReplyMsg(isSw ? 'Maelezo yako yamehifadhiwa kwa timu ya MloHub.' : 'Your note has been sent to MloHub review team.');
+      setReplyMsg(translate("restaurant.restaurantHealth.yourNoteHasBeen", isSw ? 'sw' : 'en'));
       await load();
     } catch (e: any) {
       setReplyMsg(e?.message || 'Failed to save reply.');
@@ -72,32 +74,22 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
   const badge = LEVEL_COLOR[report.level] || LEVEL_COLOR.INSUFFICIENT_DATA;
   const watchTip =
     report.topCause === 'SOLD_OUT'
-      ? isSw
-        ? 'Kufutwa kwako kwingi kunatokana na vyakula vilivyoisha — tumia "Vimeisha leo" kila asubuhi.'
-        : 'Most of your cancellations are sold-out dishes — use "Sold out today" each morning.'
+      ? translate("restaurant.restaurantHealth.mostOfYourCancellations", isSw ? 'sw' : 'en')
       : report.topCause === 'MISSED_ACCEPT'
-      ? isSw
-        ? 'Oda kadhaa zimekosa kukubaliwa kwa wakati — washa zamu (Start Shift) ili sauti ya tahadhari ilie.'
-        : 'Several orders timed out before acceptance — keep Start Shift active so alerts ring.'
-      : isSw
-      ? 'Kagua vifurushi kabla ya kuwapa wateja au madereva ili kupunguza makosa ya oda.'
-      : 'Double-check packed items before handoff to lower order issue rates.';
+      ? translate("restaurant.restaurantHealth.severalOrdersTimedOut", isSw ? 'sw' : 'en')
+      : translate("restaurant.restaurantHealth.doubleCheckPackedItems", isSw ? 'sw' : 'en');
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: report.level === 'AT_RISK' || report.level === 'REVIEW' ? '#DC2626' : colors.border }]}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {isSw ? 'Afya ya Mgahawa (Siku 28)' : 'Restaurant Health (28 Days)'}
+            {translate("restaurant.restaurantHealth.restaurantHealth28Days", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
             {report.enoughOrders
-              ? isSw
-                ? `Oda ${report.paidOrdersCount} (sikukuu hazihesabiwi) · Alama ${report.healthScore ?? '—'}/100`
-                : `${report.paidOrdersCount} paid orders (public holidays excluded) · Score ${report.healthScore ?? '—'}/100`
-              : isSw
-              ? `Oda ${report.paidOrdersCount}/${report.minOrdersRequired} — hakuna hatua hadi ufikishe oda ${report.minOrdersRequired}.`
-              : `${report.paidOrdersCount}/${report.minOrdersRequired} orders — no action until ${report.minOrdersRequired} orders.`}
+              ? translate("restaurant.restaurantHealth.paidOrdersPublicHolidays", isSw ? 'sw' : 'en', { v0: report.paidOrdersCount, v1: report.healthScore ?? '—' })
+              : translate("restaurant.restaurantHealth.ordersNoActionUntil", isSw ? 'sw' : 'en', { v0: report.paidOrdersCount, v1: report.minOrdersRequired })}
           </Text>
         </View>
         <View style={[styles.badge, { backgroundColor: badge.bg }]}>
@@ -116,16 +108,12 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
         <View style={styles.redBanner}>
           <Text style={styles.redTitle}>
             {report.boostSuppressed
-              ? isSw
-                ? 'Kipaumbele cha utafutaji kimesimamishwa (wateja bado wanaweza kukupata na kuagiza).'
-                : 'Discovery boost paused (customers can still find and order from you).'
-              : isSw
-              ? `Onyo: Kiwango cha matatizo ni ${report.operationsIssueRatePct}%. Rekebisha ndani ya siku 7 ili usipoteze kipaumbele.`
-              : `Warning: Issue rate is ${report.operationsIssueRatePct}%. Improve within 7 days to keep discovery boost.`}
+              ? translate("restaurant.restaurantHealth.discoveryBoostPausedCustomers", isSw ? 'sw' : 'en')
+              : translate("restaurant.restaurantHealth.warningIssueRateIs", isSw ? 'sw' : 'en', { v0: report.operationsIssueRatePct })}
           </Text>
           {report.worstOrders.length > 0 ? (
             <View style={{ gap: 2 }}>
-              <Text style={styles.redSub}>{isSw ? 'Oda 3 zilizoathiri zaidi:' : '3 worst orders:'}</Text>
+              <Text style={styles.redSub}>{translate("restaurant.restaurantHealth.3WorstOrders", isSw ? 'sw' : 'en')}</Text>
               {report.worstOrders.map((o) => (
                 <Text key={o.orderId} style={styles.redItem}>
                   • {o.orderNumber} ({o.issueKind}) — {o.reason}
@@ -139,34 +127,34 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
       <View style={styles.grid}>
         {[
           {
-            label: isSw ? 'Kufutwa kunakoweza kuepukika' : 'Avoidable cancels',
+            label: translate("restaurant.restaurantHealth.avoidableCancels", isSw ? 'sw' : 'en'),
             val: `${report.avoidableCancelRatePct}%`,
-            fix: isSw ? 'Tumia Vimeisha leo & kubali oda haraka' : 'Use Sold out today & accept fast',
+            fix: translate("restaurant.restaurantHealth.useSoldOutToday", isSw ? 'sw' : 'en'),
           },
           {
-            label: isSw ? 'Vyakula vibaya / vilivyokosekana' : 'Wrong / missing items',
+            label: translate("restaurant.restaurantHealth.wrongMissingItems", isSw ? 'sw' : 'en'),
             val: `${report.wrongMissingRatePct}%`,
-            fix: isSw ? 'Hakiki tiketi kabla ya kufunga' : 'Verify ticket before sealing bag',
+            fix: translate("restaurant.restaurantHealth.verifyTicketBeforeSealing", isSw ? 'sw' : 'en'),
           },
           {
-            label: isSw ? 'Kuchelewa kuwa tayari' : 'Late ready (1st promise)',
+            label: translate("restaurant.restaurantHealth.lateReady1stPromise", isSw ? 'sw' : 'en'),
             val: `${report.lateReadyRatePct}%`,
-            fix: isSw ? 'Chagua dakika halisi za kupika / Busy' : 'Pick honest prep time or Busy mode',
+            fix: translate("restaurant.restaurantHealth.pickHonestPrepTime", isSw ? 'sw' : 'en'),
           },
           {
-            label: isSw ? 'Muda wa kuzima (Downtime)' : 'Downtime (target ≤ 1%)',
+            label: translate("restaurant.restaurantHealth.downtimeTarget1", isSw ? 'sw' : 'en'),
             val: `${report.downtimeRatePct}%`,
-            fix: isSw ? 'Weka saa sahihi & washa Start Shift' : 'Keep accurate hours & Start Shift on',
+            fix: translate("restaurant.restaurantHealth.keepAccurateHoursStart", isSw ? 'sw' : 'en'),
           },
           {
-            label: isSw ? 'Tathmini ya wateja' : 'Customer rating',
+            label: translate("restaurant.restaurantHealth.customerRating", isSw ? 'sw' : 'en'),
             val: report.avgRating ? `${report.avgRating} ★ (${report.publishedReviewsCount})` : '—',
-            fix: isSw ? 'Chakula cha moto & ufungashaji bora' : 'Hot food & careful packaging',
+            fix: translate("restaurant.restaurantHealth.hotFoodCarefulPackaging", isSw ? 'sw' : 'en'),
           },
           {
-            label: isSw ? 'Jiko Lililothibitishwa (20%)' : 'Verified kitchen (20%)',
-            val: report.kitchenVerified ? (isSw ? 'Ndiyo' : 'Yes') : (isSw ? 'Hapana' : 'No'),
-            fix: isSw ? 'Pakia video ya jiko kupata alama' : 'Upload kitchen walk-through video',
+            label: translate("restaurant.restaurantHealth.verifiedKitchen20", isSw ? 'sw' : 'en'),
+            val: report.kitchenVerified ? (translate("restaurant.restaurantHealth.yes", isSw ? 'sw' : 'en')) : (translate("restaurant.restaurantHealth.no", isSw ? 'sw' : 'en')),
+            fix: translate("restaurant.restaurantHealth.uploadKitchenWalkThrough", isSw ? 'sw' : 'en'),
           },
         ].map((m) => (
           <View key={m.label} style={[styles.metricBox, { borderColor: colors.border }]}>
@@ -180,13 +168,13 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
       {report.level === 'REVIEW' || report.level === 'AT_RISK' ? (
         <View style={{ gap: 6, marginTop: 4 }}>
           <Text style={[styles.mLabel, { color: colors.textPrimary }]}>
-            {isSw ? 'Jibu kwa timu ya MloHub (maelezo yako):' : 'Reply to MloHub review team:'}
+            {translate("restaurant.restaurantHealth.replyToMlohubReview", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
             value={replyText}
             onChangeText={setReplyText}
-            placeholder={isSw ? 'Eleza kilichotokea na hatua unazochukua...' : 'Explain what happened and steps you are taking...'}
+            placeholder={translate("restaurant.restaurantHealth.explainWhatHappenedAnd", isSw ? 'sw' : 'en')}
             placeholderTextColor={colors.textMuted}
             multiline
           />
@@ -196,7 +184,7 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
             onPress={handleReply}
           >
             <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 12 }}>
-              {isSw ? 'Tuma Maelezo' : 'Send Reply Note'}
+              {translate("restaurant.restaurantHealth.sendReplyNote", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
           {replyMsg ? <Text style={{ color: '#15803D', fontSize: 12, fontWeight: '700' }}>{replyMsg}</Text> : null}
@@ -206,11 +194,11 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
       {report.events.length > 0 ? (
         <View style={styles.timeline}>
           <Text style={[styles.mLabel, { color: colors.textSecondary }]}>
-            {isSw ? 'Historia ya Maonyo na Hatua:' : 'Warnings & Actions History:'}
+            {translate("restaurant.restaurantHealth.warningsActionsHistory", isSw ? 'sw' : 'en')}
           </Text>
           {report.events.slice(0, 4).map((e) => (
             <Text key={e.id} style={[styles.eventLine, { color: colors.textSecondary }]}>
-              • {new Date(e.createdAt).toLocaleDateString()} — {isSw ? e.messageSw : e.messageEn}
+              • {formatDateOnly(e.createdAt, 'en')} — {isSw ? e.messageSw : e.messageEn}
             </Text>
           ))}
         </View>

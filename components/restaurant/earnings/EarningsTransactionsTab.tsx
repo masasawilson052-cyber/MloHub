@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { formatTzs } from '../../../utils/formatters';
@@ -6,6 +7,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { ThemeColors } from '../../../theme/palettes';
 import { EarningsStyles } from './earningsStyles';
 import { EarningsRecord } from '../EarningsOverview';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: EarningsStyles;
@@ -41,11 +43,9 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
 
     {filteredTx.length === 0 ? (
       <EmptyState
-        title={language === 'sw' ? 'Hakuna Miamala' : 'No payment activity yet.'}
+        title={translate("restaurant.earningsTransactions.noPaymentActivityYet", language)}
         message={
-          language === 'sw'
-            ? 'Miamala ya maagizo itatokea hapa baada ya wateja kukamilisha malipo.'
-            : 'Customer payments and fee breakdowns will be tracked here.'
+          translate("restaurant.earningsTransactions.customerPaymentsAndFee", language)
         }
         icon="receipt-outline"
       />
@@ -56,12 +56,7 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
             <View>
               <Text style={styles.txOrderNum}>Order #{tx.orderNumber}</Text>
               <Text style={styles.txDate}>
-                {new Date(tx.createdAt).toLocaleDateString([], {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {formatDateOnly(tx.createdAt, 'en')}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
@@ -76,7 +71,7 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
 
           <View style={styles.txAmountsGrid}>
             <View>
-              <Text style={styles.txAmtLabel}>{language === 'sw' ? 'Chakula' : 'Food Total'}</Text>
+              <Text style={styles.txAmtLabel}>{translate("restaurant.earningsTransactions.foodTotal", language)}</Text>
               <Text style={styles.txAmtVal}>
                 {formatTzs(tx.foodTotalTzs ?? (tx.grossAmountTzs - (tx.deliveryFeeTzs || 0)))}
               </Text>
@@ -94,14 +89,14 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
               </Text>
               {tx.commissionReason === 'NEW_RESTAURANT_FREE_MONTH' && tx.freeMonthEndDate ? (
                 <Text style={{ fontSize: 10, color: colors.success }}>
-                  {language === 'sw' ? 'Hadi: ' : 'Until: '}{tx.freeMonthEndDate}
+                  {translate("restaurant.earningsTransactions.until", language)}{tx.freeMonthEndDate}
                 </Text>
               ) : null}
             </View>
             {(tx.deliveryFeeTzs || 0) > 0 && (
               <View>
                 <Text style={styles.txAmtLabel}>
-                  {language === 'sw' ? 'Ada ya usafirishaji (unalipwa wewe)' : 'Delivery fee (paid to you)'}
+                  {translate("restaurant.earningsTransactions.deliveryFeePaidTo", language)}
                 </Text>
                 <Text style={[styles.txAmtVal, { color: colors.primary, fontWeight: '600' }]}>
                   +{formatTzs(tx.deliveryFeeTzs || 0)}
@@ -110,12 +105,12 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
             )}
             {(tx.refundTzs || 0) > 0 && (
               <View>
-                <Text style={styles.txAmtLabel}>{language === 'sw' ? 'Marejesho' : 'Refund'}</Text>
+                <Text style={styles.txAmtLabel}>{translate("restaurant.earningsTransactions.refund", language)}</Text>
                 <Text style={[styles.txAmtVal, { color: colors.danger }]}>-{formatTzs(tx.refundTzs || 0)}</Text>
               </View>
             )}
             <View>
-              <Text style={styles.txAmtLabel}>{language === 'sw' ? 'Kiasi cha kupokea' : 'Net to Receive'}</Text>
+              <Text style={styles.txAmtLabel}>{translate("restaurant.earningsTransactions.netToReceive", language)}</Text>
               <Text style={[styles.txAmtVal, { color: colors.success, fontWeight: '700' }]}>
                 {formatTzs(tx.netPayoutTzs)}
               </Text>

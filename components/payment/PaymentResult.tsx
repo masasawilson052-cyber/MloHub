@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,9 +38,7 @@ export const PaymentResult: React.FC<PaymentResultProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (status === 'SUCCESS' && verifiedPayment) {
-    const formattedTime = new Date(
-      verifiedPayment.confirmedAt || verifiedPayment.createdAt
-    ).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const formattedTime = formatTimeOnly(verifiedPayment.confirmedAt || verifiedPayment.createdAt, 'en');
 
     return (
       <View style={styles.successCard}>

@@ -5,6 +5,7 @@ import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantEntity } from '../../../db/types';
 import { StorageService } from '../../../services/StorageService';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurant: RestaurantEntity;
@@ -53,7 +54,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
       }
       await onComplete();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kupakia picha.' : 'Failed to upload photo.'));
+      setErrMsg(err?.message || (translate("restaurant.step1BrandingPhotos.failedToUploadPhoto", isSw ? 'sw' : 'en')));
     } finally {
       setBusy(null);
     }
@@ -62,12 +63,10 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '1. Picha ya jalada na nembo (Logo)' : '1. Cover photo & logo'}
+        {translate("restaurant.step1BrandingPhotos.1CoverPhotoLogo", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 19 }}>
-        {isSw
-          ? 'Picha nzuri ya chakula huongeza mauzo mara 5 zaidi. Pakia picha ya juu (cover) na nembo ya mgahawa wako.'
-          : 'A crisp header photo drives 5x more orders in your first month. Upload your cover photo and restaurant logo.'}
+        {translate("restaurant.step1BrandingPhotos.aCrispHeaderPhoto", isSw ? 'sw' : 'en')}
       </Text>
 
       {/* Photo Tips & Sample Guide */}
@@ -82,12 +81,12 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
         }}
       >
         <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
-          {isSw ? 'Vidokezo vya picha bora za chakula' : 'Tips for great food photos'}
+          {translate("restaurant.step1BrandingPhotos.tipsForGreatFood", isSw ? 'sw' : 'en')}
         </Text>
         {[
-          isSw ? '• Tumia mwanga wa asili (karibu na dirisha / mchana)' : '• Shoot in bright daylight near a window',
-          isSw ? '• Weka sahani katikati ya picha, mezani pakiwa safi' : '• Place the plate in the middle on a clean table',
-          isSw ? '• Usitumie vichujio (no filters) — onyesha chakula halisi' : '• No heavy filters — show the real dish clearly',
+          translate("restaurant.step1BrandingPhotos.shootInBrightDaylight", isSw ? 'sw' : 'en'),
+          translate("restaurant.step1BrandingPhotos.placeThePlateIn", isSw ? 'sw' : 'en'),
+          translate("restaurant.step1BrandingPhotos.noHeavyFiltersShow", isSw ? 'sw' : 'en'),
         ].map((tip) => (
           <Text key={tip} style={{ fontSize: 12, color: colors.textPrimary }}>
             {tip}
@@ -117,9 +116,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
             <Ionicons name="sunny-outline" size={22} color={colors.success} />
           </View>
           <Text style={{ flex: 1, fontSize: 11.5, color: colors.textSecondary }}>
-            {isSw
-              ? 'Mfano mzuri: Mwanga mwangavu, sahani imejaa katikati, hakuna kivuli kizito.'
-              : 'Good sample: Bright natural light, centered plate, crisp focus, no dark shadows.'}
+            {translate("restaurant.step1BrandingPhotos.goodSampleBrightNatural", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       </View>
@@ -128,7 +125,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.textPrimary }}>
-            {isSw ? 'Picha ya Jalada (Cover 16:9)' : 'Cover Photo (16:9)'}
+            {translate("restaurant.step1BrandingPhotos.coverPhoto169", isSw ? 'sw' : 'en')}
           </Text>
           {Boolean(restaurant.coverImageUrl) && <Ionicons name="checkmark-circle" size={18} color={colors.success} />}
         </View>
@@ -145,8 +142,8 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           ) : (
             <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: 13 }}>
               {restaurant.coverImageUrl
-                ? isSw ? 'Badilisha Picha ya Jalada' : 'Change Cover Photo'
-                : isSw ? 'Pakia Picha ya Jalada' : 'Upload Cover Photo'}
+                ? translate("restaurant.step1BrandingPhotos.changeCoverPhoto", isSw ? 'sw' : 'en')
+                : translate("restaurant.step1BrandingPhotos.uploadCoverPhoto", isSw ? 'sw' : 'en')}
             </Text>
           )}
         </TouchableOpacity>
@@ -156,7 +153,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.textPrimary }}>
-            {isSw ? 'Nembo ya Mgahawa (Logo 1:1)' : 'Restaurant Logo (1:1)'}
+            {translate("restaurant.step1BrandingPhotos.restaurantLogo11", isSw ? 'sw' : 'en')}
           </Text>
           {Boolean(restaurant.logoUrl) && <Ionicons name="checkmark-circle" size={18} color={colors.success} />}
         </View>
@@ -173,8 +170,8 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           ) : (
             <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>
               {restaurant.logoUrl
-                ? isSw ? 'Badilisha Nembo' : 'Change Logo'
-                : isSw ? 'Pakia Nembo (Logo)' : 'Upload Logo'}
+                ? translate("restaurant.step1BrandingPhotos.changeLogo", isSw ? 'sw' : 'en')
+                : translate("restaurant.step1BrandingPhotos.uploadLogo", isSw ? 'sw' : 'en')}
             </Text>
           )}
         </TouchableOpacity>
@@ -188,7 +185,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           onPress={onSkip}
         >
           <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>
-            {isSw ? 'Ruka kwa sasa' : 'Skip for now'}
+            {translate("restaurant.step1BrandingPhotos.skipForNow", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -196,7 +193,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           onPress={() => void onComplete()}
         >
           <Text style={{ color: colors.onPrimary, fontWeight: '800' }}>
-            {isSw ? 'Endelea →' : 'Continue →'}
+            {translate("restaurant.step1BrandingPhotos.continue", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
       </View>

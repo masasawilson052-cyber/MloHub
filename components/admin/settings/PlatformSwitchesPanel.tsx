@@ -18,6 +18,7 @@ import {
   PublicPlatformSwitches,
 } from '../../../types/platformSwitches';
 import { IncidentLogCard } from './IncidentLogCard';
+import { translate } from '../../../i18n/translate';
 
 const PAYMENT_METHOD_OPTIONS = [
   { code: 'MPESA', label: 'M-Pesa' },
@@ -145,8 +146,8 @@ export const PlatformSwitchesPanel: React.FC = () => {
           >
             <Text style={styles.btnText}>
               {switches?.ordersPaused
-                ? language === 'sw' ? 'Fungua Oda' : 'Resume Orders'
-                : language === 'sw' ? 'Simamisha' : 'Pause All'}
+                ? translate("admin.platformSwitches.resumeOrders", language)
+                : translate("admin.platformSwitches.pauseAll", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -190,9 +191,7 @@ export const PlatformSwitchesPanel: React.FC = () => {
           {t('adminSwitchPausedZones')}
         </Text>
         <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
-          {language === 'sw'
-            ? 'Chagua kata au eneo halisi kutoka orodha ya maeneo yaliyosajiliwa.'
-            : 'Select an exact delivery zone or ward from registered areas.'}
+          {translate("admin.platformSwitches.selectAnExactDelivery", language)}
         </Text>
         <View style={styles.chipsWrap}>
           {availableZones.map((z) => {
@@ -230,7 +229,7 @@ export const PlatformSwitchesPanel: React.FC = () => {
           })}
           {availableZones.length === 0 && (
             <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
-              {language === 'sw' ? 'Hakuna maeneo yaliyosajiliwa bado.' : 'No delivery zones registered yet.'}
+              {translate("admin.platformSwitches.noDeliveryZonesRegistered", language)}
             </Text>
           )}
         </View>

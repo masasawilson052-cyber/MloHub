@@ -19,6 +19,7 @@ import { useAuth } from '../../context/AuthContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -50,9 +51,7 @@ export default function ForgotPasswordScreen() {
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       setErrorMsg(
-        language === 'sw'
-          ? 'Tafadhali weka barua pepe yako.'
-          : 'Please enter your email address.'
+        translate("customer.forgotpassword.pleaseEnterYourEmail", language)
       );
       return;
     }
@@ -74,21 +73,15 @@ export default function ForgotPasswordScreen() {
         msg.toLowerCase().includes('too many')
       ) {
         setErrorMsg(
-          language === 'sw'
-            ? 'Tafadhali subiri kidogo kabla ya kuomba barua pepe nyingine.'
-            : 'Please wait a moment before requesting another reset email.'
+          translate("customer.forgotpassword.pleaseWaitAMoment", language)
         );
       } else if (msg.toLowerCase().includes('valid email')) {
         setErrorMsg(
-          language === 'sw'
-            ? 'Weka barua pepe sahihi.'
-            : 'Enter a valid email address.'
+          translate("customer.forgotpassword.enterAValidEmail", language)
         );
       } else {
         setErrorMsg(
-          language === 'sw'
-            ? 'Huduma ya kurejesha nenosiri haipatikani kwa sasa. Tafadhali jaribu tena.'
-            : 'Recovery is temporarily unavailable. Please try again later.'
+          translate("customer.forgotpassword.recoveryIsTemporarilyUnavailable", language)
         );
       }
     } finally {
@@ -108,7 +101,7 @@ export default function ForgotPasswordScreen() {
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {language === 'sw' ? 'Umesahau Nenosiri' : 'Forgot Password'}
+          {translate("customer.forgotpassword.forgotPassword", language)}
         </Text>
         <View style={{ width: 32 }} />
       </View>
@@ -124,17 +117,15 @@ export default function ForgotPasswordScreen() {
             <Text style={styles.brandLabel}>MloHub</Text>
 
             <Text style={styles.cardTitle}>
-              {language === 'sw' ? 'Umesahau Nenosiri' : 'Forgot Password'}
+              {translate("customer.forgotpassword.forgotPassword", language)}
             </Text>
             <Text style={styles.cardSub}>
-              {language === 'sw'
-                ? 'Weka barua pepe iliyounganishwa na akaunti yako ya MloHub.'
-                : 'Enter the email address connected to your MloHub account.'}
+              {translate("customer.forgotpassword.enterTheEmailAddress", language)}
             </Text>
 
             <View style={styles.fieldBox}>
               <Text style={styles.fieldLabel}>
-                {language === 'sw' ? 'Barua Pepe' : 'Email Address'}
+                {translate("customer.forgotpassword.emailAddress", language)}
               </Text>
               <TextInput
                 style={styles.input}
@@ -166,12 +157,8 @@ export default function ForgotPasswordScreen() {
             >
               <Text style={styles.submitBtnText}>
                 {isSubmitting
-                  ? language === 'sw'
-                    ? 'Inatuma...'
-                    : 'Sending...'
-                  : language === 'sw'
-                  ? 'Tuma Kiungo cha Kurejesha'
-                  : 'Send Reset Link'}
+                  ? translate("customer.forgotpassword.sending", language)
+                  : translate("customer.forgotpassword.sendResetLink", language)}
               </Text>
             </TouchableOpacity>
 
@@ -180,7 +167,7 @@ export default function ForgotPasswordScreen() {
               onPress={() => router.replace('/auth/login')}
             >
               <Text style={styles.secondaryLinkText}>
-                {language === 'sw' ? 'Rudi Kuingia' : 'Back to Sign In'}
+                {translate("customer.forgotpassword.backToSignIn", language)}
               </Text>
             </TouchableOpacity>
           </View>
@@ -191,12 +178,10 @@ export default function ForgotPasswordScreen() {
             </View>
 
             <Text style={styles.cardTitle}>
-              {language === 'sw' ? 'Angalia Barua Pepe Yako' : 'Check Your Email'}
+              {translate("customer.forgotpassword.checkYourEmail", language)}
             </Text>
             <Text style={styles.cardSub}>
-              {language === 'sw'
-                ? 'Ikiwa akaunti ya MloHub ipo kwa barua pepe hii, maelekezo ya kurejesha nenosiri yametumwa.'
-                : 'If an MloHub account exists for this email address, password reset instructions have been sent.'}
+              {translate("customer.forgotpassword.ifAnMlohubAccount", language)}
             </Text>
 
             {!!errorMsg && (
@@ -211,7 +196,7 @@ export default function ForgotPasswordScreen() {
               activeOpacity={0.88}
             >
               <Text style={styles.submitBtnText}>
-                {language === 'sw' ? 'Rudi Kuingia' : 'Back to Sign In'}
+                {translate("customer.forgotpassword.backToSignIn", language)}
               </Text>
             </TouchableOpacity>
 
@@ -231,16 +216,10 @@ export default function ForgotPasswordScreen() {
                 ]}
               >
                 {cooldownSeconds > 0
-                  ? language === 'sw'
-                    ? `Tuma Tena (${cooldownSeconds}s)`
-                    : `Send Again (${cooldownSeconds}s)`
+                  ? translate("customer.forgotpassword.sendAgainS", language, { v0: cooldownSeconds })
                   : isSubmitting
-                  ? language === 'sw'
-                    ? 'Inatuma...'
-                    : 'Sending...'
-                  : language === 'sw'
-                  ? 'Tuma Tena'
-                  : 'Send Again'}
+                  ? translate("customer.forgotpassword.sending", language)
+                  : translate("customer.forgotpassword.sendAgain", language)}
               </Text>
             </TouchableOpacity>
           </View>

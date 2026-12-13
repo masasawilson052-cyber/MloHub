@@ -18,6 +18,7 @@ import { IssueTypeSelector } from './IssueTypeSelector';
 import { ItemIssuePicker, OrderItemLine } from './ItemIssuePicker';
 import { PhotoEvidencePicker } from './PhotoEvidencePicker';
 import { OrderIssueTimeline } from './OrderIssueTimeline';
+import { translate } from '../../../i18n/translate';
 
 export interface OrderHelpModalProps {
   visible: boolean;
@@ -91,7 +92,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   const handleSubmit = async () => {
     if (!selectedType) {
       setErrorMessage(
-        language === 'sw' ? 'Tafadhali chagua aina ya tatizo.' : 'Please select an issue type.'
+        translate("customer.orderHelp.pleaseSelectAnIssue", language)
       );
       return;
     }
@@ -104,9 +105,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
 
     if (isItemIssue && itemEntries.length === 0) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Tafadhali chagua angalau chakula kimoja kilichoathirika.'
-          : 'Please select at least one affected item.'
+        translate("customer.orderHelp.pleaseSelectAtLeast", language)
       );
       return;
     }
@@ -146,9 +145,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   const openWhatsApp = () => {
     const cleanPhone = SUPPORT_WHATSAPP.replace(/[^0-9]/g, '');
     const msg =
-      language === 'sw'
-        ? `Habari MloHub, naomba msaada kuhusu oda #${order.orderNumber || order.id}`
-        : `Hello MloHub, I need help with order #${order.orderNumber || order.id}`;
+      translate("customer.orderHelp.helloMlohubINeed", language, { v0: order.orderNumber || order.id });
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     Linking.openURL(url).catch(() => {});
   };
@@ -167,7 +164,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={[styles.headerTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Msaada wa Oda' : 'Order Help & Support'}
+                {translate("customer.orderHelp.orderHelpSupport", language)}
               </Text>
               <Text style={[styles.orderNumber, { color: colors.textSecondary }]}>
                 #{order.orderNumber || order.id.slice(0, 8)} • {order.restaurantName || 'MloHub'}
@@ -220,7 +217,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 {selectedType ? (
                   <View style={styles.noteSection}>
                     <Text style={[styles.inputLabel, { color: colors.text }]}>
-                      {language === 'sw' ? 'Maelezo ya ziada (Hiari):' : 'Additional details (Optional):'}
+                      {translate("customer.orderHelp.additionalDetailsOptional", language)}
                     </Text>
                     <TextInput
                       style={[
@@ -234,9 +231,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                       value={description}
                       onChangeText={setDescription}
                       placeholder={
-                        language === 'sw'
-                          ? 'Eleza kwa kifupi kilichotokea...'
-                          : 'Briefly describe what happened...'
+                        translate("customer.orderHelp.brieflyDescribeWhatHappened", language)
                       }
                       placeholderTextColor={colors.textSecondary}
                       multiline
@@ -251,7 +246,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
 
                 {selectedType ? (
                   <Button
-                    title={language === 'sw' ? 'Tuma Ripoti ya Tatizo' : 'Submit Issue Report'}
+                    title={translate("customer.orderHelp.submitIssueReport", language)}
                     variant="primary"
                     onPress={handleSubmit}
                     loading={isSubmitting}
@@ -265,12 +260,10 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
             {/* Talk to MloHub section */}
             <View style={[styles.supportBox, { backgroundColor: `${colors.primary}0D`, borderColor: colors.border }]}>
               <Text style={[styles.supportTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Unahitaji kuongea nasi?' : 'Talk to MloHub Support'}
+                {translate("customer.orderHelp.talkToMlohubSupport", language)}
               </Text>
               <Text style={[styles.supportSubtitle, { color: colors.textSecondary }]}>
-                {language === 'sw'
-                  ? 'Tuko hapa kukusaidia moja kwa moja kupitia WhatsApp au Simu.'
-                  : 'We are here to help directly via WhatsApp or Phone.'}
+                {translate("customer.orderHelp.weAreHereTo", language)}
               </Text>
               <View style={styles.contactRow}>
                 <TouchableOpacity style={[styles.contactBtn, { backgroundColor: '#25D366' }]} onPress={openWhatsApp}>
@@ -280,7 +273,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
                   <Ionicons name="call-outline" size={18} color="#FFFFFF" />
                   <Text style={styles.contactBtnText}>
-                    {language === 'sw' ? 'Piga Simu' : 'Call Support'}
+                    {translate("customer.orderHelp.callSupport", language)}
                   </Text>
                 </TouchableOpacity>
               </View>

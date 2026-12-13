@@ -23,6 +23,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './staff/staffStyles';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -115,7 +116,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
     if (!onInviteStaff) return;
     if (!inviteEmail.trim() || !inviteName.trim()) {
       showToast({
-        message: language === 'sw' ? 'Tafadhali weka jina kamili na barua pepe ya mfanyakazi.' : 'Please provide staff full name and email address.',
+        message: translate("restaurant.staffManager.pleaseProvideStaffFull", language),
         type: 'warning',
       });
       return;
@@ -141,15 +142,13 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
         <View>
           <Text style={styles.title}>{t('portalStaff')}</Text>
           <Text style={styles.sub}>
-            {language === 'sw'
-              ? 'Simamia timu ya mgahawa na majukumu yao jikoni na dukani.'
-              : 'Manage team members and grant role-based access for kitchen, front-of-house, and management.'}
+            {translate("restaurant.staffManager.manageTeamMembersAnd", language)}
           </Text>
         </View>
 
         {Boolean(onInviteStaff) && (
           <Button
-            title={language === 'sw' ? '+ Alika Mfanyakazi' : '+ Invite Staff'}
+            title={translate("restaurant.staffManager.inviteStaff", language)}
             onPress={() => setInviteModalVisible(true)}
             variant="primary"
             size="sm"

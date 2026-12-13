@@ -14,6 +14,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Button } from '../ui/Button';
+import { translate } from '../../i18n/translate';
 
 export interface EmailPasswordLoginCardProps {
   isAdminLogin: boolean;
@@ -52,12 +53,8 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
       <View style={styles.inputGroup}>
         <Text style={styles.label}>
           {isRestaurantLogin
-            ? language === 'sw'
-              ? 'Barua Pepe au Namba ya Simu'
-              : 'Email or Phone Number'
-            : language === 'sw'
-            ? 'Barua Pepe'
-            : 'Email Address'}
+            ? translate("customer.emailPasswordLogin.emailOrPhoneNumber", language)
+            : translate("customer.forgotpassword.emailAddress", language)}
         </Text>
         <View style={[styles.inputWrap, isEmailFocused && styles.inputWrapFocused]}>
           <Ionicons
@@ -74,9 +71,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
             onBlur={() => setIsEmailFocused(false)}
             placeholder={
               isRestaurantLogin
-                ? language === 'sw'
-                  ? 'email au namba ya simu (+255...)'
-                  : 'name@example.com or +255...'
+                ? translate("customer.emailPasswordLogin.nameExampleComOr", language)
                 : 'name@example.com'
             }
             placeholderTextColor={colors.textMuted}
@@ -88,7 +83,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>{language === 'sw' ? 'Nenosiri' : 'Password'}</Text>
+        <Text style={styles.label}>{translate("customer.emailPasswordLogin.password", language)}</Text>
         <View style={[styles.inputWrap, isPasswordFocused && styles.inputWrapFocused]}>
           <Ionicons
             name="lock-closed-outline"
@@ -133,7 +128,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
           }
         >
           <Text style={styles.forgotText}>
-            {language === 'sw' ? 'Umesahau nenosiri?' : 'Forgot password?'}
+            {translate("customer.emailPasswordLogin.forgotPassword", language)}
           </Text>
         </TouchableOpacity>
 
@@ -145,7 +140,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
           >
             <Ionicons name="sparkles" size={13} color={colors.success} style={{ marginRight: 4 }} />
             <Text style={styles.activateLinkText}>
-              {language === 'sw' ? 'Washa Akaunti ya Mgahawa' : 'Activate Restaurant'}
+              {translate("customer.emailPasswordLogin.activateRestaurant", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -154,12 +149,8 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
       <Button
         title={
           loading
-            ? language === 'sw'
-              ? 'Inaingia...'
-              : 'Signing In...'
-            : language === 'sw'
-            ? 'Ingia'
-            : 'Sign In'
+            ? translate("customer.emailPasswordLogin.signingIn", language)
+            : translate("customer.emailPasswordLogin.signIn", language)
         }
         onPress={onSubmit}
         loading={loading}

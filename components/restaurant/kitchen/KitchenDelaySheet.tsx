@@ -5,6 +5,7 @@ import { Order } from '../../../types/domain';
 import { useTheme } from '../../../context/ThemeContext';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 const DELAY_OPTIONS: Array<5 | 10 | 15> = [5, 10, 15];
 
@@ -43,7 +44,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? `Ongeza muda #${order.orderNumber}` : `Delay order #${order.orderNumber}`}
+              {translate("restaurant.kitchenDelay.delayOrder", isSw ? 'sw' : 'en', { v0: order.orderNumber })}
             </Text>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -51,9 +52,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
           </View>
 
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {isSw
-              ? 'Unaweza kuongeza muda mara moja pekee kwa agizo hili. Mteja atapata taarifa mara moja.'
-              : 'You can add extra time once for this order. The customer will be notified right away.'}
+            {translate("restaurant.kitchenDelay.youCanAddExtra", isSw ? 'sw' : 'en')}
           </Text>
 
           <View style={styles.optionsRow}>
@@ -71,7 +70,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
                   <ActivityIndicator color="#92400E" />
                 ) : (
                   <Text style={styles.optText}>
-                    {isSw ? `+${mins} dak` : `+${mins} min`}
+                    {translate("restaurant.kitchenDelay.min", isSw ? 'sw' : 'en', { v0: mins })}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -85,7 +84,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
             accessibilityRole="button"
           >
             <Text style={[styles.cancelText, { color: colors.textPrimary }]}>
-              {isSw ? 'Ghairi' : 'Cancel'}
+              {translate("restaurant.branchManager.cancel", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         </View>

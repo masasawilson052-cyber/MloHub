@@ -6,6 +6,7 @@ import { computeDefaultPrepMinutes, getActiveBusyDelayMinutes } from '../../../u
 import { useTheme } from '../../../context/ThemeContext';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 const PREP_CHIPS = [10, 15, 20, 30, 45];
 
@@ -59,22 +60,20 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? `Kubali #${order.orderNumber}` : `Accept #${order.orderNumber}`}
+              {translate("restaurant.kitchenPrepAccept.accept", isSw ? 'sw' : 'en', { v0: order.orderNumber })}
             </Text>
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeBtn}
               accessibilityRole="button"
-              accessibilityLabel={isSw ? 'Funga' : 'Close'}
+              accessibilityLabel={translate("restaurant.kitchenPrepAccept.close", isSw ? 'sw' : 'en')}
             >
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {isSw
-              ? `Chagua muda wa maandalizi (chaguo-msingi: dak ${defaultPrep}${busyAdd > 0 ? ` pamoja na +${busyAdd} msongamano` : ''}):`
-              : `Choose prep time (default: ${defaultPrep} min${busyAdd > 0 ? ` incl. +${busyAdd}m busy` : ''}):`}
+            {translate("restaurant.kitchenPrepAccept.choosePrepTimeDefault", isSw ? 'sw' : 'en', { v0: defaultPrep, v1: busyAdd > 0 ? ` pamoja na +${busyAdd} msongamano` : '', v2: busyAdd > 0 ? ` incl. +${busyAdd}m busy` : '' })}
           </Text>
 
           <View style={styles.chipsWrap}>
@@ -96,7 +95,7 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
                   testID={`prep-chip-${mins}`}
                 >
                   <Text style={[styles.chipText, { color: active ? '#FFFFFF' : colors.textPrimary }]}>
-                    {isSw ? `${mins} dak` : `${mins} min`}
+                    {translate("restaurant.kitchenPrepAccept.min", isSw ? 'sw' : 'en', { v0: mins })}
                   </Text>
                 </TouchableOpacity>
               );
@@ -111,7 +110,7 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
               accessibilityRole="button"
             >
               <Text style={[styles.cancelText, { color: colors.textPrimary }]}>
-                {isSw ? 'Ghairi' : 'Cancel'}
+                {translate("restaurant.branchManager.cancel", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
 
@@ -126,7 +125,7 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <Text style={styles.confirmText}>
-                  {isSw ? `Kubali (${selectedMinutes} dak)` : `Accept (${selectedMinutes} min)`}
+                  {translate("restaurant.kitchenPrepAccept.acceptMin", isSw ? 'sw' : 'en', { v0: selectedMinutes })}
                 </Text>
               )}
             </TouchableOpacity>

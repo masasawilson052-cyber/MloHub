@@ -17,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { Button } from '../ui/Button';
 import { formatTzs } from '../../utils/formatters';
 import { OrderIssue, OrderIssuesRepository } from '../../repositories/orderIssues.repository';
+import { translate } from '../../i18n/translate';
 
 export interface OrderIssueResponseCardProps {
   issue: OrderIssue;
@@ -54,9 +55,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
   const handleAction = async (action: 'REFUND_ITEMS' | 'REFUND_FULL' | 'DECLINE') => {
     if (action === 'DECLINE' && !declineNote.trim()) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Tafadhali andika sababu ya kukataa ombi.'
-          : 'Please enter a reason for declining.'
+        translate("restaurant.orderIssueResponse.pleaseEnterAReason", language)
       );
       return;
     }
@@ -85,7 +84,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
         <View style={styles.titleRow}>
           <Ionicons name="warning-outline" size={20} color={colors.error} />
           <Text style={[styles.title, { color: colors.error }]}>
-            {language === 'sw' ? 'Mteja ameripoti tatizo' : 'Customer reported a problem'}
+            {translate("restaurant.orderIssueResponse.customerReportedAProblem", language)}
           </Text>
         </View>
         <Text style={[styles.statusBadge, { color: colors.textSecondary }]}>
@@ -94,7 +93,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
       </View>
 
       <Text style={[styles.issueType, { color: colors.text }]}>
-        {language === 'sw' ? 'Tatizo:' : 'Issue:'} {issue.issue_type}
+        {translate("restaurant.orderIssueResponse.issue", language)} {issue.issue_type}
       </Text>
 
       {/* Reported items */}
@@ -111,7 +110,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
 
       {issue.claim_amount_tzs > 0 ? (
         <Text style={[styles.claimTotal, { color: colors.primary }]}>
-          {language === 'sw' ? 'Kiasi kinachoombwa:' : 'Claim total:'}{' '}
+          {translate("restaurant.orderIssueResponse.claimTotal", language)}{' '}
           {formatTzs(issue.claim_amount_tzs)}
         </Text>
       ) : null}
@@ -127,7 +126,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
         <TouchableOpacity style={styles.photoBtn} onPress={handleViewPhoto} activeOpacity={0.7}>
           <Ionicons name="image-outline" size={16} color={colors.primary} />
           <Text style={[styles.photoBtnText, { color: colors.primary }]}>
-            {language === 'sw' ? 'Angalia picha ya ushahidi' : 'View evidence photo'}
+            {translate("restaurant.orderIssueResponse.viewEvidencePhoto", language)}
           </Text>
         </TouchableOpacity>
       ) : null}
@@ -138,9 +137,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
           <View style={[styles.adminNotice, { backgroundColor: `${colors.info}15` }]}>
             <Ionicons name="information-circle-outline" size={18} color={colors.info} />
             <Text style={[styles.adminNoticeText, { color: colors.info }]}>
-              {language === 'sw'
-                ? 'Tatizo hili linashughulikiwa na usaidizi wa MloHub (Admin queue).'
-                : 'This issue is routed to MloHub customer support (Admin queue).'}
+              {translate("restaurant.orderIssueResponse.thisIssueIsRouted", language)}
             </Text>
           </View>
         ) : declineMode ? (
@@ -153,23 +150,21 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
               value={declineNote}
               onChangeText={setDeclineNote}
               placeholder={
-                language === 'sw'
-                  ? 'Sababu ya kukataa (itakaguliwa na MloHub)...'
-                  : 'Reason for declining (reviewed by MloHub)...'
+                translate("restaurant.orderIssueResponse.reasonForDecliningReviewed", language)
               }
               placeholderTextColor={colors.textSecondary}
               multiline
             />
             <View style={styles.actionRow}>
               <Button
-                title={language === 'sw' ? 'Ghairi' : 'Cancel'}
+                title={translate("restaurant.branchManager.cancel", language)}
                 variant="outline"
                 onPress={() => setDeclineMode(false)}
                 disabled={isSubmitting}
                 style={{ flex: 1 }}
               />
               <Button
-                title={language === 'sw' ? 'Thibitisha Kukataa' : 'Confirm Decline'}
+                title={translate("restaurant.orderIssueResponse.confirmDecline", language)}
                 variant="danger"
                 onPress={() => handleAction('DECLINE')}
                 loading={isSubmitting}
@@ -183,9 +178,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
             {issue.claim_amount_tzs > 0 ? (
               <Button
                 title={
-                  language === 'sw'
-                    ? `Rudisha Vitu (${formatTzs(issue.claim_amount_tzs)})`
-                    : `Refund Items (${formatTzs(issue.claim_amount_tzs)})`
+                  translate("restaurant.orderIssueResponse.refundItems", language, { v0: formatTzs(issue.claim_amount_tzs) })
                 }
                 variant="outline"
                 onPress={() => handleAction('REFUND_ITEMS')}
@@ -195,7 +188,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
               />
             ) : null}
             <Button
-              title={language === 'sw' ? 'Rudisha Yote' : 'Refund All'}
+              title={translate("restaurant.orderIssueResponse.refundAll", language)}
               variant="outline"
               onPress={() => handleAction('REFUND_FULL')}
               loading={isSubmitting}
@@ -203,7 +196,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
               style={{ flex: 1 }}
             />
             <Button
-              title={language === 'sw' ? 'Kataa' : 'Decline'}
+              title={translate("restaurant.orderIssueResponse.decline", language)}
               variant="danger"
               onPress={() => setDeclineMode(true)}
               disabled={isSubmitting}

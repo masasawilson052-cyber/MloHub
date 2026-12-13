@@ -18,6 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -85,7 +86,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
   };
 
   // Google Maps Embed / Tile coordinates URL for live web preview
-  const googleMapEmbedUrl = `https://maps.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=${zoomLevel}&output=embed&hl=${language === 'sw' ? 'sw' : 'en'}`;
+  const googleMapEmbedUrl = `https://maps.google.com/maps?q=${mapCenter.lat},${mapCenter.lng}&z=${zoomLevel}&output=embed&hl=${translate("customer.layout.en", language)}`;
 
   return (
     <View style={[styles.container, { height }]}>
@@ -226,7 +227,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
             >
               <Ionicons name="navigate" size={14} color={colors.white} />
               <Text style={styles.directionsBtnText}>
-                {language === 'sw' ? 'Fungua Google Maps' : 'Google Maps Directions'}
+                {translate("customer.googleMap.googleMapsDirections", language)}
               </Text>
             </TouchableOpacity>
 
@@ -237,7 +238,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                 activeOpacity={0.8}
               >
                 <Text style={styles.viewMenuBtnText}>
-                  {language === 'sw' ? '🪑 Weka Meza' : '🪑 Reserve'}
+                  {translate("customer.googleMap.reserve", language)}
                 </Text>
               </TouchableOpacity>
             ) : (
@@ -247,7 +248,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                 activeOpacity={0.8}
               >
                 <Text style={styles.viewMenuBtnText}>
-                  {language === 'sw' ? 'Menyu ›' : 'Menu ›'}
+                  {translate("customer.googleMap.menu", language)}
                 </Text>
               </TouchableOpacity>
             )}

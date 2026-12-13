@@ -13,6 +13,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii } from '../../constants/theme';
 import { MenuItem } from './MenuSection';
+import { translate } from '../../i18n/translate';
 
 export interface HighlightedDishBannerProps {
   dish: MenuItem;
@@ -36,7 +37,7 @@ export const HighlightedDishBanner: React.FC<HighlightedDishBannerProps> = ({
     <View style={styles.highlightedSection}>
       <View style={styles.highlightedHeaderRow}>
         <Text style={styles.highlightedEyebrow}>
-          {language === 'sw' ? 'CHAKULA ULICHOTAFUTA' : 'YOU SEARCHED FOR THIS DISH'}
+          {translate("customer.highlightedDishBanner.youSearchedForThis", language)}
         </Text>
         {dish.freshnessTier || dish.verificationTier ? (
           <FreshnessBadge
@@ -88,7 +89,7 @@ export const HighlightedDishBanner: React.FC<HighlightedDishBannerProps> = ({
           accessibilityLabel={`Add ${dish.name} to order`}
         >
           <Text style={styles.addBtnText}>
-            {isPending ? '...' : language === 'sw' ? '+ Ongeza' : '+ Add'}
+            {isPending ? '...' : translate("customer.highlightedDishBanner.add", language)}
           </Text>
         </TouchableOpacity>
       </View>

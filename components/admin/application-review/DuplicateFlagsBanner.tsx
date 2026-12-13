@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { ApplicationDuplicateFlag } from '../../../types/domain';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   flags: ApplicationDuplicateFlag[];
@@ -53,12 +54,8 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
             }}
           >
             {hasFlags
-              ? language === 'sw'
-                ? `Tahadhari za Nakala / Kufanana (${flags.length})`
-                : `Duplicate & Copy Flags (${flags.length})`
-              : language === 'sw'
-              ? 'Ukaguzi wa Nakala: Hakuna alama'
-              : 'Duplicate & Copy Check: Clean'}
+              ? translate("admin.duplicateFlagsBanner.duplicateCopyFlags", language, { v0: flags.length })
+              : translate("admin.duplicateFlagsBanner.duplicateCopyCheckClean", language)}
           </Text>
         </View>
 
@@ -76,7 +73,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
             <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.onPrimary }}>
-              {language === 'sw' ? 'Kagua tena' : 'Run check'}
+              {translate("admin.duplicateFlagsBanner.runCheck", language)}
             </Text>
           )}
         </TouchableOpacity>
@@ -110,12 +107,8 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
                 >
                   <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.primary }}>
                     {isRestMatch
-                      ? language === 'sw'
-                        ? 'Fungua mgahawa →'
-                        : 'Open restaurant →'
-                      : language === 'sw'
-                      ? 'Fungua ombi →'
-                      : 'Open application →'}
+                      ? translate("admin.duplicateFlagsBanner.openRestaurant", language)
+                      : translate("admin.duplicateFlagsBanner.openApplication", language)}
                   </Text>
                 </TouchableOpacity>
               )}

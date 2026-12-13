@@ -30,6 +30,7 @@ import {
   buildDefaultModifierSelections,
   computeCustomizationPricing,
 } from '../../services/cart/cartCore';
+import { translate } from '../../i18n/translate';
 
 export type { MeasuredRect, ModifierOptionSelection };
 export {
@@ -236,9 +237,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
         console.warn('Exception loading modifiers:', err);
         setModifierGroups([]);
         setModifierLoadError(
-          language === 'sw'
-            ? 'Imeshindikana kupakia machaguo ya mlo huu. Tafadhali jaribu tena.'
-            : 'Unable to load meal options.'
+          translate("customer.menuItemCustomization.unableToLoadMeal", language)
         );
       } finally {
         if (isMounted) setIsLoadingGroups(false);
@@ -274,9 +273,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
       } else {
         if (current.length >= maxSelections) {
           showToast(
-            language === 'sw'
-              ? `Unaweza kuchagua hadi machaguo ${maxSelections} pekee kwa kundi hili.`
-              : `You can only select up to ${maxSelections} options for this group.`,
+            translate("customer.menuItemCustomization.youCanOnlySelect", language, { v0: maxSelections }),
             'warning'
           );
           return prev;
@@ -322,9 +319,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
 
     if (!isSatisfied) {
       showToast(
-        language === 'sw'
-          ? 'Tafadhali kamilisha machaguo yote yaliyowekwa alama ya lazima.'
-          : 'Please select all required options before adding to cart.',
+        translate("customer.menuItemCustomization.pleaseSelectAllRequired", language),
         'warning'
       );
       return;

@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../../lib/supabase';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
+import { translate } from '../../../i18n/translate';
 
 interface AdminMfaChallengeProps {
   factorId: string;
@@ -43,9 +44,7 @@ export const AdminMfaChallenge: React.FC<AdminMfaChallengeProps> = ({
     const trimmed = code.trim();
     if (trimmed.length !== 6 || !/^\d{6}$/.test(trimmed)) {
       setError(
-        language === 'sw'
-          ? 'Tafadhali weka nambari 6 sahihi za uthibitishaji.'
-          : 'Please enter a valid 6-digit authenticator code.'
+        translate("admin.adminMfaChallenge.pleaseEnterAValid", language)
       );
       return;
     }
@@ -92,12 +91,10 @@ export const AdminMfaChallenge: React.FC<AdminMfaChallengeProps> = ({
         </View>
 
         <Text style={styles.title}>
-          {language === 'sw' ? 'Uthibitishaji wa Hatua Mbili' : 'Two-Factor Authentication'}
+          {translate("admin.adminMfaChallenge.twoFactorAuthentication", language)}
         </Text>
         <Text style={styles.subtitle}>
-          {language === 'sw'
-            ? 'Weka nambari 6 za sasa kutoka kwenye app yako ya Google Authenticator au sawa na hiyo.'
-            : 'Enter the 6-digit verification code from your authenticator app to access the Admin Portal.'}
+          {translate("admin.adminMfaChallenge.enterThe6Digit", language)}
         </Text>
 
         {error && (
@@ -130,7 +127,7 @@ export const AdminMfaChallenge: React.FC<AdminMfaChallengeProps> = ({
             <ActivityIndicator size="small" color={colors.textOnPrimary} />
           ) : (
             <Text style={styles.primaryBtnText}>
-              {language === 'sw' ? 'Thibitisha na Ingia' : 'Verify & Continue'}
+              {translate("admin.adminMfaChallenge.verifyContinue", language)}
             </Text>
           )}
         </TouchableOpacity>
@@ -138,7 +135,7 @@ export const AdminMfaChallenge: React.FC<AdminMfaChallengeProps> = ({
         {onCancel && (
           <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} disabled={submitting}>
             <Text style={styles.cancelBtnText}>
-              {language === 'sw' ? 'Ghairi na Toka' : 'Cancel & Sign Out'}
+              {translate("admin.adminMfaChallenge.cancelSignOut", language)}
             </Text>
           </TouchableOpacity>
         )}

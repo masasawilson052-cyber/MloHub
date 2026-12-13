@@ -41,6 +41,7 @@ interface RestaurantHeaderProps {
 }
 
 import { getRestaurantInitials } from '../../utils/deliveryZoneMatcher';
+import { translate } from '../../i18n/translate';
 
 export { getRestaurantInitials };
 
@@ -119,16 +120,14 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
             label={
               isBasicSeller
                 ? t('mamaNtilie').toUpperCase()
-                : language === 'sw'
-                ? 'MGAHAWA ULIOHAKIKISHWA'
-                : 'VERIFIED RESTAURANT'
+                : translate("customer.restaurantHeader.verifiedRestaurant", language)
             }
             variant={isBasicSeller ? 'neutral' : 'success'}
             size="sm"
           />
           {isNewOnMloHub && (
             <Badge
-              label={language === 'sw' ? 'MPYA' : 'NEW'}
+              label={translate("customer.restaurantHeader.new", language)}
               variant="info"
               size="sm"
             />
@@ -161,15 +160,13 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
               </Text>
               <Text style={styles.ratingReviews}>
                 {restaurant.reviews
-                  ? `(${restaurant.reviews} ${language === 'sw' ? 'maoni' : 'reviews'})`
-                  : language === 'sw'
-                  ? '(MloHub Imethibitishwa)'
-                  : '(Verified)'}
+                  ? `(${restaurant.reviews} ${translate("customer.dishDetail.reviews", language)})`
+                  : translate("customer.restaurantHeader.verified", language)}
               </Text>
             </>
           ) : (
             <Text style={styles.ratingNew}>
-              ✨ {language === 'sw' ? 'Mkahawa Mpya' : 'Fresh Listing'}
+              ✨ {translate("customer.restaurantHeader.freshListing", language)}
             </Text>
           )}
         </View>
@@ -199,7 +196,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
             onPress={() => router.push('/(tabs)/custom')}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Omba Mlo Maalum' : 'Request Custom Meal'}
+            accessibilityLabel={translate("customer.restaurantHeader.requestCustomMeal", language)}
           >
             <Ionicons
               name="flame-outline"
@@ -208,7 +205,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
               style={{ marginRight: 6 }}
             />
             <Text style={styles.customMealBtnText}>
-              {language === 'sw' ? 'Mlo Maalum' : 'Custom Dish'}
+              {translate("customer.restaurantHeader.customDish", language)}
             </Text>
           </TouchableOpacity>
         </View>

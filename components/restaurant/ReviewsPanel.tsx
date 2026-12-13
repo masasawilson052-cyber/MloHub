@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
   View,
@@ -22,6 +23,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './reviews/reviewsStyles';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -83,7 +85,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
             ))}
           </View>
           <Text style={styles.totalReviewsSub}>
-            {reviews.length} {language === 'sw' ? 'maoni yaliyothibitishwa' : 'verified diner reviews'}
+            {reviews.length} {translate("restaurant.reviews.verifiedDinerReviews", language)}
           </Text>
         </View>
 
@@ -150,7 +152,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
 
               <Text style={styles.commentText}>{rev.comment}</Text>
               <Text style={styles.reviewDate}>
-                {new Date(rev.createdAt).toLocaleDateString()}
+                {formatDateOnly(rev.createdAt, 'en')}
               </Text>
 
               {/* Existing Restaurant Response */}
@@ -161,7 +163,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                     <Text style={styles.responseAuthor}>Restaurant Response</Text>
                     {(rev.respondedAt || (typeof rev.response === 'object' && (rev.response as ReviewResponse)?.createdAt)) && (
                       <Text style={styles.responseDate}>
-                        • {new Date(rev.respondedAt || (rev.response as ReviewResponse).createdAt).toLocaleDateString()}
+                        • {formatDateOnly(rev.respondedAt || (rev.response as ReviewResponse).createdAt, 'en')}
                       </Text>
                     )}
                   </View>
@@ -179,9 +181,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                       <TextInput
                         style={styles.replyInput}
                         placeholder={
-                          language === 'sw'
-                            ? 'Andika jibu rasmi kwa mteja...'
-                            : 'Write an official response to this diner...'
+                          translate("restaurant.reviews.writeAnOfficialResponse", language)
                         }
                         value={replyText}
                         onChangeText={setReplyText}
@@ -216,7 +216,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                     >
                       <Ionicons name="chatbubble-outline" size={14} color={colors.primary} />
                       <Text style={styles.openReplyBtnText}>
-                        {language === 'sw' ? 'Jibu Maoni Haya' : 'Respond to Diner'}
+                        {translate("restaurant.reviews.respondToDiner", language)}
                       </Text>
                     </TouchableOpacity>
                   )}

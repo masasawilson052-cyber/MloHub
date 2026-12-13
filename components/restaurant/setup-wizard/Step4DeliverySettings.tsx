@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'reac
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { BranchOperationsRepository } from '../../../repositories/branchOperations.repository';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   branchId: string | null;
@@ -29,7 +30,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
 
   const handleSave = async () => {
     if (!branchId) {
-      setErrMsg(isSw ? 'Hakuna tawi lililopatikana.' : 'No active branch found.');
+      setErrMsg(translate("restaurant.step2OpeningHours.noActiveBranchFound", isSw ? 'sw' : 'en'));
       return;
     }
     const baseNum = Number(baseFee) || 0;
@@ -47,7 +48,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
       });
       await onSaved();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kuhifadhi mipangilio ya uwasilishaji.' : 'Failed to save delivery settings.'));
+      setErrMsg(err?.message || (translate("restaurant.step4DeliverySettings.failedToSaveDelivery", isSw ? 'sw' : 'en')));
     } finally {
       setSaving(false);
     }
@@ -56,12 +57,10 @@ export const Step4DeliverySettings: React.FC<Props> = ({
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '4. Mipangilio ya uwasilishaji (Delivery)' : '4. Delivery settings'}
+        {translate("restaurant.step4DeliverySettings.4DeliverySettings", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-        {isSw
-          ? 'Weka ada ya kuanzia na umbali unaoweza kuwasilisha chakula kwa wateja.'
-          : 'Confirm your delivery fee mode and maximum distance you deliver to customers.'}
+        {translate("restaurant.step4DeliverySettings.confirmYourDeliveryFee", isSw ? 'sw' : 'en')}
       </Text>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -95,7 +94,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-            {isSw ? 'Ada ya msingi (TZS)' : 'Base fee (TZS)'}
+            {translate("restaurant.step4DeliverySettings.baseFeeTzs", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -106,7 +105,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-            {isSw ? 'Ada ya chini (TZS)' : 'Minimum fee (TZS)'}
+            {translate("restaurant.step4DeliverySettings.minimumFeeTzs", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -119,7 +118,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
 
       <View style={{ gap: 4 }}>
         <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-          {isSw ? 'Umbali wa juu (km)' : 'Maximum delivery distance (km)'}
+          {translate("restaurant.step4DeliverySettings.maximumDeliveryDistanceKm", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
           style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -136,7 +135,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
           style={{ flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
           onPress={onSkip}
         >
-          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{isSw ? 'Ruka' : 'Skip'}</Text>
+          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{translate("restaurant.step2OpeningHours.skip", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={{ flex: 1.5, backgroundColor: colors.primary, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
@@ -147,7 +146,7 @@ export const Step4DeliverySettings: React.FC<Props> = ({
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={{ color: colors.onPrimary, fontWeight: '800' }}>
-              {isSw ? 'Thibitisha Uwasilishaji →' : 'Confirm Delivery →'}
+              {translate("restaurant.step4DeliverySettings.confirmDelivery", isSw ? 'sw' : 'en')}
             </Text>
           )}
         </TouchableOpacity>

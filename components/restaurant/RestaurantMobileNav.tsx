@@ -9,6 +9,7 @@ import { RestaurantRole } from '../../types/auth';
 import { RestaurantTab, RESTAURANT_NAV_ITEMS } from './RestaurantSidebar';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -160,7 +161,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityState={{ selected: isSecondaryActive }}
-            accessibilityLabel={language === 'sw' ? 'Zaidi' : 'More'}
+            accessibilityLabel={translate("restaurant.restaurantMobileNav.more", language)}
           >
             <View style={styles.iconWrap}>
               <Ionicons
@@ -193,7 +194,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
               ]}
               numberOfLines={1}
             >
-              {language === 'sw' ? 'Zaidi' : 'More'}
+              {translate("restaurant.restaurantMobileNav.more", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -219,7 +220,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
               <View style={styles.modalHeaderLeft}>
                 <Ionicons name="grid-outline" size={18} color={colors.primary} />
                 <Text style={styles.modalTitle}>
-                  {language === 'sw' ? 'Uendeshaji wa Mgahawa' : 'Restaurant Operations'}
+                  {translate("restaurant.restaurantMobileNav.restaurantOperations", language)}
                 </Text>
               </View>
               <TouchableOpacity

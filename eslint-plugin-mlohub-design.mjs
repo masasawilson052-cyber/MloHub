@@ -102,6 +102,11 @@ export default {
             const rightIsLang = test.right?.type === 'Identifier' && test.right.name === 'language';
             const leftIsSw = test.left?.type === 'Literal' && (test.left.value === 'sw' || test.left.value === 'en');
             if ((leftIsLang && rightIsSw) || (rightIsLang && leftIsSw)) {
+              const cVal = node.consequent?.type === 'Literal' ? node.consequent.value : null;
+              const aVal = node.alternate?.type === 'Literal' ? node.alternate.value : null;
+              if ((cVal === 'en' && aVal === 'sw') || (cVal === 'sw' && aVal === 'en')) {
+                return;
+              }
               context.report({
                 node,
                 message: "Avoid inline `language === 'sw'` ternaries. Use t('...') with i18n keys instead.",

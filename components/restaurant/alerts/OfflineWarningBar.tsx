@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface OfflineWarningBarProps {
   isOffline: boolean;
@@ -28,9 +29,7 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
           <View style={styles.rowLeft}>
             <Ionicons name="cloud-offline" size={18} color="#FFFFFF" />
             <Text style={styles.offlineText}>
-              {isSw
-                ? 'Hakuna mtandao: unaweza kukosa maagizo'
-                : 'Offline: you may miss orders'}
+              {translate("restaurant.offlineWarning.offlineYouMayMiss", isSw ? 'sw' : 'en')}
             </Text>
           </View>
           <TouchableOpacity
@@ -38,10 +37,10 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
             onPress={onReconnect}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={isSw ? 'Unganisha tena' : 'Reconnect'}
+            accessibilityLabel={translate("restaurant.offlineWarning.reconnect", isSw ? 'sw' : 'en')}
             testID="offline-reconnect-button"
           >
-            <Text style={styles.retryBtnText}>{isSw ? 'Unganisha tena' : 'Reconnect'}</Text>
+            <Text style={styles.retryBtnText}>{translate("restaurant.offlineWarning.reconnect", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -52,14 +51,12 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
           onPress={onReunlockAudio}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel={isSw ? 'Gusa kuwasha sauti ya zamu' : 'Tap to re-enable shift sound'}
+          accessibilityLabel={translate("restaurant.offlineWarning.tapToReEnable", isSw ? 'sw' : 'en')}
           testID="reunlock-audio-bar"
         >
           <Ionicons name="volume-high" size={16} color="#92400E" />
           <Text style={styles.audioBarText}>
-            {isSw
-              ? 'Gusa hapa kuwasha sauti ya kengele ya zamu baada ya kupakia upya ukurasa.'
-              : 'Tap here to re-enable new-order alert sound after page reload.'}
+            {translate("restaurant.offlineWarning.tapHereToRe", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
       )}

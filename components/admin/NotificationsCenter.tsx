@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { NotificationEntity } from '../../db/types';
 import { AnnouncementsTab } from './notifications/AnnouncementsTab';
 import { DeliveryHealthTab } from './notifications/DeliveryHealthTab';
+import { translate } from '../../i18n/translate';
 
 interface NotificationsCenterProps {
   notifications?: NotificationEntity[];
@@ -28,8 +29,8 @@ export const NotificationsCenter: React.FC<NotificationsCenterProps> = () => {
       <View style={styles.tabRow}>
         {(
           [
-            { key: 'ANNOUNCEMENTS', label: isSw ? 'Matangazo' : 'Announcements' },
-            { key: 'HEALTH', label: isSw ? 'Afya ya Arifa' : 'Delivery Health' },
+            { key: 'ANNOUNCEMENTS', label: translate("admin.notificationsCenter.announcements", isSw ? 'sw' : 'en') },
+            { key: 'HEALTH', label: translate("admin.notificationsCenter.deliveryHealth", isSw ? 'sw' : 'en') },
           ] as const
         ).map((item) => {
           const active = tab === item.key;

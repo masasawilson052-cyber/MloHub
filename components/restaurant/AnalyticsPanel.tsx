@@ -26,6 +26,7 @@ import {
   RestaurantBranch,
   RestaurantFinancialSummary,
 } from '../../types/domain';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -183,14 +184,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="stats-chart" size={24} color={colors.primary} />
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>
-              {language === 'sw'
-                ? 'Takwimu za Uendeshaji na Biashara'
-                : 'Operational, Commercial & Demand Telemetry'}
+              {translate("restaurant.analytics.operationalCommercialDemandTelemetry", language)}
             </Text>
             <Text style={styles.heroSub}>
-              {language === 'sw'
-                ? 'Takwimu halisi kutoka kwenye maagizo, malipo, na utafutaji wa wateja bila kubuni namba.'
-                : 'Authoritative performance intelligence derived strictly from verified orders, ledger snapshots, and discovery events.'}
+              {translate("restaurant.analytics.authoritativePerformanceIntelligenceDerived", language)}
             </Text>
           </View>
         </View>
@@ -200,15 +197,15 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
       <View style={styles.filterCard}>
         <View style={styles.filterRow}>
           <Text style={styles.filterLabel}>
-            {language === 'sw' ? 'Kipindi cha Takwimu:' : 'Date Window:'}
+            {translate("restaurant.analytics.dateWindow", language)}
           </Text>
           <View style={styles.presetPills}>
             {(
               [
-                { id: 'TODAY', label: language === 'sw' ? 'Leo' : 'Today' },
-                { id: '7_DAYS', label: language === 'sw' ? 'Siku 7' : '7 days' },
-                { id: '30_DAYS', label: language === 'sw' ? 'Siku 30' : '30 days' },
-                { id: 'CUSTOM', label: language === 'sw' ? 'Maalum' : 'Custom' },
+                { id: 'TODAY', label: translate("restaurant.analytics.today", language) },
+                { id: '7_DAYS', label: translate("restaurant.analytics.7Days", language) },
+                { id: '30_DAYS', label: translate("restaurant.analytics.30Days", language) },
+                { id: 'CUSTOM', label: translate("restaurant.analytics.custom", language) },
               ] as { id: AnalyticsDatePreset; label: string }[]
             ).map((preset) => {
               const active = datePreset === preset.id;
@@ -259,12 +256,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="speedometer-outline" size={20} color={colors.primary} />
           <View>
             <Text style={styles.sectionTitle}>
-              {language === 'sw' ? '1. Uendeshaji wa Jiko na Oda' : '1. Operational Performance'}
+              {translate("restaurant.analytics.1OperationalPerformance", language)}
             </Text>
             <Text style={styles.sectionSub}>
-              {language === 'sw'
-                ? 'Kasi ya kukubali oda, uandaaji, na ufanisi wa upatikanaji wa menyu'
-                : 'Order volume, acceptance velocity, prep discipline, and stock reliability'}
+              {translate("restaurant.analytics.orderVolumeAcceptanceVelocity", language)}
             </Text>
           </View>
         </View>
@@ -336,12 +331,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="cash-outline" size={20} color={colors.success} />
           <View>
             <Text style={styles.sectionTitle}>
-              {language === 'sw' ? '2. Utendaji wa Kibiashara' : '2. Commercial Performance'}
+              {translate("restaurant.analytics.2CommercialPerformance", language)}
             </Text>
             <Text style={styles.sectionSub}>
-              {language === 'sw'
-                ? 'Mauzo ghafi, mapato halisi, wastani wa oda, na mgawanyo wa huduma'
-                : 'Gross food sales, net payable revenue, average order value, and fulfillment mix'}
+              {translate("restaurant.analytics.grossFoodSalesNet", language)}
             </Text>
           </View>
         </View>
@@ -370,9 +363,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.subBox}>
           <Text style={styles.subBoxTitle}>
-            {language === 'sw'
-              ? 'Mgawanyo wa Huduma (Delivery vs Pickup vs Dine-in)'
-              : 'Fulfillment Channel Mix (Delivery vs Pickup vs Dine-in)'}
+            {translate("restaurant.analytics.fulfillmentChannelMixDelivery", language)}
           </Text>
           {!report.hasOrderData ? (
             <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
@@ -407,14 +398,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="compass-outline" size={20} color={colors.primary} />
           <View>
             <Text style={styles.sectionTitle}>
-              {language === 'sw'
-                ? '3. Ugunduzi na Ushawishi wa Wateja'
-                : '3. Discovery & Conversion'}
+              {translate("restaurant.analytics.3DiscoveryConversion", language)}
             </Text>
             <Text style={styles.sectionSub}>
-              {language === 'sw'
-                ? 'Uonekanaji kwenye utafutaji, kutembelewa kwa ukurasa, na ubadilishaji kuwa oda'
-                : 'Search impressions, restaurant profile views, conversion rate, and missed searches'}
+              {translate("restaurant.analytics.searchImpressionsRestaurantProfile", language)}
             </Text>
           </View>
         </View>
@@ -443,9 +430,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.subBox}>
           <Text style={styles.subBoxTitle}>
-            {language === 'sw'
-              ? 'Fursa Zilizopotea (Utafutaji Bila Oda)'
-              : 'Lost Opportunities (Zero-Order Searches & Stockouts)'}
+            {translate("restaurant.analytics.lostOpportunitiesZeroOrder", language)}
           </Text>
           {report.lostOpportunities.length === 0 ? (
             <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
@@ -473,19 +458,17 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="restaurant-outline" size={20} color={colors.primary} />
           <View>
             <Text style={styles.sectionTitle}>
-              {language === 'sw' ? '4. Utendaji wa Menyu' : '4. Menu Performance'}
+              {translate("restaurant.analytics.4MenuPerformance", language)}
             </Text>
             <Text style={styles.sectionSub}>
-              {language === 'sw'
-                ? 'Vyakula 5 bora, vyakula vyenye ubadilishaji mdogo, na mahitaji ya vyakula vilivyoisha'
-                : 'Top 5 selling dishes, low-converting dishes, and unavailable-item demand'}
+              {translate("restaurant.analytics.top5SellingDishes", language)}
             </Text>
           </View>
         </View>
 
         {/* Top 5 Selling Dishes */}
         <Text style={styles.subSectionHeading}>
-          {language === 'sw' ? 'Vyakula 5 Vinavyoongoza kwa Mauzo' : 'Top 5 Selling Dishes'}
+          {translate("restaurant.analytics.top5SellingDishes2", language)}
         </Text>
         <View style={styles.topDishesList}>
           {report.topOrderedDishes.length === 0 ? (
@@ -512,9 +495,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         {/* Low-Converting Dishes */}
         <Text style={[styles.subSectionHeading, { marginTop: Spacing.md }]}>
-          {language === 'sw'
-            ? 'Vyakula Vyenye Ubadilishaji Mdogo (Views Nyingi, Oda Chache)'
-            : 'Low-Converting Dishes (High Views, Low Orders)'}
+          {translate("restaurant.analytics.lowConvertingDishesHigh", language)}
         </Text>
         <View style={styles.topDishesList}>
           {report.lowConvertingDishes.length === 0 ? (
@@ -540,9 +521,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         {/* Unavailable-Item Demand */}
         <Text style={[styles.subSectionHeading, { marginTop: Spacing.md }]}>
-          {language === 'sw'
-            ? 'Mahitaji ya Vyakula Visivyopatikana (86 / Sold-Out)'
-            : 'Unavailable-Item Demand (86 / Sold-Out)'}
+          {translate("restaurant.analytics.unavailableItemDemand86", language)}
         </Text>
         <View style={styles.lostList}>
           {report.unavailableItemDemand.length === 0 ? (
@@ -573,14 +552,10 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           <Ionicons name="git-branch-outline" size={20} color={colors.primary} />
           <View>
             <Text style={styles.sectionTitle}>
-              {language === 'sw'
-                ? '5. Utendaji kwa Kila Tawi'
-                : '5. Branch Performance (Multi-Branch)'}
+              {translate("restaurant.analytics.5BranchPerformanceMulti", language)}
             </Text>
             <Text style={styles.sectionSub}>
-              {language === 'sw'
-                ? 'Mauzo, kasi ya uandaaji, na kiwango cha kughairiwa kwa kila tawi'
-                : 'Sales volume, fulfillment speed, and cancellation rate segmented by branch'}
+              {translate("restaurant.analytics.salesVolumeFulfillmentSpeed", language)}
             </Text>
           </View>
         </View>

@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { PRIVACY_DRAFT_NOTICE, PRIVACY_SECTIONS, PRIVACY_POLICY_VERSION } from '../../constants/legalDocs';
+import { translate } from '../../i18n/translate';
 
 export default function PrivacyPolicyScreen() {
   const { colors } = useTheme();
@@ -20,7 +21,7 @@ export default function PrivacyPolicyScreen() {
           <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
-          {isSw ? 'Sera ya Faragha' : 'Privacy Policy'}
+          {translate("customer.privacy.privacyPolicy", isSw ? 'sw' : 'en')}
         </Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>

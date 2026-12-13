@@ -8,6 +8,7 @@ import { FoodImage } from './ui/FoodImage';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -68,7 +69,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           <View style={[styles.specialistTagBadge, isBasicSeller && { backgroundColor: colors.successSoft }]}>
             <Text style={[styles.specialistTagText, isBasicSeller && { color: colors.success }]}>
               {isBasicSeller
-                ? (language === 'sw' ? '🍲 Mama Lishe' : '🍲 Basic Seller')
+                ? (translate("customer.restaurant.basicSeller", language))
                 : (language === 'sw' ? (restaurant.specialistBadgeSw || '👑 Rasmi') : (restaurant.specialistBadge || '👑 Verified'))}
             </Text>
           </View>
@@ -76,7 +77,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           {isNewOnMloHub && (
             <View style={[styles.statusBadge, { backgroundColor: colors.info }]}>
               <Text style={styles.statusBadgeText}>
-                {language === 'sw' ? 'Mpya' : 'New'}
+                {translate("customer.restaurant.new", language)}
               </Text>
             </View>
           )}
@@ -121,13 +122,13 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
               </View>
               {restaurant.reviews && restaurant.reviews > 0 ? (
                 <Text style={styles.reviewCount}>
-                  {restaurant.reviews} {language === 'sw' ? 'maoni' : 'reviews'}
+                  {restaurant.reviews} {translate("customer.dishDetail.reviews", language)}
                 </Text>
               ) : null}
             </View>
           ) : isNewOnMloHub ? (
             <View style={styles.ratingPill}>
-              <Text style={styles.ratingText}>{language === 'sw' ? 'Mpya' : 'New'}</Text>
+              <Text style={styles.ratingText}>{translate("customer.restaurant.new", language)}</Text>
             </View>
           ) : null}
         </View>

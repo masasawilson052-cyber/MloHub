@@ -25,6 +25,7 @@ import { CryptoEngine } from '../../db/auth/crypto';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -52,9 +53,7 @@ export default function ActivateRestaurantScreen() {
     if (!norm.valid) {
       setErrorMessage(
         norm.error ||
-          (language === 'sw'
-            ? 'Tafadhali weka namba sahihi ya Kitanzania.'
-            : 'Please enter a valid Tanzanian phone number.')
+          (translate("customer.activaterestaurant.pleaseEnterAValid", language))
       );
       return;
     }
@@ -105,39 +104,31 @@ export default function ActivateRestaurantScreen() {
     setErrorMessage(null);
     if (!password || password.length < 10) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Nenosiri lazima liwe na angalau herufi 10.'
-          : 'Password must be at least 10 characters long.'
+        translate("customer.activaterestaurant.passwordMustBeAt", language)
       );
       return;
     }
     if (!/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Nenosiri lazima liwe na herufi kubwa na ndogo.'
-          : 'Password must contain uppercase and lowercase letters.'
+        translate("customer.activaterestaurant.passwordMustContainUppercase", language)
       );
       return;
     }
     if (!/[0-9]/.test(password)) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Nenosiri lazima liwe na angalau namba moja.'
-          : 'Password must contain at least one digit.'
+        translate("customer.activaterestaurant.passwordMustContainAt", language)
       );
       return;
     }
     if (!/[^A-Za-z0-9]/.test(password)) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Nenosiri lazima liwe na alama maalumu (!@#$).'
-          : 'Password must contain at least one special symbol.'
+        translate("customer.activaterestaurant.passwordMustContainAt2", language)
       );
       return;
     }
     if (password !== confirmPassword) {
       setErrorMessage(
-        language === 'sw' ? 'Nenosiri halilingani.' : 'Passwords do not match.'
+        translate("customer.activaterestaurant.passwordsDoNotMatch", language)
       );
       return;
     }
@@ -180,9 +171,7 @@ export default function ActivateRestaurantScreen() {
 
         if (!user) {
           throw new Error(
-            language === 'sw'
-              ? 'Akaunti ya mmiliki haikupatikana kwa namba hii.'
-              : 'No vendor owner account found for this phone number.'
+            translate("customer.activaterestaurant.noVendorOwnerAccount", language)
           );
         }
 
@@ -193,9 +182,7 @@ export default function ActivateRestaurantScreen() {
         user.securityPin = undefined;
 
         setSuccessMessage(
-          language === 'sw'
-            ? '✓ Akaunti yako imewashwa kikamilifu! Inaingia sasa...'
-            : '✓ Account activated successfully! Logging you in...'
+          translate("customer.activaterestaurant.accountActivatedSuccessfullyLogging", language)
         );
 
         await login({ emailOrPhone: user.email || norm.e164, password });
@@ -213,23 +200,17 @@ export default function ActivateRestaurantScreen() {
 
           if (!profile?.email) {
             throw new Error(
-              language === 'sw'
-                ? 'Namba hii haijaunganishwa na barua pepe ya mgahawa. Wasiliana na usaidizi.'
-                : 'No registered restaurant profile was found for this phone number. Please contact support.'
+              translate("customer.activaterestaurant.noRegisteredRestaurantProfile", language)
             );
           }
 
           throw new Error(
-            language === 'sw'
-              ? `Tafadhali tumia barua pepe yako (${profile.email}) kuweka nenosiri kupitia ukurasa wa 'Umesahau Nenosiri'.`
-              : `Please use your registered email (${profile.email}) to set your password via 'Forgot Password'.`
+            translate("customer.activaterestaurant.pleaseUseYourRegistered", language, { v0: profile.email })
           );
         }
 
         setSuccessMessage(
-          language === 'sw'
-            ? '✓ Akaunti yako imewashwa kikamilifu! Inaingia sasa...'
-            : '✓ Account activated successfully! Logging you in...'
+          translate("customer.activaterestaurant.accountActivatedSuccessfullyLogging", language)
         );
 
         await login({ emailOrPhone: norm.e164, password });
@@ -262,7 +243,7 @@ export default function ActivateRestaurantScreen() {
               <Ionicons name="arrow-back" size={20} color={colors.text} />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>
-              {language === 'sw' ? 'Kuanzisha Mgahawa' : 'Activate Restaurant'}
+              {translate("customer.activaterestaurant.activateRestaurant", language)}
             </Text>
             <View style={{ width: 40 }} />
           </View>
@@ -273,12 +254,10 @@ export default function ActivateRestaurantScreen() {
               <Ionicons name="storefront-outline" size={32} color={colors.primary} />
             </View>
             <Text style={styles.heroTitle}>
-              {language === 'sw' ? 'Washa Akaunti ya Mgahawa' : 'Activate Restaurant Portal'}
+              {translate("customer.activaterestaurant.activateRestaurantPortal", language)}
             </Text>
             <Text style={styles.heroSubtitle}>
-              {language === 'sw'
-                ? 'Thibitisha namba yako ya simu iliyosajiliwa na uweke nenosiri lako salama la kuingia kwenye mfumo.'
-                : 'Verify your registered phone number via SMS OTP and set your private password to access the portal.'}
+              {translate("customer.activaterestaurant.verifyYourRegisteredPhone", language)}
             </Text>
           </View>
 
@@ -302,7 +281,7 @@ export default function ActivateRestaurantScreen() {
           {step === 'PHONE' && (
             <View style={styles.card}>
               <Text style={styles.fieldLabel}>
-                {language === 'sw' ? 'Namba ya Simu ya Mmiliki' : 'Owner Phone Number'}
+                {translate("customer.activaterestaurant.ownerPhoneNumber", language)}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons name="call-outline" size={20} color={colors.textSecondary} />
@@ -327,7 +306,7 @@ export default function ActivateRestaurantScreen() {
                 ) : (
                   <>
                     <Text style={styles.primaryBtnText}>
-                      {language === 'sw' ? 'Tuma Msimbo wa SMS' : 'Send SMS Activation Code'}
+                      {translate("customer.activaterestaurant.sendSmsActivationCode", language)}
                     </Text>
                     <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
                   </>
@@ -355,11 +334,11 @@ export default function ActivateRestaurantScreen() {
           {step === 'PASSWORD' && (
             <View style={styles.card}>
               <Text style={styles.cardTitle}>
-                {language === 'sw' ? 'Weka Nenosiri Lako Salama' : 'Set Your Secure Password'}
+                {translate("customer.activaterestaurant.setYourSecurePassword", language)}
               </Text>
 
               <Text style={styles.fieldLabel}>
-                {language === 'sw' ? 'Nenosiri Jipya' : 'New Password'}
+                {translate("customer.activaterestaurant.newPassword", language)}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
@@ -382,7 +361,7 @@ export default function ActivateRestaurantScreen() {
               </View>
 
               <Text style={styles.fieldLabel}>
-                {language === 'sw' ? 'Rudia Nenosiri' : 'Confirm Password'}
+                {translate("customer.activaterestaurant.confirmPassword", language)}
               </Text>
               <View style={styles.inputRow}>
                 <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
@@ -408,7 +387,7 @@ export default function ActivateRestaurantScreen() {
                   <>
                     <Ionicons name="checkmark-done" size={20} color={colors.onPrimary} />
                     <Text style={styles.primaryBtnText}>
-                      {language === 'sw' ? 'Washa na Ingia Portal' : 'Activate & Enter Portal'}
+                      {translate("customer.activaterestaurant.activateEnterPortal", language)}
                     </Text>
                   </>
                 )}

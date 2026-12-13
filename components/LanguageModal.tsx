@@ -5,6 +5,7 @@ import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -34,12 +35,10 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {currentLanguage === 'sw' ? 'Chagua Lugha' : 'Choose Language'}
+                {translate("customer.language.chooseLanguage", currentLanguage)}
               </Text>
               <Text style={styles.subtitle}>
-                {currentLanguage === 'sw'
-                  ? 'Badili lugha ya mfumo mzima wa MloHub'
-                  : 'Select your preferred language for MloHub'}
+                {translate("customer.language.selectYourPreferredLanguage", currentLanguage)}
               </Text>
             </View>
             <TouchableOpacity style={styles.closeBtn} onPress={onClose}>

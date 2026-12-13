@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../utils/format';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
@@ -21,6 +22,7 @@ import { PaymentTransactionEntity } from '../db/types';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -53,12 +55,12 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       const d = new Date(today);
       d.setDate(today.getDate() + i);
       const iso = d.toISOString().split('T')[0];
-      const weekday = d.toLocaleDateString(language === 'sw' ? 'sw-TZ' : 'en-US', { weekday: 'short' });
-      const month = d.toLocaleDateString(language === 'sw' ? 'sw-TZ' : 'en-US', { month: 'short' });
+      const weekday = d.toLocaleDateString(translate("customer.reservation.enUs", language), { weekday: 'short' });
+      const month = d.toLocaleDateString(translate("customer.reservation.enUs", language), { month: 'short' });
       const dayNum = d.getDate();
       let label = `${weekday} ${dayNum} ${month}`;
-      if (i === 0) label = language === 'sw' ? `Leo (${dayNum})` : `Today (${dayNum})`;
-      else if (i === 1) label = language === 'sw' ? `Kesho (${dayNum})` : `Tomorrow (${dayNum})`;
+      if (i === 0) label = translate("customer.reservation.today", language, { v0: dayNum });
+      else if (i === 1) label = translate("customer.reservation.tomorrow", language, { v0: dayNum });
       days.push({ iso, label, weekday, dayNum, month });
     }
     return days;
@@ -130,9 +132,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   const handleProceed = async () => {
     if (!user?.id) {
       showToast(
-        language === 'sw'
-          ? 'Tafadhali ingia au jisajili ili kukamilisha uhifadhi wa meza.'
-          : 'Please sign in or register to complete your table reservation.',
+        translate("customer.reservation.pleaseSignInOr", language),
         'warning'
       );
       return;
@@ -140,7 +140,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
     if (!selectedBranchId || !selectedSlot) {
       showToast(
-        language === 'sw' ? 'Tafadhali chagua muda unaopatikana.' : 'Please select an available time slot.',
+        translate("customer.reservation.pleaseSelectAnAvailable", language),
         'warning'
       );
       return;
@@ -171,7 +171,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       }
     } catch (e: any) {
       console.error('Reservation creation error', e);
-      showToast(e?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi meza.' : 'Failed to create reservation.'), 'error');
+      showToast(e?.message || (translate("customer.reservation.failedToCreateReservation", language)), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +195,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   const formatSlotTime = (isoString: string) => {
     try {
       const d = new Date(isoString);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      return formatTimeOnly(d, 'en');
     } catch {
       return isoString;
     }
@@ -224,7 +224,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 {/* Branch Selector if multiple branches */}
                 {branches.length > 1 && (
                   <View style={{ marginBottom: Spacing.sm }}>
-                    <Text style={styles.label}>{language === 'sw' ? 'Tawi la Mgahawa' : 'Branch Location'}</Text>
+                    <Text style={styles.label}>{translate("customer.reservation.branchLocation", language)}</Text>
                     <View style={styles.pillRow}>
                       {branches.map((b) => (
                         <TouchableOpacity
@@ -297,7 +297,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 </ScrollView>
 
                 {/* Area Preference */}
-                <Text style={styles.label}>{language === 'sw' ? 'Eneo la Meza (Hiari)' : 'Seating Area Preference'}</Text>
+                <Text style={styles.label}>{translate("customer.reservation.seatingAreaPreference", language)}</Text>
                 <View style={styles.pillRow}>
                   {(['ANY', 'INDOOR', 'OUTDOOR', 'WINDOW', 'QUIET'] as AreaPreference[]).map((pref) => (
                     <TouchableOpacity
@@ -313,14 +313,14 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 </View>
 
                 {/* Server-calculated Available Slots */}
-                <Text style={styles.label}>{language === 'sw' ? 'Muda Unaopatikana' : 'Available Time Slots'}</Text>
+                <Text style={styles.label}>{translate("customer.reservation.availableTimeSlots", language)}</Text>
                 {loadingSlots ? (
                   <View style={{ padding: Spacing.md, alignItems: 'center' }}>
                     <ActivityIndicator size="small" color={colors.primary} />
                   </View>
                 ) : availableSlots.length === 0 ? (
                   <Text style={{ fontSize: 12, color: colors.textSecondary, marginVertical: Spacing.xs }}>
-                    {language === 'sw' ? 'Hakuna meza zilizopo kwa tarehe hii.' : 'No available slots for this date/party size.'}
+                    {translate("customer.reservation.noAvailableSlotsFor", language)}
                   </Text>
                 ) : (
                   <View style={styles.pillRow}>
@@ -358,8 +358,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     <View style={styles.depositNoticeRow}>
                       <Text style={styles.depositNoticeTitle}>
                         {selectedSlot.depositRequired
-                          ? (language === 'sw' ? 'Amana ya Meza Inahitajika:' : 'Table Deposit Required:')
-                          : (language === 'sw' ? 'Hakuna Amana Inayohitajika' : 'No Deposit Required')}
+                          ? (translate("customer.reservation.tableDepositRequired", language))
+                          : (translate("customer.reservation.noDepositRequired", language))}
                       </Text>
                       {selectedSlot.depositRequired && (
                         <Text style={styles.depositNoticeAmount}>
@@ -369,12 +369,10 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                     </View>
                     <Text style={styles.depositNoticeSub}>
                       {selectedSlot.depositRequired
-                        ? (language === 'sw'
-                            ? `Mgahawa unahitaji amana ya TZS ${selectedSlot.depositAmountTzs.toLocaleString()} ili kufunga nafasi ya meza yako.`
-                            : `The restaurant requires a TZS ${selectedSlot.depositAmountTzs.toLocaleString()} deposit to confirm your table.`)
+                        ? (translate("customer.reservation.theRestaurantRequiresA", language, { v0: selectedSlot.depositAmountTzs.toLocaleString() }))
                         : (selectedSlot.confirmationMode === 'MANUAL'
-                            ? (language === 'sw' ? 'Ombi lako litakaguliwa na mgahawa mara moja.' : 'Your booking will be reviewed and confirmed by the restaurant.')
-                            : (language === 'sw' ? 'Meza yako itathibitishwa mara moja bure.' : 'Your table will be instantly confirmed at no upfront charge.'))}
+                            ? (translate("customer.reservation.yourBookingWillBe", language))
+                            : (translate("customer.reservation.yourTableWillBe", language)))}
                     </Text>
                   </View>
                 )}
@@ -390,10 +388,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                   ) : (
                     <Text style={styles.submitBtnText}>
                       {selectedSlot?.depositRequired
-                        ? (language === 'sw'
-                            ? `Lipa Amana (TZS ${selectedSlot.depositAmountTzs.toLocaleString()}) & Hifadhi →`
-                            : `Pay Deposit (TZS ${selectedSlot.depositAmountTzs.toLocaleString()}) & Book →`)
-                        : (language === 'sw' ? 'Thibitisha Nafasi ya Meza →' : 'Confirm Table Booking →')}
+                        ? (translate("customer.reservation.payDepositTzsBook", language, { v0: selectedSlot.depositAmountTzs.toLocaleString() }))
+                        : (translate("customer.reservation.confirmTableBooking", language))}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -449,7 +445,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         amountTzs={depositAmount}
         isReservation={true}
         guestCount={guests}
-        title={language === 'sw' ? 'Amana ya Meza (ClickPesa)' : 'Table Deposit Checkout'}
+        title={translate("customer.reservation.tableDepositCheckout", language)}
       />
     </>
   );

@@ -5,6 +5,7 @@ import { Notification } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
+import { translate } from '../../i18n/translate';
 
 export interface ActionModalsProps {
   receiptNotif: Notification | null;
@@ -38,7 +39,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
           <View style={[modalStyles.dialog, { backgroundColor: colors.surface }]}>
             <View style={modalStyles.dialogHeader}>
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Stakabadhi ya Malipo' : 'Payment Receipt'}
+                {translate("notifications.notificationActionModa.paymentReceipt", language)}
               </Text>
               <TouchableOpacity onPress={onCloseReceipt}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -47,19 +48,19 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
 
             <View style={modalStyles.receiptContent}>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Namba ya Oda' : 'Order #'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.order", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.text }]}>
                   {receiptNotif?.data?.orderNumber || receiptNotif?.data?.orderId || '--'}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Kiasi Kilicholipwa' : 'Amount Paid'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.amountPaid", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.primary }]}>
                   TZS {Number(receiptNotif?.data?.amount || 0).toLocaleString()}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Njia ya Malipo' : 'Payment Method'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.paymentMethod", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.text }]}>
                   {receiptNotif?.data?.paymentMethod || 'Mobile Money'}
                 </Text>
@@ -70,7 +71,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               style={[modalStyles.primaryBtn, { backgroundColor: colors.primary }]}
               onPress={onCloseReceipt}
             >
-              <Text style={modalStyles.primaryBtnText}>{language === 'sw' ? 'Sawa' : 'Done'}</Text>
+              <Text style={modalStyles.primaryBtnText}>{translate("notifications.notificationActionModa.done", language)}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -82,7 +83,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
           <View style={[modalStyles.dialog, { backgroundColor: colors.surface }]}>
             <View style={modalStyles.dialogHeader}>
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Taarifa za Meza' : 'Reservation Details'}
+                {translate("notifications.notificationActionModa.reservationDetails", language)}
               </Text>
               <TouchableOpacity onPress={onCloseReservation}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -91,21 +92,21 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
 
             <View style={modalStyles.receiptContent}>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Mkahawa' : 'Restaurant'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.restaurant", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.text }]}>
                   {reservationNotif?.data?.restaurantName || 'MloHub Partner'}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Tarehe & Saa' : 'Date & Time'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.dateTime", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.text }]}>
                   {reservationNotif?.data?.reservationTime || '--:--'}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>
-                <Text style={{ color: colors.textMuted }}>{language === 'sw' ? 'Watu' : 'Guests'}</Text>
+                <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.guests", language)}</Text>
                 <Text style={[modalStyles.boldText, { color: colors.text }]}>
-                  {reservationNotif?.data?.partySize || 2} {language === 'sw' ? 'watu' : 'guests'}
+                  {reservationNotif?.data?.partySize || 2} {translate("notifications.notificationActionModa.guests2", language)}
                 </Text>
               </View>
             </View>
@@ -114,7 +115,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               style={[modalStyles.primaryBtn, { backgroundColor: colors.primary }]}
               onPress={onCloseReservation}
             >
-              <Text style={modalStyles.primaryBtnText}>{language === 'sw' ? 'Funga' : 'Close'}</Text>
+              <Text style={modalStyles.primaryBtnText}>{translate("notifications.notificationActionModa.close", language)}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -126,7 +127,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
           <View style={[modalStyles.dialog, { backgroundColor: colors.surface }]}>
             <View style={modalStyles.dialogHeader}>
               <Text style={[modalStyles.dialogTitle, { color: colors.text }]}>
-                {language === 'sw' ? 'Tathmini Huduma' : 'Rate Your Experience'}
+                {translate("notifications.notificationActionModa.rateYourExperience", language)}
               </Text>
               <TouchableOpacity onPress={onCloseRating}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -150,7 +151,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
                 modalStyles.commentInput,
                 { color: colors.text, borderColor: colors.borderLight, backgroundColor: colors.surfaceInteractive },
               ]}
-              placeholder={language === 'sw' ? 'Toa maoni yako (hiari)...' : 'Leave your feedback (optional)...'}
+              placeholder={translate("notifications.notificationActionModa.leaveYourFeedbackOptional", language)}
               placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={3}
@@ -165,7 +166,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
                 setComment('');
               }}
             >
-              <Text style={modalStyles.primaryBtnText}>{language === 'sw' ? 'Wasilisha' : 'Submit Review'}</Text>
+              <Text style={modalStyles.primaryBtnText}>{translate("notifications.notificationActionModa.submitReview", language)}</Text>
             </TouchableOpacity>
           </View>
         </View>

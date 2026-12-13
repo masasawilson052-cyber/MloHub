@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { ClientErrorSummary } from '../../../types/platformSwitches';
+import { translate } from '../../../i18n/translate';
 
 interface ClientErrorsHealthCardProps {
   total24h: number;
@@ -27,7 +28,7 @@ export const ClientErrorsHealthCard: React.FC<ClientErrorsHealthCardProps> = ({
           color={total24h > 0 ? colors.danger : colors.success}
         />
         <Text style={[styles.title, { color: colors.textPrimary }]}>
-          {isSw ? 'Hitilafu Kuu za Programu (Saa 24)' : 'Top Client Errors (Last 24h)'}
+          {translate("admin.clientErrorsHealth.topClientErrorsLast", isSw ? 'sw' : 'en')}
         </Text>
         <View
           style={[
@@ -48,9 +49,7 @@ export const ClientErrorsHealthCard: React.FC<ClientErrorsHealthCardProps> = ({
 
       {topErrors.length === 0 ? (
         <Text style={[styles.empty, { color: colors.textSecondary }]}>
-          {isSw
-            ? 'Hakuna hitilafu za watumiaji zilizorekodiwa katika saa 24 zilizopita.'
-            : 'No client errors recorded in the last 24 hours.'}
+          {translate("admin.clientErrorsHealth.noClientErrorsRecorded", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
         topErrors.map((err) => (
@@ -61,7 +60,7 @@ export const ClientErrorsHealthCard: React.FC<ClientErrorsHealthCardProps> = ({
               </Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {err.route} • {err.platform} •{' '}
-                {isSw ? `Vifaa ${err.affectedDevices}` : `${err.affectedDevices} devices`}
+                {translate("admin.clientErrorsHealth.devices", isSw ? 'sw' : 'en', { v0: err.affectedDevices })}
               </Text>
             </View>
             <View style={[styles.countPill, { backgroundColor: colors.dangerSoft }]}>

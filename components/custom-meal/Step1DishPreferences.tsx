@@ -10,6 +10,7 @@ import {
   DIETARY_OPTIONS,
   ALLERGEN_OPTIONS,
 } from './types';
+import { translate } from '../../i18n/translate';
 
 export interface Step1Props {
   draft: CustomMealDraft;
@@ -41,13 +42,13 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Dish Name */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Jina la Chakula / Dhana ya Mlo *' : 'Dish Name / Concept *'}
+          {translate("customer.step1DishPreferences.dishNameConcept", language)}
         </Text>
         <TextInput
           style={[formStyles.input, { backgroundColor: colors.surface, borderColor: errors.dishTitle ? colors.error : colors.border, color: colors.text }]}
           value={draft.dishTitle}
           onChangeText={(dishTitle) => onChange({ dishTitle })}
-          placeholder={language === 'sw' ? 'Mf. Biryani ya Mbuzi ya Kizanzibari' : 'e.g. Zanzibar Goat Biryani'}
+          placeholder={translate("customer.step1DishPreferences.eGZanzibarGoat", language)}
           placeholderTextColor={colors.textSecondary}
         />
         {errors.dishTitle ? <Text style={[formStyles.fieldError, { color: colors.error }]}>{errors.dishTitle}</Text> : null}
@@ -56,7 +57,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Occasion */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Aina ya Tukio' : 'Occasion'}
+          {translate("customer.step1DishPreferences.occasion", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {OCCASIONS.map((occ) => {
@@ -79,7 +80,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Servings */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Idadi ya Watu (Walaji) *' : 'Number of People (Servings) *'}
+          {translate("customer.step1DishPreferences.numberOfPeopleServings", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {['1', '2', '4', '6', '10', '20+'].map((s) => {
@@ -111,7 +112,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Spice Level */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Kiwango cha Pilipili' : 'Spice Level'}
+          {translate("customer.step1DishPreferences.spiceLevel", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {SPICE_LEVELS.map((sp) => {
@@ -134,7 +135,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Dietary Tags */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Mapendeleo ya Lishe' : 'Dietary Preferences'}
+          {translate("customer.step1DishPreferences.dietaryPreferences", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {DIETARY_OPTIONS.map((tag) => {
@@ -157,7 +158,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Allergens */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Vizio / Mzio (Allergies)' : 'Allergies & Sensitivities'}
+          {translate("customer.step1DishPreferences.allergiesSensitivities", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {ALLERGEN_OPTIONS.map((alg) => {
@@ -180,7 +181,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
       {/* Special Instructions */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Maelezo Maalum ya Upishi (Hiari)' : 'Special Preparation Notes (Optional)'}
+          {translate("customer.step1DishPreferences.specialPreparationNotesOptional", language)}
         </Text>
         <TextInput
           style={[formStyles.input, styles.textArea, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
@@ -188,7 +189,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
           onChangeText={(description) => onChange({ description })}
           multiline
           numberOfLines={3}
-          placeholder={language === 'sw' ? 'Mf. Mafuta kidogo, marinade ya limao...' : 'e.g. Low oil, lemon marinade...'}
+          placeholder={translate("customer.step1DishPreferences.eGLowOil", language)}
           placeholderTextColor={colors.textSecondary}
         />
       </View>

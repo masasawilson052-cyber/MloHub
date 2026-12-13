@@ -14,6 +14,7 @@ import { Step3LocationPin } from '../../components/restaurant-signup/Step3Locati
 import { Step4DocumentsUpload } from '../../components/restaurant-signup/Step4DocumentsUpload';
 import { Step5StoreEvidence } from '../../components/restaurant-signup/Step5StoreEvidence';
 import { Step5ReviewSubmit } from '../../components/restaurant-signup/Step5ReviewSubmit';
+import { translate } from '../../i18n/translate';
 
 export default function RegisterRestaurantScreen() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function RegisterRestaurantScreen() {
             onPress={() => setLanguage(lang === 'sw' ? 'en' : 'sw')}
             accessibilityRole="button"
           >
-            <Text style={styles.langToggleText}>{lang === 'sw' ? 'English' : 'Kiswahili'}</Text>
+            <Text style={styles.langToggleText}>{translate("signup.registerrestaurant.kiswahili", lang)}</Text>
           </TouchableOpacity>
         </View>
 

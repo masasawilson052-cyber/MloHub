@@ -6,6 +6,7 @@ import { PaymentTransactionEntity } from '../../db/types';
 import { PaymentQueuePanel } from './money-control/PaymentQueuePanel';
 import { DailyReconciliationPanel } from './money-control/DailyReconciliationPanel';
 import { PaymentsListPanel } from './payments/PaymentsListPanel';
+import { translate } from '../../i18n/translate';
 
 interface PaymentsMonitorProps {
   payments?: PaymentTransactionEntity[];
@@ -19,9 +20,9 @@ export const PaymentsMonitor: React.FC<PaymentsMonitorProps> = () => {
   const [viewMode, setViewMode] = useState<'QUEUE' | 'RECON' | 'ALL'>('QUEUE');
 
   const tabs: { key: 'QUEUE' | 'RECON' | 'ALL'; label: string }[] = [
-    { key: 'QUEUE', label: isSw ? 'Foleni (>10dk)' : 'Stuck Queue' },
-    { key: 'RECON', label: isSw ? 'Uhakiki wa Siku' : 'Daily Money Check' },
-    { key: 'ALL', label: isSw ? 'Malipo Yote' : 'All Payments' },
+    { key: 'QUEUE', label: translate("admin.paymentsMonitor.stuckQueue", isSw ? 'sw' : 'en') },
+    { key: 'RECON', label: translate("admin.paymentsMonitor.dailyMoneyCheck", isSw ? 'sw' : 'en') },
+    { key: 'ALL', label: translate("admin.paymentsMonitor.allPayments", isSw ? 'sw' : 'en') },
   ];
 
   return (

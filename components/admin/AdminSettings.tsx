@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { FeeRulesForm } from './settings/FeeRulesForm';
 import { PlatformSwitchesPanel } from './settings/PlatformSwitchesPanel';
 import { OperationalPolicyForm } from './settings/OperationalPolicyForm';
+import { translate } from '../../i18n/translate';
 
 interface AdminSettingsProps {
   language?: 'en' | 'sw';
@@ -21,8 +22,8 @@ export const AdminSettings: React.FC<AdminSettingsProps> = () => {
 
   const tabs: { key: SettingsTab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: 'SWITCHES', label: t('adminSwitchesTitle'), icon: 'flash-outline' },
-    { key: 'FINANCE', label: isSw ? 'Ada na Malipo' : 'Fee Rules', icon: 'cash-outline' },
-    { key: 'POLICY', label: isSw ? 'Sera na Msaada' : 'Policy & Support', icon: 'shield-checkmark-outline' },
+    { key: 'FINANCE', label: translate("admin.adminSettings.feeRules", isSw ? 'sw' : 'en'), icon: 'cash-outline' },
+    { key: 'POLICY', label: translate("admin.adminSettings.policySupport", isSw ? 'sw' : 'en'), icon: 'shield-checkmark-outline' },
   ];
 
   return (

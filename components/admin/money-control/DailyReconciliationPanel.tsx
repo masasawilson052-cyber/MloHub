@@ -6,6 +6,7 @@ import { MoneyControlRepository } from '../../../repositories/moneyControl.repos
 import { formatTzs } from '../../../config/platformFees';
 import type { DailyMoneyReconciliationReport } from '../../../types/moneyControl';
 import { exportReconciliationCsv } from './reconciliationCsv';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   language: 'en' | 'sw';
@@ -47,7 +48,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
     if (!report) return;
     try {
       const res = await exportReconciliationCsv(report);
-      setExportMsg(isSw ? `CSV imepakuliwa: ${res.filename}` : `Exported CSV: ${res.filename}`);
+      setExportMsg(translate("admin.dailyReconciliation.exportedCsv", isSw ? 'sw' : 'en', { v0: res.filename }));
     } catch (e: any) {
       setError(e?.message || 'CSV export failed.');
     }
@@ -58,12 +59,10 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
       <View style={styles.headerRow}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.heading, { color: colors.textPrimary }]}>
-            {isSw ? 'Uhakiki wa Pesa wa Kila Siku (Saa za Dar es Salaam)' : 'Daily Money Check (Dar es Salaam Day)'}
+            {translate("admin.dailyReconciliation.dailyMoneyCheckDar", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            {isSw
-              ? 'Ukaguzi wa kiotomatiki saa 12:00 asubuhi EAT. Namba zote ni TZS kamili kutoka seva.'
-              : 'Auto-runs at 06:00 EAT daily. All figures are exact integer TZS computed on the server.'}
+            {translate("admin.dailyReconciliation.autoRunsAt06", isSw ? 'sw' : 'en')}
           </Text>
         </View>
         <TouchableOpacity
@@ -72,7 +71,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           onPress={handleExport}
         >
           <Ionicons name="download-outline" size={16} color="#FFF" />
-          <Text style={styles.exportText}>{isSw ? 'Hamisha CSV' : 'Export CSV'}</Text>
+          <Text style={styles.exportText}>{translate("admin.dailyReconciliation.exportCsv", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -81,13 +80,13 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.card }]}
           onPress={() => setDateYmd(getDarDateYmd(0))}
         >
-          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{isSw ? 'Leo' : 'Today'}</Text>
+          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.dailyReconciliation.today", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.card }]}
           onPress={() => setDateYmd(getDarDateYmd(-1))}
         >
-          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{isSw ? 'Jana' : 'Yesterday'}</Text>
+          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.dailyReconciliation.yesterday", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TextInput
           style={[styles.dateInput, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.card }]}
@@ -97,7 +96,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           placeholderTextColor={colors.textMuted}
         />
         <TouchableOpacity style={[styles.chip, { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => load(dateYmd)}>
-          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>{isSw ? 'Kagua' : 'Check'}</Text>
+          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>{translate("admin.dailyReconciliation.check", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -124,10 +123,8 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
             />
             <Text style={{ color: report.allBalanced ? '#15803D' : '#B91C1C', fontWeight: '800', fontSize: 13, flex: 1 }}>
               {report.allBalanced
-                ? isSw ? `Siku ${report.reconciliationDate}: Hesabu zote zimewiana (OK)` : `${report.reconciliationDate}: All lines balanced (OK)`
-                : isSw
-                ? `Siku ${report.reconciliationDate}: Tofauti ya ${formatTzs(report.totalDiscrepancyTzs)}`
-                : `${report.reconciliationDate}: Mismatch of ${formatTzs(report.totalDiscrepancyTzs)}`}
+                ? translate("admin.dailyReconciliation.allLinesBalancedOk", isSw ? 'sw' : 'en', { v0: report.reconciliationDate })
+                : translate("admin.dailyReconciliation.mismatchOf", isSw ? 'sw' : 'en', { v0: report.reconciliationDate, v1: formatTzs(report.totalDiscrepancyTzs) })}
             </Text>
           </View>
 
@@ -150,13 +147,13 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
                 <View style={styles.metricsRow}>
                   <Text style={[styles.metric, { color: colors.textSecondary }]}>
                     {line.key === 'RESTAURANT_PAYABLE_CREATED_VS_PAID_OUT'
-                      ? `${isSw ? 'Iliyoundwa' : 'Created'}: ${formatTzs(line.payableCreatedTzs ?? line.expectedTzs)}`
-                      : `${isSw ? 'Inayotarajiwa' : 'Expected'}: ${formatTzs(line.expectedTzs)}`}
+                      ? `${translate("admin.dailyReconciliation.created", isSw ? 'sw' : 'en')}: ${formatTzs(line.payableCreatedTzs ?? line.expectedTzs)}`
+                      : `${translate("admin.dailyReconciliation.expected", isSw ? 'sw' : 'en')}: ${formatTzs(line.expectedTzs)}`}
                   </Text>
                   <Text style={[styles.metric, { color: colors.textSecondary }]}>
                     {line.key === 'RESTAURANT_PAYABLE_CREATED_VS_PAID_OUT'
-                      ? `${isSw ? 'Iliyolipwa' : 'Paid out'}: ${formatTzs(line.paidOutTzs ?? line.actualTzs)}`
-                      : `${isSw ? 'Leja' : 'Ledger'}: ${formatTzs(line.actualTzs)}`}
+                      ? `${translate("admin.dailyReconciliation.paidOut", isSw ? 'sw' : 'en')}: ${formatTzs(line.paidOutTzs ?? line.actualTzs)}`
+                      : `${translate("admin.dailyReconciliation.ledger", isSw ? 'sw' : 'en')}: ${formatTzs(line.actualTzs)}`}
                   </Text>
                 </View>
 

@@ -18,6 +18,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 let colors: ThemeColors = lightColors;
 
 type RestaurantFilter = 'ALL' | 'HEALTH' | 'NEW_COHORT' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
@@ -97,7 +98,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
       <View style={styles.headerRow}>
         <View>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {language === 'sw' ? 'Usimamizi wa Migahawa na Wauzaji' : 'Restaurants & Vendors Directory'}
+            {translate("admin.restaurantsManager.restaurantsVendorsDirectory", language)}
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Oversee live food spots, enforce quality standards, manage suspensions, and review tax tiers.
@@ -141,7 +142,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 filter === 'HEALTH' && styles.filterPillTextActive,
               ]}
             >
-              {language === 'sw' ? 'Afya ya Migahawa' : 'Health & Review'}
+              {translate("admin.restaurantsManager.healthReview", language)}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -159,7 +160,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                 filter === 'NEW_COHORT' && styles.filterPillTextActive,
               ]}
             >
-              {language === 'sw' ? 'Migahawa Mipya (30d)' : 'New Cohort (30d)'}
+              {translate("admin.restaurantsManager.newCohort30d", language)}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -370,16 +371,10 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                       const isStale = daysAgo === null || daysAgo > 7;
                       const label =
                         daysAgo === null
-                          ? language === 'sw'
-                            ? 'Bei: Hazijathibitishwa'
-                            : 'Prices: Never confirmed'
+                          ? translate("admin.restaurantsManager.pricesNeverConfirmed", language)
                           : daysAgo === 0
-                          ? language === 'sw'
-                            ? 'Bei: Zimethibitishwa leo'
-                            : 'Prices: Confirmed today'
-                          : language === 'sw'
-                          ? `Bei: Siku ${daysAgo} zilizopita`
-                          : `Prices: Confirmed ${daysAgo}d ago`;
+                          ? translate("admin.restaurantsManager.pricesConfirmedToday", language)
+                          : translate("admin.restaurantsManager.pricesConfirmedDAgo", language, { v0: daysAgo });
                       return (
                         <View style={styles.metaRow}>
                           <Ionicons

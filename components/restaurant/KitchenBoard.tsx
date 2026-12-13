@@ -11,6 +11,7 @@ import { KitchenSoldOutModal } from './kitchen/KitchenSoldOutModal';
 import { KitchenRejectReasonModal } from './kitchen/KitchenRejectReasonModal';
 import { kitchenBoardStyles as styles } from './kitchen/kitchenBoardStyles';
 import { printKitchenTicket, getAutoPrintEnabled, setAutoPrintEnabled } from './kitchen/KitchenTicketPrinter';
+import { translate } from '../../i18n/translate';
 
 export { KitchenTimerCategory, getKitchenTimerCategory, isKitchenOrderLate };
 
@@ -124,9 +125,9 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   };
 
   const columns: Array<{ key: KitchenColumnKey; title: string; items: Order[]; accent: string }> = [
-    { key: 'NEW', title: isSw ? 'Mpya' : 'New', items: newOrders, accent: colors.primary },
-    { key: 'COOKING', title: isSw ? 'Inapikwa' : 'Cooking', items: cookingOrders, accent: colors.warning },
-    { key: 'READY', title: isSw ? 'Tayari' : 'Ready', items: readyOrders, accent: colors.success },
+    { key: 'NEW', title: translate("restaurant.kitchenBoard.new", isSw ? 'sw' : 'en'), items: newOrders, accent: colors.primary },
+    { key: 'COOKING', title: translate("restaurant.kitchenBoard.cooking", isSw ? 'sw' : 'en'), items: cookingOrders, accent: colors.warning },
+    { key: 'READY', title: translate("restaurant.kitchenBoard.ready", isSw ? 'sw' : 'en'), items: readyOrders, accent: colors.success },
   ];
 
   const renderColumn = (col: (typeof columns)[number]) => (
@@ -146,7 +147,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
       <ScrollView contentContainerStyle={styles.colList} showsVerticalScrollIndicator={false}>
         {col.items.length === 0 ? (
           <Text style={[styles.emptyCol, { color: colors.textMuted }]}>
-            {isSw ? 'Hakuna maagizo hapa' : 'No orders in this column'}
+            {translate("restaurant.kitchenBoard.noOrdersInThis", isSw ? 'sw' : 'en')}
           </Text>
         ) : (
           col.items.map((ord) => (

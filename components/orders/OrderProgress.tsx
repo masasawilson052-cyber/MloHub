@@ -10,6 +10,7 @@ import { OrderRepository } from '../../repositories/orders.repository';
 import { createOrderProgressStyles as createStyles } from './orderProgressStyles';
 import { RefundTimelineCard } from './RefundTimelineCard';
 import type { CustomerOrderRefundTimeline } from '../../types/moneyControl';
+import { translate } from '../../i18n/translate';
 
 interface StepDef {
   key: string;
@@ -90,7 +91,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
           >
             <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
             <Text style={styles.helpButtonText}>
-              {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
+              {translate("customer.orderProgress.orderHelp", language)}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -295,7 +296,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
         >
           <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
           <Text style={styles.helpButtonText}>
-            {language === 'sw' ? 'Msaada wa Oda' : 'Order Help'}
+            {translate("customer.orderProgress.orderHelp", language)}
           </Text>
         </TouchableOpacity>
       ) : null}

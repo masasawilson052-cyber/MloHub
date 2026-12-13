@@ -12,6 +12,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { FoodImage } from '../ui/FoodImage';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -84,7 +85,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   const groupedMenu = useMemo(() => {
     const groups: Record<string, MenuItem[]> = {};
     for (const item of menuItems) {
-      const cat = item.category || (language === 'sw' ? 'Vyakula' : 'Dishes');
+      const cat = item.category || (translate("customer.menu.dishes", language));
       if (!groups[cat]) {
         groups[cat] = [];
       }
@@ -108,9 +109,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
         {allCategoryNames.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {language === 'sw'
-                ? 'Hakuna vyakula vinavyopatikana kwa sasa.'
-                : 'No dishes available in this category.'}
+              {translate("customer.menu.noDishesAvailableIn", language)}
             </Text>
           </View>
         ) : (
@@ -191,7 +190,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             )}
                             {isSoldOut && (
                               <Badge
-                                label={language === 'sw' ? 'Imeisha leo' : 'Sold out today'}
+                                label={translate("customer.menu.soldOutToday", language)}
                                 variant="error"
                                 size="sm"
                               />
@@ -199,9 +198,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             {showLowPortions && (
                               <View style={styles.lowPortionsBadge}>
                                 <Text style={styles.lowPortionsText}>
-                                  {language === 'sw'
-                                    ? `Zimebaki ${dish.remainingToday} tu leo`
-                                    : `Only ${dish.remainingToday} left today`}
+                                  {translate("customer.menu.onlyLeftToday", language, { v0: dish.remainingToday })}
                                 </Text>
                               </View>
                             )}
@@ -244,16 +241,12 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             ]}
                           >
                             {isSoldOut
-                              ? language === 'sw'
-                                ? 'Imeisha leo'
-                                : 'Sold out today'
+                              ? translate("customer.menu.soldOutToday", language)
                               : isPending
                               ? '...'
                               : inCart
                               ? `✓ ${cartQty}`
-                              : language === 'sw'
-                              ? '+ Ongeza'
-                              : '+ Add'}
+                              : translate("customer.highlightedDishBanner.add", language)}
                           </Text>
                         </TouchableOpacity>
                       </TouchableOpacity>

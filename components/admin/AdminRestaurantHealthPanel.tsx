@@ -1,9 +1,11 @@
+import { formatDateTime } from '../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Modal, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { RestaurantHealthRepository } from '../../repositories/restaurantHealth.repository';
 import type { AdminHealthBoardRow } from '../../types/restaurantHealth';
+import { translate } from '../../i18n/translate';
 
 interface Props {
   language: 'en' | 'sw';
@@ -73,11 +75,11 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
     <View style={styles.wrap}>
       <View style={styles.topRow}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {isSw ? 'Afya ya Migahawa (Imepangwa kwa Kiwango)' : 'Restaurant Health Table (Sorted by Risk Level)'}
+          {translate("admin.adminRestaurantHealth.restaurantHealthTableSorted", isSw ? 'sw' : 'en')}
         </Text>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border }]} onPress={load}>
           <Ionicons name="refresh" size={14} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>{isSw ? 'Sasisha' : 'Refresh'}</Text>
+          <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -102,11 +104,11 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
                   <Text style={[styles.name, { color: colors.textPrimary }]}>{r.restaurantName}</Text>
                   <Ionicons name={trendIcon} size={15} color={trendColor} />
                   {r.boostSuppressed ? (
-                    <Text style={styles.boostTag}>{isSw ? 'Boost imezimwa' : 'Boost paused'}</Text>
+                    <Text style={styles.boostTag}>{translate("admin.adminRestaurantHealth.boostPaused", isSw ? 'sw' : 'en')}</Text>
                   ) : null}
                 </View>
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                  {isSw ? 'Oda' : 'Orders'}: {r.paidOrdersCount} · Ops: {r.operationsIssueRatePct}% · Cancel: {r.avoidableCancelRatePct}% · Wrong/Miss: {r.wrongMissingRatePct}% · Late: {r.lateReadyRatePct}% · Down: {r.downtimeRatePct}%
+                  {translate("admin.adminRestaurantHealth.orders", isSw ? 'sw' : 'en')}: {r.paidOrdersCount} · Ops: {r.operationsIssueRatePct}% · Cancel: {r.avoidableCancelRatePct}% · Wrong/Miss: {r.wrongMissingRatePct}% · Late: {r.lateReadyRatePct}% · Down: {r.downtimeRatePct}%
                 </Text>
               </View>
               <View style={[styles.badge, { backgroundColor: st.bg }]}>
@@ -116,7 +118,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
 
             {r.ownerReplyNote ? (
               <Text style={styles.replyNote}>
-                {isSw ? 'Jibu la mmiliki: ' : 'Owner reply: '}
+                {translate("admin.adminRestaurantHealth.ownerReply", isSw ? 'sw' : 'en')}
                 {r.ownerReplyNote}
               </Text>
             ) : null}
@@ -128,8 +130,8 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
               >
                 <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>
                   {expanded
-                    ? (isSw ? 'Ficha Historia' : 'Hide Timeline')
-                    : `${isSw ? 'Historia ya Maonyo' : 'Warnings Timeline'} (${r.events.length})`}
+                    ? (translate("admin.adminRestaurantHealth.hideTimeline", isSw ? 'sw' : 'en'))
+                    : `${translate("admin.adminRestaurantHealth.warningsTimeline", isSw ? 'sw' : 'en')} (${r.events.length})`}
                 </Text>
               </TouchableOpacity>
               {r.level === 'REVIEW' && r.verificationStatus !== 'SUSPENDED' ? (
@@ -140,7 +142,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
                     setSuspendTarget(r);
                   }}
                 >
-                  <Text style={styles.suspendText}>{isSw ? 'Simamisha Mgahawa (Admin)' : 'Suspend (Admin Only)'}</Text>
+                  <Text style={styles.suspendText}>{translate("admin.adminRestaurantHealth.suspendAdminOnly", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -149,12 +151,12 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
               <View style={[styles.timeline, { borderColor: colors.border }]}>
                 {r.events.length === 0 ? (
                   <Text style={{ color: colors.textMuted, fontSize: 11 }}>
-                    {isSw ? 'Hakuna maonyo yaliyotumwa.' : 'No warnings sent yet.'}
+                    {translate("admin.adminRestaurantHealth.noWarningsSentYet", isSw ? 'sw' : 'en')}
                   </Text>
                 ) : (
                   r.events.map((e) => (
                     <Text key={e.id} style={[styles.eventLine, { color: colors.textSecondary }]}>
-                      • {new Date(e.createdAt).toLocaleString()} [{e.eventType}] — {isSw ? e.messageSw : e.messageEn}
+                      • {formatDateTime(e.createdAt, 'en')} [{e.eventType}] — {isSw ? e.messageSw : e.messageEn}
                     </Text>
                   ))
                 )}
@@ -168,11 +170,11 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
         <View style={styles.backdrop}>
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.name, { color: colors.textPrimary }]}>
-              {isSw ? `Simamisha ${suspendTarget?.restaurantName}` : `Suspend ${suspendTarget?.restaurantName}`}
+              {translate("admin.adminRestaurantHealth.suspend", isSw ? 'sw' : 'en', { v0: suspendTarget?.restaurantName })}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
-              placeholder={isSw ? 'Sababu ya kusimamisha (herufi 5+)...' : 'Suspension reason (min 5 chars)...'}
+              placeholder={translate("admin.adminRestaurantHealth.suspensionReasonMin5", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={suspendReason}
               onChangeText={setSuspendReason}
@@ -180,14 +182,14 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
             />
             <View style={styles.modalActions}>
               <TouchableOpacity style={[styles.ghostBtn, { borderColor: colors.border }]} onPress={() => setSuspendTarget(null)}>
-                <Text style={{ color: colors.textPrimary }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.suspendBtn, { opacity: suspendReason.trim().length >= 5 && !submitting ? 1 : 0.45 }]}
                 disabled={suspendReason.trim().length < 5 || submitting}
                 onPress={handleConfirmSuspend}
               >
-                <Text style={styles.suspendText}>{isSw ? 'Thibitisha' : 'Confirm Suspend'}</Text>
+                <Text style={styles.suspendText}>{translate("admin.adminRestaurantHealth.confirmSuspend", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             </View>
           </View>

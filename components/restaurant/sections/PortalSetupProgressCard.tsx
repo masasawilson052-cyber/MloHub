@@ -6,6 +6,7 @@ import { RestaurantEntity } from '../../../db/types';
 import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantTab } from '../index';
 import { PortalStyles } from './portalStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   activeRestaurant: RestaurantEntity;
@@ -42,18 +43,18 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
     <View style={styles.setupCard}>
       <View style={styles.setupCardHeader}>
         <Text style={styles.setupCardTitle}>
-          {language === 'sw' ? 'Hatua za Usanidi wa Mgahawa' : 'Restaurant Setup Progress'}
+          {translate("restaurant.portalSetupProgress.restaurantSetupProgress", language)}
         </Text>
         <Text style={styles.setupCardStepText}>
           {[true, hasActiveBranch, hasConfiguredHours, hasValidMenuItem, activeRestaurant.isPublished].filter(Boolean).length} / 5{' '}
-          {language === 'sw' ? 'zimekamilika' : 'completed'}
+          {translate("restaurant.portalSetupProgress.completed", language)}
         </Text>
       </View>
       <View style={styles.setupChecklist}>
         <View style={styles.setupItem}>
           <Ionicons name="checkmark-circle" size={18} color="#16a34a" />
           <Text style={styles.setupItemTextDone}>
-            {language === 'sw' ? 'Ombi la mgahawa limeidhinishwa na msimamizi' : 'Application approved by platform admin'}
+            {translate("restaurant.portalSetupProgress.applicationApprovedByPlatform", language)}
           </Text>
         </View>
         <TouchableOpacity style={styles.setupItem} onPress={() => onSelectTab('settings')}>
@@ -63,7 +64,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             color={hasActiveBranch ? '#16a34a' : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasActiveBranch && styles.setupItemTextDone]}>
-            {language === 'sw' ? 'Ongeza angalau tawi 1 la biashara' : 'Add at least one operating branch'}
+            {translate("restaurant.portalSetupProgress.addAtLeastOne", language)}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.setupItem} onPress={() => onSelectTab('settings')}>
@@ -73,7 +74,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             color={hasConfiguredHours ? '#16a34a' : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasConfiguredHours && styles.setupItemTextDone]}>
-            {language === 'sw' ? 'Sanidi masaa ya kazi ya tawi' : 'Configure branch operating hours'}
+            {translate("restaurant.portalSetupProgress.configureBranchOperatingHours", language)}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.setupItem} onPress={() => onSelectTab('menu')}>
@@ -83,7 +84,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             color={hasValidMenuItem ? '#16a34a' : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasValidMenuItem && styles.setupItemTextDone]}>
-            {language === 'sw' ? 'Weka angalau chakula 1 chenye bei halali kwenye menyu' : 'Add at least one menu item with valid price'}
+            {translate("restaurant.portalSetupProgress.addAtLeastOne2", language)}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -99,7 +100,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             color={activeRestaurant.isPublished ? '#16a34a' : colors.textMuted}
           />
           <Text style={[styles.setupItemText, activeRestaurant.isPublished && styles.setupItemTextDone]}>
-            {language === 'sw' ? 'Tayari kuzindua / Mgahawa umezinduliwa mtandaoni' : 'Ready to publish / Live online'}
+            {translate("restaurant.portalSetupProgress.readyToPublishLive", language)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -120,16 +121,10 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
         >
           <Text style={{ fontSize: 12, color: colors.textSecondary, flex: 1 }}>
             {!hasActiveBranch
-              ? language === 'sw'
-                ? 'Hatua inayofuata: Ongeza tawi kwenye Mipangilio (Hatua ya 2).'
-                : 'Next step: Add an operating branch in Settings (Step 2).'
+              ? translate("restaurant.portalSetupProgress.nextStepAddAn", language)
               : !hasValidMenuItem
-              ? language === 'sw'
-                ? 'Hatua inayofuata: Ongeza chakula chenye bei kwenye Menyu (Hatua ya 4).'
-                : 'Next step: Add a menu item with a valid price in Menu (Step 4).'
-              : language === 'sw'
-              ? 'Mgahawa wako uko tayari kuzinduliwa mtandaoni!'
-              : 'Your restaurant is ready to go live online!'}
+              ? translate("restaurant.portalSetupProgress.nextStepAddA", language)
+              : translate("restaurant.portalSetupProgress.yourRestaurantIsReady", language)}
           </Text>
           <TouchableOpacity
             style={[
@@ -150,16 +145,10 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           >
             <Text style={styles.publishActionBtnText}>
               {activeRestaurant.launchStatus === 'GO_LIVE_REVIEW'
-                ? language === 'sw'
-                  ? 'Inakaguliwa...'
-                  : 'Review Pending...'
+                ? translate("restaurant.portalSetupProgress.reviewPending", language)
                 : activeRestaurant.launchStatus === 'CORRECTIONS_REQUIRED'
-                ? language === 'sw'
-                  ? 'Wasilisha Tena'
-                  : 'Resubmit Launch'
-                : language === 'sw'
-                ? 'Wasilisha Kuzindua'
-                : 'Submit for Launch'}
+                ? translate("restaurant.portalLaunchBanner.resubmitLaunch", language)
+                : translate("restaurant.portalLaunchBanner.submitForLaunch", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -184,9 +173,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
             <Ionicons name="radio-button-on" size={16} color="#16a34a" />
             <Text style={{ fontSize: 12, fontWeight: '700', color: colors.success, flex: 1 }}>
-              {language === 'sw'
-                ? 'Mgahawa wako uko LIVE mtandaoni! Wateja wanaweza kuona menyu na kuagiza sasa.'
-                : 'Your restaurant is LIVE online! Customers can now discover your menu and place orders.'}
+              {translate("restaurant.portalSetupProgress.yourRestaurantIsLive", language)}
             </Text>
           </View>
           <TouchableOpacity
@@ -194,7 +181,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             onPress={onOpenStorefront}
           >
             <Text style={{ color: colors.onPrimary, fontSize: 11.5, fontWeight: '700' }}>
-              {language === 'sw' ? 'Tazama Ukurasa wa Wateja →' : 'View Customer Storefront →'}
+              {translate("restaurant.portalSetupProgress.viewCustomerStorefront", language)}
             </Text>
           </TouchableOpacity>
         </View>

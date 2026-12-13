@@ -37,6 +37,7 @@ import { useCheckoutDeliveryZones } from '../../hooks/useCheckoutDeliveryZones';
 import { useOrderDeliveryQuote } from '../../hooks/useOrderDeliveryQuote';
 import { useCustomerAddressSync } from '../../hooks/useCustomerAddressSync';
 import { deliveryMinimumShortfall } from '../../config/platformFees';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -199,9 +200,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     // 0. Network guard (never fail silently while offline)
     if (!isOnline) {
       setCheckoutError(
-        checkoutLang === 'sw'
-          ? 'Hakuna mtandao — unganisha data kwanza ili kuweka agizo.'
-          : 'No internet connection — reconnect before placing your order.'
+        translate("customer.orderReview.noInternetConnectionReconnect", checkoutLang)
       );
       return;
     }
@@ -532,9 +531,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
               <Button
                 title={
                   !isOnline
-                    ? checkoutLang === 'sw'
-                      ? 'Hakuna mtandao — unganisha data kwanza'
-                      : 'Offline — reconnect to place order'
+                    ? translate("customer.orderReview.offlineReconnectToPlace", checkoutLang)
                     : isDeliveryUnderMinimum
                     ? `${t('deliveryMinimumNotMet')}`
                     : `${t('checkoutContinuePayment')} (${formatItemCount(totalItems, language)})`

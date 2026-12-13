@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'reac
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { BranchOperationsRepository } from '../../../repositories/branchOperations.repository';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   branchId: string | null;
@@ -48,11 +49,11 @@ export const Step2OpeningHours: React.FC<Props> = ({
 
   const handleSave = async () => {
     if (!branchId) {
-      setErrMsg(isSw ? 'Hakuna tawi lililopatikana.' : 'No active branch found.');
+      setErrMsg(translate("restaurant.step2OpeningHours.noActiveBranchFound", isSw ? 'sw' : 'en'));
       return;
     }
     if (!/^\d{2}:\d{2}$/.test(opensAt) || !/^\d{2}:\d{2}$/.test(closesAt)) {
-      setErrMsg(isSw ? 'Tumia mfumo wa saa kama 08:00 na 22:00.' : 'Use HH:MM format like 08:00 and 22:00.');
+      setErrMsg(translate("restaurant.step2OpeningHours.useHhMmFormat", isSw ? 'sw' : 'en'));
       return;
     }
     setErrMsg('');
@@ -68,7 +69,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
       await BranchOperationsRepository.upsertOperatingHours(branchId, rows);
       await onSaved();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kuhifadhi masaa.' : 'Failed to save opening hours.'));
+      setErrMsg(err?.message || (translate("restaurant.step2OpeningHours.failedToSaveOpening", isSw ? 'sw' : 'en')));
     } finally {
       setSaving(false);
     }
@@ -77,19 +78,17 @@ export const Step2OpeningHours: React.FC<Props> = ({
   return (
     <View style={{ gap: 12 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '2. Masaa ya kufungua' : '2. Opening hours'}
+        {translate("restaurant.step2OpeningHours.2OpeningHours", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-        {isSw
-          ? 'Wateja wataweza kuagiza tu ndani ya masaa haya (Saa za Afrika Mashariki).'
-          : 'Customers can only place orders inside these hours (East Africa Time).'}
+        {translate("restaurant.step2OpeningHours.customersCanOnlyPlace", isSw ? 'sw' : 'en')}
       </Text>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {[
-          { label: isSw ? 'Kila siku 08:00–22:00' : 'Daily 08:00–22:00', days: [0, 1, 2, 3, 4, 5, 6], o: '08:00', c: '22:00' },
-          { label: isSw ? 'Jtt–Jms 07:00–20:00' : 'Mon–Sat 07:00–20:00', days: [1, 2, 3, 4, 5, 6], o: '07:00', c: '20:00' },
-          { label: isSw ? 'Mchana & Usiku 11:00–23:00' : '11:00–23:00', days: [0, 1, 2, 3, 4, 5, 6], o: '11:00', c: '23:00' },
+          { label: translate("restaurant.step2OpeningHours.daily080022", isSw ? 'sw' : 'en'), days: [0, 1, 2, 3, 4, 5, 6], o: '08:00', c: '22:00' },
+          { label: translate("restaurant.step2OpeningHours.monSat0700", isSw ? 'sw' : 'en'), days: [1, 2, 3, 4, 5, 6], o: '07:00', c: '20:00' },
+          { label: translate("restaurant.step2OpeningHours.11002300", isSw ? 'sw' : 'en'), days: [0, 1, 2, 3, 4, 5, 6], o: '11:00', c: '23:00' },
         ].map((p) => (
           <TouchableOpacity
             key={p.label}
@@ -128,7 +127,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-            {isSw ? 'Kufungua' : 'Opens at'}
+            {translate("restaurant.step2OpeningHours.opensAt", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -139,7 +138,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
         </View>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
-            {isSw ? 'Kufunga' : 'Closes at'}
+            {translate("restaurant.step2OpeningHours.closesAt", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, color: colors.textPrimary, backgroundColor: colors.surface }}
@@ -157,7 +156,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
           style={{ flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
           onPress={onSkip}
         >
-          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{isSw ? 'Ruka' : 'Skip'}</Text>
+          <Text style={{ color: colors.textSecondary, fontWeight: '700' }}>{translate("restaurant.step2OpeningHours.skip", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={{ flex: 1.5, backgroundColor: colors.primary, borderRadius: Radii.md, paddingVertical: 12, alignItems: 'center' }}
@@ -168,7 +167,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={{ color: colors.onPrimary, fontWeight: '800' }}>
-              {isSw ? 'Hifadhi Masaa →' : 'Save Hours →'}
+              {translate("restaurant.step2OpeningHours.saveHours", isSw ? 'sw' : 'en')}
             </Text>
           )}
         </TouchableOpacity>

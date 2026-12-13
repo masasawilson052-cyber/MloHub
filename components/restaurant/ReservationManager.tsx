@@ -20,6 +20,7 @@ import { Button } from '../ui/Button';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -106,7 +107,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
           />
           <View>
             <Text style={styles.capacityTitle}>
-              {language === 'sw' ? 'Uwezo wa Meza za Leo' : "Today's Table Capacity"}
+              {translate("restaurant.reservationManager.todaySTableCapacity", language)}
             </Text>
             <Text style={styles.capacitySub}>
               {todayConfirmedCount} / {maxTablesCapacity} seats currently occupied/booked today

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface BranchAutoPausedBannerProps {
   visible: boolean;
@@ -41,14 +42,10 @@ export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
         <Ionicons name="pause-circle" size={22} color="#FFFFFF" />
         <View style={styles.textWrap}>
           <Text style={styles.title}>
-            {isSw
-              ? `Duka limesimamishwa kwa sababu ya maagizo ${count} yaliyokosekana.`
-              : `Store paused after ${count} missed orders.`}
+            {translate("restaurant.branchAutoPausedBanner.storePausedAfterMissed", isSw ? 'sw' : 'en', { v0: count })}
           </Text>
           <Text style={styles.subtitle}>
-            {isSw
-              ? `${branchName ? `${branchName} • ` : ''}Wateja hawawezi kuagiza mpaka ufungue tena.`
-              : `${branchName ? `${branchName} • ` : ''}Customers cannot place orders until you resume.`}
+            {translate("restaurant.branchAutoPausedBanner.customersCannotPlaceOrders", isSw ? 'sw' : 'en', { v0: branchName ? `${branchName} • ` : '' })}
           </Text>
         </View>
       </View>
@@ -59,14 +56,14 @@ export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
         disabled={resuming}
         activeOpacity={0.85}
         accessibilityRole="button"
-        accessibilityLabel={isSw ? 'Fungua tena duka' : 'Resume taking orders'}
+        accessibilityLabel={translate("restaurant.branchAutoPausedBanner.resumeTakingOrders", isSw ? 'sw' : 'en')}
         testID="resume-auto-paused-branch-button"
       >
         {resuming ? (
           <ActivityIndicator size="small" color="#991B1B" />
         ) : (
           <Text style={styles.resumeBtnText}>
-            {isSw ? 'Fungua tena duka' : 'Resume taking orders'}
+            {translate("restaurant.branchAutoPausedBanner.resumeTakingOrders", isSw ? 'sw' : 'en')}
           </Text>
         )}
       </TouchableOpacity>

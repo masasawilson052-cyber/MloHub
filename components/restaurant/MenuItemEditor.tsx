@@ -16,6 +16,7 @@ import { MenuItemFormFields } from './menu/MenuItemFormFields';
 import { createMenuItemEditorStyles } from './menu/menuItemEditorStyles';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { translate } from '../../i18n/translate';
 
 export interface BranchPriceOverride {
   branchId: string;
@@ -114,7 +115,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
   const handlePickPhoto = async () => {
     try {
       setErrorMsg(null);
-      setUploadStatus(language === 'sw' ? 'Inachagua picha...' : 'Selecting image...');
+      setUploadStatus(translate("restaurant.menuItemEditor.selectingImage", language));
       const picked = await StorageService.pickAndValidateImage({ aspect: [16, 9], quality: 0.8 });
       if (picked) {
         setPendingImage(picked);
@@ -176,7 +177,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
       if (confirmLargePriceChange) setPendingLargePrice(null);
 
       if (pendingImage && restaurantId) {
-        setUploadStatus(language === 'sw' ? 'Inapakia picha kwenye wingu...' : 'Uploading image to cloud storage...');
+        setUploadStatus(translate("restaurant.menuItemEditor.uploadingImageToCloud", language));
         uploadedMedia = await StorageService.uploadMenuItemPhoto({
           restaurantId,
           menuItemId: targetItemId,
@@ -188,7 +189,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
         if (uploadedMedia.cardUrl) finalPhotoCardUrl = uploadedMedia.cardUrl;
       }
 
-      setUploadStatus(language === 'sw' ? 'Inahifadhi mabadiliko...' : 'Saving menu changes...');
+      setUploadStatus(translate("restaurant.menuItemEditor.savingMenuChanges", language));
 
       const partialItem: Partial<MenuItem> = {
         id: targetItemId,
@@ -254,13 +255,11 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
             <View>
               <Text style={styles.headerTitle}>
                 {item
-                  ? (language === 'sw' ? 'Hariri Chakula' : 'Edit Dish')
-                  : (language === 'sw' ? 'Ongeza Chakula Kipya' : 'Add New Dish')}
+                  ? (translate("restaurant.menuItemEditor.editDish", language))
+                  : (translate("restaurant.menuItemEditor.addNewDish", language))}
               </Text>
               <Text style={styles.headerSub}>
-                {language === 'sw'
-                  ? 'Sasisha maelezo, bei ya matawi na uthibitisho'
-                  : 'Manage dish information, branch pricing and availability'}
+                {translate("restaurant.menuItemEditor.manageDishInformationBranch", language)}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>

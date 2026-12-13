@@ -1,3 +1,4 @@
+import { formatDateTime, formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +10,7 @@ import { MerchantPayout, MerchantPayoutDestination } from '../../../types/domain
 import { ThemeColors } from '../../../theme/palettes';
 import { EarningsStyles } from './earningsStyles';
 import { EarningsPayoutStyles } from './earningsModalStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: EarningsStyles;
@@ -41,19 +43,17 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
     <View style={payoutStyles.sectionHeaderRow}>
       <View>
         <Text style={styles.cardSectionHeading}>
-          {language === 'sw' ? 'Akaunti za Kupokelea Malipo' : 'Payout Receiving Destinations'}
+          {translate("restaurant.earningsPayouts.payoutReceivingDestinations", language)}
         </Text>
         <Text style={styles.cardSectionSub}>
-          {language === 'sw'
-            ? 'Namba za simu au benki zilizothibitishwa kwa ajili ya kuhamishiwa fedha za mauzo.'
-            : 'Masked mobile money and bank destination accounts authorized for automated payouts.'}
+          {translate("restaurant.earningsPayouts.maskedMobileMoneyAnd", language)}
         </Text>
       </View>
 
       {isOwnerOrFinance && (
         <TouchableOpacity style={payoutStyles.addDestBtn} onPress={onOpenAddModal} activeOpacity={0.8}>
           <Ionicons name="add-circle" size={16} color={colors.onPrimary} />
-          <Text style={payoutStyles.addDestBtnText}>{language === 'sw' ? 'Ongeza Akaunti' : 'Add Destination'}</Text>
+          <Text style={payoutStyles.addDestBtnText}>{translate("restaurant.earningsPayouts.addDestination", language)}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -62,12 +62,10 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
       <View style={payoutStyles.noDestCard}>
         <Ionicons name="warning-outline" size={28} color={colors.warning} />
         <Text style={payoutStyles.noDestTitle}>
-          {language === 'sw' ? 'Hakuna Akaunti ya Malipo' : 'No Payout Destination Registered'}
+          {translate("restaurant.earningsPayouts.noPayoutDestinationRegistered", language)}
         </Text>
         <Text style={payoutStyles.noDestSub}>
-          {language === 'sw'
-            ? 'Ongeza namba ya M-Pesa, Airtel Money, au akaunti ya benki ili kupokea fedha zako za mauzo.'
-            : 'Add a verified mobile money or bank account to receive automated settlements.'}
+          {translate("restaurant.earningsPayouts.addAVerifiedMobile", language)}
         </Text>
       </View>
     ) : (
@@ -84,12 +82,12 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
             <View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={payoutStyles.destProviderName}>{d.provider}</Text>
-                {d.isDefault && <Badge label={language === 'sw' ? 'Kuu' : 'Default'} variant="info" size="sm" />}
+                {d.isDefault && <Badge label={translate("restaurant.earningsPayouts.default", language)} variant="info" size="sm" />}
                 <Badge
                   label={
                     d.verificationStatus === 'VERIFIED'
-                      ? (language === 'sw' ? 'Imethibitishwa' : 'Verified')
-                      : (language === 'sw' ? 'Inasubiri uthibitisho' : 'Pending verification')
+                      ? (translate("restaurant.earningsPayouts.verified", language))
+                      : (translate("restaurant.earningsPayouts.pendingVerification", language))
                   }
                   variant={d.verificationStatus === 'VERIFIED' ? 'success' : 'warning'}
                   size="sm"
@@ -99,9 +97,7 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
               <Text style={payoutStyles.destAccountName}>{d.accountName}</Text>
               {d.eligibleForPayoutAt && new Date(d.eligibleForPayoutAt).getTime() > Date.now() ? (
                 <Text style={{ color: '#B45309', fontSize: 11, fontWeight: '700', marginTop: 2 }}>
-                  {language === 'sw'
-                    ? `Ulinzi wa saa 24 hadi ${new Date(d.eligibleForPayoutAt).toLocaleString()}`
-                    : `24h security cooling until ${new Date(d.eligibleForPayoutAt).toLocaleString()}`}
+                  {translate("restaurant.earningsPayouts.24hSecurityCoolingUntil", language, { v0: formatDateTime(d.eligibleForPayoutAt, 'en') })}
                 </Text>
               ) : null}
             </View>
@@ -111,18 +107,18 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
             <View style={payoutStyles.destActions}>
               {!d.isDefault && d.verificationStatus === 'VERIFIED' && (
                 <TouchableOpacity style={payoutStyles.destActionBtn} onPress={() => onSetDefault(d.id)}>
-                  <Text style={payoutStyles.destActionText}>{language === 'sw' ? 'Weka Kuu' : 'Set Default'}</Text>
+                  <Text style={payoutStyles.destActionText}>{translate("restaurant.earningsPayouts.setDefault", language)}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity style={payoutStyles.destActionBtn} onPress={() => onReplace(d)}>
-                <Text style={payoutStyles.destActionText}>{language === 'sw' ? 'Badilisha' : 'Replace'}</Text>
+                <Text style={payoutStyles.destActionText}>{translate("restaurant.earningsPayouts.replace", language)}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[payoutStyles.destActionBtn, { borderColor: colors.danger }]}
                 onPress={() => onDisable(d.id)}
               >
                 <Text style={[payoutStyles.destActionText, { color: colors.danger }]}>
-                  {language === 'sw' ? 'Zima' : 'Disable'}
+                  {translate("restaurant.earningsPayouts.disable", language)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -132,31 +128,23 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
     )}
 
     <Text style={[styles.cardSectionHeading, { marginTop: Spacing.lg }]}>
-      {language === 'sw' ? 'Kumbukumbu ya Malipo Yaliyotumwa' : 'Disbursement History'}
+      {translate("restaurant.earningsPayouts.disbursementHistory", language)}
     </Text>
 
     {payouts.length === 0 ? (
       <EmptyState
-        title={language === 'sw' ? 'Hakuna Malipo Yaliyotumwa' : 'Zero Historical Payouts'}
+        title={translate("restaurant.earningsPayouts.zeroHistoricalPayouts", language)}
         message={
-          language === 'sw'
-            ? 'Historia ya malipo yaliyotumwa kwenye simu au benki itaonekana hapa.'
-            : 'Completed provider disbursements will be logged here.'
+          translate("restaurant.earningsPayouts.completedProviderDisbursementsWill", language)
         }
         icon="card-outline"
       />
     ) : (
       payouts.map((p) => {
         const isPaid = p.status === 'SUCCESS' || p.status === 'COMPLETED' || p.status === 'PAID';
-        const paidDate = new Date(p.completedAt || p.requestedAt).toLocaleDateString([], {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        });
+        const paidDate = formatDateOnly(p.completedAt || p.requestedAt, 'en');
         const summaryLine = isPaid
-          ? language === 'sw'
-            ? `Imelipwa tarehe ${paidDate} kwenda ${p.providerSnapshot} ${p.maskedIdentifierSnapshot}`
-            : `Paid on ${paidDate} to ${p.providerSnapshot} ${p.maskedIdentifierSnapshot}`
+          ? translate("restaurant.earningsPayouts.paidOnTo", language, { v0: paidDate, v1: p.providerSnapshot, v2: p.maskedIdentifierSnapshot })
           : `${p.providerSnapshot} • ${p.maskedIdentifierSnapshot} (${p.accountNameSnapshot})`;
         return (
           <View key={p.id} style={payoutStyles.payoutCard}>
@@ -166,14 +154,14 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
                 <Text style={payoutStyles.payoutDestInfo}>
                   {p.accountNameSnapshot}
                   {p.providerReference
-                    ? ` • ${language === 'sw' ? 'Kumb' : 'Ref'}: ${p.providerReference}`
+                    ? ` • ${translate("restaurant.earningsPayouts.ref", language)}: ${p.providerReference}`
                     : ` • #${p.id.slice(0, 8)}`}
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={payoutStyles.payoutAmount}>{formatTzs(Number(p.amountTzs))}</Text>
                 <Badge
-                  label={isPaid ? (language === 'sw' ? 'Imelipwa' : 'Paid') : p.status}
+                  label={isPaid ? (translate("restaurant.earningsPayouts.paid", language)) : p.status}
                   variant={isPaid ? 'success' : p.status === 'FAILED' ? 'error' : 'warning'}
                   size="sm"
                 />

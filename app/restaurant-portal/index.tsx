@@ -38,6 +38,7 @@ import { usePortalRealtime } from '../../hooks/restaurant/usePortalRealtime';
 import { usePortalNavigation } from '../../hooks/restaurant/usePortalNavigation';
 import { usePortalOrderMenuActions } from '../../hooks/restaurant/usePortalOrderMenuActions';
 import { usePortalOrgActions } from '../../hooks/restaurant/usePortalOrgActions';
+import { translate } from '../../i18n/translate';
 
 export default function RestaurantPortalScreen() {
   const { colors } = useTheme();
@@ -309,7 +310,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 accessibilityLabel="Retry loading workspace"
               >
                 <Text style={{ fontSize: 12, fontWeight: '700', color: colors.onPrimary }}>
-                  {language === 'sw' ? 'Jaribu Tena' : 'Retry'}
+                  {translate("restaurant.index.retry", language)}
                 </Text>
               </TouchableOpacity>
             </View>

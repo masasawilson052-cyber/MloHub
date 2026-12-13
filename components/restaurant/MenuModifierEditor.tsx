@@ -14,6 +14,7 @@ import { Typography } from '../../theme/typography';
 import { MenuModifierGroup, MenuModifierOption } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -137,12 +138,10 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.sectionTitle}>
-            {language === 'sw' ? 'Marekebisho na Chaguzi (Modifiers)' : 'Customizations & Modifiers'}
+            {translate("restaurant.menuModifierEditor.customizationsModifiers", language)}
           </Text>
           <Text style={styles.sectionSubtitle}>
-            {language === 'sw'
-              ? 'Weka chaguzi za ukubwa, nyongeza au viungo kwa chakula hiki.'
-              : 'Add sizes, extra toppings, or choices for this dish.'}
+            {translate("restaurant.menuModifierEditor.addSizesExtraToppings", language)}
           </Text>
         </View>
         <TouchableOpacity
@@ -153,7 +152,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
         >
           <Ionicons name="add" size={16} color={colors.onPrimary} />
           <Text style={styles.addGroupBtnText}>
-            {language === 'sw' ? 'Ongeza Kundi' : 'Add Group'}
+            {translate("restaurant.menuModifierEditor.addGroup", language)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -162,9 +161,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
         <View style={styles.emptyState}>
           <Ionicons name="options-outline" size={24} color={colors.textMuted} />
           <Text style={styles.emptyStateText}>
-            {language === 'sw'
-              ? 'Hakuna makundi ya nyongeza bado (k.m. Ukubwa, Michuzi, Vinywaji).'
-              : 'No customization groups added yet (e.g. Size, Extra Cheese, Spice Level).'}
+            {translate("restaurant.menuModifierEditor.noCustomizationGroupsAdded", language)}
           </Text>
         </View>
       ) : (
@@ -174,7 +171,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
               <View style={styles.groupHeaderLeft}>
                 <Ionicons name="folder-outline" size={16} color={colors.primary} />
                 <Text style={styles.groupHeading}>
-                  {language === 'sw' ? `Kundi #${groupIdx + 1}` : `Modifier Group #${groupIdx + 1}`}
+                  {translate("restaurant.menuModifierEditor.modifierGroup", language, { v0: groupIdx + 1 })}
                 </Text>
               </View>
               <TouchableOpacity
@@ -185,7 +182,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
               >
                 <Ionicons name="trash-outline" size={16} color={colors.danger} />
                 <Text style={styles.deleteGroupBtnText}>
-                  {language === 'sw' ? 'Ondoa Kundi' : 'Remove Group'}
+                  {translate("restaurant.menuModifierEditor.removeGroup", language)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -194,19 +191,19 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
             <View style={styles.formRow}>
               <View style={styles.inputColFlex}>
                 <Text style={styles.inputLabel}>
-                  {language === 'sw' ? 'Jina la Kundi (k.m. Ukubwa wa Sehemu) *' : 'Group Name (e.g. Portion Size) *'}
+                  {translate("restaurant.menuModifierEditor.groupNameEG", language)}
                 </Text>
                 <TextInput
                   style={styles.textInput}
                   value={group.name}
                   onChangeText={(val) => handleUpdateGroupField(groupIdx, 'name', val)}
-                  placeholder={language === 'sw' ? 'k.m. Ukubwa wa Sahani' : 'e.g. Portion Size'}
+                  placeholder={translate("restaurant.menuModifierEditor.eGPortionSize", language)}
                   placeholderTextColor={colors.textMuted}
                 />
               </View>
               <View style={styles.switchCol}>
                 <Text style={styles.inputLabel}>
-                  {language === 'sw' ? 'Lazima? (Required)' : 'Required?'}
+                  {translate("restaurant.menuModifierEditor.required", language)}
                 </Text>
                 <View style={styles.switchWrapper}>
                   <Switch
@@ -217,8 +214,8 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
                   />
                   <Text style={styles.switchText}>
                     {group.isRequired
-                      ? language === 'sw' ? 'Lazima' : 'Required'
-                      : language === 'sw' ? 'Hiari' : 'Optional'}
+                      ? translate("restaurant.menuModifierEditor.required2", language)
+                      : translate("restaurant.menuModifierEditor.optional", language)}
                   </Text>
                 </View>
               </View>
@@ -228,7 +225,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
             <View style={styles.formRow}>
               <View style={styles.inputCol}>
                 <Text style={styles.inputLabel}>
-                  {language === 'sw' ? 'Uchaguzi wa Chini (Min)' : 'Min Selections'}
+                  {translate("restaurant.menuModifierEditor.minSelections", language)}
                 </Text>
                 <TextInput
                   style={styles.textInput}
@@ -244,7 +241,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
               </View>
               <View style={styles.inputCol}>
                 <Text style={styles.inputLabel}>
-                  {language === 'sw' ? 'Uchaguzi wa Juu (Max)' : 'Max Selections'}
+                  {translate("restaurant.menuModifierEditor.maxSelections", language)}
                 </Text>
                 <TextInput
                   style={styles.textInput}
@@ -263,7 +260,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
             {/* Child Options Header */}
             <View style={styles.optionsHeaderRow}>
               <Text style={styles.optionsSubheading}>
-                {language === 'sw' ? 'Chaguzi za Kundi Hili (Options)' : 'Group Options'}
+                {translate("restaurant.menuModifierEditor.groupOptions", language)}
               </Text>
               <TouchableOpacity
                 style={styles.addOptionBtn}
@@ -273,7 +270,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
               >
                 <Ionicons name="add-circle-outline" size={15} color={colors.primary} />
                 <Text style={styles.addOptionBtnText}>
-                  {language === 'sw' ? 'Ongeza Chaguo' : 'Add Option'}
+                  {translate("restaurant.menuModifierEditor.addOption", language)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -283,20 +280,20 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
               <View key={opt.id || optIdx} style={styles.optionRow}>
                 <View style={styles.optionNameCol}>
                   <Text style={styles.optionMiniLabel}>
-                    {language === 'sw' ? 'Jina la Chaguo *' : 'Option Name *'}
+                    {translate("restaurant.menuModifierEditor.optionName", language)}
                   </Text>
                   <TextInput
                     style={styles.optionTextInput}
                     value={opt.name}
                     onChangeText={(val) => handleUpdateOption(groupIdx, optIdx, 'name', val)}
-                    placeholder={language === 'sw' ? 'k.m. Kubwa (Large)' : 'e.g. Large'}
+                    placeholder={translate("restaurant.menuModifierEditor.eGLarge", language)}
                     placeholderTextColor={colors.textMuted}
                   />
                 </View>
 
                 <View style={styles.optionPriceCol}>
                   <Text style={styles.optionMiniLabel}>
-                    {language === 'sw' ? 'Gharama ya Ziada (TSh)' : 'Price Delta (TSh)'}
+                    {translate("restaurant.menuModifierEditor.priceDeltaTsh", language)}
                   </Text>
                   <TextInput
                     style={styles.optionTextInput}
@@ -313,7 +310,7 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
 
                 <View style={styles.optionAvailCol}>
                   <Text style={styles.optionMiniLabel}>
-                    {language === 'sw' ? 'Ipo?' : 'Avail?'}
+                    {translate("restaurant.menuModifierEditor.avail", language)}
                   </Text>
                   <Switch
                     value={opt.isAvailable ?? true}

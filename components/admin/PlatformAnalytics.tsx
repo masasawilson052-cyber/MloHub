@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 let colors: ThemeColors = lightColors;
 
 interface SearchQueryRow {
@@ -172,12 +173,10 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
       {/* Header */}
       <View style={styles.headerArea}>
         <Text style={styles.title}>
-          {language === 'sw' ? 'Takwimu za Utafutaji na Mahitaji' : 'Food Discovery & Search Demand Analytics'}
+          {translate("admin.platformAnalytics.foodDiscoverySearchDemand", language)}
         </Text>
         <Text style={styles.subtitle}>
-          {language === 'sw'
-            ? 'Data ya maswali ya utafutaji, matokeo bora, na maeneo yenye upungufu wa wauzaji.'
-            : 'Live data from search_analytics_events — dish-level queries, match rates, and neighborhood supply gaps.'}
+          {translate("admin.platformAnalytics.liveDataFromSearch", language)}
         </Text>
       </View>
 
@@ -203,10 +202,10 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>{totalSearches.toLocaleString()}</Text>
               <Text style={styles.kpiLabel}>
-                {language === 'sw' ? 'Maswali ya Utafutaji' : 'Dish Search Queries'}
+                {translate("admin.platformAnalytics.dishSearchQueries", language)}
               </Text>
               <Text style={styles.kpiSub}>
-                {language === 'sw' ? 'Siku 30 zilizopita' : 'Past 30 days'}
+                {translate("admin.platformAnalytics.past30Days", language)}
               </Text>
             </View>
             <View style={styles.kpiCard}>
@@ -214,12 +213,12 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                 {matchRatePct !== null ? `${matchRatePct}%` : '—'}
               </Text>
               <Text style={styles.kpiLabel}>
-                {language === 'sw' ? 'Kiwango cha Mafanikio' : 'Search Success Rate'}
+                {translate("admin.platformAnalytics.searchSuccessRate", language)}
               </Text>
               <Text style={styles.kpiSub}>
                 {matchRatePct !== null
-                  ? (language === 'sw' ? 'Matokeo yaliyopatikana' : 'Queries with results')
-                  : (language === 'sw' ? 'Hakuna data bado' : 'No search data yet')}
+                  ? (translate("admin.platformAnalytics.queriesWithResults", language))
+                  : (translate("admin.platformAnalytics.noSearchDataYet", language))}
               </Text>
             </View>
             <View style={styles.kpiCard}>
@@ -227,12 +226,12 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                 {zeroResultPct !== null ? `${zeroResultPct}%` : '—'}
               </Text>
               <Text style={styles.kpiLabel}>
-                {language === 'sw' ? 'Matokeo Sifuri' : 'Zero-Result Rate'}
+                {translate("admin.platformAnalytics.zeroResultRate", language)}
               </Text>
               <Text style={styles.kpiSub}>
                 {zeroResultPct !== null
-                  ? (language === 'sw' ? 'Upungufu wa bidhaa' : 'Supply gap signal')
-                  : (language === 'sw' ? 'Hakuna data bado' : 'No search data yet')}
+                  ? (translate("admin.platformAnalytics.supplyGapSignal", language))
+                  : (translate("admin.platformAnalytics.noSearchDataYet", language))}
               </Text>
             </View>
 
@@ -242,15 +241,15 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
           {topSearches.length > 0 ? (
             <View style={styles.sectionCard}>
               <Text style={styles.cardTitle}>
-                {language === 'sw' ? 'Maswali Yanayoongoza' : 'Top Searched Dishes'}
+                {translate("admin.platformAnalytics.topSearchedDishes", language)}
               </Text>
               <View style={styles.table}>
                 <View style={styles.tableHeader}>
                   <Text style={[styles.th, { flex: 3 }]}>
-                    {language === 'sw' ? 'Swali la Utafutaji' : 'Search Query'}
+                    {translate("admin.platformAnalytics.searchQuery", language)}
                   </Text>
                   <Text style={[styles.th, { flex: 1, textAlign: 'right' }]}>
-                    {language === 'sw' ? 'Idadi' : 'Count'}
+                    {translate("admin.platformAnalytics.count", language)}
                   </Text>
                 </View>
                 {topSearches.map((item, idx) => (
@@ -267,12 +266,10 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
             <View style={styles.emptyStateCard}>
               <Ionicons name="search-outline" size={40} color={colors.textMuted} />
               <Text style={styles.emptyStateTitle}>
-                {language === 'sw' ? 'Hakuna Data ya Utafutaji' : 'No Search Data Yet'}
+                {translate("admin.platformAnalytics.noSearchDataYet2", language)}
               </Text>
               <Text style={styles.emptyStateText}>
-                {language === 'sw'
-                  ? 'Data itaonekana baada ya wateja kuanza kutumia mfumo.'
-                  : 'Search analytics will appear here once customers start searching on the platform.'}
+                {translate("admin.platformAnalytics.searchAnalyticsWillAppear", language)}
               </Text>
             </View>
           )}
@@ -283,12 +280,10 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
               <View style={styles.gapHeader}>
                 <View>
                   <Text style={styles.cardTitle}>
-                    {language === 'sw' ? 'Maeneo yenye Upungufu wa Wauzaji' : 'Neighborhood Supply vs Demand Gaps'}
+                    {translate("admin.platformAnalytics.neighborhoodSupplyVsDemand", language)}
                   </Text>
                   <Text style={styles.cardSubtitle}>
-                    {language === 'sw'
-                      ? 'Utafutaji usiopatikana kwa eneo — fursa za uuzaji.'
-                      : 'Zero-result searches by ward — vendor recruitment opportunities.'}
+                    {translate("admin.platformAnalytics.zeroResultSearchesBy", language)}
                   </Text>
                 </View>
                 <View style={styles.onboardingOpportunityPill}>
@@ -306,7 +301,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                       </View>
                     </View>
                     <Text style={styles.gapDish}>
-                      {language === 'sw' ? 'Mahitaji yasiyofikiwa: ' : 'Unmet demand: '}
+                      {translate("admin.platformAnalytics.unmetDemand", language)}
                       {gap.query}
                     </Text>
                   </View>

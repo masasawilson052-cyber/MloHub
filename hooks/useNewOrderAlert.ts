@@ -8,6 +8,7 @@ import {
   stopAlertSpeech,
   vibrateNewOrder,
 } from '../services/orderAlertAudio';
+import { translate } from '../i18n/translate';
 
 export { filterBranchPaidPendingOrders } from '../services/orderAlertFilter';
 
@@ -148,9 +149,7 @@ export function useNewOrderAlert(params: {
     }
 
     const flashTitle =
-      language === 'sw'
-        ? `(${unacknowledgedCount}) AGIZO JIPYA`
-        : `(${unacknowledgedCount}) NEW ORDER`;
+      translate("customer.useNewOrderAlert.newOrder", language, { v0: unacknowledgedCount });
     let showFlash = true;
     document.title = flashTitle;
 

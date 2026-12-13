@@ -13,6 +13,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 let colors: ThemeColors = lightColors;
 
 import { AttentionAlert, sortAttentionAlerts } from '../../utils/attentionAlerts';
+import { translate } from '../../i18n/translate';
 export { AttentionAlert, sortAttentionAlerts };
 
 export interface AttentionCenterProps {
@@ -36,12 +37,10 @@ export const AttentionCenter: React.FC<AttentionCenterProps> = ({
         </View>
         <View style={styles.allGoodTextCol}>
           <Text style={styles.allGoodTitle}>
-            {language === 'sw' ? 'Mambo Yote Yako Sawa!' : 'Everything is Running Smoothly'}
+            {translate("restaurant.attentionCenter.everythingIsRunningSmoothly", language)}
           </Text>
           <Text style={styles.allGoodSubtitle}>
-            {language === 'sw'
-              ? 'Hakuna oda zinazosubiri, bei zote zimethibitishwa na jiko lipo tayari.'
-              : 'No pending orders, all menu prices are verified fresh, and kitchen queue is clear.'}
+            {translate("restaurant.attentionCenter.noPendingOrdersAll", language)}
           </Text>
         </View>
       </View>
@@ -99,7 +98,7 @@ export const AttentionCenter: React.FC<AttentionCenterProps> = ({
         <View style={styles.headerLeft}>
           <Ionicons name="flash-outline" size={18} color={colors.accent} />
           <Text style={styles.headerTitle}>
-            {language === 'sw' ? 'Inayohitaji Uangalizi Sasa' : 'Needs Your Attention'}
+            {translate("restaurant.attentionCenter.needsYourAttention", language)}
           </Text>
         </View>
         <View style={styles.countBadge}>

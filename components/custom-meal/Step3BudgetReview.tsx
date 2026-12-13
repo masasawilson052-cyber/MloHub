@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { Button } from '../ui/Button';
 import { formStyles } from './formStyles';
 import { CustomMealDraft, CustomMealFormErrors, BUDGET_TYPES } from './types';
+import { translate } from '../../i18n/translate';
 
 export interface Step3Props {
   draft: CustomMealDraft;
@@ -37,7 +38,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
       {/* Budget Type Selector */}
       <View style={formStyles.inputGroup}>
         <Text style={[formStyles.label, { color: colors.text }]}>
-          {language === 'sw' ? 'Aina ya Bajeti *' : 'Budget Type *'}
+          {translate("customer.step3BudgetRe.budgetType", language)}
         </Text>
         <View style={formStyles.chipsRow}>
           {BUDGET_TYPES.map((bt) => {
@@ -61,7 +62,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
       {draft.budgetType === 'FIXED' && (
         <View style={formStyles.inputGroup}>
           <Text style={[formStyles.label, { color: colors.text }]}>
-            {language === 'sw' ? 'Lengo la Bajeti (TZS) * (Kuanzia TZS 5,000)' : 'Target Budget (TZS) * (Min TZS 5,000)'}
+            {translate("customer.step3BudgetRe.targetBudgetTzsMin", language)}
           </Text>
           <TextInput
             style={[formStyles.input, { backgroundColor: colors.surface, borderColor: errors.budgetTzs ? colors.error : colors.border, color: colors.text }]}
@@ -80,7 +81,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
         <View style={formStyles.rowTwoCols}>
           <View style={[formStyles.inputGroup, { flex: 1 }]}>
             <Text style={[formStyles.label, { color: colors.text }]}>
-              {language === 'sw' ? 'Kiwango cha Chini *' : 'Min Budget *'}
+              {translate("customer.step3BudgetRe.minBudget", language)}
             </Text>
             <TextInput
               style={[formStyles.input, { backgroundColor: colors.surface, borderColor: errors.budgetTzs ? colors.error : colors.border, color: colors.text }]}
@@ -95,7 +96,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
 
           <View style={[formStyles.inputGroup, { flex: 1 }]}>
             <Text style={[formStyles.label, { color: colors.text }]}>
-              {language === 'sw' ? 'Kiwango cha Juu *' : 'Max Budget *'}
+              {translate("customer.step3BudgetRe.maxBudget", language)}
             </Text>
             <TextInput
               style={[formStyles.input, { backgroundColor: colors.surface, borderColor: errors.budgetMaxTzs ? colors.error : colors.border, color: colors.text }]}
@@ -115,9 +116,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
         <View style={[styles.openNotice, { backgroundColor: `${colors.primary}12`, borderColor: colors.border }]}>
           <Ionicons name="information-circle-outline" size={20} color={colors.primary} />
           <Text style={[styles.openText, { color: colors.text }]}>
-            {language === 'sw'
-              ? 'Wapishi watatuma makadirio yao kulingana na viungo na idadi ya watu. Utachagua ofa inayokufaa zaidi.'
-              : 'Kitchens will formulate custom proposals. You review and select the best offer without preset budget constraints.'}
+            {translate("customer.step3BudgetRe.kitchensWillFormulateCustom", language)}
           </Text>
         </View>
       )}
@@ -125,35 +124,35 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
       {/* Full Summary Card */}
       <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.summaryHeader, { color: colors.text }]}>
-          {language === 'sw' ? 'Muhtasari wa Ombi Lako' : 'Request Summary'}
+          {translate("customer.step3BudgetRe.requestSummary", language)}
         </Text>
         <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{language === 'sw' ? 'Chakula:' : 'Dish:'}</Text>
+          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{translate("customer.step3BudgetRe.dish", language)}</Text>
           <Text style={[styles.summaryValue, { color: colors.text }]}>
-            {draft.dishTitle || '—'} ({draft.servings || '2'} {language === 'sw' ? 'Watu' : 'People'})
+            {draft.dishTitle || '—'} ({draft.servings || '2'} {translate("customer.step3BudgetRe.people", language)})
           </Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{language === 'sw' ? 'Pilipili:' : 'Spice:'}</Text>
+          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{translate("customer.step3BudgetRe.spice", language)}</Text>
           <Text style={[styles.summaryValue, { color: colors.text }]}>
             {draft.spiceLevel} {draft.selectedDietary.length > 0 ? `• ${draft.selectedDietary.join(', ')}` : ''}
           </Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{language === 'sw' ? 'Njia & Eneo:' : 'Mode & Area:'}</Text>
+          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{translate("customer.step3BudgetRe.modeArea", language)}</Text>
           <Text style={[styles.summaryValue, { color: colors.text }]}>
-            {draft.fulfillmentMode === 'PICKUP' ? (language === 'sw' ? 'Kujichukulia' : 'Pickup') : (language === 'sw' ? 'Kuletea' : 'Delivery')} • {draft.customerArea || '—'}
+            {draft.fulfillmentMode === 'PICKUP' ? (translate("customer.step3BudgetRe.pickup", language)) : (translate("customer.step3BudgetRe.delivery", language))} • {draft.customerArea || '—'}
           </Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{language === 'sw' ? 'Muda:' : 'Prep Time:'}</Text>
-          <Text style={[styles.summaryValue, { color: colors.text }]}>~{draft.leadTimeHours || '4'} {language === 'sw' ? 'Saa' : 'Hours'}</Text>
+          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{translate("customer.step3BudgetRe.prepTime", language)}</Text>
+          <Text style={[styles.summaryValue, { color: colors.text }]}>~{draft.leadTimeHours || '4'} {translate("customer.step3BudgetRe.hours", language)}</Text>
         </View>
         <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{language === 'sw' ? 'Bajeti:' : 'Budget:'}</Text>
+          <Text style={[styles.summaryLabel, { color: colors.textSecondary }]}>{translate("customer.step3BudgetRe.budget", language)}</Text>
           <Text style={[styles.summaryValue, { color: colors.primary, fontWeight: '700' }]}>
             {draft.budgetType === 'OPEN_TO_QUOTES'
-              ? (language === 'sw' ? 'Subiri Ofa' : 'Open to Quotes')
+              ? (translate("customer.step3BudgetRe.openToQuotes", language))
               : draft.budgetType === 'RANGE'
               ? `TZS ${draft.budgetTzs || '0'} - ${draft.budgetMaxTzs || '0'}`
               : `TZS ${draft.budgetTzs || '0'}`}
@@ -165,8 +164,8 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
       <Button
         title={
           isSubmitting
-            ? language === 'sw' ? 'Inatuma kwa Wapishi...' : 'Dispatching to Chefs...'
-            : language === 'sw' ? 'Tuma Ombi la Chakula' : 'Submit Meal Request'
+            ? translate("customer.step3BudgetRe.dispatchingToChefs", language)
+            : translate("customer.step3BudgetRe.submitMealRequest", language)
         }
         variant="primary"
         size="lg"

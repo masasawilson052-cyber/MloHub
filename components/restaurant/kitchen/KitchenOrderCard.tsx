@@ -11,6 +11,7 @@ import { useToast } from '../../../context/ToastContext';
 import { OrderRepository } from '../../../repositories/orders.repository';
 import { REMINDER_QUICK_REPLY_CODES, ReminderQuickReplyCode } from '../../../utils/orderDeclineReasons';
 import { kitchenCardStyles as styles } from './kitchenBoardStyles';
+import { translate } from '../../../i18n/translate';
 
 export interface KitchenOrderCardProps {
   order: Order;
@@ -67,10 +68,10 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
 
   const typeBadgeText =
     order.fulfillmentType === 'Delivery'
-      ? isSw ? '🛵 USAFIRISHAJI' : '🛵 DELIVERY'
+      ? translate("restaurant.kitchenOrder.delivery", isSw ? 'sw' : 'en')
       : order.fulfillmentType === 'Takeaway'
-      ? isSw ? '🥡 BEBA' : '🥡 TAKEAWAY'
-      : isSw ? '🍽️ HAPAHAPA' : '🍽️ DINE-IN';
+      ? translate("restaurant.kitchenOrder.takeaway", isSw ? 'sw' : 'en')
+      : translate("restaurant.kitchenOrder.dineIn", isSw ? 'sw' : 'en');
 
   return (
     <View
@@ -98,7 +99,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           <View style={[styles.timerPill, { backgroundColor: timerBg }]} testID="kitchen-honest-timer">
             <Ionicons name="time-outline" size={16} color={timerColor} />
             <Text style={[styles.timerText, { color: timerColor }]}>
-              {isLate ? (isSw ? 'IMECHELEWA • ' : 'LATE • ') : isAttention ? (isSw ? 'KARIBU • ' : 'DUE • ') : ''}
+              {isLate ? (translate("restaurant.kitchenOrder.late", isSw ? 'sw' : 'en')) : isAttention ? (translate("restaurant.kitchenOrder.due", isSw ? 'sw' : 'en')) : ''}
               {timer.formattedCountdown}
             </Text>
           </View>
@@ -145,7 +146,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
 
       {order.delayedAt && order.delayMinutes ? (
         <Text style={[styles.delayedTag, { color: '#B45309' }]}>
-          {isSw ? `Imechelewa +${order.delayMinutes} dak (mteja amejulishwa)` : `Delayed +${order.delayMinutes}m (customer notified)`}
+          {translate("restaurant.kitchenOrder.delayedMCustomerNotified", isSw ? 'sw' : 'en', { v0: order.delayMinutes })}
         </Text>
       ) : null}
 
@@ -194,11 +195,11 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           style={[styles.utilBtn, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}
           onPress={() => onPrintTicket(order)}
           accessibilityRole="button"
-          accessibilityLabel={isSw ? `Chapisha tiketi ${order.orderNumber}` : `Print ticket ${order.orderNumber}`}
+          accessibilityLabel={translate("restaurant.kitchenOrder.printTicket", isSw ? 'sw' : 'en', { v0: order.orderNumber })}
           testID={`kitchen-print-${order.id}`}
         >
           <Ionicons name="print-outline" size={20} color={colors.textPrimary} />
-          <Text style={[styles.utilText, { color: colors.textPrimary }]}>{isSw ? 'Chapisha' : 'Print'}</Text>
+          <Text style={[styles.utilText, { color: colors.textPrimary }]}>{translate("restaurant.kitchenOrder.print", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
 
         {canDelay && (
@@ -206,11 +207,11 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             style={[styles.utilBtn, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}
             onPress={() => onRequestDelay?.(order)}
             accessibilityRole="button"
-            accessibilityLabel={isSw ? 'Ongeza muda' : 'Delay order'}
+            accessibilityLabel={translate("restaurant.kitchenOrder.delayOrder", isSw ? 'sw' : 'en')}
             testID={`kitchen-delay-${order.id}`}
           >
             <Ionicons name="hourglass-outline" size={20} color="#92400E" />
-            <Text style={[styles.utilText, { color: '#92400E' }]}>{isSw ? 'Ongeza muda' : 'Delay'}</Text>
+            <Text style={[styles.utilText, { color: '#92400E' }]}>{translate("restaurant.kitchenOrder.delay", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -225,7 +226,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
                 accessibilityRole="button"
                 testID={`kitchen-reject-${order.id}`}
               >
-                <Text style={[styles.rejectText, { color: colors.danger }]}>{isSw ? 'Kataa' : 'Reject'}</Text>
+                <Text style={[styles.rejectText, { color: colors.danger }]}>{translate("restaurant.incomingOrders.reject2", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             )}
             {onRequestAccept && (
@@ -236,7 +237,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
                 testID={`kitchen-accept-${order.id}`}
               >
                 <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
-                <Text style={styles.primaryText}>{isSw ? 'Kubali' : 'Accept'}</Text>
+                <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.accept", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -250,7 +251,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             testID={`kitchen-start-${order.id}`}
           >
             <Ionicons name="flame" size={22} color="#FFFFFF" />
-            <Text style={styles.primaryText}>{isSw ? 'Anza Kupika' : 'Start Cooking'}</Text>
+            <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.startCooking", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
 
@@ -276,8 +277,8 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             />
             <Text style={[styles.primaryText, isReadyLocked && { color: colors.textSecondary }]}>
               {isReadyLocked
-                ? isSw ? `Tayari baada ya ${formatAlertDurationMmSs(readyLockRemaining)}` : `Ready in ${formatAlertDurationMmSs(readyLockRemaining)}`
-                : isSw ? 'Weka Tayari' : 'Mark Ready'}
+                ? translate("restaurant.kitchenOrder.readyIn", isSw ? 'sw' : 'en', { v0: formatAlertDurationMmSs(readyLockRemaining) })
+                : translate("restaurant.kitchenOrder.markReady", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         )}
@@ -292,8 +293,8 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             <Ionicons name={order.fulfillmentType === 'Delivery' ? 'bicycle' : 'checkmark-done'} size={22} color="#FFFFFF" />
             <Text style={styles.primaryText}>
               {order.fulfillmentType === 'Delivery'
-                ? isSw ? 'Tuma kwa Dereva' : 'Dispatch Order'
-                : isSw ? 'Mkabidhi Mteja' : 'Hand to Customer'}
+                ? translate("restaurant.kitchenOrder.dispatchOrder", isSw ? 'sw' : 'en')
+                : translate("restaurant.kitchenOrder.handToCustomer", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         )}

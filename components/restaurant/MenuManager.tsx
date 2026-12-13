@@ -26,6 +26,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './menu/menuManagerStyles';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -126,7 +127,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           <Ionicons name="search-outline" size={18} color={colors.textMuted} />
           <TextInput
             style={styles.searchInput}
-            placeholder={language === 'sw' ? 'Tafuta chakula kwa jina...' : 'Search dishes by name...'}
+            placeholder={translate("restaurant.menuManager.searchDishesByName", language)}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -145,7 +146,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           >
             <Ionicons name="folder-outline" size={16} color={colors.textPrimary} />
             <Text style={styles.categoriesBtnText}>
-              {language === 'sw' ? 'Makundi' : 'Categories'}
+              {translate("restaurant.menuManager.categories", language)}
             </Text>
           </TouchableOpacity>
 

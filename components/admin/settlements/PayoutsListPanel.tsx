@@ -1,8 +1,10 @@
+import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../config/platformFees';
 import type { MerchantPayout } from '../../../types/domain';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   payouts: MerchantPayout[];
@@ -18,7 +20,7 @@ export const PayoutsListPanel: React.FC<Props> = ({ payouts, language, onOpenRet
     return (
       <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
-          {isSw ? 'Hakuna malipo yaliyotumwa kwa vichujio hivi.' : 'No payouts match the current filters.'}
+          {translate("admin.payoutsList.noPayoutsMatchThe", isSw ? 'sw' : 'en')}
         </Text>
       </View>
     );
@@ -37,12 +39,12 @@ export const PayoutsListPanel: React.FC<Props> = ({ payouts, language, onOpenRet
                   {p.providerSnapshot} · {p.maskedIdentifierSnapshot} ({p.accountNameSnapshot})
                 </Text>
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                  {p.restaurantId} · {new Date(p.completedAt || p.requestedAt).toLocaleString()}
+                  {p.restaurantId} · {formatDateTime(p.completedAt || p.requestedAt, 'en')}
                   {p.providerReference ? ` · Ref: ${p.providerReference}` : ''}
                 </Text>
                 {p.requiresSuperAdmin ? (
                   <Text style={styles.tag}>
-                    {isSw ? 'Imetolewa na SUPER_ADMIN (juu ya kikomo)' : 'Released by SUPER_ADMIN (above limit)'}
+                    {translate("admin.payoutsList.releasedBySuperAdmin", isSw ? 'sw' : 'en')}
                   </Text>
                 ) : null}
               </View>
@@ -58,7 +60,7 @@ export const PayoutsListPanel: React.FC<Props> = ({ payouts, language, onOpenRet
 
             {isFailed ? (
               <TouchableOpacity style={styles.retryBtn} onPress={() => onOpenRetry(p)}>
-                <Text style={styles.retryText}>{isSw ? 'Jaribu Tena Malipo' : 'Retry Payout'}</Text>
+                <Text style={styles.retryText}>{translate("admin.payoutsList.retryPayout", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
           </View>

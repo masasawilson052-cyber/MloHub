@@ -6,6 +6,7 @@ import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../utils/formatters';
+import { translate } from '../../../i18n/translate';
 
 export interface OrderItemLine {
   id: string;
@@ -37,7 +38,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
   return (
     <View style={styles.container}>
       <Text style={[styles.sectionTitle, { color: colors.text }]}>
-        {language === 'sw' ? 'Chagua vyakula vilivyoathirika:' : 'Which items had a problem?'}
+        {translate("customer.itemIssuePicker.whichItemsHadA", language)}
       </Text>
 
       {orderItems.map((item) => {
@@ -67,7 +68,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
                 {name}
               </Text>
               <Text style={[styles.itemSub, { color: colors.textSecondary }]}>
-                {formatTzs(unitPrice)} x {maxQty} ({language === 'sw' ? 'iliyoagizwa' : 'ordered'})
+                {formatTzs(unitPrice)} x {maxQty} ({translate("customer.itemIssuePicker.ordered", language)})
               </Text>
             </View>
 

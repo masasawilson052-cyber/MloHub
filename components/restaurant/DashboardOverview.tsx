@@ -13,6 +13,7 @@ import { RestaurantDailyPerformance } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './overview/dashboardStyles';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -65,9 +66,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return language === 'sw' ? 'Habari za Asubuhi' : 'Good Morning';
-    if (hour < 17) return language === 'sw' ? 'Habari za Mchana' : 'Good Afternoon';
-    return language === 'sw' ? 'Habari za Jioni' : 'Good Evening';
+    if (hour < 12) return translate("restaurant.dashboardOver.goodMorning", language);
+    if (hour < 17) return translate("restaurant.dashboardOver.goodAfternoon", language);
+    return translate("restaurant.dashboardOver.goodEvening", language);
   };
 
   const ordersToday = dailyPerformance?.ordersCount ?? metrics.ordersTodayCount ?? metrics.openOrdersCount;
@@ -88,9 +89,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             {getGreeting()}, <Text style={styles.greetingName}>{restaurantName}</Text> 👋
           </Text>
           <Text style={styles.greetingSubtitle}>
-            {language === 'sw'
-              ? 'Huu ndio muhtasari wa uendeshaji wa mgahawa wako leo.'
-              : 'Live operational summary, incoming orders, and kitchen dispatch.'}
+            {translate("restaurant.dashboardOver.liveOperationalSummaryIncoming", language)}
           </Text>
         </View>
 
@@ -104,7 +103,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <Ionicons name="shield-checkmark" size={16} color={colors.onPrimary} />
             <Text style={styles.verifyActionBtnText}>
-              {language === 'sw' ? 'Thibitisha Menyu' : 'Verify Menu Freshness'}
+              {translate("restaurant.dashboardOver.verifyMenuFreshness", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -113,7 +112,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       {/* 4 Canonical Quick Actions */}
       <View style={styles.quickActionsSection}>
         <Text style={styles.sectionHeading}>
-          {language === 'sw' ? 'Hatua za Haraka' : 'Quick Actions'}
+          {translate("restaurant.dashboardOver.quickActions", language)}
         </Text>
         <View style={styles.quickActionsRow}>
           {/* Action 1: Pause / Resume Orders */}
@@ -141,8 +140,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </View>
             <Text style={styles.quickActionLabel}>
               {isOrdersPaused
-                ? language === 'sw' ? 'Endeleza Oda' : 'Resume Orders'
-                : language === 'sw' ? 'Sitisha Oda' : 'Pause Orders'}
+                ? translate("restaurant.dashboardOver.resumeOrders", language)
+                : translate("restaurant.dashboardOver.pauseOrders", language)}
             </Text>
           </TouchableOpacity>
 
@@ -158,7 +157,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <Ionicons name="cube-outline" size={18} color={colors.danger} />
             </View>
             <Text style={styles.quickActionLabel}>
-              {language === 'sw' ? 'Vyakula Vilivyoisha' : 'Sold-out Items'}
+              {translate("restaurant.dashboardOver.soldOutItems", language)}
             </Text>
           </TouchableOpacity>
 
@@ -174,7 +173,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <Ionicons name="add-circle-outline" size={18} color={colors.success} />
             </View>
             <Text style={styles.quickActionLabel}>
-              {language === 'sw' ? 'Ongeza Chakula' : 'Add Dish'}
+              {translate("restaurant.dashboardOver.addDish", language)}
             </Text>
           </TouchableOpacity>
 
@@ -191,7 +190,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 <Ionicons name="cash-outline" size={18} color={colors.info} />
               </View>
               <Text style={styles.quickActionLabel}>
-                {language === 'sw' ? 'Tazama Mapato' : 'View Earnings'}
+                {translate("restaurant.dashboardOver.viewEarnings", language)}
               </Text>
             </TouchableOpacity>
           )}
@@ -207,7 +206,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       {/* 4 Canonical Dashboard Metrics Grid */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionHeading}>
-          {language === 'sw' ? 'Viashiria vya Leo' : "Today's Operational Metrics"}
+          {translate("restaurant.dashboardOver.todaySOperationalMetrics", language)}
         </Text>
       </View>
 
@@ -220,7 +219,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         >
           <View style={styles.metricTop}>
             <Text style={styles.metricLabel}>
-              {language === 'sw' ? 'Oda za Leo' : 'Orders Today'}
+              {translate("restaurant.dashboardOver.ordersToday", language)}
             </Text>
             <View style={[styles.iconPill, { backgroundColor: colors.warningSoft }]}>
               <Ionicons name="receipt-outline" size={18} color={colors.warning} />
@@ -231,8 +230,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </Text>
           <Text style={styles.metricSub}>
             {ordersToday > 0
-              ? language === 'sw' ? 'Oda zilizopokelewa leo' : 'Orders received today'
-              : language === 'sw' ? 'Hakuna oda bado' : 'Queue is clear'}
+              ? translate("restaurant.dashboardOver.ordersReceivedToday", language)
+              : translate("restaurant.dashboardOver.queueIsClear", language)}
           </Text>
         </TouchableOpacity>
 
@@ -245,7 +244,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <View style={styles.metricTop}>
               <Text style={styles.metricLabel}>
-                {language === 'sw' ? 'Mauzo ya Vyakula' : 'Food Sales'}
+                {translate("restaurant.dashboardOver.foodSales", language)}
               </Text>
               <View style={[styles.iconPill, { backgroundColor: colors.primarySoft }]}>
                 <Ionicons name="restaurant-outline" size={18} color={colors.primary} />
@@ -253,7 +252,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </View>
             <Text style={styles.metricValue}>{formatTzs(foodSales)}</Text>
             <Text style={styles.metricSub}>
-              {language === 'sw' ? 'Jumla ya mauzo ya chakula leo' : 'Gross food billings today'}
+              {translate("restaurant.dashboardOver.grossFoodBillingsToday", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -267,7 +266,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           >
             <View style={styles.metricTop}>
               <Text style={styles.metricLabel}>
-                {language === 'sw' ? 'Mapato Halisi' : 'Net Earnings'}
+                {translate("restaurant.dashboardOver.netEarnings", language)}
               </Text>
               <View style={[styles.iconPill, { backgroundColor: colors.successSoft }]}>
                 <Ionicons name="cash-outline" size={18} color={colors.success} />
@@ -277,7 +276,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               {formatTzs(restaurantNet)}
             </Text>
             <Text style={styles.metricSub}>
-              {language === 'sw' ? 'Malipo baada ya makato ya jukwaa' : 'Net payout after commission'}
+              {translate("restaurant.dashboardOver.netPayoutAfterCommission", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -290,7 +289,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         >
           <View style={styles.metricTop}>
             <Text style={styles.metricLabel}>
-              {language === 'sw' ? 'Wastani wa Maandalizi' : 'Average Prep Time'}
+              {translate("restaurant.dashboardOver.averagePrepTime", language)}
             </Text>
             <View style={[styles.iconPill, { backgroundColor: colors.infoSoft }]}>
               <Ionicons name="time-outline" size={18} color={colors.info} />
@@ -298,7 +297,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </View>
           <Text style={styles.metricValue}>{prepTime}m</Text>
           <Text style={styles.metricSub}>
-            {language === 'sw' ? 'Muda wa jikoni kuandaa mlo' : 'Target cooking elapsed time'}
+            {translate("restaurant.dashboardOver.targetCookingElapsedTime", language)}
           </Text>
         </TouchableOpacity>
       </View>
@@ -313,7 +312,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="flame" size={16} color={colors.accent} />
             <Text style={styles.secondaryText}>
-              {metrics.cookingOrdersCount} {language === 'sw' ? 'zinapikwa jikoni' : 'active cooking in kitchen'}
+              {metrics.cookingOrdersCount} {translate("restaurant.dashboardOver.activeCookingInKitchen", language)}
             </Text>
           </View>
         </TouchableOpacity>
@@ -326,7 +325,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="calendar-outline" size={16} color={colors.info} />
             <Text style={styles.secondaryText}>
-              {metrics.reservationsTodayCount} {language === 'sw' ? 'meza zilizohifadhiwa leo' : 'table bookings today'}
+              {metrics.reservationsTodayCount} {translate("restaurant.dashboardOver.tableBookingsToday", language)}
             </Text>
           </View>
         </TouchableOpacity>
@@ -339,7 +338,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="star" size={16} color={colors.warning} />
             <Text style={styles.secondaryText}>
-              {metrics.averageRating.toFixed(1)} ★ ({metrics.totalReviewsCount} {language === 'sw' ? 'maoni' : 'reviews'})
+              {metrics.averageRating.toFixed(1)} ★ ({metrics.totalReviewsCount} {translate("restaurant.dashboardOver.reviews", language)})
             </Text>
           </View>
         </TouchableOpacity>

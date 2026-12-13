@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantGrowthPlan } from '../../../types/domain';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   growthPlan: RestaurantGrowthPlan | null;
@@ -48,7 +49,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <Ionicons name="trophy" size={18} color={colors.success} />
             <Text style={{ fontSize: 14.5, fontWeight: '800', color: colors.success }}>
-              {isSw ? 'Asante! Umekamilisha oda yako ya kwanza!' : 'Thank you! First order completed!'}
+              {translate("restaurant.firstOrderMomentBanner.thankYouFirstOrder", isSw ? 'sw' : 'en')}
             </Text>
           </View>
           <TouchableOpacity onPress={() => setDismissedCongrats(true)} style={{ padding: 4 }}>
@@ -56,9 +57,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
           </TouchableOpacity>
         </View>
         <Text style={{ fontSize: 12.5, color: colors.textPrimary, lineHeight: 18 }}>
-          {isSw
-            ? `Hongera sana kwa huduma bora kwenye oda ${firstOrder.orderNumber}. Endelea na kasi hii kupata wateja wa kudumu na tathmini nzuri!`
-            : `Great work completing ${firstOrder.orderNumber}! Keeping this speed and quality turns first-time buyers into loyal regulars.`}
+          {translate("restaurant.firstOrderMomentBanner.greatWorkCompletingKeeping", isSw ? 'sw' : 'en', { v0: firstOrder.orderNumber })}
         </Text>
       </View>
     );
@@ -71,15 +70,15 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
   const steps = [
     {
       done: acceptedDone,
-      label: isSw ? '1. Kubali oda ndani ya dakika 3' : '1. Accept within 3 minutes',
+      label: translate("restaurant.firstOrderMomentBanner.1AcceptWithin3", isSw ? 'sw' : 'en'),
     },
     {
       done: cookingDone,
-      label: isSw ? '2. Pika kwa makini na muda sahihi' : '2. Cook carefully on schedule',
+      label: translate("restaurant.firstOrderMomentBanner.2CookCarefullyOn", isSw ? 'sw' : 'en'),
     },
     {
       done: readyDone,
-      label: isSw ? '3. Weka "Tayari" kwa wakati' : '3. Mark "Ready" on time',
+      label: translate("restaurant.firstOrderMomentBanner.3MarkReadyOn", isSw ? 'sw' : 'en'),
     },
   ];
 
@@ -99,7 +98,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 14.5, fontWeight: '800', color: colors.primary }}>
-            {isSw ? 'Oda yako ya kwanza imefika!' : 'Your first order has arrived!'}
+            {translate("restaurant.firstOrderMomentBanner.yourFirstOrderHas", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={{ fontSize: 12, color: colors.textSecondary }}>
             {firstOrder.orderNumber}
@@ -110,7 +109,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
           onPress={onOpenKitchen}
         >
           <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
-            {isSw ? 'Fungua Jikoni →' : 'Open Kitchen →'}
+            {translate("restaurant.firstOrderMomentBanner.openKitchen", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
       </View>

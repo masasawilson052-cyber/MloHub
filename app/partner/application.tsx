@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +26,7 @@ import {
   EMPTY_EVIDENCE_MAP,
   STORE_EVIDENCE_SPECS,
 } from '../../components/restaurant-signup/signupTypes';
+import { translate } from '../../i18n/translate';
 
 export default function PartnerApplicationStatusScreen() {
   const router = useRouter();
@@ -130,7 +132,7 @@ export default function PartnerApplicationStatusScreen() {
         <View style={styles.topBar}>
           <Text style={styles.headerTitle}>{t('appStatusPageTitle')}</Text>
           <TouchableOpacity style={styles.langToggleBtn} onPress={() => setLanguage(lang === 'sw' ? 'en' : 'sw')}>
-            <Text style={styles.langToggleText}>{lang === 'sw' ? 'English' : 'Kiswahili'}</Text>
+            <Text style={styles.langToggleText}>{translate("signup.registerrestaurant.kiswahili", lang)}</Text>
           </TouchableOpacity>
         </View>
 
@@ -153,7 +155,7 @@ export default function PartnerApplicationStatusScreen() {
               </Text>
               {app.submittedAt ? (
                 <Text style={styles.helperText}>
-                  {t('appStatusSubmittedAtLabel')}: {new Date(app.submittedAt).toLocaleString()}
+                  {t('appStatusSubmittedAtLabel')}: {formatDateTime(app.submittedAt, 'en')}
                 </Text>
               ) : null}
 

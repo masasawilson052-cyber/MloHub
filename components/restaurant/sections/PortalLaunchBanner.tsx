@@ -5,6 +5,7 @@ import { RestaurantEntity } from '../../../db/types';
 import { RestaurantLaunchReadiness } from '../../../types/domain';
 import { ThemeColors } from '../../../theme/palettes';
 import { PortalStyles } from './portalStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   activeRestaurant: RestaurantEntity;
@@ -54,32 +55,20 @@ export const PortalLaunchBanner: React.FC<Props> = ({
         <View style={{ flex: 1 }}>
           <Text style={styles.publishBannerTitle}>
             {activeRestaurant.launchStatus === 'GO_LIVE_REVIEW'
-              ? language === 'sw'
-                ? 'Uhakiki wa Kuzindua Unaendelea (Gate B)'
-                : 'Launch Review Pending Admin Approval'
+              ? translate("restaurant.portalLaunchBanner.launchReviewPendingAdmin", language)
               : activeRestaurant.launchStatus === 'CORRECTIONS_REQUIRED'
-              ? language === 'sw'
-                ? 'Marekebisho Yanahitajika Kabla ya Kuzindua'
-                : 'Corrections Required Before Launch'
+              ? translate("restaurant.portalLaunchBanner.correctionsRequiredBeforeLaunch", language)
               : isPublishPrerequisitesMet
-              ? language === 'sw'
-                ? 'Mgahawa Uko Tayari Kuzindua! 🎉'
-                : 'Store Ready to Launch! 🎉'
-              : language === 'sw'
-              ? 'Usajili Haujakamilika / Mgahawa Haujazinduliwa'
-              : 'Setup Incomplete / Unpublished'}
+              ? translate("restaurant.portalLaunchBanner.storeReadyToLaunch", language)
+              : translate("restaurant.portalLaunchBanner.setupIncompleteUnpublished", language)}
           </Text>
           {activeRestaurant.launchStatus === 'GO_LIVE_REVIEW' ? (
             <Text style={styles.publishBannerSub}>
-              {language === 'sw'
-                ? 'Ombi lako la kuzindua mgahawa linakaguliwa na wasimamizi. Wateja hawataona mgahawa mpaka utakapoidhinishwa rasmi.'
-                : 'Your store launch request is currently under Gate B administrative review. Customers will not see your store until launch approval is granted.'}
+              {translate("restaurant.portalLaunchBanner.yourStoreLaunchRequest", language)}
             </Text>
           ) : isPublishPrerequisitesMet ? (
             <Text style={styles.publishBannerSub}>
-              {language === 'sw'
-                ? 'Hongera! Umekamilisha usanidi wote wa msingi. Bonyeza "Wasilisha Kuzindua" hapa chini ili kuomba idhini ya Msimamizi Mkuu (Gate B).'
-                : 'Congratulations! All essential setup prerequisites are complete. Tap "Submit for Launch" below to send your store launch review to platform administrators (Gate B).'}
+              {translate("restaurant.portalLaunchBanner.congratulationsAllEssentialSetup", language)}
             </Text>
           ) : launchReadiness ? (
             <View style={{ marginTop: 8, gap: 4 }}>
@@ -110,7 +99,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
               {launchReadiness.blockers && launchReadiness.blockers.length > 0 && (
                 <View style={{ marginTop: 4, gap: 2 }}>
                   <Text style={{ fontSize: 11, fontWeight: '700', color: colors.danger }}>
-                    {language === 'sw' ? 'Mambo yanayozuia uzinduzi:' : 'Items blocking launch:'}
+                    {translate("restaurant.portalLaunchBanner.itemsBlockingLaunch", language)}
                   </Text>
                   {launchReadiness.blockers.map((b, idx) => (
                     <Text key={idx} style={{ fontSize: 10.5, color: colors.danger }}>
@@ -124,16 +113,14 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             <Text style={styles.publishBannerSub}>
               {launchReadinessLoading
                 ? 'Evaluating store launch readiness...'
-                : language === 'sw'
-                ? 'Inakagua vigezo vya uzinduzi wa duka...'
-                : 'Checking store launch readiness criteria...'}
+                : translate("restaurant.portalLaunchBanner.checkingStoreLaunchReadiness", language)}
             </Text>
           )}
         </View>
         {activeRestaurant.launchStatus === 'GO_LIVE_REVIEW' ? (
           <View style={[styles.publishActionBtn, { backgroundColor: colors.infoSoft, borderColor: colors.info, borderWidth: 1 }]}>
             <Text style={[styles.publishActionBtnText, { color: colors.info }]}>
-              {language === 'sw' ? 'Inakaguliwa...' : 'In Review...'}
+              {translate("restaurant.portalLaunchBanner.inReview", language)}
             </Text>
           </View>
         ) : (
@@ -145,7 +132,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
                 activeOpacity={0.85}
               >
                 <Text style={styles.publishActionBtnText}>
-                  {language === 'sw' ? 'Fungua duka lako' : 'Open Setup Wizard'}
+                  {translate("restaurant.portalLaunchBanner.openSetupWizard", language)}
                 </Text>
               </TouchableOpacity>
             )}
@@ -161,12 +148,8 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             >
               <Text style={styles.publishActionBtnText}>
                 {activeRestaurant.launchStatus === 'CORRECTIONS_REQUIRED'
-                  ? language === 'sw'
-                    ? 'Wasilisha Tena'
-                    : 'Resubmit Launch'
-                  : language === 'sw'
-                  ? 'Wasilisha Kuzindua'
-                  : 'Submit for Launch'}
+                  ? translate("restaurant.portalLaunchBanner.resubmitLaunch", language)
+                  : translate("restaurant.portalLaunchBanner.submitForLaunch", language)}
               </Text>
             </TouchableOpacity>
           </View>

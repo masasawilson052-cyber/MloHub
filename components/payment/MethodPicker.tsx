@@ -12,6 +12,7 @@ import {
 } from '../../constants/paymentMethods';
 import { PaymentMethodCard } from '../payments/PaymentMethodCard';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
+import { translate } from '../../i18n/translate';
 
 export interface MethodPickerProps {
   colors: ThemeColors;
@@ -96,9 +97,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
         <View style={styles.outageNotice} accessibilityRole="alert">
           <Ionicons name="alert-circle" size={18} color={colors.warning} />
           <Text style={styles.outageNoticeText}>
-            {language === 'sw'
-              ? `${disabledLabels.join(', ')} haifanyi kazi kwa sasa, tumia njia nyingine`
-              : `${disabledLabels.join(', ')} is currently unavailable, please use another payment method`}
+            {translate("customer.methodPicker.isCurrentlyUnavailablePlease", language, { v0: disabledLabels.join(', ') })}
           </Text>
         </View>
       )}

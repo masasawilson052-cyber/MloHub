@@ -6,6 +6,7 @@ import { Radii } from '../../../theme/radius';
 import { ThemeColors } from '../../../theme/palettes';
 import { SettingsStyles } from './settingsStyles';
 import { DaySchedule } from '../RestaurantSettings';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: SettingsStyles;
@@ -38,16 +39,12 @@ export const SettingsHoursSection: React.FC<Props> = ({
         <Ionicons name="time-outline" size={20} color={colors.primary} />
         <View>
           <Text style={styles.sectionTitle}>
-            {language === 'sw' ? 'Masaa ya Kazi ya Kila Wiki' : 'Weekly Opening Hours'}
+            {translate("restaurant.settingsHours.weeklyOpeningHours", language)}
           </Text>
           <Text style={styles.sectionSub}>
             {activeBranch
-              ? language === 'sw'
-                ? `Ratiba ya tawi: ${activeBranch.name} (${activeBranch.address || 'Address not configured'})`
-                : `Schedule for branch: ${activeBranch.name} (${activeBranch.address || 'Address not configured'})`
-              : language === 'sw'
-              ? 'Chagua tawi ili kusanidi masaa'
-              : 'Select a branch to configure hours'}
+              ? translate("restaurant.settingsHours.scheduleForBranch", language, { v0: activeBranch.name, v1: activeBranch.address || 'Address not configured' })
+              : translate("restaurant.settingsHours.selectABranchTo", language)}
           </Text>
         </View>
       </View>
@@ -56,24 +53,20 @@ export const SettingsHoursSection: React.FC<Props> = ({
         <View style={{ padding: Spacing.md, backgroundColor: colors.appBackground, borderRadius: Radii.md, alignItems: 'center' }}>
           <Ionicons name="information-circle-outline" size={24} color={colors.primary} style={{ marginBottom: 4 }} />
           <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>
-            {language === 'sw'
-              ? 'Tafadhali chagua au sajili tawi hapo juu ili kusanidi ratiba ya masaa ya kazi.'
-              : 'Please select or add an operating branch above to configure working hours.'}
+            {translate("restaurant.settingsHours.pleaseSelectOrAdd", language)}
           </Text>
         </View>
       ) : !hasConfiguredHours && schedule.length === 0 ? (
         <View style={{ padding: Spacing.md, backgroundColor: colors.appBackground, borderRadius: Radii.md, alignItems: 'center' }}>
           <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center', marginBottom: Spacing.sm }}>
-            {language === 'sw'
-              ? 'Hakuna masaa ya kazi yaliyowekwa kwenye hifadhidata kwa tawi hili.'
-              : 'No operating hours are currently configured for this branch.'}
+            {translate("restaurant.settingsHours.noOperatingHoursAre", language)}
           </Text>
           <TouchableOpacity
             style={{ backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radii.md }}
             onPress={onApplyStandardSchedule}
           >
             <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: 12 }}>
-              {language === 'sw' ? 'Weka Ratiba ya Kawaida' : 'Set Standard Hours'}
+              {translate("restaurant.settingsHours.setStandardHours", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -117,12 +110,8 @@ export const SettingsHoursSection: React.FC<Props> = ({
             )}
             <Text style={styles.saveHoursBtnText}>
               {isSavingHours
-                ? language === 'sw'
-                  ? 'Inahifadhi Masaa...'
-                  : 'Saving Hours...'
-                : language === 'sw'
-                ? 'Hifadhi Masaa ya Kazi ya Tawi'
-                : 'Save Branch Operating Hours'}
+                ? translate("restaurant.settingsHours.savingHours", language)
+                : translate("restaurant.settingsHours.saveBranchOperatingHours", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -134,12 +123,10 @@ export const SettingsHoursSection: React.FC<Props> = ({
         <Ionicons name="notifications-outline" size={20} color={colors.primary} />
         <View>
           <Text style={styles.sectionTitle}>
-            {language === 'sw' ? 'Arifa za Jikoni na Uendeshaji' : 'Kitchen & Dispatch Notifications'}
+            {translate("restaurant.settingsHours.kitchenDispatchNotifications", language)}
           </Text>
           <Text style={styles.sectionSub}>
-            {language === 'sw'
-              ? 'Arifa za maagizo mapya na nafasi za meza zinasimamiwa na dashibodi ya uendeshaji ya MloHub.'
-              : 'Order alerts, reservations, and updates are monitored in real time via the MloHub kitchen operations portal.'}
+            {translate("restaurant.settingsHours.orderAlertsReservationsAnd", language)}
           </Text>
         </View>
       </View>

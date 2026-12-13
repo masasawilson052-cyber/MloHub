@@ -26,6 +26,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 export interface OrderRatingSheetProps {
   order: Order | null;
@@ -106,7 +107,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
       });
 
       showToast(
-        isSw ? 'Asante! Maoni yako yamehifadhiwa.' : 'Thanks! Your rating has been saved.',
+        translate("customer.orderRating.thanksYourRatingHas", isSw ? 'sw' : 'en'),
         'success'
       );
       const id = order.id;
@@ -115,7 +116,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
     } catch (err: any) {
       setInlineError(
         err?.message ||
-          (isSw ? 'Imeshindikana kutuma maoni. Jaribu tena.' : 'Could not submit rating. Please try again.')
+          (translate("customer.orderRating.couldNotSubmitRating", isSw ? 'sw' : 'en'))
       );
     } finally {
       setIsSubmitting(false);
@@ -139,7 +140,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>
-                {isSw ? 'Chakula kilikuwaje?' : 'How was your meal?'}
+                {translate("customer.orderRating.howWasYourMeal", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={styles.subtitle} numberOfLines={1}>
                 {order.restaurantName || 'MloHub'} • #{order.orderNumber}
@@ -148,7 +149,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
             <TouchableOpacity
               onPress={handleNotNow}
               style={styles.closeBtn}
-              accessibilityLabel={isSw ? 'Funga' : 'Close'}
+              accessibilityLabel={translate("customer.orders.close", isSw ? 'sw' : 'en')}
             >
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -164,7 +165,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
                   style={styles.starBtn}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={`${star} ${isSw ? 'nyota' : 'stars'}`}
+                  accessibilityLabel={`${star} ${translate("customer.orderRating.stars", isSw ? 'sw' : 'en')}`}
                 >
                   <Ionicons
                     name={star <= rating ? 'star' : 'star-outline'}
@@ -177,7 +178,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
 
             {/* Positive Tags */}
             <Text style={styles.groupLabel}>
-              {isSw ? 'Kilichokuvutia' : 'What went well'}
+              {translate("customer.orderRating.whatWentWell", isSw ? 'sw' : 'en')}
             </Text>
             <View style={styles.tagsWrap}>
               {positiveTags.map((tag) => {
@@ -199,7 +200,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
 
             {/* Negative Tags */}
             <Text style={styles.groupLabel}>
-              {isSw ? 'Kinachohitaji kuboreshwa' : 'What could be better'}
+              {translate("customer.orderRating.whatCouldBeBetter", isSw ? 'sw' : 'en')}
             </Text>
             <View style={styles.tagsWrap}>
               {negativeTags.map((tag) => {
@@ -225,14 +226,12 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
                 <View style={styles.helpBannerRow}>
                   <Ionicons name="help-buoy-outline" size={20} color={colors.danger} />
                   <Text style={styles.helpBannerText}>
-                    {isSw
-                      ? 'Je, unahitaji msaada au marejesho kwa chakula kilichokosekana/kibaya?'
-                      : 'Need help or a refund for a missing or wrong item?'}
+                    {translate("customer.orderRating.needHelpOrA", isSw ? 'sw' : 'en')}
                   </Text>
                 </View>
                 <TouchableOpacity onPress={handleOpenHelp} style={styles.helpCtaBtn}>
                   <Text style={styles.helpCtaText}>
-                    {isSw ? 'Fungua Msaada wa Oda' : 'Open Order Help'}
+                    {translate("customer.orderRating.openOrderHelp", isSw ? 'sw' : 'en')}
                   </Text>
                   <Ionicons name="arrow-forward" size={14} color={colors.primary} />
                 </TouchableOpacity>
@@ -244,7 +243,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
               style={styles.commentInput}
               multiline
               placeholder={
-                isSw ? 'Maoni ya ziada (si lazima)...' : 'Add a comment (optional)...'
+                translate("customer.orderRating.addACommentOptional", isSw ? 'sw' : 'en')
               }
               placeholderTextColor={colors.textMuted}
               value={comment}
@@ -257,13 +256,13 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
 
           <View style={styles.footerRow}>
             <Button
-              title={isSw ? 'Si sasa' : 'Not now'}
+              title={translate("customer.orderRating.notNow", isSw ? 'sw' : 'en')}
               variant="outline"
               onPress={handleNotNow}
               style={{ flex: 1 }}
             />
             <Button
-              title={isSw ? 'Tuma Maoni' : 'Submit Rating'}
+              title={translate("customer.orderRating.submitRating", isSw ? 'sw' : 'en')}
               variant="primary"
               onPress={handleSubmit}
               loading={isSubmitting}

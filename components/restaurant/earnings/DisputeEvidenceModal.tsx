@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeColors } from '../../../theme/palettes';
+import { translate } from '../../../i18n/translate';
 
 export interface DisputeEvidenceModalProps {
   visible: boolean;
@@ -45,7 +46,7 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
         <View style={styles.modalCard}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>
-              {language === 'sw' ? 'Wasilisha Ushahidi wa Mgogoro' : 'Submit Dispute Evidence'}
+              {translate("restaurant.disputeEvidence.submitDisputeEvidence", language)}
             </Text>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
@@ -53,22 +54,18 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
           </View>
 
           <Text style={styles.modalSub}>
-            {language === 'sw'
-              ? 'Eleza muktadha wa jikoni, risiti, au kumbukumbu za utayarishaji kutetea madai haya.'
-              : 'Provide food preparation notes, photo references, or packaging verification to defend this claim.'}
+            {translate("restaurant.disputeEvidence.provideFoodPreparationNotes", language)}
           </Text>
 
           <Text style={styles.inputLabel}>
-            {language === 'sw' ? 'Maelezo ya Ushahidi *' : 'Explanation & Evidence Details *'}
+            {translate("restaurant.disputeEvidence.explanationEvidenceDetails", language)}
           </Text>
           <TextInput
             style={styles.textArea}
             multiline
             numberOfLines={4}
             placeholder={
-              language === 'sw'
-                ? 'Eleza jinsi chakula kilivyotayarishwa na kukabidhiwa kwa usahihi...'
-                : 'Detail how the order was accurately fulfilled and handed over...'
+              translate("restaurant.disputeEvidence.detailHowTheOrder", language)
             }
             placeholderTextColor={colors.textMuted}
             value={evidenceDescription}
@@ -76,7 +73,7 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
           />
 
           <Text style={styles.inputLabel}>
-            {language === 'sw' ? 'Kiungo cha Picha au Faili (Hiari)' : 'Document or Image URL (Optional)'}
+            {translate("restaurant.disputeEvidence.documentOrImageUrl", language)}
           </Text>
           <TextInput
             style={styles.textInput}
@@ -89,7 +86,7 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
 
           <View style={styles.modalActions}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose} disabled={isSubmitting}>
-              <Text style={styles.cancelBtnText}>{language === 'sw' ? 'Ghairi' : 'Cancel'}</Text>
+              <Text style={styles.cancelBtnText}>{translate("restaurant.branchManager.cancel", language)}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.confirmBtn} onPress={onSubmit} disabled={isSubmitting}>
@@ -97,7 +94,7 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <Text style={styles.confirmBtnText}>
-                  {language === 'sw' ? 'Wasilisha' : 'Submit Evidence'}
+                  {translate("restaurant.disputeEvidence.submitEvidence", language)}
                 </Text>
               )}
             </TouchableOpacity>

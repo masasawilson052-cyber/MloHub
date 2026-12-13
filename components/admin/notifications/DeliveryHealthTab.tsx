@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -5,6 +6,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { NotificationEventOutbox } from '../../../types/domain';
 import { NotificationOutboxRepository } from '../../../repositories/notificationOutbox.repository';
+import { translate } from '../../../i18n/translate';
 
 export const DeliveryHealthTab: React.FC = () => {
   const { colors } = useTheme();
@@ -41,7 +43,7 @@ export const DeliveryHealthTab: React.FC = () => {
       </TouchableOpacity>
       {events.length === 0 ? (
         <Text style={{ color: colors.textSecondary, textAlign: 'center', padding: 20 }}>
-          {isSw ? 'Hakuna matukio ya arifa.' : 'No outbox delivery events.'}
+          {translate("admin.deliveryHealth.noOutboxDeliveryEvents", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
         events.map((ev) => (
@@ -54,7 +56,7 @@ export const DeliveryHealthTab: React.FC = () => {
             </View>
             {ev.lastError ? <Text style={{ color: colors.danger, fontSize: 12 }}>{ev.lastError}</Text> : null}
             <Text style={{ color: colors.textTertiary, fontSize: 11 }}>
-              {new Date(ev.createdAt).toLocaleString()}
+              {formatDateTime(ev.createdAt, 'en')}
             </Text>
           </View>
         ))

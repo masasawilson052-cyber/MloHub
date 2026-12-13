@@ -5,6 +5,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../config/platformFees';
 import { PayoutsRepository } from '../../../repositories/payouts.repository';
 import type { PayoutLimitsState } from './useSettlementsPayouts';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   limits: PayoutLimitsState | null;
@@ -36,11 +37,11 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
     const s = parseInt(singleVal.replace(/[^0-9]/g, ''), 10);
     const d = parseInt(dailyVal.replace(/[^0-9]/g, ''), 10);
     if (!Number.isFinite(s) || s <= 0 || !Number.isFinite(d) || d < s) {
-      setErr(isSw ? 'Kikomo cha siku lazima kiwe >= kikomo cha malipo moja.' : 'Daily limit must be >= single payout limit.');
+      setErr(translate("admin.payoutLimits.dailyLimitMustBe", isSw ? 'sw' : 'en'));
       return;
     }
     if (reason.trim().length < 3) {
-      setErr(isSw ? 'Andika sababu ya kubadilisha vikomo.' : 'Please provide an audit reason.');
+      setErr(translate("admin.payoutLimits.pleaseProvideAnAudit", isSw ? 'sw' : 'en'));
       return;
     }
     setSaving(true);
@@ -65,18 +66,16 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
       <View style={styles.rowBetween}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {isSw ? 'Vikomo vya Malipo & Udhibiti wa Watu Wawili' : 'Payout Limits & Four-Eyes Control'}
+            {translate("admin.payoutLimits.payoutLimitsFourEyes", isSw ? 'sw' : 'en')}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            {isSw
-              ? `Malipo moja: ${formatTzs(limits.maxSinglePayoutTzs)} · Siku: ${formatTzs(limits.maxDailyPayoutTzs)} · Leo imetumika: ${formatTzs(limits.todayReleasedTzs)} (Zaidi ya kikomo: SUPER_ADMIN)`
-              : `Single max: ${formatTzs(limits.maxSinglePayoutTzs)} · Daily max: ${formatTzs(limits.maxDailyPayoutTzs)} · Released today: ${formatTzs(limits.todayReleasedTzs)} (Above limit requires SUPER_ADMIN)`}
+            {translate("admin.payoutLimits.singleMaxDailyMax", isSw ? 'sw' : 'en', { v0: formatTzs(limits.maxSinglePayoutTzs), v1: formatTzs(limits.maxDailyPayoutTzs), v2: formatTzs(limits.todayReleasedTzs) })}
           </Text>
         </View>
         <TouchableOpacity style={[styles.editBtn, { borderColor: colors.border }]} onPress={openEditor}>
           <Ionicons name="options-outline" size={15} color={colors.primary} />
           <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>
-            {isSw ? 'Badili Vikomo' : 'Edit Limits'}
+            {translate("admin.payoutLimits.editLimits", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -85,10 +84,10 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
         <View style={styles.backdrop}>
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-              {isSw ? 'Badilisha Vikomo vya Malipo (AAL2)' : 'Update Payout Limits (AAL2)'}
+              {translate("admin.payoutLimits.updatePayoutLimitsAal2", isSw ? 'sw' : 'en')}
             </Text>
             <Text style={[styles.label, { color: colors.textSecondary }]}>
-              {isSw ? 'Kikomo cha malipo moja (TZS)' : 'Max single payout (TZS)'}
+              {translate("admin.payoutLimits.maxSinglePayoutTzs", isSw ? 'sw' : 'en')}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
@@ -97,7 +96,7 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
               keyboardType="numeric"
             />
             <Text style={[styles.label, { color: colors.textSecondary }]}>
-              {isSw ? 'Kikomo cha jumla kwa siku (TZS)' : 'Max total per day (TZS)'}
+              {translate("admin.payoutLimits.maxTotalPerDay", isSw ? 'sw' : 'en')}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
@@ -106,19 +105,19 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
               keyboardType="numeric"
             />
             <Text style={[styles.label, { color: colors.textSecondary }]}>
-              {isSw ? 'Sababu ya ukaguzi' : 'Audit reason'}
+              {translate("admin.payoutLimits.auditReason", isSw ? 'sw' : 'en')}
             </Text>
             <TextInput
               style={[styles.input, { color: colors.textPrimary, borderColor: colors.border }]}
               value={reason}
               onChangeText={setReason}
-              placeholder={isSw ? 'Mfano: Ongezeko la mauzo ya msimu' : 'e.g. Seasonal payout volume adjustment'}
+              placeholder={translate("admin.payoutLimits.eGSeasonalPayout", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
             />
             {err ? <Text style={styles.err}>{err}</Text> : null}
             <View style={styles.actions}>
               <TouchableOpacity style={[styles.btn, { borderColor: colors.border }]} onPress={() => setOpen(false)}>
-                <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>{isSw ? 'Ghairi' : 'Cancel'}</Text>
+                <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.btn, { backgroundColor: colors.primary, borderWidth: 0 }]}
@@ -128,7 +127,7 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
                 {saving ? (
                   <ActivityIndicator size="small" color="#FFF" />
                 ) : (
-                  <Text style={{ color: '#FFF', fontWeight: '800' }}>{isSw ? 'Hifadhi' : 'Save Limits'}</Text>
+                  <Text style={{ color: '#FFF', fontWeight: '800' }}>{translate("admin.payoutLimits.saveLimits", isSw ? 'sw' : 'en')}</Text>
                 )}
               </TouchableOpacity>
             </View>

@@ -20,6 +20,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
+import { translate } from '../../i18n/translate';
 
 interface PrivacySecurityModalProps {
   visible: boolean;
@@ -62,11 +63,11 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
         URL.revokeObjectURL(url);
       }
       showToast({
-        message: isSw ? 'Nakala ya taarifa zako imepakuliwa (JSON).' : 'Your personal data export (JSON) is ready.',
+        message: translate("customer.privacySecurity.yourPersonalDataExport", isSw ? 'sw' : 'en'),
         type: 'success',
       });
     } catch (e: any) {
-      showToast({ message: e?.message || (isSw ? 'Imeshindikana kupakua data.' : 'Could not export data.'), type: 'error' });
+      showToast({ message: e?.message || (translate("customer.privacySecurity.couldNotExportData", isSw ? 'sw' : 'en')), type: 'error' });
     } finally {
       setExporting(false);
     }
@@ -75,7 +76,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
   const handleDeleteAccount = async () => {
     if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') {
       showToast({
-        message: isSw ? 'Andika DELETE kuthibitisha kufuta akaunti.' : 'Type DELETE to confirm account deletion.',
+        message: translate("customer.privacySecurity.typeDeleteToConfirm", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -85,9 +86,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
       const { error } = await supabase.rpc('delete_my_account_secure', { p_confirmation: 'DELETE' });
       if (error) throw error;
       showToast({
-        message: isSw
-          ? 'Akaunti yako imefutwa na taarifa binafsi zimefichwa.'
-          : 'Your account has been anonymised and deactivated.',
+        message: translate("customer.privacySecurity.yourAccountHasBeen", isSw ? 'sw' : 'en'),
         type: 'success',
       });
       setShowDeleteBox(false);
@@ -95,7 +94,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
       onClose();
       await logout();
     } catch (e: any) {
-      showToast({ message: e?.message || (isSw ? 'Imeshindikana kufuta akaunti.' : 'Account deletion failed.'), type: 'error' });
+      showToast({ message: e?.message || (translate("customer.privacySecurity.accountDeletionFailed", isSw ? 'sw' : 'en')), type: 'error' });
     } finally {
       setDeleting(false);
     }
@@ -108,10 +107,10 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {isSw ? 'Faragha na Ulinzi wa Data' : 'Privacy & Data Protection'}
+                {translate("customer.privacySecurity.privacyDataProtection", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={styles.subtitle}>
-                {isSw ? 'Sheria ya PDPA 2022 ya Tanzania' : 'Tanzania PDPA 2022 Rights & Records'}
+                {translate("customer.privacySecurity.tanzaniaPdpa2022Rights", isSw ? 'sw' : 'en')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -129,7 +128,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                 }}
               >
                 <Ionicons name="document-text-outline" size={16} color={colors.primary} />
-                <Text style={styles.linkBtnText}>{isSw ? 'Sera ya Faragha' : 'Privacy Policy'}</Text>
+                <Text style={styles.linkBtnText}>{translate("customer.privacy.privacyPolicy", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.linkBtn}
@@ -139,7 +138,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                 }}
               >
                 <Ionicons name="reader-outline" size={16} color={colors.primary} />
-                <Text style={styles.linkBtnText}>{isSw ? 'Vigezo na Masharti' : 'Terms of Service'}</Text>
+                <Text style={styles.linkBtnText}>{translate("customer.terms.termsOfService", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -153,12 +152,10 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                   <Ionicons name="download-outline" size={20} color={colors.primary} />
                   <View style={styles.flex}>
                     <Text style={styles.cardTitle}>
-                      {isSw ? 'Pakua data yangu (JSON)' : 'Download my data (JSON)'}
+                      {translate("customer.privacySecurity.downloadMyDataJson", isSw ? 'sw' : 'en')}
                     </Text>
                     <Text style={styles.cardDesc}>
-                      {isSw
-                        ? 'Pakua wasifu wako, anwani, oda na malipo.'
-                        : 'Export your profile, addresses, orders, and payments.'}
+                      {translate("customer.privacySecurity.exportYourProfileAddresses", isSw ? 'sw' : 'en')}
                     </Text>
                   </View>
                   {exporting ? <ActivityIndicator size="small" color={colors.primary} /> : null}
@@ -166,12 +163,10 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
 
                 <View style={[styles.dangerCard, { borderColor: colors.danger }]}>
                   <Text style={[styles.cardTitle, { color: colors.danger }]}>
-                    {isSw ? 'Futa akaunti yangu' : 'Delete my account'}
+                    {translate("customer.privacySecurity.deleteMyAccount", isSw ? 'sw' : 'en')}
                   </Text>
                   <Text style={styles.cardDesc}>
-                    {isSw
-                      ? 'Hufuta jina, simu, barua pepe na anwani zako. Kumbukumbu za oda na malipo zinazohitajika kisheria hubaki bila utambulisho wako.'
-                      : 'Anonymises your name, phone, email, and addresses. Legal order and accounting records are retained without personal identifiers.'}
+                    {translate("customer.privacySecurity.anonymisesYourNamePhone", isSw ? 'sw' : 'en')}
                   </Text>
                   {!showDeleteBox ? (
                     <TouchableOpacity
@@ -179,7 +174,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                       onPress={() => setShowDeleteBox(true)}
                     >
                       <Text style={[styles.dangerBtnText, { color: colors.onPrimary }]}>
-                        {isSw ? 'Endelea kufuta akaunti' : 'Continue to delete account'}
+                        {translate("customer.privacySecurity.continueToDeleteAccount", isSw ? 'sw' : 'en')}
                       </Text>
                     </TouchableOpacity>
                   ) : (
@@ -188,7 +183,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                         style={styles.input}
                         value={deleteConfirmText}
                         onChangeText={setDeleteConfirmText}
-                        placeholder={isSw ? 'Andika DELETE kuthibitisha' : 'Type DELETE to confirm'}
+                        placeholder={translate("customer.privacySecurity.typeDeleteToConfirm2", isSw ? 'sw' : 'en')}
                         placeholderTextColor={colors.textMuted}
                         autoCapitalize="characters"
                       />
@@ -198,7 +193,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                         onPress={() => void handleDeleteAccount()}
                       >
                         <Text style={[styles.dangerBtnText, { color: colors.onPrimary }]}>
-                          {deleting ? '...' : isSw ? 'Thibitisha: Futa Akaunti' : 'Confirm: Delete Account'}
+                          {deleting ? '...' : translate("customer.privacySecurity.confirmDeleteAccount", isSw ? 'sw' : 'en')}
                         </Text>
                       </TouchableOpacity>
                     </View>
@@ -208,7 +203,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
             )}
 
             <Button
-              title={isSw ? 'Funga' : 'Close'}
+              title={translate("customer.orders.close", isSw ? 'sw' : 'en')}
               onPress={onClose}
               variant="outline"
               size="md"

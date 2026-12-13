@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 interface HeaderProps {
   location: string;
@@ -30,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const locationLabel = location ? location.split(',')[0] : t('discoveryHeaderSelectArea');
-  const langLabel = language === 'en' ? 'EN' : 'SW';
+  const langLabel = translate("customer.registercustomer.en", language);
 
   return (
     <View style={styles.container}>

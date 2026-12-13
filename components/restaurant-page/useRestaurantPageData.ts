@@ -6,6 +6,7 @@ import { RestaurantRepository } from '../../repositories/restaurants.repository'
 import { BranchOperationsRepository } from '../../repositories/branchOperations.repository';
 import { TrustService } from '../../services/TrustService';
 import { MenuItem, CategoryItem } from './MenuSection';
+import { translate } from '../../i18n/translate';
 
 function parsePriceTzs(priceStr: string | number): number {
   if (typeof priceStr === 'number') return priceStr;
@@ -161,7 +162,7 @@ export function useRestaurantPageData(
             (item.categoryId && catMap.get(item.categoryId)) ||
             item.categoryName ||
             item.category ||
-            (language === 'sw' ? 'Vyakula' : 'Dishes');
+            (translate("customer.menu.dishes", language));
 
           return {
             id: item.id,
@@ -183,7 +184,7 @@ export function useRestaurantPageData(
       ...m,
       priceNum: parsePriceTzs(m.price),
       isAvailable: m.isAvailable !== false,
-      category: m.category || (language === 'sw' ? 'Vyakula' : 'Dishes'),
+      category: m.category || (translate("customer.menu.dishes", language)),
     }));
   }, [dbMenuItems, dbCategories, branchPrices, branchItemStates, restaurant?.menu, language]);
 
@@ -191,7 +192,7 @@ export function useRestaurantPageData(
   const categories = useMemo(() => {
     const cats = ['All'];
     menuItems.forEach((m) => {
-      const cat = m.category || (language === 'sw' ? 'Vyakula' : 'Dishes');
+      const cat = m.category || (translate("customer.menu.dishes", language));
       if (!cats.includes(cat)) cats.push(cat);
     });
     return cats;

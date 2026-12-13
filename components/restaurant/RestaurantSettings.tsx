@@ -15,6 +15,7 @@ import { createSettingsStyles } from './settings/settingsStyles';
 import { SettingsStatusAndInfoSection } from './settings/SettingsStatusAndInfoSection';
 import { SettingsMediaSection } from './settings/SettingsMediaSection';
 import { SettingsHoursSection } from './settings/SettingsHoursSection';
+import { translate } from '../../i18n/translate';
 
 export type OperatingOverride = 'OPEN' | 'BUSY' | 'PAUSED' | 'CLOSED';
 
@@ -185,9 +186,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
     if (!activeBranchId) {
       showToast({
         message:
-          language === 'sw'
-            ? 'Tafadhali chagua au sajili tawi kwanza kabla ya kuhifadhi saa.'
-            : 'Please select or add a branch before saving hours.',
+          translate("restaurant.restaurantSettings.pleaseSelectOrAdd", language),
         type: 'warning',
       });
       return;

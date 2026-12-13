@@ -8,6 +8,7 @@ import { formatTzs } from '../../../config/platformFees';
 import { formatDarTime } from '../../../utils/openingStatus';
 import type { AdminRefundQueueItem, AdminRefundQueueSnapshot } from '../../../types/moneyControl';
 import { MoneyActionModal } from './MoneyActionModal';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   language: 'en' | 'sw';
@@ -61,10 +62,10 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
     try {
       if (modalMode.kind === 'SEND_PROVIDER') {
         await MoneyControlRepository.markRefundSentToProvider(modalMode.item.id, vals.providerRef || '', vals.reason);
-        setFeedback(isSw ? 'Rejesho limetumwa kwa mtoa huduma.' : 'Refund marked sent to provider.');
+        setFeedback(translate("admin.refundTracker.refundMarkedSentTo", isSw ? 'sw' : 'en'));
       } else if (modalMode.kind === 'RETRY') {
         await MoneyControlRepository.retryFailedRefund(modalMode.item.id, vals.reason);
-        setFeedback(isSw ? 'Rejesho limewekwa tena kwenye foleni.' : 'Refund re-queued for provider retry.');
+        setFeedback(translate("admin.refundTracker.refundReQueuedFor", isSw ? 'sw' : 'en'));
       } else if (modalMode.kind === 'ALT_PHONE') {
         const res = await MoneyControlRepository.routeFailedRefundAltPhone({
           refundRequestId: modalMode.item.id,
@@ -74,16 +75,12 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
         });
         setFeedback(
           res.needsSecondAdminApproval
-            ? isSw
-              ? 'Namba si ya mteja iliyothibitishwa — inasubiri idhini ya msimamizi wa pili.'
-              : 'Number differs from verified phone — awaiting second admin approval.'
-            : isSw
-            ? 'Namba imelingana — rejesho limeidhinishwa kutumwa.'
-            : 'Phone matched customer verified number — queued for dispatch.'
+            ? translate("admin.refundTracker.numberDiffersFromVerified", isSw ? 'sw' : 'en')
+            : translate("admin.refundTracker.phoneMatchedCustomerVerified", isSw ? 'sw' : 'en')
         );
       } else {
         await MoneyControlRepository.secondApproveAltPhoneRefund(modalMode.item.id, vals.reason);
-        setFeedback(isSw ? 'Msimamizi wa pili ameidhinisha malipo ya namba mbadala.' : 'Second admin approved alternate-phone refund.');
+        setFeedback(translate("admin.refundTracker.secondAdminApprovedAlternate", isSw ? 'sw' : 'en'));
       }
       setModalMode(null);
       await load();
@@ -106,7 +103,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
     <View style={styles.wrap}>
       <View style={styles.topRow}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {isSw ? 'Ufuatiliaji wa Marejesho Hadi Mtoa Huduma Athibitishe' : 'Traceable Refunds (Until Provider Confirmed)'}
+          {translate("admin.refundTracker.traceableRefundsUntilProvider", isSw ? 'sw' : 'en')}
         </Text>
         <View style={styles.topControls}>
           <TouchableOpacity
@@ -114,7 +111,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
             onPress={() => setStuckOnly((v) => !v)}
           >
             <Text style={{ color: stuckOnly ? '#B91C1C' : colors.textPrimary, fontSize: 12, fontWeight: '800' }}>
-              {isSw ? `Zaidi ya saa 24 (${snapshot?.stuckOver24hCount ?? 0})` : `Stuck > 24h (${snapshot?.stuckOver24hCount ?? 0})`}
+              {translate("admin.refundTracker.stuck24h", isSw ? 'sw' : 'en', { v0: snapshot?.stuckOver24hCount ?? 0 })}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.filterPill, { borderColor: colors.border }]} onPress={load}>
@@ -129,7 +126,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
       {(snapshot?.refunds || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
-            {isSw ? 'Hakuna marejesho katika kichujio hiki.' : 'No refunds match this filter.'}
+            {translate("admin.refundTracker.noRefundsMatchThis", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       ) : (
@@ -161,10 +158,10 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
               {/* 4-step traceable timeline */}
               <View style={styles.timeline}>
                 {[
-                  { label: isSw ? 'Imeombwa' : 'Requested', at: r.requestedAt, done: Boolean(r.requestedAt) },
-                  { label: isSw ? 'Imeidhinishwa' : 'Approved', at: r.approvedAt, done: Boolean(r.approvedAt) || isConfirmed },
-                  { label: isSw ? 'Imetumwa' : 'Sent to provider', at: r.sentToProviderAt, done: Boolean(r.sentToProviderAt) || isConfirmed },
-                  { label: isFailed ? (isSw ? 'Imeshindikana' : 'Failed') : (isSw ? 'Imethibitishwa' : 'Confirmed'), at: r.confirmedByProviderAt, done: isConfirmed, failed: isFailed },
+                  { label: translate("admin.refundTracker.requested", isSw ? 'sw' : 'en'), at: r.requestedAt, done: Boolean(r.requestedAt) },
+                  { label: translate("admin.refundTracker.approved", isSw ? 'sw' : 'en'), at: r.approvedAt, done: Boolean(r.approvedAt) || isConfirmed },
+                  { label: translate("admin.refundTracker.sentToProvider", isSw ? 'sw' : 'en'), at: r.sentToProviderAt, done: Boolean(r.sentToProviderAt) || isConfirmed },
+                  { label: isFailed ? (translate("admin.refundTracker.failed", isSw ? 'sw' : 'en')) : (translate("admin.refundTracker.confirmed", isSw ? 'sw' : 'en')), at: r.confirmedByProviderAt, done: isConfirmed, failed: isFailed },
                 ].map((s) => (
                   <View key={s.label} style={styles.stepChip}>
                     <Ionicons
@@ -182,8 +179,8 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
               {r.failureReason ? <Text style={styles.error}>{r.failureReason}</Text> : null}
               {r.altPayoutPhone ? (
                 <Text style={[styles.meta, { color: '#B45309', fontWeight: '700' }]}>
-                  {isSw ? `Namba mbadala: ${r.altPayoutPhone}` : `Alt phone: ${r.altPayoutPhone}`}
-                  {r.needsSecondAdminApproval ? (isSw ? ' (Inasubiri msimamizi wa 2)' : ' (Awaiting 2nd admin approval)') : ''}
+                  {translate("admin.refundTracker.altPhone", isSw ? 'sw' : 'en', { v0: r.altPayoutPhone })}
+                  {r.needsSecondAdminApproval ? (translate("admin.refundTracker.awaiting2ndAdminApproval", isSw ? 'sw' : 'en')) : ''}
                 </Text>
               ) : null}
 
@@ -196,7 +193,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                       setModalMode({ kind: 'SEND_PROVIDER', item: r });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Rekodi Imetumwa Selcom' : 'Record Sent to Provider'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.refundTracker.recordSentToProvider", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
                 {isFailed && !r.needsSecondAdminApproval ? (
@@ -207,7 +204,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                       setModalMode({ kind: 'RETRY', item: r });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Jaribu tena' : 'Retry'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.refundTracker.retry", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
                 {isFailed ? (
@@ -218,7 +215,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                       setModalMode({ kind: 'ALT_PHONE', item: r });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Lipa namba nyingine' : 'Pay another number'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.refundTracker.payAnotherNumber", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
                 {canSecondApprove ? (
@@ -229,7 +226,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                       setModalMode({ kind: 'SECOND_APPROVE', item: r });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Idhinisha (Msimamizi wa 2)' : '2nd Admin Approve'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.refundTracker.2ndAdminApprove", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -242,12 +239,12 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
         visible={Boolean(modalMode)}
         title={
           modalMode?.kind === 'SEND_PROVIDER'
-            ? isSw ? 'Rekodi Rejesho Limetumwa' : 'Record Refund Sent to Provider'
+            ? translate("admin.refundTracker.recordRefundSentTo", isSw ? 'sw' : 'en')
             : modalMode?.kind === 'RETRY'
-            ? isSw ? 'Jaribu Tena Rejesho' : 'Retry Failed Refund'
+            ? translate("admin.refundTracker.retryFailedRefund", isSw ? 'sw' : 'en')
             : modalMode?.kind === 'ALT_PHONE'
-            ? isSw ? 'Lipa Kwenye Namba Nyingine' : 'Pay Refund to Another Number'
-            : isSw ? 'Idhini ya Msimamizi wa Pili' : 'Second Admin Approval'
+            ? translate("admin.refundTracker.payRefundToAnother", isSw ? 'sw' : 'en')
+            : translate("admin.refundTracker.secondAdminApproval", isSw ? 'sw' : 'en')
         }
         language={language}
         showProviderRefField={modalMode?.kind === 'SEND_PROVIDER'}

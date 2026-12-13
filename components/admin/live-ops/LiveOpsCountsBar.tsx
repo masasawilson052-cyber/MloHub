@@ -3,6 +3,7 @@ import { View, Text, ScrollView } from 'react-native';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
 import { LiveOpsCounts } from '../../../repositories/adminLiveOps.repository';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   counts: LiveOpsCounts;
@@ -15,49 +16,49 @@ export const LiveOpsCountsBar: React.FC<Props> = ({ counts, language, colors }) 
   const tiles = [
     {
       key: 'pay',
-      label: isSw ? 'Subiri Malipo' : 'Waiting Payment',
+      label: translate("admin.liveOpsCounts.waitingPayment", isSw ? 'sw' : 'en'),
       value: counts.waitingForPayment,
       accent: counts.waitingForPayment > 0 ? colors.warning : colors.textSecondary,
       bg: counts.waitingForPayment > 0 ? colors.warningSoft : colors.card,
     },
     {
       key: 'rest',
-      label: isSw ? 'Subiri Mgahawa' : 'Waiting Restaurant',
+      label: translate("admin.liveOpsCounts.waitingRestaurant", isSw ? 'sw' : 'en'),
       value: counts.waitingForRestaurant,
       accent: counts.waitingForRestaurant > 0 ? colors.danger : colors.textSecondary,
       bg: counts.waitingForRestaurant > 0 ? colors.dangerSoft : colors.card,
     },
     {
       key: 'cook',
-      label: isSw ? 'Inapikwa' : 'Cooking',
+      label: translate("admin.liveOpsCounts.cooking", isSw ? 'sw' : 'en'),
       value: counts.cooking,
       accent: colors.info,
       bg: colors.infoSoft,
     },
     {
       key: 'ready',
-      label: isSw ? 'Tayari' : 'Ready',
+      label: translate("admin.liveOpsCounts.ready", isSw ? 'sw' : 'en'),
       value: counts.ready,
       accent: colors.primary,
       bg: colors.primarySoft,
     },
     {
       key: 'way',
-      label: isSw ? 'Njiani' : 'On the Way',
+      label: translate("admin.liveOpsCounts.onTheWay", isSw ? 'sw' : 'en'),
       value: counts.onTheWay,
       accent: colors.primary,
       bg: colors.card,
     },
     {
       key: 'done',
-      label: isSw ? 'Zimekamilika Leo' : 'Completed Today',
+      label: translate("admin.liveOpsCounts.completedToday", isSw ? 'sw' : 'en'),
       value: counts.completedToday,
       accent: colors.success,
       bg: colors.successSoft,
     },
     {
       key: 'canc',
-      label: isSw ? 'Zimeghairiwa Leo' : 'Cancelled Today',
+      label: translate("admin.liveOpsCounts.cancelledToday", isSw ? 'sw' : 'en'),
       value: counts.cancelledToday,
       accent: counts.cancelledToday > 0 ? colors.danger : colors.textMuted,
       bg: colors.card,

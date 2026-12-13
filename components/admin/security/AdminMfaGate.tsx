@@ -13,6 +13,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { AdminMfaSetup } from './AdminMfaSetup';
 import { AdminMfaChallenge } from './AdminMfaChallenge';
+import { translate } from '../../../i18n/translate';
 
 interface AdminMfaGateProps {
   children: React.ReactNode;
@@ -76,7 +77,7 @@ export const AdminMfaGate: React.FC<AdminMfaGateProps> = ({ children }) => {
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>
-          {language === 'sw' ? 'Inakagua hadhi ya ulinzi wa Admin...' : 'Verifying administrator security clearance...'}
+          {translate("admin.adminMfaGate.verifyingAdministratorSecurityClearance", language)}
         </Text>
       </View>
     );

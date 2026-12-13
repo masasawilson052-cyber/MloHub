@@ -11,6 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -36,11 +37,9 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
   const isSearchVisible = !isCompactDesktop || isSearchExpanded || searchQuery.length > 0;
 
   const handleDesktopLogout = async () => {
-    const title = language === 'sw' ? 'Ondoka kwenye Akaunti' : 'Sign Out';
+    const title = translate("common.customerDesktopNav.signOut", language);
     const message =
-      language === 'sw'
-        ? 'Je, una uhakika unataka kuondoka kwenye MloHub?'
-        : 'Are you sure you want to sign out of MloHub?';
+      translate("common.customerDesktopNav.areYouSureYou", language);
 
     const confirmed =
       typeof window !== 'undefined' && typeof window.confirm === 'function'
@@ -123,7 +122,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
             ]}
             onPress={() => setIsSearchExpanded(true)}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Tafuta' : 'Search'}
+            accessibilityLabel={translate("common.customerDesktopNav.search", language)}
           >
             <Ionicons
               name="search-outline"
@@ -155,10 +154,8 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
               autoFocus={isCompactDesktop && isSearchExpanded}
               placeholder={
                 isCompactDesktop
-                  ? (language === 'sw' ? 'Tafuta...' : 'Search...')
-                  : (language === 'sw'
-                      ? 'Tafuta chakula, mgahawa au eneo...'
-                      : 'Search dishes, restaurants, areas...')
+                  ? (translate("common.customerDesktopNav.search2", language))
+                  : (translate("common.customerDesktopNav.searchDishesRestaurantsAreas", language))
               }
               placeholderTextColor={colors.inputPlaceholder}
               returnKeyType="search"
@@ -232,13 +229,13 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
                 borderColor: colors.border,
               },
             ]}
-            onPress={() => setLanguage(language === 'en' ? 'sw' : 'en')}
+            onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
             accessibilityRole="button"
             accessibilityLabel="Switch Language"
           >
             <Ionicons name="globe-outline" size={15} color={colors.textPrimary} />
             <Text style={[styles.langBtnText, { color: colors.textPrimary }]}>
-              {language === 'en' ? 'SW' : 'EN'}
+              {translate("common.customerDesktopNav.sw2", language)}
             </Text>
           </TouchableOpacity>
 
@@ -341,11 +338,11 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
                 ]}
                 onPress={handleDesktopLogout}
                 accessibilityRole="button"
-                accessibilityLabel={language === 'sw' ? 'Ondoka' : 'Sign Out'}
+                accessibilityLabel={translate("common.customerDesktopNav.signOut2", language)}
               >
                 <Ionicons name="log-out-outline" size={15} color={colors.danger} />
                 <Text style={[styles.desktopLogoutText, { color: colors.danger }]}>
-                  {language === 'sw' ? 'Ondoka' : 'Sign Out'}
+                  {translate("common.customerDesktopNav.signOut2", language)}
                 </Text>
               </TouchableOpacity>
             </View>

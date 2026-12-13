@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +9,7 @@ import { ApplicationRepository } from '../../../repositories';
 import { RestaurantVerificationDocument, VerificationDocumentType } from '../../../types/domain';
 import { PortalStyles } from './portalStyles';
 import { PortalGateDocChecklist } from './PortalGateDocChecklist';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   access: any;
@@ -114,7 +116,7 @@ export const PortalAccessGate: React.FC<Props> = ({
             </Text>
             <View style={{ width: '100%', backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.danger, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
-                {language === 'sw' ? 'Sababu kutoka kwa Msimamizi:' : 'Administrator Feedback:'}
+                {translate("restaurant.portalAccessGate.administratorFeedback", language)}
               </Text>
               <Text style={{ fontSize: 13, color: colors.danger, lineHeight: 19, fontWeight: '600' }}>
                 {userApp.rejectionReason || 'Taarifa za biashara hazijakidhi vigezo vya usajili wa MloHub.'}
@@ -155,7 +157,7 @@ export const PortalAccessGate: React.FC<Props> = ({
             </Text>
             <View style={{ width: '100%', backgroundColor: '#fffbeb', borderWidth: 1.5, borderColor: '#f59e0b', borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#b45309', marginBottom: 4 }}>
-                {language === 'sw' ? 'Maagizo ya Msimamizi:' : 'Administrator Feedback:'}
+                {translate("restaurant.portalAccessGate.administratorFeedback2", language)}
               </Text>
               <Text style={{ fontSize: 13, color: '#92400e', lineHeight: 19, fontWeight: '700' }}>{feedbackNotes}</Text>
             </View>
@@ -204,7 +206,7 @@ export const PortalAccessGate: React.FC<Props> = ({
             </Text>
             {userApp.createdAt && (
               <Text style={{ fontSize: 11, color: colors.textSecondary }}>
-                <Text style={{ fontWeight: '700' }}>Tarehe ya Kutuma: </Text>{new Date(userApp.createdAt).toLocaleDateString()}
+                <Text style={{ fontWeight: '700' }}>Tarehe ya Kutuma: </Text>{formatDateOnly(userApp.createdAt, 'en')}
               </Text>
             )}
           </View>

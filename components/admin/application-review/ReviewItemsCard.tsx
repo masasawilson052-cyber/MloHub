@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../../utils/format';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,6 +7,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantVerificationDocument, RestaurantStoreEvidence } from '../../../types/domain';
 import { getItemLabel, formatBilingualReason, parseStoredReason } from './reviewReasons';
 import { ReviewRejectReasonBox } from './ReviewRejectReasonBox';
+import { translate } from '../../../i18n/translate';
 
 export interface ReviewItemDescriptor {
   kind: 'DOCUMENT' | 'EVIDENCE';
@@ -55,7 +57,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
           ? ('REJECTED' as const)
           : ('PENDING' as const),
       rejectReason: d.rejectionReason,
-      metaText: new Date(d.createdAt).toLocaleDateString(),
+      metaText: formatDateOnly(d.createdAt, 'en'),
     })),
     ...evidence.map((e) => ({
       kind: 'EVIDENCE' as const,
@@ -65,7 +67,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
       status: e.status,
       rejectReason: e.rejectReason,
       metaText: [
-        e.liveCapture ? (language === 'sw' ? 'Moja kwa moja' : 'Live') : (language === 'sw' ? 'Si ya moja kwa moja' : 'Not live'),
+        e.liveCapture ? (translate("admin.reviewItems.live", language)) : (translate("admin.reviewItems.notLive", language)),
         e.distanceFromPinM != null ? `${Math.round(e.distanceFromPinM)} m` : null,
         e.durationSeconds != null ? `${Math.round(e.durationSeconds)}s` : null,
       ]
@@ -101,12 +103,12 @@ export const ReviewItemsCard: React.FC<Props> = ({
           letterSpacing: 0.4,
         }}
       >
-        {language === 'sw' ? '4. Nyaraka na Ushahidi wa Duka' : '4. Documents & Store Evidence'}
+        {translate("admin.reviewItems.4DocumentsStoreEvidence", language)}
       </Text>
 
       {items.length === 0 ? (
         <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
-          {language === 'sw' ? 'Hakuna nyaraka au picha zilizopakiwa bado.' : 'No documents or store photos uploaded yet.'}
+          {translate("admin.reviewItems.noDocumentsOrStore", language)}
         </Text>
       ) : (
         items.map((item) => {
@@ -175,7 +177,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                 >
                   <Ionicons name="expand-outline" size={14} color={colors.primary} />
                   <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
-                    {language === 'sw' ? 'Fungua kubwa' : 'View large'}
+                    {translate("admin.reviewItems.viewLarge", language)}
                   </Text>
                 </TouchableOpacity>
 
@@ -195,7 +197,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                     <ActivityIndicator size="small" color={colors.success} />
                   ) : (
                     <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.success }}>
-                      {language === 'sw' ? 'Kubali' : 'Accept'}
+                      {translate("admin.reviewItems.accept", language)}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -217,7 +219,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                   disabled={itemBusy}
                 >
                   <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
-                    {language === 'sw' ? 'Kataa' : 'Reject'}
+                    {translate("admin.reviewDecision.reject", language)}
                   </Text>
                 </TouchableOpacity>
               </View>

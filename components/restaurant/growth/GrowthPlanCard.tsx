@@ -6,6 +6,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantGrowthPlan } from '../../../types/domain';
 import { GrowthRepository } from '../../../repositories/growth.repository';
 import { useToast } from '../../../context/ToastContext';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurantName: string;
@@ -37,9 +38,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
   const handleShareWhatsApp = async () => {
     setSharing(true);
     try {
-      const msg = isSw
-        ? `Karibu ${restaurantName} kwenye MloHub! Agiza chakula chako hapa: ${publicShopUrl}`
-        : `Order fresh food from ${restaurantName} on MloHub: ${publicShopUrl}`;
+      const msg = translate("restaurant.growthPlan.orderFreshFoodFrom", isSw ? 'sw' : 'en', { v0: restaurantName, v1: publicShopUrl });
       const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
       const canOpenWa = await Linking.canOpenURL(waUrl).catch(() => false);
       if (canOpenWa) {
@@ -50,12 +49,12 @@ export const GrowthPlanCard: React.FC<Props> = ({
       await GrowthRepository.markShopLinkShared(growthPlan.restaurantId);
       await onRefresh();
       showToast({
-        message: isSw ? 'Kiungo cha duka kimeshirikiwa!' : 'Shop link shared!',
+        message: translate("restaurant.growthPlan.shopLinkShared", isSw ? 'sw' : 'en'),
         type: 'success',
       });
     } catch (err: any) {
       showToast({
-        message: err?.message || (isSw ? 'Imeshindwa kushiriki kiungo.' : 'Could not share link.'),
+        message: err?.message || (translate("restaurant.growthPlan.couldNotShareLink", isSw ? 'sw' : 'en')),
         type: 'error',
       });
     } finally {
@@ -82,17 +81,13 @@ export const GrowthPlanCard: React.FC<Props> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="sparkles" size={16} color={colors.primary} />
             <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }}>
-              {isSw ? 'Siku 30 za mafanikio' : '30 days to success'}
+              {translate("restaurant.growthPlan.30DaysToSuccess", isSw ? 'sw' : 'en')}
             </Text>
           </View>
           <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
             {growthPlan.isNew
-              ? isSw
-                ? `Siku ${growthPlan.daysRemaining} zimebaki za 0% kamisheni na lebo ya "Mpya"`
-                : `${growthPlan.daysRemaining} days left of 0% commission & "New" exposure`
-              : isSw
-              ? 'Kamilisha hatua zilizobaki kuongeza oda zako'
-              : 'Finish the remaining tasks to keep growing your orders'}
+              ? translate("restaurant.growthPlan.daysLeftOf0", isSw ? 'sw' : 'en', { v0: growthPlan.daysRemaining })
+              : translate("restaurant.growthPlan.finishTheRemainingTasks", isSw ? 'sw' : 'en')}
           </Text>
         </View>
         <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
@@ -113,12 +108,8 @@ export const GrowthPlanCard: React.FC<Props> = ({
           <Ionicons name="warning-outline" size={16} color={colors.warning} />
           <Text style={{ flex: 1, fontSize: 11.5, color: colors.textPrimary, fontWeight: '600' }}>
             {growthPlan.boostRemovalReason === 'LOW_RATING'
-              ? isSw
-                ? 'Upendeleo wa utafutaji umesitishwa kwa sababu tathmini iko chini ya 3.8. Boresha huduma kuurejesha.'
-                : 'Discovery boost paused because rating dropped below 3.8 after 5 reviews.'
-              : isSw
-              ? 'Upendeleo wa utafutaji umesitishwa leo kwa sababu ya oda 2+ zilizokosekana.'
-              : 'Discovery boost paused today due to 2+ missed orders.'}
+              ? translate("restaurant.growthPlan.discoveryBoostPausedBecause", isSw ? 'sw' : 'en')
+              : translate("restaurant.growthPlan.discoveryBoostPausedToday", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       )}
@@ -193,7 +184,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
                       <>
                         <Ionicons name="logo-whatsapp" size={15} color="#FFFFFF" />
                         <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFFFFF' }}>
-                          {isSw ? 'Sambaza kwenye WhatsApp' : 'Share on WhatsApp'}
+                          {translate("restaurant.growthPlan.shareOnWhatsapp", isSw ? 'sw' : 'en')}
                         </Text>
                       </>
                     )}

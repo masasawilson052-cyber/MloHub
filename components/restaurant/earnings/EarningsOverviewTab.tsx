@@ -5,6 +5,7 @@ import { formatTzs } from '../../../utils/formatters';
 import { ThemeColors } from '../../../theme/palettes';
 import { EarningsStyles } from './earningsStyles';
 import { DateFilterPreset } from '../EarningsOverview';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: EarningsStyles;
@@ -52,12 +53,12 @@ export const EarningsOverviewTab: React.FC<Props> = ({
           >
             <Text style={[styles.presetChipText, dateFilter === preset && styles.presetChipTextActive]}>
               {preset === 'TODAY'
-                ? language === 'sw' ? 'Leo' : 'Today'
+                ? translate("restaurant.analytics.today", language)
                 : preset === '7_DAYS'
-                ? language === 'sw' ? 'Siku 7' : '7 Days'
+                ? translate("restaurant.earningsOverview.7Days", language)
                 : preset === '30_DAYS'
-                ? language === 'sw' ? 'Siku 30' : '30 Days'
-                : language === 'sw' ? 'Desturi' : 'Custom'}
+                ? translate("restaurant.earningsOverview.30Days", language)
+                : translate("restaurant.earningsOverview.custom", language)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -65,70 +66,68 @@ export const EarningsOverviewTab: React.FC<Props> = ({
 
       <TouchableOpacity style={styles.exportBtn} onPress={onExportStatement} activeOpacity={0.8}>
         <Ionicons name="download-outline" size={16} color={colors.primary} />
-        <Text style={styles.exportBtnText}>{language === 'sw' ? 'Pakua Taarifa (CSV)' : 'Export Statement (CSV)'}</Text>
+        <Text style={styles.exportBtnText}>{translate("restaurant.earningsOverview.exportStatementCsv", language)}</Text>
       </TouchableOpacity>
     </View>
 
     <View style={styles.mainMetricsRow}>
       <View style={[styles.metricCard, { borderTopColor: colors.success }]}>
-        <Text style={styles.metricLabel}>{language === 'sw' ? 'INAYOPATIKANA KUHAMISHWA' : 'AVAILABLE TO SETTLE'}</Text>
+        <Text style={styles.metricLabel}>{translate("restaurant.earningsOverview.availableToSettle", language)}</Text>
         <Text style={[styles.metricVal, { color: colors.success }]}>{formatTzs(availableToSettle)}</Text>
-        <Text style={styles.metricSub}>{language === 'sw' ? 'Kiasi kilichothibitishwa jikoni' : 'Reconciled orders clear for disbursement'}</Text>
+        <Text style={styles.metricSub}>{translate("restaurant.earningsOverview.reconciledOrdersClearFor", language)}</Text>
       </View>
 
       <View style={[styles.metricCard, { borderTopColor: colors.warning }]}>
-        <Text style={styles.metricLabel}>{language === 'sw' ? 'INASUBIRI KUKAGULIWA' : 'PENDING'}</Text>
+        <Text style={styles.metricLabel}>{translate("restaurant.earningsOverview.pending", language)}</Text>
         <Text style={[styles.metricVal, { color: colors.warning }]}>{formatTzs(pendingAmount)}</Text>
-        <Text style={styles.metricSub}>{language === 'sw' ? 'Oda zilizopo kwenye maandalizi' : 'Active kitchen fulfillment & escrow clearing'}</Text>
+        <Text style={styles.metricSub}>{translate("restaurant.earningsOverview.activeKitchenFulfillmentEscrow", language)}</Text>
       </View>
 
       <View style={[styles.metricCard, { borderTopColor: colors.info }]}>
-        <Text style={styles.metricLabel}>{language === 'sw' ? 'MALIPO YALIYOTUMWA' : 'NEXT PAYOUT'}</Text>
+        <Text style={styles.metricLabel}>{translate("restaurant.earningsOverview.nextPayout", language)}</Text>
         <Text style={[styles.metricVal, { color: colors.info }]}>{formatTzs(settledAmount)}</Text>
-        <Text style={styles.metricSub}>{language === 'sw' ? 'Kiasi kilichotolewa kwenye akaunti' : 'Disbursed to merchant payout destination'}</Text>
+        <Text style={styles.metricSub}>{translate("restaurant.earningsOverview.disbursedToMerchantPayout", language)}</Text>
       </View>
     </View>
 
     <View style={styles.breakdownCard}>
       <Text style={styles.cardSectionHeading}>
-        {language === 'sw' ? 'Mchanganuo Rasmi wa Kifedha' : 'Authoritative Financial Breakdown'}
+        {translate("restaurant.earningsOverview.authoritativeFinancialBreakdown", language)}
       </Text>
       <Text style={styles.cardSectionSub}>
-        {language === 'sw'
-          ? 'Hesabu hizi zinatokana na jedwali rasmi la kumbukumbu ya mauzo na makato.'
-          : 'Directly aggregated from immutable order ledger snapshots and adjustments.'}
+        {translate("restaurant.earningsOverview.directlyAggregatedFromImmutable", language)}
       </Text>
 
       <View style={styles.breakdownTable}>
         <View style={styles.breakdownRow}>
-          <Text style={styles.breakdownLabel}>{language === 'sw' ? 'Mauzo ya Vyakula (Gross)' : 'Gross Food Sales'}</Text>
+          <Text style={styles.breakdownLabel}>{translate("restaurant.earningsOverview.grossFoodSales", language)}</Text>
           <Text style={styles.breakdownValue}>{formatTzs(grossFoodSales)}</Text>
         </View>
 
         <View style={styles.breakdownRow}>
-          <Text style={styles.breakdownLabel}>{language === 'sw' ? 'Makato ya Jukwaa (Commission)' : 'Platform Commission'}</Text>
+          <Text style={styles.breakdownLabel}>{translate("restaurant.earningsOverview.platformCommission", language)}</Text>
           <Text style={[styles.breakdownValue, { color: colors.textMuted }]}>-{formatTzs(platformCommission)}</Text>
         </View>
 
         <View style={styles.breakdownRow}>
-          <Text style={styles.breakdownLabel}>{language === 'sw' ? 'Marejesho ya Fedha' : 'Customer Refunds Deductions'}</Text>
+          <Text style={styles.breakdownLabel}>{translate("restaurant.earningsOverview.customerRefundsDeductions", language)}</Text>
           <Text style={[styles.breakdownValue, { color: colors.danger }]}>-{formatTzs(refundDeductions)}</Text>
         </View>
 
         <View style={styles.breakdownRow}>
-          <Text style={styles.breakdownLabel}>{language === 'sw' ? 'Marekebisho ya Kifedha' : 'Financial Adjustments'}</Text>
+          <Text style={styles.breakdownLabel}>{translate("restaurant.earningsOverview.financialAdjustments", language)}</Text>
           <Text style={[styles.breakdownValue, { color: colors.warning }]}>-{formatTzs(adjustments)}</Text>
         </View>
 
         {deliveryShare > 0 && (
           <View style={styles.breakdownRow}>
-            <Text style={styles.breakdownLabel}>{language === 'sw' ? 'Mapato ya Usafirishaji (Mgahawa)' : 'Restaurant Delivery Share'}</Text>
+            <Text style={styles.breakdownLabel}>{translate("restaurant.earningsOverview.restaurantDeliveryShare", language)}</Text>
             <Text style={[styles.breakdownValue, { color: colors.success }]}>+{formatTzs(deliveryShare)}</Text>
           </View>
         )}
 
         <View style={[styles.breakdownRow, styles.breakdownTotalRow]}>
-          <Text style={styles.breakdownTotalLabel}>{language === 'sw' ? 'Kiasi Halisi Kinacholipwa' : 'Net Restaurant Payable'}</Text>
+          <Text style={styles.breakdownTotalLabel}>{translate("restaurant.earningsOverview.netRestaurantPayable", language)}</Text>
           <Text style={styles.breakdownTotalValue}>{formatTzs(netPayable)}</Text>
         </View>
       </View>

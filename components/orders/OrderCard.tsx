@@ -10,6 +10,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 export interface OrderCardProps {
   order: Order;
@@ -47,27 +48,23 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   const getStatusLabel = () => {
     switch (order.status) {
       case 'PENDING':
-        return language === 'sw' ? 'Imepokelewa' : 'Received';
+        return translate("customer.order.received", language);
       case 'ACCEPTED':
-        return language === 'sw' ? 'Imekubaliwa' : 'Accepted';
+        return translate("customer.quote.accepted", language);
       case 'PREPARING':
-        return language === 'sw' ? 'Inapikwa' : 'Cooking';
+        return translate("customer.order.cooking", language);
       case 'READY':
         return isDelivery
-          ? language === 'sw'
-            ? 'Tayari kwa msafirishaji'
-            : 'Ready for driver'
-          : language === 'sw'
-          ? 'Tayari kuchukuliwa'
-          : 'Ready for pickup';
+          ? translate("customer.order.readyForDriver", language)
+          : translate("customer.order.readyForPickup", language);
       case 'OUT_FOR_DELIVERY':
-        return language === 'sw' ? 'Iko njiani' : 'On the way';
+        return translate("customer.order.onTheWay", language);
       case 'COMPLETED':
-        return language === 'sw' ? 'Imekamilika' : 'Completed';
+        return translate("customer.booking.completed", language);
       case 'REJECTED':
-        return language === 'sw' ? 'Imekataliwa' : 'Rejected';
+        return translate("customer.order.rejected", language);
       case 'CANCELLED':
-        return language === 'sw' ? 'Imeghairiwa' : 'Cancelled';
+        return translate("customer.payments.cancelled", language);
       default:
         return order.status;
     }
@@ -132,7 +129,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       {/* Items summary and Total */}
       <View style={styles.footerRow}>
         <Text style={styles.itemsSummary}>
-          {itemsCount} {itemsCount === 1 ? (language === 'sw' ? 'kitu' : 'item') : (language === 'sw' ? 'vitu' : 'items')}
+          {itemsCount} {itemsCount === 1 ? (translate("customer.order.item", language)) : (translate("customer.order.items", language))}
         </Text>
         <Text style={styles.totalPrice}>{formatTzs(order.totalTzs)}</Text>
       </View>
@@ -147,7 +144,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {order.paymentStatus === 'PENDING' && onPayNow ? (
           <TouchableOpacity style={styles.payBtn} onPress={onPayNow} activeOpacity={0.7}>
             <Text style={styles.payBtnText}>
-              {language === 'sw' ? 'Lipa Sasa' : 'Pay Now'}
+              {translate("customer.order.payNow", language)}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -156,7 +153,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <TouchableOpacity style={styles.reorderBtn} onPress={onRate} activeOpacity={0.7}>
             <Ionicons name="star-outline" size={14} color={colors.warning} />
             <Text style={styles.reorderBtnText}>
-              {language === 'sw' ? 'Kadiria' : 'Rate'}
+              {translate("customer.order.rate", language)}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -165,7 +162,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           <TouchableOpacity style={styles.reorderBtn} onPress={onReorder} activeOpacity={0.7}>
             <Ionicons name="repeat-outline" size={14} color={colors.textSecondary} />
             <Text style={styles.reorderBtnText}>
-              {language === 'sw' ? 'Agiza Tena' : 'Order again'}
+              {translate("customer.order.orderAgain", language)}
             </Text>
           </TouchableOpacity>
         ) : null}

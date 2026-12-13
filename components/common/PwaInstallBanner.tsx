@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { PwaService } from '../../services/pwa.service';
+import { translate } from '../../i18n/translate';
 
 interface PwaInstallBannerProps {
   mode?: 'customer' | 'kitchen';
@@ -35,7 +36,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
     const accepted = await PwaService.promptInstall();
     if (accepted) {
       showToast({
-        message: isSw ? 'MloHub imewekwa kwenye simu yako!' : 'MloHub installed on your device!',
+        message: translate("common.pwaInstallBanner.mlohubInstalledOnYour", isSw ? 'sw' : 'en'),
         type: 'success',
       });
     }
@@ -50,12 +51,8 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
       />
       <Text style={[styles.text, { color: colors.textPrimary }]}>
         {mode === 'kitchen'
-          ? isSw
-            ? 'Weka MloHub Jikoni (App ya skrini nzima)'
-            : 'Install for the kitchen (full-screen PWA)'
-          : isSw
-          ? 'Weka MloHub kwenye skrini yako kwa ufunguzi wa haraka'
-          : 'Install MloHub for faster ordering and alerts'}
+          ? translate("common.pwaInstallBanner.installForTheKitchen", isSw ? 'sw' : 'en')
+          : translate("common.pwaInstallBanner.installMlohubForFaster", isSw ? 'sw' : 'en')}
       </Text>
       <TouchableOpacity
         style={[styles.btn, { backgroundColor: colors.primary }]}
@@ -63,8 +60,8 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
       >
         <Text style={[styles.btnText, { color: colors.onPrimary }]}>
           {mode === 'kitchen'
-            ? isSw ? 'Weka Jikoni' : 'Install for Kitchen'
-            : isSw ? 'Weka MloHub' : 'Install MloHub'}
+            ? translate("common.pwaInstallBanner.installForKitchen", isSw ? 'sw' : 'en')
+            : translate("common.pwaInstallBanner.installMlohub", isSw ? 'sw' : 'en')}
         </Text>
       </TouchableOpacity>
       {mode === 'customer' && (

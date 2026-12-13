@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Modal, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
+import { translate } from '../../../i18n/translate';
 
 export type LiveOpsActionKind =
   | 'NUDGE_ACCEPT'
@@ -69,14 +70,14 @@ export const LiveOpsActionModal: React.FC<Props> = ({
 
   const handleSubmit = async () => {
     if (reason.trim().length < 3) {
-      setErr(isSw ? 'Andika sababu ya hatua hii (angalau herufi 3).' : 'Enter a reason for the audit log (at least 3 chars).');
+      setErr(translate("admin.liveOpsAction.enterAReasonFor", isSw ? 'sw' : 'en'));
       return;
     }
     setErr('');
     try {
       await onConfirm(reason.trim());
     } catch (e: any) {
-      setErr(e?.message || (isSw ? 'Hatua imeshindikana.' : 'Action failed.'));
+      setErr(e?.message || (translate("admin.liveOpsAction.actionFailed", isSw ? 'sw' : 'en')));
     }
   };
 
@@ -105,7 +106,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
 
           <TextInput
             style={{ borderWidth: 1, borderColor: colors.border, borderRadius: Radii.sm, padding: 10, minHeight: 68, textAlignVertical: 'top', color: colors.textPrimary, backgroundColor: colors.surface }}
-            placeholder={isSw ? 'Sababu ya kumbukumbu (AAL2)...' : 'Audit reason (requires AAL2)...'}
+            placeholder={translate("admin.liveOpsAction.auditReasonRequiresAal2", isSw ? 'sw' : 'en')}
             placeholderTextColor={colors.textMuted}
             value={reason}
             onChangeText={setReason}
@@ -121,7 +122,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
               disabled={busy}
             >
               <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textSecondary }}>
-                {isSw ? 'Ghairi' : 'Cancel'}
+                {translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -133,7 +134,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.onPrimary }}>
-                  {isSw ? 'Thibitisha' : 'Confirm'}
+                  {translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}
                 </Text>
               )}
             </TouchableOpacity>

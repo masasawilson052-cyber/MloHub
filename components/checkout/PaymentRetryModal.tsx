@@ -31,6 +31,7 @@ import {
 } from '../../constants/paymentMethods';
 import { PaymentMethodCard } from '../payments/PaymentMethodCard';
 import { generatePaymentAttemptId } from '../payments/paymentFlow';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -80,9 +81,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
     const trimmedPhone = phoneNumber.trim();
     if (!trimmedPhone) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Tafadhali weka namba ya simu ya malipo.'
-          : 'Please enter a mobile money phone number.'
+        translate("customer.paymentRetry.pleaseEnterAMobile", language)
       );
       return;
     }
@@ -90,9 +89,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
     const normalizedPhone = normalizeTanzaniaPhone(trimmedPhone);
     if (!normalizedPhone || !isValidTanzaniaPhone(trimmedPhone)) {
       setErrorMessage(
-        language === 'sw'
-          ? 'Namba ya simu si sahihi. Weka namba ya Tanzania mfano: 07XXXXXXXX au +255XXXXXXXXX.'
-          : 'Invalid phone number. Please enter a valid Tanzania phone (e.g. 07XXXXXXXX or +255XXXXXXXXX).'
+        translate("customer.paymentRetry.invalidPhoneNumberPlease", language)
       );
       return;
     }
@@ -107,9 +104,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
 
       if (isAlreadyPaid) {
         showToast(
-          language === 'sw'
-            ? 'Malipo ya agizo hili tayari yamethibitishwa.'
-            : 'This order has already been successfully paid.',
+          translate("customer.paymentRetry.thisOrderHasAlready", language),
           'info'
         );
         onClose();
@@ -135,9 +130,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
         type: 'success',
         duration: 6000,
         message:
-          language === 'sw'
-            ? `Ombi la malipo la ${formatTzs(order.totalTzs)} limetumwa kwa ${formatTanzaniaPhoneDisplay(normalizedPhone)} (${selectedMethod.displayName}).`
-            : `Payment prompt of ${formatTzs(order.totalTzs)} sent to ${formatTanzaniaPhoneDisplay(normalizedPhone)} (${selectedMethod.displayName}).`,
+          translate("customer.paymentRetry.paymentPromptOfSent", language, { v0: formatTzs(order.totalTzs), v1: formatTanzaniaPhoneDisplay(normalizedPhone), v2: selectedMethod.displayName }),
       });
       onClose();
       if (onPaymentSuccess) onPaymentSuccess();
@@ -157,7 +150,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {language === 'sw' ? 'Kamilisha Malipo' : 'Complete Order Payment'}
+                {translate("customer.paymentRetry.completeOrderPayment", language)}
               </Text>
               <Text style={styles.subtitle}>
                 #{order.orderNumber || order.id} • {order.restaurantName || 'Restaurant'}
@@ -172,14 +165,14 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
             {/* Amount Due Card */}
             <View style={styles.amountCard}>
               <Text style={styles.amountLabel}>
-                {language === 'sw' ? 'Kiasi Kinacholipwa' : 'Total Amount Due'}
+                {translate("customer.paymentRetry.totalAmountDue", language)}
               </Text>
               <Text style={styles.amountValue}>{formatTzs(order.totalTzs)}</Text>
             </View>
 
             {/* Provider Selection */}
             <Text style={styles.sectionLabel}>
-              {language === 'sw' ? 'Chagua Mtandao wa Malipo' : 'Select Mobile Money Provider'}
+              {translate("customer.paymentRetry.selectMobileMoneyProvider", language)}
             </Text>
             <View style={styles.providersList} accessibilityRole="radiogroup">
               {MOBILE_MONEY_METHODS.map((provider) => (
@@ -195,7 +188,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
 
             {/* Phone Number Input */}
             <Text style={styles.sectionLabel}>
-              {language === 'sw' ? 'Namba ya Simu ya Malipo' : 'Payment Phone Number'}
+              {translate("customer.paymentRetry.paymentPhoneNumber", language)}
             </Text>
             <View
               style={[
@@ -254,7 +247,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
                 <>
                   <Ionicons name="phone-portrait-outline" size={20} color="#FFFFFF" />
                   <Text style={styles.submitBtnText}>
-                    {language === 'sw' ? 'Tuma Ombi la Malipo' : 'Request Payment Prompt'}
+                    {translate("customer.paymentRetry.requestPaymentPrompt", language)}
                   </Text>
                 </>
               )}
@@ -266,7 +259,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
               disabled={isSubmitting}
             >
               <Text style={[styles.cancelBtnText, { color: colors.textSecondary }]}>
-                {language === 'sw' ? 'Lipa Baadaye' : 'Pay Later'}
+                {translate("customer.paymentRetry.payLater", language)}
               </Text>
             </TouchableOpacity>
           </ScrollView>

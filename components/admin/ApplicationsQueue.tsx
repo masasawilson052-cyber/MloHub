@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../utils/format';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -12,6 +13,7 @@ import { RestaurantApplication, RequestedChangeItem } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ApplicationDetail } from './ApplicationDetail';
 import { computeApplicationWaitSla } from './application-review/reviewReasons';
+import { translate } from '../../i18n/translate';
 
 type QueueFilter = 'NEW' | 'CHANGES_REQUESTED' | 'FLAGGED' | 'APPROVED' | 'REJECTED' | 'ALL';
 
@@ -97,12 +99,10 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
     <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.sm }}>
         <Text style={{ fontSize: 18, fontWeight: '800', color: colors.textPrimary }}>
-          {language === 'sw' ? 'Foleni ya Ukaguzi wa Maombi' : 'Application Review Queue'}
+          {translate("admin.applicationsQueue.applicationReviewQueue", language)}
         </Text>
         <Text style={{ fontSize: 12.5, color: colors.textSecondary, marginTop: 2 }}>
-          {language === 'sw'
-            ? 'Ya zamani zaidi kwanza • Lengo: uamuzi ndani ya siku 1 ya kazi'
-            : 'Oldest first • SLA target: decision within 1 working day'}
+          {translate("admin.applicationsQueue.oldestFirstSlaTarget", language)}
         </Text>
       </View>
 
@@ -181,7 +181,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
           <Ionicons name="search" size={16} color={colors.textMuted} />
           <TextInput
             style={{ flex: 1, fontSize: 12.5, color: colors.textPrimary, padding: 0 }}
-            placeholder={language === 'sw' ? 'Tafuta mgahawa, mmiliki, simu...' : 'Search restaurant, owner, phone...'}
+            placeholder={translate("admin.applicationsQueue.searchRestaurantOwnerPhone", language)}
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -199,7 +199,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
           <View style={{ alignItems: 'center', paddingVertical: 48, gap: 8 }}>
             <Ionicons name="documents-outline" size={44} color={colors.textMuted} />
             <Text style={{ fontSize: 15, fontWeight: '700', color: colors.textSecondary }}>
-              {language === 'sw' ? 'Hakuna maombi kwenye kichujio hiki' : 'No applications in this view'}
+              {translate("admin.applicationsQueue.noApplicationsInThis", language)}
             </Text>
           </View>
         ) : (
@@ -238,7 +238,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.dangerSoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radii.sm }}>
                       <Ionicons name="warning" size={14} color={colors.danger} />
                       <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
-                        {flagCount} {language === 'sw' ? 'alama za nakala' : 'duplicate flag(s)'}
+                        {flagCount} {translate("admin.applicationsQueue.duplicateFlagS", language)}
                       </Text>
                     </View>
                   )}
@@ -255,10 +255,10 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
 
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
                     <Text style={{ fontSize: 11, color: colors.textMuted }}>
-                      {new Date(app.submittedAt || app.createdAt).toLocaleDateString()}
+                      {formatDateOnly(app.submittedAt || app.createdAt, 'en')}
                     </Text>
                     <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
-                      {language === 'sw' ? 'Kagua →' : 'Review →'}
+                      {translate("admin.applicationsQueue.review", language)}
                     </Text>
                   </View>
                 </TouchableOpacity>

@@ -9,6 +9,7 @@ import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
 import { getUssdFallbackCode } from '../../config/mobileNetworkPrefixes';
 import { PaymentProgressIndicator } from '../payments/PaymentProgressIndicator';
 import { runtimeConfig } from '../../lib/runtimeConfig';
+import { translate } from '../../i18n/translate';
 
 export const PAYMENT_PROMPT_SECONDS = 120;
 
@@ -181,7 +182,7 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
                 <ActivityIndicator size="small" color={colors.warning} />
               ) : (
                 <Text style={[styles.secondaryActionBtnText, { color: colors.text }]}>
-                  {language === 'sw' ? '⚡ Malipo ya Majaribio (Staging)' : '⚡ Test Payment (Staging Only)'}
+                  {translate("customer.paymentWaiting.testPaymentStagingOnly", language)}
                 </Text>
               )}
             </TouchableOpacity>

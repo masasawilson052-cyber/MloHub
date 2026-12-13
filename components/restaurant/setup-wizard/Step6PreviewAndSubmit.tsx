@@ -6,6 +6,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { RestaurantEntity } from '../../../db/types';
 import { MenuItem, RestaurantLaunchReadiness } from '../../../types/domain';
 import { RestaurantHeader } from '../../restaurant-page/RestaurantHeader';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   restaurant: RestaurantEntity;
@@ -41,7 +42,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
     try {
       await onSubmitToGoLive();
     } catch (err: any) {
-      setErrMsg(err?.message || (isSw ? 'Imeshindwa kuwasilisha ombi la kuzindua.' : 'Failed to submit for launch review.'));
+      setErrMsg(err?.message || (translate("restaurant.step6PreviewAndSubmit.failedToSubmitFor", isSw ? 'sw' : 'en')));
     } finally {
       setSubmitting(false);
     }
@@ -50,22 +51,18 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
   return (
     <View style={{ gap: 14 }}>
       <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-        {isSw ? '6. Muonekano wa mteja na kuwasilisha' : '6. Customer preview & submit to go live'}
+        {translate("restaurant.step6PreviewAndSubmit.6CustomerPreviewSubmit", isSw ? 'sw' : 'en')}
       </Text>
       <Text style={{ fontSize: 13, color: colors.textSecondary }}>
         {canSubmit
-          ? isSw
-            ? 'Hivi ndivyo wateja watakavyoona mgahawa wako kwenye MloHub. Bonyeza "Wasilisha ili uanze kuuza" sasa!'
-            : 'This is exactly how customers will see your restaurant on MloHub. Tap "Submit to go live" when ready!'
-          : isSw
-          ? `Bado haujafika 100% (sasa ${pct}%). Kamilisha vipengele vilivyobaki hapa chini.`
-          : `Readiness is ${pct}%. Finish the remaining items below to unlock Submit to go live.`}
+          ? translate("restaurant.step6PreviewAndSubmit.thisIsExactlyHow", isSw ? 'sw' : 'en')
+          : translate("restaurant.step6PreviewAndSubmit.readinessIsFinishThe", isSw ? 'sw' : 'en', { v0: pct })}
       </Text>
 
       {!canSubmit && readiness?.blockers && readiness.blockers.length > 0 && (
         <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.md, padding: 12, gap: 6, borderWidth: 1, borderColor: colors.warning }}>
           <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.warning }}>
-            {isSw ? 'Vilivyobaki kufika 100%:' : 'Remaining items to reach 100%:'}
+            {translate("restaurant.step6PreviewAndSubmit.remainingItemsToReach", isSw ? 'sw' : 'en')}
           </Text>
           {readiness.blockers.map((b, i) => (
             <Text key={i} style={{ fontSize: 12, color: colors.textPrimary }}>
@@ -75,27 +72,27 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
             {!readiness.criteria?.hasCoverImage || !readiness.criteria?.hasLogo ? (
               <TouchableOpacity onPress={() => onJumpToStep('photos')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{isSw ? 'Picha →' : 'Photos →'}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.photos", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasOperatingHours ? (
               <TouchableOpacity onPress={() => onJumpToStep('hours')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{isSw ? 'Masaa →' : 'Hours →'}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.hours", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasValidMenuItem ? (
               <TouchableOpacity onPress={() => onJumpToStep('menu')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{isSw ? 'Menyu →' : 'Menu →'}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.menu", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.deliveryConfigured ? (
               <TouchableOpacity onPress={() => onJumpToStep('delivery')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{isSw ? 'Delivery →' : 'Delivery →'}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.delivery", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasPayoutConfigured ? (
               <TouchableOpacity onPress={() => onJumpToStep('payout')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{isSw ? 'Malipo →' : 'Payout →'}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.payout", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -107,7 +104,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
         <View style={{ backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="eye-outline" size={14} color={colors.textSecondary} />
           <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textSecondary }}>
-            {isSw ? 'Muonekano wa mteja (Live Preview)' : 'Customer Storefront Preview'}
+            {translate("restaurant.step6PreviewAndSubmit.customerStorefrontPreview", isSw ? 'sw' : 'en')}
           </Text>
         </View>
 
@@ -119,7 +116,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
 
         <View style={{ padding: 12, gap: 8 }}>
           <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
-            {isSw ? `Menyu (${menuItems.length} vyakula)` : `Menu (${menuItems.length} dishes)`}
+            {translate("restaurant.step6PreviewAndSubmit.menuDishes", isSw ? 'sw' : 'en', { v0: menuItems.length })}
           </Text>
           {previewDishes.map((dish) => (
             <View
@@ -167,7 +164,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
           <>
             <Ionicons name="rocket-outline" size={18} color={canSubmit ? colors.onPrimary : colors.textMuted} />
             <Text style={{ fontSize: 15, fontWeight: '800', color: canSubmit ? colors.onPrimary : colors.textMuted }}>
-              {isSw ? 'Wasilisha ili uanze kuuza' : 'Submit to go live'}
+              {translate("restaurant.step6PreviewAndSubmit.submitToGoLive", isSw ? 'sw' : 'en')}
             </Text>
           </>
         )}

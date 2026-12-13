@@ -6,6 +6,7 @@ import { getActiveBusyDelayMinutes, getBusyRemainingMinutes } from '../../../uti
 import { useTheme } from '../../../context/ThemeContext';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface KitchenTopBarProps {
   branch?: RestaurantBranch | null;
@@ -55,7 +56,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             onPress={() => (activeDelay === 10 ? onDisableBusy() : onSetBusyDelay(10))}
             disabled={busyUpdating || !branch}
             accessibilityRole="button"
-            accessibilityLabel={isSw ? 'Msongamano +10' : 'Busy +10'}
+            accessibilityLabel={translate("restaurant.kitchenTop.busy10", isSw ? 'sw' : 'en')}
             testID="kitchen-busy-10"
           >
             <Ionicons
@@ -69,7 +70,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
                 { color: activeDelay === 10 ? '#111827' : colors.textPrimary },
               ]}
             >
-              {isSw ? 'Msongamano +10' : 'Busy +10'}
+              {translate("restaurant.kitchenTop.busy10", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
 
@@ -84,7 +85,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             onPress={() => (activeDelay === 20 ? onDisableBusy() : onSetBusyDelay(20))}
             disabled={busyUpdating || !branch}
             accessibilityRole="button"
-            accessibilityLabel={isSw ? 'Msongamano +20' : 'Busy +20'}
+            accessibilityLabel={translate("restaurant.kitchenTop.busy20", isSw ? 'sw' : 'en')}
             testID="kitchen-busy-20"
           >
             <Ionicons
@@ -98,7 +99,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
                 { color: activeDelay === 20 ? '#111827' : colors.textPrimary },
               ]}
             >
-              {isSw ? 'Msongamano +20' : 'Busy +20'}
+              {translate("restaurant.kitchenTop.busy20", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
           {onOpenSoldOutToday && (
@@ -113,12 +114,12 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
               onPress={onOpenSoldOutToday}
               disabled={!branch}
               accessibilityRole="button"
-              accessibilityLabel={isSw ? 'Vimeisha leo' : 'Sold out today'}
+              accessibilityLabel={translate("restaurant.kitchenSoldOut.soldOutToday", isSw ? 'sw' : 'en')}
               testID="kitchen-sold-out-today-btn"
             >
               <Ionicons name="ban-outline" size={18} color={colors.danger} />
               <Text style={[styles.busyBtnText, { color: colors.danger }]}>
-                {isSw ? 'Vimeisha leo' : 'Sold out today'}
+                {translate("restaurant.kitchenSoldOut.soldOutToday", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
           )}
@@ -128,7 +129,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
           <View style={styles.switchRow}>
             <Ionicons name="print-outline" size={18} color={colors.textSecondary} />
             <Text style={[styles.switchLabel, { color: colors.textPrimary }]}>
-              {isSw ? 'Chapisha kiotomatiki' : 'Auto-print new orders'}
+              {translate("restaurant.kitchenTop.autoPrintNewOrders", isSw ? 'sw' : 'en')}
             </Text>
             <Switch
               value={autoPrintEnabled}
@@ -148,7 +149,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             ]}
             onPress={onToggleFullscreen}
             accessibilityRole="button"
-            accessibilityLabel={isSw ? 'Skrini nzima' : 'Full screen'}
+            accessibilityLabel={translate("restaurant.kitchenTop.fullScreen", isSw ? 'sw' : 'en')}
             testID="kitchen-fullscreen-button"
           >
             <Ionicons
@@ -163,12 +164,8 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
               ]}
             >
               {isFullscreen
-                ? isSw
-                  ? 'Ondoka skrini nzima'
-                  : 'Exit full screen'
-                : isSw
-                ? 'Skrini nzima'
-                : 'Full screen'}
+                ? translate("restaurant.kitchenTop.exitFullScreen", isSw ? 'sw' : 'en')
+                : translate("restaurant.kitchenTop.fullScreen", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -179,9 +176,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
           <View style={styles.yellowLeft}>
             <Ionicons name="warning" size={20} color="#78350F" />
             <Text style={styles.yellowText}>
-              {isSw
-                ? `Hali ya msongamano (+${activeDelay} dak)${remainingMin > 0 ? ` • inazima baada ya dak ${remainingMin}` : ''}`
-                : `Busy mode (+${activeDelay} min)${remainingMin > 0 ? ` • auto-off in ${remainingMin}m` : ''}`}
+              {translate("restaurant.kitchenTop.busyModeMin", isSw ? 'sw' : 'en', { v0: activeDelay, v1: remainingMin > 0 ? ` • inazima baada ya dak ${remainingMin}` : '', v2: remainingMin > 0 ? ` • auto-off in ${remainingMin}m` : '' })}
             </Text>
           </View>
           <TouchableOpacity
@@ -191,16 +186,14 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             accessibilityRole="button"
             testID="kitchen-busy-off"
           >
-            <Text style={styles.yellowOffText}>{isSw ? 'Zima' : 'Turn off'}</Text>
+            <Text style={styles.yellowOffText}>{translate("restaurant.kitchenTop.turnOff", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         </View>
       )}
 
       {Platform.OS === 'web' && autoPrintEnabled && (
         <Text style={[styles.webPrintHint, { color: colors.textMuted }]}>
-          {isSw
-            ? 'Kwenye kivinjari, chapisho hufungua dirisha la print. Kwa chapisho la moja kwa moja bila dirisha, tumia Chrome kiosk-printing (tazama docs/kitchen-printing.md).'
-            : 'In a normal browser, auto-print opens the print dialog for each new order. For silent printing, use Chrome kiosk-printing mode.'}
+          {translate("restaurant.kitchenTop.inANormalBrowser", isSw ? 'sw' : 'en')}
         </Text>
       )}
     </View>

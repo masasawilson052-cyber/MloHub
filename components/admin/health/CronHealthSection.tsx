@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +9,7 @@ import {
   CronSummaryTelemetry,
   OutboxHttpTelemetry,
 } from '../../../types/platformSwitches';
+import { translate } from '../../../i18n/translate';
 
 interface CronHealthSectionProps {
   crons: CronHealthItem[];
@@ -141,9 +143,9 @@ export const CronHealthSection: React.FC<CronHealthSectionProps> = ({
             </View>
             <Text style={[styles.meta, { color: colors.textSecondary }]}>
               {c.lastSuccessAt
-                ? `${isSw ? 'Ilifanikiwa mwisho' : 'Last success'}: ${new Date(c.lastSuccessAt).toLocaleString()}`
+                ? `${translate("admin.cronHealth.lastSuccess", isSw ? 'sw' : 'en')}: ${formatDateTime(c.lastSuccessAt, 'en')}`
                 : t('adminHealthCronNever')}
-              {c.missedRuns > 0 ? ` • ${isSw ? 'Imekosa' : 'Missed'}: ${c.missedRuns}` : ''}
+              {c.missedRuns > 0 ? ` • ${translate("admin.cronHealth.missed", isSw ? 'sw' : 'en')}: ${c.missedRuns}` : ''}
             </Text>
             {c.lastError ? (
               <Text style={[styles.err, { color: colors.danger }]} numberOfLines={2}>

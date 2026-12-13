@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -16,6 +17,7 @@ import {
   AdminOrderSummaryRow,
 } from '../../repositories/adminLiveOps.repository';
 import { OrderPiiDetailModal } from './live-ops/OrderPiiDetailModal';
+import { translate } from '../../i18n/translate';
 
 interface OrdersMonitorProps {
   language?: 'en' | 'sw';
@@ -52,7 +54,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
         setHasMore(res.hasMore);
         setNextCursor(res.nextCursor);
       } catch (e: any) {
-        setError(e?.message || (isSw ? 'Imeshindwa kupakia oda.' : 'Failed to load orders.'));
+        setError(e?.message || (translate("admin.ordersMonitor.failedToLoadOrders", isSw ? 'sw' : 'en')));
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -78,12 +80,10 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
       {/* Header */}
       <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>
         <Text style={{ fontSize: 18, fontWeight: '800', color: colors.textPrimary }}>
-          {isSw ? 'Utafutaji wa Oda Zote' : 'Orders Directory & Search'}
+          {translate("admin.ordersMonitor.ordersDirectorySearch", isSw ? 'sw' : 'en')}
         </Text>
         <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
-          {isSw
-            ? 'Tafuta oda zote kwa namba ya oda, jina la mgahawa au namba ya simu ya mteja.'
-            : 'Paginated server search across all orders by order number, restaurant, or customer phone.'}
+          {translate("admin.ordersMonitor.paginatedServerSearchAcross", isSw ? 'sw' : 'en')}
         </Text>
       </View>
 
@@ -94,7 +94,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
             <Ionicons name="search" size={16} color={colors.textMuted} />
             <TextInput
               style={{ flex: 1, paddingVertical: 9, color: colors.textPrimary, fontSize: 13 }}
-              placeholder={isSw ? 'Namba ya oda (MLO-...) au simu (+255...)' : 'Order # (MLO-...) or customer phone (+255...)'}
+              placeholder={translate("admin.ordersMonitor.orderMloOrCustomer", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={searchInput}
               onChangeText={setSearchInput}
@@ -117,7 +117,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
             onPress={() => setActiveSearch(searchInput.trim())}
           >
             <Text style={{ color: colors.onPrimary, fontSize: 12.5, fontWeight: '800' }}>
-              {isSw ? 'Tafuta' : 'Search'}
+              {translate("admin.ordersMonitor.search", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -161,7 +161,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
           <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
             <Ionicons name="receipt-outline" size={32} color={colors.textMuted} />
             <Text style={{ marginTop: 8, fontSize: 14, fontWeight: '700', color: colors.textPrimary }}>
-              {isSw ? 'Hakuna oda zilizopatikana' : 'No matching orders found'}
+              {translate("admin.ordersMonitor.noMatchingOrdersFound", isSw ? 'sw' : 'en')}
             </Text>
           </View>
         ) : (
@@ -188,7 +188,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                   </Text>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
                     <Text style={{ fontSize: 11.5, color: colors.textMuted }}>
-                      {ord.diningOption} • {ord.paymentStatus} • {new Date(ord.createdAt).toLocaleString()}
+                      {ord.diningOption} • {ord.paymentStatus} • {formatDateTime(ord.createdAt, 'en')}
                     </Text>
                     <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
                       {formatTzs(ord.totalTzs)}
@@ -208,7 +208,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
                   <Text style={{ fontSize: 13, fontWeight: '800', color: colors.primary }}>
-                    {isSw ? 'Pakia oda zaidi →' : 'Load older orders →'}
+                    {translate("admin.ordersMonitor.loadOlderOrders", isSw ? 'sw' : 'en')}
                   </Text>
                 )}
               </TouchableOpacity>

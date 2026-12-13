@@ -6,6 +6,7 @@ import { MoneyControlRepository } from '../../../repositories/moneyControl.repos
 import { formatTzs } from '../../../config/platformFees';
 import type { AdminPaymentQueueSnapshot, PaymentQueueDecision } from '../../../types/moneyControl';
 import { MoneyActionModal } from './MoneyActionModal';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   language: 'en' | 'sw';
@@ -94,24 +95,24 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
     <View style={styles.wrap}>
       <View style={styles.topRow}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {isSw ? 'Foleni ya Malipo Yaliyokwama (> dakika 10) na Kesi za Ukaguzi' : 'Stuck Payments (> 10 min) & Payment Review Cases'}
+          {translate("admin.paymentQueue.stuckPayments10Min", isSw ? 'sw' : 'en')}
         </Text>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border }]} onPress={loadQueue}>
           <Ionicons name="refresh" size={14} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{isSw ? 'Sasisha' : 'Refresh'}</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
-        {isSw ? `Malipo PENDING > dk 10 (${queue?.pendingPayments.length ?? 0})` : `PENDING > 10 min (${queue?.pendingPayments.length ?? 0})`}
+        {translate("admin.paymentQueue.pending10Min", isSw ? 'sw' : 'en', { v0: queue?.pendingPayments.length ?? 0 })}
       </Text>
 
       {(queue?.pendingPayments || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>
-            {isSw ? 'Hakuna malipo yaliyokwama.' : 'No stuck pending payments.'}
+            {translate("admin.paymentQueue.noStuckPendingPayments", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       ) : (
@@ -142,7 +143,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                   {checkingId === p.id ? (
                     <ActivityIndicator size="small" color="#FFF" />
                   ) : (
-                    <Text style={styles.btnTextLight}>{isSw ? 'Angalia Selcom sasa' : 'Check with Selcom now'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.checkWithSelcomNow", isSw ? 'sw' : 'en')}</Text>
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -152,11 +153,11 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                     setActiveDecision({
                       paymentId: p.id,
                       decision: 'MARK_FAILED',
-                      title: isSw ? 'Weka Malipo Imeshindikana' : 'Mark Payment Failed',
+                      title: translate("admin.paymentQueue.markPaymentFailed", isSw ? 'sw' : 'en'),
                     });
                   }}
                 >
-                  <Text style={styles.btnTextLight}>{isSw ? 'Weka Imeshindikana' : 'Mark failed'}</Text>
+                  <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.markFailed", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 {!p.orderId ? (
                   <TouchableOpacity
@@ -166,11 +167,11 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                       setActiveDecision({
                         paymentId: p.id,
                         decision: 'ATTACH_TO_ORDER',
-                        title: isSw ? 'Unganisha na Oda' : 'Attach to Order',
+                        title: translate("admin.paymentQueue.attachToOrder", isSw ? 'sw' : 'en'),
                       });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Unganisha na oda' : 'Attach to order'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.attachToOrder2", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -180,13 +181,13 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
       )}
 
       <Text style={[styles.sectionTitle, { color: colors.textSecondary, marginTop: 8 }]}>
-        {isSw ? `Kesi za Ukaguzi wa Malipo (${queue?.reviewCases.length ?? 0})` : `Payment Review Cases (${queue?.reviewCases.length ?? 0})`}
+        {translate("admin.paymentQueue.paymentReviewCases", isSw ? 'sw' : 'en', { v0: queue?.reviewCases.length ?? 0 })}
       </Text>
 
       {(queue?.reviewCases || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>
-            {isSw ? 'Hakuna kesi zilizo wazi.' : 'No open payment review cases.'}
+            {translate("admin.paymentQueue.noOpenPaymentReview", isSw ? 'sw' : 'en')}
           </Text>
         </View>
       ) : (
@@ -215,7 +216,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                     disabled={checkingId === c.paymentId}
                     onPress={() => handleCheckSelcom(c.paymentId)}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Angalia Selcom sasa' : 'Check with Selcom now'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.checkWithSelcomNow", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity
@@ -226,11 +227,11 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                       paymentId: c.paymentId,
                       reviewCaseId: c.id,
                       decision: 'ATTACH_TO_ORDER',
-                      title: isSw ? 'Unganisha na Oda' : 'Attach to Order',
+                      title: translate("admin.paymentQueue.attachToOrder", isSw ? 'sw' : 'en'),
                     });
                   }}
                 >
-                  <Text style={styles.btnTextLight}>{isSw ? 'Unganisha na oda' : 'Attach to order'}</Text>
+                  <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.attachToOrder2", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
                 {c.paymentStatus === 'SUCCESS' ? (
                   <TouchableOpacity
@@ -241,11 +242,11 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                         paymentId: c.paymentId,
                         reviewCaseId: c.id,
                         decision: 'REFUND_DUPLICATE',
-                        title: isSw ? 'Rejesha Malipo Mara Mbili' : 'Refund Duplicate Payment',
+                        title: translate("admin.paymentQueue.refundDuplicatePayment", isSw ? 'sw' : 'en'),
                       });
                     }}
                   >
-                    <Text style={styles.btnTextLight}>{isSw ? 'Rejesha nakala' : 'Refund duplicate'}</Text>
+                    <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.refundDuplicate", isSw ? 'sw' : 'en')}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>

@@ -14,6 +14,7 @@ import { OtpApi } from '../../services/api/OtpApi';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -100,12 +101,10 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           </View>
 
           <Text style={styles.title}>
-            {language === 'sw' ? 'Thibitisha Namba ya Simu' : 'Verify Phone Number'}
+            {translate("customer.otpVerification.verifyPhoneNumber", language)}
           </Text>
           <Text style={styles.subtitle}>
-            {language === 'sw'
-              ? 'Weka msimbo wa tarakimu 6 uliotumwa kupitia ujumbe mfupi (SMS).'
-              : 'Enter the 6-digit code sent to your phone via SMS.'}
+            {translate("customer.otpVerification.enterThe6Digit", language)}
           </Text>
 
           {/* OTP Input Component */}

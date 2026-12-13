@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SupportTicketForm } from './SupportTicketForm';
+import { translate } from '../../i18n/translate';
 
 interface SupportTicketModalProps {
   visible: boolean;
@@ -30,7 +31,7 @@ export const SupportTicketModal: React.FC<SupportTicketModalProps> = ({
         <View style={[styles.sheet, { backgroundColor: colors.card }]}>
           <View style={[styles.header, { borderBottomColor: colors.divider }]}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {isSw ? 'Msaada wa MloHub' : 'MloHub Support'}
+              {translate("common.supportTicket.mlohubSupport", isSw ? 'sw' : 'en')}
             </Text>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textPrimary} />

@@ -18,6 +18,7 @@ import { ServiceCity, ServiceArea, CustomerSavedAddress } from '../types/domain'
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
+import { translate } from '../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -141,12 +142,10 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>
-                {language === 'sw' ? 'Chagua Eneo Lako' : 'Select Delivery Location'}
+                {translate("customer.location.selectDeliveryLocation", language)}
               </Text>
               <Text style={styles.subtitle}>
-                {language === 'sw'
-                  ? 'Gundua migahawa halisi iliyo wazi na huduma za uwasilishaji'
-                  : 'Discover real open restaurants and delivery services'}
+                {translate("customer.location.discoverRealOpenRestaurants", language)}
               </Text>
             </View>
             <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
@@ -171,12 +170,12 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.deviceBtnTitle}>
-                  {language === 'sw' ? 'Tumia Mahali Nilipo Sasa' : 'Use Current Device Location'}
+                  {translate("customer.location.useCurrentDeviceLocation", language)}
                 </Text>
                 <Text style={styles.deviceBtnSub}>
                   {location.source === 'DEVICE' && location.latitude
-                    ? (language === 'sw' ? 'GPS imewashwa kwa ukaribu wa migahawa' : 'GPS active for true nearby restaurants')
-                    : (language === 'sw' ? 'Bofya kutambua eneo lako kwa usahihi' : 'Tap to detect coordinates with your permission')}
+                    ? (translate("customer.location.gpsActiveForTrue", language))
+                    : (translate("customer.location.tapToDetectCoordinates", language))}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -192,7 +191,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             {savedAddresses.length > 0 && (
               <View style={styles.section}>
                 <Text style={styles.sectionHeader}>
-                  {language === 'sw' ? 'Anwani Zilizohifadhiwa' : 'Saved Addresses'}
+                  {translate("customer.location.savedAddresses", language)}
                 </Text>
                 {savedAddresses.map((addr) => {
                   const isCurrent = location.savedAddressId === addr.id;
@@ -233,7 +232,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             {/* Service Cities Section */}
             <View style={styles.section}>
               <Text style={styles.sectionHeader}>
-                {language === 'sw' ? 'Miji Inayohudumiwa' : 'Service Cities'}
+                {translate("customer.location.serviceCities", language)}
               </Text>
               <View style={styles.cityGrid}>
                 {cities.map((city) => {
@@ -256,7 +255,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                       </Text>
                       <View style={[styles.cityBadge, isLive ? styles.cityBadgeLive : styles.cityBadgeSoon]}>
                         <Text style={[styles.cityBadgeText, isLive ? styles.cityBadgeTextLive : styles.cityBadgeTextSoon]}>
-                          {isLive ? (language === 'sw' ? 'Inafanya Kazi' : 'Available') : (language === 'sw' ? 'Hivi Karibuni' : 'Coming Soon')}
+                          {isLive ? (translate("customer.location.available", language)) : (translate("customer.location.comingSoon", language))}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -269,13 +268,13 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             {selectedCity && (
               <View style={styles.section}>
                 <Text style={styles.sectionHeader}>
-                  {language === 'sw' ? `Maeneo ya ${selectedCity.name}` : `${selectedCity.name} Areas`}
+                  {translate("customer.location.areas", language, { v0: selectedCity.name })}
                 </Text>
                 {loading ? (
                   <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
                 ) : areas.length === 0 ? (
                   <Text style={styles.emptyAreaText}>
-                    {language === 'sw' ? 'Hakuna maeneo maalum yaliyopatikana.' : 'No active service zones found.'}
+                    {translate("customer.location.noActiveServiceZones", language)}
                   </Text>
                 ) : (
                   <View style={styles.areasGrid}>

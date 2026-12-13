@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
   View,
@@ -25,6 +26,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './custom-meals/customMealStyles';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -49,9 +51,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
   const [quotedDeliveryFee, setQuotedDeliveryFee] = useState('3000');
   const [quotedPrepMins, setQuotedPrepMins] = useState('35');
   const [quotedMessage, setQuotedMessage] = useState(
-    language === 'sw'
-      ? 'Tunaweza kukuandalia chakula hiki kikiwa moto na viungo halisi.'
-      : 'We can prepare this fresh for you with authentic spices.'
+    translate("restaurant.customMealQuotes.weCanPrepareThis", language)
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,7 +70,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
 
     if (isNaN(priceNum) || priceNum <= 0) {
       showToast({
-        message: language === 'sw' ? 'Tafadhali weka bei halali ya ofa.' : 'Please enter a valid quoted price.',
+        message: translate("restaurant.customMealQuotes.pleaseEnterAValid", language),
         type: 'warning',
       });
       return;
@@ -99,9 +99,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
         <View>
           <Text style={styles.title}>{t('portalCustomMeals')}</Text>
           <Text style={styles.sub}>
-            {language === 'sw'
-              ? 'Kagua maombi maalum ya wateja na tuma ofa yako ya bei.'
-              : 'Review customer dietary requests, budgets, and submit custom pricing.'}
+            {translate("restaurant.customMealQuotes.reviewCustomerDietaryRequests", language)}
           </Text>
         </View>
       </View>
@@ -147,7 +145,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
               {/* Action Buttons */}
               <View style={styles.cardFooter}>
                 <Text style={styles.timeText}>
-                  {new Date(req.createdAt).toLocaleDateString()}
+                  {formatDateOnly(req.createdAt, 'en')}
                 </Text>
 
                 <View style={styles.actionsGroup}>

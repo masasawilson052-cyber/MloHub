@@ -7,6 +7,7 @@ import {
   PlatformAnnouncementsRepository,
   PlatformAnnouncement,
 } from '../../../repositories/platformAnnouncements.repository';
+import { translate } from '../../../i18n/translate';
 
 export const AnnouncementsTab: React.FC = () => {
   const { colors } = useTheme();
@@ -42,7 +43,7 @@ export const AnnouncementsTab: React.FC = () => {
   const handlePublish = async () => {
     if (!titleEn.trim() || !bodyEn.trim()) {
       showToast({
-        message: isSw ? 'Weka kichwa na ujumbe kwanza.' : 'Please enter title and message body.',
+        message: translate("admin.announcements.pleaseEnterTitleAnd", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -84,27 +85,27 @@ export const AnnouncementsTab: React.FC = () => {
     <View style={styles.wrap}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
         <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {isSw ? 'Tangazo Jipya' : 'New Platform Announcement'}
+          {translate("admin.announcements.newPlatformAnnouncement", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
           style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
           value={titleEn}
           onChangeText={setTitleEn}
-          placeholder={isSw ? 'Kichwa (EN)' : 'Title (EN)'}
+          placeholder={translate("admin.announcements.titleEn", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.inputPlaceholder}
         />
         <TextInput
           style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
           value={titleSw}
           onChangeText={setTitleSw}
-          placeholder={isSw ? 'Kichwa (SW)' : 'Title (SW optional)'}
+          placeholder={translate("admin.announcements.titleSwOptional", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.inputPlaceholder}
         />
         <TextInput
           style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
           value={bodyEn}
           onChangeText={setBodyEn}
-          placeholder={isSw ? 'Ujumbe (EN)' : 'Message (EN)'}
+          placeholder={translate("admin.announcements.messageEn", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.inputPlaceholder}
           multiline
         />
@@ -112,7 +113,7 @@ export const AnnouncementsTab: React.FC = () => {
           style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
           value={bodySw}
           onChangeText={setBodySw}
-          placeholder={isSw ? 'Ujumbe (SW)' : 'Message (SW optional)'}
+          placeholder={translate("admin.announcements.messageSwOptional", isSw ? 'sw' : 'en')}
           placeholderTextColor={colors.inputPlaceholder}
           multiline
         />
@@ -137,7 +138,7 @@ export const AnnouncementsTab: React.FC = () => {
           ))}
         </View>
         <TouchableOpacity disabled={sending} style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handlePublish}>
-          <Text style={styles.btnText}>{sending ? '...' : isSw ? 'Tuma Tangazo' : 'Publish Broadcast'}</Text>
+          <Text style={styles.btnText}>{sending ? '...' : translate("admin.announcements.publishBroadcast", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -153,7 +154,7 @@ export const AnnouncementsTab: React.FC = () => {
               {ann.isActive && (
                 <TouchableOpacity onPress={() => handleDeactivate(ann.id)}>
                   <Text style={{ color: colors.danger, fontSize: 12, fontWeight: '800' }}>
-                    {isSw ? 'Zima' : 'Deactivate'}
+                    {translate("admin.announcements.deactivate", isSw ? 'sw' : 'en')}
                   </Text>
                 </TouchableOpacity>
               )}

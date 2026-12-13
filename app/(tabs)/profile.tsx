@@ -36,6 +36,7 @@ import { authStorage } from '../../lib/authStorage';
 import { isCustomerOnlyApp } from '../../lib/appVariant';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -155,9 +156,7 @@ export default function ProfileScreen() {
           showToast(emailErr.message, 'warning');
         } else {
           showToast(
-            language === 'sw'
-              ? 'Barua pepe ya uthibitisho imetumwa kwa anwani yako mpya.'
-              : 'A verification email has been sent to confirm your new email address.',
+            translate("customer.profile.aVerificationEmailHas", language),
             'info'
           );
         }
@@ -166,12 +165,12 @@ export default function ProfileScreen() {
       }
 
       showToast(
-        language === 'sw' ? 'Taarifa za akaunti zimehifadhiwa.' : 'Your account information has been saved.',
+        translate("customer.profile.yourAccountInformationHas", language),
         'success'
       );
     } catch (err: any) {
       showToast(
-        err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi taarifa.' : 'Failed to update account information.'),
+        err?.message || (translate("customer.profile.failedToUpdateAccount", language)),
         'error'
       );
     }
@@ -192,12 +191,12 @@ export default function ProfileScreen() {
         });
       }
       showToast(
-        language === 'sw' ? 'Mapendeleo ya chakula yamehifadhiwa.' : 'Your dietary preferences have been updated.',
+        translate("customer.profile.yourDietaryPreferencesHave", language),
         'success'
       );
     } catch (err: any) {
       showToast(
-        err?.message || (language === 'sw' ? 'Imeshindikana kuhifadhi mapendeleo.' : 'Failed to update preferences.'),
+        err?.message || (translate("customer.profile.failedToUpdatePreferences", language)),
         'error'
       );
     }
@@ -216,7 +215,7 @@ export default function ProfileScreen() {
     } catch (err: any) {
       console.error('[Profile] Sign out error:', err);
       showToast(
-        err?.message || (language === 'sw' ? 'Imeshindikana kuondoka.' : 'Failed to sign out.'),
+        err?.message || (translate("customer.profile.failedToSignOut", language)),
         'error'
       );
     } finally {
@@ -354,12 +353,10 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
-                {language === 'sw' ? 'Historia ya Malipo' : 'Payment History & Receipts'}
+                {translate("customer.profile.paymentHistoryReceipts", language)}
               </Text>
               <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-                {language === 'sw'
-                  ? 'Miamala ya simu na stakabadhi'
-                  : 'Mobile money records and receipts'}
+                {translate("customer.profile.mobileMoneyRecordsAnd", language)}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -399,7 +396,7 @@ export default function ProfileScreen() {
                 Language / Lugha
               </Text>
               <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-                {language === 'sw' ? 'Kiswahili' : 'English'}
+                {translate("customer.profile.english", language)}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -586,7 +583,7 @@ export default function ProfileScreen() {
               style={{ marginRight: 8 }}
             />
             <Text style={[styles.logoutBtnText, { color: colors.primary }]}>
-              {language === 'sw' ? 'Ingia au Fungua Akaunti' : 'Sign In or Register'}
+              {translate("customer.profile.signInOrRegister", language)}
             </Text>
           </TouchableOpacity>
         ) : (
@@ -610,7 +607,7 @@ export default function ProfileScreen() {
               style={{ marginRight: 8 }}
             />
             <Text style={[styles.logoutBtnText, { color: colors.danger }]}>
-              {language === 'sw' ? 'Ondoka Kwenye Akaunti' : 'Sign Out'}
+              {translate("customer.profile.signOut", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -630,14 +627,12 @@ export default function ProfileScreen() {
 
       <ConfirmSheet
         visible={isLogoutConfirmOpen}
-        title={language === 'sw' ? 'Ondoka kwenye Akaunti' : 'Sign Out'}
+        title={translate("customer.profile.signOut2", language)}
         message={
-          language === 'sw'
-            ? 'Je, una uhakika unataka kuondoka kwenye MloHub?'
-            : 'Are you sure you want to sign out of MloHub?'
+          translate("customer.profile.areYouSureYou", language)
         }
-        confirmLabel={language === 'sw' ? 'Ndio, Ondoka' : 'Sign Out'}
-        cancelLabel={language === 'sw' ? 'Hapana' : 'Cancel'}
+        confirmLabel={translate("customer.profile.signOut3", language)}
+        cancelLabel={translate("customer.profile.cancel", language)}
         confirmVariant="danger"
         isLoading={isLoggingOut}
         onConfirm={handleConfirmLogout}

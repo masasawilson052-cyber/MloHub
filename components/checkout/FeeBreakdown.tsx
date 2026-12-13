@@ -14,6 +14,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { formatTzs } from '../../utils/formatters';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
+import { translate } from '../../i18n/translate';
 
 export interface FeeBreakdownProps {
   foodSubtotalTzs?: number;
@@ -63,9 +64,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
   const minTzs = feeRules.serviceFeeMinTzs.toLocaleString();
   const maxTzs = feeRules.serviceFeeMaxTzs.toLocaleString();
 
-  const serviceFeeExplanation = language === 'sw'
-    ? `${servicePct}% (kiwango cha chini TZS ${minTzs}, cha juu TZS ${maxTzs}). Husaidia kuendesha MloHub: malipo, huduma na usalama.`
-    : `${servicePct}% (min TZS ${minTzs}, max TZS ${maxTzs}). Helps keep MloHub running: payments, support and safety.`;
+  const serviceFeeExplanation = translate("customer.feeBreakdown.minTzsMaxTzs", language, { v0: servicePct, v1: minTzs, v2: maxTzs });
 
   const isDelivery = fulfillmentType === 'Delivery';
   const showDeliveryRow = !hideDeliveryFee && isDelivery;
@@ -99,7 +98,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
                 : t('deliveryFeeAtCheckout')
               : typeof deliveryFeeTzs === 'number'
               ? deliveryFeeTzs === 0
-                ? (language === 'sw' ? 'Bure' : 'Free')
+                ? (translate("customer.feeBreakdown.free", language))
                 : formatTzs(deliveryFeeTzs)
               : t('deliveryFeeAtCheckout')}
           </Text>
@@ -193,7 +192,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
               accessibilityRole="button"
             >
               <Text style={[styles.modalCloseText, { color: colors.onPrimary }]}>
-                {language === 'sw' ? 'Nimeelewa' : 'Got it'}
+                {translate("customer.feeBreakdown.gotIt", language)}
               </Text>
             </TouchableOpacity>
           </View>

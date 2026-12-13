@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface OrderAcceptCountdownProps {
   acceptByAt?: string;
@@ -34,12 +35,8 @@ export const OrderAcceptCountdown: React.FC<OrderAcceptCountdownProps> = ({
 
   const label =
     remainingSec === 0
-      ? isSw
-        ? 'Muda wa kukubali umeisha'
-        : 'Accept deadline passed'
-      : isSw
-      ? `Kubali ndani ya ${timer}`
-      : `Accept within ${timer}`;
+      ? translate("restaurant.orderAcceptCountdown.acceptDeadlinePassed", isSw ? 'sw' : 'en')
+      : translate("restaurant.orderAcceptCountdown.acceptWithin", isSw ? 'sw' : 'en', { v0: timer });
 
   return (
     <View

@@ -12,6 +12,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { OpenShopDishRow } from './OpenShopPricesStep';
+import { translate } from '../../../i18n/translate';
 
 interface OpenShopSoldOutStepProps {
   dishes: OpenShopDishRow[];
@@ -42,9 +43,7 @@ export const OpenShopSoldOutStep: React.FC<OpenShopSoldOutStepProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.hint}>
-        {language === 'sw'
-          ? 'Weka alama kwenye vyakula ambavyo havipatikani leo. Vitarudi vyenyewe kesho saa ya kufungua.'
-          : 'Tick dishes that aren’t available today. They will come back automatically at your next opening time.'}
+        {translate("restaurant.openShopSoldOutStep.tickDishesThatAren", language)}
       </Text>
 
       {errorMessage && (
@@ -75,9 +74,7 @@ export const OpenShopSoldOutStep: React.FC<OpenShopSoldOutStepProps> = ({
                 </Text>
                 <Text style={styles.subText}>
                   {isTicked
-                    ? language === 'sw'
-                      ? 'Imeisha leo (itarudi kesho)'
-                      : 'Sold out today (returns tomorrow)'
+                    ? translate("restaurant.openShopSoldOutStep.soldOutTodayReturns", language)
                     : `TZS ${dish.currentPriceTzs.toLocaleString()}`}
                 </Text>
               </View>
@@ -93,7 +90,7 @@ export const OpenShopSoldOutStep: React.FC<OpenShopSoldOutStepProps> = ({
           disabled={isSaving}
           accessibilityRole="button"
         >
-          <Text style={styles.backBtnText}>{language === 'sw' ? 'Rudi' : 'Back'}</Text>
+          <Text style={styles.backBtnText}>{translate("restaurant.openShopPortionsStep.back", language)}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.primaryBtn, isSaving && styles.btnDisabled]}
@@ -108,12 +105,8 @@ export const OpenShopSoldOutStep: React.FC<OpenShopSoldOutStepProps> = ({
           ) : (
             <Text style={styles.primaryBtnText}>
               {count > 0
-                ? language === 'sw'
-                  ? `Endelea (${count} vimeisha)`
-                  : `Continue (${count} sold out)`
-                : language === 'sw'
-                ? 'Vyote vinapatikana ->'
-                : 'All available ->'}
+                ? translate("restaurant.openShopSoldOutStep.continueSoldOut", language, { v0: count })
+                : translate("restaurant.openShopSoldOutStep.allAvailable", language)}
             </Text>
           )}
         </TouchableOpacity>

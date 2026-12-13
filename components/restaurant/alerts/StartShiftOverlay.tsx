@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface StartShiftOverlayProps {
   visible: boolean;
@@ -59,25 +60,23 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
           {!isConfirmingSound ? (
             <>
               <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {isSw ? 'Anza zamu ya jikoni' : 'Start your kitchen shift'}
+                {translate("restaurant.startShiftOverlay.startYourKitchenShift", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                {isSw
-                  ? 'Bonyeza kitufe hapa chini ili kuwasha sauti kubwa ya maagizo mapya na kuweka skrini wazi wakati wote wa zamu.'
-                  : 'Tap the button below to unlock loud new-order alerts, voice announcements, and keep the screen awake during your shift.'}
+                {translate("restaurant.startShiftOverlay.tapTheButtonBelow", isSw ? 'sw' : 'en')}
               </Text>
 
               <View style={[styles.checklist, { backgroundColor: colors.surfaceMuted }]}>
                 <View style={styles.checkRow}>
                   <Ionicons name="volume-high-outline" size={18} color={colors.primary} />
                   <Text style={[styles.checkText, { color: colors.textPrimary }]}>
-                    {isSw ? 'Kengele na sauti kila sekunde 10 kwa agizo jipya' : 'Chime and voice every 10s until opened'}
+                    {translate("restaurant.startShiftOverlay.chimeAndVoiceEvery", isSw ? 'sw' : 'en')}
                   </Text>
                 </View>
                 <View style={styles.checkRow}>
                   <Ionicons name="sunny-outline" size={18} color={colors.primary} />
                   <Text style={[styles.checkText, { color: colors.textPrimary }]}>
-                    {isSw ? 'Skrini inabaki wazi ili usikose agizo' : 'Screen stays awake so orders are never missed'}
+                    {translate("restaurant.startShiftOverlay.screenStaysAwakeSo", isSw ? 'sw' : 'en')}
                   </Text>
                 </View>
               </View>
@@ -87,22 +86,20 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
                 onPress={onStartShift}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel={isSw ? 'Anza zamu' : 'Start shift'}
+                accessibilityLabel={translate("restaurant.startShiftOverlay.startShift", isSw ? 'sw' : 'en')}
                 testID="start-shift-button"
               >
                 <Ionicons name="play-circle" size={24} color="#FFFFFF" />
-                <Text style={styles.primaryBtnText}>{isSw ? 'Anza zamu' : 'Start shift'}</Text>
+                <Text style={styles.primaryBtnText}>{translate("restaurant.startShiftOverlay.startShift", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
               <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {isSw ? 'Unasikia sauti hii?' : 'Can you hear this?'}
+                {translate("restaurant.startShiftOverlay.canYouHearThis", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                {isSw
-                  ? 'Tumepiga kengele ya majaribio. Hakikisha sauti ya kifaa iko juu na haijawekwa kwenye kimya.'
-                  : 'We just played a test chime. Make sure your device volume is turned up and not on silent.'}
+                {translate("restaurant.startShiftOverlay.weJustPlayedA", isSw ? 'sw' : 'en')}
               </Text>
 
               <TouchableOpacity
@@ -110,12 +107,12 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
                 onPress={onConfirmHeard}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel={isSw ? 'Ndiyo, nasikia' : 'Yes, I heard it'}
+                accessibilityLabel={translate("restaurant.startShiftOverlay.yesIHeardIt", isSw ? 'sw' : 'en')}
                 testID="confirm-shift-sound-button"
               >
                 <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
                 <Text style={styles.primaryBtnText}>
-                  {isSw ? 'Ndiyo, nasikia' : 'Yes, I heard it'}
+                  {translate("restaurant.startShiftOverlay.yesIHeardIt", isSw ? 'sw' : 'en')}
                 </Text>
               </TouchableOpacity>
 
@@ -127,12 +124,12 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
                 onPress={onReplayTestSound}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel={isSw ? 'Jaribu sauti tena' : 'Test sound again'}
+                accessibilityLabel={translate("restaurant.startShiftOverlay.testSoundAgain", isSw ? 'sw' : 'en')}
                 testID="replay-test-sound-button"
               >
                 <Ionicons name="refresh" size={18} color={colors.textPrimary} />
                 <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>
-                  {isSw ? 'Jaribu sauti tena' : 'Test sound again'}
+                  {translate("restaurant.startShiftOverlay.testSoundAgain", isSw ? 'sw' : 'en')}
                 </Text>
               </TouchableOpacity>
             </>

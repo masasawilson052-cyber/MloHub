@@ -13,6 +13,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { PlatformSettingsRepository } from '../../../repositories/platformSettings.repository';
 import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
+import { translate } from '../../../i18n/translate';
 
 export const OperationalPolicyForm: React.FC = () => {
   const { colors } = useTheme();
@@ -67,9 +68,7 @@ export const OperationalPolicyForm: React.FC = () => {
     const s = parseInt(staleDays, 10);
     if (!(f > 0 && r > f && s > r)) {
       showToast({
-        message: isSw
-          ? 'Mipaka lazima iwe: 0 < Mpya < Hivi Karibuni < Kongwe.'
-          : 'Thresholds must satisfy: 0 < Fresh < Recent < Stale.',
+        message: translate("admin.operationalPolicyForm.thresholdsMustSatisfy0", isSw ? 'sw' : 'en'),
         type: 'error',
       });
       return;
@@ -123,13 +122,13 @@ export const OperationalPolicyForm: React.FC = () => {
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>
-        {isSw ? 'Usasishaji wa Menyu na Mawasiliano' : 'Catalog Freshness & Support Policy'}
+        {translate("admin.operationalPolicyForm.catalogFreshnessSupportPolicy", isSw ? 'sw' : 'en')}
       </Text>
 
       <View style={styles.row3}>
         <View style={styles.col}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
-            {isSw ? 'Siku Mpya' : 'Fresh (days)'}
+            {translate("admin.operationalPolicyForm.freshDays", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -140,7 +139,7 @@ export const OperationalPolicyForm: React.FC = () => {
         </View>
         <View style={styles.col}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
-            {isSw ? 'Hivi Karibuni' : 'Recent (days)'}
+            {translate("admin.operationalPolicyForm.recentDays", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -151,7 +150,7 @@ export const OperationalPolicyForm: React.FC = () => {
         </View>
         <View style={styles.col}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>
-            {isSw ? 'Kongwe' : 'Stale (days)'}
+            {translate("admin.operationalPolicyForm.staleDays", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
             style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -163,18 +162,18 @@ export const OperationalPolicyForm: React.FC = () => {
       </View>
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Simu ya Msaada' : 'Support Phone'}
+        {translate("admin.operationalPolicyForm.supportPhone", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
         value={supportPhone}
         onChangeText={setSupportPhone}
-        placeholder={isSw ? 'Acha wazi kutumia fomu ya ujumbe' : 'Leave blank to use in-app ticket form'}
+        placeholder={translate("admin.operationalPolicyForm.leaveBlankToUse", isSw ? 'sw' : 'en')}
         placeholderTextColor={colors.inputPlaceholder}
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'WhatsApp ya Msaada' : 'Support WhatsApp'}
+        {translate("admin.operationalPolicyForm.supportWhatsapp", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -185,7 +184,7 @@ export const OperationalPolicyForm: React.FC = () => {
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Barua Pepe ya Msaada' : 'Support Email'}
+        {translate("admin.operationalPolicyForm.supportEmail", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -194,7 +193,7 @@ export const OperationalPolicyForm: React.FC = () => {
       />
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>
-        {isSw ? 'Saa za Kazi' : 'Support Hours'}
+        {translate("admin.operationalPolicyForm.supportHours", isSw ? 'sw' : 'en')}
       </Text>
       <TextInput
         style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
@@ -204,7 +203,7 @@ export const OperationalPolicyForm: React.FC = () => {
 
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>
-          {isSw ? 'Usajili wa Wateja Wazi' : 'Customer Registration Open'}
+          {translate("admin.operationalPolicyForm.customerRegistrationOpen", isSw ? 'sw' : 'en')}
         </Text>
         <Switch value={custRegEnabled} onValueChange={setCustRegEnabled} />
       </View>

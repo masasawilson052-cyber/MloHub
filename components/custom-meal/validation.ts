@@ -1,4 +1,5 @@
 import { CustomMealFormErrors } from './types';
+import { translate } from '../../i18n/translate';
 
 export const MIN_BUDGET_TZS = 5000;
 
@@ -10,17 +11,13 @@ export function validateStep1(
 
   if (!draft.dishTitle || !draft.dishTitle.trim()) {
     errors.dishTitle =
-      language === 'sw'
-        ? 'Tafadhali taja chakula unachotaka kuandaliwa.'
-        : 'Please specify what dish you would like prepared.';
+      translate("customer.validation.pleaseSpecifyWhatDish", language);
   }
 
   const servingsNum = parseInt(String(draft.servings || '').replace(/[^0-9]/g, ''), 10) || 0;
   if (servingsNum < 1) {
     errors.servings =
-      language === 'sw'
-        ? 'Tafadhali ingiza idadi ya watu (angalau 1).'
-        : 'Please enter number of servings (at least 1).';
+      translate("customer.validation.pleaseEnterNumberOf", language);
   }
 
   return {
@@ -37,18 +34,14 @@ export function validateStep2(
 
   if (!draft.customerArea || !draft.customerArea.trim()) {
     errors.customerArea =
-      language === 'sw'
-        ? 'Tafadhali ingiza eneo lako (mf. Mikocheni B, Mtaa wa Chuo).'
-        : 'Please enter your neighborhood area (e.g. Mikocheni B, Mtaa wa Chuo).';
+      translate("customer.validation.pleaseEnterYourNeighborhood", language);
   }
 
   if (draft.exactPhone !== undefined && draft.exactPhone !== null) {
     const cleanPhone = String(draft.exactPhone).replace(/[^0-9]/g, '');
     if (cleanPhone.length > 0 && cleanPhone.length < 9) {
       errors.exactPhone =
-        language === 'sw'
-          ? 'Tafadhali weka namba sahihi ya simu.'
-          : 'Please enter a valid phone number.';
+        translate("customer.validation.pleaseEnterAValid", language);
     }
   }
 
@@ -74,22 +67,16 @@ export function validateStep3(
   if (bType === 'FIXED') {
     if (minVal < MIN_BUDGET_TZS) {
       errors.budgetTzs =
-        language === 'sw'
-          ? `Bajeti ya kudumu lazima iwe angalau TZS ${MIN_BUDGET_TZS.toLocaleString()}.`
-          : `Fixed budget must be at least TZS ${MIN_BUDGET_TZS.toLocaleString()}.`;
+        translate("customer.validation.fixedBudgetMustBe", language, { v0: MIN_BUDGET_TZS.toLocaleString() });
     }
   } else if (bType === 'RANGE') {
     if (minVal < MIN_BUDGET_TZS) {
       errors.budgetTzs =
-        language === 'sw'
-          ? `Kiwango cha chini lazima kiwe angalau TZS ${MIN_BUDGET_TZS.toLocaleString()}.`
-          : `Minimum budget must be at least TZS ${MIN_BUDGET_TZS.toLocaleString()}.`;
+        translate("customer.validation.minimumBudgetMustBe", language, { v0: MIN_BUDGET_TZS.toLocaleString() });
     }
     if (maxVal < minVal) {
       errors.budgetMaxTzs =
-        language === 'sw'
-          ? 'Kiwango cha juu hakiwezi kuwa chini ya kiwango cha chini.'
-          : 'Maximum budget cannot be less than minimum budget.';
+        translate("customer.validation.maximumBudgetCannotBe", language);
     }
   }
 

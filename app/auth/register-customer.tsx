@@ -19,6 +19,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
 import { PhoneAuthFlow, PhoneAuthStep } from '../../components/auth/PhoneAuthFlow';
 import { Button } from '../../components/ui/Button';
+import { translate } from '../../i18n/translate';
 
 export default function RegisterCustomerScreen() {
   const router = useRouter();
@@ -65,7 +66,7 @@ export default function RegisterCustomerScreen() {
           accessibilityLabel={t('changeLanguage')}
         >
           <Ionicons name="globe-outline" size={16} color={colors.text} />
-          <Text style={styles.langBtnText}>{language === 'sw' ? 'SW' : 'EN'}</Text>
+          <Text style={styles.langBtnText}>{translate("customer.registercustomer.en", language)}</Text>
         </TouchableOpacity>
       </View>
 

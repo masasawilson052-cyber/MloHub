@@ -8,6 +8,7 @@ import { GoogleMapView } from '../../GoogleMapView';
 import { computeApplicationWaitSla } from './reviewReasons';
 import { normalizeTanzaniaPhone } from '../../../services/RestaurantSignupOtpService';
 import { useLanguage } from '../../../context/LanguageContext';
+import { translate } from '../../../i18n/translate';
 
 export function isApplicationPhoneVerified(app: Pick<RestaurantApplication, 'ownerPhone' | 'phoneVerifiedAt' | 'verifiedPhone'>): boolean {
   if (!app.phoneVerifiedAt || !app.verifiedPhone || !app.ownerPhone) return false;
@@ -80,7 +81,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
       {/* Card 1: Owner */}
       <View style={cardStyle}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={labelStyle}>{language === 'sw' ? '1. Mmiliki' : '1. Owner'}</Text>
+          <Text style={labelStyle}>{translate("admin.reviewOverviewCards.1Owner", language)}</Text>
           <View style={{ backgroundColor: slaBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
             <Text style={{ fontSize: 11, fontWeight: '800', color: slaColor }}>
               {language === 'sw' ? sla.labelSw : sla.labelEn}
@@ -125,7 +126,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
 
       {/* Card 2: Restaurant */}
       <View style={cardStyle}>
-        <Text style={labelStyle}>{language === 'sw' ? '2. Mgahawa' : '2. Restaurant'}</Text>
+        <Text style={labelStyle}>{translate("admin.reviewOverviewCards.2Restaurant", language)}</Text>
         <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }}>
           {application.businessName || '—'}
         </Text>
@@ -158,7 +159,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
       {/* Card 3: Location + Photo GPS Distances */}
       <View style={cardStyle}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={labelStyle}>{language === 'sw' ? '3. Eneo na GPS ya Picha' : '3. Location & Photo GPS'}</Text>
+          <Text style={labelStyle}>{translate("admin.reviewOverviewCards.3LocationPhotoGps", language)}</Text>
           {hasPin && (
             <TouchableOpacity
               onPress={() =>
@@ -168,7 +169,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
               }
             >
               <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
-                {language === 'sw' ? 'Fungua Ramani →' : 'Open Maps →'}
+                {translate("admin.reviewOverviewCards.openMaps", language)}
               </Text>
             </TouchableOpacity>
           )}

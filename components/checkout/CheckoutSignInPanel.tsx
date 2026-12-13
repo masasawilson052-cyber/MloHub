@@ -15,6 +15,7 @@ import { normalizeTanzaniaPhone, isValidTanzaniaPhone } from '../../utils/phone'
 import { createCheckoutSignInStyles } from './checkoutSignInStyles';
 import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
 import { PhoneAuthFlow } from '../auth/PhoneAuthFlow';
+import { translate } from '../../i18n/translate';
 
 export interface CheckoutSignInPanelProps {
   colors: ThemeColors;
@@ -195,7 +196,7 @@ export const CheckoutSignInPanel: React.FC<CheckoutSignInPanelProps> = ({
           <Text style={styles.label}>{t('fullNameLabel')}</Text>
           <TextInput
             style={styles.input}
-            placeholder={language === 'sw' ? 'mfano: Frank Mlaki' : 'e.g. Frank Mlaki'}
+            placeholder={translate("customer.checkoutSignIn.eGFrankMlaki", language)}
             placeholderTextColor={colors.inputPlaceholder}
             value={fullName}
             onChangeText={setFullName}

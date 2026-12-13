@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeColors } from '../../../theme/palettes';
 import { SettingsStyles } from './settingsStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: SettingsStyles;
@@ -40,12 +41,10 @@ export const SettingsMediaSection: React.FC<Props> = ({
       <Ionicons name="images-outline" size={20} color={colors.primary} />
       <View>
         <Text style={styles.sectionTitle}>
-          {language === 'sw' ? 'Picha na Nembo ya Mgahawa' : 'Restaurant Branding & Media'}
+          {translate("restaurant.settingsMedia.restaurantBrandingMedia", language)}
         </Text>
         <Text style={styles.sectionSub}>
-          {language === 'sw'
-            ? 'Pakia nembo, picha ya juu (cover), na picha za eneo la chakula (gallery)'
-            : 'Upload official logo, cover banner, and food spot gallery photos'}
+          {translate("restaurant.settingsMedia.uploadOfficialLogoCover", language)}
         </Text>
       </View>
     </View>
@@ -53,7 +52,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
     <View style={styles.mediaRow}>
       <View style={styles.mediaCol}>
         <Text style={styles.inputLabel}>
-          {language === 'sw' ? 'Nembo ya Mgahawa (Logo)' : 'Restaurant Logo (1:1)'}
+          {translate("restaurant.settingsMedia.restaurantLogo11", language)}
         </Text>
         <View style={styles.logoBox}>
           {logoUrl ? (
@@ -68,7 +67,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
           <TouchableOpacity style={styles.mediaSmallBtn} onPress={onUploadLogo} disabled={uploadingTarget !== null}>
             <Ionicons name="cloud-upload-outline" size={14} color={colors.primary} />
             <Text style={styles.mediaSmallBtnText}>
-              {logoUrl ? (language === 'sw' ? 'Badilisha' : 'Replace') : (language === 'sw' ? 'Weka Nembo' : 'Upload')}
+              {logoUrl ? (translate("restaurant.earningsPayouts.replace", language)) : (translate("restaurant.settingsMedia.upload", language))}
             </Text>
           </TouchableOpacity>
           {logoUrl ? (
@@ -85,7 +84,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
 
       <View style={[styles.mediaCol, { flex: 1.5 }]}>
         <Text style={styles.inputLabel}>
-          {language === 'sw' ? 'Picha ya Juu (Cover Banner 16:9)' : 'Cover Banner (16:9)'}
+          {translate("restaurant.settingsMedia.coverBanner169", language)}
         </Text>
         <View style={styles.coverBox}>
           {coverImageUrl ? (
@@ -100,7 +99,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
           <TouchableOpacity style={styles.mediaSmallBtn} onPress={onUploadCover} disabled={uploadingTarget !== null}>
             <Ionicons name="cloud-upload-outline" size={14} color={colors.primary} />
             <Text style={styles.mediaSmallBtnText}>
-              {coverImageUrl ? (language === 'sw' ? 'Badilisha' : 'Replace') : (language === 'sw' ? 'Weka Cover' : 'Upload')}
+              {coverImageUrl ? (translate("restaurant.earningsPayouts.replace", language)) : (translate("restaurant.settingsMedia.upload2", language))}
             </Text>
           </TouchableOpacity>
           {coverImageUrl ? (
@@ -120,16 +119,16 @@ export const SettingsMediaSection: React.FC<Props> = ({
       <View style={styles.galleryHeaderRow}>
         <View>
           <Text style={styles.inputLabel}>
-            {language === 'sw' ? 'Picha za Mgahawa & Chakula' : 'Food Spot Gallery Photos'}
+            {translate("restaurant.settingsMedia.foodSpotGalleryPhotos", language)}
           </Text>
           <Text style={styles.galleryCountText}>
-            {foodSpotPhotos.length} / 12 {language === 'sw' ? 'picha' : 'photos'}
+            {foodSpotPhotos.length} / 12 {translate("restaurant.settingsMedia.photos", language)}
           </Text>
         </View>
         {foodSpotPhotos.length < 12 && (
           <TouchableOpacity style={styles.addPhotoBtn} onPress={onAddGalleryPhoto} disabled={uploadingTarget !== null}>
             <Ionicons name="add-circle-outline" size={16} color={colors.onPrimary} />
-            <Text style={styles.addPhotoBtnText}>{language === 'sw' ? 'Ongeza Picha' : 'Add Photo'}</Text>
+            <Text style={styles.addPhotoBtnText}>{translate("restaurant.settingsMedia.addPhoto", language)}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -151,7 +150,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
           <View style={styles.emptyGalleryBox}>
             <Ionicons name="images-outline" size={28} color={colors.textMuted} />
             <Text style={styles.emptyGalleryText}>
-              {language === 'sw' ? 'Bado hakuna picha za ziada za mgahawa' : 'No additional spot photos uploaded yet'}
+              {translate("restaurant.settingsMedia.noAdditionalSpotPhotos", language)}
             </Text>
           </View>
         )}
@@ -162,7 +161,7 @@ export const SettingsMediaSection: React.FC<Props> = ({
       <View style={styles.uploadIndicatorRow}>
         <ActivityIndicator size="small" color={colors.primary} />
         <Text style={styles.uploadIndicatorText}>
-          {language === 'sw' ? 'Inapakia picha kwenye wingu...' : 'Uploading image to cloud storage...'}
+          {translate("restaurant.menuItemEditor.uploadingImageToCloud", language)}
         </Text>
       </View>
     )}

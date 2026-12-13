@@ -26,6 +26,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage, formatItemCount } from '../../context/LanguageContext';
 import { formatTzs } from '../../config/platformFees';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 

@@ -8,6 +8,7 @@ import {
   LiveOpsProblemType,
 } from '../../../repositories/adminLiveOps.repository';
 import { PendingLiveOpsAction } from './LiveOpsActionModal';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   problem: LiveOpsProblem;
@@ -42,7 +43,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
   const durationText =
     problem.minutes >= 60
       ? `${Math.floor(problem.minutes / 60)}h ${problem.minutes % 60}m`
-      : `${problem.minutes} ${isSw ? 'dak' : 'min'}`;
+      : `${problem.minutes} ${translate("admin.liveOpsProblem.min", isSw ? 'sw' : 'en')}`;
 
   return (
     <View
@@ -94,7 +95,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
         >
           <Ionicons name="eye-outline" size={13} color={colors.textPrimary} />
           <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textPrimary }}>
-            {isSw ? 'Fungua Oda' : 'Open Order'}
+            {translate("admin.liveOpsProblem.openOrder", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
 
@@ -105,7 +106,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           >
             <Ionicons name="call-outline" size={13} color={colors.primary} />
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
-              {isSw ? 'Piga Mgahawa' : 'Call Restaurant'}
+              {translate("admin.liveOpsProblem.callRestaurant", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -125,7 +126,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           >
             <Ionicons name="notifications-outline" size={13} color={colors.info} />
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.info }}>
-              {isSw ? 'Kumbusha Kukubali' : 'Please Accept'}
+              {translate("admin.liveOpsProblem.pleaseAccept", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         )}
@@ -145,7 +146,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           >
             <Ionicons name="pause-circle-outline" size={13} color={colors.warning} />
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.warning }}>
-              {isSw ? 'Simamisha Tawi' : 'Pause Branch'}
+              {translate("admin.liveOpsProblem.pauseBranch", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -165,7 +166,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           >
             <Ionicons name="checkmark-circle-outline" size={13} color={colors.success} />
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.success }}>
-              {isSw ? 'Limetatuliwa' : 'Mark Handled'}
+              {translate("admin.liveOpsProblem.markHandled", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -185,7 +186,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           >
             <Ionicons name="close-circle-outline" size={13} color={colors.danger} />
             <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.danger }}>
-              {isSw ? 'Ghairi & Rejesha' : 'Cancel & Refund'}
+              {translate("admin.liveOpsProblem.cancelRefund", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
         )}

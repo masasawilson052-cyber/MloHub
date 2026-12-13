@@ -16,6 +16,7 @@ import { AdminOverviewRepository } from '../../repositories/adminOverview.reposi
 import { AdminOverviewMetrics } from '../../types/admin';
 import { OverviewMetricsGrid } from './overview/OverviewMetricsGrid';
 import { AttentionItem, OverviewAttentionSection } from './overview/OverviewAttentionSection';
+import { translate } from '../../i18n/translate';
 
 export type { AttentionItem };
 
@@ -75,10 +76,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       computedAttention.unshift({
         id: 'att-open-incidents',
         severity: 'CRITICAL',
-        title: isSw ? 'Matukio ya Dharura Yaliyo Wazi' : 'Open Platform Incidents',
-        description: isSw
-          ? 'Swichi ya dharura imewashwa. Kagua kwenye Mipangilio au Live.'
-          : 'One or more emergency switches are active.',
+        title: translate("admin.adminOver.openPlatformIncidents", isSw ? 'sw' : 'en'),
+        description: translate("admin.adminOver.oneOrMoreEmergency", isSw ? 'sw' : 'en'),
         targetTab: 'SETTINGS',
         count: metrics.openIncidentsCount,
       });
@@ -88,7 +87,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
         id: 'att-apps',
         severity: 'HIGH',
         title: t('adminOverviewKpiPendingApps'),
-        description: isSw ? 'Maombi ya migahawa yanasubiri kukaguliwa.' : 'Restaurant applications awaiting review.',
+        description: translate("admin.adminOver.restaurantApplicationsAwaitingReview", isSw ? 'sw' : 'en'),
         targetTab: 'APPLICATIONS',
         count: metrics.pendingApplications,
       });
@@ -97,8 +96,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       computedAttention.push({
         id: 'att-refunds',
         severity: 'HIGH',
-        title: isSw ? 'Marejesho Yanayosubiri' : 'Pending Refunds',
-        description: isSw ? 'Maombi ya marejesho ya wateja yanahitaji uamuzi.' : 'Customer refund requests awaiting action.',
+        title: translate("admin.adminOver.pendingRefunds", isSw ? 'sw' : 'en'),
+        description: translate("admin.adminOver.customerRefundRequestsAwaiting", isSw ? 'sw' : 'en'),
         targetTab: 'REFUNDS',
         count: metrics.pendingRefunds,
       });
@@ -107,8 +106,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       computedAttention.push({
         id: 'att-stale-pay',
         severity: 'HIGH',
-        title: isSw ? 'Malipo Yaliyokwama' : 'Stale Payments',
-        description: isSw ? 'Malipo yanasubiri uthibitisho zaidi ya dakika 15.' : 'Payments pending over 15 minutes.',
+        title: translate("admin.adminOver.stalePayments", isSw ? 'sw' : 'en'),
+        description: translate("admin.adminOver.paymentsPendingOver15", isSw ? 'sw' : 'en'),
         targetTab: 'PAYMENTS',
         count: metrics.stalePayments,
       });

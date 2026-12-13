@@ -5,6 +5,7 @@ import { Order } from '../../../types/domain';
 import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
+import { translate } from '../../../i18n/translate';
 
 export interface NewOrderAlertBannerProps {
   unacknowledgedCount: number;
@@ -75,12 +76,8 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
   });
 
   const muteLabel = isMuted
-    ? isSw
-      ? `Kimya ${formatAlertDurationMmSs(muteRemainingSeconds)}`
-      : `Muted ${formatAlertDurationMmSs(muteRemainingSeconds)}`
-    : isSw
-    ? 'Nyamazisha dak 2'
-    : 'Mute 2 minutes';
+    ? translate("restaurant.newOrderAlertBanner.muted", isSw ? 'sw' : 'en', { v0: formatAlertDurationMmSs(muteRemainingSeconds) })
+    : translate("restaurant.newOrderAlertBanner.mute2Minutes", isSw ? 'sw' : 'en');
 
   return (
     <View style={styles.banner} accessibilityRole="alert" testID="new-order-alert-banner">
@@ -93,9 +90,7 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
             {headline}
           </Text>
           <Text style={styles.subline} numberOfLines={1}>
-            {isSw
-              ? `#${oldestOrder.orderNumber} • TZS ${oldestOrder.totalTzs.toLocaleString()}`
-              : `#${oldestOrder.orderNumber} • TZS ${oldestOrder.totalTzs.toLocaleString()}`}
+            {translate("restaurant.newOrderAlertBanner.tzs", isSw ? 'sw' : 'en', { v0: oldestOrder.orderNumber, v1: oldestOrder.totalTzs.toLocaleString() })}
           </Text>
         </View>
       </View>
@@ -106,10 +101,10 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
           onPress={() => onOpenOrder(oldestOrder)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          accessibilityLabel={isSw ? 'Fungua agizo' : 'Open order'}
+          accessibilityLabel={translate("restaurant.newOrderAlertBanner.openOrder", isSw ? 'sw' : 'en')}
           testID="open-new-order-button"
         >
-          <Text style={styles.openBtnText}>{isSw ? 'Fungua agizo' : 'Open order'}</Text>
+          <Text style={styles.openBtnText}>{translate("restaurant.newOrderAlertBanner.openOrder", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

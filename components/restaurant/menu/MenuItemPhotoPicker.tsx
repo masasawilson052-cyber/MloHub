@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeColors } from '../../../theme/palettes';
 import { MenuItemEditorStyles } from './menuItemEditorStyles';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   previewUri: string | null;
@@ -27,7 +28,7 @@ export const MenuItemPhotoPicker: React.FC<Props> = ({
 }) => (
   <View style={styles.fieldContainer}>
     <Text style={styles.fieldLabel}>
-      {language === 'sw' ? 'Picha ya Chakula' : 'Dish Photo'}
+      {translate("restaurant.menuItemPhotoPicker.dishPhoto", language)}
     </Text>
 
     {previewUri ? (
@@ -37,7 +38,7 @@ export const MenuItemPhotoPicker: React.FC<Props> = ({
           <TouchableOpacity style={styles.photoActionBtn} onPress={onPickPhoto} disabled={isSaving}>
             <Ionicons name="camera-outline" size={16} color={colors.textPrimary} />
             <Text style={styles.photoActionText}>
-              {language === 'sw' ? 'Badilisha Picha' : 'Replace Photo'}
+              {translate("restaurant.menuItemPhotoPicker.replacePhoto", language)}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -47,7 +48,7 @@ export const MenuItemPhotoPicker: React.FC<Props> = ({
           >
             <Ionicons name="trash-outline" size={16} color={colors.danger} />
             <Text style={[styles.photoActionText, { color: colors.danger }]}>
-              {language === 'sw' ? 'Ondoa Picha' : 'Remove Photo'}
+              {translate("restaurant.menuItemPhotoPicker.removePhoto", language)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -58,14 +59,12 @@ export const MenuItemPhotoPicker: React.FC<Props> = ({
           <Ionicons name="image-outline" size={28} color={colors.textMuted} />
         </View>
         <Text style={styles.photoPlaceholderText}>
-          {language === 'sw'
-            ? 'Hakuna picha iliyochaguliwa (itafananishwa na alama ya sahani)'
-            : 'No photo selected (neutral dish icon will display)'}
+          {translate("restaurant.menuItemPhotoPicker.noPhotoSelectedNeutral", language)}
         </Text>
         <TouchableOpacity style={styles.photoSelectBtn} onPress={onPickPhoto} disabled={isSaving}>
           <Ionicons name="cloud-upload-outline" size={18} color={colors.onPrimary} />
           <Text style={styles.photoSelectBtnText}>
-            {language === 'sw' ? 'Chagua Picha' : 'Select Photo'}
+            {translate("restaurant.menuItemPhotoPicker.selectPhoto", language)}
           </Text>
         </TouchableOpacity>
       </View>

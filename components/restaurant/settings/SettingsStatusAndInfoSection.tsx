@@ -6,6 +6,7 @@ import { SettingsStyles } from './settingsStyles';
 import { OperatingOverride } from '../RestaurantSettings';
 import { useLanguage } from '../../../context/LanguageContext';
 import { formatBuildStampLine, getBuildInfo } from '../../../lib/buildInfo';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   styles: SettingsStyles;
@@ -117,7 +118,7 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
             <>
               <Ionicons name="checkmark-done" size={16} color={colors.onPrimary} />
               <Text style={styles.saveInfoBtnText}>
-                {language === 'sw' ? 'Hifadhi Taarifa za Mgahawa' : 'Save Restaurant Info'}
+                {translate("restaurant.settingsStatusAndInfo.saveRestaurantInfo", language)}
               </Text>
             </>
           )}

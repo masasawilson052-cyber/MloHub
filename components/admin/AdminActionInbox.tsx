@@ -1,3 +1,4 @@
+import { formatTimeOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
   View,
@@ -234,7 +235,7 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
                         <Text style={[styles.kindTagText, { color: colors.textMuted }]}>{item.kind}</Text>
                       </View>
                       <Text style={[styles.timeText, { color: colors.textMuted }]}>
-                        {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {formatTimeOnly(item.createdAt, 'en')}
                       </Text>
                     </View>
 

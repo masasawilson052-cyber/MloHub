@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
+import { translate } from '../../../i18n/translate';
 
 export interface PriceConfirmationReminderBarProps {
   visible: boolean;
@@ -29,12 +30,8 @@ export const PriceConfirmationReminderBar: React.FC<PriceConfirmationReminderBar
 
   const subtitle =
     daysAgo != null && Number.isFinite(daysAgo)
-      ? language === 'sw'
-        ? `Bei zilikaguliwa mwisho siku ${daysAgo} zilizopita.`
-        : `Last confirmed ${daysAgo} days ago.`
-      : language === 'sw'
-      ? 'Bei hazijawahi kuthibitishwa bado.'
-      : 'Prices have not been confirmed yet.';
+      ? translate("restaurant.priceConfirmationRemin.lastConfirmedDaysAgo", language, { v0: daysAgo })
+      : translate("restaurant.priceConfirmationRemin.pricesHaveNotBeen", language);
 
   return (
     <View style={styles.bar} accessibilityRole="alert">
@@ -42,7 +39,7 @@ export const PriceConfirmationReminderBar: React.FC<PriceConfirmationReminderBar
         <Ionicons name="pricetag" size={18} color={colors.warning} />
         <View style={styles.textWrap}>
           <Text style={styles.title}>
-            {language === 'sw' ? 'Tafadhali thibitisha bei zako' : 'Please confirm your prices'}
+            {translate("restaurant.priceConfirmationRemin.pleaseConfirmYourPrices", language)}
           </Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
@@ -54,7 +51,7 @@ export const PriceConfirmationReminderBar: React.FC<PriceConfirmationReminderBar
         accessibilityRole="button"
       >
         <Text style={styles.actionBtnText}>
-          {language === 'sw' ? 'Thibitisha' : 'Confirm prices'}
+          {translate("restaurant.priceConfirmationRemin.confirmPrices", language)}
         </Text>
       </TouchableOpacity>
     </View>

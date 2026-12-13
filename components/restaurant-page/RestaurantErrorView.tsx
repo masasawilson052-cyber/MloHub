@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
+import { translate } from '../../i18n/translate';
 
 let colors: ThemeColors = lightColors;
 
@@ -48,14 +49,12 @@ export const RestaurantErrorView: React.FC<RestaurantErrorViewProps> = ({
         </View>
 
         <Text style={styles.title}>
-          {language === 'sw' ? 'Mkahawa Haujapatikana' : 'Restaurant Unavailable'}
+          {translate("customer.restaurantError.restaurantUnavailable", language)}
         </Text>
 
         <Text style={styles.message}>
           {message ||
-            (language === 'sw'
-              ? 'Mkahawa unaoutafuta haupo au haupatikani kwa wateja kwa sasa.'
-              : 'The restaurant you are looking for does not exist or is currently unavailable.')}
+            (translate("customer.restaurantError.theRestaurantYouAre", language))}
         </Text>
 
         <View style={styles.actionsRow}>
@@ -82,10 +81,10 @@ export const RestaurantErrorView: React.FC<RestaurantErrorViewProps> = ({
             onPress={() => router.back()}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel={language === 'sw' ? 'Rudi Nyuma' : 'Go Back'}
+            accessibilityLabel={translate("customer.restaurantError.goBack", language)}
           >
             <Text style={styles.backToHomeText}>
-              {language === 'sw' ? 'Rudi Nyuma' : 'Go Back'}
+              {translate("customer.restaurantError.goBack", language)}
             </Text>
           </TouchableOpacity>
         </View>

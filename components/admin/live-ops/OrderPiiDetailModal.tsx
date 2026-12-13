@@ -7,6 +7,7 @@ import {
   AdminLiveOpsRepository,
   AdminOrderPiiDetail,
 } from '../../../repositories/adminLiveOps.repository';
+import { translate } from '../../../i18n/translate';
 
 interface Props {
   orderId: string | null;
@@ -58,10 +59,10 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View>
               <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
-                {detail ? `#${detail.orderNumber}` : isSw ? 'Maelezo ya Oda' : 'Order Details'}
+                {detail ? `#${detail.orderNumber}` : translate("admin.orderPiiDetail.orderDetails", isSw ? 'sw' : 'en')}
               </Text>
               <Text style={{ fontSize: 11, color: colors.info, fontWeight: '700' }}>
-                {isSw ? '🔒 Mtazamo huu wa taarifa za mteja umerekodiwa' : '🔒 PII view logged to audit_logs'}
+                {translate("admin.orderPiiDetail.piiViewLoggedTo", isSw ? 'sw' : 'en')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
@@ -78,7 +79,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
               <>
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
                   <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
-                    {isSw ? 'MTEJA (IMEREKODIWA)' : 'CUSTOMER (AUDIT LOGGED)'}
+                    {translate("admin.orderPiiDetail.customerAuditLogged", isSw ? 'sw' : 'en')}
                   </Text>
                   <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
                     {detail.customerName || '—'}
@@ -99,7 +100,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
 
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
                   <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
-                    {isSw ? 'MGAHAWA NA HALI' : 'RESTAURANT & STATUS'}
+                    {translate("admin.orderPiiDetail.restaurantStatus", isSw ? 'sw' : 'en')}
                   </Text>
                   <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
                     {detail.restaurantName} {detail.branchName ? `• ${detail.branchName}` : ''}
@@ -123,7 +124,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
 
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 6 }}>
                   <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
-                    {isSw ? 'VYAKULA' : 'ITEMS'} (TZS {detail.totalTzs.toLocaleString()})
+                    {translate("admin.orderPiiDetail.items", isSw ? 'sw' : 'en')} (TZS {detail.totalTzs.toLocaleString()})
                   </Text>
                   {detail.items.map((it) => (
                     <View key={it.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -140,7 +141,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
                 {detail.issues.length > 0 && (
                   <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
                     <Text style={{ fontSize: 11, fontWeight: '800', color: colors.danger }}>
-                      {isSw ? 'MATATIZO YA ODA' : 'ORDER ISSUES'}
+                      {translate("admin.orderPiiDetail.orderIssues", isSw ? 'sw' : 'en')}
                     </Text>
                     {detail.issues.map((iss) => (
                       <Text key={iss.id} style={{ fontSize: 12, color: colors.textPrimary }}>
@@ -153,7 +154,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
                 {detail.refunds.length > 0 && (
                   <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
                     <Text style={{ fontSize: 11, fontWeight: '800', color: colors.warning }}>
-                      {isSw ? 'MAREJESHO' : 'REFUNDS'}
+                      {translate("admin.orderPiiDetail.refunds", isSw ? 'sw' : 'en')}
                     </Text>
                     {detail.refunds.map((rr) => (
                       <Text key={rr.id} style={{ fontSize: 12, color: colors.textPrimary }}>

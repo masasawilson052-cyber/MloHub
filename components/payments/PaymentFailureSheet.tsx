@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ClassifiedPaymentFailure } from './paymentFlow';
+import { translate } from '../../i18n/translate';
 
 export interface PaymentFailureSheetProps {
   failure: ClassifiedPaymentFailure;
@@ -25,20 +26,12 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
 
   const title =
     failure.code === 'INSUFFICIENT_FUNDS'
-      ? language === 'sw'
-        ? 'Salio Halitoshi'
-        : 'Insufficient Balance'
+      ? translate("customer.paymentFailure.insufficientBalance", language)
       : failure.code === 'CUSTOMER_CANCELLED'
-      ? language === 'sw'
-        ? 'Malipo Yameghairiwa'
-        : 'Payment Declined'
+      ? translate("customer.paymentFailure.paymentDeclined", language)
       : failure.code === 'EXPIRED'
-      ? language === 'sw'
-        ? 'Muda Umekwisha'
-        : 'Payment Timed Out'
-      : language === 'sw'
-      ? 'Malipo Hayajakamilika'
-      : 'Payment Unsuccessful';
+      ? translate("customer.paymentFailure.paymentTimedOut", language)
+      : translate("customer.paymentFailure.paymentUnsuccessful", language);
 
   const message = language === 'sw' ? failure.messageSw : failure.messageEn;
   const suggestedAction =
@@ -101,7 +94,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
           >
             <Ionicons name="refresh" size={18} color="#FFFFFF" />
             <Text style={styles.primaryBtnText}>
-              {language === 'sw' ? 'Jaribu Tena' : 'Try Again'}
+              {translate("customer.paymentFailure.tryAgain", language)}
             </Text>
           </TouchableOpacity>
         )}
@@ -119,7 +112,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
         >
           <Ionicons name="wallet-outline" size={18} color={colors.text} />
           <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
-            {language === 'sw' ? 'Chagua Njia Nyingine' : 'Choose Another Method'}
+            {translate("customer.paymentFailure.chooseAnotherMethod", language)}
           </Text>
         </TouchableOpacity>
 
@@ -129,7 +122,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
           activeOpacity={0.6}
         >
           <Text style={[styles.cancelBtnText, { color: colors.textMuted }]}>
-            {language === 'sw' ? 'Ghairi Malipo' : 'Cancel Payment'}
+            {translate("customer.paymentFailure.cancelPayment", language)}
           </Text>
         </TouchableOpacity>
       </View>
