@@ -359,12 +359,12 @@ BEGIN
             (v_batch_1, 'ORDER_SETTLEMENT', 10000, TRUE, 'p40_settle_b1', v_mid_day),
             (v_batch_2, 'REFUND_ADJUSTMENT', 2000, TRUE, 'p40_settle_b2', v_mid_day);
 
-        INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at)
+        INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at, idempotency_key)
         VALUES
-            (v_batch_1, 'PAYMENT_COLLECTION',       'ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day),
-            (v_batch_1, 'RESTAURANT_PAYABLE_CREDIT','ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day),
-            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'DEBIT',  'RESTAURANT_PAYABLE',  v_mid_day),
-            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'CREDIT', 'REFUND_PAYABLE',      v_mid_day);
+            (v_batch_1, 'PAYMENT_COLLECTION',       'ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day, 'p40_le_1a'),
+            (v_batch_1, 'RESTAURANT_PAYABLE_CREDIT','ORDER', v_order_1, v_rest_a, 'TZS', 10000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day, 'p40_le_1b'),
+            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'DEBIT',  'RESTAURANT_PAYABLE',  v_mid_day, 'p40_le_2a'),
+            (v_batch_2, 'REFUND_REVERSAL',          'ORDER', v_order_1, v_rest_a, 'TZS', 2000,  'CREDIT', 'REFUND_PAYABLE',      v_mid_day, 'p40_le_2b');
     END;
 
     -- 6a. authenticated refused on run_daily_merchant_settlements_job
@@ -430,10 +430,10 @@ BEGIN
         INSERT INTO public.financial_posting_batches (id, batch_type, total_amount_tzs, is_balanced, idempotency_key, created_at)
         VALUES (v_batch_b, 'ORDER_SETTLEMENT', 12000, TRUE, 'p40_settle_b3', v_mid_day);
 
-        INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at)
+        INSERT INTO public.financial_ledger_entries (batch_id, entry_type, entity_type, entity_id, restaurant_id, currency, amount_tzs, direction, account_type, occurred_at, idempotency_key)
         VALUES
-            (v_batch_b, 'PAYMENT_COLLECTION',        'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day),
-            (v_batch_b, 'RESTAURANT_PAYABLE_CREDIT', 'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day);
+            (v_batch_b, 'PAYMENT_COLLECTION',        'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'DEBIT',  'PROVIDER_RECEIVABLE', v_mid_day, 'p40_le_3a'),
+            (v_batch_b, 'RESTAURANT_PAYABLE_CREDIT', 'ORDER', v_order_2, v_rest_b, 'TZS', 12000, 'CREDIT', 'RESTAURANT_PAYABLE',  v_mid_day, 'p40_le_3b');
     END;
 
     SET LOCAL ROLE anon;
