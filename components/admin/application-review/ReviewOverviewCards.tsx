@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { pickLocalized } from '../../../i18n/translate';
 import React from 'react';
 import { View, Text, Linking, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,7 +71,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
   } as const;
 
   const labelStyle = {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800' as const,
     color: colors.textSecondary,
     textTransform: 'uppercase' as const,
@@ -83,17 +85,17 @@ export const ReviewOverviewCards: React.FC<Props> = ({
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={labelStyle}>{translate("admin.reviewOverviewCards.1Owner", language)}</Text>
           <View style={{ backgroundColor: slaBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: slaColor }}>
-              {language === 'sw' ? sla.labelSw : sla.labelEn}
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: slaColor }}>
+              {pickLocalized(language, sla.labelEn, sla.labelSw)}
             </Text>
           </View>
         </View>
-        <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           {application.ownerName || '—'}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <Ionicons name="call-outline" size={14} color={colors.textSecondary} />
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.textPrimary }}>
             {application.ownerPhone || '—'}
           </Text>
           {phoneVerified ? (
@@ -109,50 +111,50 @@ export const ReviewOverviewCards: React.FC<Props> = ({
               }}
             >
               <Ionicons name="checkmark-circle" size={13} color={colors.success} />
-              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.success }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.success }}>
                 {t('adminPhoneVerified')}
               </Text>
             </View>
           ) : (
-            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.warning }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.warning }}>
               {t('adminPhoneNotVerified')}
             </Text>
           )}
         </View>
         {!!application.ownerEmail && (
-          <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>{application.ownerEmail}</Text>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>{application.ownerEmail}</Text>
         )}
       </View>
 
       {/* Card 2: Restaurant */}
       <View style={cardStyle}>
         <Text style={labelStyle}>{translate("admin.reviewOverviewCards.2Restaurant", language)}</Text>
-        <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           {application.businessName || '—'}
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {!!application.businessType && (
             <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.primary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
                 {application.businessType}
               </Text>
             </View>
           )}
           {!!application.cuisineType && (
             <View style={{ backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                 {application.cuisineType}
               </Text>
             </View>
           )}
           {(application.serviceOfferings || []).map((svc) => (
             <View key={svc} style={{ backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full, borderWidth: 1, borderColor: colors.border }}>
-              <Text style={{ fontSize: 11, fontWeight: '600', color: colors.textSecondary }}>{svc}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '600', color: colors.textSecondary }}>{svc}</Text>
             </View>
           ))}
         </View>
         {!!application.tinNumber && (
-          <Text style={{ fontSize: 12, color: colors.textSecondary }}>TIN: {application.tinNumber}</Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>TIN: {application.tinNumber}</Text>
         )}
       </View>
 
@@ -168,17 +170,17 @@ export const ReviewOverviewCards: React.FC<Props> = ({
                 )
               }
             >
-              <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
                 {translate("admin.reviewOverviewCards.openMaps", language)}
               </Text>
             </TouchableOpacity>
           )}
         </View>
 
-        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textPrimary }}>
-          📍 {application.landmark || application.address || '—'}
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.textPrimary }}>
+           {application.landmark || application.address || '—'}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
           {[application.ward, application.district, application.neighborhood, application.region]
             .filter(Boolean)
             .join(' • ')}
@@ -208,10 +210,10 @@ export const ReviewOverviewCards: React.FC<Props> = ({
                     borderRadius: Radii.sm,
                   }}
                 >
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                     {ev.kind} ({ev.liveCapture ? 'Live' : 'Not live'})
                   </Text>
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: far ? colors.danger : colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: far ? colors.danger : colors.textSecondary }}>
                     {ev.capturedLat != null && ev.capturedLng != null
                       ? `${ev.capturedLat.toFixed(4)}, ${ev.capturedLng.toFixed(4)}`
                       : 'No GPS'}

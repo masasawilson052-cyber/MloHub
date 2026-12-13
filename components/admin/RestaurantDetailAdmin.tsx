@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -79,11 +80,11 @@ export const RestaurantDetailAdmin: React.FC<RestaurantDetailAdminProps> = ({
           <View style={[styles.header, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { color: colors.textPrimary }]}>{restaurant.name}</Text>
-              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
                 {restaurant.address || 'Dar es Salaam'} • {restaurant.verificationStatus || 'PENDING'}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -137,6 +138,6 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   sheet: { height: '90%', borderTopLeftRadius: 18, borderTopRightRadius: 18, borderWidth: 1, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, gap: 10 },
-  title: { fontSize: 17, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
 });

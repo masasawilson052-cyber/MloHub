@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -60,28 +61,28 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ backgroundColor: softBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: accent }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: accent }}>
               {isSw ? label.sw : label.en}
             </Text>
           </View>
           <View style={{ backgroundColor: accent, paddingHorizontal: 7, paddingVertical: 3, borderRadius: Radii.full }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: colors.onPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
               {durationText}
             </Text>
           </View>
         </View>
-        <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           #{problem.orderNumber}
         </Text>
       </View>
 
       {/* Order & Restaurant Metadata (NO customer phone or address!) */}
       <View style={{ gap: 2 }}>
-        <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           {problem.restaurantName}
           {problem.branchName ? ` • ${problem.branchName}` : ''}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
           {problem.orderStatus} • {problem.diningOption} • TZS {problem.totalTzs.toLocaleString()}
           {problem.issueType ? ` • ${problem.issueType}` : ''}
         </Text>
@@ -94,7 +95,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           onPress={() => onInspectOrder(problem.orderId)}
         >
           <Ionicons name="eye-outline" size={13} color={colors.textPrimary} />
-          <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
             {translate("admin.liveOpsProblem.openOrder", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
@@ -105,7 +106,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
             onPress={() => void Linking.openURL(`tel:${problem.branchContactPhone}`)}
           >
             <Ionicons name="call-outline" size={13} color={colors.primary} />
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
               {translate("admin.liveOpsProblem.callRestaurant", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -125,7 +126,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
             }
           >
             <Ionicons name="notifications-outline" size={13} color={colors.info} />
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.info }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.info }}>
               {translate("admin.liveOpsProblem.pleaseAccept", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -145,7 +146,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
             }
           >
             <Ionicons name="pause-circle-outline" size={13} color={colors.warning} />
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.warning }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.warning }}>
               {translate("admin.liveOpsProblem.pauseBranch", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -165,7 +166,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
             }
           >
             <Ionicons name="checkmark-circle-outline" size={13} color={colors.success} />
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.success }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.success }}>
               {translate("admin.liveOpsProblem.markHandled", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -185,7 +186,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
             }
           >
             <Ionicons name="close-circle-outline" size={13} color={colors.danger} />
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.danger }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.danger }}>
               {translate("admin.liveOpsProblem.cancelRefund", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>

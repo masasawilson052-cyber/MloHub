@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
@@ -46,7 +47,7 @@ export const PaymentDetailModal: React.FC<PaymentDetailModalProps> = ({
             <Text style={[styles.title, { color: colors.textPrimary }]}>
               {translate("admin.paymentDetail.paymentDetails", isSw ? 'sw' : 'en')}
             </Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -98,17 +99,17 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   sheet: { borderWidth: 1, borderRadius: 14, padding: 16, maxHeight: '85%', gap: 12 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 16, fontWeight: '900' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '900' },
   body: { maxHeight: 360 },
   bodyContent: { gap: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: 1 },
-  key: { fontSize: 12.5, fontWeight: '700' },
-  val: { fontSize: 12.5, fontWeight: '600', flex: 1, textAlign: 'right' },
+  key: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
+  val: { fontSize: Typography.bodySmall.fontSize, fontWeight: '600', flex: 1, textAlign: 'right' },
   errBox: { borderWidth: 1, borderRadius: 8, padding: 10 },
-  errText: { fontSize: 12, fontWeight: '700' },
+  errText: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   btn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
-  btnText: { fontSize: 12.5, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   btnOutline: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, borderWidth: 1 },
-  btnOutlineText: { fontSize: 12.5, fontWeight: '700' },
+  btnOutlineText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
 });

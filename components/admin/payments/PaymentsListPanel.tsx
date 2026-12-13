@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -129,7 +130,7 @@ export const PaymentsListPanel: React.FC = () => {
             ]}
             onPress={() => { setStatusFilter(f); setPage(1); }}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '800', color: statusFilter === f ? colors.onPrimary : colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: statusFilter === f ? colors.onPrimary : colors.textPrimary }}>
               {f}
             </Text>
           </TouchableOpacity>
@@ -171,7 +172,7 @@ export const PaymentsListPanel: React.FC = () => {
             ← {translate("admin.paymentsList.prev", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
-        <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
           {translate("admin.paymentsList.pageTotal", isSw ? 'sw' : 'en', { v0: page, v1: totalCount })}
         </Text>
         <TouchableOpacity disabled={!hasNext} onPress={() => setPage((p) => p + 1)}>
@@ -195,15 +196,15 @@ const styles = StyleSheet.create({
   wrap: { gap: 12 },
   kpiRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   kpi: { flex: 1, minWidth: 100, borderWidth: 1, borderRadius: 10, padding: 10, alignItems: 'center' },
-  kpiVal: { fontSize: 15, fontWeight: '900' },
-  kpiLbl: { fontSize: 11, fontWeight: '700', marginTop: 2 },
-  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9, fontSize: 13 },
+  kpiVal: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  kpiLbl: { fontSize: Typography.caption.fontSize, fontWeight: '700', marginTop: 2 },
+  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9, fontSize: Typography.bodySmall.fontSize },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
   card: { borderWidth: 1, borderRadius: 10, padding: 12, gap: 4 },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  amt: { fontSize: 14.5, fontWeight: '900' },
-  status: { fontSize: 11.5, fontWeight: '800' },
-  meta: { fontSize: 12 },
+  amt: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  status: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  meta: { fontSize: Typography.caption.fontSize },
   pager: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
 });

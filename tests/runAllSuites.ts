@@ -81,6 +81,7 @@ import { runP21DesignFoundationSuite } from './p21DesignFoundation.test';
 import { runP22I18nFormattingSuite } from './p22I18nFormatting.test';
 import { runP23CustomerDesignFoundationSuite } from './p23CustomerDesignFoundation.test';
 import { runP24RestaurantPortalRedesignSuite } from './p24RestaurantPortalRedesign.test';
+import { runP25AdminDesignSystemSuite } from './p25AdminDesignSystem.test';
 
 
 let passed = 0;
@@ -926,6 +927,11 @@ async function runMasterTestSuite() {
   const p24Res = runP24RestaurantPortalRedesignSuite();
   passed += p24Res.passed;
   failed += p24Res.failed;
+
+  // Prompt P2-5: Admin design system & ZERO repo-wide design-lint baseline
+  const p25Res = runP25AdminDesignSystemSuite();
+  passed += p25Res.passed;
+  failed += p25Res.failed;
 
   // Final Results
   console.log('\n================================================================');

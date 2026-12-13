@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Modal, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Radii } from '../../../constants/theme';
@@ -85,10 +86,10 @@ export const LiveOpsActionModal: React.FC<Props> = ({
     <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
       <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 16 }}>
         <View style={{ maxWidth: 460, width: '100%', alignSelf: 'center', backgroundColor: colors.card, borderRadius: Radii.lg, padding: 16, gap: 10, borderWidth: 1, borderColor: colors.border }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: isDestructive ? colors.danger : colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: isDestructive ? colors.danger : colors.textPrimary }}>
             {isSw ? action.titleSw : action.titleEn}
           </Text>
-          <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>{action.subtitle}</Text>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>{action.subtitle}</Text>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {presets.map((p) => (
@@ -97,7 +98,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
                 style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radii.full }}
                 onPress={() => setReason(isSw ? p.sw : p.en)}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: '600', color: colors.textPrimary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '600', color: colors.textPrimary }}>
                   {isSw ? p.sw : p.en}
                 </Text>
               </TouchableOpacity>
@@ -113,7 +114,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
             multiline
           />
 
-          {!!err && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{err}</Text>}
+          {!!err && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{err}</Text>}
 
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
             <TouchableOpacity
@@ -121,7 +122,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
               onPress={onCancel}
               disabled={busy}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textSecondary }}>
                 {translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
@@ -133,7 +134,7 @@ export const LiveOpsActionModal: React.FC<Props> = ({
               {busy ? (
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
-                <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.onPrimary }}>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.onPrimary }}>
                   {translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}
                 </Text>
               )}

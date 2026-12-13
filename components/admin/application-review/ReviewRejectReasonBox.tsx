@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { pickLocalized } from '../../../i18n/translate';
 import React from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { Radii } from '../../../constants/theme';
@@ -38,7 +40,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
       gap: 8,
     }}
   >
-    <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
       {translate("admin.reviewRejectReasonBox.chooseRejectionReason", language)}
     </Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -57,8 +59,8 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
             }}
             onPress={() => onSelectCode(r.code)}
           >
-            <Text style={{ fontSize: 11, fontWeight: '700', color: active ? colors.danger : colors.textPrimary }}>
-              {language === 'sw' ? r.labelSw : r.labelEn}
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: active ? colors.danger : colors.textPrimary }}>
+              {pickLocalized(language, r.labelEn, r.labelSw)}
             </Text>
           </TouchableOpacity>
         );
@@ -70,7 +72,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
         borderColor: colors.border,
         borderRadius: Radii.sm,
         padding: 8,
-        fontSize: 12,
+        fontSize: Typography.caption.fontSize,
         color: colors.textPrimary,
         backgroundColor: colors.appBackground,
       }}
@@ -81,7 +83,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
     />
     <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
       <TouchableOpacity onPress={onCancel} style={{ padding: 6 }}>
-        <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
           {translate("admin.adminRestaurantHealth.cancel", language)}
         </Text>
       </TouchableOpacity>
@@ -90,7 +92,7 @@ export const ReviewRejectReasonBox: React.FC<Props> = ({
         onPress={onConfirm}
         disabled={busy}
       >
-        <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
           {translate("admin.reviewRejectReasonBox.confirmReject", language)}
         </Text>
       </TouchableOpacity>

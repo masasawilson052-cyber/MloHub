@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
+import { pickLocalized } from '../../i18n/translate';
 import React, { useState } from 'react';
 import {
   View,
@@ -12,8 +15,6 @@ import { UserRole } from '../../db/types';
 import { AdminTabId, ADMIN_NAV_ITEMS } from './AdminSidebar';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface AdminMobileNavProps {
   activeTab: AdminTabId;
@@ -95,9 +96,8 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
   badges = {},
 }) => {
   const isSuperAdmin = userRole === UserRole.SUPER_ADMIN || userRole === 'SUPER_ADMIN';
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [openGroup, setOpenGroup] = useState<NavGroupDef | null>(null);
 
@@ -164,7 +164,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
               ]}
               onPress={() => handleGroupPress(group)}
               accessibilityRole="button"
-              accessibilityLabel={language === 'sw' ? group.labelSw : group.labelEn}
+              accessibilityLabel={pickLocalized(language, group.labelEn, group.labelSw)}
             >
               <View style={styles.iconWrapper}>
                 <Ionicons
@@ -187,7 +187,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
                   isGroupActive && { fontWeight: '700' },
                 ]}
               >
-                {language === 'sw' ? group.labelSw : group.labelEn}
+                {pickLocalized(language, group.labelEn, group.labelSw)}
               </Text>
             </TouchableOpacity>
           );
@@ -207,6 +207,8 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
               style={styles.backdropTouch}
               activeOpacity={1}
               onPress={() => setOpenGroup(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Close menu"
             />
             <View
               style={[
@@ -221,7 +223,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
                 <View style={styles.sheetHeaderTitleRow}>
                   <Ionicons name={openGroup.icon} size={20} color={colors.primary} />
                   <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>
-                    {language === 'sw' ? openGroup.labelSw : openGroup.labelEn}
+                    {pickLocalized(language, openGroup.labelEn, openGroup.labelSw)}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -254,7 +256,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
                       ]}
                       onPress={() => handleTabSelect(tabId)}
                       accessibilityRole="button"
-                      accessibilityLabel={language === 'sw' ? navItem.labelSw : navItem.labelEn}
+                      accessibilityLabel={pickLocalized(language, navItem.labelEn, navItem.labelSw)}
                     >
                       <View style={styles.itemLeft}>
                         <Ionicons
@@ -269,7 +271,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
                             isItemActive && { fontWeight: '700' },
                           ]}
                         >
-                          {language === 'sw' ? navItem.labelSw : navItem.labelEn}
+                          {pickLocalized(language, navItem.labelEn, navItem.labelSw)}
                         </Text>
                       </View>
 
@@ -325,7 +327,7 @@ const createStyles = (colors: ThemeColors) =>
       position: 'relative',
     },
     groupLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       marginTop: 2,
     },
@@ -341,7 +343,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingHorizontal: 3,
     },
     badgeText: {
-      fontSize: 9,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
     },
     modalOverlay: {
@@ -375,7 +377,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     sheetTitle: {
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
     },
     closeBtn: {
@@ -404,7 +406,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 12,
     },
     itemText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
     },
     itemRight: {
@@ -418,9 +420,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 12,
     },
     itemBadgeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
   });
-
-let styles = createStyles(lightColors);

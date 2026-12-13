@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,7 +45,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
         </View>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border, backgroundColor: colors.card }]} onPress={s.loadData}>
           <Ionicons name="refresh" size={16} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: Typography.caption.fontSize }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -57,11 +59,11 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
           </View>
           <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{translate("admin.refundTracker.approved", isSw ? 'sw' : 'en')}</Text>
-            <Text style={[styles.kpiVal, { color: '#2563EB' }]}>{s.financeSummary.approvedSettlements}</Text>
+            <Text style={[styles.kpiVal, { color: colors.info }]}>{s.financeSummary.approvedSettlements}</Text>
           </View>
           <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>{translate("admin.settlementsPayoutsCent.totalDisbursed", isSw ? 'sw' : 'en')}</Text>
-            <Text style={[styles.kpiVal, { color: '#16A34A' }]}>{formatTzs(s.financeSummary.paidOutTzs)}</Text>
+            <Text style={[styles.kpiVal, { color: colors.success }]}>{formatTzs(s.financeSummary.paidOutTzs)}</Text>
           </View>
         </View>
       ) : null}
@@ -80,7 +82,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
                 setStatusFilter('ALL');
               }}
             >
-              <Text style={{ color: activeTab === t ? '#FFF' : colors.textPrimary, fontWeight: '800', fontSize: 12 }}>
+              <Text style={{ color: activeTab === t ? colors.white : colors.textPrimary, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
                 {t === 'SETTLEMENTS' ? (translate("admin.settlementsPayoutsCent.settlements", isSw ? 'sw' : 'en')) : (translate("admin.settlementsPayoutsCent.payouts", isSw ? 'sw' : 'en'))}
               </Text>
             </TouchableOpacity>
@@ -102,7 +104,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
             style={[styles.chip, { borderColor: statusFilter === st ? colors.primary : colors.border, backgroundColor: statusFilter === st ? colors.primary : colors.card }]}
             onPress={() => setStatusFilter(st)}
           >
-            <Text style={{ color: statusFilter === st ? '#FFF' : colors.textSecondary, fontSize: 11, fontWeight: '700' }}>{st}</Text>
+            <Text style={{ color: statusFilter === st ? colors.white : colors.textSecondary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{st}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -156,21 +158,21 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12 },
-  title: { fontSize: 20, fontWeight: '900' },
-  sub: { fontSize: 12, marginTop: 2, lineHeight: 17 },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  sub: { fontSize: Typography.caption.fontSize, marginTop: 2, lineHeight: 17 },
   refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
   kpiRow: { flexDirection: 'row', gap: 10, marginBottom: 12, flexWrap: 'wrap' },
   kpiCard: { flex: 1, minWidth: 130, borderWidth: 1, borderRadius: 10, padding: 10 },
-  kpiLabel: { fontSize: 11, fontWeight: '700' },
-  kpiVal: { fontSize: 18, fontWeight: '900', marginTop: 2 },
+  kpiLabel: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  kpiVal: { fontSize: Typography.heading.fontSize, fontWeight: '900', marginTop: 2 },
   controlsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' },
   tabPair: { flexDirection: 'row', gap: 8 },
   tabBtn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, minWidth: 180, flex: 1, fontSize: 12 },
+  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, minWidth: 180, flex: 1, fontSize: Typography.caption.fontSize },
   chipScroll: { maxHeight: 38, marginBottom: 10 },
   chipRow: { gap: 6, alignItems: 'center' },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  error: { color: '#DC2626', fontSize: 12, fontWeight: '800', marginBottom: 8 },
-  feedback: { color: '#15803D', fontSize: 12, fontWeight: '800', marginBottom: 8 },
+  error: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', marginBottom: 8 },
+  feedback: { color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '800', marginBottom: 8 },
   center: { padding: 32, alignItems: 'center' },
 });

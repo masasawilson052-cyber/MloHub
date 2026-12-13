@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
@@ -39,7 +40,7 @@ export const DeliveryHealthTab: React.FC = () => {
   return (
     <View style={styles.wrap}>
       <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border, backgroundColor: colors.card }]} onPress={load}>
-        <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 12.5 }}>{t('adminRefresh')}</Text>
+        <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: Typography.bodySmall.fontSize }}>{t('adminRefresh')}</Text>
       </TouchableOpacity>
       {events.length === 0 ? (
         <Text style={{ color: colors.textSecondary, textAlign: 'center', padding: 20 }}>
@@ -49,13 +50,13 @@ export const DeliveryHealthTab: React.FC = () => {
         events.map((ev) => (
           <View key={ev.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.rowTop}>
-              <Text style={{ color: colors.textPrimary, fontWeight: '800', fontSize: 13 }}>{ev.eventType}</Text>
-              <Text style={{ color: ev.processingStatus === 'DEAD_LETTER' || ev.processingStatus === 'FAILED' ? colors.danger : colors.success, fontWeight: '800', fontSize: 11.5 }}>
+              <Text style={{ color: colors.textPrimary, fontWeight: '800', fontSize: Typography.bodySmall.fontSize }}>{ev.eventType}</Text>
+              <Text style={{ color: ev.processingStatus === 'DEAD_LETTER' || ev.processingStatus === 'FAILED' ? colors.danger : colors.success, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
                 {ev.processingStatus}
               </Text>
             </View>
-            {ev.lastError ? <Text style={{ color: colors.danger, fontSize: 12 }}>{ev.lastError}</Text> : null}
-            <Text style={{ color: colors.textTertiary, fontSize: 11 }}>
+            {ev.lastError ? <Text style={{ color: colors.danger, fontSize: Typography.caption.fontSize }}>{ev.lastError}</Text> : null}
+            <Text style={{ color: colors.textTertiary, fontSize: Typography.caption.fontSize }}>
               {formatDateTime(ev.createdAt, 'en')}
             </Text>
           </View>

@@ -7,6 +7,8 @@ import { Typography } from '../../theme/typography';
 import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useDialogKeyboard } from '../../hooks/useDialogKeyboard';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Button } from './Button';
 
 export interface ConfirmSheetProps {
@@ -36,6 +38,8 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
   const { t } = useLanguage();
   const resolvedConfirmLabel = confirmLabel ?? t('portalConfirm');
   const resolvedCancelLabel = cancelLabel ?? t('portalCancel');
+  const reducedMotion = useReducedMotion();
+  useDialogKeyboard({ visible, onClose: onCancel, onConfirm: isLoading ? undefined : onConfirm });
 
   if (!visible) return null;
 
@@ -43,7 +47,7 @@ export const ConfirmSheet: React.FC<ConfirmSheetProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType={reducedMotion ? 'none' : 'fade'}
       onRequestClose={onCancel}
     >
       <TouchableWithoutFeedback onPress={onCancel}>

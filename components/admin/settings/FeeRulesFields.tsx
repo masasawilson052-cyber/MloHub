@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { ThemeColors } from '../../../theme/palettes';
@@ -220,7 +221,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     groupHeading: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       marginTop: 18,
       marginBottom: 10,
@@ -236,7 +237,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
     },
     fieldLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       marginBottom: 4,
     },
@@ -245,10 +246,10 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
     fieldHint: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       marginTop: 3,
     },
   });

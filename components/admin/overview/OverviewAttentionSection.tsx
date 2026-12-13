@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -85,14 +86,14 @@ const styles = StyleSheet.create({
   clearCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1 },
   clearIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  clearTitle: { fontSize: 14, fontWeight: '800' },
-  clearSub: { fontSize: 12, marginTop: 2 },
+  clearTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  clearSub: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   list: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   card: { flex: 1, minWidth: 230, borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
-  badgeText: { fontSize: 10.5, fontWeight: '800' },
-  count: { fontSize: 16, fontWeight: '900' },
-  title: { fontSize: 13.5, fontWeight: '800' },
-  desc: { fontSize: 12, lineHeight: 17 },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  count: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  title: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  desc: { fontSize: Typography.caption.fontSize, lineHeight: 17 },
 });

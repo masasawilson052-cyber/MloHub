@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
@@ -66,11 +67,11 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
         <View style={{ flex: 1, minWidth: 200 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: live.realtimeLive ? colors.success : colors.warning }} />
-            <Text style={{ fontSize: 18, fontWeight: '900', color: colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.heading.fontSize, fontWeight: '900', color: colors.textPrimary }}>
               {translate("admin.liveOpsBoard.liveOperationsBoard", isSw ? 'sw' : 'en')}
             </Text>
           </View>
-          <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
             {live.realtimeLive
               ? translate("admin.liveOpsBoard.realtimeConnectedUpdatingLive", isSw ? 'sw' : 'en')
               : translate("admin.liveOpsBoard.pollingFallbackEvery20s", isSw ? 'sw' : 'en')}
@@ -97,7 +98,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
               size={16}
               color={live.soundShiftActive ? colors.success : colors.onPrimary}
             />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: live.soundShiftActive ? colors.success : colors.onPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: live.soundShiftActive ? colors.success : colors.onPrimary }}>
               {live.soundShiftActive
                 ? translate("admin.liveOpsBoard.alertsActive", isSw ? 'sw' : 'en')
                 : translate("admin.liveOpsBoard.startShiftSound", isSw ? 'sw' : 'en')}
@@ -109,7 +110,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             onPress={() => void live.refresh()}
           >
             <Ionicons name="refresh" size={15} color={colors.textPrimary} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
               {translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -125,17 +126,17 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
           <View style={{ backgroundColor: colors.dangerSoft, borderColor: colors.danger, borderWidth: 1, borderRadius: Radii.md, padding: 12, gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name="warning" size={16} color={colors.danger} />
-              <Text style={{ fontSize: 13.5, fontWeight: '900', color: colors.danger }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '900', color: colors.danger }}>
                 {translate("admin.liveOpsBoard.openPlatformIncidents", isSw ? 'sw' : 'en', { v0: openIncidents.length })}
               </Text>
             </View>
             {openIncidents.map((inc) => (
               <View key={inc.id} style={{ backgroundColor: colors.card, borderRadius: 8, padding: 10, borderWidth: 1, borderColor: colors.border }}>
-                <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.textPrimary }}>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                   {inc.switchKey}{inc.scopeValue ? ` • ${inc.scopeValue}` : ''}
                 </Text>
-                <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>{inc.openReason}</Text>
-                <Text style={{ fontSize: 11, color: colors.textTertiary, marginTop: 3 }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, marginTop: 2 }}>{inc.openReason}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textTertiary, marginTop: 3 }}>
                   {inc.openedByName} • {formatDateTime(inc.openedAt, 'en')}
                 </Text>
               </View>
@@ -144,7 +145,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
         )}
         {!!live.error && (
           <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 12 }}>
-            <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.danger }}>{live.error}</Text>
+            <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.danger }}>{live.error}</Text>
           </View>
         )}
 
@@ -155,12 +156,12 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
             {/* Problems Section */}
             <View style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                   {translate("admin.liveOpsBoard.problemOrders", isSw ? 'sw' : 'en', { v0: problems.length })}
                 </Text>
                 {live.redCount > 0 && (
                   <View style={{ backgroundColor: colors.danger, paddingHorizontal: 9, paddingVertical: 3, borderRadius: Radii.full }}>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.onPrimary }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
                       {live.redCount} {translate("admin.liveOpsBoard.critical", isSw ? 'sw' : 'en')}
                     </Text>
                   </View>
@@ -170,7 +171,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
               {problems.length === 0 ? (
                 <View style={{ backgroundColor: colors.successSoft, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.success, padding: 18, alignItems: 'center', gap: 4 }}>
                   <Ionicons name="checkmark-circle" size={28} color={colors.success} />
-                  <Text style={{ fontSize: 14, fontWeight: '800', color: colors.success }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.success }}>
                     {translate("admin.liveOpsBoard.allClearZeroProblem", isSw ? 'sw' : 'en')}
                   </Text>
                 </View>
@@ -190,11 +191,11 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
 
             {/* Open Branches Not Answering (> 3 min silent during opening hours) */}
             <View style={{ gap: 8 }}>
-              <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                 {translate("admin.liveOpsBoard.openBranchesNotAnswering", isSw ? 'sw' : 'en', { v0: silentBranches.length })}
               </Text>
               {silentBranches.length === 0 ? (
-                <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
                   {translate("admin.liveOpsBoard.allOpenBranchesAre", isSw ? 'sw' : 'en')}
                 </Text>
               ) : (
@@ -204,10 +205,10 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                     style={{ backgroundColor: colors.card, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.warning, padding: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}
                   >
                     <View style={{ flex: 1, minWidth: 160 }}>
-                      <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                         {b.restaurantName} • {b.branchName}
                       </Text>
-                      <Text style={{ fontSize: 12, color: colors.warning, fontWeight: '700' }}>
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.warning, fontWeight: '700' }}>
                         {b.minutesSilent != null
                           ? translate("admin.liveOpsBoard.silentForMin", isSw ? 'sw' : 'en', { v0: b.minutesSilent })
                           : translate("admin.liveOpsBoard.noShiftHeartbeatYet", isSw ? 'sw' : 'en')}
@@ -220,7 +221,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                           onPress={() => void Linking.openURL(`tel:${b.contactPhone}`)}
                         >
                           <Ionicons name="call-outline" size={14} color={colors.primary} />
-                          <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
+                          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
                             {translate("admin.liveOpsBoard.call", isSw ? 'sw' : 'en')}
                           </Text>
                         </TouchableOpacity>
@@ -238,7 +239,7 @@ export const LiveOpsBoard: React.FC<Props> = ({ language = 'en', onRedCountChang
                         }
                       >
                         <Ionicons name="pause-circle-outline" size={14} color={colors.warning} />
-                        <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.warning }}>
+                        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.warning }}>
                           {translate("admin.liveOpsBoard.pause", isSw ? 'sw' : 'en')}
                         </Text>
                       </TouchableOpacity>

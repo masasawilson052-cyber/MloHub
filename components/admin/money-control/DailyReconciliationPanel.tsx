@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -70,7 +72,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           disabled={!report}
           onPress={handleExport}
         >
-          <Ionicons name="download-outline" size={16} color="#FFF" />
+          <Ionicons name="download-outline" size={16} color={colors.white} />
           <Text style={styles.exportText}>{translate("admin.dailyReconciliation.exportCsv", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
@@ -80,13 +82,13 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.card }]}
           onPress={() => setDateYmd(getDarDateYmd(0))}
         >
-          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.dailyReconciliation.today", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{translate("admin.dailyReconciliation.today", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.card }]}
           onPress={() => setDateYmd(getDarDateYmd(-1))}
         >
-          <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.dailyReconciliation.yesterday", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{translate("admin.dailyReconciliation.yesterday", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
         <TextInput
           style={[styles.dateInput, { color: colors.textPrimary, borderColor: colors.border, backgroundColor: colors.card }]}
@@ -96,7 +98,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
           placeholderTextColor={colors.textMuted}
         />
         <TouchableOpacity style={[styles.chip, { backgroundColor: colors.primary, borderColor: colors.primary }]} onPress={() => load(dateYmd)}>
-          <Text style={{ color: '#FFF', fontSize: 12, fontWeight: '800' }}>{translate("admin.dailyReconciliation.check", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' }}>{translate("admin.dailyReconciliation.check", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -111,17 +113,17 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
             style={[
               styles.banner,
               {
-                backgroundColor: report.allBalanced ? '#DCFCE7' : '#FEF2F2',
-                borderColor: report.allBalanced ? '#16A34A' : '#DC2626',
+                backgroundColor: report.allBalanced ? colors.successSoft : colors.dangerSoft,
+                borderColor: report.allBalanced ? colors.success : colors.error,
               },
             ]}
           >
             <Ionicons
               name={report.allBalanced ? 'checkmark-circle' : 'alert-circle'}
               size={20}
-              color={report.allBalanced ? '#15803D' : '#B91C1C'}
+              color={report.allBalanced ? colors.success : colors.error}
             />
-            <Text style={{ color: report.allBalanced ? '#15803D' : '#B91C1C', fontWeight: '800', fontSize: 13, flex: 1 }}>
+            <Text style={{ color: report.allBalanced ? colors.success : colors.error, fontWeight: '800', fontSize: Typography.bodySmall.fontSize, flex: 1 }}>
               {report.allBalanced
                 ? translate("admin.dailyReconciliation.allLinesBalancedOk", isSw ? 'sw' : 'en', { v0: report.reconciliationDate })
                 : translate("admin.dailyReconciliation.mismatchOf", isSw ? 'sw' : 'en', { v0: report.reconciliationDate, v1: formatTzs(report.totalDiscrepancyTzs) })}
@@ -133,7 +135,7 @@ export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {
             return (
               <View
                 key={line.key}
-                style={[styles.lineCard, { backgroundColor: colors.card, borderColor: isOk ? colors.border : '#DC2626' }]}
+                style={[styles.lineCard, { backgroundColor: colors.card, borderColor: isOk ? colors.border : colors.error }]}
               >
                 <View style={styles.rowBetween}>
                   <Text style={[styles.lineTitle, { color: colors.textPrimary }]}>
@@ -179,23 +181,23 @@ const styles = StyleSheet.create({
   wrap: { gap: 10 },
   center: { padding: 24, alignItems: 'center' },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  heading: { fontSize: 15, fontWeight: '800' },
-  sub: { fontSize: 12, marginTop: 2 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  sub: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   exportBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10 },
-  exportText: { color: '#FFF', fontWeight: '800', fontSize: 12 },
+  exportText: { color: Colors.white, fontWeight: '800', fontSize: Typography.caption.fontSize },
   dateBar: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   chip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
-  dateInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, width: 120, fontSize: 12, fontWeight: '700' },
+  dateInput: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, width: 120, fontSize: Typography.caption.fontSize, fontWeight: '700' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, padding: 12 },
   lineCard: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 6 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  lineTitle: { fontSize: 13, fontWeight: '800', flex: 1 },
+  lineTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', flex: 1 },
   metricsRow: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  metric: { fontSize: 12, fontWeight: '600' },
-  badgeGreen: { backgroundColor: '#DCFCE7', color: '#15803D', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeRed: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  diffList: { marginTop: 4, gap: 3, backgroundColor: '#FEF2F2', borderRadius: 8, padding: 8 },
-  diffItem: { color: '#991B1B', fontSize: 11, fontWeight: '700' },
-  error: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
-  okMsg: { color: '#15803D', fontSize: 12, fontWeight: '700' },
+  metric: { fontSize: Typography.caption.fontSize, fontWeight: '600' },
+  badgeGreen: { backgroundColor: Colors.successLight, color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeRed: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  diffList: { marginTop: 4, gap: 3, backgroundColor: Colors.errorLight, borderRadius: 8, padding: 8 },
+  diffItem: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  error: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  okMsg: { color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

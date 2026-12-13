@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { pickLocalized } from '../../i18n/translate';
 import { formatDateOnly } from '../../utils/format';
 import React, { useState, useMemo } from 'react';
 import {
@@ -98,10 +100,10 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
       <View style={{ paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, paddingBottom: Spacing.sm }}>
-        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.heading.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           {translate("admin.applicationsQueue.applicationReviewQueue", language)}
         </Text>
-        <Text style={{ fontSize: 12.5, color: colors.textSecondary, marginTop: 2 }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, marginTop: 2 }}>
           {translate("admin.applicationsQueue.oldestFirstSlaTarget", language)}
         </Text>
       </View>
@@ -148,7 +150,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
               >
                 <Text
                   style={{
-                    fontSize: 12,
+                    fontSize: Typography.caption.fontSize,
                     fontWeight: '700',
                     color: active
                       ? colors.onPrimary
@@ -157,7 +159,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
                       : colors.textSecondary,
                   }}
                 >
-                  {language === 'sw' ? tab.labelSw : tab.labelEn} ({tab.count})
+                  {pickLocalized(language, tab.labelEn, tab.labelSw)} ({tab.count})
                 </Text>
               </TouchableOpacity>
             );
@@ -180,14 +182,14 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
         >
           <Ionicons name="search" size={16} color={colors.textMuted} />
           <TextInput
-            style={{ flex: 1, fontSize: 12.5, color: colors.textPrimary, padding: 0 }}
+            style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, padding: 0 }}
             placeholder={translate("admin.applicationsQueue.searchRestaurantOwnerPhone", language)}
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={() => setSearchQuery('')}>
               <Ionicons name="close-circle" size={16} color={colors.textMuted} />
             </TouchableOpacity>
           )}
@@ -198,7 +200,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
         {filteredApps.length === 0 ? (
           <View style={{ alignItems: 'center', paddingVertical: 48, gap: 8 }}>
             <Ionicons name="documents-outline" size={44} color={colors.textMuted} />
-            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.textSecondary }}>
+            <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '700', color: colors.textSecondary }}>
               {translate("admin.applicationsQueue.noApplicationsInThis", language)}
             </Text>
           </View>
@@ -218,17 +220,17 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
                 >
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
+                      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
                         {app.businessName || app.id}
                       </Text>
-                      <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                         {[app.businessType, app.cuisineType, app.neighborhood].filter(Boolean).join(' • ')}
                       </Text>
                     </View>
                     <View style={{ backgroundColor: isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED' ? slaBg : colors.surface, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-                      <Text style={{ fontSize: 11, fontWeight: '800', color: isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED' ? slaColor : colors.textSecondary }}>
+                      <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED' ? slaColor : colors.textSecondary }}>
                         {isNewWaiting(app.status) || app.status === 'CHANGES_REQUESTED'
-                          ? language === 'sw' ? sla.labelSw : sla.labelEn
+                          ? pickLocalized(language, sla.labelEn, sla.labelSw)
                           : app.status}
                       </Text>
                     </View>
@@ -237,7 +239,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
                   {flagCount > 0 && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.dangerSoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: Radii.sm }}>
                       <Ionicons name="warning" size={14} color={colors.danger} />
-                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+                      <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
                         {flagCount} {translate("admin.applicationsQueue.duplicateFlagS", language)}
                       </Text>
                     </View>
@@ -245,7 +247,7 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
 
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Ionicons name="person-outline" size={14} color={colors.textSecondary} />
-                    <Text style={{ fontSize: 12.5, color: colors.textPrimary, fontWeight: '600' }}>
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, fontWeight: '600' }}>
                       {app.ownerName} • {app.ownerPhone}
                     </Text>
                     {app.phoneVerifiedAt ? (
@@ -254,10 +256,10 @@ export const ApplicationsQueue: React.FC<ApplicationsQueueProps> = ({
                   </View>
 
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-                    <Text style={{ fontSize: 11, color: colors.textMuted }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
                       {formatDateOnly(app.submittedAt || app.createdAt, 'en')}
                     </Text>
-                    <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>
                       {translate("admin.applicationsQueue.review", language)}
                     </Text>
                   </View>

@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { Colors } from '../../theme/colors';
 import { formatDateTime } from '../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Modal, ActivityIndicator, StyleSheet } from 'react-native';
@@ -13,11 +15,11 @@ interface Props {
 }
 
 const BADGE_STYLE: Record<string, { bg: string; fg: string }> = {
-  REVIEW: { bg: '#FEE2E2', fg: '#B91C1C' },
-  AT_RISK: { bg: '#FFEDD5', fg: '#C2410C' },
-  WATCH: { bg: '#FEF9C3', fg: '#A16207' },
-  GOOD: { bg: '#DCFCE7', fg: '#15803D' },
-  INSUFFICIENT_DATA: { bg: '#F3F4F6', fg: '#4B5563' },
+  REVIEW: { bg: Colors.errorLight, fg: Colors.error },
+  AT_RISK: { bg: Colors.primaryMuted, fg: Colors.primary },
+  WATCH: { bg: Colors.warningLight, fg: Colors.textMuted },
+  GOOD: { bg: Colors.successLight, fg: Colors.success },
+  INSUFFICIENT_DATA: { bg: Colors.borderLight, fg: Colors.textSecondary },
 };
 
 export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspend }) => {
@@ -79,7 +81,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
         </Text>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border }]} onPress={load}>
           <Ionicons name="refresh" size={14} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '800' }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.primary, fontSize: Typography.caption.fontSize, fontWeight: '800' }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -91,12 +93,12 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
         const trendIcon =
           r.trend === 'WORSENING' ? 'arrow-up' : r.trend === 'IMPROVING' ? 'arrow-down' : 'remove';
         const trendColor =
-          r.trend === 'WORSENING' ? '#DC2626' : r.trend === 'IMPROVING' ? '#16A34A' : colors.textMuted;
+          r.trend === 'WORSENING' ? colors.error : r.trend === 'IMPROVING' ? colors.success : colors.textMuted;
 
         return (
           <View
             key={r.restaurantId}
-            style={[styles.card, { backgroundColor: colors.card, borderColor: r.level === 'REVIEW' ? '#DC2626' : colors.border }]}
+            style={[styles.card, { backgroundColor: colors.card, borderColor: r.level === 'REVIEW' ? colors.error : colors.border }]}
           >
             <View style={styles.rowBetween}>
               <View style={{ flex: 1 }}>
@@ -128,7 +130,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
                 style={[styles.ghostBtn, { borderColor: colors.border }]}
                 onPress={() => setExpandedId(expanded ? null : r.restaurantId)}
               >
-                <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>
+                <Text style={{ color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>
                   {expanded
                     ? (translate("admin.adminRestaurantHealth.hideTimeline", isSw ? 'sw' : 'en'))
                     : `${translate("admin.adminRestaurantHealth.warningsTimeline", isSw ? 'sw' : 'en')} (${r.events.length})`}
@@ -150,7 +152,7 @@ export const AdminRestaurantHealthPanel: React.FC<Props> = ({ language, onSuspen
             {expanded ? (
               <View style={[styles.timeline, { borderColor: colors.border }]}>
                 {r.events.length === 0 ? (
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>
+                  <Text style={{ color: colors.textMuted, fontSize: Typography.caption.fontSize }}>
                     {translate("admin.adminRestaurantHealth.noWarningsSentYet", isSw ? 'sw' : 'en')}
                   </Text>
                 ) : (
@@ -203,26 +205,26 @@ const styles = StyleSheet.create({
   wrap: { gap: 10, paddingBottom: 32 },
   center: { padding: 32, alignItems: 'center' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  heading: { fontSize: 15, fontWeight: '800', flex: 1 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800', flex: 1 },
   refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
   card: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 8 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  name: { fontSize: 14, fontWeight: '800' },
-  boostTag: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 10, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 },
-  meta: { fontSize: 11, marginTop: 2 },
+  name: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  boostTag: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 },
+  meta: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   badge: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
-  badgeText: { fontSize: 11, fontWeight: '800' },
-  replyNote: { backgroundColor: '#EFF6FF', color: '#1E40AF', fontSize: 12, fontWeight: '700', padding: 8, borderRadius: 8 },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  replyNote: { backgroundColor: Colors.infoLight, color: Colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700', padding: 8, borderRadius: 8 },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   ghostBtn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  suspendBtn: { backgroundColor: '#DC2626', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  suspendText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
+  suspendBtn: { backgroundColor: Colors.error, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  suspendText: { color: Colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' },
   timeline: { borderTopWidth: 1, paddingTop: 8, gap: 4 },
-  eventLine: { fontSize: 11 },
-  err: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
+  eventLine: { fontSize: Typography.caption.fontSize },
+  err: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   modalCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10, maxWidth: 440, width: '100%', alignSelf: 'center' },
-  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 72, fontSize: 13, textAlignVertical: 'top' },
+  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 72, fontSize: Typography.bodySmall.fontSize, textAlignVertical: 'top' },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
 });

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -233,13 +234,13 @@ export const OperationalPolicyForm: React.FC = () => {
 const styles = StyleSheet.create({
   center: { padding: 32, alignItems: 'center' },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  title: { fontSize: 15, fontWeight: '800' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   row3: { flexDirection: 'row', gap: 8 },
   col: { flex: 1, gap: 4 },
-  label: { fontSize: 12, fontWeight: '700' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  label: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  toggleLabel: { fontSize: 13, fontWeight: '700' },
+  toggleLabel: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
   saveBtn: { paddingVertical: 11, borderRadius: 8, alignItems: 'center', marginTop: 4 },
-  saveText: { fontSize: 13.5, fontWeight: '800' },
+  saveText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
 });

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { RestaurantEntity } from '../../db/types';
@@ -76,7 +77,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
             style={[styles.chip, { backgroundColor: filter === f ? colors.primary : colors.card, borderColor: colors.border }]}
             onPress={() => setFilter(f)}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '800', color: filter === f ? colors.onPrimary : colors.textPrimary }}>{f}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: filter === f ? colors.onPrimary : colors.textPrimary }}>{f}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -89,7 +90,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
             <View style={styles.rowTop}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{r.name}</Text>
-                <Text style={{ fontSize: 12, color: isFresh ? colors.success : colors.warning }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: isFresh ? colors.success : colors.warning }}>
                   {isFresh ? (translate("admin.verificationCenter.fresh", isSw ? 'sw' : 'en')) : (translate("admin.verificationCenter.needsVerification", isSw ? 'sw' : 'en'))}
                 </Text>
               </View>
@@ -114,11 +115,11 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   chipRow: { flexDirection: 'row', gap: 8 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
   card: { borderWidth: 1, borderRadius: 10, padding: 12 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  btnText: { fontSize: 12, fontWeight: '800' },
+  btnText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

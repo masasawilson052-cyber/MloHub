@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -19,7 +21,7 @@ export const PayoutsListPanel: React.FC<Props> = ({ payouts, language, onOpenRet
   if (payouts.length === 0) {
     return (
       <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
           {translate("admin.payoutsList.noPayoutsMatchThe", isSw ? 'sw' : 'en')}
         </Text>
       </View>
@@ -32,7 +34,7 @@ export const PayoutsListPanel: React.FC<Props> = ({ payouts, language, onOpenRet
         const isPaid = p.status === 'SUCCESS' || p.status === 'COMPLETED' || p.status === 'PAID';
         const isFailed = p.status === 'FAILED';
         return (
-          <View key={p.id} style={[styles.card, { backgroundColor: colors.card, borderColor: isFailed ? '#DC2626' : colors.border }]}>
+          <View key={p.id} style={[styles.card, { backgroundColor: colors.card, borderColor: isFailed ? colors.error : colors.border }]}>
             <View style={styles.rowBetween}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.title, { color: colors.textPrimary }]}>
@@ -75,14 +77,14 @@ const styles = StyleSheet.create({
   empty: { borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center' },
   card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
-  title: { fontSize: 13, fontWeight: '800' },
-  meta: { fontSize: 11, marginTop: 2 },
-  amount: { fontSize: 15, fontWeight: '900' },
-  tag: { color: '#7C3AED', fontSize: 11, fontWeight: '700', marginTop: 2 },
-  badgeGreen: { backgroundColor: '#DCFCE7', color: '#15803D', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeRed: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeAmber: { backgroundColor: '#FFF7ED', color: '#C2410C', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  err: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
-  retryBtn: { alignSelf: 'flex-start', backgroundColor: '#EA580C', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
-  retryText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
+  title: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  meta: { fontSize: Typography.caption.fontSize, marginTop: 2 },
+  amount: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  tag: { color: Colors.info, fontSize: Typography.caption.fontSize, fontWeight: '700', marginTop: 2 },
+  badgeGreen: { backgroundColor: Colors.successLight, color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeRed: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeAmber: { backgroundColor: Colors.primaryMuted, color: Colors.primary, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  err: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  retryBtn: { alignSelf: 'flex-start', backgroundColor: Colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
+  retryText: { color: Colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

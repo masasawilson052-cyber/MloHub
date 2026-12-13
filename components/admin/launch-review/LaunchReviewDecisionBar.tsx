@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -99,18 +100,18 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
   return (
     <View style={{ gap: 8, marginTop: 6 }}>
       {!canApprove && onApproveLaunch && (
-        <Text style={{ fontSize: 11.5, color: colors.warning, fontWeight: '700' }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.warning, fontWeight: '700' }}>
           {!readiness?.hasVerifiedPayoutDestination
             ? translate("admin.launchReviewDecision.verifyThePayoutAccount", isSw ? 'sw' : 'en')
             : translate("admin.launchReviewDecision.allLaunchReadinessRequirements", isSw ? 'sw' : 'en')}
         </Text>
       )}
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       {correctionsMode ? (
         <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 10, borderWidth: 1, borderColor: colors.border, gap: 8 }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
             {translate("admin.launchReviewDecision.correctionInstructionsForThe", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
@@ -138,7 +139,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
               onPress={() => setCorrectionsMode(false)}
               disabled={busy}
             >
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
                 {translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
@@ -150,7 +151,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
               {busy ? (
                 <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
-                <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
                   {translate("admin.launchReviewDecision.sendCorrections", isSw ? 'sw' : 'en')}
                 </Text>
               )}
@@ -173,7 +174,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
               onPress={() => setCorrectionsMode(true)}
               disabled={busy}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                 {translate("admin.launchReviewDecision.requestCorrections", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
@@ -198,7 +199,7 @@ export const LaunchReviewDecisionBar: React.FC<Props> = ({
                 size={16}
                 color={canApprove ? colors.onPrimary : colors.textMuted}
               />
-              <Text style={{ fontSize: 12.5, fontWeight: '800', color: canApprove ? colors.onPrimary : colors.textMuted }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: canApprove ? colors.onPrimary : colors.textMuted }}>
                 {translate("admin.launchReviewDecision.approveLaunchGateB", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>

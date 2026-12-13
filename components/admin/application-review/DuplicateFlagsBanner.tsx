@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -47,7 +48,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
           />
           <Text
             style={{
-              fontSize: 13,
+              fontSize: Typography.bodySmall.fontSize,
               fontWeight: '800',
               color: hasFlags ? colors.danger : colors.textPrimary,
               flex: 1,
@@ -72,7 +73,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
           {isChecking ? (
             <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.onPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.onPrimary }}>
               {translate("admin.duplicateFlagsBanner.runCheck", language)}
             </Text>
           )}
@@ -97,7 +98,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
             }}
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-              <Text style={{ fontSize: 11, fontWeight: '800', color: colors.danger }}>{flag.type}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>{flag.type}</Text>
               {canJump && (
                 <TouchableOpacity
                   onPress={() => {
@@ -105,7 +106,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
                     else if (isAppMatch && onInspectApplication) onInspectApplication(flag.match_id);
                   }}
                 >
-                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.primary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>
                     {isRestMatch
                       ? translate("admin.duplicateFlagsBanner.openRestaurant", language)
                       : translate("admin.duplicateFlagsBanner.openApplication", language)}
@@ -113,7 +114,7 @@ export const DuplicateFlagsBanner: React.FC<Props> = ({
                 </TouchableOpacity>
               )}
             </View>
-            <Text style={{ fontSize: 12, color: colors.textPrimary }}>{flag.detail}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>{flag.detail}</Text>
           </View>
         );
       })}

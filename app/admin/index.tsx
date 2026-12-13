@@ -1,3 +1,5 @@
+import { Typography } from '../../theme/typography';
+import { pickLocalized } from '../../i18n/translate';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
@@ -25,6 +27,8 @@ import {
   AdminActionInbox,
 } from '../../components/admin';
 import { AdminTabRouter } from '../../components/admin/AdminTabRouter';
+import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
+import { ADMIN_NAV_SECTIONS } from '../../components/admin/AdminSidebar';
 import { AdminMfaGate } from '../../components/admin/security/AdminMfaGate';
 import { useAdminTabData } from '../../hooks/admin/useAdminTabData';
 import { createAdminActions } from '../../hooks/admin/useAdminActions';
@@ -51,6 +55,7 @@ export default function AdminPortalScreen() {
     return normalized && VALID_TABS.includes(normalized) ? normalized : 'LIVE';
   });
   const [liveRedCount, setLiveRedCount] = useState(0);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isInboxOpen, setIsInboxOpen] = useState(false);
   const [createdVendorModal, setCreatedVendorModal] = useState<{
     businessName: string;
@@ -142,6 +147,18 @@ export default function AdminPortalScreen() {
   }
 
   const badges = { liveProblems: liveRedCount };
+  const activeNavMeta = useMemo(() => {
+    for (const sec of ADMIN_NAV_SECTIONS) {
+      const found = sec.items.find((i) => i.id === activeTab);
+      if (found) {
+        return {
+          section: pickLocalized(language, sec.titleEn, sec.titleSw),
+          label: pickLocalized(language, found.labelEn, found.labelSw),
+        };
+      }
+    }
+    return { section: 'Admin', label: activeTab };
+  }, [activeTab, language]);
 
   return (
     <AdminMfaGate>
@@ -169,15 +186,20 @@ export default function AdminPortalScreen() {
               onSelectTab={selectAdminTab}
               userRole={activeUser.role}
               language={language}
-              compact={width < 1100}
+              compact={sidebarCollapsed || width < 1100}
+              onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
               badges={badges}
             />
           )}
 
           <View style={[styles.content, { backgroundColor: colors.appBackground }]}>
+            <AdminPageHeader
+              title={activeNavMeta.label}
+              breadcrumbs={['Admin', activeNavMeta.section, activeNavMeta.label]}
+            />
             {data.loadError && (
               <View style={[styles.errBanner, { backgroundColor: colors.dangerSoft, borderColor: colors.danger }]}>
-                <Text style={{ color: colors.danger, flex: 1, fontSize: 13 }}>{data.loadError}</Text>
+                <Text style={{ color: colors.danger, flex: 1, fontSize: Typography.bodySmall.fontSize }}>{data.loadError}</Text>
                 <TouchableOpacity onPress={() => void data.refreshActiveTab()}>
                   <Text style={{ color: colors.danger, fontWeight: '800' }}>{t('adminRetry')}</Text>
                 </TouchableOpacity>
@@ -230,13 +252,13 @@ export default function AdminPortalScreen() {
               <Text style={[styles.unauthTitle, { color: colors.textPrimary }]}>
                 {createdVendorModal?.businessName}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
                 {createdVendorModal?.ownerName} • {createdVendorModal?.ownerPhone}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
                 ID: {createdVendorModal?.restaurantId}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: 11.5 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
                 SMS dispatch notice: Activation SMS queued for {createdVendorModal?.ownerPhone}.
               </Text>
               <TouchableOpacity
@@ -259,10 +281,10 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   unauthCard: { width: '100%', maxWidth: 400, borderWidth: 1, borderRadius: 16, padding: 24, alignItems: 'center', gap: 12 },
-  unauthTitle: { fontSize: 18, fontWeight: '900', textAlign: 'center' },
-  unauthSub: { fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  unauthTitle: { fontSize: Typography.heading.fontSize, fontWeight: '900', textAlign: 'center' },
+  unauthSub: { fontSize: Typography.bodySmall.fontSize, textAlign: 'center', lineHeight: 19 },
   primaryBtn: { width: '100%', paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
-  primaryBtnText: { fontWeight: '800', fontSize: 14 },
+  primaryBtnText: { fontWeight: '800', fontSize: Typography.bodySmall.fontSize },
   secondaryBtn: { width: '100%', paddingVertical: 11, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
   errBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, margin: 12, padding: 10, borderWidth: 1, borderRadius: 8 },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },

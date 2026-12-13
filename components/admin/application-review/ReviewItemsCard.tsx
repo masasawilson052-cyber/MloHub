@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateOnly } from '../../../utils/format';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -96,7 +97,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
     >
       <Text
         style={{
-          fontSize: 11,
+          fontSize: Typography.caption.fontSize,
           fontWeight: '800',
           color: colors.textSecondary,
           textTransform: 'uppercase',
@@ -107,7 +108,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
       </Text>
 
       {items.length === 0 ? (
-        <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
           {translate("admin.reviewItems.noDocumentsOrStore", language)}
         </Text>
       ) : (
@@ -141,22 +142,22 @@ export const ReviewItemsCard: React.FC<Props> = ({
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 13, fontWeight: '800', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                     {getItemLabel(item.key, language)}
                   </Text>
                   {!!item.metaText && (
-                    <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>{item.metaText}</Text>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>{item.metaText}</Text>
                   )}
                 </View>
                 <View style={{ backgroundColor: statusBg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-                  <Text style={{ fontSize: 10.5, fontWeight: '800', color: statusColor }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: statusColor }}>
                     {item.status}
                   </Text>
                 </View>
               </View>
 
               {item.status === 'REJECTED' && !!item.rejectReason && (
-                <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '600' }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '600' }}>
                   {parseStoredReason(item.rejectReason, language)}
                 </Text>
               )}
@@ -176,7 +177,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                   disabled={itemBusy}
                 >
                   <Ionicons name="expand-outline" size={14} color={colors.primary} />
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
                     {translate("admin.reviewItems.viewLarge", language)}
                   </Text>
                 </TouchableOpacity>
@@ -196,7 +197,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                   {itemBusy ? (
                     <ActivityIndicator size="small" color={colors.success} />
                   ) : (
-                    <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.success }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.success }}>
                       {translate("admin.reviewItems.accept", language)}
                     </Text>
                   )}
@@ -218,7 +219,7 @@ export const ReviewItemsCard: React.FC<Props> = ({
                   }}
                   disabled={itemBusy}
                 >
-                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
                     {translate("admin.reviewDecision.reject", language)}
                   </Text>
                 </TouchableOpacity>

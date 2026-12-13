@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import { formatTimeOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
@@ -14,8 +16,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { AdminActionInboxItem } from '../../types/admin';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface AdminActionInboxProps {
   visible: boolean;
@@ -38,9 +38,8 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
   onRefresh,
   onSelectItem,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [activeTab, setActiveTab] = useState<CategoryTab>('ALL');
 
@@ -298,7 +297,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     title: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
     },
     countBadge: {
@@ -307,11 +306,11 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 12,
     },
     countBadgeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
     },
     subtitle: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       marginTop: 2,
     },
     headerActions: {
@@ -337,7 +336,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 12,
     },
     errorText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       flex: 1,
     },
@@ -355,7 +354,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     tabPillText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     scrollList: {
@@ -372,11 +371,11 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     emptyTitle: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
     },
     emptySubtitle: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       textAlign: 'center',
       maxWidth: 320,
     },
@@ -400,7 +399,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 4,
     },
     severityBadgeText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '800',
     },
     kindTag: {
@@ -409,20 +408,20 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 4,
     },
     kindTagText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     timeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       marginLeft: 'auto',
     },
     cardTitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       marginBottom: 2,
     },
     cardDetail: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       lineHeight: 16,
     },
     cardFooter: {
@@ -434,7 +433,7 @@ const createStyles = (colors: ThemeColors) =>
       borderTopWidth: 1,
     },
     targetTabText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontStyle: 'italic',
     },
     reviewBtn: {
@@ -447,9 +446,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     reviewBtnText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
   });
-
-let styles = createStyles(lightColors);

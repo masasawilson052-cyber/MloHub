@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -99,7 +101,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
         </Text>
         <TouchableOpacity style={[styles.refreshBtn, { borderColor: colors.border }]} onPress={loadQueue}>
           <Ionicons name="refresh" size={14} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12 }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
+          <Text style={{ color: colors.primary, fontWeight: '700', fontSize: Typography.caption.fontSize }}>{translate("admin.adminRestaurantHealth.refresh", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -111,7 +113,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
 
       {(queue?.pendingPayments || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>
+          <Text style={{ color: colors.success, fontWeight: '700', fontSize: Typography.bodySmall.fontSize }}>
             {translate("admin.paymentQueue.noStuckPendingPayments", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -119,7 +121,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
         (queue?.pendingPayments || []).map((p) => {
           const reply = providerReplies[p.id];
           return (
-            <View key={p.id} style={[styles.card, { backgroundColor: colors.card, borderColor: '#EA580C' }]}>
+            <View key={p.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.primary }]}>
               <View style={styles.rowBetween}>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                   {p.orderNumber || p.id} · {formatTzs(p.amountTzs)}
@@ -130,7 +132,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 {p.provider} · {p.paymentMethod} · Ref: {p.merchantReference || p.providerReference || '—'}
               </Text>
               {reply ? (
-                <Text style={[styles.replyBox, { color: reply.isError ? '#DC2626' : '#0F766E' }]}>
+                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>
                   Selcom: [{reply.outcome}] {reply.reason}
                 </Text>
               ) : null}
@@ -141,13 +143,13 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                   onPress={() => handleCheckSelcom(p.id)}
                 >
                   {checkingId === p.id ? (
-                    <ActivityIndicator size="small" color="#FFF" />
+                    <ActivityIndicator size="small" color={colors.white} />
                   ) : (
                     <Text style={styles.btnTextLight}>{translate("admin.paymentQueue.checkWithSelcomNow", isSw ? 'sw' : 'en')}</Text>
                   )}
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#DC2626' }]}
+                  style={[styles.actionBtn, { backgroundColor: colors.error }]}
                   onPress={() => {
                     setActionError(null);
                     setActiveDecision({
@@ -161,7 +163,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 </TouchableOpacity>
                 {!p.orderId ? (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#2563EB' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.info }]}
                     onPress={() => {
                       setActionError(null);
                       setActiveDecision({
@@ -186,7 +188,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
 
       {(queue?.reviewCases || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>
+          <Text style={{ color: colors.success, fontWeight: '700', fontSize: Typography.bodySmall.fontSize }}>
             {translate("admin.paymentQueue.noOpenPaymentReview", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -194,7 +196,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
         (queue?.reviewCases || []).map((c) => {
           const reply = providerReplies[c.paymentId];
           return (
-            <View key={c.id} style={[styles.card, { backgroundColor: colors.card, borderColor: '#DC2626' }]}>
+            <View key={c.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.error }]}>
               <View style={styles.rowBetween}>
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                   {c.reason} · {formatTzs(c.amountTzs)}
@@ -205,7 +207,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 Payment: {c.paymentId} · Order: {c.orderNumber || c.orderId || 'Unattached'} · Ref: {c.merchantReference || '—'}
               </Text>
               {reply ? (
-                <Text style={[styles.replyBox, { color: reply.isError ? '#DC2626' : '#0F766E' }]}>
+                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>
                   Selcom: [{reply.outcome}] {reply.reason}
                 </Text>
               ) : null}
@@ -220,7 +222,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                   </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: '#2563EB' }]}
+                  style={[styles.actionBtn, { backgroundColor: colors.info }]}
                   onPress={() => {
                     setActionError(null);
                     setActiveDecision({
@@ -235,7 +237,7 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 </TouchableOpacity>
                 {c.paymentStatus === 'SUCCESS' ? (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#DC2626' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.error }]}
                     onPress={() => {
                       setActionError(null);
                       setActiveDecision({
@@ -273,19 +275,19 @@ const styles = StyleSheet.create({
   wrap: { gap: 10 },
   center: { padding: 24, alignItems: 'center' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  heading: { fontSize: 15, fontWeight: '800', flex: 1 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800', flex: 1 },
   refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  sectionTitle: { fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
+  sectionTitle: { fontSize: Typography.caption.fontSize, fontWeight: '800', textTransform: 'uppercase' },
   emptyBox: { borderWidth: 1, borderRadius: 10, padding: 12 },
   card: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 6 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  cardTitle: { fontSize: 14, fontWeight: '800', flex: 1 },
-  meta: { fontSize: 12 },
-  badgeOrange: { backgroundColor: '#FFF7ED', color: '#C2410C', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeRed: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  replyBox: { fontSize: 12, fontWeight: '700', paddingVertical: 2 },
+  cardTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', flex: 1 },
+  meta: { fontSize: Typography.caption.fontSize },
+  badgeOrange: { backgroundColor: Colors.primaryMuted, color: Colors.primary, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeRed: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  replyBox: { fontSize: Typography.caption.fontSize, fontWeight: '700', paddingVertical: 2 },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   actionBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  btnTextLight: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
-  error: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
+  btnTextLight: { color: Colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  error: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

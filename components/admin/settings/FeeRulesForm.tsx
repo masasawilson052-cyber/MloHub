@@ -24,16 +24,13 @@ import { FeeRulesExample } from './FeeRulesExample';
 import { createFeeRulesStyles } from './feeRulesStyles';
 import { FeeRulesConfirmModal } from './FeeRulesConfirmModal';
 
-let colors: ThemeColors = lightColors;
-
 interface FeeRulesFormProps {
   onSaved?: () => void;
   language?: 'en' | 'sw';
 }
 
 export const FeeRulesForm: React.FC<FeeRulesFormProps> = ({ onSaved }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
+  const { colors } = useTheme();
   const styles = createFeeRulesStyles(colors);
   const { t } = useLanguage();
   const { showToast } = useToast();

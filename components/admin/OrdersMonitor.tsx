@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -79,10 +80,10 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
     <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
       {/* Header */}
       <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>
-        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.textPrimary }}>
+        <Text style={{ fontSize: Typography.heading.fontSize, fontWeight: '800', color: colors.textPrimary }}>
           {translate("admin.ordersMonitor.ordersDirectorySearch", isSw ? 'sw' : 'en')}
         </Text>
-        <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
           {translate("admin.ordersMonitor.paginatedServerSearchAcross", isSw ? 'sw' : 'en')}
         </Text>
       </View>
@@ -93,7 +94,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: Radii.md, paddingHorizontal: 10 }}>
             <Ionicons name="search" size={16} color={colors.textMuted} />
             <TextInput
-              style={{ flex: 1, paddingVertical: 9, color: colors.textPrimary, fontSize: 13 }}
+              style={{ flex: 1, paddingVertical: 9, color: colors.textPrimary, fontSize: Typography.bodySmall.fontSize }}
               placeholder={translate("admin.ordersMonitor.orderMloOrCustomer", isSw ? 'sw' : 'en')}
               placeholderTextColor={colors.textMuted}
               value={searchInput}
@@ -102,7 +103,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
               returnKeyType="search"
             />
             {searchInput.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Action"
                 onPress={() => {
                   setSearchInput('');
                   setActiveSearch('');
@@ -116,7 +117,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
             style={{ backgroundColor: colors.primary, paddingHorizontal: 14, borderRadius: Radii.md, justifyContent: 'center' }}
             onPress={() => setActiveSearch(searchInput.trim())}
           >
-            <Text style={{ color: colors.onPrimary, fontSize: 12.5, fontWeight: '800' }}>
+            <Text style={{ color: colors.onPrimary, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
               {translate("admin.ordersMonitor.search", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -138,7 +139,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                 }}
                 onPress={() => setStatusFilter(st)}
               >
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: active ? colors.onPrimary : colors.textSecondary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: active ? colors.onPrimary : colors.textSecondary }}>
                   {st}
                 </Text>
               </TouchableOpacity>
@@ -149,7 +150,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
 
       {!!error && (
         <View style={{ marginHorizontal: 16, marginBottom: 8, backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 10 }}>
-          <Text style={{ color: colors.danger, fontSize: 12, fontWeight: '700' }}>{error}</Text>
+          <Text style={{ color: colors.danger, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{error}</Text>
         </View>
       )}
 
@@ -160,7 +161,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
         ) : rows.length === 0 ? (
           <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
             <Ionicons name="receipt-outline" size={32} color={colors.textMuted} />
-            <Text style={{ marginTop: 8, fontSize: 14, fontWeight: '700', color: colors.textPrimary }}>
+            <Text style={{ marginTop: 8, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
               {translate("admin.ordersMonitor.noMatchingOrdersFound", isSw ? 'sw' : 'en')}
             </Text>
           </View>
@@ -176,21 +177,21 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                   activeOpacity={0.85}
                 >
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                       #{ord.orderNumber}
                     </Text>
                     <View style={{ backgroundColor: tone.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-                      <Text style={{ fontSize: 10.5, fontWeight: '800', color: tone.fg }}>{ord.status}</Text>
+                      <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: tone.fg }}>{ord.status}</Text>
                     </View>
                   </View>
-                  <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textSecondary }}>
                     {ord.restaurantName} {ord.branchName ? `• ${ord.branchName}` : ''}
                   </Text>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-                    <Text style={{ fontSize: 11.5, color: colors.textMuted }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
                       {ord.diningOption} • {ord.paymentStatus} • {formatDateTime(ord.createdAt, 'en')}
                     </Text>
-                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
                       {formatTzs(ord.totalTzs)}
                     </Text>
                   </View>
@@ -207,7 +208,7 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                 {loadingMore ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Text style={{ fontSize: 13, fontWeight: '800', color: colors.primary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
                     {translate("admin.ordersMonitor.loadOlderOrders", isSw ? 'sw' : 'en')}
                   </Text>
                 )}

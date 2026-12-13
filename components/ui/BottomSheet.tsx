@@ -20,6 +20,7 @@ import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useDialogKeyboard } from '../../hooks/useDialogKeyboard';
 import { ThemeColors } from '../../theme/palettes';
 
 export interface BottomSheetProps {
@@ -51,6 +52,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const reducedMotion = useReducedMotion();
+  useDialogKeyboard({ visible, onClose });
 
   return (
     <RNModal

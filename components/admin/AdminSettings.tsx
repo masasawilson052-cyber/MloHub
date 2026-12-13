@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   header: { gap: 4 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tabBtn: {
     flexDirection: 'row',
@@ -87,5 +88,5 @@ const styles = StyleSheet.create({
     borderRadius: 99,
     borderWidth: 1,
   },
-  tabText: { fontSize: 12.5, fontWeight: '700' },
+  tabText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
 });

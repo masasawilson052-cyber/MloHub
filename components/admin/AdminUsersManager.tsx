@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -149,7 +150,7 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
               style={[styles.chip, { backgroundColor: selectedRole === r ? colors.primary : colors.surfaceInteractive, borderColor: colors.border }]}
               onPress={() => setSelectedRole(r)}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: selectedRole === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: selectedRole === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -163,11 +164,11 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
           <View style={styles.rowTop}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.heading, { color: colors.textPrimary }]}>{u.fullName || u.email}</Text>
-              <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{u.email} • {u.role}</Text>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
             </View>
             {u.id !== currentUserId && (
               <TouchableOpacity onPress={() => requestRevoke(u)}>
-                <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '800' }}>
+                <Text style={{ color: colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
                   {translate("admin.adminUsersManager.revoke", isSw ? 'sw' : 'en')}
                 </Text>
               </TouchableOpacity>
@@ -192,15 +193,15 @@ export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
 
 const styles = StyleSheet.create({
   restricted: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  restrictedTitle: { fontSize: 17, fontWeight: '900', textAlign: 'center' },
+  restrictedTitle: { fontSize: Typography.heading.fontSize, fontWeight: '900', textAlign: 'center' },
   content: { padding: 16, gap: 12, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  heading: { fontSize: 14.5, fontWeight: '800' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   chipRow: { flexDirection: 'row', gap: 8 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
   btn: { paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  btnText: { fontSize: 13, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

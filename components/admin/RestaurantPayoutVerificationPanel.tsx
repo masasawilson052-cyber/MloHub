@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -106,7 +107,7 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
   return (
     <View style={styles.wrap}>
       {destinations.length === 0 ? (
-        <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>
+        <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
           {translate("admin.restaurantPayoutVerifi.noPayoutDestinationsConfigured", isSw ? 'sw' : 'en')}
         </Text>
       ) : (
@@ -114,11 +115,11 @@ export const RestaurantPayoutVerificationPanel: React.FC<RestaurantPayoutVerific
           <View key={dest.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.rowTop}>
               <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{dest.provider} • {dest.maskedAccountIdentifier}</Text>
-              <Text style={{ fontWeight: '800', fontSize: 11.5, color: dest.verificationStatus === 'VERIFIED' ? colors.success : colors.warning }}>
+              <Text style={{ fontWeight: '800', fontSize: Typography.caption.fontSize, color: dest.verificationStatus === 'VERIFIED' ? colors.success : colors.warning }}>
                 {dest.verificationStatus}
               </Text>
             </View>
-            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{dest.accountName}</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{dest.accountName}</Text>
 
             {dest.verificationStatus !== 'VERIFIED' && (
               <View style={styles.btnRow}>
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   btnRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
   btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, alignSelf: 'flex-start' },
-  btnText: { fontSize: 12, fontWeight: '800' },
+  btnText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
   form: { gap: 8, marginTop: 6 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
 });

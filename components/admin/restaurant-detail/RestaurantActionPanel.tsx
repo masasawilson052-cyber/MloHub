@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -133,7 +134,7 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
             style={[styles.btnOutline, { borderColor: colors.danger }]}
             onPress={() => setConfirmKind('DELETE')}
           >
-            <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '800' }}>
+            <Text style={{ color: colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
               {translate("admin.restaurantAction.delete", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -181,10 +182,10 @@ export const RestaurantActionPanel: React.FC<RestaurantActionPanelProps> = ({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  title: { fontSize: 14.5, fontWeight: '800' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   btn: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8 },
-  btnText: { fontSize: 12.5, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   btnOutline: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, borderWidth: 1 },
 });

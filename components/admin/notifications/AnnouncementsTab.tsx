@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -124,7 +125,7 @@ export const AnnouncementsTab: React.FC = () => {
               style={[styles.chip, { backgroundColor: audience === a ? colors.primary : colors.surfaceInteractive, borderColor: colors.border }]}
               onPress={() => setAudience(a)}
             >
-              <Text style={{ fontSize: 11.5, fontWeight: '700', color: audience === a ? colors.onPrimary : colors.textPrimary }}>{a}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: audience === a ? colors.onPrimary : colors.textPrimary }}>{a}</Text>
             </TouchableOpacity>
           ))}
           {(['NORMAL', 'HIGH', 'URGENT'] as const).map((p) => (
@@ -133,7 +134,7 @@ export const AnnouncementsTab: React.FC = () => {
               style={[styles.chip, { backgroundColor: priority === p ? colors.warning : colors.surfaceInteractive, borderColor: colors.border }]}
               onPress={() => setPriority(p)}
             >
-              <Text style={{ fontSize: 11.5, fontWeight: '700', color: priority === p ? colors.onPrimary : colors.textPrimary }}>{p}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: priority === p ? colors.onPrimary : colors.textPrimary }}>{p}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -153,13 +154,13 @@ export const AnnouncementsTab: React.FC = () => {
               </Text>
               {ann.isActive && (
                 <TouchableOpacity onPress={() => handleDeactivate(ann.id)}>
-                  <Text style={{ color: colors.danger, fontSize: 12, fontWeight: '800' }}>
+                  <Text style={{ color: colors.danger, fontSize: Typography.caption.fontSize, fontWeight: '800' }}>
                     {translate("admin.announcements.deactivate", isSw ? 'sw' : 'en')}
                   </Text>
                 </TouchableOpacity>
               )}
             </View>
-            <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
               {isSw && ann.bodySw ? ann.bodySw : ann.bodyEn}
             </Text>
           </View>
@@ -172,11 +173,11 @@ export const AnnouncementsTab: React.FC = () => {
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 8 },
-  heading: { fontSize: 14.5, fontWeight: '800' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 9, paddingVertical: 5 },
   btn: { paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  btnText: { fontSize: 13, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

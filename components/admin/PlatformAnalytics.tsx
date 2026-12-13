@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,7 +11,6 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-let colors: ThemeColors = lightColors;
 
 interface SearchQueryRow {
   query: string;
@@ -29,7 +30,8 @@ interface PlatformAnalyticsProps {
 export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
   language = 'en',
 }) => {
-  const { colors: _tc, isDark } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [loading, setLoading] = useState(true);
   const [totalSearches, setTotalSearches] = useState(0);
   const [zeroResultCount, setZeroResultCount] = useState(0);
@@ -189,7 +191,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
 
       {error && !loading && (
         <View style={styles.errorCard}>
-          <Ionicons name="alert-circle-outline" size={32} color="#b91c1c" />
+          <Ionicons name="alert-circle-outline" size={32} color={colors.error} />
           <Text style={styles.errorTitle}>Analytics Unavailable</Text>
           <Text style={styles.errorText}>{error}</Text>
         </View>
@@ -222,7 +224,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
               </Text>
             </View>
             <View style={styles.kpiCard}>
-              <Text style={[styles.kpiValue, { color: zeroResultPct !== null && zeroResultPct > 20 ? '#dc2626' : '#f59e0b' }]}>
+              <Text style={[styles.kpiValue, { color: zeroResultPct !== null && zeroResultPct > 20 ? colors.error : colors.warning }]}>
                 {zeroResultPct !== null ? `${zeroResultPct}%` : '—'}
               </Text>
               <Text style={styles.kpiLabel}>
@@ -328,13 +330,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
   },
   loadingCard: {
@@ -348,7 +350,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.md,
   },
   loadingText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 8,
   },
@@ -362,12 +364,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   errorTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.danger,
   },
   errorText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.danger,
     textAlign: 'center',
   },
@@ -387,18 +389,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   kpiValue: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   kpiLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
     marginTop: 2,
   },
   kpiSub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -412,12 +414,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   cardSubtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -436,7 +438,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderBottomColor: colors.border,
   },
   th: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
     textTransform: 'uppercase',
@@ -450,13 +452,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   tdBold: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     textTransform: 'capitalize',
   },
   td: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   gapHeader: {
@@ -475,7 +477,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.warning,
   },
   opportunityText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
@@ -500,7 +502,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
   },
   gapNeighborhood: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -511,12 +513,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
   },
   demandScoreText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.info,
   },
   gapDish: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     fontWeight: '500',
     textTransform: 'capitalize',
@@ -533,17 +535,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   emptyStateTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginTop: Spacing.xs,
   },
   emptyStateText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     textAlign: 'center',
     maxWidth: 480,
     lineHeight: 18,
   },
 });
-let styles = createStyles(lightColors);

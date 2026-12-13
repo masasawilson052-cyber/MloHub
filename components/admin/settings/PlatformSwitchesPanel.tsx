@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -339,18 +340,18 @@ const styles = StyleSheet.create({
   container: { gap: 14 },
   center: { padding: 32, alignItems: 'center' },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  heading: { fontSize: 16, fontWeight: '900' },
-  sub: { fontSize: 12.5, lineHeight: 18 },
-  label: { fontSize: 12.5, fontWeight: '700', marginTop: 4 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  sub: { fontSize: Typography.bodySmall.fontSize, lineHeight: 18 },
+  label: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700', marginTop: 4 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 10, borderTopWidth: 1 },
   flex: { flex: 1 },
-  rowTitle: { fontSize: 13.5, fontWeight: '800' },
-  rowSub: { fontSize: 12, marginTop: 2 },
+  rowTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  rowSub: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   btn: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8 },
-  btnText: { fontSize: 12.5, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
-  chipText: { fontSize: 12, fontWeight: '700' },
+  chipText: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

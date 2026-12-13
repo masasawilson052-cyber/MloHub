@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, TextInput, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -74,7 +76,7 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
         </View>
         <TouchableOpacity style={[styles.editBtn, { borderColor: colors.border }]} onPress={openEditor}>
           <Ionicons name="options-outline" size={15} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>
+          <Text style={{ color: colors.primary, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
             {translate("admin.payoutLimits.editLimits", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
@@ -125,9 +127,9 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
                 onPress={handleSave}
               >
                 {saving ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={colors.white} />
                 ) : (
-                  <Text style={{ color: '#FFF', fontWeight: '800' }}>{translate("admin.payoutLimits.saveLimits", isSw ? 'sw' : 'en')}</Text>
+                  <Text style={{ color: colors.white, fontWeight: '800' }}>{translate("admin.payoutLimits.saveLimits", isSw ? 'sw' : 'en')}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -141,15 +143,15 @@ export const PayoutLimitsCard: React.FC<Props> = ({ limits, language, onUpdated 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' },
-  title: { fontSize: 13, fontWeight: '800' },
-  sub: { fontSize: 12, marginTop: 2, lineHeight: 17 },
+  title: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  sub: { fontSize: Typography.caption.fontSize, marginTop: 2, lineHeight: 17 },
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   modalCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 8, maxWidth: 440, width: '100%', alignSelf: 'center' },
-  modalTitle: { fontSize: 16, fontWeight: '800', marginBottom: 4 },
-  label: { fontSize: 12, fontWeight: '700' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
-  err: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
+  modalTitle: { fontSize: Typography.body.fontSize, fontWeight: '800', marginBottom: 4 },
+  label: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
+  err: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 6 },
   btn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
 });

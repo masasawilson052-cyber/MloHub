@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import { formatDateTime } from '../../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
@@ -62,15 +64,15 @@ export const SettlementModals: React.FC<Props> = ({
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.header}>
               <Text style={[styles.title, { color: colors.textPrimary }]}>{detailData?.settlement.reference}</Text>
-              <TouchableOpacity onPress={onCloseDetail}><Ionicons name="close" size={22} color={colors.textSecondary} /></TouchableOpacity>
+              <TouchableOpacity accessibilityLabel="Action" onPress={onCloseDetail}><Ionicons name="close" size={22} color={colors.textSecondary} /></TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 360 }}>
               {(detailData?.items || []).map((it) => (
                 <View key={it.id} style={[styles.itemRow, { borderColor: colors.border }]}>
-                  <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>
+                  <Text style={{ color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>
                     {it.entryType} · {it.orderId || it.paymentId || it.ledgerEntryId.slice(0, 8)}
                   </Text>
-                  <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{formatTzs(Number(it.netTzs || it.grossTzs || 0))}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{formatTzs(Number(it.netTzs || it.grossTzs || 0))}</Text>
                 </View>
               ))}
             </ScrollView>
@@ -98,11 +100,11 @@ export const SettlementModals: React.FC<Props> = ({
                 <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: '#DC2626', borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
+                style={[styles.btn, { backgroundColor: colors.error, borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
                 disabled={reason.trim().length < 5 || busy}
                 onPress={() => holdTarget && onSubmitHold(holdTarget, reason.trim())}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}</Text>}
+                {busy ? <ActivityIndicator size="small" color={colors.white} /> : <Text style={styles.btnLight}>{translate("admin.liveOpsAction.confirm", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -116,7 +118,7 @@ export const SettlementModals: React.FC<Props> = ({
             <Text style={[styles.title, { color: colors.textPrimary }]}>
               {translate("admin.settlementModals.selectVerifiedDestinationTo", isSw ? 'sw' : 'en')}
             </Text>
-            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
               {releaseTarget?.settlement.reference} · {formatTzs(Number(releaseTarget?.settlement.netPayableTzs || 0))}
             </Text>
             <ScrollView style={{ maxHeight: 240 }}>
@@ -138,10 +140,10 @@ export const SettlementModals: React.FC<Props> = ({
                       },
                     ]}
                   >
-                    <Text style={{ color: colors.textPrimary, fontWeight: '800', fontSize: 13 }}>
+                    <Text style={{ color: colors.textPrimary, fontWeight: '800', fontSize: Typography.bodySmall.fontSize }}>
                       {d.provider} · {d.maskedAccountIdentifier} ({d.accountName})
                     </Text>
-                    <Text style={{ color: cooling ? '#DC2626' : colors.textSecondary, fontSize: 11 }}>
+                    <Text style={{ color: cooling ? colors.error : colors.textSecondary, fontSize: Typography.caption.fontSize }}>
                       {d.verificationStatus}
                       {cooling ? ` · ${translate("admin.settlementModals.24hCoolingUntil", isSw ? 'sw' : 'en')} ${formatDateTime(eligibleMs, 'en')}` : ''}
                     </Text>
@@ -154,11 +156,11 @@ export const SettlementModals: React.FC<Props> = ({
                 <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: '#16A34A', borderWidth: 0, opacity: selectedDestId && !busy ? 1 : 0.45 }]}
+                style={[styles.btn, { backgroundColor: colors.success, borderWidth: 0, opacity: selectedDestId && !busy ? 1 : 0.45 }]}
                 disabled={!selectedDestId || busy}
                 onPress={() => releaseTarget && onSubmitRelease(releaseTarget.settlement.id, selectedDestId)}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.releasePayout", isSw ? 'sw' : 'en')}</Text>}
+                {busy ? <ActivityIndicator size="small" color={colors.white} /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.releasePayout", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -185,11 +187,11 @@ export const SettlementModals: React.FC<Props> = ({
                 <Text style={{ color: colors.textPrimary }}>{translate("admin.adminRestaurantHealth.cancel", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: '#EA580C', borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
+                style={[styles.btn, { backgroundColor: colors.primary, borderWidth: 0, opacity: reason.trim().length >= 5 && !busy ? 1 : 0.45 }]}
                 disabled={reason.trim().length < 5 || busy}
                 onPress={() => retryTarget && onSubmitRetry(retryTarget, reason.trim())}
               >
-                {busy ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.retry", isSw ? 'sw' : 'en')}</Text>}
+                {busy ? <ActivityIndicator size="small" color={colors.white} /> : <Text style={styles.btnLight}>{translate("admin.settlementModals.retry", isSw ? 'sw' : 'en')}</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -203,11 +205,11 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 10, maxWidth: 480, width: '100%', alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 16, fontWeight: '800' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   itemRow: { flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, paddingVertical: 8 },
   destRow: { borderWidth: 1.5, borderRadius: 10, padding: 10, marginBottom: 8, gap: 3 },
-  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 72, textAlignVertical: 'top', fontSize: 13 },
+  input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 72, textAlignVertical: 'top', fontSize: Typography.bodySmall.fontSize },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   btn: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
-  btnLight: { color: '#FFF', fontWeight: '800' },
+  btnLight: { color: Colors.white, fontWeight: '800' },
 });

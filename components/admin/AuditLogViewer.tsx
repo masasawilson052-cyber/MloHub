@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -19,8 +21,6 @@ import { AdminDataState } from './AdminDataState';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 interface AuditLogViewerProps {
   logs?: AuditLogEntity[];
   language?: 'en' | 'sw';
@@ -32,9 +32,8 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
   logs: initialLogsFallback = [],
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [actionFilter, setActionFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<DateFilterType>('ALL');
@@ -271,7 +270,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
               }}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setSearchQuery('')}>
                 <Ionicons name="close-circle" size={14} color={colors.textMuted} />
               </TouchableOpacity>
             )}
@@ -439,12 +438,12 @@ const createStyles = (colors: ThemeColors) =>
       flexWrap: 'wrap',
     },
     title: {
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       letterSpacing: -0.3,
     },
     subtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       marginTop: 4,
       maxWidth: 700,
     },
@@ -459,7 +458,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     refreshBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     controlsRow: {
@@ -478,7 +477,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     pillText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     dateAndSearchRow: {
@@ -501,7 +500,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     datePillText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     searchBox: {
@@ -517,7 +516,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     searchInput: {
       flex: 1,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       padding: 0,
     },
     logList: {
@@ -554,7 +553,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 6,
     },
     actionBadgeText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     targetTypeBadge: {
@@ -563,11 +562,11 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: 4,
     },
     targetTypeText: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     timestamp: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
     },
     actorRow: {
       flexDirection: 'row',
@@ -581,26 +580,26 @@ const createStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     actorLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
     },
     actorValue: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     targetId: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
     },
     expandedDetails: {
       borderTopWidth: 1,
       padding: 14,
     },
     detailsTitle: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       marginBottom: 6,
     },
     jsonDetails: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       padding: 10,
       borderRadius: 6,
       lineHeight: 16,
@@ -616,7 +615,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 12,
     },
     pageInfoText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
     pageBtnGroup: {
@@ -634,9 +633,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     pageBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
   });
-
-let styles = createStyles(lightColors);

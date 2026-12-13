@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -48,10 +49,10 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
       {/* Header Controls */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <View style={{ flex: 1, minWidth: 200 }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
             {translate("admin.newRestaurantsCohort.newRestaurantsCohort30", isSw ? 'sw' : 'en')}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
             {translate("admin.newRestaurantsCohort.trackDaysSinceLaunch", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -67,7 +68,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
             }}
             onPress={() => setOutreachOnly((v) => !v)}
           >
-            <Text style={{ fontSize: 12, fontWeight: '700', color: outreachOnly ? colors.danger : colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: outreachOnly ? colors.danger : colors.textPrimary }}>
               {translate("admin.newRestaurantsCohort.needsCall", isSw ? 'sw' : 'en', { v0: outreachCount })}
             </Text>
           </TouchableOpacity>
@@ -86,7 +87,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
             onPress={() => void load()}
           >
             <Ionicons name="refresh" size={14} color={colors.textPrimary} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
               {translate("admin.newRestaurantsCohort.refresh", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
@@ -95,7 +96,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
 
       {!!error && (
         <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 10 }}>
-          <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{error}</Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{error}</Text>
         </View>
       )}
 
@@ -106,7 +107,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
       ) : visibleRows.length === 0 ? (
         <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
           <Ionicons name="sparkles-outline" size={32} color={colors.textMuted} />
-          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginTop: 8 }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary, marginTop: 8 }}>
             {translate("admin.newRestaurantsCohort.noNewRestaurantsIn", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -115,25 +116,25 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
           <View style={{ minWidth: 780, backgroundColor: colors.card, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
             {/* Table Header */}
             <View style={{ flexDirection: 'row', backgroundColor: colors.surface, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-              <Text style={{ width: 210, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 210, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.restaurantOwner", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 95, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 95, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.daysLive", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 75, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 75, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.orders", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 95, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 95, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.rating", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 85, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 85, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.missed", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 90, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 90, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.tasks", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ width: 130, fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+              <Text style={{ width: 130, fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                 {translate("admin.newRestaurantsCohort.outreach", isSw ? 'sw' : 'en')}
               </Text>
             </View>
@@ -156,19 +157,19 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
                   style={{ width: 210, paddingRight: 8 }}
                   onPress={() => onSelectRestaurantId?.(row.restaurantId)}
                 >
-                  <Text style={{ fontSize: 13, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
                     {row.restaurantName}
                   </Text>
-                  <Text style={{ fontSize: 11.5, color: colors.textSecondary }} numberOfLines={1}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }} numberOfLines={1}>
                     {row.ownerName || '—'} • {row.neighborhood || 'Dar'}
                   </Text>
                 </TouchableOpacity>
 
                 <View style={{ width: 95 }}>
-                  <Text style={{ fontSize: 12.5, fontWeight: '800', color: row.isNew ? colors.info : colors.textMuted }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: row.isNew ? colors.info : colors.textMuted }}>
                     {translate("admin.newRestaurantsCohort.day", isSw ? 'sw' : 'en', { v0: row.daysSinceLaunch })}
                   </Text>
-                  <Text style={{ fontSize: 10.5, color: row.boostEligible ? colors.success : colors.warning }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: row.boostEligible ? colors.success : colors.warning }}>
                     {row.isNew
                       ? row.boostEligible
                         ? translate("admin.newRestaurantsCohort.boostActive", isSw ? 'sw' : 'en')
@@ -177,19 +178,19 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
                   </Text>
                 </View>
 
-                <Text style={{ width: 75, fontSize: 13, fontWeight: '800', color: row.ordersCount === 0 ? colors.danger : colors.textPrimary }}>
+                <Text style={{ width: 75, fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: row.ordersCount === 0 ? colors.danger : colors.textPrimary }}>
                   {row.ordersCount}
                 </Text>
 
-                <Text style={{ width: 95, fontSize: 12.5, fontWeight: '700', color: row.reviewsCount >= 5 && row.rating < 3.8 ? colors.danger : colors.textPrimary }}>
+                <Text style={{ width: 95, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: row.reviewsCount >= 5 && row.rating < 3.8 ? colors.danger : colors.textPrimary }}>
                   {row.reviewsCount > 0 ? `★ ${row.rating.toFixed(1)} (${row.reviewsCount})` : '—'}
                 </Text>
 
-                <Text style={{ width: 85, fontSize: 13, fontWeight: '800', color: row.missedOrdersCount > 0 ? colors.danger : colors.success }}>
+                <Text style={{ width: 85, fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: row.missedOrdersCount > 0 ? colors.danger : colors.success }}>
                   {row.missedOrdersCount}
                 </Text>
 
-                <Text style={{ width: 90, fontSize: 12.5, fontWeight: '800', color: row.tasksDone >= 5 ? colors.success : colors.textPrimary }}>
+                <Text style={{ width: 90, fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: row.tasksDone >= 5 ? colors.success : colors.textPrimary }}>
                   {row.tasksDone}/{row.tasksTotal}
                 </Text>
 
@@ -214,7 +215,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
                       />
                       <Text
                         style={{
-                          fontSize: 11,
+                          fontSize: Typography.caption.fontSize,
                           fontWeight: '800',
                           color: row.needsOutreach ? colors.onPrimary : colors.primary,
                         }}
@@ -223,7 +224,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
                       </Text>
                     </TouchableOpacity>
                   ) : (
-                    <Text style={{ fontSize: 11, color: colors.textMuted }}>—</Text>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>—</Text>
                   )}
                 </View>
               </View>

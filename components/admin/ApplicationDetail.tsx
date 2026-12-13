@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Modal, TouchableOpacity, ScrollView, ActivityIndicator, Image, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -196,14 +197,14 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
         <View style={{ flex: 1, maxHeight: '94%', maxWidth: 720, width: '100%', alignSelf: 'center', backgroundColor: colors.appBackground, borderRadius: Radii.lg, overflow: 'hidden' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 14, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
+              <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }} numberOfLines={1}>
                 {application.businessName || application.id}
               </Text>
-              <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                 {application.id} • {application.status}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={{ padding: 6 }}>
               <Ionicons name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
@@ -258,9 +259,9 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
       <Modal visible={Boolean(preview)} transparent animationType="fade" onRequestClose={() => setPreview(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.88)', padding: 16, justifyContent: 'center' }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>{preview?.title}</Text>
-            <TouchableOpacity onPress={() => setPreview(null)} style={{ padding: 6 }}>
-              <Ionicons name="close-circle" size={28} color="#fff" />
+            <Text style={{ color: colors.white, fontSize: Typography.body.fontSize, fontWeight: '800' }}>{preview?.title}</Text>
+            <TouchableOpacity accessibilityLabel="Action" onPress={() => setPreview(null)} style={{ padding: 6 }}>
+              <Ionicons name="close-circle" size={28} color={colors.white} />
             </TouchableOpacity>
           </View>
           {preview && <Image source={{ uri: preview.url }} style={{ width: '100%', height: '78%' }} resizeMode="contain" />}

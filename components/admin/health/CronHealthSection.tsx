@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -163,18 +164,18 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  title: { fontSize: 15, fontWeight: '800' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   checklistBox: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 8 },
-  checklistTitle: { fontSize: 11.5, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  checklistTitle: { fontSize: Typography.caption.fontSize, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
   checkItem: { gap: 3 },
   checkTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  checkLabel: { fontSize: 12.5, fontWeight: '700', flex: 1 },
-  fixText: { fontSize: 11.5, fontWeight: '600', lineHeight: 16 },
+  checkLabel: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700', flex: 1 },
+  fixText: { fontSize: Typography.caption.fontSize, fontWeight: '600', lineHeight: 16 },
   row: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 4 },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  jobLabel: { fontSize: 13, fontWeight: '800', flex: 1 },
+  jobLabel: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', flex: 1 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
-  badgeText: { fontSize: 11, fontWeight: '800' },
-  meta: { fontSize: 11.5 },
-  err: { fontSize: 11.5, fontWeight: '600' },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  meta: { fontSize: Typography.caption.fontSize },
+  err: { fontSize: Typography.caption.fontSize, fontWeight: '600' },
 });

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -158,7 +159,7 @@ export const RefundsManagePanel: React.FC = () => {
             style={[styles.chip, { backgroundColor: activeTab === tb ? colors.primary : colors.card, borderColor: colors.border }]}
             onPress={() => setActiveTab(tb)}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '800', color: activeTab === tb ? colors.onPrimary : colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: activeTab === tb ? colors.onPrimary : colors.textPrimary }}>
               {tb}
             </Text>
           </TouchableOpacity>
@@ -172,9 +173,9 @@ export const RefundsManagePanel: React.FC = () => {
           <View key={d.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.rowTop}>
               <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{d.id}</Text>
-              <Text style={{ fontWeight: '800', fontSize: 11.5, color: colors.warning }}>{d.status}</Text>
+              <Text style={{ fontWeight: '800', fontSize: Typography.caption.fontSize, color: colors.warning }}>{d.status}</Text>
             </View>
-            <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>{d.description}</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>{d.description}</Text>
             {['OPEN', 'UNDER_REVIEW', 'EVIDENCE_REQUIRED'].includes(d.status) && (
               <TouchableOpacity
                 style={[styles.actionBtn, { backgroundColor: colors.primary }]}
@@ -200,9 +201,9 @@ export const RefundsManagePanel: React.FC = () => {
               <Text style={{ fontWeight: '900', color: colors.textPrimary }}>
                 {formatTzs(Number(r.requestedAmountTzs || 0))}
               </Text>
-              <Text style={{ fontWeight: '800', fontSize: 11.5, color: colors.primary }}>{r.status}</Text>
+              <Text style={{ fontWeight: '800', fontSize: Typography.caption.fontSize, color: colors.primary }}>{r.status}</Text>
             </View>
-            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
               {r.orderId || r.id} • {r.reasonDetail || r.reasonCode || '—'}
             </Text>
             {r.status === 'REQUESTED' && (
@@ -240,11 +241,11 @@ export const RefundsManagePanel: React.FC = () => {
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
-  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9, fontSize: 13 },
+  search: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9, fontSize: Typography.bodySmall.fontSize },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
   card: { borderWidth: 1, borderRadius: 10, padding: 12, gap: 6 },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   actionBtn: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, marginTop: 4 },
-  actionBtnText: { fontSize: 12, fontWeight: '800' },
+  actionBtnText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

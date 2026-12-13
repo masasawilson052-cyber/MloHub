@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -85,7 +86,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
           accessibilityLabel={t('changeLanguage')}
         >
-          <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>
             {translate("admin.adminHeader.sw2", language)}
           </Text>
         </TouchableOpacity>
@@ -107,7 +108,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         )}
 
         {onRefresh && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             disabled={isRefreshing}
             style={[styles.iconBtn, { borderColor: colors.border }]}
             onPress={onRefresh}
@@ -117,7 +118,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         )}
 
         {!isAdminOnlyApp() && !isCompact && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             style={[styles.iconBtn, { borderColor: colors.border }]}
             onPress={() => void enterPreview()}
           >
@@ -136,7 +137,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Action"
           style={[styles.iconBtn, { borderColor: colors.danger }]}
           onPress={onLogout}
         >
@@ -159,12 +160,12 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   logoBox: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 15, fontWeight: '900' },
-  sub: { fontSize: 11.5 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  sub: { fontSize: Typography.caption.fontSize },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 99 },
   dot: { width: 7, height: 7, borderRadius: 4 },
-  statusText: { fontSize: 10.5, fontWeight: '900' },
+  statusText: { fontSize: Typography.caption.fontSize, fontWeight: '900' },
   iconBtn: {
     width: 34,
     height: 34,
@@ -174,8 +175,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badge: { position: 'absolute', top: -4, right: -4, minWidth: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { fontSize: 9.5, fontWeight: '900' },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '900' },
   userBox: { paddingHorizontal: 4, maxWidth: 120 },
-  userName: { fontSize: 12, fontWeight: '800' },
-  userRole: { fontSize: 10, fontWeight: '700' },
+  userName: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  userRole: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

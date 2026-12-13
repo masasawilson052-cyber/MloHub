@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, Modal, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../../context/ThemeContext';
@@ -59,7 +60,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
               {translate("admin.refundActionModals.approveRefundRequest", isSw ? 'sw' : 'en')}
             </Text>
             {selectedRefund && (
-              <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
                 {selectedRefund.id} • {formatTzs(Number(selectedRefund.requestedAmountTzs || 0))}
               </Text>
             )}
@@ -77,7 +78,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
                   style={[styles.chip, { backgroundColor: approvalResponsibility === r ? colors.primary : colors.surfaceInteractive, borderColor: colors.border }]}
                   onPress={() => onChangeResponsibility(r)}
                 >
-                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: approvalResponsibility === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: approvalResponsibility === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -106,7 +107,7 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
                   style={[styles.chip, { backgroundColor: resolutionOutcome === st ? colors.primary : colors.surfaceInteractive, borderColor: colors.border }]}
                   onPress={() => onChangeOutcome(st)}
                 >
-                  <Text style={{ fontSize: 11, fontWeight: '800', color: resolutionOutcome === st ? colors.onPrimary : colors.textPrimary }}>{st}</Text>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: resolutionOutcome === st ? colors.onPrimary : colors.textPrimary }}>{st}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -136,12 +137,12 @@ export const RefundActionModals: React.FC<RefundActionModalsProps> = ({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
-  title: { fontSize: 16, fontWeight: '900' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   btn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
-  btnText: { fontWeight: '800', fontSize: 12.5 },
+  btnText: { fontWeight: '800', fontSize: Typography.bodySmall.fontSize },
   btnOutline: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, borderWidth: 1 },
 });

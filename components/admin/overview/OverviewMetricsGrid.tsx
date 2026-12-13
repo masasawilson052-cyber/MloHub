@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -120,6 +121,6 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 6,
   },
-  value: { fontSize: 18, fontWeight: '900' },
-  label: { fontSize: 11.5, fontWeight: '700' },
+  value: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  label: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

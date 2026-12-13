@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
+import { pickLocalized } from '../../i18n/translate';
 import React from 'react';
 import {
   View,
@@ -13,7 +16,6 @@ import { useTheme } from '../../context/ThemeContext';
 
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-let colors: ThemeColors = lightColors;
 
 export type AdminTabId =
   | 'LIVE'
@@ -107,6 +109,7 @@ interface AdminSidebarProps {
   userRole?: UserRole | string;
   language?: 'en' | 'sw';
   compact?: boolean;
+  onToggleCollapse?: () => void;
   badges?: {
     liveProblems?: number;
     pendingApplications?: number;
@@ -124,10 +127,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   userRole = UserRole.ADMIN,
   language = 'en',
   compact = false,
+  onToggleCollapse,
   badges = {},
 }) => {
   const isSuperAdmin = userRole === UserRole.SUPER_ADMIN || userRole === 'SUPER_ADMIN';
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View
@@ -160,6 +165,20 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             </Text>
           </View>
         )}
+        {onToggleCollapse ? (
+          <TouchableOpacity
+            onPress={onToggleCollapse}
+            accessibilityRole="button"
+            accessibilityLabel={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+            style={{ padding: 6 }}
+          >
+            <Ionicons
+              name={compact ? 'chevron-forward-outline' : 'chevron-back-outline'}
+              size={16}
+              color={colors.textMuted}
+            />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <ScrollView
@@ -187,7 +206,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               {!compact && (
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-                    {language === 'sw' ? section.titleSw : section.titleEn}
+                    {pickLocalized(language, section.titleEn, section.titleSw)}
                   </Text>
                 </View>
               )}
@@ -244,7 +263,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                         ]}
                         numberOfLines={1}
                       >
-                        {language === 'sw' ? item.labelSw : item.labelEn}
+                        {pickLocalized(language, item.labelEn, item.labelSw)}
                       </Text>
                     )}
                     {!compact && badgeCount > 0 && (
@@ -308,12 +327,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   brandName: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
   brandSub: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     marginTop: 1,
   },
@@ -330,7 +349,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 2,
   },
   sectionTitle: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
@@ -364,7 +383,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   navLabel: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
   badge: {
     paddingHorizontal: 6,
@@ -375,8 +394,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { Radii } from '../../../constants/theme';
@@ -85,8 +86,8 @@ export const LiveOpsCountsBar: React.FC<Props> = ({ counts, language, colors }) 
             gap: 2,
           }}
         >
-          <Text style={{ fontSize: 20, fontWeight: '900', color: t.accent }}>{t.value}</Text>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.textSecondary }} numberOfLines={1}>
+          <Text style={{ fontSize: Typography.heading.fontSize, fontWeight: '900', color: t.accent }}>{t.value}</Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }} numberOfLines={1}>
             {t.label}
           </Text>
         </View>

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../../theme/palettes';
 
@@ -20,11 +21,11 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       marginBottom: 4,
     },
     cardTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
     },
     cardNotice: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       lineHeight: 18,
       marginBottom: 12,
     },
@@ -40,12 +41,12 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       marginBottom: 12,
     },
     errorText: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       flex: 1,
     },
     fieldLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       marginBottom: 4,
     },
@@ -58,7 +59,7 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 10,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       minHeight: 44,
     },
     saveBtn: {
@@ -71,7 +72,7 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
     },
     saveBtnText: {
       color: colors.onPrimary,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     modalBackdrop: {
@@ -95,11 +96,11 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       marginBottom: 8,
     },
     modalTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
     },
     modalDesc: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       lineHeight: 19,
       marginBottom: 14,
     },
@@ -109,13 +110,13 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       marginBottom: 18,
     },
     auditReasonPrompt: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       textTransform: 'uppercase',
       fontWeight: '700',
       marginBottom: 2,
     },
     auditReasonVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontStyle: 'italic',
       fontWeight: '600',
     },
@@ -131,7 +132,7 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
       borderWidth: 1,
     },
     modalCancelText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
     },
     modalConfirmBtn: {
@@ -144,7 +145,7 @@ export const createFeeRulesStyles = (colors: ThemeColors) =>
     },
     modalConfirmText: {
       color: colors.onPrimary,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
   });

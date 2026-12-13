@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -107,14 +109,14 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
         </Text>
         <View style={styles.topControls}>
           <TouchableOpacity
-            style={[styles.filterPill, { borderColor: stuckOnly ? '#DC2626' : colors.border, backgroundColor: stuckOnly ? '#FEF2F2' : colors.card }]}
+            style={[styles.filterPill, { borderColor: stuckOnly ? colors.error : colors.border, backgroundColor: stuckOnly ? colors.dangerSoft : colors.card }]}
             onPress={() => setStuckOnly((v) => !v)}
           >
-            <Text style={{ color: stuckOnly ? '#B91C1C' : colors.textPrimary, fontSize: 12, fontWeight: '800' }}>
+            <Text style={{ color: stuckOnly ? colors.error : colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '800' }}>
               {translate("admin.refundTracker.stuck24h", isSw ? 'sw' : 'en', { v0: snapshot?.stuckOver24hCount ?? 0 })}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.filterPill, { borderColor: colors.border }]} onPress={load}>
+          <TouchableOpacity accessibilityLabel="Action" style={[styles.filterPill, { borderColor: colors.border }]} onPress={load}>
             <Ionicons name="refresh" size={14} color={colors.primary} />
           </TouchableOpacity>
         </View>
@@ -125,7 +127,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
 
       {(snapshot?.refunds || []).length === 0 ? (
         <View style={[styles.emptyBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
             {translate("admin.refundTracker.noRefundsMatchThis", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -134,7 +136,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
           const isFailed = r.status === 'FAILED' || r.status === 'MANUAL_ACTION_REQUIRED';
           const isConfirmed = r.status === 'REFUNDED' || r.status === 'PARTIALLY_REFUNDED';
           const canSecondApprove = r.needsSecondAdminApproval && user?.id && user.id !== r.altPayoutRequestedBy;
-          const borderColor = r.isStuck24h || isFailed ? '#DC2626' : isConfirmed ? '#16A34A' : colors.border;
+          const borderColor = r.isStuck24h || isFailed ? colors.error : isConfirmed ? colors.success : colors.border;
 
           return (
             <View key={r.id} style={[styles.card, { backgroundColor: colors.card, borderColor }]}>
@@ -167,9 +169,9 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                     <Ionicons
                       name={s.failed ? 'close-circle' : s.done ? 'checkmark-circle' : 'ellipse-outline'}
                       size={14}
-                      color={s.failed ? '#DC2626' : s.done ? '#16A34A' : colors.textMuted}
+                      color={s.failed ? colors.error : s.done ? colors.success : colors.textMuted}
                     />
-                    <Text style={[styles.stepText, { color: s.failed ? '#DC2626' : colors.textPrimary }]}>
+                    <Text style={[styles.stepText, { color: s.failed ? colors.error : colors.textPrimary }]}>
                       {s.label}{s.at ? ` (${formatDarTime(s.at)})` : ''}
                     </Text>
                   </View>
@@ -178,7 +180,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
 
               {r.failureReason ? <Text style={styles.error}>{r.failureReason}</Text> : null}
               {r.altPayoutPhone ? (
-                <Text style={[styles.meta, { color: '#B45309', fontWeight: '700' }]}>
+                <Text style={[styles.meta, { color: colors.warning, fontWeight: '700' }]}>
                   {translate("admin.refundTracker.altPhone", isSw ? 'sw' : 'en', { v0: r.altPayoutPhone })}
                   {r.needsSecondAdminApproval ? (translate("admin.refundTracker.awaiting2ndAdminApproval", isSw ? 'sw' : 'en')) : ''}
                 </Text>
@@ -187,7 +189,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
               <View style={styles.btnRow}>
                 {r.status === 'APPROVED' ? (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#2563EB' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.info }]}
                     onPress={() => {
                       setActionError(null);
                       setModalMode({ kind: 'SEND_PROVIDER', item: r });
@@ -209,7 +211,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                 ) : null}
                 {isFailed ? (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#D97706' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.warning }]}
                     onPress={() => {
                       setActionError(null);
                       setModalMode({ kind: 'ALT_PHONE', item: r });
@@ -220,7 +222,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                 ) : null}
                 {canSecondApprove ? (
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#16A34A' }]}
+                    style={[styles.actionBtn, { backgroundColor: colors.success }]}
                     onPress={() => {
                       setActionError(null);
                       setModalMode({ kind: 'SECOND_APPROVE', item: r });
@@ -264,23 +266,23 @@ const styles = StyleSheet.create({
   center: { padding: 24, alignItems: 'center' },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   topControls: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  heading: { fontSize: 15, fontWeight: '800', flex: 1 },
+  heading: { fontSize: Typography.body.fontSize, fontWeight: '800', flex: 1 },
   filterPill: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
   emptyBox: { borderWidth: 1, borderRadius: 10, padding: 12 },
   card: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 8 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  cardTitle: { fontSize: 14, fontWeight: '800', flex: 1 },
+  cardTitle: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', flex: 1 },
   badgeRow: { flexDirection: 'row', gap: 6 },
-  badgeRed: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeGreen: { backgroundColor: '#DCFCE7', color: '#15803D', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeAmber: { backgroundColor: '#FFF7ED', color: '#C2410C', fontSize: 11, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  meta: { fontSize: 12 },
+  badgeRed: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeGreen: { backgroundColor: Colors.successLight, color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeAmber: { backgroundColor: Colors.primaryMuted, color: Colors.primary, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  meta: { fontSize: Typography.caption.fontSize },
   timeline: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stepChip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stepText: { fontSize: 11, fontWeight: '700' },
+  stepText: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actionBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
-  btnTextLight: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
-  error: { color: '#DC2626', fontSize: 12, fontWeight: '700' },
-  feedback: { color: '#15803D', fontSize: 12, fontWeight: '700' },
+  btnTextLight: { color: Colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  error: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  feedback: { color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '700' },
 });

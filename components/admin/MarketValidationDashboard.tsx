@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 /**
  * Stage 11: Market Validation & Demand Intelligence Dashboard
  * Displays privacy-coarsened search demand, zero-result hotspots,
@@ -21,7 +23,6 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-let colors: ThemeColors = lightColors;
 
 interface MarketValidationDashboardProps {
   language?: 'en' | 'sw';
@@ -30,7 +31,8 @@ interface MarketValidationDashboardProps {
 export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps> = ({
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [selectedWard, setSelectedWard] = useState<string>('ALL');
 
   const supplyGaps: SupplyGapMetric[] = useMemo(() => {
@@ -152,7 +154,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
 
         <View style={styles.funnelInsightBox}>
           <Text style={styles.funnelInsightText}>
-            💡 <Text style={{ fontWeight: '700' }}>Primary Friction Point:</Text>{' '}
+             <Text style={{ fontWeight: '700' }}>Primary Friction Point:</Text>{' '}
             {funnelReport.funnelDropoffStage}
           </Text>
         </View>
@@ -204,7 +206,7 @@ export const MarketValidationDashboard: React.FC<MarketValidationDashboardProps>
               <View style={styles.gapHeader}>
                 <View>
                   <Text style={styles.dishQueryText}>{gap.categoryOrDish}</Text>
-                  <Text style={styles.wardText}>📍 {gap.wardName}</Text>
+                  <Text style={styles.wardText}> {gap.wardName}</Text>
                 </View>
 
                 <View
@@ -272,12 +274,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   title: {
-    fontSize: 20,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -290,7 +292,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
   },
   demoBadgeText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.warning,
     letterSpacing: 0.5,
@@ -311,18 +313,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   kpiVal: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   kpiLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
     marginTop: 4,
   },
   kpiSub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -335,12 +337,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Shadows.sm,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   sectionSub: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
     marginBottom: Spacing.md,
@@ -365,17 +367,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.successSoft,
   },
   stepNum: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   stepName: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
   stepArrow: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     color: colors.textMuted,
     fontWeight: '700',
   },
@@ -388,7 +390,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.info,
   },
   funnelInsightText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.info,
     lineHeight: 18,
   },
@@ -396,7 +398,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   filterTitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
@@ -417,7 +419,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   filterPillText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -452,12 +454,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   dishQueryText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   wardText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -474,7 +476,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.warningSoft,
   },
   urgencyText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.textSecondary,
   },
@@ -495,12 +497,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   metricValText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   metricLabelText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 1,
   },
@@ -511,14 +513,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingTop: 4,
   },
   actionLabel: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
   actionText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
     flex: 1,
   },
 });
-let styles = createStyles(lightColors);

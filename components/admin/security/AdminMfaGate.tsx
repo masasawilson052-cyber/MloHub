@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Gate Component
  *
@@ -120,7 +121,7 @@ const createStyles = (colors: any) =>
     },
     loadingText: {
       marginTop: 14,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
   });

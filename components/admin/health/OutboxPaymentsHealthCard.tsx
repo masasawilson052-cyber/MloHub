@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -113,13 +114,13 @@ const styles = StyleSheet.create({
   wrap: { gap: 14 },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '800' },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   kpiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   kpiBox: { flex: 1, minWidth: 110, borderWidth: 1, borderRadius: 10, padding: 10, alignItems: 'center' },
-  kpiValue: { fontSize: 18, fontWeight: '900' },
-  kpiLabel: { fontSize: 11, fontWeight: '700', marginTop: 2, textAlign: 'center' },
+  kpiValue: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  kpiLabel: { fontSize: Typography.caption.fontSize, fontWeight: '700', marginTop: 2, textAlign: 'center' },
   methodList: { gap: 6, marginTop: 4 },
   methodRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6, borderTopWidth: 1 },
-  methodName: { fontSize: 12.5, fontWeight: '800' },
-  methodStat: { fontSize: 12.5, fontWeight: '700' },
+  methodName: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  methodStat: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
 });

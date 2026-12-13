@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Enrollment Component (TOTP)
  *
@@ -238,7 +239,7 @@ const createStyles = (colors: any) =>
     },
     loadingText: {
       marginTop: 12,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     card: {
@@ -261,14 +262,14 @@ const createStyles = (colors: any) =>
       marginBottom: 16,
     },
     title: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       textAlign: 'center',
       marginBottom: 8,
     },
     subtitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 20,
@@ -286,7 +287,7 @@ const createStyles = (colors: any) =>
     },
     errorText: {
       flex: 1,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.danger,
       fontWeight: '600',
     },
@@ -300,13 +301,13 @@ const createStyles = (colors: any) =>
       borderColor: colors.border,
     },
     stepTitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       marginBottom: 6,
     },
     instructionText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginBottom: 10,
       lineHeight: 17,
@@ -320,7 +321,7 @@ const createStyles = (colors: any) =>
       alignItems: 'center',
     },
     secretText: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontFamily: 'monospace',
       fontWeight: '700',
       letterSpacing: 2,
@@ -334,7 +335,7 @@ const createStyles = (colors: any) =>
       borderWidth: 1,
       borderColor: colors.inputBorder,
       textAlign: 'center',
-      fontSize: 24,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       letterSpacing: 8,
       color: colors.textPrimary,
@@ -348,7 +349,7 @@ const createStyles = (colors: any) =>
       marginTop: 8,
     },
     primaryBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textOnPrimary,
     },
@@ -357,7 +358,7 @@ const createStyles = (colors: any) =>
       paddingVertical: 8,
     },
     cancelBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },

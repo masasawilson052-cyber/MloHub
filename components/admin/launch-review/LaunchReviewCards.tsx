@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, Image, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ const CheckRow: React.FC<{ label: string; met?: boolean; colors: ThemeColors }> 
   colors,
 }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 2 }}>
-    <Text style={{ fontSize: 12.5, color: colors.textPrimary }}>{label}</Text>
+    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary }}>{label}</Text>
     <Ionicons
       name={met ? 'checkmark-circle' : 'close-circle'}
       size={16}
@@ -54,7 +55,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
   } as const;
 
   const labelStyle = {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800' as const,
     color: colors.textSecondary,
     textTransform: 'uppercase' as const,
@@ -77,7 +78,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="rocket-outline" size={17} color={pct >= 100 ? colors.success : colors.warning} />
-            <Text style={{ fontSize: 13, fontWeight: '800', color: colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
               {translate("admin.launchReviewCards.gateBLaunchReview", isSw ? 'sw' : 'en')}
             </Text>
           </View>
@@ -85,7 +86,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
             <ActivityIndicator size="small" color={colors.primary} />
           ) : (
             <View style={{ backgroundColor: colors.card, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-              <Text style={{ fontSize: 11, fontWeight: '800', color: pct >= 100 ? colors.success : colors.warning }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: pct >= 100 ? colors.success : colors.warning }}>
                 {pct}% • {statusLabel}
               </Text>
             </View>
@@ -123,7 +124,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ fontSize: 11, color: colors.textMuted }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
                 {translate("admin.launchReviewCards.noCoverPhoto", isSw ? 'sw' : 'en')}
               </Text>
             </View>
@@ -158,12 +159,12 @@ export const LaunchReviewCards: React.FC<Props> = ({
               alignItems: 'center',
             }}
           >
-            <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
               {translate("admin.launchReviewCards.dishPhotos60Soft", isSw ? 'sw' : 'en')}
             </Text>
             <Text
               style={{
-                fontSize: 12,
+                fontSize: Typography.caption.fontSize,
                 fontWeight: '800',
                 color: readiness.menuPhotoSoftGoalMet ? colors.success : colors.primary,
               }}
@@ -179,7 +180,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
         <Text style={labelStyle}>
           {translate("admin.launchReviewCards.2BranchHoursDelivery", isSw ? 'sw' : 'en')}
         </Text>
-        <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
           {restaurant.address || restaurant.neighborhood || '—'}
         </Text>
         <CheckRow label={translate("admin.launchReviewCards.activeBranch", isSw ? 'sw' : 'en')} met={readiness?.criteria?.hasActiveBranch} colors={colors} />
@@ -208,7 +209,7 @@ export const LaunchReviewCards: React.FC<Props> = ({
           {translate("admin.launchReviewCards.4PayoutAccountName", isSw ? 'sw' : 'en')}
         </Text>
         <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.sm, padding: 8 }}>
-          <Text style={{ fontSize: 11.5, color: colors.textPrimary, fontWeight: '600' }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary, fontWeight: '600' }}>
             {translate("admin.launchReviewCards.verifyTheRegisteredPayout", isSw ? 'sw' : 'en', { v0: restaurant.ownerName || '—', v1: restaurant.name })}
           </Text>
         </View>
@@ -230,11 +231,11 @@ export const LaunchReviewCards: React.FC<Props> = ({
 
       {readiness?.blockers && readiness.blockers.length > 0 && (
         <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 10, gap: 3 }}>
-          <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
             {translate("admin.launchReviewCards.launchBlockers", isSw ? 'sw' : 'en')}
           </Text>
           {readiness.blockers.map((b, i) => (
-            <Text key={i} style={{ fontSize: 11.5, color: colors.danger }}>
+            <Text key={i} style={{ fontSize: Typography.caption.fontSize, color: colors.danger }}>
               • {b}
             </Text>
           ))}

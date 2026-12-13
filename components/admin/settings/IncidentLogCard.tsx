@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateTime } from '../../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -85,13 +86,13 @@ export const IncidentLogCard: React.FC<IncidentLogCardProps> = ({ incidents }) =
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 15, fontWeight: '800' },
-  empty: { fontSize: 13 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  empty: { fontSize: Typography.bodySmall.fontSize },
   row: { borderWidth: 1, borderRadius: 10, padding: 10, gap: 4 },
   rowTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  keyText: { fontSize: 13, fontWeight: '800', flex: 1 },
+  keyText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', flex: 1 },
   badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
-  badgeText: { fontSize: 10.5, fontWeight: '800' },
-  reason: { fontSize: 12.5 },
-  meta: { fontSize: 11.5 },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  reason: { fontSize: Typography.bodySmall.fontSize },
+  meta: { fontSize: Typography.caption.fontSize },
 });

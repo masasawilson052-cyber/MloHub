@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -76,14 +77,14 @@ export const ClientErrorsHealthCard: React.FC<ClientErrorsHealthCardProps> = ({
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, fontSize: 15, fontWeight: '800' },
+  title: { flex: 1, fontSize: Typography.body.fontSize, fontWeight: '800' },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 },
-  badgeText: { fontSize: 12, fontWeight: '800' },
-  empty: { fontSize: 12.5 },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  empty: { fontSize: Typography.bodySmall.fontSize },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 1 },
   flex: { flex: 1 },
-  msg: { fontSize: 12.5, fontWeight: '700' },
-  meta: { fontSize: 11.5, marginTop: 2 },
+  msg: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
+  meta: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   countPill: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  countText: { fontSize: 12, fontWeight: '800' },
+  countText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

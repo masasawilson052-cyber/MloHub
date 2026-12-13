@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Modal, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -58,14 +59,14 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
         <View style={{ maxWidth: 540, width: '100%', maxHeight: '88%', alignSelf: 'center', backgroundColor: colors.card, borderRadius: Radii.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border }}>
             <View>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                 {detail ? `#${detail.orderNumber}` : translate("admin.orderPiiDetail.orderDetails", isSw ? 'sw' : 'en')}
               </Text>
-              <Text style={{ fontSize: 11, color: colors.info, fontWeight: '700' }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.info, fontWeight: '700' }}>
                 {translate("admin.orderPiiDetail.piiViewLoggedTo", isSw ? 'sw' : 'en')}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={{ padding: 6 }}>
               <Ionicons name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
@@ -74,64 +75,64 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
             {loading ? (
               <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />
             ) : err ? (
-              <Text style={{ color: colors.danger, fontSize: 13, fontWeight: '700' }}>{err}</Text>
+              <Text style={{ color: colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '700' }}>{err}</Text>
             ) : detail ? (
               <>
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                     {translate("admin.orderPiiDetail.customerAuditLogged", isSw ? 'sw' : 'en')}
                   </Text>
-                  <Text style={{ fontSize: 14, fontWeight: '800', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                     {detail.customerName || '—'}
                   </Text>
                   {detail.customerPhone ? (
                     <TouchableOpacity onPress={() => void Linking.openURL(`tel:${detail.customerPhone}`)}>
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>
-                        📞 {detail.customerPhone}
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>
+                         {detail.customerPhone}
                       </Text>
                     </TouchableOpacity>
                   ) : null}
                   {detail.deliveryAddress ? (
-                    <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
-                      📍 {detail.deliveryAddress}
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
+                       {detail.deliveryAddress}
                     </Text>
                   ) : null}
                 </View>
 
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 4 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                     {translate("admin.orderPiiDetail.restaurantStatus", isSw ? 'sw' : 'en')}
                   </Text>
-                  <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                     {detail.restaurantName} {detail.branchName ? `• ${detail.branchName}` : ''}
                   </Text>
-                  <Text style={{ fontSize: 12.5, color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
                     {detail.status} • {detail.paymentStatus} • {detail.diningOption}
                   </Text>
                   {detail.branchContactPhone ? (
                     <TouchableOpacity onPress={() => void Linking.openURL(`tel:${detail.branchContactPhone}`)}>
-                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.primary }}>
-                        📞 {detail.branchContactPhone}
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>
+                         {detail.branchContactPhone}
                       </Text>
                     </TouchableOpacity>
                   ) : null}
                   {detail.cancellationReason ? (
-                    <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '600' }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '600' }}>
                       {detail.cancellationSource}: {detail.cancellationReason}
                     </Text>
                   ) : null}
                 </View>
 
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 6 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
                     {translate("admin.orderPiiDetail.items", isSw ? 'sw' : 'en')} (TZS {detail.totalTzs.toLocaleString()})
                   </Text>
                   {detail.items.map((it) => (
                     <View key={it.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <Text style={{ fontSize: 12.5, color: colors.textPrimary, flex: 1 }}>
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, flex: 1 }}>
                         {it.quantity}x {it.name}
                       </Text>
-                      <Text style={{ fontSize: 12.5, fontWeight: '700', color: colors.textPrimary }}>
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                         TZS {it.totalPriceTzs.toLocaleString()}
                       </Text>
                     </View>
@@ -140,11 +141,11 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
 
                 {detail.issues.length > 0 && (
                   <View style={{ backgroundColor: colors.dangerSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.danger }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
                       {translate("admin.orderPiiDetail.orderIssues", isSw ? 'sw' : 'en')}
                     </Text>
                     {detail.issues.map((iss) => (
-                      <Text key={iss.id} style={{ fontSize: 12, color: colors.textPrimary }}>
+                      <Text key={iss.id} style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>
                         • [{iss.status}] {iss.issueType}: {iss.description}
                       </Text>
                     ))}
@@ -153,11 +154,11 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
 
                 {detail.refunds.length > 0 && (
                   <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.md, padding: 12, gap: 4 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.warning }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning }}>
                       {translate("admin.orderPiiDetail.refunds", isSw ? 'sw' : 'en')}
                     </Text>
                     {detail.refunds.map((rr) => (
-                      <Text key={rr.id} style={{ fontSize: 12, color: colors.textPrimary }}>
+                      <Text key={rr.id} style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>
                         • [{rr.status}] TZS {rr.requestedAmountTzs.toLocaleString()} ({rr.reasonCode})
                       </Text>
                     ))}

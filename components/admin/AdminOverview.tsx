@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -173,12 +174,12 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 16, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   flex: { flex: 1 },
-  title: { fontSize: 20, fontWeight: '900' },
-  subtitle: { fontSize: 12.5, marginTop: 2 },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  subtitle: { fontSize: Typography.bodySmall.fontSize, marginTop: 2 },
   refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
-  refreshText: { fontSize: 12.5, fontWeight: '700' },
+  refreshText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
   center: { padding: 40, alignItems: 'center' },
   errBox: { borderWidth: 1, borderRadius: 10, padding: 14, gap: 8 },
-  errText: { fontSize: 13, fontWeight: '700' },
-  retry: { fontSize: 13, fontWeight: '800' },
+  errText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
+  retry: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
 });

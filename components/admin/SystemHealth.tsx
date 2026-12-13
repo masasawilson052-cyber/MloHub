@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { formatDateTime } from '../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -160,18 +161,18 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   flex: { flex: 1, minWidth: 180 },
-  title: { fontSize: 20, fontWeight: '900' },
-  subtitle: { fontSize: 12.5, marginTop: 2, lineHeight: 18 },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  subtitle: { fontSize: Typography.bodySmall.fontSize, marginTop: 2, lineHeight: 18 },
   refreshBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8 },
-  refreshText: { fontSize: 12.5, fontWeight: '800' },
+  refreshText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   center: { padding: 40, alignItems: 'center' },
   overallBanner: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderRadius: 10, padding: 12 },
-  overallText: { fontSize: 15, fontWeight: '900' },
-  checkedAt: { fontSize: 12 },
+  overallText: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  checkedAt: { fontSize: Typography.caption.fontSize },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  cardTitle: { fontSize: 15, fontWeight: '800' },
+  cardTitle: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 1 },
-  checkName: { fontSize: 13, fontWeight: '800' },
-  checkMsg: { fontSize: 12, marginTop: 2 },
-  checkStatus: { fontSize: 11.5, fontWeight: '800' },
+  checkName: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  checkMsg: { fontSize: Typography.caption.fontSize, marginTop: 2 },
+  checkStatus: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { pickLocalized } from '../../../i18n/translate';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { Radii } from '../../../constants/theme';
@@ -48,7 +50,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
       if (confirmMode === 'APPROVE') {
         await onApprove();
       } else if (confirmMode === 'CHANGES') {
-        const reason = language === 'sw' ? summarySw || summaryEn : summaryEn || summarySw;
+        const reason = pickLocalized(language, summaryEn || summarySw, summarySw || summaryEn);
         await onSendBack(reason, rejectedItems);
       } else if (confirmMode === 'REJECT') {
         await onReject(rejectReasonInput.trim());
@@ -73,22 +75,22 @@ export const ReviewDecisionBar: React.FC<Props> = ({
       }}
     >
       {isSelfApplication && (
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.danger }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.danger }}>
           {translate("admin.reviewDecision.administratorsCannotReviewOr", language)}
         </Text>
       )}
 
       {!canApprove && !isSelfApplication && (
-        <Text style={{ fontSize: 11.5, color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
           {translate("admin.reviewDecision.approveUnlocksOnceAll", language)}
         </Text>
       )}
 
-      {!!inlineError && <Text style={{ fontSize: 12, fontWeight: '700', color: colors.danger }}>{inlineError}</Text>}
+      {!!inlineError && <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.danger }}>{inlineError}</Text>}
 
       {showRejectBox && (
         <View style={{ gap: 6, backgroundColor: colors.dangerSoft, padding: 10, borderRadius: Radii.sm }}>
-          <Text style={{ fontSize: 12, fontWeight: '800', color: colors.danger }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger }}>
             {translate("admin.reviewDecision.reasonForRejectingApplication", language)}
           </Text>
           <TextInput
@@ -98,7 +100,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
               borderColor: colors.danger,
               borderRadius: Radii.sm,
               padding: 8,
-              fontSize: 12.5,
+              fontSize: Typography.bodySmall.fontSize,
               color: colors.textPrimary,
             }}
             value={rejectReasonInput}
@@ -112,7 +114,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
           />
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
             <TouchableOpacity onPress={() => setShowRejectBox(false)} style={{ padding: 6 }}>
-              <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                 {translate("admin.adminRestaurantHealth.cancel", language)}
               </Text>
             </TouchableOpacity>
@@ -126,7 +128,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
                 setConfirmMode('REJECT');
               }}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
                 {translate("admin.reviewDecision.continueReject", language)}
               </Text>
             </TouchableOpacity>
@@ -151,7 +153,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
         >
           <Text
             style={{
-              fontSize: 12.5,
+              fontSize: Typography.bodySmall.fontSize,
               fontWeight: '800',
               color: canApprove && !isSelfApplication ? colors.onPrimary : colors.textMuted,
             }}
@@ -176,7 +178,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
         >
           <Text
             style={{
-              fontSize: 12,
+              fontSize: Typography.caption.fontSize,
               fontWeight: '800',
               color: rejectedItems.length > 0 && !isSelfApplication ? colors.onPrimary : colors.textMuted,
             }}
@@ -200,7 +202,7 @@ export const ReviewDecisionBar: React.FC<Props> = ({
           disabled={isSelfApplication || isProcessing}
           onPress={() => setShowRejectBox((v) => !v)}
         >
-          <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.danger }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.danger }}>
             {translate("admin.reviewDecision.reject", language)}
           </Text>
         </TouchableOpacity>

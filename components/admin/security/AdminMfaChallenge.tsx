@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Challenge Component (TOTP)
  *
@@ -173,14 +174,14 @@ const createStyles = (colors: any) =>
       marginBottom: 16,
     },
     title: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       textAlign: 'center',
       marginBottom: 8,
     },
     subtitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 20,
@@ -198,7 +199,7 @@ const createStyles = (colors: any) =>
     },
     errorText: {
       flex: 1,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.danger,
       fontWeight: '600',
     },
@@ -214,7 +215,7 @@ const createStyles = (colors: any) =>
       borderWidth: 1,
       borderColor: colors.inputBorder,
       textAlign: 'center',
-      fontSize: 28,
+      fontSize: Typography.display.fontSize,
       fontWeight: '800',
       letterSpacing: 10,
       color: colors.textPrimary,
@@ -227,7 +228,7 @@ const createStyles = (colors: any) =>
       justifyContent: 'center',
     },
     primaryBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textOnPrimary,
     },
@@ -236,7 +237,7 @@ const createStyles = (colors: any) =>
       paddingVertical: 8,
     },
     cancelBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },

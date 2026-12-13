@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -19,7 +21,6 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-let colors: ThemeColors = lightColors;
 
 type RestaurantFilter = 'ALL' | 'HEALTH' | 'NEW_COHORT' | 'LAUNCH_REVIEW' | 'BASIC_SELLER' | 'VERIFIED' | 'SUSPENDED' | 'ARCHIVED';
 
@@ -46,7 +47,8 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
   onRequestLaunchCorrections,
   language = 'en',
 }) => {
-  const { colors: _tc, isDark } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [filter, setFilter] = useState<RestaurantFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRestaurant, setActiveRestaurant] = useState<RestaurantEntity | null>(null);
@@ -265,7 +267,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={() => setSearchQuery('')}>
               <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
             </TouchableOpacity>
           )}
@@ -351,7 +353,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                       </Text>
                     </View>
                     <View style={styles.metaRow}>
-                      <Ionicons name="star" size={13} color="#f59e0b" />
+                      <Ionicons name="star" size={13} color={colors.warning} />
                       <Text style={styles.metaText}>
                         {r.rating} ({r.reviewsCount || 0} reviews)
                       </Text>
@@ -443,13 +445,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingBottom: Spacing.sm,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
     letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -480,7 +482,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primary,
   },
   filterPillText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -501,7 +503,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
     padding: 0,
   },
@@ -515,12 +517,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
   emptySubtitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
   },
   cardsGrid: {
@@ -553,12 +555,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   cardSubtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -577,7 +579,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.dangerSoft,
   },
   tierBadgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 0.5,
     color: colors.textPrimary,
@@ -591,7 +593,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   metaText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   cardFooter: {
@@ -614,13 +616,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 3,
   },
   dotOpen: {
-    backgroundColor: '#10b981',
+    backgroundColor: colors.success,
   },
   dotClosed: {
     backgroundColor: colors.textMuted,
   },
   openText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   inspectAction: {
@@ -629,9 +631,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 2,
   },
   inspectText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
 });
-let styles = createStyles(lightColors);

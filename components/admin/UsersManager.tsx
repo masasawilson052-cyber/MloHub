@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { UserEntity, UserRole } from '../../db/types';
@@ -66,7 +67,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
             style={[styles.chip, { backgroundColor: roleFilter === r ? colors.primary : colors.card, borderColor: colors.border }]}
             onPress={() => setRoleFilter(r)}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '800', color: roleFilter === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: roleFilter === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -78,11 +79,11 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
             <View style={styles.rowTop}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{u.fullName || u.email}</Text>
-                <Text style={{ color: colors.textSecondary, fontSize: 12 }}>{u.email} • {u.role}</Text>
+                <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
               </View>
               {onToggleSuspendUser && (
                 <TouchableOpacity onPress={() => setConfirmUser({ user: u, suspend: !isSuspended })}>
-                  <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: 12.5, fontWeight: '800' }}>
+                  <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
                     {isSuspended ? (translate("admin.usersManager.reactivate", isSw ? 'sw' : 'en')) : (translate("admin.restaurantAction.suspend", isSw ? 'sw' : 'en'))}
                   </Text>
                 </TouchableOpacity>
@@ -108,8 +109,8 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
   card: { borderWidth: 1, borderRadius: 10, padding: 12 },

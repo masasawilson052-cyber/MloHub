@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
@@ -67,8 +68,8 @@ export const PaymentsMonitor: React.FC<PaymentsMonitorProps> = () => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   tabRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tabBtn: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 8 },
-  tabText: { fontSize: 12.5, fontWeight: '800' },
+  tabText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
 });

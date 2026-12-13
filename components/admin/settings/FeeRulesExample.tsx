@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,7 +73,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 6,
     },
     exampleTitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     exampleRow: {
@@ -82,10 +83,10 @@ const createStyles = (colors: ThemeColors) =>
       paddingVertical: 3,
     },
     exampleLabel: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
     },
     exampleVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
     },
     exampleHighlightRow: {
@@ -95,15 +96,15 @@ const createStyles = (colors: ThemeColors) =>
       paddingTop: 8,
     },
     exampleLabelHighlight: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
     },
     exampleValHighlight: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
     },
     fieldHint: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       marginTop: 3,
     },
   });

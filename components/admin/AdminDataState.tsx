@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
   View,
@@ -10,8 +12,6 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 interface AdminDataStateProps {
   loading?: boolean;
@@ -36,9 +36,8 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
   onRetry,
   children,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   // 1. Loading State
   if (loading) {
@@ -118,7 +117,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 10,
     },
     loadingText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       marginTop: 4,
     },
@@ -129,11 +128,11 @@ const createStyles = (colors: ThemeColors) =>
       paddingVertical: 32,
     },
     errorTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
     },
     errorSubtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       textAlign: 'center',
       maxWidth: 450,
       lineHeight: 18,
@@ -150,16 +149,16 @@ const createStyles = (colors: ThemeColors) =>
     },
     retryBtnText: {
       color: colors.onPrimary,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     emptyTitle: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       marginTop: 6,
     },
     emptySubtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       textAlign: 'center',
       maxWidth: 400,
       lineHeight: 18,
@@ -176,9 +175,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Platform.select({ web: { cursor: 'pointer' } }),
     },
     refreshBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
     },
   });
-
-let styles = createStyles(lightColors);

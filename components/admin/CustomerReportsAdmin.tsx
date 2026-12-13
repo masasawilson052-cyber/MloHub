@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
   View,
@@ -87,7 +88,7 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
             style={[styles.chip, { backgroundColor: statusFilter === st ? colors.primary : colors.card, borderColor: colors.border }]}
             onPress={() => setStatusFilter(st)}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '800', color: statusFilter === st ? colors.onPrimary : colors.textPrimary }}>{st}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: statusFilter === st ? colors.onPrimary : colors.textPrimary }}>{st}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -107,11 +108,11 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
               <Text style={{ fontWeight: '800', color: colors.textPrimary, flex: 1 }}>
                 {r.restaurantName || r.reportType}
               </Text>
-              <Text style={{ fontWeight: '800', fontSize: 11.5, color: r.status === 'OPEN' ? colors.danger : colors.success }}>
+              <Text style={{ fontWeight: '800', fontSize: Typography.caption.fontSize, color: r.status === 'OPEN' ? colors.danger : colors.success }}>
                 {r.status}
               </Text>
             </View>
-            <Text style={{ color: colors.textSecondary, fontSize: 12.5 }}>{r.message}</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>{r.message}</Text>
           </TouchableOpacity>
         ))
       )}
@@ -119,10 +120,10 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
       <Modal visible={Boolean(selected)} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
         <View style={styles.backdrop}>
           <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.title, { fontSize: 16, color: colors.textPrimary }]}>
+            <Text style={[styles.title, { fontSize: Typography.body.fontSize, color: colors.textPrimary }]}>
               {selected?.restaurantName || t('adminTabReports')}
             </Text>
-            <Text style={{ color: colors.textSecondary, fontSize: 13 }}>{selected?.message}</Text>
+            <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>{selected?.message}</Text>
             <TextInput
               style={[styles.input, { minHeight: 70, backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
               value={notes}
@@ -158,8 +159,8 @@ export const CustomerReportsAdmin: React.FC<CustomerReportsAdminProps> = ({
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 12, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13 },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 6 },
   card: { borderWidth: 1, borderRadius: 10, padding: 12, gap: 6 },
@@ -167,6 +168,6 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 16 },
   modalCard: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 12 },
   btn: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8 },
-  btnText: { fontSize: 12.5, fontWeight: '800' },
+  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   btnOutline: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 8, borderWidth: 1 },
 });

@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -64,7 +66,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
           <View style={styles.btnRow}>
             {selectedApproveIds.length > 0 ? (
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: '#2563EB' }]}
+                style={[styles.btn, { backgroundColor: colors.info }]}
                 disabled={busy}
                 onPress={() => onBulkApprove(selectedApproveIds)}
               >
@@ -75,7 +77,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
             ) : null}
             {selectedReleaseIds.length > 0 ? (
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: '#16A34A' }]}
+                style={[styles.btn, { backgroundColor: colors.success }]}
                 disabled={busy}
                 onPress={() => onBulkRelease(selectedReleaseIds)}
               >
@@ -90,7 +92,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
 
       {settlements.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
+          <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
             {translate("admin.settlementsList.noSettlementsMatchThe", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -143,12 +145,12 @@ export const SettlementsListPanel: React.FC<Props> = ({
 
               <View style={styles.btnRow}>
                 <TouchableOpacity style={[styles.ghostBtn, { borderColor: colors.border }]} onPress={() => onInspect(s)}>
-                  <Text style={{ color: colors.textPrimary, fontSize: 12, fontWeight: '700' }}>{translate("admin.settlementsList.details", isSw ? 'sw' : 'en')}</Text>
+                  <Text style={{ color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{translate("admin.settlementsList.details", isSw ? 'sw' : 'en')}</Text>
                 </TouchableOpacity>
 
                 {isApprovable ? (
                   <TouchableOpacity
-                    style={[styles.btn, { backgroundColor: '#2563EB' }]}
+                    style={[styles.btn, { backgroundColor: colors.info }]}
                     disabled={busy}
                     onPress={() => onApproveSingle(s)}
                   >
@@ -158,7 +160,7 @@ export const SettlementsListPanel: React.FC<Props> = ({
 
                 {isApproved ? (
                   <TouchableOpacity
-                    style={[styles.btn, { backgroundColor: '#16A34A', opacity: sameAdminAsMaker ? 0.45 : 1 }]}
+                    style={[styles.btn, { backgroundColor: colors.success, opacity: sameAdminAsMaker ? 0.45 : 1 }]}
                     disabled={busy || sameAdminAsMaker}
                     onPress={() => onOpenRelease(s)}
                   >
@@ -167,8 +169,8 @@ export const SettlementsListPanel: React.FC<Props> = ({
                 ) : null}
 
                 {s.status !== 'PAID' && s.status !== 'CANCELLED' ? (
-                  <TouchableOpacity style={[styles.ghostBtn, { borderColor: '#DC2626' }]} onPress={() => onOpenHold(s)}>
-                    <Text style={{ color: '#DC2626', fontSize: 12, fontWeight: '700' }}>
+                  <TouchableOpacity style={[styles.ghostBtn, { borderColor: colors.error }]} onPress={() => onOpenHold(s)}>
+                    <Text style={{ color: colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>
                       {s.status === 'ON_HOLD' ? (translate("admin.settlementsList.unhold", isSw ? 'sw' : 'en')) : (translate("admin.settlementsList.hold", isSw ? 'sw' : 'en'))}
                     </Text>
                   </TouchableOpacity>
@@ -185,20 +187,20 @@ export const SettlementsListPanel: React.FC<Props> = ({
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   bulkBar: { borderWidth: 1.5, borderRadius: 12, padding: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  bulkText: { fontSize: 13, fontWeight: '800' },
+  bulkText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   empty: { borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center' },
   card: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
   checkWrap: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, flex: 1 },
-  ref: { fontSize: 13, fontWeight: '800' },
-  meta: { fontSize: 11, marginTop: 2 },
-  amount: { fontSize: 15, fontWeight: '900' },
-  badgeGreen: { backgroundColor: '#DCFCE7', color: '#15803D', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeRed: { backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  badgeAmber: { backgroundColor: '#FFF7ED', color: '#C2410C', fontSize: 10, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
-  warn: { color: '#B45309', fontSize: 11, fontWeight: '700' },
+  ref: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
+  meta: { fontSize: Typography.caption.fontSize, marginTop: 2 },
+  amount: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  badgeGreen: { backgroundColor: Colors.successLight, color: Colors.success, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeRed: { backgroundColor: Colors.errorLight, color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  badgeAmber: { backgroundColor: Colors.primaryMuted, color: Colors.primary, fontSize: Typography.caption.fontSize, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
+  warn: { color: Colors.warning, fontSize: Typography.caption.fontSize, fontWeight: '700' },
   btnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   btn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
   ghostBtn: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 8, borderWidth: 1 },
-  btnText: { color: '#FFF', fontSize: 12, fontWeight: '800' },
+  btnText: { color: Colors.white, fontSize: Typography.caption.fontSize, fontWeight: '800' },
 });

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
@@ -44,7 +45,7 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = () =>
               ]}
               onPress={() => setMode(tb.key)}
             >
-              <Text style={{ fontSize: 12.5, fontWeight: '800', color: active ? colors.onPrimary : colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: active ? colors.onPrimary : colors.textPrimary }}>
                 {tb.label}
               </Text>
             </TouchableOpacity>
@@ -59,7 +60,7 @@ export const RefundsDisputesCenter: React.FC<RefundsDisputesCenterProps> = () =>
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 16, gap: 14, paddingBottom: 40 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
   tabRow: { flexDirection: 'row', gap: 8 },
   tabBtn: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
 });
