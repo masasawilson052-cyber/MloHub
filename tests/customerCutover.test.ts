@@ -202,7 +202,9 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion F2: restaurant/[id].tsx never silently falls back to RESTAURANTS[0]'
   );
   assert(
-    sources.restaurantDetail.includes('Mkahawa Haujapatikana') || sources.restaurantDetail.includes('Restaurant Not Found'),
+    sources.restaurantDetail.includes('restPageNotFoundTitle') ||
+      sources.restaurantDetail.includes('Mkahawa Haujapatikana') ||
+      sources.restaurantDetail.includes('Restaurant Not Found'),
     'Criterion F3: restaurant/[id].tsx renders honest Restaurant Not Found state'
   );
 

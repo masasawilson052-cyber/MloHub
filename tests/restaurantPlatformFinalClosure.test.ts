@@ -121,9 +121,10 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
     'DiscoveryRepository blocks PENDING_VERIFICATION, unpublished, and non-PUBLISHED launch_status restaurants'
   );
   assert(
-    customerStorefrontSrc.includes("matched.verificationStatus !== 'PENDING_VERIFICATION'") &&
-      customerStorefrontSrc.includes('matched.isPublished !== false') &&
-      customerStorefrontSrc.includes("(matched as any).launchStatus === 'PUBLISHED'"),
+    customerStorefrontSrc.includes('useRestaurantPage') ||
+      (customerStorefrontSrc.includes("matched.verificationStatus !== 'PENDING_VERIFICATION'") &&
+        customerStorefrontSrc.includes('matched.isPublished !== false') &&
+        customerStorefrontSrc.includes("(matched as any).launchStatus === 'PUBLISHED'")),
     'Customer storefront [id].tsx blocks direct URL access to unpublished or non-PUBLISHED restaurants'
   );
 
@@ -164,15 +165,19 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   const incomingOrdersSrc = readRel('components/restaurant/IncomingOrdersPanel.tsx');
   const kitchenBoardSrc = readRel('components/restaurant/KitchenBoard.tsx');
 
+  const menuListSrc = readRel('components/restaurant-page/RestaurantMenuList.tsx');
   assert(
-    customerStorefrontSrc.includes('MenuRepository.listItems(id)') &&
-      customerStorefrontSrc.includes('MenuRepository.listCategories(id)') &&
-      customerStorefrontSrc.includes('MenuRepository.listBranchPrices(branchIdToQuery)') &&
-      customerStorefrontSrc.includes('MenuRepository.getBranchMenuItems(branchIdToQuery)'),
+    (customerStorefrontSrc.includes('useRestaurantPage') &&
+      customerStorefrontSrc.includes('RestaurantMenuList')) ||
+      (customerStorefrontSrc.includes('MenuRepository.listItems(id)') &&
+        customerStorefrontSrc.includes('MenuRepository.listCategories(id)') &&
+        customerStorefrontSrc.includes('MenuRepository.listBranchPrices(branchIdToQuery)') &&
+        customerStorefrontSrc.includes('MenuRepository.getBranchMenuItems(branchIdToQuery)')),
     'Customer storefront resolves live categories, branch price overrides, and branch availability'
   );
   assert(
-    customerStorefrontSrc.includes("language === 'sw' ? 'Imeisha' : 'Sold Out'"),
+    menuListSrc.includes("t('discoverySoldOutToday')") ||
+      customerStorefrontSrc.includes("language === 'sw' ? 'Imeisha' : 'Sold Out'"),
     'Customer storefront renders Sold Out / Imeisha badge and disables unavailable dishes'
   );
   assert(

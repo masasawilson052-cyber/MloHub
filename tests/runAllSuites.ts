@@ -74,6 +74,7 @@ import { runP02StagingRealTests } from './p02StagingReal.test';
 import { runP11DiscoveryFeedTests } from './p11DiscoveryFeed.test';
 import { runP12HomeRebuildTests } from './p12HomeRebuild.test';
 import { runP13SearchExploreTests } from './p13SearchExplore.test';
+import { runP14RestaurantPageTests } from './p14RestaurantPage.test';
 
 
 let passed = 0;
@@ -884,6 +885,11 @@ async function runMasterTestSuite() {
   const p13Res = runP13SearchExploreTests();
   passed += p13Res.passed;
   failed += p13Res.failed;
+
+  // Prompt P1-4: Single-RPC Restaurant Page & bilingual Dish Details Sheet
+  const p14Res = runP14RestaurantPageTests();
+  passed += p14Res.passed;
+  failed += p14Res.failed;
 
   // Final Results
   console.log('\n================================================================');

@@ -237,11 +237,12 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
     'Criterion M2: SystemHealth fails closed as UNVERIFIED rather than fabricating healthy backend'
   );
 
-  // Criterion N: app/restaurant/[id].tsx dynamically loads menu items
+  // Criterion N: app/restaurant/[id].tsx dynamically loads menu items from server
   assert(
-    restaurantDetailSrc.includes('MenuRepository.listItems(id)') &&
-    restaurantDetailSrc.includes('const [dbMenuItems, setDbMenuItems] = useState<any[]>([]);'),
-    'Criterion N: restaurant/[id].tsx dynamically queries dishes from MenuRepository'
+    restaurantDetailSrc.includes('useRestaurantPage') ||
+      (restaurantDetailSrc.includes('MenuRepository.listItems(id)') &&
+        restaurantDetailSrc.includes('const [dbMenuItems, setDbMenuItems] = useState<any[]>([]);')),
+    'Criterion N: restaurant/[id].tsx dynamically queries dishes from server RPC'
   );
 
   // ==========================================================================

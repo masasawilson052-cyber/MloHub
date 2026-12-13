@@ -163,7 +163,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
   onAddToCart,
 }) => {
   const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const { showToast } = useToast();
   const [modifierGroups, setModifierGroups] = useState<MenuModifierGroup[]>([]);
   const [selectedOptionIds, setSelectedOptionIds] = useState<Record<string, string[]>>({});
@@ -380,8 +380,8 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
               </View>
             ) : (
               <View style={styles.heroPlaceholderContainer}>
-                <Text style={styles.heroPlaceholderEmoji}>🍲</Text>
-                <Text style={styles.heroPlaceholderLabel}>MloHub Dish</Text>
+                <Ionicons name="restaurant-outline" size={36} color={colors.primary} />
+                <Text style={styles.heroPlaceholderLabel}>{t('dishModalPlaceholderLabel')}</Text>
               </View>
             )}
 
@@ -401,7 +401,9 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
           {/* Header */}
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.itemName} numberOfLines={1}>{menuItem.name}</Text>
+              <Text style={styles.itemName} numberOfLines={1}>
+                {language === 'sw' && menuItem.nameSw ? menuItem.nameSw : menuItem.name}
+              </Text>
               <Text style={styles.restaurantName} numberOfLines={1}>{menuItem.restaurantName}</Text>
             </View>
             <Text style={styles.basePriceBadge}>TZS {menuItem.price.toLocaleString()}</Text>
@@ -415,18 +417,12 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
             {isLoadingGroups ? (
               <View style={styles.loaderWrap}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={styles.loaderText}>
-                  {language === 'sw' ? 'Inapakia machaguo ya mlo...' : 'Loading meal options...'}
-                </Text>
+                <Text style={styles.loaderText}>{t('dishModalLoadingOptions')}</Text>
               </View>
             ) : modifierLoadError ? (
               <View style={styles.errorCard}>
                 <Ionicons name="alert-circle-outline" size={24} color={colors.danger} />
-                <Text style={styles.errorTitle}>
-                  {language === 'sw'
-                    ? 'Imeshindikana kupakia machaguo ya mlo.'
-                    : 'Unable to load meal options.'}
-                </Text>
+                <Text style={styles.errorTitle}>{t('dishModalErrorOptions')}</Text>
                 <Text style={styles.errorSubtitle}>{modifierLoadError}</Text>
                 <View style={styles.errorActionsRow}>
                   <TouchableOpacity
@@ -434,18 +430,14 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
                     onPress={() => setReloadNonce((n) => n + 1)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.retryBtnText}>
-                      {language === 'sw' ? 'Jaribu Tena' : 'Retry'}
-                    </Text>
+                    <Text style={styles.retryBtnText}>{t('dishModalRetry')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.cancelErrorBtn}
                     onPress={onClose}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.cancelErrorBtnText}>
-                      {language === 'sw' ? 'Ghairi' : 'Cancel'}
-                    </Text>
+                    <Text style={styles.cancelErrorBtnText}>{t('dishModalCancel')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -453,6 +445,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
               modifierGroups.map((grp) => {
                 const selected = selectedOptionIds[grp.id] || [];
                 const isSingle = grp.maxSelections === 1;
+                const minPrefix = grp.minSelections > 0 ? `${grp.minSelections}–` : '';
 
                 return (
                   <View key={grp.id} style={styles.groupCard}>
@@ -461,20 +454,18 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
                         <Text style={styles.groupTitle}>{grp.name}</Text>
                         <Text style={styles.groupSubtitle}>
                           {isSingle
-                            ? (grp.isRequired
-                                ? (language === 'sw' ? 'Chagua moja (Lazima)' : 'Choose 1 (Required)')
-                                : (language === 'sw' ? 'Chagua hadi 1' : 'Choose up to 1'))
-                            : (language === 'sw'
-                                ? `Chagua kati ya ${grp.minSelections} na ${grp.maxSelections}`
-                                : `Choose ${grp.minSelections > 0 ? `min ${grp.minSelections}, ` : ''}up to ${grp.maxSelections}`)}
+                            ? grp.isRequired
+                              ? t('dishModalChooseOneReq')
+                              : t('dishModalChooseOneOpt')
+                            : t('dishModalChooseRange')
+                                .replace('{min}', minPrefix)
+                                .replace('{max}', String(grp.maxSelections))}
                         </Text>
                       </View>
                       {grp.isRequired && (
                         <View style={[styles.reqBadge, selected.length >= grp.minSelections && styles.reqBadgeDone]}>
                           <Text style={[styles.reqBadgeText, selected.length >= grp.minSelections && styles.reqBadgeDoneText]}>
-                            {selected.length >= grp.minSelections
-                              ? (language === 'sw' ? '✓ Tayari' : '✓ Selected')
-                              : (language === 'sw' ? 'Lazima' : 'Required')}
+                            {selected.length >= grp.minSelections ? t('dishModalSelected') : t('dishModalRequired')}
                           </Text>
                         </View>
                       )}
@@ -506,7 +497,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
                               </Text>
                             </View>
                             <Text style={[styles.optionPrice, isChecked && styles.optionPriceActive]}>
-                              {opt.priceDeltaTzs > 0 ? `+TZS ${opt.priceDeltaTzs.toLocaleString()}` : (language === 'sw' ? 'Bure' : 'Free')}
+                              {opt.priceDeltaTzs > 0 ? `+TZS ${opt.priceDeltaTzs.toLocaleString()}` : t('dishModalFree')}
                             </Text>
                           </TouchableOpacity>
                         );
@@ -519,14 +510,12 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
 
             {/* Special Instructions Input */}
             <View style={styles.notesGroup}>
-              <Text style={styles.notesLabel}>
-                {language === 'sw' ? 'Maagizo Maalum ya Maandalizi (Hiari)' : 'Special Instructions (Optional)'}
-              </Text>
+              <Text style={styles.notesLabel}>{t('dishModalNotesLabel')}</Text>
               <TextInput
                 style={styles.notesInput}
                 value={specialNotes}
                 onChangeText={setSpecialNotes}
-                placeholder={language === 'sw' ? 'Mf. Punguza chumvi, pilipili pembeni...' : 'e.g. Less salt, chili on the side...'}
+                placeholder={t('dishModalNotesPlaceholder')}
                 placeholderTextColor={colors.inputPlaceholder}
                 maxLength={200}
                 multiline
@@ -563,13 +552,11 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
               {isSubmitting ? (
                 <View style={styles.addBtnContentRow}>
                   <ActivityIndicator size="small" color={colors.onPrimary} />
-                  <Text style={styles.addBtnText}>
-                    {language === 'sw' ? 'Inaweka...' : 'Adding...'}
-                  </Text>
+                  <Text style={styles.addBtnText}>{t('dishModalAdding')}</Text>
                 </View>
               ) : (
                 <Text style={styles.addBtnText}>
-                  {language === 'sw' ? 'Weka Kikapuni' : 'Add to Cart'} • TZS {totalPrice.toLocaleString()}
+                  {t('dishModalAddToCart').replace('{amount}', totalPrice.toLocaleString())}
                 </Text>
               )}
             </TouchableOpacity>

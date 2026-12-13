@@ -7,6 +7,7 @@ import { OrderReviewModal } from '@/components/checkout/OrderReviewModal';
 
 export interface CustomerCartHostProps {
   showWhenEmpty?: boolean;
+  hideFloatingButton?: boolean;
   bottomOffset?: number;
   isVerifiedRestaurant?: boolean;
   onOrderSuccess?: (orderId: string) => void;
@@ -14,6 +15,7 @@ export interface CustomerCartHostProps {
 
 export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   showWhenEmpty = true,
+  hideFloatingButton = false,
   bottomOffset,
   isVerifiedRestaurant = false,
   onOrderSuccess,
@@ -24,10 +26,12 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
 
   return (
     <>
-      <FloatingCartButton
-        showWhenEmpty={showWhenEmpty}
-        bottomOffset={bottomOffset}
-      />
+      {!hideFloatingButton ? (
+        <FloatingCartButton
+          showWhenEmpty={showWhenEmpty}
+          bottomOffset={bottomOffset}
+        />
+      ) : null}
       <CartDrawer
         visible={isCartOpen}
         onClose={() => setIsCartOpen(false)}
