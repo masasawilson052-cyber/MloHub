@@ -74,9 +74,9 @@ export function usePortalConnectionSafety(params: {
     wasOfflineRef.current = isOffline;
   }, [isOffline, runSync]);
 
-  // 30-second background poll while a shift is active so silent disconnects never hide orders
+  // 20-second fallback poll ONLY when not LIVE while a shift is active so silent disconnects never hide orders
   useEffect(() => {
-    if (!isShiftActive) return;
+    if (!isShiftActive || realtimeStatus === 'LIVE') return;
 
     const pollId = setInterval(() => {
       if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -84,12 +84,12 @@ export function usePortalConnectionSafety(params: {
         return;
       }
       void runSync();
-    }, SHIFT_POLL_INTERVAL_MS);
+    }, 20_000);
 
     return () => {
       clearInterval(pollId);
     };
-  }, [isShiftActive, runSync]);
+  }, [isShiftActive, realtimeStatus, runSync]);
 
   const triggerManualReconnect = useCallback(async () => {
     onReconnectRealtime?.();

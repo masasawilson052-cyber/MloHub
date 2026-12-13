@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { RealtimeService } from '../../services/RealtimeService';
 import { RealtimeStatus } from '../../components/restaurant';
 import { createPortalFallbackPoller } from '../../services/realtime/portalFallbackPoller';
+import { LazyPortalTab } from './usePortalLazyTabs';
 
 export { createPortalFallbackPoller } from '../../services/realtime/portalFallbackPoller';
 
@@ -15,7 +15,13 @@ function mapConnectionToPortalStatus(state: string): RealtimeStatus {
 
 interface UsePortalRealtimeParams {
   restaurantId: string;
+  branchId?: string;
+  activeTab: string;
   loadRestaurantWorkspace: () => Promise<void>;
+  applySingleOrderDelta: (orderId: string) => Promise<void>;
+  syncActiveOrdersSince: () => Promise<void>;
+  invalidateTab: (tab: LazyPortalTab) => void;
+  loadTab: (tab: LazyPortalTab, force?: boolean) => Promise<void>;
   refreshLaunchReadiness: () => Promise<void>;
   showToast: (opts: { message: string; type: 'success' | 'error' | 'warning' | 'info' }) => void;
   t: (key: any) => string;
@@ -23,7 +29,13 @@ interface UsePortalRealtimeParams {
 
 export function usePortalRealtime({
   restaurantId,
+  branchId,
+  activeTab,
   loadRestaurantWorkspace,
+  applySingleOrderDelta,
+  syncActiveOrdersSince,
+  invalidateTab,
+  loadTab,
   refreshLaunchReadiness,
   showToast,
   t,
@@ -33,8 +45,16 @@ export function usePortalRealtime({
   );
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const loadWorkspaceRef = useRef(loadRestaurantWorkspace);
-  loadWorkspaceRef.current = loadRestaurantWorkspace;
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const applyOrderDeltaRef = useRef(applySingleOrderDelta);
+  applyOrderDeltaRef.current = applySingleOrderDelta;
+  const syncOrdersSinceRef = useRef(syncActiveOrdersSince);
+  syncOrdersSinceRef.current = syncActiveOrdersSince;
+  const invalidateTabRef = useRef(invalidateTab);
+  invalidateTabRef.current = invalidateTab;
+  const loadTabRef = useRef(loadTab);
+  loadTabRef.current = loadTab;
   const refreshReadinessRef = useRef(refreshLaunchReadiness);
   refreshReadinessRef.current = refreshLaunchReadiness;
   const showToastRef = useRef(showToast);
@@ -45,29 +65,14 @@ export function usePortalRealtime({
   useEffect(() => {
     let isMounted = true;
 
+    // When NOT LIVE, poll ONLY active orders changed since last updated_at every 20s
     const poller = createPortalFallbackPoller({
       onPoll: () => {
-        if (isMounted) void loadWorkspaceRef.current();
+        if (isMounted) void syncOrdersSinceRef.current();
       },
       graceMs: 15_000,
       intervalMs: 20_000,
     });
-
-    const handleRealtimeEvent = (payload?: any) => {
-      if (!isMounted) return;
-      void loadWorkspaceRef.current();
-      if (payload?.eventType === 'CUSTOM_MEAL_CREATED') {
-        showToastRef.current({ message: tRef.current('portalNewCustomMealToast'), type: 'info' });
-      }
-      if (
-        payload?.action === 'PUBLISHED' ||
-        payload?.data?.is_published === true ||
-        payload?.data?.launch_status === 'PUBLISHED'
-      ) {
-        refreshReadinessRef.current().catch(() => {});
-        showToastRef.current({ message: tRef.current('portalStoreApprovedLive'), type: 'success' });
-      }
-    };
 
     const unsubscribeStatus = RealtimeService.onStatusChange((status) => {
       if (!isMounted) return;
@@ -76,21 +81,50 @@ export function usePortalRealtime({
       poller.updateStatus(mapped);
     });
 
+    // After reconnect, fetch ONLY active orders changed since last updated_at
     const unsubscribeResync = RealtimeService.registerResyncCallback(`rest_portal_${restaurantId}`, () => {
-      if (isMounted) void loadWorkspaceRef.current();
+      if (isMounted) void syncOrdersSinceRef.current();
     });
 
-    const unsubscribeOrders = RealtimeEventEngine.subscribe('orders:*', handleRealtimeEvent);
-    const unsubscribeRestaurantUpdates = RealtimeEventEngine.subscribe('restaurants:*', (payload) => {
-      if (!payload?.restaurantId || payload.restaurantId === restaurantId) {
-        handleRealtimeEvent(payload);
+    // One filtered channel per table — zero unfiltered orders:* or duplicate listeners
+    const unsubscribeOrders = RealtimeService.subscribeToRestaurantOrders(
+      restaurantId,
+      (event: any) => {
+        if (!isMounted) return;
+        const orderId = event?.payload?.id || event?.payload?.orderId;
+        if (orderId) {
+          void applyOrderDeltaRef.current(String(orderId));
+        } else {
+          void syncOrdersSinceRef.current();
+        }
+      },
+      branchId || undefined
+    );
+
+    const unsubscribeMenu = RealtimeService.subscribeToMenu(restaurantId, () => {
+      if (!isMounted) return;
+      invalidateTabRef.current('menu');
+      if (activeTabRef.current === 'menu') {
+        void loadTabRef.current('menu', true);
       }
     });
-    const unsubscribeCustomMealCreated = RealtimeEventEngine.subscribe('custom_meal_requests', handleRealtimeEvent);
-    const unsubscribeRestaurant = RealtimeService.subscribeToRestaurantOrders(restaurantId, () => handleRealtimeEvent());
-    const unsubscribeMenu = RealtimeService.subscribeToMenu(restaurantId, () => handleRealtimeEvent());
-    const unsubscribeReservations = RealtimeService.subscribeToReservations(restaurantId, () => handleRealtimeEvent());
-    const unsubscribeCustomMeals = RealtimeService.subscribeToCustomMeals(restaurantId, () => handleRealtimeEvent());
+
+    const unsubscribeReservations = RealtimeService.subscribeToReservations(restaurantId, () => {
+      if (!isMounted) return;
+      invalidateTabRef.current('reservations');
+      if (activeTabRef.current === 'reservations') {
+        void loadTabRef.current('reservations', true);
+      }
+    });
+
+    const unsubscribeCustomMeals = RealtimeService.subscribeToCustomMeals(restaurantId, () => {
+      if (!isMounted) return;
+      invalidateTabRef.current('custom-meals');
+      showToastRef.current({ message: tRef.current('portalNewCustomMealToast'), type: 'info' });
+      if (activeTabRef.current === 'custom-meals') {
+        void loadTabRef.current('custom-meals', true);
+      }
+    });
 
     return () => {
       isMounted = false;
@@ -98,14 +132,11 @@ export function usePortalRealtime({
       unsubscribeStatus();
       unsubscribeResync();
       unsubscribeOrders();
-      unsubscribeRestaurantUpdates();
-      unsubscribeCustomMealCreated();
-      unsubscribeRestaurant();
       unsubscribeMenu();
       unsubscribeReservations();
       unsubscribeCustomMeals();
     };
-  }, [restaurantId]);
+  }, [restaurantId, branchId]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);

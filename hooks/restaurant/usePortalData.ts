@@ -1,80 +1,61 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { RestaurantEntity } from '../../db/types';
 import {
   Order,
-  MenuItem,
-  MenuCategory,
-  Reservation,
-  RestaurantBranch,
-  Payment,
-  Review,
-  MerchantSettlement,
-  MerchantPayout,
-  MerchantPayoutDestination,
-  RefundRequest,
-  FinancialDispute,
-  RestaurantFinancialSummary,
   RestaurantDailyPerformance,
-  ServerEarningsRow,
   RestaurantLaunchReadiness,
-  RestaurantGrowthPlan,
 } from '../../types/domain';
-import { StaffMember } from '../../components/restaurant';
 import { runtimeConfig } from '../../lib/runtimeConfig';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import {
   RestaurantRepository,
-  BranchRepository,
-  MenuRepository,
-  OrderRepository,
-  ReservationRepository,
-  PaymentRepository,
-  ReviewRepository,
-  RestaurantMemberRepository,
-  CustomMealRepository,
-  BranchOperationsRepository,
-  SettlementsRepository,
   PayoutsRepository,
-  RefundsRepository,
-  DisputesRepository,
   FinancialLedgerRepository,
-  GrowthRepository,
 } from '../../repositories';
 import {
-  mapDomainRestaurantToEntity,
+  PortalWorkspaceRepository,
+  PortalBranchSummary,
+  PortalWorkspaceCounts,
+  mergeOrdersByUpdatedAt,
+} from '../../repositories/portalWorkspace.repository';
+import {
   buildPortalAlerts,
   buildDashboardMetrics,
   buildEarningsTransactions,
   buildDiscoveryAnalytics,
 } from './portalDerivedMetrics';
+import { usePortalLazyTabs, LazyPortalTab } from './usePortalLazyTabs';
+
+const EMPTY_COUNTS: PortalWorkspaceCounts = {
+  pendingOrders: 0,
+  kitchenOrders: 0,
+  activeOrders: 0,
+  menuItems: 0,
+  pendingReservations: 0,
+  openCustomMeals: 0,
+  reviewsCount: 0,
+  staffCount: 0,
+};
 
 export function usePortalData(initialRestaurant: RestaurantEntity, language: string) {
   const [activeRestaurant, setActiveRestaurant] = useState<RestaurantEntity>(initialRestaurant);
-  const [branches, setBranches] = useState<RestaurantBranch[]>([]);
-  const [selectedBranchId, setSelectedBranchId] = useState<string>('');
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [branches, setBranches] = useState<PortalBranchSummary[]>([]);
+  const [selectedBranchId, setSelectedBranchIdState] = useState<string>('');
   const [domainOrders, setDomainOrders] = useState<Order[]>([]);
-  const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [staffList, setStaffList] = useState<StaffMember[]>([]);
-  const [customMealInvitations, setCustomMealInvitations] = useState<any[]>([]);
-  const [branchPrices, setBranchPrices] = useState<{ branchId: string; menuItemId: string; priceTzs: number }[]>([]);
-  const [financialSummary, setFinancialSummary] = useState<RestaurantFinancialSummary | undefined>(undefined);
   const [dailyPerformance, setDailyPerformance] = useState<RestaurantDailyPerformance | null>(null);
-  const [serverEarningsRows, setServerEarningsRows] = useState<ServerEarningsRow[]>([]);
-  const [settlements, setSettlements] = useState<MerchantSettlement[]>([]);
-  const [payouts, setPayouts] = useState<MerchantPayout[]>([]);
-  const [payoutDestinations, setPayoutDestinations] = useState<MerchantPayoutDestination[]>([]);
-  const [refundRequests, setRefundRequests] = useState<RefundRequest[]>([]);
-  const [financialDisputes, setFinancialDisputes] = useState<FinancialDispute[]>([]);
+  const [tabCounts, setTabCounts] = useState<PortalWorkspaceCounts>(EMPTY_COUNTS);
   const [workspaceLoadError, setWorkspaceLoadError] = useState<string | null>(null);
-  const [requestLoadError, setRequestLoadError] = useState<string | null>(null);
+  const [isWorkspaceLoading, setIsWorkspaceLoading] = useState<boolean>(true);
   const [hasConfiguredHoursState, setHasConfiguredHoursState] = useState(false);
   const [launchReadiness, setLaunchReadiness] = useState<RestaurantLaunchReadiness | null>(null);
   const [launchReadinessLoading, setLaunchReadinessLoading] = useState(false);
-  const [growthPlan, setGrowthPlan] = useState<RestaurantGrowthPlan | null>(null);
+
+  const selectedBranchIdRef = useRef<string>('');
+  const lastUpdatedAtRef = useRef<string | null>(null);
+  const initializedRef = useRef<boolean>(false);
+
+  const getBranchId = useCallback(() => selectedBranchIdRef.current, []);
+  const lazy = usePortalLazyTabs(activeRestaurant.id, getBranchId);
 
   const refreshLaunchReadiness = useCallback(async () => {
     setLaunchReadinessLoading(true);
@@ -88,131 +69,144 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     }
   }, [activeRestaurant.id]);
 
-  const loadRestaurantWorkspace = useCallback(async () => {
+  /**
+   * Single-RPC workspace load (Prompt P3-1): fetches restaurant & branch basics,
+   * today's summary, tab counts, and active orders only — zero lazy-tab queries on open.
+   */
+  const loadRestaurantWorkspace = useCallback(
+    async (branchOverride?: string) => {
+      const targetBranch = branchOverride !== undefined ? branchOverride : selectedBranchIdRef.current;
+      try {
+        setWorkspaceLoadError(null);
+        if (runtimeConfig.allowLocalDataFallbacks && !isSupabaseConfigured()) {
+          const { DemoAuthAdapter } = require('../../services/demo/DemoAuthAdapter');
+          const dbRest = DemoAuthAdapter.resolveActiveRestaurant(activeRestaurant.id);
+          if (dbRest) setActiveRestaurant(dbRest);
+          const restBranches = (dbRest as any)?.branches || [];
+          setBranches(restBranches);
+          if (restBranches.length > 0 && !selectedBranchIdRef.current) {
+            selectedBranchIdRef.current = restBranches[0].id;
+            setSelectedBranchIdState(restBranches[0].id);
+          }
+          lazy.setMenuItems((dbRest?.menu || []) as any);
+          const [localSummary, localDests] = await Promise.all([
+            PayoutsRepository.getFinancialSummary(activeRestaurant.id).catch(() => undefined),
+            PayoutsRepository.listDestinations(activeRestaurant.id).catch(() => []),
+          ]);
+          if (localSummary) lazy.setFinancialSummary(localSummary);
+          lazy.setPayoutDestinations(localDests);
+          return;
+        }
+
+        const ws = await PortalWorkspaceRepository.getWorkspace(
+          activeRestaurant.id,
+          targetBranch || null
+        );
+
+        const primaryPhone = ws.branches[0]?.phone || activeRestaurant.phone || '';
+        setActiveRestaurant((prev) => ({
+          ...prev,
+          id: ws.restaurant.id,
+          name: ws.restaurant.name || prev.name,
+          cuisine: ws.restaurant.cuisineType || prev.cuisine,
+          isOpen: ws.restaurant.isOpen,
+          isPublished: ws.restaurant.isPublished,
+          isVerified: ws.restaurant.isVerified,
+          launchStatus: (ws.restaurant.launchStatus as any) || prev.launchStatus,
+          rating: ws.restaurant.rating ?? prev.rating,
+          reviewsCount: ws.restaurant.reviewsCount,
+          neighborhood: ws.restaurant.neighborhood || prev.neighborhood,
+          coverImageUrl: ws.restaurant.coverImageUrl || prev.coverImageUrl,
+          logoUrl: ws.restaurant.logoUrl || prev.logoUrl,
+          phone: primaryPhone,
+        }));
+        setBranches(ws.branches);
+        setTabCounts(ws.counts);
+        setDomainOrders(ws.activeOrders);
+        setDailyPerformance(ws.todaySummary);
+        lastUpdatedAtRef.current = ws.lastUpdatedAt;
+
+        // Pick default branch on first open WITHOUT triggering a second workspace load
+        if (ws.branches.length > 0 && branchOverride === undefined && !selectedBranchIdRef.current) {
+          const firstId = ws.branches[0].id;
+          selectedBranchIdRef.current = firstId;
+          setSelectedBranchIdState(firstId);
+        }
+
+        const hoursConfigured = ws.branches.some(
+          (b) => b.openingHours && Object.keys(b.openingHours).length > 0
+        );
+        setHasConfiguredHoursState(hoursConfigured);
+      } catch (err: any) {
+        console.warn('[RestaurantPortal] Error loading workspace:', err);
+        setWorkspaceLoadError(err?.message || 'Unable to sync workspace data. Tap Retry to reload.');
+      } finally {
+        setIsWorkspaceLoading(false);
+      }
+    },
+    [activeRestaurant.id]
+  );
+
+  // Opening load: runs exactly once per restaurant (no double load when default branch resolves)
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    void loadRestaurantWorkspace();
+    if (!activeRestaurant.isPublished) {
+      void refreshLaunchReadiness();
+    }
+  }, [loadRestaurantWorkspace, refreshLaunchReadiness, activeRestaurant.isPublished]);
+
+  // Explicit branch switch ('' = All branches for OWNER)
+  const setSelectedBranchId = useCallback(
+    (nextBranchId: string) => {
+      if (nextBranchId === selectedBranchIdRef.current) return;
+      selectedBranchIdRef.current = nextBranchId;
+      setSelectedBranchIdState(nextBranchId);
+      void loadRestaurantWorkspace(nextBranchId);
+    },
+    [loadRestaurantWorkspace]
+  );
+
+  /**
+   * Live single-order delta update (< 10 KB): fetches only the changed order via
+   * get_portal_order(p_order_id) and merges it in place, ignoring stale updated_at.
+   */
+  const applySingleOrderDelta = useCallback(async (orderId: string) => {
+    if (!orderId) return;
     try {
-      setWorkspaceLoadError(null);
-      if (runtimeConfig.allowLocalDataFallbacks && !isSupabaseConfigured()) {
-        const { DemoAuthAdapter } = require('../../services/demo/DemoAuthAdapter');
-        const dbRest = DemoAuthAdapter.resolveActiveRestaurant(activeRestaurant.id);
-        if (dbRest) setActiveRestaurant(dbRest);
-        const restBranches = (dbRest as any)?.branches || [];
-        setBranches(restBranches);
-        if (restBranches.length > 0 && !selectedBranchId) setSelectedBranchId(restBranches[0].id);
-        setMenuItems((dbRest?.menu || []) as any);
-        const [localSummary, localDests] = await Promise.all([
-          PayoutsRepository.getFinancialSummary(activeRestaurant.id).catch(() => undefined),
-          PayoutsRepository.listDestinations(activeRestaurant.id).catch(() => []),
-        ]);
-        if (localSummary) setFinancialSummary(localSummary);
-        setPayoutDestinations(localDests);
+      const fresh = await PortalWorkspaceRepository.getOrder(orderId);
+      if (!fresh) return;
+      const scopedBranch = selectedBranchIdRef.current;
+      if (scopedBranch && fresh.branchId && fresh.branchId !== scopedBranch) {
         return;
       }
-
-      const [
-        fetchedRest,
-        fetchedBranches,
-        fetchedCategories,
-        fetchedItems,
-        fetchedOrders,
-        fetchedReservations,
-        fetchedPayments,
-        fetchedReviews,
-        fetchedStaff,
-        fetchedCustomMeals,
-        fetchedSummary,
-        fetchedSettlements,
-        fetchedPayouts,
-        fetchedDestinations,
-        fetchedRefunds,
-        fetchedDisputes,
-        fetchedDailyPerf,
-        fetchedEarningsRows,
-        fetchedGrowthPlan,
-      ] = await Promise.all([
-        RestaurantRepository.getById(activeRestaurant.id).catch(() => null),
-        BranchRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        MenuRepository.listCategories(activeRestaurant.id).catch(() => []),
-        MenuRepository.listItems(activeRestaurant.id).catch(() => []),
-        OrderRepository.listOrdersForRestaurant(activeRestaurant.id).catch(() => null),
-        ReservationRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        PaymentRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        ReviewRepository.listForRestaurant(activeRestaurant.id).catch(() => []),
-        RestaurantMemberRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        CustomMealRepository.listInvitedRequestsForRestaurant(activeRestaurant.id)
-          .then((items) => {
-            setRequestLoadError(null);
-            return items;
-          })
-          .catch((error) => {
-            setRequestLoadError(error.message || 'Could not load food requests. Refresh to retry.');
-            return null;
-          }),
-        PayoutsRepository.getFinancialSummary(activeRestaurant.id).catch(() => undefined),
-        SettlementsRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        PayoutsRepository.listPayoutsByRestaurant(activeRestaurant.id).catch(() => []),
-        PayoutsRepository.listDestinations(activeRestaurant.id).catch(() => []),
-        RefundsRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        DisputesRepository.listByRestaurant(activeRestaurant.id).catch(() => []),
-        FinancialLedgerRepository.getDailyPerformance(activeRestaurant.id).catch(() => null),
-        FinancialLedgerRepository.getEarningsRows(activeRestaurant.id).catch(() => []),
-        GrowthRepository.getRestaurantGrowthTasks(activeRestaurant.id).catch(() => null),
-      ]);
-
-      if (fetchedRest) {
-        const fallbackPhone = fetchedRest.phone || fetchedRest.payoutPhoneNumber || fetchedBranches[0]?.phone || '';
-        setActiveRestaurant(mapDomainRestaurantToEntity({ ...fetchedRest, phone: fallbackPhone }));
+      setDomainOrders((prev) => mergeOrdersByUpdatedAt(prev, [fresh]));
+      if (fresh.updatedAt && (!lastUpdatedAtRef.current || fresh.updatedAt > lastUpdatedAtRef.current)) {
+        lastUpdatedAtRef.current = fresh.updatedAt;
       }
-      setBranches(fetchedBranches);
-      if (fetchedBranches.length > 0 && !selectedBranchId) setSelectedBranchId(fetchedBranches[0].id);
-      setCategories(fetchedCategories);
-      setMenuItems(fetchedItems);
-      if (fetchedOrders !== null) setDomainOrders(fetchedOrders);
-      setReservations(fetchedReservations);
-      setPayments(fetchedPayments);
-      setReviews(fetchedReviews);
-      setStaffList(fetchedStaff);
-      if (fetchedCustomMeals) setCustomMealInvitations(fetchedCustomMeals);
-      if (fetchedSummary) setFinancialSummary(fetchedSummary);
-      setSettlements(fetchedSettlements);
-      setPayouts(fetchedPayouts);
-      setPayoutDestinations(fetchedDestinations);
-      setRefundRequests(fetchedRefunds);
-      setFinancialDisputes(fetchedDisputes);
-      setDailyPerformance(fetchedDailyPerf ?? null);
-      setServerEarningsRows(fetchedEarningsRows || []);
-      setGrowthPlan(fetchedGrowthPlan ?? null);
-
-      if (selectedBranchId || fetchedBranches.length > 0) {
-        const branchToQuery = selectedBranchId || fetchedBranches[0].id;
-        const prices = await MenuRepository.listBranchPrices(branchToQuery).catch(() => []);
-        setBranchPrices(prices);
-      }
-
-      let branchHoursConfigured = fetchedBranches.some(
-        (b: any) => b.openingHours && Object.keys(b.openingHours).length > 0
-      );
-      if (!branchHoursConfigured && fetchedBranches.length > 0) {
-        try {
-          const hoursResults = await Promise.all(
-            fetchedBranches.map((b) => BranchOperationsRepository.getOperatingHours(b.id).catch(() => []))
-          );
-          branchHoursConfigured = hoursResults.some((h) => h && h.length > 0);
-        } catch {
-          // ignore
-        }
-      }
-      setHasConfiguredHoursState(branchHoursConfigured);
-      refreshLaunchReadiness().catch(() => {});
-    } catch (err: any) {
-      console.warn('[RestaurantPortal] Error loading workspace:', err);
-      setWorkspaceLoadError(err?.message || 'Unable to sync workspace data. Tap Retry to reload.');
+    } catch {
+      // Keep current list intact; fallback poller / reconnect sync will catch up
     }
-  }, [activeRestaurant.id, selectedBranchId, refreshLaunchReadiness]);
+  }, []);
 
-  useEffect(() => {
-    loadRestaurantWorkspace();
-    refreshLaunchReadiness();
-  }, [loadRestaurantWorkspace, refreshLaunchReadiness]);
+  /**
+   * Reconnect & fallback delta sync: fetches only active orders updated since lastUpdatedAt.
+   */
+  const syncActiveOrdersSince = useCallback(async () => {
+    if (!isSupabaseConfigured()) return;
+    const { orders, lastUpdatedAt } = await PortalWorkspaceRepository.getOrdersSince(
+      activeRestaurant.id,
+      lastUpdatedAtRef.current,
+      selectedBranchIdRef.current || null
+    );
+    if (orders.length > 0) {
+      setDomainOrders((prev) => mergeOrdersByUpdatedAt(prev, orders));
+    }
+    if (lastUpdatedAt) {
+      lastUpdatedAtRef.current = lastUpdatedAt;
+    }
+  }, [activeRestaurant.id]);
 
   const handleFinanceDateFilterChange = useCallback(
     async (_preset: any, from?: string, to?: string) => {
@@ -221,19 +215,24 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
           PayoutsRepository.getFinancialSummary(activeRestaurant.id, from, to),
           FinancialLedgerRepository.getEarningsRows(activeRestaurant.id, from, to),
         ]);
-        setFinancialSummary(updatedSummary);
-        setServerEarningsRows(updatedRows || []);
+        lazy.setFinancialSummary(updatedSummary);
+        lazy.setServerEarningsRows(updatedRows || []);
       } catch (e) {
         console.warn('[RestaurantPortal] Financial date filter warning:', e);
       }
     },
-    [activeRestaurant.id]
+    [activeRestaurant.id, lazy]
   );
 
   const activeBranchObj = useMemo(
     () => branches.find((b) => b.id === selectedBranchId) || branches[0] || null,
     [branches, selectedBranchId]
   );
+  const kitchenOnline = useMemo(
+    () => Boolean(activeBranchObj?.kitchenOnline || branches.some((b) => b.kitchenOnline)),
+    [activeBranchObj, branches]
+  );
+
   const pendingOrders = useMemo(() => domainOrders.filter((o) => o.status === 'PENDING'), [domainOrders]);
   const kitchenOrders = useMemo(
     () => domainOrders.filter((o) => o.status === 'ACCEPTED' || o.status === 'PREPARING' || o.status === 'READY'),
@@ -241,33 +240,40 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
   );
 
   const alerts = useMemo(
-    () => buildPortalAlerts({ pendingOrders, domainOrders, menuItems, reservations, language }),
-    [pendingOrders, domainOrders, menuItems, reservations, language]
+    () =>
+      buildPortalAlerts({
+        pendingOrders,
+        domainOrders,
+        menuItems: lazy.menuItems,
+        reservations: lazy.reservations,
+        language,
+      }),
+    [pendingOrders, domainOrders, lazy.menuItems, lazy.reservations, language]
   );
   const metrics = useMemo(
     () =>
       buildDashboardMetrics({
         domainOrders,
         pendingCount: pendingOrders.length,
-        menuItems,
-        reservations,
-        reviews,
+        menuItems: lazy.menuItems,
+        reservations: lazy.reservations,
+        reviews: lazy.reviews,
         activeRestaurant,
         dailyPerformance,
       }),
-    [domainOrders, pendingOrders.length, menuItems, reservations, reviews, activeRestaurant, dailyPerformance]
+    [domainOrders, pendingOrders.length, lazy.menuItems, lazy.reservations, lazy.reviews, activeRestaurant, dailyPerformance]
   );
   const earningsTransactions = useMemo(
-    () => buildEarningsTransactions(serverEarningsRows, activeRestaurant),
-    [serverEarningsRows, activeRestaurant]
+    () => buildEarningsTransactions(lazy.serverEarningsRows, activeRestaurant),
+    [lazy.serverEarningsRows, activeRestaurant]
   );
   const discoveryAnalytics = useMemo(
-    () => buildDiscoveryAnalytics(menuItems, domainOrders),
-    [menuItems, domainOrders]
+    () => buildDiscoveryAnalytics(lazy.menuItems, domainOrders),
+    [lazy.menuItems, domainOrders]
   );
 
   const hasActiveBranch = branches.some((b) => b.isActive);
-  const hasValidMenuItem = menuItems.some(
+  const hasValidMenuItem = tabCounts.menuItems > 0 || lazy.menuItems.some(
     (m: any) => ((m.basePrice && m.basePrice > 0) || (m.priceTzs && m.priceTzs > 0)) && (m.isAvailable ?? true)
   );
   const hasConfiguredHours =
@@ -286,30 +292,36 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     selectedBranchId,
     setSelectedBranchId,
     activeBranchObj,
-    menuItems,
-    categories,
+    kitchenOnline,
+    tabCounts,
+    isWorkspaceLoading,
+    menuItems: lazy.menuItems,
+    categories: lazy.categories,
     domainOrders,
     pendingOrders,
     kitchenOrders,
-    reservations,
-    payments,
-    reviews,
-    staffList,
-    customMealInvitations,
-    branchPrices,
-    financialSummary,
+    reservations: lazy.reservations,
+    payments: lazy.payments,
+    reviews: lazy.reviews,
+    staffList: lazy.staffList,
+    customMealInvitations: lazy.customMealInvitations,
+    branchPrices: lazy.branchPrices,
+    financialSummary: lazy.financialSummary,
     dailyPerformance,
-    settlements,
-    payouts,
-    payoutDestinations,
-    refundRequests,
-    financialDisputes,
+    settlements: lazy.settlements,
+    payouts: lazy.payouts,
+    payoutDestinations: lazy.payoutDestinations,
+    refundRequests: lazy.refundRequests,
+    financialDisputes: lazy.financialDisputes,
     workspaceLoadError,
-    requestLoadError,
+    requestLoadError: lazy.requestLoadError,
     launchReadiness,
     setLaunchReadiness,
     launchReadinessLoading,
-    growthPlan,
+    growthPlan: lazy.growthPlan,
+    loadingTab: lazy.loadingTab,
+    loadTab: lazy.loadTab as (tab: LazyPortalTab, force?: boolean) => Promise<void>,
+    invalidateTab: lazy.invalidateTab as (tab: LazyPortalTab) => void,
     hasActiveBranch,
     hasValidMenuItem,
     hasConfiguredHours,
@@ -320,6 +332,8 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
     earningsTransactions,
     discoveryAnalytics,
     loadRestaurantWorkspace,
+    applySingleOrderDelta,
+    syncActiveOrdersSince,
     refreshLaunchReadiness,
     handleFinanceDateFilterChange,
   };

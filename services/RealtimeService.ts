@@ -362,11 +362,16 @@ export class RealtimeServiceImpl {
     return this.subscribe(`orders:${orderId}`, handler, { table: 'orders', filter: `id=eq.${orderId}` });
   }
 
-  public subscribeToRestaurantOrders(restaurantId: string, handler: RealtimeEventHandler<OrderRealtimePayload>): () => void {
-    return this.subscribe(`orders:restaurant:${restaurantId}`, handler, {
-      table: 'orders',
-      filter: `restaurant_id=eq.${restaurantId}`,
-    });
+  public subscribeToRestaurantOrders(
+    restaurantId: string,
+    handler: RealtimeEventHandler<OrderRealtimePayload>,
+    branchId?: string
+  ): () => void {
+    const topic = branchId
+      ? `orders:restaurant:${restaurantId}:branch:${branchId}`
+      : `orders:restaurant:${restaurantId}`;
+    const filter = branchId ? `branch_id=eq.${branchId}` : `restaurant_id=eq.${restaurantId}`;
+    return this.subscribe(topic, handler, { table: 'orders', filter });
   }
 
   public subscribeToCustomerOrders(customerId: string, handler: RealtimeEventHandler<OrderRealtimePayload>): () => void {

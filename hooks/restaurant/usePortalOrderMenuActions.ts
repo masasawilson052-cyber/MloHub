@@ -1,9 +1,11 @@
-import { useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { OrderPipelineService } from '../../services/OrderPipelineService';
 import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { OrderStatus, MenuItem, MenuModifierGroup, RestaurantBranch } from '../../types/domain';
 import { BranchPriceOverride } from '../../components/restaurant';
 import { MenuRepository, BranchOperationsRepository, CustomMealRepository } from '../../repositories';
+import { LazyPortalTab } from './usePortalLazyTabs';
+import { translate } from '../../i18n/translate';
 
 interface Params {
   restaurantId: string;
@@ -13,8 +15,12 @@ interface Params {
   editingItem: MenuItem | null;
   customMealInvitations: any[];
   authUserId?: string;
+  language?: 'en' | 'sw';
   acknowledgeOrder: (orderId: string) => void;
   loadRestaurantWorkspace: () => Promise<void>;
+  applySingleOrderDelta?: (orderId: string) => Promise<void>;
+  invalidateTab?: (tab: LazyPortalTab) => void;
+  loadTab?: (tab: LazyPortalTab, force?: boolean) => Promise<void>;
   onCloseEditor: () => void;
   showToast: (opts: { message: string; type: 'success' | 'error' | 'warning' | 'info' }) => void;
   t: (key: any) => string;
@@ -28,63 +34,103 @@ export function usePortalOrderMenuActions({
   editingItem,
   customMealInvitations,
   authUserId,
+  language = 'en',
   acknowledgeOrder,
   loadRestaurantWorkspace,
+  applySingleOrderDelta,
+  invalidateTab,
+  loadTab,
   onCloseEditor,
   showToast,
   t,
 }: Params) {
-  const handleAcceptOrder = useCallback(
-    async (orderId: string, estimatedPrepMinutes: number) => {
+  const [pendingOrderIds, setPendingOrderIds] = useState<Record<string, boolean>>({});
+  const [failedOrderErrors, setFailedOrderErrors] = useState<Record<string, string>>({});
+  const inFlightOrdersRef = useRef<Set<string>>(new Set());
+
+  const runOrderTransition = useCallback(
+    async (orderId: string, fn: () => Promise<void>, successToastKey: string, toastType: 'success' | 'info' = 'success') => {
+      if (inFlightOrdersRef.current.has(orderId)) return; // Block double-tap
+      inFlightOrdersRef.current.add(orderId);
+      setPendingOrderIds((prev) => ({ ...prev, [orderId]: true }));
+      setFailedOrderErrors((prev) => {
+        if (!prev[orderId]) return prev;
+        const next = { ...prev };
+        delete next[orderId];
+        return next;
+      });
       try {
-        acknowledgeOrder(orderId);
-        await OrderPipelineService.acceptOrder(orderId, estimatedPrepMinutes, restaurantId);
-        await loadRestaurantWorkspace();
-        showToast({ message: t('portalOrderAccepted'), type: 'success' });
+        await fn();
+        if (applySingleOrderDelta) {
+          await applySingleOrderDelta(orderId);
+        } else {
+          await loadRestaurantWorkspace();
+        }
+        if (successToastKey) showToast({ message: t(successToastKey), type: toastType });
       } catch (e: any) {
-        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
+        const msg = translate('portal.orders.notSentTryAgain', language);
+        setFailedOrderErrors((prev) => ({ ...prev, [orderId]: msg }));
+        showToast({ message: e?.message || msg, type: 'error' });
+      } finally {
+        inFlightOrdersRef.current.delete(orderId);
+        setPendingOrderIds((prev) => {
+          const next = { ...prev };
+          delete next[orderId];
+          return next;
+        });
       }
     },
-    [restaurantId, loadRestaurantWorkspace, acknowledgeOrder, showToast, t]
+    [applySingleOrderDelta, loadRestaurantWorkspace, showToast, t, language]
+  );
+
+  const handleAcceptOrder = useCallback(
+    async (orderId: string, estimatedPrepMinutes: number) => {
+      acknowledgeOrder(orderId);
+      await runOrderTransition(
+        orderId,
+        () => OrderPipelineService.acceptOrder(orderId, estimatedPrepMinutes, restaurantId).then(() => undefined),
+        'portalOrderAccepted',
+        'success'
+      );
+    },
+    [restaurantId, acknowledgeOrder, runOrderTransition]
   );
 
   const handleRejectOrder = useCallback(
     async (orderId: string, reason: string) => {
-      try {
-        acknowledgeOrder(orderId);
-        await OrderPipelineService.rejectOrder(orderId, reason);
-        await loadRestaurantWorkspace();
-        showToast({ message: t('portalOrderRejected'), type: 'info' });
-      } catch (e: any) {
-        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
-      }
+      acknowledgeOrder(orderId);
+      await runOrderTransition(
+        orderId,
+        () => OrderPipelineService.rejectOrder(orderId, reason).then(() => undefined),
+        'portalOrderRejected',
+        'info'
+      );
     },
-    [loadRestaurantWorkspace, acknowledgeOrder, showToast, t]
+    [acknowledgeOrder, runOrderTransition]
   );
 
   const handleAdvanceKitchenStatus = useCallback(
     async (orderId: string, nextStatus: OrderStatus) => {
-      try {
-        await OrderPipelineService.updateFulfillmentStatus(orderId, nextStatus);
-        await loadRestaurantWorkspace();
-        showToast({ message: t('portalOrderStatusUpdated'), type: 'success' });
-      } catch (e: any) {
-        showToast({ message: e?.message || t('portalOrderUpdateFailed'), type: 'error' });
-      }
+      await runOrderTransition(
+        orderId,
+        () => OrderPipelineService.updateFulfillmentStatus(orderId, nextStatus).then(() => undefined),
+        'portalOrderStatusUpdated',
+        'success'
+      );
     },
-    [loadRestaurantWorkspace, showToast, t]
+    [runOrderTransition]
   );
 
   const handleDelayOrder = useCallback(
     async (orderId: string, minutes: 5 | 10 | 15) => {
-      try {
-        await OrderPipelineService.delayOrder(orderId, minutes);
-        await loadRestaurantWorkspace();
-      } catch (e: any) {
-        showToast({ message: e?.message || t('portalOrderDelayFailed'), type: 'error' });
-      }
+      await runOrderTransition(
+        orderId,
+        () => OrderPipelineService.delayOrder(orderId, minutes).then(() => undefined),
+        '',
+        'info'
+      );
     },
-    [loadRestaurantWorkspace, showToast, t]
+    [runOrderTransition]
   );
 
   const handleSetBusyMode = useCallback(
@@ -284,6 +330,8 @@ export function usePortalOrderMenuActions({
   );
 
   return {
+    pendingOrderIds,
+    failedOrderErrors,
     handleAcceptOrder,
     handleRejectOrder,
     handleAdvanceKitchenStatus,

@@ -84,6 +84,7 @@ import { runP24RestaurantPortalRedesignSuite } from './p24RestaurantPortalRedesi
 import { runP25AdminDesignSystemSuite } from './p25AdminDesignSystem.test';
 import { runP26FinishingLayerSuite } from './p26FinishingLayer.test';
 import { runP30Phase2GapClosureSuite } from './p30Phase2GapClosure.test';
+import { runP31PortalFastRealtimeSuite } from './p31PortalFastRealtime.test';
 
 
 let passed = 0;
@@ -944,6 +945,11 @@ async function runMasterTestSuite() {
   const p30Res = runP30Phase2GapClosureSuite();
   passed += p30Res.passed;
   failed += p30Res.failed;
+
+  // Prompt P3-1: Fast portal workspace RPC, lazy tabs, delta realtime & server presence
+  const p31Res = runP31PortalFastRealtimeSuite();
+  passed += p31Res.passed;
+  failed += p31Res.failed;
 
   // Final Results
   console.log('\n================================================================');

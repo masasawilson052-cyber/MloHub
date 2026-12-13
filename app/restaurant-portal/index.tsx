@@ -119,7 +119,17 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
 
   const data = usePortalData(initialRestaurant, language);
   const { userRole, allowedTabs, activeTab, setActiveTab } = usePortalNavigation({ activeRestaurant: data.activeRestaurant, authUserId: authUser?.id, memberships });
-  const realtime = usePortalRealtime({ restaurantId: data.activeRestaurant.id, loadRestaurantWorkspace: data.loadRestaurantWorkspace, refreshLaunchReadiness: data.refreshLaunchReadiness, showToast, t });
+  const realtime = usePortalRealtime({
+    restaurantId: data.activeRestaurant.id, branchId: data.selectedBranchId || undefined, activeTab,
+    loadRestaurantWorkspace: data.loadRestaurantWorkspace, applySingleOrderDelta: data.applySingleOrderDelta,
+    syncActiveOrdersSince: data.syncActiveOrdersSince, invalidateTab: data.invalidateTab, loadTab: data.loadTab,
+    refreshLaunchReadiness: data.refreshLaunchReadiness, showToast, t,
+  });
+
+  useEffect(() => {
+    const lazyTabs = ['menu', 'reviews', 'earnings', 'staff', 'reservations', 'custom-meals', 'analytics'] as const;
+    if ((lazyTabs as readonly string[]).includes(activeTab)) void data.loadTab(activeTab as any);
+  }, [activeTab, data.loadTab]);
 
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
@@ -149,7 +159,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const connectionSafety = usePortalConnectionSafety({
     realtimeStatus: realtime.realtimeStatus,
     isShiftActive: shiftSession.isShiftActive,
-    onSyncOrders: data.loadRestaurantWorkspace,
+    onSyncOrders: data.syncActiveOrdersSince,
     onReconnectRealtime: () => RealtimeService.reconnect(),
   });
   const openShopChecklist = useOpenShopChecklist({
@@ -166,18 +176,11 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   }, []);
 
   const orderMenu = usePortalOrderMenuActions({
-    restaurantId: data.activeRestaurant.id,
-    selectedBranchId: data.selectedBranchId,
-    branches: data.branches,
-    menuItems: data.menuItems,
-    editingItem,
-    customMealInvitations: data.customMealInvitations,
-    authUserId: authUser?.id,
-    acknowledgeOrder: orderAlerts.acknowledgeOrder,
-    loadRestaurantWorkspace: data.loadRestaurantWorkspace,
-    onCloseEditor: closeEditor,
-    showToast,
-    t,
+    restaurantId: data.activeRestaurant.id, selectedBranchId: data.selectedBranchId, branches: data.branches,
+    menuItems: data.menuItems, editingItem, customMealInvitations: data.customMealInvitations,
+    authUserId: authUser?.id, language: portalLang, acknowledgeOrder: orderAlerts.acknowledgeOrder,
+    loadRestaurantWorkspace: data.loadRestaurantWorkspace, applySingleOrderDelta: data.applySingleOrderDelta,
+    invalidateTab: data.invalidateTab, loadTab: data.loadTab, onCloseEditor: closeEditor, showToast, t,
   });
 
   const org = usePortalOrgActions({
@@ -220,6 +223,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         activeBranchId={data.selectedBranchId}
         onSelectBranch={data.setSelectedBranchId}
         isShiftActive={shiftSession.isShiftActive}
+        kitchenOnline={data.kitchenOnline}
         onEndShift={() => {
           void shiftSession.endShift();
         }}
@@ -297,7 +301,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 {data.workspaceLoadError}
               </Text>
               <TouchableOpacity
-                onPress={data.loadRestaurantWorkspace}
+                onPress={() => void data.loadRestaurantWorkspace()}
                 style={{ backgroundColor: colors.danger, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radii.sm }}
                 accessibilityRole="button"
                 accessibilityLabel="Retry loading workspace"

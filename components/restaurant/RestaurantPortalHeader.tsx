@@ -27,12 +27,14 @@ export interface RestaurantPortalHeaderProps {
   activeBranchId?: string;
   onSelectBranch?: (branchId: string) => void;
   isShiftActive?: boolean;
+  kitchenOnline?: boolean;
   onEndShift?: () => void;
   language?: 'en' | 'sw';
 }
 
 export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
   restaurant,
+  userRoleLabel,
   realtimeStatus,
   onRefresh,
   onLogout,
@@ -40,6 +42,7 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
   activeBranchId,
   onSelectBranch,
   isShiftActive = false,
+  kitchenOnline = false,
   onEndShift,
   language = 'en',
 }) => {
@@ -50,15 +53,17 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
   const { unreadCount } = useNotifications();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const isAllBranches = activeBranchId === '' && branches.length > 1;
   const activeBranch = branches.find((b) => b.id === activeBranchId);
   // Area label strictly from the active branch (ward -> district -> name), fallback to restaurant area
-  const branchAreaLabel =
-    activeBranch?.ward ||
-    activeBranch?.district ||
-    activeBranch?.name ||
-    restaurant.neighborhood ||
-    restaurant.regionCity ||
-    'No branch selected';
+  const branchAreaLabel = isAllBranches
+    ? translate('portal.header.allBranches', language)
+    : activeBranch?.ward ||
+      activeBranch?.district ||
+      activeBranch?.name ||
+      restaurant.neighborhood ||
+      restaurant.regionCity ||
+      'No branch selected';
 
   const statusTone =
     realtimeStatus === 'LIVE'
@@ -71,9 +76,11 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
 
   const handleCycleBranch = () => {
     if (branches.length > 1 && onSelectBranch) {
-      const idx = branches.findIndex((b) => b.id === activeBranchId);
-      const next = branches[(idx + 1) % branches.length];
-      if (next) onSelectBranch(next.id);
+      const canChooseAll = userRoleLabel === 'OWNER' || userRoleLabel === 'ADMIN';
+      const ids = canChooseAll ? ['', ...branches.map((b) => b.id)] : branches.map((b) => b.id);
+      const idx = ids.indexOf(activeBranchId ?? '');
+      const next = ids[(idx + 1) % ids.length];
+      onSelectBranch(next);
     }
     setMenuOpen(false);
   };
@@ -91,6 +98,7 @@ export const RestaurantPortalHeader: React.FC<RestaurantPortalHeaderProps> = ({
           </Text>
           <Text style={styles.branchAreaText} numberOfLines={1}>
             {branchAreaLabel}
+            {kitchenOnline || isShiftActive ? ` • ${translate('portal.header.kitchenOnline', language)}` : ''}
           </Text>
         </View>
       </View>

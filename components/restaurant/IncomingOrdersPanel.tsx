@@ -1,5 +1,6 @@
 import { IncomingOrderModals } from './orders/IncomingOrderModals';
 import { IncomingOrderCard } from './orders/IncomingOrderCard';
+import { OrderHistoryModal } from './orders/OrderHistoryModal';
 import { createStyles } from './orders/incomingOrdersStyles';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { pickLocalized } from '../../i18n/translate';
@@ -38,6 +39,10 @@ import { translate } from '../../i18n/translate';
 
 export interface IncomingOrdersPanelProps {
   orders: Order[];
+  restaurantId?: string;
+  branchId?: string;
+  pendingOrderIds?: Record<string, boolean>;
+  failedOrderErrors?: Record<string, string>;
   onAcceptOrder: (orderId: string, estimatedPrepMinutes: number) => Promise<void>;
   onRejectOrder: (orderId: string, reason: string) => Promise<void>;
   onUpdateStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
@@ -48,6 +53,10 @@ export interface IncomingOrdersPanelProps {
 
 export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   orders,
+  restaurantId,
+  branchId,
+  pendingOrderIds = {},
+  failedOrderErrors = {},
   onAcceptOrder,
   onRejectOrder,
   onUpdateStatus,
@@ -60,6 +69,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'PREPARING' | 'READY' | 'OUT_FOR_DELIVERY' | 'COMPLETED'>('ALL');
   const [orderIssues, setOrderIssues] = useState<Record<string, OrderIssue>>({});
   const [expandedDetailIds, setExpandedDetailIds] = useState<Record<string, boolean>>({});
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -217,6 +227,17 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             </TouchableOpacity>
           );
         })}
+        {restaurantId ? (
+          <TouchableOpacity
+            style={styles.filterChip}
+            onPress={() => setIsHistoryOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={translate('portal.orders.historyBtn', language)}
+          >
+            <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.filterChipText}>{translate('portal.orders.historyBtn', language)}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {/* Orders List */}
@@ -235,6 +256,8 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             <IncomingOrderCard
               key={order.id}
               order={order}
+              isPending={Boolean(pendingOrderIds[order.id])}
+              errorMessage={failedOrderErrors[order.id]}
               orderIssues={orderIssues}
               setOrderIssues={setOrderIssues}
               expandedDetailIds={expandedDetailIds}
@@ -270,6 +293,15 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
         setCustomReason={setCustomReason} isSubmittingReject={isSubmittingReject}
         handleConfirmReject={handleConfirmReject} language={language} colors={colors} styles={styles}
       />
+      {restaurantId ? (
+        <OrderHistoryModal
+          visible={isHistoryOpen}
+          onClose={() => setIsHistoryOpen(false)}
+          restaurantId={restaurantId}
+          branchId={branchId}
+          language={language}
+        />
+      ) : null}
     </View>
   );
 };

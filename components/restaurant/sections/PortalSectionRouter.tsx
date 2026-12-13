@@ -125,6 +125,10 @@ export const PortalSectionRouter: React.FC<Props> = ({
     {activeTab === 'orders' && (
       <IncomingOrdersPanel
         orders={data.domainOrders}
+        restaurantId={data.activeRestaurant.id}
+        branchId={data.selectedBranchId}
+        pendingOrderIds={orderMenu.pendingOrderIds}
+        failedOrderErrors={orderMenu.failedOrderErrors}
         onAcceptOrder={orderMenu.handleAcceptOrder}
         onRejectOrder={orderMenu.handleRejectOrder}
         onUpdateStatus={orderMenu.handleAdvanceKitchenStatus}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { authStorage } from '../lib/authStorage';
 import {
   unlockAlertAudio,
@@ -9,7 +9,7 @@ import {
   releaseNativeAudioPlayers,
 } from '../services/orderAlertAudio';
 import { PushNotificationService } from '../services/pushNotifications.service';
-import { AdminLiveOpsRepository } from '../repositories/adminLiveOps.repository';
+import { PortalWorkspaceRepository } from '../repositories/portalWorkspace.repository';
 
 const KEEP_AWAKE_TAG = 'mlohub-restaurant-shift';
 
@@ -188,15 +188,41 @@ export function useShiftSession(
     };
   }, [isShiftActive, needsAudioReunlock, acquireWakeLock]);
 
-  // Send shift heartbeat every 60s so Admin Live Ops detects silent OPEN branches (> 3m)
+  // Send portal_heartbeat every 60s while shift is active AND when app returns to foreground
   useEffect(() => {
     if (!isShiftActive || !branchId) return;
+    const deviceLabel =
+      Platform.OS === 'web'
+        ? typeof navigator !== 'undefined' && /Android|iPad|Tablet/i.test(navigator.userAgent || '')
+          ? 'Kitchen Tablet Web'
+          : 'Portal Web'
+        : `Kitchen ${Platform.OS}`;
+    const appVersion = process.env.EXPO_PUBLIC_BUILD_COMMIT || '1.0.0';
     const ping = () => {
-      void AdminLiveOpsRepository.recordBranchHeartbeat(branchId).catch(() => undefined);
+      void PortalWorkspaceRepository.sendHeartbeat(branchId, deviceLabel, appVersion).catch(() => undefined);
     };
     ping();
     const timer = setInterval(ping, 60_000);
-    return () => clearInterval(timer);
+
+    const onWebVisible = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        ping();
+      }
+    };
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onWebVisible);
+    }
+    const appStateSub = AppState.addEventListener?.('change', (nextState) => {
+      if (nextState === 'active') ping();
+    });
+
+    return () => {
+      clearInterval(timer);
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onWebVisible);
+      }
+      appStateSub?.remove?.();
+    };
   }, [isShiftActive, branchId]);
 
   // Release wake lock on unmount
