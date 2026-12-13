@@ -575,10 +575,10 @@ export async function runCartInteractionTestSuite(): Promise<{
     }
   );
 
-  const menusRepoSource = fs.readFileSync(
-    path.resolve(__dirname, '../repositories/menus.repository.ts'),
-    'utf8'
-  );
+  const menusRepoSource =
+    fs.readFileSync(path.resolve(__dirname, '../repositories/menus.repository.ts'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.resolve(__dirname, '../repositories/menus/menuModifiers.repository.ts'), 'utf8');
   const interactionContextSource = fs.readFileSync(
     path.resolve(__dirname, '../context/CartInteractionContext.tsx'),
     'utf8'

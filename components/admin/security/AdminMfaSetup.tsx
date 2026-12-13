@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Enrollment Component (TOTP)
@@ -32,7 +33,7 @@ interface AdminMfaSetupProps {
 export const AdminMfaSetup: React.FC<AdminMfaSetupProps> = ({ onSuccess, onCancel }) => {
   const { colors } = useTheme();
   const { language } = useLanguage();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);

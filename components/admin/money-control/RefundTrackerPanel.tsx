@@ -145,7 +145,7 @@ export const RefundTrackerPanel: React.FC<Props> = ({ language }) => {
                   {r.orderNumber || r.paymentId} · {formatTzs(r.approvedAmountTzs ?? r.requestedAmountTzs)}
                 </Text>
                 <View style={styles.badgeRow}>
-                  {r.isStuck24h ? <Text style={styles.badgeRed}>&gt; {r.hoursWaiting}h</Text> : null}
+                  {r.isStuck24h ? <Text style={styles.badgeRed}>&gt; {r.hoursWaiting}{translate("ui.lit.k331")}</Text> : null}
                   <Text style={isConfirmed ? styles.badgeGreen : isFailed ? styles.badgeRed : styles.badgeAmber}>
                     {r.status}
                   </Text>

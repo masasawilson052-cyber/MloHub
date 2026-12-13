@@ -157,9 +157,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
           <Text style={[styles.title, { color: colors.textPrimary }]}>
             {translate("admin.auditLogViewer.immutableGovernanceAuditTrail", language)}
           </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Append-only security log recording administrative decisions, approvals, suspensions, and role changes.
-          </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k036")}</Text>
         </View>
 
         <TouchableOpacity
@@ -322,7 +320,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                   <View style={styles.actorRow}>
                     <View style={styles.actorItem}>
                       <Ionicons name="person-circle-outline" size={14} color={colors.primary} />
-                      <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>Actor:</Text>
+                      <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>{translate("ui.lit.k018")}</Text>
                       <Text style={[styles.actorValue, { color: colors.textPrimary }]}>
                         {log.adminName || log.actorUserId}
                       </Text>
@@ -330,7 +328,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
 
                     <View style={styles.actorItem}>
                       <Ionicons name="key-outline" size={14} color={colors.textMuted} />
-                      <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>Target ID:</Text>
+                      <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>{translate("ui.lit.k294")}</Text>
                       <Text
                         style={[
                           styles.targetId,
@@ -347,7 +345,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                     {log.ipAddress && (
                       <View style={styles.actorItem}>
                         <Ionicons name="globe-outline" size={14} color={colors.textMuted} />
-                        <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>IP:</Text>
+                        <Text style={[styles.actorLabel, { color: colors.textSecondary }]}>{translate("ui.lit.k136")}</Text>
                         <Text style={[styles.actorValue, { color: colors.textPrimary }]}>{log.ipAddress}</Text>
                       </View>
                     )}
@@ -356,9 +354,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
 
                 {isExpanded && (
                   <View style={[styles.expandedDetails, { borderTopColor: colors.divider }]}>
-                    <Text style={[styles.detailsTitle, { color: colors.textSecondary }]}>
-                      Event Metadata (Sanitized):
-                    </Text>
+                    <Text style={[styles.detailsTitle, { color: colors.textSecondary }]}>{translate("ui.lit.k106")}</Text>
                     <Text
                       style={[
                         styles.jsonDetails,
@@ -380,9 +376,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
           {/* Pagination Controls */}
           {totalCount > 0 && (
             <View style={[styles.paginationBar, { borderColor: colors.border }]}>
-              <Text style={[styles.pageInfoText, { color: colors.textSecondary }]}>
-                Page {page} of {totalPages} ({totalCount} total audit entries)
-              </Text>
+              <Text style={[styles.pageInfoText, { color: colors.textSecondary }]}>{translate("ui.lit.k212")}{' '}{page}{' '}{translate("ui.lit.k339")}{' '}{totalPages} ({totalCount}{' '}{translate("ui.lit.k344")}</Text>
 
               <View style={styles.pageBtnGroup}>
                 <TouchableOpacity
@@ -397,7 +391,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                   accessibilityLabel="Previous page of audit logs"
                 >
                   <Ionicons name="chevron-back" size={15} color={colors.textPrimary} />
-                  <Text style={[styles.pageBtnText, { color: colors.textPrimary }]}>Prev</Text>
+                  <Text style={[styles.pageBtnText, { color: colors.textPrimary }]}>{translate("ui.lit.k223")}</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -411,7 +405,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel="Next page of audit logs"
                 >
-                  <Text style={[styles.pageBtnText, { color: colors.textPrimary }]}>Next</Text>
+                  <Text style={[styles.pageBtnText, { color: colors.textPrimary }]}>{translate("ui.lit.k191")}</Text>
                   <Ionicons name="chevron-forward" size={15} color={colors.textPrimary} />
                 </TouchableOpacity>
               </View>

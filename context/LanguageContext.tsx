@@ -12,7 +12,7 @@ import { PHONE_AUTH_EN, PhoneAuthTranslations } from '../i18n/phoneAuth.en';
 import { PHONE_AUTH_SW } from '../i18n/phoneAuth.sw';
 import { ORDERS_P16_EN, OrdersP16Translations } from '../i18n/ordersP16.en';
 import { ORDERS_P16_SW } from '../i18n/ordersP16.sw';
-import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW, setActiveLanguage } from '../i18n/translate';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const LANGUAGE_STORAGE_KEY = 'mlohub_language';
@@ -1777,6 +1777,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
+    setActiveLanguage(lang);
     setLanguageState(lang);
     persistLanguageLocal(lang);
     void persistLanguageToProfile(lang);
@@ -1785,11 +1786,16 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const toggleLanguage = useCallback(() => {
     setLanguageState((prev) => {
       const next: Language = prev === 'en' ? 'sw' : 'en';
+      setActiveLanguage(next);
       persistLanguageLocal(next);
       void persistLanguageToProfile(next);
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    setActiveLanguage(language);
+  }, [language]);
 
   const t = useCallback(
     (key: keyof Translations | (string & {}), params?: Record<string, string | number>): string => {

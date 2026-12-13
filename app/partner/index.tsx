@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
@@ -14,7 +15,7 @@ import { ThemeColors } from '../../theme/palettes';
 export default function PartnerIndexRoute() {
   const { colors } = useTheme();
   const { t } = useLanguage();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const {
     isAuthenticated,

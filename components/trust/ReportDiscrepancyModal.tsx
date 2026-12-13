@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 /**
@@ -26,6 +27,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface ReportDiscrepancyModalProps {
   visible: boolean;
   onClose: () => void;
@@ -63,11 +65,11 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
   if (!visible) return null;
 
   const categories: { key: ReportCategory; label: string; icon: string }[] = [
-    { key: 'PRICE_DISCREPANCY', label: 'Price is Wrong', icon: '💰' },
-    { key: 'OUT_OF_STOCK', label: 'Item Sold Out', icon: '🚫' },
-    { key: 'DISH_NOT_ON_MENU', label: 'Not on Menu', icon: '📋' },
-    { key: 'CLOSED_DURING_OPEN_HOURS', label: 'Branch Closed', icon: '🚪' },
-    { key: 'OTHER', label: 'Other Issue', icon: '💬' },
+    { key: 'PRICE_DISCREPANCY', label: 'Price is Wrong', icon: 'cash-outline' },
+    { key: 'OUT_OF_STOCK', label: 'Item Sold Out', icon: 'close-circle-outline' },
+    { key: 'DISH_NOT_ON_MENU', label: 'Not on Menu', icon: 'list-outline' },
+    { key: 'CLOSED_DURING_OPEN_HOURS', label: 'Branch Closed', icon: 'lock-closed-outline' },
+    { key: 'OTHER', label: 'Other Issue', icon: 'chatbubble-outline' },
   ];
 
   const handleSubmit = async () => {
@@ -137,13 +139,13 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View>
-              <Text style={styles.headerTitle}>Report Discrepancy</Text>
+              <Text style={styles.headerTitle}>{translate("ui.lit.k243")}</Text>
               <Text style={styles.subTitle}>
                 {dishName} • {restaurantName}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Text style={styles.closeBtn}>✕</Text>
+            <TouchableOpacity accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -162,14 +164,14 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
                     feedback.isError ? styles.feedbackTextError : styles.feedbackTextSuccess,
                   ]}
                 >
-                  {feedback.isError ? '⚠️ ' : '✅ '}
+                  {feedback.isError ? ' ' : ' '}
                   {feedback.message}
                 </Text>
               </View>
             ) : null}
 
             {/* Category Selector */}
-            <Text style={styles.fieldLabel}>What is the issue?</Text>
+            <Text style={styles.fieldLabel}>{translate("ui.lit.k320")}</Text>
             <View style={styles.categoryGrid}>
               {categories.map((c) => {
                 const isSelected = category === c.key;
@@ -179,7 +181,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
                     style={[styles.categoryCard, isSelected && styles.categoryCardSelected]}
                     onPress={() => setCategory(c.key)}
                   >
-                    <Text style={styles.categoryIcon}>{c.icon}</Text>
+                    <Ionicons name={c.icon as any} size={18} color={colors.primary} />
                     <Text
                       style={[
                         styles.categoryLabel,
@@ -197,13 +199,13 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             {category === 'PRICE_DISCREPANCY' ? (
               <View style={styles.priceRow}>
                 <View style={styles.priceCol}>
-                  <Text style={styles.fieldLabel}>Listed Price</Text>
+                  <Text style={styles.fieldLabel}>{translate("ui.lit.k162")}</Text>
                   <Text style={styles.listedPriceDisplay}>
                     {listedPrice != null ? `TZS ${listedPrice.toLocaleString()}` : 'N/A'}
                   </Text>
                 </View>
                 <View style={styles.priceCol}>
-                  <Text style={styles.fieldLabel}>Actual Price Seen</Text>
+                  <Text style={styles.fieldLabel}>{translate("ui.lit.k019")}</Text>
                   <TextInput
                     style={styles.priceInput}
                     placeholder="e.g. 15000"
@@ -217,7 +219,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             ) : null}
 
             {/* Details input */}
-            <Text style={styles.fieldLabel}>Additional Details (Optional)</Text>
+            <Text style={styles.fieldLabel}>{translate("ui.lit.k022")}</Text>
             <TextInput
               style={styles.textArea}
               placeholder="e.g. Waiter mentioned price changed last week..."
@@ -229,9 +231,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
             />
 
             {/* Anti-sabotage disclaimer */}
-            <Text style={styles.disclaimerText}>
-               To protect partner kitchens, discrepancy reports are corroborated by receipt evidence and audited before permanently adjusting trust badges.
-            </Text>
+            <Text style={styles.disclaimerText}>{translate("ui.lit.k300")}</Text>
 
             {/* Submit Button */}
             <TouchableOpacity
@@ -244,7 +244,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
               {submitting ? (
                 <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
-                <Text style={styles.submitBtnText}>Submit Report for Verification</Text>
+                <Text style={styles.submitBtnText}>{translate("ui.lit.k283")}</Text>
               )}
             </TouchableOpacity>
           </ScrollView>

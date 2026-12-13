@@ -83,7 +83,7 @@ export const LiveOpsProblemCard: React.FC<Props> = ({
           {problem.branchName ? ` • ${problem.branchName}` : ''}
         </Text>
         <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-          {problem.orderStatus} • {problem.diningOption} • TZS {problem.totalTzs.toLocaleString()}
+          {problem.orderStatus} • {problem.diningOption}{' '}{translate("ui.lit.k353")}{' '}{problem.totalTzs.toLocaleString()}
           {problem.issueType ? ` • ${problem.issueType}` : ''}
         </Text>
       </View>

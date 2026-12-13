@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface AdminDataStateProps {
   loading?: boolean;
   error?: string | null;
@@ -60,9 +61,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
         ]}
       >
         <Ionicons name="alert-circle" size={40} color={colors.danger} />
-        <Text style={[styles.errorTitle, { color: colors.danger }]}>
-          Authoritative Data Unavailable
-        </Text>
+        <Text style={[styles.errorTitle, { color: colors.danger }]}>{translate("ui.lit.k042")}</Text>
         <Text style={[styles.errorSubtitle, { color: colors.textSecondary }]}>
           {error}
         </Text>
@@ -74,7 +73,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
             accessibilityLabel="Retry loading platform data"
           >
             <Ionicons name="refresh" size={14} color={colors.onPrimary} />
-            <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>Retry Query</Text>
+            <Text style={[styles.retryBtnText, { color: colors.onPrimary }]}>{translate("ui.lit.k252")}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -96,7 +95,7 @@ export const AdminDataState: React.FC<AdminDataStateProps> = ({
             accessibilityLabel="Refresh records"
           >
             <Ionicons name="refresh" size={14} color={colors.textPrimary} />
-            <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>Refresh</Text>
+            <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>{translate("ui.lit.k239")}</Text>
           </TouchableOpacity>
         )}
       </View>

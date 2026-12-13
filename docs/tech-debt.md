@@ -1,23 +1,71 @@
-# Restaurant Portal Tech Debt — Legacy Files Over 400 Lines
+# Tech Debt — Whole-Repo File-Size Exemption List (> 400 Lines)
 
-The restaurant portal refactor (prompt 25) split `app/restaurant-portal/index.tsx`,
-`EarningsOverview.tsx`, `RestaurantSettings.tsx`, and every restaurant portal component touched
-in this work to under 400 lines, enforced by `scripts/check-file-size.ts` via `npm run lint`.
+`scripts/check-file-size.ts` enforces the **400-line ceiling** across the entire application codebase
+(`app/`, `components/`, `hooks/`, `repositories/`, `services/`, and `utils/`), plus stricter 200/300-line
+ceilings for newly refactored screens.
 
-The following untouched legacy files in `components/restaurant/` remain above the 400-line ceiling
-and are explicitly allowlisted in `scripts/check-file-size.ts` until their next dedicated refactor:
+In Prompt P3-0, all 5 files targeted by Phase 3 were split below 400 lines and removed from this list:
+- `components/restaurant/IncomingOrdersPanel.tsx` (+ `orders/IncomingOrderCard.tsx`, `orders/IncomingOrderModals.tsx`, `orders/incomingOrdersStyles.ts`)
+- `components/restaurant/AnalyticsPanel.tsx` (+ `analytics/AnalyticsLowerSections.tsx`, `analytics/analyticsStyles.ts`)
+- `components/restaurant/BranchManager.tsx` (+ `branches/BranchEditorModal.tsx`, `branches/branchManagerStyles.ts`)
+- `repositories/restaurants.repository.ts` (+ `restaurants/queries.repository.ts`, `restaurants/launch.repository.ts`)
+- `repositories/menus.repository.ts` (+ `menus/branchMenus.repository.ts`, `menus/menuModifiers.repository.ts`)
 
-| File | Lines (at refactor baseline) | Suggested Split |
-| --- | ---: | --- |
-| `components/restaurant/IncomingOrdersPanel.tsx` | 972 | Extract order card, accept/prep modal, reject modal, and stylesheet |
-| `components/restaurant/AnalyticsPanel.tsx` | 963 | Extract KPI summary cards, charts, top dishes table, and stylesheet |
-| `components/restaurant/MenuItemEditor.tsx` | 903 | Extract pricing/branch overrides section, image uploader, and stylesheet |
-| `components/restaurant/BranchManager.tsx` | 795 | Extract branch form modal, location picker card, and stylesheet |
-| `components/restaurant/MenuModifierEditor.tsx` | 554 | Extract modifier group card, option row editor, and stylesheet |
-| `components/restaurant/ReservationManager.tsx` | 452 | Extract reservation card, filter bar, and stylesheet |
-| `components/restaurant/RestaurantMobileNav.tsx` | 411 | Extract "More" drawer sheet and stylesheet |
+The following untouched legacy files remain above 400 lines and are explicitly exempted until their
+next dedicated refactor. `scripts/check-file-size.ts` reads this table directly as its allowlist.
 
-> **Rule**: No new file and no refactored/touched file under `app/restaurant-portal/`,
-> `components/restaurant/`, or `hooks/restaurant/` may exceed 400 lines. Whenever one of the
-> legacy files above is modified in future work, split it below 400 lines and remove it from both
-> this list and `LEGACY_ALLOWLIST` in `scripts/check-file-size.ts`.
+| File | Lines |
+| --- | ---: |
+| `app/(tabs)/profile.tsx` | 722 |
+| `app/auth/activate-restaurant.tsx` | 552 |
+| `app/auth/reset-password.tsx` | 536 |
+| `app/compare.tsx` | 487 |
+| `app/payments.tsx` | 847 |
+| `components/GoogleMapView.tsx` | 505 |
+| `components/LocationModal.tsx` | 541 |
+| `components/ReservationModal.tsx` | 658 |
+| `components/RestaurantCard.tsx` | 424 |
+| `components/WelcomeSheet.tsx` | 448 |
+| `components/admin/AdminActionInbox.tsx` | 447 |
+| `components/admin/AdminMobileNav.tsx` | 427 |
+| `components/admin/AuditLogViewer.tsx` | 634 |
+| `components/admin/MarketValidationDashboard.tsx` | 520 |
+| `components/admin/PlatformAnalytics.tsx` | 551 |
+| `components/admin/RestaurantsManager.tsx` | 630 |
+| `components/cart/CartDrawer.tsx` | 457 |
+| `components/checkout/OrderConfirmationView.tsx` | 411 |
+| `components/checkout/OrderReviewModal.tsx` | 574 |
+| `components/checkout/PaymentRetryModal.tsx` | 426 |
+| `components/discovery/DishCard.tsx` | 605 |
+| `components/discovery/DishDetailModal.tsx` | 408 |
+| `components/menu/MenuItemCustomizationModal.tsx` | 895 |
+| `components/navigation/CustomerDesktopNav.tsx` | 578 |
+| `components/orders/OrderRatingSheet.tsx` | 432 |
+| `components/profile/SavedAddressesModal.tsx` | 533 |
+| `components/restaurant-page/MenuSection.tsx` | 401 |
+| `components/restaurant-page/RestaurantDecisionFacts.tsx` | 413 |
+| `components/restaurant/MenuModifierEditor.tsx` | 548 |
+| `components/restaurant/ReservationManager.tsx` | 449 |
+| `components/restaurant/RestaurantMobileNav.tsx` | 410 |
+| `components/trust/ReportDiscrepancyModal.tsx` | 416 |
+| `repositories/branchOperations.repository.ts` | 474 |
+| `repositories/customMeals.repository.ts` | 849 |
+| `repositories/orders.repository.ts` | 615 |
+| `repositories/payouts.repository.ts` | 512 |
+| `services/AdminOnboardingService.ts` | 806 |
+| `services/AnalyticsService.ts` | 494 |
+| `services/MerchantVerificationService.ts` | 424 |
+| `services/OrderPipelineService.ts` | 436 |
+| `services/OrderService.ts` | 438 |
+| `services/PaymentGatewayService.ts` | 685 |
+| `services/RealtimeService.ts` | 419 |
+| `services/StorageService.ts` | 680 |
+| `services/StoreEvidenceService.ts` | 554 |
+| `services/TrustService.ts` | 590 |
+| `services/cart/cartCore.ts` | 749 |
+| `services/demo/DemoAuthAdapter.ts` | 901 |
+| `services/notifications/NotificationEngine.ts` | 544 |
+
+> **Rule**: No new file and no refactored file anywhere in `app/`, `components/`, `hooks/`,
+> `repositories/`, `services/`, or `utils/` may exceed 400 lines. Whenever one of the legacy files
+> above is refactored, split it below 400 lines and remove it from this table.

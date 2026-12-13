@@ -57,7 +57,7 @@ export const EarningsSettlementsTab: React.FC<Props> = ({
           <View key={s.id} style={styles.settlementCard}>
             <View style={styles.settlementHeader}>
               <View>
-                <Text style={styles.settlementRef}>Ref: {s.reference}</Text>
+                <Text style={styles.settlementRef}>{translate("ui.lit.k237")}{' '}{s.reference}</Text>
                 <Text style={styles.settlementPeriod}>
                   {s.settlementDate || `${formatDateOnly(s.periodStart, 'en')} – ${formatDateOnly(s.periodEnd, 'en')}`}
                 </Text>
@@ -74,21 +74,21 @@ export const EarningsSettlementsTab: React.FC<Props> = ({
 
             <View style={styles.txAmountsGrid}>
               <View>
-                <Text style={styles.txAmtLabel}>Gross</Text>
+                <Text style={styles.txAmtLabel}>{translate("ui.lit.k124")}</Text>
                 <Text style={styles.txAmtVal}>{formatTzs(Number(s.grossSalesTzs))}</Text>
               </View>
               <View>
-                <Text style={styles.txAmtLabel}>Commission</Text>
+                <Text style={styles.txAmtLabel}>{translate("ui.lit.k062")}</Text>
                 <Text style={[styles.txAmtVal, { color: colors.textMuted }]}>-{formatTzs(Number(s.platformFeesTzs))}</Text>
               </View>
               <View>
-                <Text style={styles.txAmtLabel}>Adjustments</Text>
+                <Text style={styles.txAmtLabel}>{translate("ui.lit.k023")}</Text>
                 <Text style={[styles.txAmtVal, { color: colors.warning }]}>
                   -{formatTzs(Number(s.refundAdjustmentsTzs) + Number(s.disputeAdjustmentsTzs) + Number(s.otherAdjustmentsTzs))}
                 </Text>
               </View>
               <View>
-                <Text style={styles.txAmtLabel}>Net Payable</Text>
+                <Text style={styles.txAmtLabel}>{translate("ui.lit.k188")}</Text>
                 <Text style={[styles.txAmtVal, { color: colors.success, fontWeight: '700' }]}>
                   {formatTzs(Number(s.netPayableTzs))}
                 </Text>

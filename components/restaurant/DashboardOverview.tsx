@@ -293,7 +293,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <Ionicons name="time-outline" size={18} color={colors.info} />
             </View>
           </View>
-          <Text style={styles.metricValue}>{prepTime}m</Text>
+          <Text style={styles.metricValue}>{prepTime}{translate("ui.lit.k335")}</Text>
           <Text style={styles.metricSub}>
             {translate("restaurant.dashboardOver.targetCookingElapsedTime", language)}
           </Text>
@@ -336,7 +336,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <View style={styles.secondaryCardInner}>
             <Ionicons name="star" size={16} color={colors.warning} />
             <Text style={styles.secondaryText}>
-              {metrics.averageRating.toFixed(1)} ★ ({metrics.totalReviewsCount} {translate("restaurant.dashboardOver.reviews", language)})
+              {metrics.averageRating.toFixed(1)} ({metrics.totalReviewsCount} {translate("restaurant.dashboardOver.reviews", language)})
             </Text>
           </View>
         </TouchableOpacity>

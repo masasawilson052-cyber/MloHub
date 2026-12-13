@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Share, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,7 +27,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
   const { language } = useLanguage();
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const isSw = language === 'sw';
 
   const items = order.items || [];
@@ -98,7 +99,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
             <View key={item.id || String(index)} style={styles.itemRow}>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName} numberOfLines={1}>
-                  {qty}x {name}
+                  {qty}{translate("ui.lit.k349")}{' '}{name}
                 </Text>
               </View>
               <Text style={styles.itemPrice}>{formatTzs(lineTotal)}</Text>
@@ -170,7 +171,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
             <Text style={styles.paymentLabel}>
               {translate("customer.orderReceipt.paidTime", isSw ? 'sw' : 'en')}
             </Text>
-            <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)} EAT</Text>
+            <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)}{' '}{translate("ui.lit.k098")}</Text>
           </View>
         ) : null}
       </View>

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -32,7 +33,7 @@ const LINK_PHONE_PROMPTED_KEY = 'MLOHUB_LINK_PHONE_PROMPTED';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{ type?: string; returnTo?: string; mode?: string }>();
   const { language, t } = useLanguage();

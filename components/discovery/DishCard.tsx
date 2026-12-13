@@ -220,7 +220,7 @@ export const DishCard: React.FC<DishCardProps> = ({
         <View style={styles.footerRow}>
           {dish.restaurantRating && dish.restaurantRating > 0 ? (
             <View style={styles.ratingBox}>
-              <Text style={styles.starIcon}>★</Text>
+              <Ionicons name="star" size={12} color={colors.warning} />
               <Text style={styles.ratingNumber}>{dish.restaurantRating.toFixed(1)}</Text>
               {dish.reviewCount && dish.reviewCount > 0 ? (
                 <Text style={styles.reviewsCount}>({dish.reviewCount})</Text>
@@ -293,7 +293,7 @@ export const DishCard: React.FC<DishCardProps> = ({
                 accessibilityLabel={`${t('addOrderActionAccessibility')}: ${primaryDishName}`}
               >
                 <Text style={[styles.addOrderBtnText, isDishInCart && styles.addOrderBtnTextInCart]}>
-                  {isAddPending ? '...' : isDishInCart ? `✓ ${dishCartQuantity}` : t('addOrderAction')}
+                  {isAddPending ? '...' : isDishInCart ? ` ${dishCartQuantity}` : t('addOrderAction')}
                 </Text>
               </TouchableOpacity>
             ) : null}

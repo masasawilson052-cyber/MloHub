@@ -257,7 +257,12 @@ export async function runRestaurant100PercentClosureTests(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\n--- 6. Customer Visibility: Visible Only After PUBLISHED ---');
 
-  const restRepoSrc = readRel('repositories/restaurants.repository.ts');
+  const restRepoSrc =
+    readRel('repositories/restaurants.repository.ts') +
+    '\n' +
+    readRel('repositories/restaurants/queries.repository.ts') +
+    '\n' +
+    readRel('repositories/restaurants/launch.repository.ts');
 
   // 6.1: customerVisibleOnly filter in RestaurantRepository
   assert(

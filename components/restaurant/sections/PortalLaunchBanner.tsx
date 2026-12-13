@@ -73,8 +73,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             </Text>
           ) : launchReadiness ? (
             <View style={{ marginTop: 8, gap: 4 }}>
-              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>
-                STORE LAUNCH READINESS ({launchReadiness.readinessPercent}%)
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>{translate("ui.lit.k259")}{launchReadiness.readinessPercent}%)
               </Text>
               <View style={{ gap: 3, marginTop: 2 }}>
                 {[
@@ -91,7 +90,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
                   <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>{item.label}</Text>
                     <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: item.met ? colors.success : colors.danger }}>
-                      {item.met ? '✓' : '✕'}
+                      {item.met ? '' : ''}
                     </Text>
                   </View>
                 ))}

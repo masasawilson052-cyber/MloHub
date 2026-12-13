@@ -402,7 +402,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
               </Text>
               <Text style={styles.restaurantName} numberOfLines={1}>{menuItem.restaurantName}</Text>
             </View>
-            <Text style={styles.basePriceBadge}>TZS {menuItem.price.toLocaleString()}</Text>
+            <Text style={styles.basePriceBadge}>{translate("ui.lit.k287")}{' '}{menuItem.price.toLocaleString()}</Text>
           </View>
 
           <ScrollView style={styles.scrollBody} showsVerticalScrollIndicator={false}>

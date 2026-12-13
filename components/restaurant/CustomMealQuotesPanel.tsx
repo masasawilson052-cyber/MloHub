@@ -130,14 +130,14 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
               </View>
 
               <View style={styles.detailsRow}>
-                <Text style={styles.budgetLabel}>Customer Budget:</Text>
+                <Text style={styles.budgetLabel}>{translate("ui.lit.k070")}</Text>
                 <Text style={styles.budgetValue}>{formatTzs(req.budgetTzs)}</Text>
                 <Text style={styles.optionLabel}>• {req.diningOption}</Text>
               </View>
 
               {req.specialInstructions ? (
                 <View style={styles.instructionsBox}>
-                  <Text style={styles.instructionsTitle}>Instructions / Preferences:</Text>
+                  <Text style={styles.instructionsTitle}>{translate("ui.lit.k145")}</Text>
                   <Text style={styles.instructionsText}>{req.specialInstructions}</Text>
                 </View>
               ) : null}
@@ -158,7 +158,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
                     />
                   ) : req.status === 'ACCEPTED' ? (
                     <View style={styles.acceptedPill}>
-                      <Text style={styles.acceptedPillText}>Quote Accepted by Diner ✓</Text>
+                      <Text style={styles.acceptedPillText}>{translate("ui.lit.k232")}{' '}</Text>
                     </View>
                   ) : (
                     <Button
@@ -180,18 +180,17 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Formulate Chef Quote</Text>
+              <Text style={styles.modalTitle}>{translate("ui.lit.k112")}</Text>
               <TouchableOpacity accessibilityLabel="Action" onPress={() => setQuotingRequest(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.modalSub}>
-              Dish: <Text style={{ fontWeight: '700', color: colors.textPrimary }}>{quotingRequest?.dishName}</Text>
+            <Text style={styles.modalSub}>{translate("ui.lit.k093")}{' '}<Text style={{ fontWeight: '700', color: colors.textPrimary }}>{quotingRequest?.dishName}</Text>
             </Text>
 
             <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Quoted Price (TZS) *</Text>
+              <Text style={styles.fieldLabel}>{translate("ui.lit.k233")}</Text>
               <TextInput
                 style={styles.textInput}
                 value={quotedPrice}
@@ -202,7 +201,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
 
             {quotingRequest?.fulfillmentMode === 'RESTAURANT_DELIVERY' && (
               <View style={styles.field}>
-                <Text style={styles.fieldLabel}>Merchant Delivery Fee (TZS) *</Text>
+                <Text style={styles.fieldLabel}>{translate("ui.lit.k179")}</Text>
                 <TextInput
                   style={styles.textInput}
                   value={quotedDeliveryFee}
@@ -214,7 +213,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
             )}
 
             <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Estimated Prep Time (Minutes) *</Text>
+              <Text style={styles.fieldLabel}>{translate("ui.lit.k105")}</Text>
               <TextInput
                 style={styles.textInput}
                 value={quotedPrepMins}
@@ -224,7 +223,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.fieldLabel}>Chef Note to Customer</Text>
+              <Text style={styles.fieldLabel}>{translate("ui.lit.k057")}</Text>
               <TextInput
                 style={[styles.textInput, { minHeight: 60 }]}
                 value={quotedMessage}

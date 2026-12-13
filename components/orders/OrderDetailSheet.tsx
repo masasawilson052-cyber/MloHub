@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -45,7 +46,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   if (!order) return null;
 

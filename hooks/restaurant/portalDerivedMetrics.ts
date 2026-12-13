@@ -54,7 +54,7 @@ export function mapDomainRestaurantToEntity(rest: any): RestaurantEntity {
       : [],
     logoUrl: rest.logoUrl,
     coverImageUrl: rest.coverImageUrl,
-    emoji: rest.emoji || '🍲',
+    emoji: rest.emoji || '',
     specialty: rest.specialty || rest.cuisine || '',
     tags: rest.tags || [],
     menu: [],

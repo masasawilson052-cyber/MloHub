@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React from 'react';
@@ -24,9 +25,9 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const options: { id: Language; label: string; subLabel: string; flag: string }[] = [
-    { id: 'en', label: 'English', subLabel: 'Default International', flag: '🇬🇧' },
-    { id: 'sw', label: 'Kiswahili', subLabel: 'Lugha ya Taifa (Tanzania)', flag: '🇹🇿' },
+  const options: { id: Language; label: string; subLabel: string; code: string }[] = [
+    { id: 'en', label: 'English', subLabel: 'Default International', code: 'EN' },
+    { id: 'sw', label: 'Kiswahili', subLabel: 'Lugha ya Taifa (Tanzania)', code: 'SW' },
   ];
 
   return (
@@ -42,8 +43,8 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
                 {translate("customer.language.selectYourPreferredLanguage", currentLanguage)}
               </Text>
             </View>
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-              <Text style={styles.closeText}>✕</Text>
+            <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={onClose}>
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -61,7 +62,7 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
                   activeOpacity={0.7}
                 >
                   <View style={styles.itemLeft}>
-                    <Text style={styles.flagIcon}>{opt.flag}</Text>
+                    <Ionicons name="globe-outline" size={20} color={isSelected ? colors.primary : colors.textSecondary} />
                     <View>
                       <Text style={[styles.itemLabel, isSelected && styles.itemLabelSelected]}>
                         {opt.label}
@@ -71,7 +72,7 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
                       </Text>
                     </View>
                   </View>
-                  {isSelected && <Text style={styles.checkIcon}>✓</Text>}
+                  {isSelected && <Ionicons name="checkmark" size={18} color={colors.primary} />}
                 </TouchableOpacity>
               );
             })}

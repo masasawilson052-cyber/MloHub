@@ -17,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export type AdminTabId =
   | 'LIVE'
   | 'OVERVIEW'
@@ -157,12 +158,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </View>
         {!compact && (
           <View style={styles.brandTextWrap}>
-            <Text style={[styles.brandName, { color: colors.textPrimary }]}>
-              MloHub Console
-            </Text>
-            <Text style={[styles.brandSub, { color: colors.textMuted }]}>
-              Governance & Operations
-            </Text>
+            <Text style={[styles.brandName, { color: colors.textPrimary }]}>{translate("ui.lit.k184")}</Text>
+            <Text style={[styles.brandSub, { color: colors.textMuted }]}>{translate("ui.lit.k123")}</Text>
           </View>
         )}
         {onToggleCollapse ? (

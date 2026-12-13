@@ -10,6 +10,7 @@ import { RestaurantMemberRepository } from '../../repositories/restaurantMembers
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export default function StaffInviteScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -22,35 +23,35 @@ export default function StaffInviteScreen() {
   const accept = async () => {
     if (!token || Array.isArray(token)) {
       setState('error');
-      setMessage('This invitation link is invalid.');
+      setMessage(translate('ui.staffInvite.invalidLink'));
       return;
     }
     setState('loading');
     try {
       const result = await RestaurantMemberRepository.acceptInvitation(token);
       setState('success');
-      setMessage(`You joined the restaurant team as ${result.role}.`);
+      setMessage(translate('ui.staffInvite.joinedAs', undefined, { role: result.role }));
       setTimeout(() => router.replace('/restaurant-portal'), 700);
     } catch (error: any) {
       setState('error');
-      setMessage(error?.message || 'This invitation could not be accepted.');
+      setMessage(error?.message || translate('ui.staffInvite.acceptFailed'));
     }
   };
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setMessage('Sign in with the invited email address to accept this invitation.');
+      setMessage(translate('ui.staffInvite.signInRequired'));
     }
   }, [isAuthenticated]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <Text style={styles.title}>Restaurant team invitation</Text>
-        <Text style={styles.message}>{message || 'Review and accept this secure invitation.'}</Text>
+        <Text style={styles.title}>{translate("ui.lit.k251")}</Text>
+        <Text style={styles.message}>{message || translate('ui.staffInvite.reviewPrompt')}</Text>
         {!isAuthenticated ? (
           <Button
-            title="Sign in"
+            title={translate('ui.staffInvite.signIn')}
             onPress={() => {
               const returnTo = token
                 ? `/auth/staff-invite?token=${encodeURIComponent(String(token))}`
@@ -65,9 +66,9 @@ export default function StaffInviteScreen() {
         ) : state === 'loading' ? (
           <ActivityIndicator size="large" color={colors.primary} />
         ) : state === 'success' ? (
-          <Button title="Open restaurant workspace" onPress={() => router.replace('/restaurant-portal')} fullWidth />
+          <Button title={translate('ui.staffInvite.openWorkspace')} onPress={() => router.replace('/restaurant-portal')} fullWidth />
         ) : (
-          <Button title="Accept invitation" onPress={accept} fullWidth />
+          <Button title={translate('ui.staffInvite.acceptBtn')} onPress={accept} fullWidth />
         )}
       </View>
     </SafeAreaView>

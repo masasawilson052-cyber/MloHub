@@ -18,6 +18,7 @@ import { Button } from '../ui/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface PreferencesModalProps {
   visible: boolean;
   onClose: () => void;
@@ -69,7 +70,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>Dietary Preferences</Text>
+            <Text style={styles.title}>{translate("ui.lit.k085")}</Text>
             <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
@@ -80,9 +81,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
           </View>
 
           <View style={styles.body}>
-            <Text style={styles.subtitle}>
-              Select dietary tags to prioritize matching food recommendations in discovery:
-            </Text>
+            <Text style={styles.subtitle}>{translate("ui.lit.k271")}</Text>
 
             <View style={styles.chipsGrid}>
               {AVAILABLE_DIETS.map((diet) => {

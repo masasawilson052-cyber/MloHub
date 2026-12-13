@@ -96,7 +96,7 @@ export const Step1AccountFields: React.FC<Props> = ({
               key={r.label}
               style={{ fontSize: Typography.caption.fontSize, color: r.ok ? colors.success : colors.textMuted, fontWeight: '600' }}
             >
-              {r.ok ? '✓' : '•'} {r.label}
+              {r.ok ? '' : '•'} {r.label}
             </Text>
           ))}
         </View>

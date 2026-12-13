@@ -107,7 +107,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                 accessibilityLabel="MloHub Logo"
               />
               <View>
-                <Text style={styles.brandTitle}>MloHub</Text>
+                <Text style={styles.brandTitle}>{translate("ui.lit.k183")}</Text>
                 <Text style={styles.tagline} accessibilityRole="header">
                   {t('welcomeTagline')}
                 </Text>
@@ -147,9 +147,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                     styles.languageChipText,
                     language === 'sw' && styles.languageChipTextActive,
                   ]}
-                >
-                  🇹🇿 Kiswahili
-                </Text>
+                >{translate("ui.lit.k356")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -168,9 +166,7 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
                     styles.languageChipText,
                     language === 'en' && styles.languageChipTextActive,
                   ]}
-                >
-                  🇬🇧 English
-                </Text>
+                >{translate("ui.lit.k355")}</Text>
               </TouchableOpacity>
             </View>
           </View>

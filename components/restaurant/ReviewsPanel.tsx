@@ -92,7 +92,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
         {reviews.length > 0 ? (
           <View style={styles.dimensionsCol}>
             <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>Food Quality</Text>
+              <Text style={styles.dimensionLabel}>{translate("ui.lit.k111")}</Text>
               <View style={styles.progressBar}>
                 <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 100))}%` }]} />
               </View>
@@ -100,7 +100,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
             </View>
 
             <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>Value for Money</Text>
+              <Text style={styles.dimensionLabel}>{translate("ui.lit.k308")}</Text>
               <View style={styles.progressBar}>
                 <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 96))}%` }]} />
               </View>
@@ -108,7 +108,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
             </View>
 
             <View style={styles.dimensionRow}>
-              <Text style={styles.dimensionLabel}>Kitchen Speed</Text>
+              <Text style={styles.dimensionLabel}>{translate("ui.lit.k151")}</Text>
               <View style={styles.progressBar}>
                 <View style={[styles.progressFill, { width: `${Math.min(100, Math.round((averageRating / 5) * 94))}%` }]} />
               </View>
@@ -134,7 +134,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                   <Text style={styles.reviewerName}>{rev.customerName || 'Verified Diner'}</Text>
                   <View style={styles.verifiedTag}>
                     <Ionicons name="shield-checkmark" size={11} color={colors.primary} />
-                    <Text style={styles.verifiedTagText}>Completed Order Verified</Text>
+                    <Text style={styles.verifiedTagText}>{translate("ui.lit.k065")}</Text>
                   </View>
                 </View>
 
@@ -160,7 +160,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                 <View style={styles.responseBubble}>
                   <View style={styles.responseHeader}>
                     <Ionicons name="return-down-forward" size={14} color={colors.primaryDark} />
-                    <Text style={styles.responseAuthor}>Restaurant Response</Text>
+                    <Text style={styles.responseAuthor}>{translate("ui.lit.k249")}</Text>
                     {(rev.respondedAt || (typeof rev.response === 'object' && (rev.response as ReviewResponse)?.createdAt)) && (
                       <Text style={styles.responseDate}>
                         • {formatDateOnly(rev.respondedAt || (rev.response as ReviewResponse).createdAt, 'en')}

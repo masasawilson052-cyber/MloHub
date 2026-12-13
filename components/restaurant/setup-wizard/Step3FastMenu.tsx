@@ -255,7 +255,7 @@ export const Step3FastMenu: React.FC<Props> = ({
               onPress={() => toggleTemplate(tpl)}
             >
               <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: picked ? colors.success : colors.textPrimary }}>
-                {picked ? '✓ ' : '+ '}
+                {picked ? ' ' : '+ '}
                 {isSw ? tpl.nameSw : tpl.nameEn}
               </Text>
             </TouchableOpacity>

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -42,7 +43,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
   const router = useRouter();
   const { language, t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [showPassword, setShowPassword] = useState(false);
   const [isEmailFocused, setIsEmailFocused] = useState(false);

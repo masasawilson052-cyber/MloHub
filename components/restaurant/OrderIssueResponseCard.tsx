@@ -102,7 +102,7 @@ export const OrderIssueResponseCard: React.FC<OrderIssueResponseCardProps> = ({
         <View style={styles.itemsBox}>
           {issue.items.map((it, idx) => (
             <Text key={idx} style={[styles.itemText, { color: colors.text }]}>
-              • {it.item_name || 'Item'} x {it.quantity} (
+              • {it.item_name || 'Item'}{' '}{translate("ui.lit.k349")}{' '}{it.quantity} (
               {formatTzs(it.line_total_tzs || (it.unit_price_tzs || 0) * it.quantity)})
             </Text>
           ))}

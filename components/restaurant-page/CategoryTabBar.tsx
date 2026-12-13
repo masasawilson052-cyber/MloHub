@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
@@ -29,7 +30,7 @@ export const CategoryTabBar: React.FC<CategoryTabBarProps> = ({
 }) => {
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={styles.tabBarContainer}>

@@ -125,15 +125,14 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
 
                 <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, padding: 12, gap: 6 }}>
                   <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textSecondary }}>
-                    {translate("admin.orderPiiDetail.items", isSw ? 'sw' : 'en')} (TZS {detail.totalTzs.toLocaleString()})
+                    {translate("admin.orderPiiDetail.items", isSw ? 'sw' : 'en')}{' '}{translate("ui.lit.k007")}{' '}{detail.totalTzs.toLocaleString()})
                   </Text>
                   {detail.items.map((it) => (
                     <View key={it.id} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, flex: 1 }}>
-                        {it.quantity}x {it.name}
+                        {it.quantity}{translate("ui.lit.k349")}{' '}{it.name}
                       </Text>
-                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
-                        TZS {it.totalPriceTzs.toLocaleString()}
+                      <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>{translate("ui.lit.k287")}{' '}{it.totalPriceTzs.toLocaleString()}
                       </Text>
                     </View>
                   ))}
@@ -159,7 +158,7 @@ export const OrderPiiDetailModal: React.FC<Props> = ({
                     </Text>
                     {detail.refunds.map((rr) => (
                       <Text key={rr.id} style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>
-                        • [{rr.status}] TZS {rr.requestedAmountTzs.toLocaleString()} ({rr.reasonCode})
+                        • [{rr.status}{translate("ui.lit.k326")}{' '}{rr.requestedAmountTzs.toLocaleString()} ({rr.reasonCode})
                       </Text>
                     ))}
                   </View>

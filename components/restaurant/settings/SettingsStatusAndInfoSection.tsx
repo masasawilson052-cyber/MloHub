@@ -49,17 +49,17 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
       <View style={styles.sectionHeader}>
         <Ionicons name="flash-outline" size={20} color={colors.primary} />
         <View>
-          <Text style={styles.sectionTitle}>Live Kitchen Operating Status</Text>
-          <Text style={styles.sectionSub}>Temporary status override shown to diners on MloHub</Text>
+          <Text style={styles.sectionTitle}>{translate("ui.lit.k163")}</Text>
+          <Text style={styles.sectionSub}>{translate("ui.lit.k298")}</Text>
         </View>
       </View>
 
       <View style={styles.statusOptionsRow}>
         {[
-          { id: 'OPEN', label: 'Open ✓', color: colors.success, bg: colors.successSoft },
+          { id: 'OPEN', label: 'Open ', color: colors.success, bg: colors.successSoft },
           { id: 'BUSY', label: 'Busy (Rush)', color: colors.warning, bg: colors.warningSoft },
-          { id: 'PAUSED', label: 'Paused ⏸', color: colors.warning, bg: colors.warningSoft },
-          { id: 'CLOSED', label: 'Closed ✕', color: colors.danger, bg: colors.dangerSoft },
+          { id: 'PAUSED', label: 'Paused ', color: colors.warning, bg: colors.warningSoft },
+          { id: 'CLOSED', label: 'Closed ', color: colors.danger, bg: colors.dangerSoft },
         ].map((st) => (
           <TouchableOpacity
             key={st.id}
@@ -86,24 +86,24 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
       <View style={styles.sectionHeader}>
         <Ionicons name="storefront-outline" size={20} color={colors.primary} />
         <View>
-          <Text style={styles.sectionTitle}>Restaurant Information</Text>
-          <Text style={styles.sectionSub}>Public culinary profile and contact information</Text>
+          <Text style={styles.sectionTitle}>{translate("ui.lit.k246")}</Text>
+          <Text style={styles.sectionSub}>{translate("ui.lit.k231")}</Text>
         </View>
       </View>
 
       <View style={styles.formGrid}>
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>Restaurant Name</Text>
+          <Text style={styles.inputLabel}>{translate("ui.lit.k247")}</Text>
           <TextInput style={styles.textInput} value={name} onChangeText={onChangeName} />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>Official Phone / WhatsApp</Text>
+          <Text style={styles.inputLabel}>{translate("ui.lit.k202")}</Text>
           <TextInput style={styles.textInput} value={phone} onChangeText={onChangePhone} />
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>Primary Neighborhood</Text>
+          <Text style={styles.inputLabel}>{translate("ui.lit.k228")}</Text>
           <TextInput style={styles.textInput} value={neighborhood} onChangeText={onChangeNeighborhood} />
         </View>
 

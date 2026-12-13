@@ -201,7 +201,7 @@ export default function BookingsScreen() {
             {bookableRestaurants.slice(0, 6).map((r) => (
               <View key={r.id} style={[styles.restaurantRow, { borderColor: colors.border }]}>
                 <View style={styles.restaurantInfo}>
-                  <Text style={[styles.rName, { color: colors.text }]}>{r.emoji || '🍽️'} {r.name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Ionicons name="restaurant-outline" size={16} color={colors.primary} /><Text style={[styles.rName, { color: colors.text }]}>{r.name}</Text></View>
                   <Text style={[styles.rSub, { color: colors.textSecondary }]}>{r.cuisine || 'Restaurant'}</Text>
                 </View>
                 <TouchableOpacity

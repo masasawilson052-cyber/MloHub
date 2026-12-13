@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import { inferDeclineReasonCode } from '../../utils/orderDeclineReasons';
 import { DiscoveryFeedRepository } from '../../repositories/discoveryFeed.repository';
 import { DiscoveryFeedItem } from '../../types/discoveryFeed';
 
+import { translate } from '../../i18n/translate';
 export interface OrderDeclinedCardProps {
   order: Order;
   onSelectAlternative?: () => void;
@@ -25,7 +27,7 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
   const { t } = useLanguage();
   const { colors } = useTheme();
   const { location } = useCustomerLocation();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [alternatives, setAlternatives] = useState<DiscoveryFeedItem[]>([]);
   const [loadingAlts, setLoadingAlts] = useState(true);
@@ -125,8 +127,7 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
                   {alt.restaurantName}
                 </Text>
                 <Text style={styles.altMeta} numberOfLines={1}>
-                  {alt.cuisine} · {alt.areaLabel} · {alt.etaMin}–{alt.etaMax} min
-                </Text>
+                  {alt.cuisine} · {alt.areaLabel} · {alt.etaMin}–{alt.etaMax}{' '}{translate("ui.lit.k336")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.primary} />
             </TouchableOpacity>

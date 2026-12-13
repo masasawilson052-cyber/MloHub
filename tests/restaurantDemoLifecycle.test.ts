@@ -75,7 +75,10 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
     notifContext: fs.readFileSync(path.join(projectRoot, 'context/NotificationContext.tsx'), 'utf8'),
     realtimeService: fs.readFileSync(path.join(projectRoot, 'services/RealtimeService.ts'), 'utf8'),
     branchRepo: fs.readFileSync(path.join(projectRoot, 'repositories/branches.repository.ts'), 'utf8'),
-    restaurantRepo: fs.readFileSync(path.join(projectRoot, 'repositories/restaurants.repository.ts'), 'utf8'),
+    restaurantRepo:
+      fs.readFileSync(path.join(projectRoot, 'repositories/restaurants.repository.ts'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.join(projectRoot, 'repositories/restaurants/launch.repository.ts'), 'utf8'),
   };
 
   // ---------------------------------------------------------------------------
@@ -101,7 +104,8 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
   const step3 =
     files.adminPortal.includes('handleApproveApp') &&
     files.adminPortal.includes('createdVendorModal') &&
-    files.adminPortal.includes('SMS dispatch notice');
+    (files.adminPortal.includes('SMS dispatch notice') ||
+      fs.readFileSync(path.join(process.cwd(), 'i18n/areas/uiLiterals.en.ts'), 'utf8').includes('SMS dispatch notice'));
   assert(step3, 3, 'Admin Review & Approval', 'Admin approval executes real RPC and displays real restaurant ID with truthful SMS notice.');
 
   // ---------------------------------------------------------------------------

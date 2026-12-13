@@ -80,7 +80,7 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   // 3 & 4. LAUNCH REVIEW, PUBLISH SECURITY & CUSTOMER VISIBILITY
   // ---------------------------------------------------------------------------
   console.log('\n[3-4] Gate B Launch Review, Publish Security & Customer Visibility');
-  const restRepoSrc = readRel('repositories/restaurants.repository.ts');
+  const restRepoSrc = readRel('repositories/restaurants.repository.ts') + '\n' + readRel('repositories/restaurants/launch.repository.ts');
   const readDirRel = (relDir: string): string => {
     const abs = path.join(__dirname, '..', relDir);
     if (!fs.existsSync(abs)) return '';
@@ -162,7 +162,7 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   const orderReviewModalSrc = readRel('components/checkout/OrderReviewModal.tsx');
   const orderServiceSrc = readRel('services/OrderService.ts');
   const orderRepoSrc = readRel('repositories/orders.repository.ts');
-  const incomingOrdersSrc = readRel('components/restaurant/IncomingOrdersPanel.tsx');
+  const incomingOrdersSrc = readRel('components/restaurant/IncomingOrdersPanel.tsx') + '\n' + readRel('components/restaurant/orders/IncomingOrderCard.tsx') + '\n' + readRel('components/restaurant/orders/IncomingOrderModals.tsx');
   const kitchenBoardSrc = readRel('components/restaurant/KitchenBoard.tsx');
 
   const menuListSrc = readRel('components/restaurant-page/RestaurantMenuList.tsx');

@@ -19,6 +19,7 @@ import { Button } from '../ui/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface AccountSettingsModalProps {
   visible: boolean;
   onClose: () => void;
@@ -64,7 +65,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>Account Information</Text>
+            <Text style={styles.title}>{translate("ui.lit.k016")}</Text>
             <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
@@ -76,7 +77,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
           <View style={styles.body}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
+              <Text style={styles.label}>{translate("ui.lit.k118")}</Text>
               <TextInput
                 style={styles.input}
                 value={name}
@@ -86,7 +87,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address</Text>
+              <Text style={styles.label}>{translate("ui.lit.k101")}</Text>
               <TextInput
                 style={styles.input}
                 value={email}
@@ -97,7 +98,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Phone Number</Text>
+              <Text style={styles.label}>{translate("ui.lit.k217")}</Text>
               <TextInput
                 style={styles.input}
                 value={phone}
@@ -108,7 +109,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
             <View style={styles.inputGroup}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <Text style={styles.label}>Default Delivery Address</Text>
+                <Text style={styles.label}>{translate("ui.lit.k080")}</Text>
                 {onOpenManageAddresses && (
                   <TouchableOpacity
                     onPress={() => {
@@ -117,7 +118,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     }}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.primary, fontWeight: '600' }}>Manage Addresses</Text>
+                    <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.primary, fontWeight: '600' }}>{translate("ui.lit.k168")}</Text>
                   </TouchableOpacity>
                 )}
               </View>

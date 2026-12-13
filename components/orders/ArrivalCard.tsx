@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ export interface ArrivalCardProps {
 export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [, setTick] = useState(0);
   const [supportContact, setSupportContact] = useState<SupportContactInfo>({

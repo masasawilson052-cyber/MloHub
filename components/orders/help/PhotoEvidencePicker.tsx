@@ -116,9 +116,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
               <Text style={[styles.uploadText, { color: colors.primary }]}>
                 {translate("customer.photoEvidencePicker.uploadEvidencePhoto", language)}
               </Text>
-              <Text style={[styles.formatText, { color: colors.textSecondary }]}>
-                JPG, PNG au WEBP
-              </Text>
+              <Text style={[styles.formatText, { color: colors.textSecondary }]}>{translate("ui.lit.k148")}</Text>
             </>
           )}
         </TouchableOpacity>

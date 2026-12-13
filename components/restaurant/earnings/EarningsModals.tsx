@@ -143,9 +143,7 @@ export const EarningsModals: React.FC<Props> = ({
                   onChangeProvider('M-Pesa');
                 }}
               >
-                <Text style={[styles.typeBtnText, destType === 'MOBILE_MONEY' && styles.typeBtnTextActive]}>
-                  Mobile Money
-                </Text>
+                <Text style={[styles.typeBtnText, destType === 'MOBILE_MONEY' && styles.typeBtnTextActive]}>{translate("ui.lit.k185")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -155,9 +153,7 @@ export const EarningsModals: React.FC<Props> = ({
                   onChangeProvider('CRDB Bank');
                 }}
               >
-                <Text style={[styles.typeBtnText, destType === 'BANK_ACCOUNT' && styles.typeBtnTextActive]}>
-                  Bank Account
-                </Text>
+                <Text style={[styles.typeBtnText, destType === 'BANK_ACCOUNT' && styles.typeBtnTextActive]}>{translate("ui.lit.k047")}</Text>
               </TouchableOpacity>
             </View>
 

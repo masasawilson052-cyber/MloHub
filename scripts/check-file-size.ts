@@ -1,6 +1,7 @@
 /**
- * Enforces the 400-line ceiling across restaurant portal code.
- * Untouched legacy files are explicitly tracked in docs/tech-debt.md.
+ * Enforces the 400-line ceiling across the entire codebase
+ * (app/, components/, hooks/, repositories/, services/, utils/).
+ * Untouched legacy exemptions are read directly from docs/tech-debt.md.
  */
 import fs from 'fs';
 import path from 'path';
@@ -9,12 +10,15 @@ const ROOT = process.cwd();
 const MAX_LINES = 400;
 
 const TARGET_DIRS = [
-  'app/restaurant-portal',
-  'components/restaurant',
-  'hooks/restaurant',
+  'app',
+  'components',
+  'hooks',
+  'repositories',
+  'services',
+  'utils',
 ];
 
-const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
+const STRICT_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
   { path: 'components/restaurant-signup', maxLines: 300, isDir: true },
   { path: 'app/auth/register-restaurant.tsx', maxLines: 200 },
   { path: 'app/partner/application.tsx', maxLines: 300 },
@@ -65,17 +69,32 @@ const SIGNUP_LIMITS: { path: string; maxLines: number; isDir?: boolean }[] = [
   { path: 'components/common/PlatformBanner.tsx', maxLines: 300 },
   { path: 'repositories/platformSwitches.repository.ts', maxLines: 300 },
   { path: 'types/platformSwitches.ts', maxLines: 300 },
+  // Prompt P3-0 split Phase 3 targets (strictly <= 400 lines, never exempted)
+  { path: 'components/restaurant/IncomingOrdersPanel.tsx', maxLines: 400 },
+  { path: 'components/restaurant/orders', maxLines: 400, isDir: true },
+  { path: 'components/restaurant/AnalyticsPanel.tsx', maxLines: 400 },
+  { path: 'components/restaurant/analytics', maxLines: 400, isDir: true },
+  { path: 'components/restaurant/BranchManager.tsx', maxLines: 400 },
+  { path: 'components/restaurant/branches', maxLines: 400, isDir: true },
+  { path: 'repositories/restaurants.repository.ts', maxLines: 400 },
+  { path: 'repositories/restaurants', maxLines: 400, isDir: true },
+  { path: 'repositories/menus.repository.ts', maxLines: 400 },
+  { path: 'repositories/menus', maxLines: 400, isDir: true },
 ];
 
-// Explicitly documented untouched legacy files (see docs/tech-debt.md)
-const LEGACY_ALLOWLIST = new Set<string>([
-  'components/restaurant/IncomingOrdersPanel.tsx',
-  'components/restaurant/AnalyticsPanel.tsx',
-  'components/restaurant/BranchManager.tsx',
-  'components/restaurant/MenuModifierEditor.tsx',
-  'components/restaurant/ReservationManager.tsx',
-  'components/restaurant/RestaurantMobileNav.tsx',
-]);
+function loadTechDebtExemptions(): Set<string> {
+  const docPath = path.join(ROOT, 'docs', 'tech-debt.md');
+  if (!fs.existsSync(docPath)) return new Set();
+  const content = fs.readFileSync(docPath, 'utf8');
+  const set = new Set<string>();
+  for (const line of content.split(/\r?\n/)) {
+    const match = line.match(/^\|\s*`([^`]+\.(?:ts|tsx))`\s*\|\s*\d+\s*\|/);
+    if (match) {
+      set.add(match[1].replace(/\\/g, '/'));
+    }
+  }
+  return set;
+}
 
 function walkTsFiles(relDir: string): string[] {
   const absDir = path.join(ROOT, relDir);
@@ -97,6 +116,7 @@ function countLines(relPath: string): number {
   return content.split(/\r?\n/).length;
 }
 
+const LEGACY_ALLOWLIST = loadTechDebtExemptions();
 const files = TARGET_DIRS.flatMap(walkTsFiles).sort();
 const violations: { file: string; lines: number; limit: number }[] = [];
 const legacyOver: { file: string; lines: number }[] = [];
@@ -112,11 +132,12 @@ for (const file of files) {
   }
 }
 
-let signupFileCount = 0;
-for (const rule of SIGNUP_LIMITS) {
+let strictFileCount = 0;
+for (const rule of STRICT_LIMITS) {
   const targets = rule.isDir ? walkTsFiles(rule.path) : [rule.path];
   for (const file of targets) {
-    signupFileCount++;
+    if (!fs.existsSync(path.join(ROOT, file))) continue;
+    strictFileCount++;
     const lines = countLines(file);
     if (lines > rule.maxLines) {
       violations.push({ file, lines, limit: rule.maxLines });
@@ -133,5 +154,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `File-size check PASSED: ${files.length - legacyOver.length} portal files <= ${MAX_LINES} lines, ${signupFileCount} signup files within 200/300 limits (${legacyOver.length} legacy files tracked in docs/tech-debt.md).`
+  `File-size check PASSED: ${files.length - legacyOver.length}/${files.length} repo files <= ${MAX_LINES} lines, ${strictFileCount} strict-limit files within bounds (${legacyOver.length} legacy exemptions tracked in docs/tech-debt.md).`
 );

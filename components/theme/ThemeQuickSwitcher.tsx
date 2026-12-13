@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeMode } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface ThemeQuickSwitcherProps {
   compact?: boolean;
 }
@@ -138,9 +139,7 @@ export const ThemeQuickSwitcher: React.FC<ThemeQuickSwitcherProps> = ({ compact 
             accessibilityRole="menu"
           >
             <View style={[styles.menuHeader, { borderBottomColor: colors.divider }]}>
-              <Text style={[styles.menuTitle, { color: colors.textMuted }]}>
-                Appearance
-              </Text>
+              <Text style={[styles.menuTitle, { color: colors.textMuted }]}>{translate("ui.lit.k034")}</Text>
               {mode === 'SYSTEM' && (
                 <Text style={[styles.systemResolvedBadge, { color: colors.textSecondary }]}>
                   {resolvedMode === 'DARK' ? 'Dark' : 'Light'}

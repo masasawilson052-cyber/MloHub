@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -34,7 +35,7 @@ export const KitchenRejectReasonModal: React.FC<KitchenRejectReasonModalProps> =
 }) => {
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [selectedCode, setSelectedCode] = useState<CancellationReasonCode>('ITEM_SOLD_OUT');
   const [note, setNote] = useState('');

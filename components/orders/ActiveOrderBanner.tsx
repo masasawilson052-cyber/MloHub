@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -18,7 +19,7 @@ export const ActiveOrderBanner: React.FC = () => {
   const { latestActiveOrder } = useActiveOrders();
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   if (!isAuthenticated || !latestActiveOrder) {
     return null;

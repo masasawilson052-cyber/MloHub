@@ -1,9 +1,11 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { ThemeColors } from '../../../theme/palettes';
 import { Translations } from '../../../context/LanguageContext';
 
+import { translate } from '../../../i18n/translate';
 export interface FeeRulesFieldsProps {
   colors: ThemeColors;
   t: (key: keyof Translations) => string;
@@ -49,14 +51,12 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
   freeDaysInput,
   setFreeDaysInput,
 }) => {
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View>
       {/* SECTION 1: CUSTOMER SERVICE FEE (DELIVERY ORDERS) */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>
-        1. Customer Service Fee (Delivery Orders)
-      </Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k009")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
@@ -108,9 +108,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
       </View>
 
       {/* SECTION 2: MINIMUM ORDER THRESHOLDS */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>
-        2. Minimum Order Floors
-      </Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k010")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
@@ -146,9 +144,7 @@ export const FeeRulesFields: React.FC<FeeRulesFieldsProps> = ({
       </View>
 
       {/* SECTION 3: RESTAURANT COMMISSION RATES & INCENTIVES */}
-      <Text style={[styles.groupHeading, { color: colors.primary }]}>
-        3. Restaurant Commission Rates & Grace Period
-      </Text>
+      <Text style={[styles.groupHeading, { color: colors.primary }]}>{translate("ui.lit.k011")}</Text>
       <View style={styles.formGrid}>
         <View style={styles.formCol}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>

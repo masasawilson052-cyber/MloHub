@@ -215,7 +215,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                           <Text style={styles.itemTitle}>{addr.label}</Text>
                           {addr.isDefault && (
                             <View style={styles.defaultBadge}>
-                              <Text style={styles.defaultBadgeText}>Default</Text>
+                              <Text style={styles.defaultBadgeText}>{translate("ui.lit.k079")}</Text>
                             </View>
                           )}
                         </View>

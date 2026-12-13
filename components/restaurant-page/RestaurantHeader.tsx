@@ -155,7 +155,7 @@ export const RestaurantHeader: React.FC<RestaurantHeaderProps> = ({
           {restaurant.rating && restaurant.rating > 0 ? (
             <>
               <Text style={styles.ratingStar}>
-                ★ {typeof restaurant.rating === 'number' ? restaurant.rating.toFixed(1) : restaurant.rating}
+                 {typeof restaurant.rating === 'number' ? restaurant.rating.toFixed(1) : restaurant.rating}
               </Text>
               <Text style={styles.ratingReviews}>
                 {restaurant.reviews

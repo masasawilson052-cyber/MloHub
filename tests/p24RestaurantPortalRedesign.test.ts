@@ -141,10 +141,10 @@ export function runP24RestaurantPortalRedesignSuite(): { passed: number; failed:
   );
 
   // 8. Order cards use formatDateTime and clearly separate restaurant earnings vs customer total
-  const incomingSrc = fs.readFileSync(
-    path.join(root, 'components', 'restaurant', 'IncomingOrdersPanel.tsx'),
-    'utf8'
-  );
+  const incomingSrc =
+    fs.readFileSync(path.join(root, 'components', 'restaurant', 'IncomingOrdersPanel.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(root, 'components', 'restaurant', 'orders', 'IncomingOrderCard.tsx'), 'utf8');
   assert(
     incomingSrc.includes('formatDateTime') &&
       incomingSrc.includes('portal.orders.restaurantEarnings') &&

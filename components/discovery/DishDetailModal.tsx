@@ -146,7 +146,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               {/* Rating if available */}
               {dish.rating && dish.rating > 0 ? (
                 <View style={styles.ratingRow}>
-                  <Text style={styles.starIcon}>★</Text>
+                  <Ionicons name="star" size={14} color={colors.warning} />
                   <Text style={styles.ratingText}>{dish.rating.toFixed(1)}</Text>
                   {dish.reviews && dish.reviews > 0 ? (
                     <Text style={styles.reviewsText}>({dish.reviews} {translate("customer.dishDetail.reviews", language)})</Text>

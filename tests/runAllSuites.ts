@@ -83,6 +83,7 @@ import { runP23CustomerDesignFoundationSuite } from './p23CustomerDesignFoundati
 import { runP24RestaurantPortalRedesignSuite } from './p24RestaurantPortalRedesign.test';
 import { runP25AdminDesignSystemSuite } from './p25AdminDesignSystem.test';
 import { runP26FinishingLayerSuite } from './p26FinishingLayer.test';
+import { runP30Phase2GapClosureSuite } from './p30Phase2GapClosure.test';
 
 
 let passed = 0;
@@ -938,6 +939,11 @@ async function runMasterTestSuite() {
   const p26Res = runP26FinishingLayerSuite();
   passed += p26Res.passed;
   failed += p26Res.failed;
+
+  // Prompt P3-0: Phase 2 gap closure, zero symbols/emoji, JSX literal lint & whole-repo file-size check
+  const p30Res = runP30Phase2GapClosureSuite();
+  passed += p30Res.passed;
+  failed += p30Res.failed;
 
   // Final Results
   console.log('\n================================================================');

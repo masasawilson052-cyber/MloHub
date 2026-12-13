@@ -20,6 +20,7 @@ import { Button } from '../ui/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface CustomerReportItem {
   id: string;
   reason: 'WRONG_PRICE' | 'ITEM_UNAVAILABLE' | 'WRONG_HOURS' | 'WRONG_LOCATION' | 'RESTAURANT_CLOSED' | 'OTHER';
@@ -66,17 +67,15 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Customer Reports & Data Trust</Text>
-          <Text style={styles.sub}>
-            Discrepancies reported by diners on MloHub. Addressing reports boosts your verified search ranking.
-          </Text>
+          <Text style={styles.title}>{translate("ui.lit.k071")}</Text>
+          <Text style={styles.sub}>{translate("ui.lit.k088")}</Text>
         </View>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContainer}>
         {reports.length === 0 ? (
           <EmptyState
-            title="Zero Customer Discrepancies ✓"
+            title="Zero Customer Discrepancies "
             message="Your restaurant data, branch pricing, and hours are matching diner expectations."
             icon="shield-checkmark-outline"
           />
@@ -95,13 +94,12 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
               </View>
 
               {rep.dishName && (
-                <Text style={styles.dishName}>Dish Impacted: {rep.dishName}</Text>
+                <Text style={styles.dishName}>{translate("ui.lit.k090")}{' '}{rep.dishName}</Text>
               )}
 
               {rep.details && <Text style={styles.detailsText}>"{rep.details}"</Text>}
 
-              <Text style={styles.dateText}>
-                Reported {formatDateOnly(rep.reportedAt, 'en')}
+              <Text style={styles.dateText}>{translate("ui.lit.k245")}{' '}{formatDateOnly(rep.reportedAt, 'en')}
               </Text>
 
               <View style={styles.footerRow}>

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -29,7 +30,7 @@ export default function RegisterCustomerScreen() {
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
   const { phoneLoginEnabled, loading: switchLoading } = usePhoneLoginSwitch();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const initialStep: PhoneAuthStep =
     params.step === '2' ? 2 : params.step === '3' ? 3 : 1;
@@ -58,7 +59,7 @@ export default function RegisterCustomerScreen() {
         >
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.brandTitle}>MloHub</Text>
+        <Text style={styles.brandTitle}>{translate("ui.lit.k183")}</Text>
         <TouchableOpacity
           onPress={() => setLanguage(language === 'sw' ? 'en' : 'sw')}
           style={styles.langBtn}

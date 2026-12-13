@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Gate Component
@@ -26,7 +27,7 @@ export const AdminMfaGate: React.FC<AdminMfaGateProps> = ({ children }) => {
   const { colors } = useTheme();
   const { language } = useLanguage();
   const { user, logout } = useAuth();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [state, setState] = useState<GateState>('CHECKING');
   const [activeFactorId, setActiveFactorId] = useState<string>('');

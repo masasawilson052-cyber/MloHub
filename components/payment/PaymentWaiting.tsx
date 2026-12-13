@@ -58,8 +58,7 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
 
         <View style={styles.amountWrap}>
           <Text style={styles.amountLabel}>{t('cartTotal')}</Text>
-          <Text style={[styles.bigAmountText, { color: colors.primary }]}>
-            TZS {totalBill.toLocaleString()}
+          <Text style={[styles.bigAmountText, { color: colors.primary }]}>{translate("ui.lit.k287")}{' '}{totalBill.toLocaleString()}
           </Text>
         </View>
 
@@ -67,8 +66,7 @@ export const PaymentWaiting: React.FC<PaymentWaitingProps> = ({
           <View style={[styles.timerBadge, { backgroundColor: colors.surfaceHover }]}>
             <Ionicons name="time-outline" size={15} color={colors.primary} />
             <Text style={[styles.timerText, { color: colors.primary }]}>
-              {countdownSeconds}s
-            </Text>
+              {countdownSeconds}{translate("ui.lit.k342")}</Text>
           </View>
         )}
       </View>

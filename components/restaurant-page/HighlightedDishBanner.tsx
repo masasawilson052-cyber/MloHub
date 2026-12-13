@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useRef } from 'react';
 import {
@@ -29,7 +30,7 @@ export const HighlightedDishBanner: React.FC<HighlightedDishBannerProps> = ({
 }) => {
   const { language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const dishRef = useRef<View | null>(null);
 
   const isSoldOut = dish.isAvailable === false;

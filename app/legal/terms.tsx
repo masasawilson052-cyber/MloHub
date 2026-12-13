@@ -30,8 +30,7 @@ export default function TermsScreen() {
           <Text style={[styles.draftText, { color: colors.warning }]}>
             {isSw ? PRIVACY_DRAFT_NOTICE.sw : PRIVACY_DRAFT_NOTICE.en}
           </Text>
-          <Text style={[styles.verText, { color: colors.textSecondary }]}>
-            Version: {TERMS_VERSION}
+          <Text style={[styles.verText, { color: colors.textSecondary }]}>{translate("ui.lit.k315")}{' '}{TERMS_VERSION}
           </Text>
         </View>
         {TERMS_SECTIONS.map((s) => (

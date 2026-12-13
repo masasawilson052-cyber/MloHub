@@ -23,6 +23,7 @@ import { Restaurant } from '../../types/domain';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface SavedFavoritesModalProps {
   visible: boolean;
   onClose: () => void;
@@ -85,8 +86,8 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Saved Favorites</Text>
-              <Text style={styles.subtitle}>Your preferred kitchens in Dar es Salaam</Text>
+              <Text style={styles.title}>{translate("ui.lit.k264")}</Text>
+              <Text style={styles.subtitle}>{translate("ui.lit.k324")}</Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.text} />
@@ -99,10 +100,8 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
             ) : favoriteRestaurants.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Ionicons name="heart-outline" size={48} color={colors.textMuted} />
-                <Text style={styles.emptyTitle}>No favorite restaurants yet</Text>
-                <Text style={styles.emptySub}>
-                  Tap the heart icon on any restaurant card to save your favorite spots here.
-                </Text>
+                <Text style={styles.emptyTitle}>{translate("ui.lit.k194")}</Text>
+                <Text style={styles.emptySub}>{translate("ui.lit.k291")}</Text>
               </View>
             ) : (
               favoriteRestaurants.map((r) => (
@@ -129,7 +128,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
                     <View style={styles.ratingRow}>
                       <Ionicons name="star" size={14} color={colors.warning} />
                       <Text style={styles.ratingText}>{Number(r.rating || 0).toFixed(1)}</Text>
-                      <Text style={styles.reviewsText}>({r.reviewsCount || 0} reviews)</Text>
+                      <Text style={styles.reviewsText}>({r.reviewsCount || 0}{' '}{translate("ui.lit.k341")}</Text>
                     </View>
                   </View>
                   <TouchableOpacity accessibilityLabel="Remove from favorites"

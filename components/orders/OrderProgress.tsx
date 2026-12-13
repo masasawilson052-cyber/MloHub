@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,7 +30,7 @@ export interface OrderProgressProps {
 export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [refundStatus, setRefundStatus] = useState<CustomerOrderRefundTimeline | null>(null);
 

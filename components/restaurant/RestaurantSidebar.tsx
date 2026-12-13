@@ -20,6 +20,7 @@ import { RestaurantTab, RESTAURANT_NAV_ITEMS, NavItemConfig } from '../../consta
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface RestaurantNavGroup {
   titleEn: string;
   titleSw: string;
@@ -221,15 +222,12 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
           },
         ]}
       >
-        <Text style={[styles.footerRoleText, { color: colors.textSecondary }]}>
-          Role:{' '}
+        <Text style={[styles.footerRoleText, { color: colors.textSecondary }]}>{translate("ui.lit.k255")}{' '}
           <Text style={[styles.footerRoleBold, { color: colors.primary }]}>
             {userRole}
           </Text>
         </Text>
-        <Text style={[styles.footerSecurityText, { color: colors.textMuted }]}>
-          Merchant Operations Workbench
-        </Text>
+        <Text style={[styles.footerSecurityText, { color: colors.textMuted }]}>{translate("ui.lit.k180")}</Text>
       </View>
     </View>
   );

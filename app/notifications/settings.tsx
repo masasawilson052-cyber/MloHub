@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
@@ -23,7 +24,7 @@ import { translate } from '../../i18n/translate';
 
 export default function NotificationSettingsScreen() {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language } = useLanguage();
   const { preferences, updatePreference } = useNotifications();

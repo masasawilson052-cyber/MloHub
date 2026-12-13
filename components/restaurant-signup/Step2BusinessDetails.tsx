@@ -89,7 +89,7 @@ export const Step2BusinessDetails: React.FC<Props> = ({
                 style={[styles.chip, active && styles.chipActive]}
                 onPress={() => onChangeDraft({ businessType: opt.id })}
               >
-                <Text>{opt.icon}</Text>
+                <Ionicons name={opt.icon as any} size={18} color={colors.primary} />
                 <Text style={[styles.chipText, active && styles.chipTextActive]}>{t(opt.labelKey)}</Text>
               </TouchableOpacity>
             );

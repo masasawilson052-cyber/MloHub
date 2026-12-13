@@ -65,7 +65,12 @@ export async function runStage3OnboardingTestSuite(): Promise<{ passed: number; 
       fs.readFileSync(path.resolve(__dirname, '../i18n/signup.en.ts'), 'utf8'),
     restaurantPortal: fs.readFileSync(files.restaurantPortal, 'utf8'),
     applicationsRepo: fs.readFileSync(files.applicationsRepo, 'utf8'),
-    restaurantsRepo: fs.readFileSync(files.restaurantsRepo, 'utf8'),
+    restaurantsRepo:
+      fs.readFileSync(files.restaurantsRepo, 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(__dirname, '../repositories/restaurants/queries.repository.ts'), 'utf8') +
+      '\n' +
+      fs.readFileSync(path.resolve(__dirname, '../repositories/restaurants/launch.repository.ts'), 'utf8'),
     domainTypes: fs.readFileSync(files.domainTypes, 'utf8'),
     dbTypes: fs.readFileSync(files.dbTypes, 'utf8'),
     authContext: fs.readFileSync(files.authContext, 'utf8'),

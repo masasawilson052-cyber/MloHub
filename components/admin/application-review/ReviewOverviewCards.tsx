@@ -154,7 +154,7 @@ export const ReviewOverviewCards: React.FC<Props> = ({
           ))}
         </View>
         {!!application.tinNumber && (
-          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>TIN: {application.tinNumber}</Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>{translate("ui.lit.k286")}{' '}{application.tinNumber}</Text>
         )}
       </View>
 

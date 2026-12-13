@@ -108,8 +108,8 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
         ) : (
           <View style={styles.nativeMapBackdrop}>
             <View style={styles.gridLinesRow} />
-            <Text style={styles.nativeMapTitle}> Google Maps Navigation</Text>
-            <Text style={styles.nativeMapSub}>Dar es Salaam • Live GPS</Text>
+            <Text style={styles.nativeMapTitle}>{' '}{translate("ui.lit.k122")}</Text>
+            <Text style={styles.nativeMapSub}>{translate("ui.lit.k077")}</Text>
           </View>
         )}
       </View>
@@ -185,7 +185,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                 >
                   {r.name.split(' ')[0]}
                 </Text>
-                <Text style={styles.pinRating}>★ {r.rating}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}><Ionicons name="star" size={11} color={colors.warning} /><Text style={styles.pinRating}>{r.rating}</Text></View>
               </View>
             </TouchableOpacity>
           );

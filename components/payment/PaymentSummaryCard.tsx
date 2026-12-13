@@ -37,7 +37,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
         <Text style={styles.restaurantName}> {restaurantName}</Text>
         <View style={styles.badgePill}>
           <Text style={styles.badgePillText}>
-            {isReservation ? '🪑 Reservation' : isCustomMeal ? '🍲 Custom' : '🍲 Order'}
+            {isReservation ? ' Reservation' : isCustomMeal ? ' Custom' : ' Order'}
           </Text>
         </View>
       </View>

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -29,7 +30,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const isDelivery = (order.fulfillmentType || 'Delivery') === 'Delivery';
   const targetIso = order.promisedAt || order.estimatedReadyAt;

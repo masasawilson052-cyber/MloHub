@@ -65,7 +65,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
             {quote.restaurantName || (translate("customer.quote.verifiedKitchen", language))}
           </Text>
           <Text style={[styles.revisionText, { color: colors.textSecondary }]}>
-            {translate("customer.quote.revision", language)} v{quote.revisionNumber || 1}
+            {translate("customer.quote.revision", language)}{' '}{translate("ui.lit.k345")}{quote.revisionNumber || 1}
           </Text>
         </View>
 
@@ -92,7 +92,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
           </Text>
           {quote.items.map((it: any, idx: number) => (
             <View key={idx} style={styles.lineItemRow}>
-              <Text style={[styles.lineItemName, { color: colors.textSecondary }]}>{it.quantity}x {it.name}</Text>
+              <Text style={[styles.lineItemName, { color: colors.textSecondary }]}>{it.quantity}{translate("ui.lit.k349")}{' '}{it.name}</Text>
               <Text style={[styles.lineItemPrice, { color: colors.text }]}>{formatTzs(it.lineTotalTzs || it.unitPriceTzs * it.quantity)}</Text>
             </View>
           ))}
@@ -120,7 +120,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       <View style={styles.metaRow}>
         <View style={styles.metaItem}>
           <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
-          <Text style={[styles.metaText, { color: colors.textSecondary }]}>~{quote.estimatedPrepMinutes || 30} mins</Text>
+          <Text style={[styles.metaText, { color: colors.textSecondary }]}>~{quote.estimatedPrepMinutes || 30}{' '}{translate("ui.lit.k337")}</Text>
         </View>
         {expiryTime && !isExpired && (
           <View style={styles.metaItem}>

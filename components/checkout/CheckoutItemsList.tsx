@@ -6,6 +6,7 @@ import { PriceText } from '../ui/PriceText';
 import { CartItem } from '../../services/cart/cartCore';
 import { createOrderReviewStyles } from './orderReviewStyles';
 
+import { translate } from '../../i18n/translate';
 export interface CheckoutItemsListProps {
   colors: ThemeColors;
   items: CartItem[];
@@ -27,7 +28,7 @@ export const CheckoutItemsList: React.FC<CheckoutItemsListProps> = ({
       </Text>
       {items.map((it) => (
         <View key={it.dishId} style={styles.itemSummaryRow}>
-          <Text style={styles.itemSummaryQty}>{it.quantity}x</Text>
+          <Text style={styles.itemSummaryQty}>{it.quantity}{translate("ui.lit.k349")}</Text>
           <Text style={styles.itemSummaryName} numberOfLines={1}>
             {it.dishName}
           </Text>

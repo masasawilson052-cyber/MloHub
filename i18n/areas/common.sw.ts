@@ -97,4 +97,9 @@ export const COMMON_SW: Record<string, string> = {
   "portal.orders.customerTotal": "Mteja amelipa (pamoja na ada ya MloHub)",
   "portal.orders.showDetails": "Maelezo ya oda",
   "portal.orders.hideDetails": "Ficha maelezo",
+  "reservation.depositVerified": "Amana ya {amount} imethibitishwa kupitia {method}.",
+  "reservation.bookedSummary": "Meza ya wageni {guests} katika {restaurant} imehifadhiwa. Rejea: {ref}",
+  "compare.inStock": "Inapatikana",
+  "compare.soldOut": "Imeisha",
+  "compare.inOrder": "Kwenye oda ({count})",
 };

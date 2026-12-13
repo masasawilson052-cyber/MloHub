@@ -33,6 +33,7 @@ import { AdminMfaGate } from '../../components/admin/security/AdminMfaGate';
 import { useAdminTabData } from '../../hooks/admin/useAdminTabData';
 import { createAdminActions } from '../../hooks/admin/useAdminActions';
 
+import { translate } from '../../i18n/translate';
 const VALID_TABS: AdminTabId[] = [
   'LIVE', 'OVERVIEW', 'ORDERS', 'APPLICATIONS', 'RESTAURANTS', 'VERIFICATION',
   'REPORTS', 'PAYMENTS', 'REFUNDS', 'SETTLEMENTS', 'ANALYTICS',
@@ -255,11 +256,9 @@ export default function AdminPortalScreen() {
               <Text style={{ color: colors.textSecondary, fontSize: Typography.bodySmall.fontSize }}>
                 {createdVendorModal?.ownerName} • {createdVendorModal?.ownerPhone}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
-                ID: {createdVendorModal?.restaurantId}
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("ui.lit.k135")}{' '}{createdVendorModal?.restaurantId}
               </Text>
-              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>
-                SMS dispatch notice: Activation SMS queued for {createdVendorModal?.ownerPhone}.
+              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{translate("ui.lit.k258")}{' '}{createdVendorModal?.ownerPhone}.
               </Text>
               <TouchableOpacity
                 style={[styles.primaryBtn, { backgroundColor: colors.primary }]}

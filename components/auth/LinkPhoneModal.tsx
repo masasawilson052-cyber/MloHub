@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   Modal,
@@ -31,7 +32,7 @@ export const LinkPhoneModal: React.FC<LinkPhoneModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   if (!visible) return null;
 

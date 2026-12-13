@@ -81,12 +81,12 @@ export const PortalGateDocChecklist: React.FC<Props> = ({
               }}
             >
               {isVerified
-                ? '✓ Imethibitishwa na Msimamizi'
+                ? ' Imethibitishwa na Msimamizi'
                 : isRejected
-                ? `❌ Imekataliwa: ${doc?.rejectionReason || 'Rekebisha nyaraka'}`
+                ? ` Imekataliwa: ${doc?.rejectionReason || 'Rekebisha nyaraka'}`
                 : isPending
-                ? '⏳ Imepakiwa (Inasubiri Uhakiki)'
-                : '⚠️ Haijapakiwa bado'}
+                ? ' Imepakiwa (Inasubiri Uhakiki)'
+                : ' Haijapakiwa bado'}
             </Text>
           </View>
 

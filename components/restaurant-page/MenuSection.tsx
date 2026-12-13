@@ -244,7 +244,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                               : isPending
                               ? '...'
                               : inCart
-                              ? `✓ ${cartQty}`
+                              ? ` ${cartQty}`
                               : translate("customer.highlightedDishBanner.add", language)}
                           </Text>
                         </TouchableOpacity>

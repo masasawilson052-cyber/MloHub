@@ -14,6 +14,7 @@ import { CustomerSavedAddress, BranchDeliveryZone } from '../../types/domain';
 import { DeliveryQuoteApi, DeliveryQuoteResult } from '../../services/api/DeliveryQuoteApi';
 import { createOrderReviewStyles } from './orderReviewStyles';
 
+import { translate } from '../../i18n/translate';
 export interface CheckoutAddressSectionProps {
   colors: ThemeColors;
   customerLocation: {
@@ -86,10 +87,10 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                 >
                   <Text style={[styles.pillText, isSelected && styles.pillTextActive]}>
                     {addr.label === 'HOME'
-                      ? `🏠 ${t('checkoutSavedAddressHome')}`
+                      ? ` ${t('checkoutSavedAddressHome')}`
                       : addr.label === 'WORK'
-                      ? `🏢 ${t('checkoutSavedAddressWork')}`
-                      : `📍 ${addr.label || t('checkoutSavedAddressSaved')}`}
+                      ? ` ${t('checkoutSavedAddressWork')}`
+                      : ` ${addr.label || t('checkoutSavedAddressSaved')}`}
                   </Text>
                 </TouchableOpacity>
               );
@@ -142,8 +143,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                   </Text>
                 </View>
               </View>
-              <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '900', color: colors.primary }}>
-                TZS {deliveryQuote.deliveryFeeTzs.toLocaleString()}
+              <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '900', color: colors.primary }}>{translate("ui.lit.k287")}{' '}{deliveryQuote.deliveryFeeTzs.toLocaleString()}
               </Text>
             </View>
           </View>
@@ -177,12 +177,10 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.zoneName, isSelected && styles.zoneNameSelected]}>{zone.zoneName}</Text>
                         <Text style={styles.zoneDetails}>
-                          {t('checkoutEstMins')} {zone.estimatedDeliveryMinutes} mins
-                          {zone.minimumOrderTzs > 0 ? ` • ${t('checkoutMinOrderPrefix')} TZS ${zone.minimumOrderTzs.toLocaleString()}` : ''}
+                          {t('checkoutEstMins')} {zone.estimatedDeliveryMinutes}{' '}{translate("ui.lit.k337")}{zone.minimumOrderTzs > 0 ? ` • ${t('checkoutMinOrderPrefix')} TZS ${zone.minimumOrderTzs.toLocaleString()}` : ''}
                         </Text>
                       </View>
-                      <Text style={[styles.zoneFee, isSelected && styles.zoneFeeSelected]}>
-                        TZS {zone.feeTzs.toLocaleString()}
+                      <Text style={[styles.zoneFee, isSelected && styles.zoneFeeSelected]}>{translate("ui.lit.k287")}{' '}{zone.feeTzs.toLocaleString()}
                       </Text>
                     </View>
                   </TouchableOpacity>

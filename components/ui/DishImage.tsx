@@ -35,7 +35,7 @@ export const DishImage: React.FC<DishImageProps> = ({
   width = '100%',
   style,
   imageStyle,
-  fallbackEmoji = '🍲',
+  fallbackEmoji = '',
   borderRadius = Radii.md,
 }) => {
   const { colors } = useTheme();

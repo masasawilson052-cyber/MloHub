@@ -1,3 +1,6 @@
+import { formatTzs } from '../utils/formatters';
+import { Ionicons } from '@expo/vector-icons';
+import { FontFamilies } from '../theme/fonts';
 import { pickLocalized } from '../i18n/translate';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
@@ -208,8 +211,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
       <Modal visible={visible && !showCheckoutModal} transparent animationType="fade" onRequestClose={handleClose}>
         <View style={styles.overlay}>
           <View style={styles.modalBox}>
-            <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
-              <Text style={styles.closeText}>✕</Text>
+            <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={handleClose}>
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
 
             {!confirmed ? (
@@ -364,8 +367,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                           : (translate("customer.reservation.noDepositRequired", language))}
                       </Text>
                       {selectedSlot.depositRequired && (
-                        <Text style={styles.depositNoticeAmount}>
-                          TZS {selectedSlot.depositAmountTzs.toLocaleString()}
+                        <Text style={styles.depositNoticeAmount}>{translate("ui.lit.k287")}{' '}{selectedSlot.depositAmountTzs.toLocaleString()}
                         </Text>
                       )}
                     </View>
@@ -404,24 +406,20 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
                 <Text style={styles.successTitle}>{t('bookingSuccessTitle')}</Text>
                 <Text style={styles.successMsg}>
                   {pickLocalized(language, (
-                    <>
-                      A table for <Text style={styles.boldText}>{guests} guests</Text> at{' '}
-                      <Text style={styles.boldText}>{restaurant.name}</Text> has been booked.{'\n'}
-                      Reference: <Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
+                    <>{translate("ui.lit.k012")}{' '}<Text style={styles.boldText}>{guests}{' '}{translate("ui.lit.k330")}</Text>{' '}{translate("ui.lit.k327")}{' '}
+                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("ui.lit.k332")}{'\n'}{translate("ui.lit.k238")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
                       {paidPayment ? (
                         <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
-                          {'\n\n'}✓ Deposit of TZS {paidPayment.amountTzs.toLocaleString()} verified via {paidPayment.paymentMethod}.
+                          {'\n\n'}{translate('reservation.depositVerified', language, { amount: formatTzs(paidPayment.amountTzs), method: paidPayment.paymentMethod })}
                         </Text>
                       ) : null}
                     </>
                   ), (
-                    <>
-                      Meza ya <Text style={styles.boldText}>wageni {guests}</Text> katika{' '}
-                      <Text style={styles.boldText}>{restaurant.name}</Text> imehifadhiwa.{'\n'}
-                      Rejea: <Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
+                    <>{translate("ui.lit.k181")}{' '}<Text style={styles.boldText}>{translate("ui.lit.k348")}{' '}{guests}</Text>{' '}{translate("ui.lit.k334")}{' '}
+                      <Text style={styles.boldText}>{restaurant.name}</Text>{' '}{translate("ui.lit.k333")}{'\n'}{translate("ui.lit.k240")}{' '}<Text style={styles.boldText}>{createdReference || createdReservationId}</Text>
                       {paidPayment ? (
                         <Text style={{ color: colors.textPrimary, fontWeight: '800' }}>
-                          {'\n\n'}✓ Amana ya TZS {paidPayment.amountTzs.toLocaleString()} imethibitishwa kupitia {paidPayment.paymentMethod}.
+                          {'\n\n'}{translate('reservation.depositVerified', language, { amount: formatTzs(paidPayment.amountTzs), method: paidPayment.paymentMethod })}
                         </Text>
                       ) : null}
                     </>
@@ -500,7 +498,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
+    fontFamily: FontFamilies.bold,
   },
   subtitle: {
     fontSize: Typography.caption.fontSize,

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 /**
  * Admin MFA Challenge Component (TOTP)
@@ -35,7 +36,7 @@ export const AdminMfaChallenge: React.FC<AdminMfaChallengeProps> = ({
 }) => {
   const { colors } = useTheme();
   const { language } = useLanguage();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);

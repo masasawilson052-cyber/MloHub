@@ -7,6 +7,7 @@ import { StoreEvidenceKind } from '../../types/domain';
 import { StoreEvidenceSlotStatus } from './signupTypes';
 import { SignupStyles } from './signupStyles';
 
+import { translate } from '../../i18n/translate';
 interface Props {
   kind: StoreEvidenceKind;
   required: boolean;
@@ -152,7 +153,7 @@ export const StoreEvidenceSlotCard: React.FC<Props> = ({
             </Text>
           )}
           {ev.durationSeconds != null && (
-            <Text style={styles.helperText}>• {Math.round(ev.durationSeconds)}s</Text>
+            <Text style={styles.helperText}>• {Math.round(ev.durationSeconds)}{translate("ui.lit.k342")}</Text>
           )}
         </View>
       )}

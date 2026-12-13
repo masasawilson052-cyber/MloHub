@@ -75,7 +75,7 @@ export const PortalAccessGate: React.FC<Props> = ({
     return (
       <SafeAreaView style={styles.gateContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.gateSubtitle}>Inapakia mfumo wa mgahawa...</Text>
+        <Text style={styles.gateSubtitle}>{translate("ui.lit.k138")}</Text>
       </SafeAreaView>
     );
   }
@@ -85,15 +85,13 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="lock-closed-outline" size={54} color={colors.primary} />
-          <Text style={styles.gateTitle}>Kuingia Kunahitajika</Text>
-          <Text style={styles.gateSubtitle}>
-            Unatakiwa kuingia kwenye akaunti yako ya mgahawa ili kufikia ukurasa huu.
-          </Text>
+          <Text style={styles.gateTitle}>{translate("ui.lit.k153")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("ui.lit.k305")}</Text>
           <TouchableOpacity style={styles.gatePrimaryBtn} onPress={() => router.replace('/auth/login?type=restaurant')}>
-            <Text style={styles.gatePrimaryBtnText}>Ingia Kama Mgahawa</Text>
+            <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k144")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-            <Text style={styles.gateSecondaryBtnText}>Rudi Mwanzo</Text>
+            <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k256")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -108,13 +106,9 @@ export const PortalAccessGate: React.FC<Props> = ({
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
               <Ionicons name="close-circle-outline" size={38} color={colors.error} />
             </View>
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
-              OMBI LIMEKATALIWA • APPLICATION REJECTED
-            </Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k201")}</Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-            <Text style={styles.gateSubtitle}>
-              Ombi lako la kusajili mgahawa huu limekaguliwa na msimamizi wa MloHub na halijaidhinishwa kwa sasa.
-            </Text>
+            <Text style={styles.gateSubtitle}>{translate("ui.lit.k203")}</Text>
             <View style={{ width: '100%', backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.danger, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback", language)}
@@ -124,13 +118,13 @@ export const PortalAccessGate: React.FC<Props> = ({
               </Text>
             </View>
             <TouchableOpacity style={[styles.gatePrimaryBtn, { marginBottom: 8 }]} onPress={() => router.replace('/auth/register-restaurant')}>
-              <Text style={styles.gatePrimaryBtnText}>Rekebisha na Tuma Ombi Upya</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k242")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.gateSecondaryBtn, { marginBottom: 6 }]} onPress={() => void refreshAppStatus(false)}>
               <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-              <Text style={styles.gateSecondaryBtnText}>Rudi Nyumbani</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -149,13 +143,9 @@ export const PortalAccessGate: React.FC<Props> = ({
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
               <Ionicons name="alert-circle-outline" size={38} color={colors.warning} />
             </View>
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
-              MAREKEBISHO YANAHITAJIKA • REVISION REQUESTED
-            </Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k166")}</Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-            <Text style={styles.gateSubtitle}>
-              Msimamizi wa MloHub amekagua ombi lako na ameomba marekebisho yafuatayo kabla ya kupitisha usajili:
-            </Text>
+            <Text style={styles.gateSubtitle}>{translate("ui.lit.k186")}</Text>
             <View style={{ width: '100%', backgroundColor: colors.warningSoft, borderWidth: 1.5, borderColor: colors.warning, borderRadius: 12, padding: 14, marginBottom: 18 }}>
               <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback2", language)}
@@ -172,13 +162,13 @@ export const PortalAccessGate: React.FC<Props> = ({
             />
 
             <TouchableOpacity style={[styles.gatePrimaryBtn, { marginBottom: 8 }]} onPress={() => router.replace('/auth/register-restaurant')}>
-              <Text style={styles.gatePrimaryBtnText}>Rekebisha Taarifa Nyingine za Maombi</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k241")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.gateSecondaryBtn, { marginBottom: 6 }]} onPress={() => void refreshAppStatus(false)}>
               <Text style={styles.gateSecondaryBtnText}>{t('portalRefreshStatus')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-              <Text style={styles.gateSecondaryBtnText}>Rudi Nyumbani</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -191,23 +181,19 @@ export const PortalAccessGate: React.FC<Props> = ({
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
             <Ionicons name="time-outline" size={36} color={colors.warning} />
           </View>
-          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
-            OMBI LAKO LINAKAGULIWA • UNDER ADMIN REVIEW
-          </Text>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>{translate("ui.lit.k200")}</Text>
           <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
-          <Text style={styles.gateSubtitle}>
-            Maombi ya mgahawa wako yamepokelewa na yanakaguliwa na msimamizi wa MloHub. Utaweza kufungua ukurasa huu moja kwa moja pindi yatakapoidhinishwa.
-          </Text>
+          <Text style={styles.gateSubtitle}>{translate("ui.lit.k170")}</Text>
           <View style={{ width: '100%', backgroundColor: colors.appBackground, borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
             <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-              <Text style={{ fontWeight: '700' }}>Kumbukumbu ya Ombi (Reference): </Text>{userApp.id}
+              <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k154")}{' '}</Text>{userApp.id}
             </Text>
             <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-              <Text style={{ fontWeight: '700' }}>Hadhi ya Sasa: </Text>{userApp.status}
+              <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k128")}{' '}</Text>{userApp.status}
             </Text>
             {userApp.createdAt && (
               <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
-                <Text style={{ fontWeight: '700' }}>Tarehe ya Kutuma: </Text>{formatDateOnly(userApp.createdAt, 'en')}
+                <Text style={{ fontWeight: '700' }}>{translate("ui.lit.k292")}{' '}</Text>{formatDateOnly(userApp.createdAt, 'en')}
               </Text>
             )}
           </View>
@@ -236,10 +222,8 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="shield-outline" size={54} color={colors.error} />
-          <Text style={styles.gateTitle}>Hakuna Idhini</Text>
-          <Text style={styles.gateSubtitle}>
-            Akaunti hii imesajiliwa kama mteja pekee. Ukurasa huu ni wa wamiliki na wasimamizi wa migahawa pekee.
-          </Text>
+          <Text style={styles.gateTitle}>{translate("ui.lit.k129")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("ui.lit.k025")}</Text>
           <TouchableOpacity
             style={styles.gatePrimaryBtn}
             onPress={async () => {
@@ -255,7 +239,7 @@ export const PortalAccessGate: React.FC<Props> = ({
           </TouchableOpacity>
           {!isPartnerOnlyApp() && (
             <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/(tabs)/profile')}>
-              <Text style={styles.gateSecondaryBtnText}>Tazama Profaili Yangu</Text>
+              <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k297")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -268,10 +252,8 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <Ionicons name="storefront-outline" size={54} color={colors.primary} />
-          <Text style={styles.gateTitle}>Mazingira ya Mteja</Text>
-          <Text style={styles.gateSubtitle}>
-            Kwa sasa upo kwenye akaunti ya mteja. Ili kuona na kusimamia jikoni, badilisha mazingira yako kuwa ya usimamizi wa mgahawa.
-          </Text>
+          <Text style={styles.gateTitle}>{translate("ui.lit.k175")}</Text>
+          <Text style={styles.gateSubtitle}>{translate("ui.lit.k155")}</Text>
           {(access.availableRestaurants || []).map((r: any) => (
             <TouchableOpacity
               key={r.id}
@@ -284,11 +266,11 @@ export const PortalAccessGate: React.FC<Props> = ({
                 }
               }}
             >
-              <Text style={styles.gatePrimaryBtnText}>Simamia {r.name}</Text>
+              <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k275")}{' '}{r.name}</Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-            <Text style={styles.gateSecondaryBtnText}>Rudi Nyumbani</Text>
+            <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -299,15 +281,13 @@ export const PortalAccessGate: React.FC<Props> = ({
     <SafeAreaView style={styles.gateContainer}>
       <View style={styles.gateCard}>
         <Ionicons name="restaurant-outline" size={54} color={colors.primary} />
-        <Text style={styles.gateTitle}>Inasubiri Kuunganishwa na Mgahawa</Text>
-        <Text style={styles.gateSubtitle}>
-          Akaunti yako haijaunganishwa na mgahawa wowote uliothibitishwa bado. Wasiliana na msimamizi au sajili mgahawa wako.
-        </Text>
+        <Text style={styles.gateTitle}>{translate("ui.lit.k140")}</Text>
+        <Text style={styles.gateSubtitle}>{translate("ui.lit.k026")}</Text>
         <TouchableOpacity style={styles.gatePrimaryBtn} onPress={() => router.replace('/auth/register-restaurant')}>
-          <Text style={styles.gatePrimaryBtnText}>Sajili Mgahawa</Text>
+          <Text style={styles.gatePrimaryBtnText}>{translate("ui.lit.k260")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.gateSecondaryBtn} onPress={() => router.replace('/')}>
-          <Text style={styles.gateSecondaryBtnText}>Rudi Nyumbani</Text>
+          <Text style={styles.gateSecondaryBtnText}>{translate("ui.lit.k257")}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

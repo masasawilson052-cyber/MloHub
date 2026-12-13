@@ -17,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { AdminActionInboxItem } from '../../types/admin';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface AdminActionInboxProps {
   visible: boolean;
   items: AdminActionInboxItem[];
@@ -115,14 +116,12 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
             <View style={{ flex: 1 }}>
               <View style={styles.titleRow}>
                 <Ionicons name="notifications" size={20} color={colors.primary} />
-                <Text style={[styles.title, { color: colors.textPrimary }]}>Action Inbox</Text>
+                <Text style={[styles.title, { color: colors.textPrimary }]}>{translate("ui.lit.k017")}</Text>
                 <View style={[styles.countBadge, { backgroundColor: colors.primary }]}>
                   <Text style={[styles.countBadgeText, { color: colors.onPrimary }]}>{items.length}</Text>
                 </View>
               </View>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                Items requiring operator attention
-              </Text>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k147")}</Text>
             </View>
 
             <View style={styles.headerActions}>
@@ -203,17 +202,13 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
             {loading && items.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <ActivityIndicator size="large" color={colors.primary} />
-                <Text style={[styles.emptySubtitle, { color: colors.textSecondary, marginTop: 12 }]}>
-                  Loading action inbox...
-                </Text>
+                <Text style={[styles.emptySubtitle, { color: colors.textSecondary, marginTop: 12 }]}>{translate("ui.lit.k164")}</Text>
               </View>
             ) : filteredItems.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Ionicons name="checkmark-done-circle-outline" size={48} color={colors.success} />
-                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Pending Actions</Text>
-                <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-                  All queues in this category are currently clear.
-                </Text>
+                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{translate("ui.lit.k192")}</Text>
+                <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{translate("ui.lit.k031")}</Text>
               </View>
             ) : (
               filteredItems.map((item) => {
@@ -242,8 +237,7 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
                     <Text style={[styles.cardDetail, { color: colors.textSecondary }]}>{item.detail}</Text>
 
                     <View style={[styles.cardFooter, { borderTopColor: colors.divider }]}>
-                      <Text style={[styles.targetTabText, { color: colors.textMuted }]}>
-                        Target Tab: {item.targetTab}
+                      <Text style={[styles.targetTabText, { color: colors.textMuted }]}>{translate("ui.lit.k295")}{' '}{item.targetTab}
                       </Text>
 
                       <TouchableOpacity
@@ -252,7 +246,7 @@ export const AdminActionInbox: React.FC<AdminActionInboxProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel={`Review ${item.title}`}
                       >
-                        <Text style={[styles.reviewBtnText, { color: colors.onPrimary }]}>Review</Text>
+                        <Text style={[styles.reviewBtnText, { color: colors.onPrimary }]}>{translate("ui.lit.k254")}</Text>
                         <Ionicons name="arrow-forward" size={13} color={colors.onPrimary} />
                       </TouchableOpacity>
                     </View>

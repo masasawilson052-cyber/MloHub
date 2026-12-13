@@ -143,7 +143,7 @@ export const Step5ReviewSubmit: React.FC<Props> = ({
           {storePhotoCount} {t('signupReviewStoreEvidenceCount')}
         </Text>
         <Text style={styles.helperText}>
-          {hasVideo ? `✓ ${t('signupReviewVideoIncluded')}` : t('signupReviewVideoLater')}
+          {hasVideo ? ` ${t('signupReviewVideoIncluded')}` : t('signupReviewVideoLater')}
         </Text>
       </View>
 

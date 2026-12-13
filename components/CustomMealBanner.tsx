@@ -1,3 +1,4 @@
+import { FontFamilies } from '../theme/fonts';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React from 'react';
@@ -93,7 +94,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: Typography.title.fontSize,
     fontWeight: '800',
     color: colors.onPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
+    fontFamily: FontFamilies.bold,
     marginBottom: Spacing.xs,
   },
   subheading: {

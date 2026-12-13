@@ -180,7 +180,7 @@ export const OpenShopPricesStep: React.FC<OpenShopPricesStepProps> = ({
                 )}
               </View>
               <View style={styles.priceInputWrap}>
-                <Text style={styles.currency}>TZS</Text>
+                <Text style={styles.currency}>{translate("ui.lit.k287")}</Text>
                 <TextInput
                   style={styles.priceInput}
                   value={val}

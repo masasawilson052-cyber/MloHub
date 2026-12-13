@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -46,7 +47,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
   const { language } = useLanguage();
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const isSw = language === 'sw';
 
   const [rating, setRating] = useState<number>(5);

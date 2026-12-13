@@ -1,33 +1,14 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Shadows } from '../../theme/shadows';
-import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
-import {
-  AnalyticsService,
-  RestaurantAnalyticsReport,
-} from '../../services/AnalyticsService';
-import {
-  Order,
-  Payment,
-  MenuItem,
-  RestaurantBranch,
-  RestaurantFinancialSummary,
-} from '../../types/domain';
+import { AnalyticsService, RestaurantAnalyticsReport } from '../../services/AnalyticsService';
+import { Order, Payment, MenuItem, RestaurantBranch, RestaurantFinancialSummary } from '../../types/domain';
 import { translate } from '../../i18n/translate';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { createStyles } from './analytics/analyticsStyles';
+import { AnalyticsLowerSections } from './analytics/AnalyticsLowerSections';
 
 export type AnalyticsDatePreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
 
@@ -225,7 +206,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         {datePreset === 'CUSTOM' && (
           <View style={styles.customDateRow}>
             <View style={styles.dateInputWrap}>
-              <Text style={styles.dateInputLabel}>From (YYYY-MM-DD)</Text>
+              <Text style={styles.dateInputLabel}>{translate("ui.lit.k115")}</Text>
               <TextInput
                 style={styles.dateInput}
                 placeholder="2026-09-01"
@@ -235,7 +216,7 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
               />
             </View>
             <View style={styles.dateInputWrap}>
-              <Text style={styles.dateInputLabel}>To (YYYY-MM-DD)</Text>
+              <Text style={styles.dateInputLabel}>{translate("ui.lit.k299")}</Text>
               <TextInput
                 style={styles.dateInput}
                 placeholder="2026-09-28"
@@ -264,61 +245,61 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Total Orders</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k302")}</Text>
             <Text style={styles.kpiValue}>{fmtCount(report.operational.totalOrders)}</Text>
-            <Text style={styles.kpiSub}>Orders in selected window</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k208")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Acceptance Rate</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k014")}</Text>
             <Text style={[styles.kpiValue, { color: colors.success }]}>
               {fmtPct(report.operational.acceptanceRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>Accepted vs total incoming</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k015")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Cancellation Rate</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k053")}</Text>
             <Text style={[styles.kpiValue, { color: colors.danger }]}>
               {fmtPct(report.operational.cancellationRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>Cancelled or rejected orders</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k054")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Average Prep Time</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k045")}</Text>
             <Text style={styles.kpiValue}>{fmtMins(report.operational.avgPrepTimeMinutes)}</Text>
-            <Text style={styles.kpiSub}>Target kitchen preparation time</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k296")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Avg Acceptance Time</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k046")}</Text>
             <Text style={styles.kpiValue}>
               {fmtMins(report.operational.avgAcceptanceTimeMinutes)}
             </Text>
-            <Text style={styles.kpiSub}>Order paid to kitchen acceptance</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k205")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Late Order Rate</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k158")}</Text>
             <Text style={[styles.kpiValue, { color: colors.warning }]}>
               {fmtPct(report.operational.lateOrderRatePct)}
             </Text>
-            <Text style={styles.kpiSub}>Exceeded promised prep window</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k107")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Sold-Out Item Rate</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k277")}</Text>
             <Text style={styles.kpiValue}>{fmtPct(report.operational.soldOutItemRatePct)}</Text>
-            <Text style={styles.kpiSub}>Dishes currently marked 86</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k094")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Menu Freshness Score</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k178")}</Text>
             <Text style={[styles.kpiValue, { color: colors.primary }]}>
               {report.menuFreshnessPercentage}%
             </Text>
-            <Text style={styles.kpiSub}>Verified within last 7 days</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k312")}</Text>
           </View>
         </View>
       </View>
@@ -339,23 +320,23 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
 
         <View style={styles.kpiGrid}>
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Gross Food Sales</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k125")}</Text>
             <Text style={styles.kpiValue}>{fmtMoney(report.commercial.grossFoodSalesTzs)}</Text>
-            <Text style={styles.kpiSub}>Before platform commission</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k050")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Net Sales</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k189")}</Text>
             <Text style={[styles.kpiValue, { color: colors.success }]}>
               {fmtMoney(report.commercial.netSalesTzs)}
             </Text>
-            <Text style={styles.kpiSub}>Net restaurant entitlement</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k190")}</Text>
           </View>
 
           <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Average Order Value</Text>
+            <Text style={styles.kpiLabel}>{translate("ui.lit.k044")}</Text>
             <Text style={styles.kpiValue}>{fmtMoney(report.commercial.averageOrderValueTzs)}</Text>
-            <Text style={styles.kpiSub}>Completed & paid orders</Text>
+            <Text style={styles.kpiSub}>{translate("ui.lit.k064")}</Text>
           </View>
         </View>
 
@@ -368,19 +349,19 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
           ) : (
             <View style={styles.channelRow}>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>Delivery</Text>
+                <Text style={styles.channelLabel}>{translate("ui.lit.k082")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.deliverySharePct)} ({report.commercial.deliveryOrdersCount})
                 </Text>
               </View>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>Pickup</Text>
+                <Text style={styles.channelLabel}>{translate("ui.lit.k219")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.pickupSharePct)} ({report.commercial.pickupOrdersCount})
                 </Text>
               </View>
               <View style={styles.channelItem}>
-                <Text style={styles.channelLabel}>Dine-in</Text>
+                <Text style={styles.channelLabel}>{translate("ui.lit.k087")}</Text>
                 <Text style={styles.channelValue}>
                   {fmtPct(report.commercial.dineInSharePct)} ({report.commercial.dineInOrdersCount})
                 </Text>
@@ -390,545 +371,16 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
         </View>
       </View>
 
-      {/* 3. DISCOVERY & CONVERSION */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Ionicons name="compass-outline" size={20} color={colors.primary} />
-          <View>
-            <Text style={styles.sectionTitle}>
-              {translate("restaurant.analytics.3DiscoveryConversion", language)}
-            </Text>
-            <Text style={styles.sectionSub}>
-              {translate("restaurant.analytics.searchImpressionsRestaurantProfile", language)}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.kpiGrid}>
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Search Impressions</Text>
-            <Text style={styles.kpiValue}>{fmtCount(report.discovery.searchImpressions)}</Text>
-            <Text style={styles.kpiSub}>Appearances in diner search</Text>
-          </View>
-
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Restaurant Views</Text>
-            <Text style={styles.kpiValue}>{fmtCount(report.discovery.restaurantViews)}</Text>
-            <Text style={styles.kpiSub}>Menu & dish detail opens</Text>
-          </View>
-
-          <View style={styles.kpiCard}>
-            <Text style={styles.kpiLabel}>Conversion Rate (Views → Orders)</Text>
-            <Text style={[styles.kpiValue, { color: colors.primary }]}>
-              {fmtPct(report.discovery.conversionRatePct)}
-            </Text>
-            <Text style={styles.kpiSub}>Views converted into orders</Text>
-          </View>
-        </View>
-
-        <View style={styles.subBox}>
-          <Text style={styles.subBoxTitle}>
-            {translate("restaurant.analytics.lostOpportunitiesZeroOrder", language)}
-          </Text>
-          {report.lostOpportunities.length === 0 ? (
-            <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
-          ) : (
-            <View style={styles.lostList}>
-              {report.lostOpportunities.map((opp, idx) => (
-                <View key={idx} style={styles.lostRow}>
-                  <View style={styles.lostLeft}>
-                    <Text style={styles.lostDishName}>{opp.dishName}</Text>
-                    <Text style={styles.lostReason}>{opp.reason}</Text>
-                  </View>
-                  <View style={styles.lostBadge}>
-                    <Text style={styles.lostBadgeText}>Missed Demand</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-      </View>
-
-      {/* 4. MENU PERFORMANCE */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Ionicons name="restaurant-outline" size={20} color={colors.primary} />
-          <View>
-            <Text style={styles.sectionTitle}>
-              {translate("restaurant.analytics.4MenuPerformance", language)}
-            </Text>
-            <Text style={styles.sectionSub}>
-              {translate("restaurant.analytics.top5SellingDishes", language)}
-            </Text>
-          </View>
-        </View>
-
-        {/* Top 5 Selling Dishes */}
-        <Text style={styles.subSectionHeading}>
-          {translate("restaurant.analytics.top5SellingDishes2", language)}
-        </Text>
-        <View style={styles.topDishesList}>
-          {report.topOrderedDishes.length === 0 ? (
-            <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
-          ) : (
-            report.topOrderedDishes.map((d, index) => (
-              <View key={index} style={styles.topDishRow}>
-                <View style={styles.rankPill}>
-                  <Text style={styles.rankText}>#{index + 1}</Text>
-                </View>
-                <View style={styles.dishNameCol}>
-                  <Text style={styles.dishNameText}>{d.name}</Text>
-                  {typeof d.revenueTzs === 'number' && d.revenueTzs > 0 && (
-                    <Text style={styles.dishSearchSub}>{formatTzs(d.revenueTzs)}</Text>
-                  )}
-                </View>
-                <View style={styles.orderConversionBadge}>
-                  <Text style={styles.orderConversionText}>{d.ordersCount} orders</Text>
-                </View>
-              </View>
-            ))
-          )}
-        </View>
-
-        {/* Low-Converting Dishes */}
-        <Text style={[styles.subSectionHeading, { marginTop: Spacing.md }]}>
-          {translate("restaurant.analytics.lowConvertingDishesHigh", language)}
-        </Text>
-        <View style={styles.topDishesList}>
-          {report.lowConvertingDishes.length === 0 ? (
-            <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
-          ) : (
-            report.lowConvertingDishes.map((d, idx) => (
-              <View key={idx} style={styles.topDishRow}>
-                <View style={styles.dishNameCol}>
-                  <Text style={styles.dishNameText}>{d.name}</Text>
-                  <Text style={styles.dishSearchSub}>
-                    {d.viewsCount} views • {d.ordersCount} orders
-                  </Text>
-                </View>
-                <View style={[styles.orderConversionBadge, { backgroundColor: colors.warningSoft }]}>
-                  <Text style={[styles.orderConversionText, { color: colors.warning }]}>
-                    {d.conversionPct}% conv
-                  </Text>
-                </View>
-              </View>
-            ))
-          )}
-        </View>
-
-        {/* Unavailable-Item Demand */}
-        <Text style={[styles.subSectionHeading, { marginTop: Spacing.md }]}>
-          {translate("restaurant.analytics.unavailableItemDemand86", language)}
-        </Text>
-        <View style={styles.lostList}>
-          {report.unavailableItemDemand.length === 0 ? (
-            <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
-          ) : (
-            report.unavailableItemDemand.map((item, idx) => (
-              <View key={idx} style={styles.lostRow}>
-                <View style={styles.lostLeft}>
-                  <Text style={styles.lostDishName}>{item.dishName}</Text>
-                  <Text style={styles.lostReason}>{item.reason}</Text>
-                </View>
-                <View style={styles.lostBadge}>
-                  <Text style={styles.lostBadgeText}>
-                    {item.missedDemandCount && item.missedDemandCount > 0
-                      ? `${item.missedDemandCount} missed views`
-                      : 'Out of stock'}
-                  </Text>
-                </View>
-              </View>
-            ))
-          )}
-        </View>
-      </View>
-
-      {/* 5. BRANCH PERFORMANCE */}
-      <View style={styles.sectionCard}>
-        <View style={styles.sectionHeaderRow}>
-          <Ionicons name="git-branch-outline" size={20} color={colors.primary} />
-          <View>
-            <Text style={styles.sectionTitle}>
-              {translate("restaurant.analytics.5BranchPerformanceMulti", language)}
-            </Text>
-            <Text style={styles.sectionSub}>
-              {translate("restaurant.analytics.salesVolumeFulfillmentSpeed", language)}
-            </Text>
-          </View>
-        </View>
-
-        {report.branchPerformance.length === 0 ? (
-          <Text style={styles.notEnoughDataText}>{AnalyticsService.ZERO_DATA_LABEL}</Text>
-        ) : (
-          <View style={styles.branchList}>
-            {report.branchPerformance.map((branch) => (
-              <View key={branch.branchId} style={styles.branchRow}>
-                <View style={styles.branchInfo}>
-                  <Text style={styles.branchName}>{branch.branchName}</Text>
-                  <Text style={styles.branchSub}>
-                    {branch.ordersCount > 0
-                      ? `${branch.ordersCount} orders in period`
-                      : AnalyticsService.ZERO_DATA_LABEL}
-                  </Text>
-                </View>
-                <View style={styles.branchMetricsRow}>
-                  <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>Sales</Text>
-                    <Text style={styles.branchMetricValue}>{fmtMoney(branch.salesTzs)}</Text>
-                  </View>
-                  <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>Prep Speed</Text>
-                    <Text style={styles.branchMetricValue}>{fmtMins(branch.avgPrepMinutes)}</Text>
-                  </View>
-                  <View style={styles.branchMetricCol}>
-                    <Text style={styles.branchMetricLabel}>Cancel Rate</Text>
-                    <Text style={styles.branchMetricValue}>
-                      {fmtPct(branch.cancellationRatePct)}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
+      <AnalyticsLowerSections
+        report={report}
+        language={language}
+        colors={colors}
+        styles={styles}
+        fmtMoney={fmtMoney}
+        fmtPct={fmtPct}
+        fmtCount={fmtCount}
+        fmtMins={fmtMins}
+      />
     </ScrollView>
   );
 };
-
-const createStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    container: {
-      padding: Spacing.md,
-      maxWidth: 1000,
-      width: '100%',
-      alignSelf: 'center',
-      gap: Spacing.md,
-      paddingBottom: Spacing.xl,
-    },
-    heroBanner: {
-      backgroundColor: colors.warningSoft,
-      borderRadius: Radii.lg,
-      padding: Spacing.lg,
-      borderWidth: 1,
-      borderColor: colors.warning,
-      ...Shadows.sm,
-    },
-    heroLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.md,
-    },
-    heroTitle: {
-      ...Typography.H3,
-      fontWeight: '800',
-      color: colors.warning,
-    },
-    heroSub: {
-      ...Typography.Caption,
-      color: colors.warning,
-      marginTop: 2,
-    },
-    filterCard: {
-      backgroundColor: colors.card,
-      borderRadius: Radii.lg,
-      padding: Spacing.md,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      gap: Spacing.sm,
-      ...Shadows.sm,
-    },
-    filterRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      flexWrap: 'wrap',
-      gap: Spacing.sm,
-    },
-    filterLabel: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.textPrimary,
-    },
-    presetPills: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.xs,
-    },
-    presetPill: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: Radii.full,
-      backgroundColor: colors.surfaceInteractive,
-      borderWidth: 1,
-      borderColor: colors.divider,
-    },
-    presetPillActive: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-    },
-    presetPillText: {
-      ...Typography.Caption,
-      fontWeight: '700',
-      color: colors.textSecondary,
-    },
-    presetPillTextActive: {
-      color: colors.onPrimary,
-    },
-    customDateRow: {
-      flexDirection: 'row',
-      gap: Spacing.md,
-      flexWrap: 'wrap',
-      marginTop: Spacing.xs,
-    },
-    dateInputWrap: {
-      flex: 1,
-      minWidth: 160,
-      gap: 4,
-    },
-    dateInputLabel: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-      fontWeight: '600',
-    },
-    dateInput: {
-      backgroundColor: colors.surfaceInteractive,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      borderRadius: Radii.md,
-      paddingHorizontal: 10,
-      paddingVertical: 8,
-      color: colors.textPrimary,
-      ...Typography.Body,
-    },
-    kpiGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.md,
-    },
-    kpiCard: {
-      backgroundColor: colors.surfaceInteractive,
-      borderRadius: Radii.lg,
-      padding: Spacing.md,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      flex: 1,
-      minWidth: 200,
-    },
-    kpiLabel: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-      fontWeight: '600',
-    },
-    kpiValue: {
-      ...Typography.H2,
-      fontWeight: '800',
-      color: colors.textPrimary,
-      marginVertical: 4,
-    },
-    kpiSub: {
-      ...Typography.Caption,
-      color: colors.textMuted,
-    },
-    sectionCard: {
-      backgroundColor: colors.card,
-      borderRadius: Radii.lg,
-      padding: Spacing.md,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      ...Shadows.sm,
-    },
-    sectionHeaderRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.sm,
-      marginBottom: Spacing.md,
-    },
-    sectionTitle: {
-      ...Typography.H3,
-      fontWeight: '700',
-      color: colors.textPrimary,
-    },
-    sectionSub: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-      marginTop: 1,
-    },
-    subSectionHeading: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.textPrimary,
-      marginBottom: Spacing.sm,
-    },
-    subBox: {
-      marginTop: Spacing.md,
-      paddingTop: Spacing.md,
-      borderTopWidth: 1,
-      borderTopColor: colors.divider,
-      gap: Spacing.sm,
-    },
-    subBoxTitle: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.textPrimary,
-    },
-    notEnoughDataText: {
-      ...Typography.Caption,
-      color: colors.textMuted,
-      fontStyle: 'italic',
-      paddingVertical: Spacing.xs,
-    },
-    channelRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.md,
-    },
-    channelItem: {
-      flex: 1,
-      minWidth: 140,
-      backgroundColor: colors.surfaceInteractive,
-      padding: Spacing.sm,
-      borderRadius: Radii.md,
-      borderWidth: 1,
-      borderColor: colors.divider,
-    },
-    channelLabel: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-      fontWeight: '600',
-    },
-    channelValue: {
-      ...Typography.BodyMedium,
-      fontWeight: '800',
-      color: colors.textPrimary,
-      marginTop: 2,
-    },
-    lostList: {
-      gap: 8,
-    },
-    lostRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      backgroundColor: colors.dangerSoft,
-      padding: Spacing.sm,
-      borderRadius: Radii.md,
-      borderWidth: 1,
-      borderColor: colors.danger,
-    },
-    lostLeft: {
-      gap: 2,
-      flex: 1,
-    },
-    lostDishName: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.danger,
-    },
-    lostReason: {
-      ...Typography.Caption,
-      color: colors.danger,
-    },
-    lostBadge: {
-      backgroundColor: colors.danger,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: Radii.full,
-    },
-    lostBadgeText: {
-      ...Typography.Caption,
-      color: colors.onPrimary,
-      fontWeight: '700',
-      fontSize: Typography.caption.fontSize,
-    },
-    topDishesList: {
-      gap: 8,
-    },
-    topDishRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: Spacing.sm,
-      backgroundColor: colors.surfaceInteractive,
-      borderRadius: Radii.md,
-    },
-    rankPill: {
-      width: 28,
-      height: 28,
-      borderRadius: Radii.full,
-      backgroundColor: colors.card,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginRight: Spacing.sm,
-    },
-    rankText: {
-      ...Typography.Caption,
-      fontWeight: '800',
-      color: colors.primary,
-    },
-    dishNameCol: {
-      flex: 1,
-    },
-    dishNameText: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.textPrimary,
-    },
-    dishSearchSub: {
-      ...Typography.Caption,
-      color: colors.textMuted,
-    },
-    orderConversionBadge: {
-      backgroundColor: colors.primarySoft,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: Radii.full,
-    },
-    orderConversionText: {
-      ...Typography.Caption,
-      color: colors.primary,
-      fontWeight: '700',
-    },
-    branchList: {
-      gap: Spacing.sm,
-    },
-    branchRow: {
-      backgroundColor: colors.surfaceInteractive,
-      padding: Spacing.md,
-      borderRadius: Radii.md,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      gap: Spacing.sm,
-    },
-    branchInfo: {
-      gap: 2,
-    },
-    branchName: {
-      ...Typography.BodyMedium,
-      fontWeight: '800',
-      color: colors.textPrimary,
-    },
-    branchSub: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-    },
-    branchMetricsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: Spacing.md,
-    },
-    branchMetricCol: {
-      flex: 1,
-      minWidth: 120,
-    },
-    branchMetricLabel: {
-      ...Typography.Caption,
-      color: colors.textSecondary,
-    },
-    branchMetricValue: {
-      ...Typography.BodyMedium,
-      fontWeight: '700',
-      color: colors.textPrimary,
-      marginTop: 2,
-    },
-  });

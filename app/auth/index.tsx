@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -25,7 +26,7 @@ const APP_ICON = require('../../assets/icon.png');
 
 export default function AuthLandingScreen() {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { language, setLanguage, t } = useLanguage();
   const { width } = useWindowDimensions();
@@ -40,7 +41,7 @@ export default function AuthLandingScreen() {
       <View style={styles.topBar}>
         <View style={styles.logoRow}>
           <Image source={APP_ICON} style={styles.logoIcon} resizeMode="contain" />
-          <Text style={styles.logoText}>MloHub</Text>
+          <Text style={styles.logoText}>{translate("ui.lit.k183")}</Text>
         </View>
 
         <TouchableOpacity

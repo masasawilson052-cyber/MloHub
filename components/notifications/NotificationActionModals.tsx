@@ -57,8 +57,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
               </View>
               <View style={modalStyles.receiptRow}>
                 <Text style={{ color: colors.textMuted }}>{translate("notifications.notificationActionModa.amountPaid", language)}</Text>
-                <Text style={[modalStyles.boldText, { color: colors.primary }]}>
-                  TZS {Number(receiptNotif?.data?.amount || 0).toLocaleString()}
+                <Text style={[modalStyles.boldText, { color: colors.primary }]}>{translate("ui.lit.k287")}{' '}{Number(receiptNotif?.data?.amount || 0).toLocaleString()}
                 </Text>
               </View>
               <View style={modalStyles.receiptRow}>

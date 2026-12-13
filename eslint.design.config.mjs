@@ -21,6 +21,13 @@ export default [
       'mlohub-design/no-emoji-jsx': 'error',
       'mlohub-design/no-language-ternary': 'error',
       'mlohub-design/touchable-a11y': 'error',
+      'mlohub-design/no-literal-jsx-text': 'error',
+    },
+  },
+  {
+    files: ['app/+html.tsx', 'app/dev/**/*.{ts,tsx}'],
+    rules: {
+      'mlohub-design/no-literal-jsx-text': 'off',
     },
   },
 ];

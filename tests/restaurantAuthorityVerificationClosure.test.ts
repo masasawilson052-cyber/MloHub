@@ -58,7 +58,7 @@ export async function runRestaurantAuthorityVerificationClosureTests(): Promise<
   const migration06 = readRel('supabase/migrations/20260928000600_restaurant_authority_verification_closure.sql');
   const migration05 = readRel('supabase/migrations/20260928000500_final_restaurant_closure.sql');
   const migration01 = readRel('supabase/migrations/20260928000100_restaurant_two_gate_lifecycle.sql');
-  const restRepoSrc = readRel('repositories/restaurants.repository.ts');
+  const restRepoSrc = readRel('repositories/restaurants.repository.ts') + '\n' + readRel('repositories/restaurants/launch.repository.ts');
   const appRepoSrc = readRel('repositories/applications.repository.ts');
   const payoutsRepoSrc = readRel('repositories/payouts.repository.ts');
   const merchantVerifSrc = readRel('services/MerchantVerificationService.ts');

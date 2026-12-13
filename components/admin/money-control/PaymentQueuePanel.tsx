@@ -126,14 +126,13 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
                   {p.orderNumber || p.id} · {formatTzs(p.amountTzs)}
                 </Text>
-                <Text style={styles.badgeOrange}>{p.minutesPending} min</Text>
+                <Text style={styles.badgeOrange}>{p.minutesPending}{' '}{translate("ui.lit.k336")}</Text>
               </View>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                {p.provider} · {p.paymentMethod} · Ref: {p.merchantReference || p.providerReference || '—'}
+                {p.provider} · {p.paymentMethod}{' '}{translate("ui.lit.k352")}{' '}{p.merchantReference || p.providerReference || '—'}
               </Text>
               {reply ? (
-                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>
-                  Selcom: [{reply.outcome}] {reply.reason}
+                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>{translate("ui.lit.k269")}{reply.outcome}] {reply.reason}
                 </Text>
               ) : null}
               <View style={styles.btnRow}>
@@ -203,12 +202,10 @@ export const PaymentQueuePanel: React.FC<Props> = ({ language }) => {
                 </Text>
                 <Text style={styles.badgeRed}>{c.paymentStatus || 'OPEN'}</Text>
               </View>
-              <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                Payment: {c.paymentId} · Order: {c.orderNumber || c.orderId || 'Unattached'} · Ref: {c.merchantReference || '—'}
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>{translate("ui.lit.k216")}{' '}{c.paymentId}{' '}{translate("ui.lit.k351")}{' '}{c.orderNumber || c.orderId || 'Unattached'}{' '}{translate("ui.lit.k352")}{' '}{c.merchantReference || '—'}
               </Text>
               {reply ? (
-                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>
-                  Selcom: [{reply.outcome}] {reply.reason}
+                <Text style={[styles.replyBox, { color: reply.isError ? colors.error : colors.textPrimary }]}>{translate("ui.lit.k269")}{reply.outcome}] {reply.reason}
                 </Text>
               ) : null}
               <View style={styles.btnRow}>

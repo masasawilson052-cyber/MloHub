@@ -14,6 +14,7 @@ import { DiscoveryQuery } from '../../types/discovery';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface DiscoveryFiltersProps {
   filters: DiscoveryQuery;
   onChangeFilters: (updated: DiscoveryQuery) => void;
@@ -59,17 +60,17 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.sectionHeader}>Filters {activeCount > 0 ? `(${activeCount})` : ''}</Text>
+        <Text style={styles.sectionHeader}>{translate("ui.lit.k110")}{' '}{activeCount > 0 ? `(${activeCount})` : ''}</Text>
         {activeCount > 0 ? (
           <TouchableOpacity onPress={onClearFilters} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={styles.clearBtnText}>Clear All</Text>
+            <Text style={styles.clearBtnText}>{translate("ui.lit.k058")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
 
       {/* Budget Row */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>Maximum Budget</Text>
+        <Text style={styles.groupLabel}>{translate("ui.lit.k174")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {budgetOptions.map((opt) => {
             const isSelected = filters.maxPriceTzs === opt.value;
@@ -80,7 +81,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
                 onPress={() => onChangeFilters({ ...filters, maxPriceTzs: opt.value })}
               >
                 <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                  {isSelected && opt.value ? '✓ ' : ''}{opt.label}
+                  {isSelected && opt.value ? ' ' : ''}{opt.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -90,7 +91,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
 
       {/* Distance Radius Row */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>Distance Radius</Text>
+        <Text style={styles.groupLabel}>{translate("ui.lit.k097")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {distanceOptions.map((opt) => {
             const isSelected = filters.maxDistanceKm === opt.value;
@@ -101,7 +102,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
                 onPress={() => onChangeFilters({ ...filters, maxDistanceKm: opt.value })}
               >
                 <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                  {isSelected && opt.value ? '✓ ' : ''}{opt.label}
+                  {isSelected && opt.value ? ' ' : ''}{opt.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -111,7 +112,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
 
       {/* Neighborhood Fallback */}
       <View style={styles.filterGroup}>
-        <Text style={styles.groupLabel}>Neighborhood</Text>
+        <Text style={styles.groupLabel}>{translate("ui.lit.k187")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
           {neighborhoodOptions.map((n) => {
             const isSelected = (filters.neighborhood || 'All') === n;
@@ -122,7 +123,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
                 onPress={() => onChangeFilters({ ...filters, neighborhood: n === 'All' ? undefined : n })}
               >
                 <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
-                  {isSelected && n !== 'All' ? '✓ ' : ''}{n}
+                  {isSelected && n !== 'All' ? ' ' : ''}{n}
                 </Text>
               </TouchableOpacity>
             );
@@ -137,7 +138,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
           onPress={() => onChangeFilters({ ...filters, openNow: !filters.openNow })}
         >
           <Text style={[styles.toggleText, filters.openNow && styles.toggleTextActive]}>
-            {filters.openNow ? '✓ Open Now' : 'Open Now'}
+            {filters.openNow ? ' Open Now' : 'Open Now'}
           </Text>
         </TouchableOpacity>
 
@@ -146,7 +147,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
           onPress={() => onChangeFilters({ ...filters, availableOnly: !filters.availableOnly })}
         >
           <Text style={[styles.toggleText, filters.availableOnly && styles.toggleTextActive]}>
-            {filters.availableOnly ? '✓ In Stock Only' : 'Include Sold Out'}
+            {filters.availableOnly ? ' In Stock Only' : 'Include Sold Out'}
           </Text>
         </TouchableOpacity>
 
@@ -157,7 +158,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
           }
         >
           <Text style={[styles.toggleText, filters.minRating === 4.5 && styles.toggleTextActive]}>
-            {filters.minRating === 4.5 ? '✓ ★ 4.5+' : '★ 4.5+'}
+            {filters.minRating === 4.5 ? ' 4.5+' : ' 4.5+'}
           </Text>
         </TouchableOpacity>
       </View>

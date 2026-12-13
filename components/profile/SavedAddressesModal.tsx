@@ -23,6 +23,7 @@ import { useToast } from '../../context/ToastContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface SavedAddressesModalProps {
   visible: boolean;
   onClose: () => void;
@@ -81,7 +82,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
 
   const handleCreate = async () => {
     if (!streetAddress.trim()) {
-      showToast('Please enter your street address or landmark.', 'warning');
+      showToast(translate('ui.addresses.enterStreet'), 'warning');
       return;
     }
     if (!user?.id) return;
@@ -99,10 +100,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
       setIsAddingNew(false);
       setStreetAddress('');
       setDeliveryInstructions('');
-      showToast('Address saved.', 'success');
+      showToast(translate('ui.addresses.saved'), 'success');
       await loadData();
     } catch (err: any) {
-      showToast(err?.message || 'Failed to save address.', 'error');
+      showToast(err?.message || translate('ui.addresses.saveFailed'), 'error');
     } finally {
       setSaving(false);
     }
@@ -114,7 +115,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
       await CustomerAddressesRepository.setDefault(addrId, user.id);
       await loadData();
     } catch (err: any) {
-      showToast(err?.message || 'Failed to set default address.', 'error');
+      showToast(err?.message || translate('ui.addresses.defaultFailed'), 'error');
     }
   };
 
@@ -129,10 +130,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
     try {
       await CustomerAddressesRepository.delete(addressToDeleteId, user.id);
       setAddressToDeleteId(null);
-      showToast('Address removed.', 'info');
+      showToast(translate('ui.addresses.removed'), 'info');
       await loadData();
     } catch (err: any) {
-      showToast(err?.message || 'Failed to delete address.', 'error');
+      showToast(err?.message || translate('ui.addresses.deleteFailed'), 'error');
     } finally {
       setIsDeleting(false);
     }
@@ -146,8 +147,8 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Saved Delivery Addresses</Text>
-              <Text style={styles.subtitle}>Dar es Salaam & active delivery zones</Text>
+              <Text style={styles.title}>{translate("ui.lit.k263")}</Text>
+              <Text style={styles.subtitle}>{translate("ui.lit.k076")}</Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.text} />
@@ -159,10 +160,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
               <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
             ) : isAddingNew ? (
               <View style={styles.formCard}>
-                <Text style={styles.formTitle}>Add New Delivery Address</Text>
+                <Text style={styles.formTitle}>{translate("ui.lit.k020")}</Text>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Label</Text>
+                  <Text style={styles.label}>{translate("ui.lit.k156")}</Text>
                   <View style={styles.chipsRow}>
                     {['Home', 'Work', 'Other'].map((l) => (
                       <TouchableOpacity
@@ -177,7 +178,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Area / Ward</Text>
+                  <Text style={styles.label}>{translate("ui.lit.k038")}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row' }}>
                     {serviceAreas.map((area) => (
                       <TouchableOpacity
@@ -194,23 +195,23 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Street Address / House / Landmark</Text>
+                  <Text style={styles.label}>{translate("ui.lit.k282")}</Text>
                   <TextInput
                     style={styles.input}
                     value={streetAddress}
                     onChangeText={setStreetAddress}
-                    placeholder="e.g. Haile Selassie Rd, near Village Supermarket"
+                    placeholder={translate('ui.addresses.streetPlaceholder')}
                     placeholderTextColor={colors.inputPlaceholder}
                   />
                 </View>
 
                 <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Delivery Instructions (Optional)</Text>
+                  <Text style={styles.label}>{translate("ui.lit.k083")}</Text>
                   <TextInput
                     style={styles.input}
                     value={deliveryInstructions}
                     onChangeText={setDeliveryInstructions}
-                    placeholder="e.g. Call upon arrival at gate"
+                    placeholder={translate('ui.addresses.instructionsPlaceholder')}
                     placeholderTextColor={colors.inputPlaceholder}
                   />
                 </View>
@@ -224,19 +225,19 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                     size={20}
                     color={isDefault ? colors.primary : colors.textMuted}
                   />
-                  <Text style={styles.checkboxText}>Set as default delivery address</Text>
+                  <Text style={styles.checkboxText}>{translate("ui.lit.k273")}</Text>
                 </TouchableOpacity>
 
                 <View style={styles.formBtnRow}>
                   <Button
-                    title="Cancel"
+                    title={translate('ui.addresses.cancel')}
                     onPress={() => setIsAddingNew(false)}
                     variant="ghost"
                     size="md"
                     style={{ flex: 1, marginRight: 8 }}
                   />
                   <Button
-                    title="Save Address"
+                    title={translate('ui.addresses.saveBtn')}
                     onPress={handleCreate}
                     variant="primary"
                     size="md"
@@ -250,8 +251,8 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                 {addresses.length === 0 ? (
                   <View style={styles.emptyContainer}>
                     <Ionicons name="location-outline" size={48} color={colors.textMuted} />
-                    <Text style={styles.emptyTitle}>No saved addresses yet</Text>
-                    <Text style={styles.emptySub}>Add your home or office address for fast 1-click checkout.</Text>
+                    <Text style={styles.emptyTitle}>{translate("ui.lit.k196")}</Text>
+                    <Text style={styles.emptySub}>{translate("ui.lit.k021")}</Text>
                   </View>
                 ) : (
                   addresses.map((addr) => (
@@ -275,7 +276,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                           <Text style={styles.addrLabel}>{addr.label}</Text>
                           {addr.isDefault && (
                             <View style={styles.defaultBadge}>
-                              <Text style={styles.defaultBadgeText}>DEFAULT</Text>
+                              <Text style={styles.defaultBadgeText}>{translate("ui.lit.k073")}</Text>
                             </View>
                           )}
                         </View>
@@ -285,7 +286,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                               onPress={() => handleSetDefault(addr.id)}
                               style={styles.actionBtn}
                             >
-                              <Text style={styles.actionBtnText}>Set Default</Text>
+                              <Text style={styles.actionBtnText}>{translate("ui.lit.k272")}</Text>
                             </TouchableOpacity>
                           )}
                           <TouchableOpacity accessibilityLabel="Delete"
@@ -302,14 +303,14 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
                         {addr.areaName ? `${addr.areaName}, ` : ''}{addr.city}
                       </Text>
                       {addr.deliveryInstructions ? (
-                        <Text style={styles.addrNotes}>Note: {addr.deliveryInstructions}</Text>
+                        <Text style={styles.addrNotes}>{translate("ui.lit.k198")}{' '}{addr.deliveryInstructions}</Text>
                       ) : null}
                     </TouchableOpacity>
                   ))
                 )}
 
                 <Button
-                  title="+ Add New Address"
+                  title={translate('ui.addresses.addNewBtn')}
                   onPress={() => setIsAddingNew(true)}
                   variant="outline"
                   size="md"
@@ -323,10 +324,10 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
       </View>
       <ConfirmSheet
         visible={Boolean(addressToDeleteId)}
-        title="Delete Address"
-        message="Are you sure you want to remove this saved address?"
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={translate('ui.addresses.deleteTitle')}
+        message={translate('ui.addresses.deleteMessage')}
+        confirmLabel={translate('ui.addresses.deleteBtn')}
+        cancelLabel={translate('ui.addresses.cancel')}
         confirmVariant="danger"
         isLoading={isDeleting}
         onConfirm={handleConfirmDelete}

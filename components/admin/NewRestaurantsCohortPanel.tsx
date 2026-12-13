@@ -183,7 +183,7 @@ export const NewRestaurantsCohortPanel: React.FC<Props> = ({
                 </Text>
 
                 <Text style={{ width: 95, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: row.reviewsCount >= 5 && row.rating < 3.8 ? colors.danger : colors.textPrimary }}>
-                  {row.reviewsCount > 0 ? `★ ${row.rating.toFixed(1)} (${row.reviewsCount})` : '—'}
+                  {row.reviewsCount > 0 ? ` ${row.rating.toFixed(1)} (${row.reviewsCount})` : '—'}
                 </Text>
 
                 <Text style={{ width: 85, fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: row.missedOrdersCount > 0 ? colors.danger : colors.success }}>

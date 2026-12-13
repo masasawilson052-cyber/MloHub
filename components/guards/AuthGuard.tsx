@@ -10,6 +10,7 @@ import { Colors } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface GuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
@@ -28,7 +29,7 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Inapakia...</Text>
+        <Text style={styles.loadingText}>{translate("ui.lit.k139")}</Text>
       </View>
     );
   }
@@ -39,10 +40,10 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
       <View style={styles.centerContainer}>
         <View style={styles.card}>
           <Ionicons name="lock-closed-outline" size={54} color={colors.primary} />
-          <Text style={styles.title}>Kuingia Kunahitajika</Text>
-          <Text style={styles.subtitle}>Tafadhali ingia kwenye akaunti yako ili kuendelea.</Text>
+          <Text style={styles.title}>{translate("ui.lit.k153")}</Text>
+          <Text style={styles.subtitle}>{translate("ui.lit.k289")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/auth')}>
-            <Text style={styles.primaryBtnText}>Ingia / Jisajili</Text>
+            <Text style={styles.primaryBtnText}>{translate("ui.lit.k143")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -80,12 +81,10 @@ export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) =>
       <View style={styles.centerContainer}>
         <View style={styles.card}>
           <Ionicons name="storefront-outline" size={54} color={colors.error} />
-          <Text style={styles.title}>Hakuna Idhini ya Mgahawa</Text>
-          <Text style={styles.subtitle}>
-            Akaunti yako haina uanachama uliothibitishwa wa mgahawa wowote. Ukurasa huu ni wa wamiliki na wapishi wa migahawa pekee.
-          </Text>
+          <Text style={styles.title}>{translate("ui.lit.k130")}</Text>
+          <Text style={styles.subtitle}>{translate("ui.lit.k027")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/(tabs)')}>
-            <Text style={styles.primaryBtnText}>Rudi Nyumbani</Text>
+            <Text style={styles.primaryBtnText}>{translate("ui.lit.k257")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -118,15 +117,13 @@ export const AdminGuard: React.FC<GuardProps> = ({ children, fallback }) => {
       <View style={[styles.centerContainer, { backgroundColor: Colors.textPrimary }]}>
         <View style={[styles.card, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
           <Ionicons name="shield-outline" size={54} color={Colors.textMuted} />
-          <Text style={[styles.title, { color: colors.appBackground }]}>Ufikiaji Umepigwa Marufuku</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Ukurasa huu unahitaji ruhusa ya msimamizi mkuu (MloHub Back-Office Admin).
-          </Text>
+          <Text style={[styles.title, { color: colors.appBackground }]}>{translate("ui.lit.k303")}</Text>
+          <Text style={[styles.subtitle, { color: colors.textMuted }]}>{translate("ui.lit.k304")}</Text>
           <TouchableOpacity
             style={[styles.primaryBtn, { backgroundColor: Colors.info }]}
             onPress={() => router.replace('/(tabs)')}
           >
-            <Text style={styles.primaryBtnText}>Rudi Nyumbani</Text>
+            <Text style={styles.primaryBtnText}>{translate("ui.lit.k257")}</Text>
           </TouchableOpacity>
         </View>
       </View>

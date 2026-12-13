@@ -159,10 +159,12 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   // --------------------------------------------------------------------------
   console.log('\n--- Scenario 3: Incoming Orders Card UX Distinction ---');
 
-  const incomingOrdersSource = fs.readFileSync(
-    path.join(rootDir, 'components', 'restaurant', 'IncomingOrdersPanel.tsx'),
-    'utf8'
-  );
+  const incomingOrdersSource =
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'IncomingOrdersPanel.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'IncomingOrderCard.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'IncomingOrderModals.tsx'), 'utf8');
 
   assert(
     incomingOrdersSource.includes('NEW • PAID'),

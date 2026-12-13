@@ -11,6 +11,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { createFeeRulesStyles } from './feeRulesStyles';
 
+import { translate } from '../../../i18n/translate';
 interface FeeRulesConfirmModalProps {
   visible: boolean;
   colors: ThemeColors;
@@ -45,7 +46,7 @@ export const FeeRulesConfirmModal: React.FC<FeeRulesConfirmModalProps> = ({
             {t('feeRulesConfirmDesc')}
           </Text>
           <View style={[styles.confirmAuditBox, { backgroundColor: colors.surfaceInteractive }]}>
-            <Text style={[styles.auditReasonPrompt, { color: colors.textMuted }]}>Audit Reason:</Text>
+            <Text style={[styles.auditReasonPrompt, { color: colors.textMuted }]}>{translate("ui.lit.k040")}</Text>
             <Text style={[styles.auditReasonVal, { color: colors.textPrimary }]}>"{changeReason}"</Text>
           </View>
 

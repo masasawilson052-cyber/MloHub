@@ -185,14 +185,14 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
       {loading && (
         <View style={styles.loadingCard}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading search telemetry…</Text>
+          <Text style={styles.loadingText}>{translate("ui.lit.k165")}</Text>
         </View>
       )}
 
       {error && !loading && (
         <View style={styles.errorCard}>
           <Ionicons name="alert-circle-outline" size={32} color={colors.error} />
-          <Text style={styles.errorTitle}>Analytics Unavailable</Text>
+          <Text style={styles.errorTitle}>{translate("ui.lit.k033")}</Text>
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
@@ -289,7 +289,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                   </Text>
                 </View>
                 <View style={styles.onboardingOpportunityPill}>
-                  <Text style={styles.opportunityText}>Vendor Recruitment</Text>
+                  <Text style={styles.opportunityText}>{translate("ui.lit.k309")}</Text>
                 </View>
               </View>
 
@@ -299,7 +299,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
                     <View style={styles.gapTop}>
                       <Text style={styles.gapNeighborhood}>{gap.ward_name || 'Unknown'}</Text>
                       <View style={styles.demandPill}>
-                        <Text style={styles.demandScoreText}>{gap.count} misses</Text>
+                        <Text style={styles.demandScoreText}>{gap.count}{' '}{translate("ui.lit.k338")}</Text>
                       </View>
                     </View>
                     <Text style={styles.gapDish}>

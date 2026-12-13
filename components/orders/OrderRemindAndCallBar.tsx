@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,7 +28,7 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
   const { t } = useLanguage();
   const { colors } = useTheme();
   const { showToast } = useToast();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [sendingRemind, setSendingRemind] = useState(false);
 

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -41,7 +42,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
 }) => {
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const handleCodeInput = (val: string) => {
     const digits = val.replace(/[^0-9]/g, '').slice(0, 6);

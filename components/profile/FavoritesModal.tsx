@@ -20,6 +20,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface FavoriteRestaurant {
   id: string;
   name: string;
@@ -69,7 +70,7 @@ export const FavoritesModal: React.FC<FavoritesModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>Saved Favorites ({favoriteRestaurants.length})</Text>
+            <Text style={styles.title}>{translate("ui.lit.k265")}{favoriteRestaurants.length})</Text>
             <TouchableOpacity accessibilityLabel="Close"
               onPress={onClose}
               style={styles.closeBtn}
@@ -102,12 +103,12 @@ export const FavoritesModal: React.FC<FavoritesModalProps> = ({
                     activeOpacity={0.7}
                   >
                     <View style={styles.emojiCircle}>
-                      <Text style={styles.emoji}>{r.emoji || '🍲'}</Text>
+                      <Ionicons name="restaurant-outline" size={24} color={colors.primary} />
                     </View>
                     <View style={styles.textCol}>
                       <Text style={styles.restaurantName}>{r.name}</Text>
                       <Text style={styles.subText}>{r.cuisine} • {r.address}</Text>
-                      <Text style={styles.ratingText}>★ {r.rating ?? '—'} ({r.reviews ?? r.reviewsCount ?? 0} reviews)</Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><Ionicons name="star" size={13} color={colors.warning} /><Text style={styles.ratingText}>{r.rating ?? "—"} ({r.reviews ?? r.reviewsCount ?? 0})</Text></View>
                     </View>
                   </TouchableOpacity>
 

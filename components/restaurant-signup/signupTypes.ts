@@ -79,11 +79,11 @@ export const BUSINESS_TYPE_OPTIONS: {
     | 'signupTypeBakery';
   icon: string;
 }[] = [
-  { id: 'MAMA_LISHE', labelKey: 'signupTypeMamaLishe', icon: '🍲' },
-  { id: 'RESTAURANT', labelKey: 'signupTypeRestaurant', icon: '🍽️' },
-  { id: 'CAFE', labelKey: 'signupTypeCafe', icon: '☕' },
-  { id: 'FAST_FOOD', labelKey: 'signupTypeFastFood', icon: '🍔' },
-  { id: 'BAKERY', labelKey: 'signupTypeBakery', icon: '🥐' },
+  { id: 'MAMA_LISHE', labelKey: 'signupTypeMamaLishe', icon: 'flame-outline' },
+  { id: 'RESTAURANT', labelKey: 'signupTypeRestaurant', icon: 'restaurant-outline' },
+  { id: 'CAFE', labelKey: 'signupTypeCafe', icon: 'cafe-outline' },
+  { id: 'FAST_FOOD', labelKey: 'signupTypeFastFood', icon: 'fast-food-outline' },
+  { id: 'BAKERY', labelKey: 'signupTypeBakery', icon: 'nutrition-outline' },
 ];
 
 export const CUISINE_PRESETS = [

@@ -26,6 +26,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 
+import { translate } from '../i18n/translate';
 export default function CompareScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -87,7 +88,7 @@ export default function CompareScreen() {
         >
           <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Dish Quality & Price Comparison</Text>
+        <Text style={styles.headerTitle}>{translate("ui.lit.k092")}</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -103,12 +104,8 @@ export default function CompareScreen() {
       ) : (
         <ScrollView style={styles.scrollContainer} contentContainerStyle={styles.scrollContent}>
           <View style={styles.introHeader}>
-            <Text style={styles.subtitle}>
-              Comparing {dishes.length} candidate options side-by-side:
-            </Text>
-            <Text style={styles.noteText}>
-              All prices and freshness timestamps verified directly with kitchen managers.
-            </Text>
+            <Text style={styles.subtitle}>{translate("ui.lit.k063")}{' '}{dishes.length}{' '}{translate("ui.lit.k328")}</Text>
+            <Text style={styles.noteText}>{translate("ui.lit.k030")}</Text>
           </View>
 
           {/* Horizontal Comparison Columns */}
@@ -151,15 +148,15 @@ export default function CompareScreen() {
                     {/* Best-in-Class Pill */}
                     {isBestPrice ? (
                       <View style={styles.bestPriceBadge}>
-                        <Text style={styles.bestBadgeText}>Best Price</Text>
+                        <Text style={styles.bestBadgeText}>{translate("ui.lit.k051")}</Text>
                       </View>
                     ) : isNearest ? (
                       <View style={styles.nearestBadge}>
-                        <Text style={styles.bestBadgeText}>Closest</Text>
+                        <Text style={styles.bestBadgeText}>{translate("ui.lit.k061")}</Text>
                       </View>
                     ) : isTopRated ? (
                       <View style={styles.topRatedBadge}>
-                        <Text style={styles.bestBadgeText}>Top Rated</Text>
+                        <Text style={styles.bestBadgeText}>{translate("ui.lit.k301")}</Text>
                       </View>
                     ) : null}
                   </View>
@@ -186,7 +183,7 @@ export default function CompareScreen() {
                   <View style={styles.metricsTable}>
                     {/* Price Row */}
                     <View style={styles.metricRow}>
-                      <Text style={styles.metricLabel}>Price</Text>
+                      <Text style={styles.metricLabel}>{translate("ui.lit.k224")}</Text>
                       <Text style={[styles.priceValue, isBestPrice && styles.priceValueHighlight]}>
                         {formatTzs(dish.priceTzs)}
                       </Text>
@@ -194,7 +191,7 @@ export default function CompareScreen() {
 
                     {/* Distance Row */}
                     <View style={styles.metricRow}>
-                      <Text style={styles.metricLabel}>Distance</Text>
+                      <Text style={styles.metricLabel}>{translate("ui.lit.k096")}</Text>
                       <Text style={[styles.metricValue, isNearest && styles.metricValueHighlight]}>
                         {formatDistance(dish.distanceKm)}
                       </Text>
@@ -202,23 +199,23 @@ export default function CompareScreen() {
 
                     {/* Rating Row */}
                     <View style={styles.metricRow}>
-                      <Text style={styles.metricLabel}>Rating</Text>
+                      <Text style={styles.metricLabel}>{translate("ui.lit.k236")}</Text>
                       <Text style={[styles.metricValue, isTopRated && styles.metricValueHighlight]}>
-                        ★ {dish.restaurantRating.toFixed(1)} ({dish.reviewCount})
+                        <Ionicons name="star" size={12} color={colors.warning} /> {dish.restaurantRating.toFixed(1)} ({dish.reviewCount})
                       </Text>
                     </View>
 
                     {/* Availability Row */}
                     <View style={styles.metricRow}>
-                      <Text style={styles.metricLabel}>Availability</Text>
+                      <Text style={styles.metricLabel}>{translate("ui.lit.k043")}</Text>
                       <Text style={[styles.metricValue, { color: dish.isAvailable ? colors.success : colors.error }]}>
-                        {dish.isAvailable ? '✓ In Stock' : 'Sold Out'}
+                        {dish.isAvailable ? translate('compare.inStock') : translate('compare.soldOut')}
                       </Text>
                     </View>
 
                     {/* Freshness Row */}
                     <View style={styles.metricRow}>
-                      <Text style={styles.metricLabel}>Freshness</Text>
+                      <Text style={styles.metricLabel}>{translate("ui.lit.k114")}</Text>
                       <FreshnessBadge tier={dish.freshnessTier} label={dish.freshnessLabel} size="sm" />
                     </View>
                   </View>
@@ -257,7 +254,7 @@ export default function CompareScreen() {
                       {isDishAddPending(dish.menuItemId)
                         ? 'Adding...'
                         : inCart
-                        ? `✓ In Order (${dishCartQuantity})`
+                        ? translate('compare.inOrder', undefined, { count: dishCartQuantity })
                         : '+ Add to Order'}
                     </Text>
                   </TouchableOpacity>
@@ -267,7 +264,7 @@ export default function CompareScreen() {
                     style={styles.viewRestBtn}
                     onPress={() => handleOpenRestaurant(dish)}
                   >
-                    <Text style={styles.viewRestBtnText}>View Full Menu →</Text>
+                    <Text style={styles.viewRestBtnText}>{translate("ui.lit.k316")}</Text>
                   </TouchableOpacity>
                 </View>
               );

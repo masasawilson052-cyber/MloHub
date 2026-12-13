@@ -1,3 +1,5 @@
+import { Ionicons } from '@expo/vector-icons';
+import { FontFamilies } from '../theme/fonts';
 import { pickLocalized } from '../i18n/translate';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
@@ -61,7 +63,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           />
         ) : (
           <View style={styles.emojiCircle}>
-            <Text style={styles.emoji}>{restaurant.emoji || '🍲'}</Text>
+            <Ionicons name="restaurant-outline" size={28} color={colors.primary} />
           </View>
         )}
 
@@ -72,7 +74,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
             <Text style={[styles.specialistTagText, isBasicSeller && { color: colors.success }]}>
               {isBasicSeller
                 ? (translate("customer.restaurant.basicSeller", language))
-                : (pickLocalized(language, (restaurant.specialistBadge || '👑 Verified'), (restaurant.specialistBadgeSw || '👑 Rasmi')))}
+                : (pickLocalized(language, (restaurant.specialistBadge || ' Verified'), (restaurant.specialistBadgeSw || ' Rasmi')))}
             </Text>
           </View>
 
@@ -103,7 +105,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           activeOpacity={0.8}
           accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         >
-          <Text style={styles.favHeart}>{isFavorite ? '❤️' : '🤍'}</Text>
+          <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={18} color={isFavorite ? colors.error : colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
@@ -119,7 +121,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           {restaurant.rating && restaurant.rating > 0 ? (
             <View style={styles.ratingBox}>
               <View style={styles.ratingPill}>
-                <Text style={styles.star}>★</Text>
+                <Ionicons name="star" size={13} color={colors.warning} />
                 <Text style={styles.ratingText}>{restaurant.rating.toFixed(1)}</Text>
               </View>
               {restaurant.reviews && restaurant.reviews > 0 ? (
@@ -290,7 +292,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: Typography.body.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
-    fontFamily: Platform.select({ ios: 'Georgia', default: 'serif' }),
+    fontFamily: FontFamilies.bold,
   },
   cuisine: {
     fontSize: Typography.caption.fontSize,

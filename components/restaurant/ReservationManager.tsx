@@ -110,14 +110,13 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
               {translate("restaurant.reservationManager.todaySTableCapacity", language)}
             </Text>
             <Text style={styles.capacitySub}>
-              {todayConfirmedCount} / {maxTablesCapacity} seats currently occupied/booked today
-            </Text>
+              {todayConfirmedCount} / {maxTablesCapacity}{' '}{translate("ui.lit.k343")}</Text>
           </View>
         </View>
 
         {isNearCapacity && (
           <View style={styles.busyPill}>
-            <Text style={styles.busyPillText}>Almost Full</Text>
+            <Text style={styles.busyPillText}>{translate("ui.lit.k032")}</Text>
           </View>
         )}
       </View>
@@ -175,8 +174,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                   <Text style={styles.customerName}>
                     {(res as any).customerName || 'Dine-in Guest'}
                   </Text>
-                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '700' }}>
-                    Ref: {res.reference || res.id}
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '700' }}>{translate("ui.lit.k237")}{' '}{res.reference || res.id}
                   </Text>
                 </View>
                 <View style={styles.headerRight}>
@@ -196,7 +194,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                 </View>
                 <View style={styles.detailItem}>
                   <Ionicons name="people-outline" size={15} color={colors.textMuted} />
-                  <Text style={styles.detailText}>{res.partySize} Guests</Text>
+                  <Text style={styles.detailText}>{res.partySize}{' '}{translate("ui.lit.k127")}</Text>
                 </View>
                 <View style={styles.detailItem}>
                   <Ionicons name="card-outline" size={15} color={colors.textMuted} />
@@ -211,20 +209,18 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
               </View>
 
               {res.areaPreference && res.areaPreference !== 'ANY' && (
-                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 4 }}>
-                  Area: {res.areaPreference}
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 4 }}>{translate("ui.lit.k039")}{' '}{res.areaPreference}
                 </Text>
               )}
 
               {res.tableName && (
-                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700', marginTop: 2 }}>
-                  Table: {res.tableName}
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700', marginTop: 2 }}>{translate("ui.lit.k288")}{' '}{res.tableName}
                 </Text>
               )}
 
               {(res.customerNote || (res as any).specialRequest) && (
                 <View style={styles.notesBox}>
-                  <Text style={styles.notesLabel}>Special Request:</Text>
+                  <Text style={styles.notesLabel}>{translate("ui.lit.k278")}</Text>
                   <Text style={styles.notesText}>{res.customerNote || (res as any).specialRequest}</Text>
                 </View>
               )}
@@ -241,7 +237,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                       style={{ borderColor: colors.danger }}
                     />
                     <Button
-                      title="Accept Booking ✓"
+                      title="Accept Booking "
                       onPress={() => onUpdateStatus(res.id, 'CONFIRMED')}
                       variant="primary"
                       size="sm"
@@ -258,7 +254,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                       size="sm"
                     />
                     <Button
-                      title="Mark Seated ✓"
+                      title="Mark Seated "
                       onPress={() => onUpdateStatus(res.id, 'SEATED')}
                       variant="secondary"
                       size="sm"
@@ -268,7 +264,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
 
                 {res.status === 'SEATED' && (
                   <Button
-                    title="Mark Completed ✓"
+                    title="Mark Completed "
                     onPress={() => onUpdateStatus(res.id, 'COMPLETED')}
                     variant="primary"
                     size="sm"

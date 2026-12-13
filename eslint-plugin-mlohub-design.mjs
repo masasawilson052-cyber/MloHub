@@ -1,15 +1,17 @@
 /**
- * Custom ESLint plugin enforcing Prompt P2-1 design foundation rules across
+ * Custom ESLint plugin enforcing design foundation rules across
  * app/, components/, and hooks/:
- *   1. mlohub-design/no-hex-color        — no hex colours outside theme/
- *   2. mlohub-design/no-numeric-fontsize — no numeric fontSize outside theme/
- *   3. mlohub-design/no-emoji-jsx        — no emoji characters in JSX text
- *   4. mlohub-design/no-language-ternary — no `language === 'sw'` ternaries (use t())
- *   5. mlohub-design/touchable-a11y      — touchables need accessibilityLabel or visible text
+ *   1. mlohub-design/no-hex-color          — no hex colours outside theme/
+ *   2. mlohub-design/no-numeric-fontsize   — no numeric fontSize outside theme/
+ *   3. mlohub-design/no-emoji-jsx          — no emoji or symbol characters (★ ✓ ✕ ○) anywhere in strings/JSX
+ *   4. mlohub-design/no-language-ternary   — no `language === 'sw'` ternaries (use t())
+ *   5. mlohub-design/touchable-a11y        — touchables need accessibilityLabel or visible text
+ *   6. mlohub-design/no-literal-jsx-text   — no literal letters inside JSXText (allow numbers/punctuation)
  */
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const EMOJI_RE = /\p{Extended_Pictographic}/u;
+const EMOJI_OR_SYMBOL_RE = /[★✓✕○]|\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+const LETTER_RE = /\p{L}/u;
 
 function hasVisibleTextChild(node) {
   if (!node || !Array.isArray(node.children)) return false;
@@ -28,7 +30,7 @@ function hasVisibleTextChild(node) {
 export default {
   meta: {
     name: 'eslint-plugin-mlohub-design',
-    version: '1.0.0',
+    version: '1.1.0',
   },
   rules: {
     'no-hex-color': {
@@ -76,12 +78,41 @@ export default {
     'no-emoji-jsx': {
       meta: { type: 'problem', schema: [] },
       create(context) {
+        function check(node, text) {
+          if (typeof text === 'string' && EMOJI_OR_SYMBOL_RE.test(text)) {
+            context.report({
+              node,
+              message:
+                'Emoji and symbol characters (★ ✓ ✕ ○) are forbidden in UI code. Use <Icon name="..." /> or Ionicons instead.',
+            });
+          }
+        }
         return {
           JSXText(node) {
-            if (typeof node.value === 'string' && EMOJI_RE.test(node.value)) {
+            check(node, node.value);
+          },
+          Literal(node) {
+            if (typeof node.value === 'string') check(node, node.value);
+          },
+          TemplateElement(node) {
+            check(node, node.value?.raw);
+          },
+        };
+      },
+    },
+
+    'no-literal-jsx-text': {
+      meta: { type: 'problem', schema: [] },
+      create(context) {
+        return {
+          JSXText(node) {
+            const parentType = node.parent?.type;
+            if (parentType !== 'JSXElement' && parentType !== 'JSXFragment') return;
+            const trimmed = (node.value || '').trim();
+            if (trimmed && LETTER_RE.test(trimmed)) {
               context.report({
                 node,
-                message: 'Emoji characters are forbidden in JSX text. Use <Icon name="..." /> from components/ui.',
+                message: `Hard-coded JSX text "${trimmed.slice(0, 48)}" is forbidden. Use t() or translate() with i18n keys instead.`,
               });
             }
           },
@@ -98,9 +129,11 @@ export default {
             if (test?.type !== 'BinaryExpression') return;
             if (test.operator !== '===' && test.operator !== '!==') return;
             const leftIsLang = test.left?.type === 'Identifier' && test.left.name === 'language';
-            const rightIsSw = test.right?.type === 'Literal' && (test.right.value === 'sw' || test.right.value === 'en');
+            const rightIsSw =
+              test.right?.type === 'Literal' && (test.right.value === 'sw' || test.right.value === 'en');
             const rightIsLang = test.right?.type === 'Identifier' && test.right.name === 'language';
-            const leftIsSw = test.left?.type === 'Literal' && (test.left.value === 'sw' || test.left.value === 'en');
+            const leftIsSw =
+              test.left?.type === 'Literal' && (test.left.value === 'sw' || test.left.value === 'en');
             if ((leftIsLang && rightIsSw) || (rightIsLang && leftIsSw)) {
               const cVal = node.consequent?.type === 'Literal' ? node.consequent.value : null;
               const aVal = node.alternate?.type === 'Literal' ? node.alternate.value : null;

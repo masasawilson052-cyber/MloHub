@@ -97,4 +97,9 @@ export const COMMON_EN: Record<string, string> = {
   "portal.orders.customerTotal": "Customer paid (incl. MloHub fee)",
   "portal.orders.showDetails": "Order details",
   "portal.orders.hideDetails": "Hide details",
+  "reservation.depositVerified": "Deposit of {amount} verified via {method}.",
+  "reservation.bookedSummary": "A table for {guests} guests at {restaurant} has been booked. Reference: {ref}",
+  "compare.inStock": "In stock",
+  "compare.soldOut": "Sold out",
+  "compare.inOrder": "In order ({count})",
 };

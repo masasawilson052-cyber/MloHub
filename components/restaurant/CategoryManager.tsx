@@ -80,9 +80,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
               <Text style={styles.modalTitle}>
                 {translate("restaurant.categoryManager.manageMenuCategories", language)}
               </Text>
-              <Text style={styles.modalSub}>
-                Organize your dishes into sections (e.g. Biryani, Grills, Drinks)
-              </Text>
+              <Text style={styles.modalSub}>{translate("ui.lit.k209")}</Text>
             </View>
             <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
@@ -98,7 +96,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
 
           {/* Add New Category Input Row */}
           <View style={styles.addCard}>
-            <Text style={styles.addCardTitle}>Create New Category</Text>
+            <Text style={styles.addCardTitle}>{translate("ui.lit.k067")}</Text>
             <View style={styles.addInputsRow}>
               <TextInput
                 style={[styles.textInput, { flex: 1 }]}
@@ -124,7 +122,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
           </View>
 
           {/* Existing Categories List */}
-          <Text style={styles.existingTitle}>Current Categories ({categories.length})</Text>
+          <Text style={styles.existingTitle}>{translate("ui.lit.k069")}{categories.length})</Text>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.catList}>
             {categories.map((cat, index) => (

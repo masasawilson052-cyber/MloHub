@@ -148,7 +148,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 onPress={() => toggleDietary(tag)}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.textInverse : colors.text }]}>
-                  {isSelected ? '✓ ' : ''}{tag}
+                  {isSelected ? ' ' : ''}{tag}
                 </Text>
               </TouchableOpacity>
             );
@@ -171,7 +171,7 @@ export const Step1DishPreferences: React.FC<Step1Props> = ({
                 onPress={() => toggleAllergen(alg)}
               >
                 <Text style={[formStyles.chipText, { color: isSelected ? colors.white : colors.text }]}>
-                  {isSelected ? '⚠️ ' : ''}{alg}
+                  {isSelected ? ' ' : ''}{alg}
                 </Text>
               </TouchableOpacity>
             );

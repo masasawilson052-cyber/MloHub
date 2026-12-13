@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import {
@@ -33,7 +34,7 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
   onClose,
 }) => {
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
   const { language } = useLanguage();
   const { isAuthenticated, logout } = useAuth();
   const { showToast } = useToast();

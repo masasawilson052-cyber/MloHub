@@ -152,7 +152,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           </TouchableOpacity>
 
           <Button
-            title={isVerifyingFull ? 'Verifying...' : 'Verify Menu Freshness ✓'}
+            title={isVerifyingFull ? 'Verifying...' : 'Verify Menu Freshness '}
             onPress={handleFullMenuVerify}
             loading={isVerifyingFull}
             variant="outline"
@@ -179,8 +179,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           style={[styles.catFilterChip, selectedCategory === 'ALL' && styles.catFilterChipActive]}
           onPress={() => setSelectedCategory('ALL')}
         >
-          <Text style={[styles.catFilterText, selectedCategory === 'ALL' && styles.catFilterTextActive]}>
-            All Dishes ({items.length})
+          <Text style={[styles.catFilterText, selectedCategory === 'ALL' && styles.catFilterTextActive]}>{translate("ui.lit.k029")}{items.length})
           </Text>
         </TouchableOpacity>
 
@@ -207,8 +206,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
         <View style={styles.bulkActionBar}>
           <View style={styles.bulkInfo}>
             <Text style={styles.bulkCountText}>
-              {selectedItemIds.length} dishes selected
-            </Text>
+              {selectedItemIds.length}{' '}{translate("ui.lit.k329")}</Text>
             <TouchableOpacity onPress={handleSelectAll}>
               <Text style={styles.bulkSelectAllText}>
                 {selectedItemIds.length === filteredItems.length ? 'Deselect All' : 'Select All'}
@@ -221,13 +219,13 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
               style={[styles.bulkBtn, { backgroundColor: colors.successSoft }]}
               onPress={() => handleBulkAvailability(true)}
             >
-              <Text style={[styles.bulkBtnText, { color: colors.success }]}>Mark Available</Text>
+              <Text style={[styles.bulkBtnText, { color: colors.success }]}>{translate("ui.lit.k171")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.bulkBtn, { backgroundColor: colors.dangerSoft }]}
               onPress={() => handleBulkAvailability(false)}
             >
-              <Text style={[styles.bulkBtnText, { color: colors.danger }]}>Mark Sold Out</Text>
+              <Text style={[styles.bulkBtnText, { color: colors.danger }]}>{translate("ui.lit.k173")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -280,7 +278,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                         </Text>
                       </View>
                       <FreshnessBadge tier={isFresh ? 'FRESH' : 'AGING'} />
-                      <Text style={styles.prepTimeText}> {dish.preparationMinutes}m</Text>
+                      <Text style={styles.prepTimeText}> {dish.preparationMinutes}{translate("ui.lit.k335")}</Text>
                     </View>
                   </View>
 
@@ -295,7 +293,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                       activeOpacity={0.8}
                     >
                       <Text style={[styles.availText, dish.isAvailable ? styles.availTextOn : styles.availTextOff]}>
-                        {dish.isAvailable ? 'Available ✓' : 'Sold Out ✕'}
+                        {dish.isAvailable ? 'Available ' : 'Sold Out '}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -309,7 +307,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                     activeOpacity={0.8}
                   >
                     <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
-                    <Text style={styles.verifyDishBtnText}>Verify Price Today</Text>
+                    <Text style={styles.verifyDishBtnText}>{translate("ui.lit.k313")}</Text>
                   </TouchableOpacity>
 
                   <View style={styles.rightCardActions}>
@@ -319,7 +317,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                       activeOpacity={0.8}
                     >
                       <Ionicons name="pencil-outline" size={15} color={colors.textSecondary} />
-                      <Text style={styles.editBtnText}>Edit</Text>
+                      <Text style={styles.editBtnText}>{translate("ui.lit.k099")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity accessibilityLabel="Action"

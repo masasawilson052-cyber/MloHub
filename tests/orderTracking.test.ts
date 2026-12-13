@@ -99,7 +99,8 @@ export async function runOrderTrackingTestSuite(): Promise<void> {
 
   // In restaurants.repository.ts, phone MUST be '' (never payout_phone_number fallback)
   const restRepoPath = path.resolve(__dirname, '..', 'repositories', 'restaurants.repository.ts');
-  const restRepoContent = fs.readFileSync(restRepoPath, 'utf8');
+  const restQueriesPath = path.resolve(__dirname, '..', 'repositories', 'restaurants', 'queries.repository.ts');
+  const restRepoContent = fs.readFileSync(restRepoPath, 'utf8') + '\n' + fs.readFileSync(restQueriesPath, 'utf8');
   assert(restRepoContent.includes("phone: '',"), 'Restaurants repository sets phone to empty string');
   assert(!restRepoContent.includes('phone: row.phone || row.payout_phone_number'), 'Restaurants repository removed payout_phone_number fallback');
 

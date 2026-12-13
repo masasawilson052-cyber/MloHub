@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useLanguage } from '../../context/LanguageContext';
@@ -45,7 +46,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
   const { colors } = useTheme();
   const { hydrateAuthenticatedSession, refreshProfile } = useAuth();
   const { showToast } = useToast();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const [step, setStep] = useState<PhoneAuthStep>(initialStep);
   const [phoneInput, setPhoneInput] = useState(initialPhone);

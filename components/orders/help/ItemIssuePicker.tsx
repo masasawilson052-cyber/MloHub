@@ -68,7 +68,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
                 {name}
               </Text>
               <Text style={[styles.itemSub, { color: colors.textSecondary }]}>
-                {formatTzs(unitPrice)} x {maxQty} ({translate("customer.itemIssuePicker.ordered", language)})
+                {formatTzs(unitPrice)}{' '}{translate("ui.lit.k349")}{' '}{maxQty} ({translate("customer.itemIssuePicker.ordered", language)})
               </Text>
             </View>
 

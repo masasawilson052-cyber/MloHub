@@ -150,7 +150,7 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
           },
           {
             label: translate("restaurant.restaurantHealth.customerRating", isSw ? 'sw' : 'en'),
-            val: report.avgRating ? `${report.avgRating} ★ (${report.publishedReviewsCount})` : '—',
+            val: report.avgRating ? `${report.avgRating} (${report.publishedReviewsCount})` : '—',
             fix: translate("restaurant.restaurantHealth.hotFoodCarefulPackaging", isSw ? 'sw' : 'en'),
           },
           {

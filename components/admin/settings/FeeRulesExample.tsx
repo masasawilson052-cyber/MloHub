@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -6,6 +7,7 @@ import { ThemeColors } from '../../../theme/palettes';
 import { Translations } from '../../../context/LanguageContext';
 import { formatTzs } from '../../../config/platformFees';
 
+import { translate } from '../../../i18n/translate';
 export interface FeeRulesExampleProps {
   colors: ThemeColors;
   t: (key: keyof Translations) => string;
@@ -23,7 +25,7 @@ export const FeeRulesExample: React.FC<FeeRulesExampleProps> = ({
   commission,
   restaurantPayout,
 }) => {
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={[styles.exampleCard, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}>
@@ -33,9 +35,7 @@ export const FeeRulesExample: React.FC<FeeRulesExampleProps> = ({
           {t('feeRulesLiveExampleTitle')}
         </Text>
       </View>
-      <Text style={[styles.fieldHint, { color: colors.textMuted, marginBottom: 10 }]}>
-        Sample order calculation for a delivery order:
-      </Text>
+      <Text style={[styles.fieldHint, { color: colors.textMuted, marginBottom: 10 }]}>{translate("ui.lit.k262")}</Text>
 
       <View style={styles.exampleRow}>
         <Text style={[styles.exampleLabel, { color: colors.textSecondary }]}>{t('feeRulesExampleSubtotal')}:</Text>

@@ -11,6 +11,7 @@ import { Badge } from '../ui/Badge';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export interface ProfileHeaderProps {
   fullName: string;
   email: string;
@@ -69,7 +70,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Sign in"
             >
-              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>Ingia</Text>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.primary }}>{translate("ui.lit.k142")}</Text>
             </TouchableOpacity>
           ) : null
         ) : (

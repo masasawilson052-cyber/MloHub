@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 /**
@@ -23,6 +24,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 interface TrustExplanationModalProps {
   visible: boolean;
   onClose: () => void;
@@ -63,7 +65,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerTitleRow}>
               <Text style={styles.shieldIcon}></Text>
-              <Text style={styles.headerTitle}>Why You Can Trust This</Text>
+              <Text style={styles.headerTitle}>{translate("ui.lit.k322")}</Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -71,7 +73,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Close trust explanation"
             >
-              <Text style={styles.closeBtn}>✕</Text>
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -79,7 +81,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
             {/* Dish Trust Section */}
             {dishAssessment ? (
               <View style={styles.sectionCard}>
-                <Text style={styles.sectionCategory}>DISH PRICE & FRESHNESS</Text>
+                <Text style={styles.sectionCategory}>{translate("ui.lit.k075")}</Text>
                 <View style={styles.badgeRow}>
                   <View
                     style={[
@@ -125,7 +127,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
             {/* Restaurant Trust Section */}
             {restaurantAssessment ? (
               <View style={styles.sectionCard}>
-                <Text style={styles.sectionCategory}>RESTAURANT RELIABILITY</Text>
+                <Text style={styles.sectionCategory}>{translate("ui.lit.k234")}</Text>
                 <View style={styles.badgeRow}>
                   <View
                     style={[
@@ -153,7 +155,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Identity & Legal */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>Legal Registration:</Text>
+                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k161")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.identity}
                   </Text>
@@ -161,7 +163,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Order Fulfillment */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>Fulfillment Record:</Text>
+                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k117")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.fulfillment}
                   </Text>
@@ -169,7 +171,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
                 {/* Report Health */}
                 <View style={styles.dimensionRow}>
-                  <Text style={styles.dimensionLabel}>Price Complaints:</Text>
+                  <Text style={styles.dimensionLabel}>{translate("ui.lit.k225")}</Text>
                   <Text style={styles.dimensionValue}>
                     {restaurantAssessment.explanations.reportHealth}
                   </Text>
@@ -179,12 +181,8 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
 
             {/* Transparency Guarantee Banner */}
             <View style={styles.guaranteeBox}>
-              <Text style={styles.guaranteeTitle}> Our Verification Standards</Text>
-              <Text style={styles.guaranteeBody}>
-                Prices on MloHub are audited regularly with physical menus and kitchen staff.
-                If you encounter a price difference or an unavailable dish, report it below to help
-                the community and earn verification points.
-              </Text>
+              <Text style={styles.guaranteeTitle}>{' '}{translate("ui.lit.k210")}</Text>
+              <Text style={styles.guaranteeBody}>{translate("ui.lit.k226")}</Text>
             </View>
 
             {/* Action Buttons */}
@@ -198,7 +196,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Report a price or menu discrepancy"
               >
-                <Text style={styles.reportBtnText}> Report Price or Menu Error</Text>
+                <Text style={styles.reportBtnText}>{' '}{translate("ui.lit.k244")}</Text>
               </TouchableOpacity>
             ) : null}
           </ScrollView>

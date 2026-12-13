@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
+import { translate } from '../../i18n/translate';
 export const AdminPreviewBanner: React.FC = () => {
   const { isAdminPreview, exitPreview } = useAdminPreview();
   const { colors } = useTheme();
@@ -30,11 +31,8 @@ export const AdminPreviewBanner: React.FC = () => {
       <View style={styles.contentRow}>
         <View style={styles.labelGroup}>
           <Ionicons name="eye-outline" size={18} color={colors.primary} />
-          <Text style={[styles.bannerText, { color: colors.textPrimary }]}>
-            Admin Preview Mode{' '}
-            <Text style={[styles.subText, { color: colors.textSecondary }]}>
-              (Customer View)
-            </Text>
+          <Text style={[styles.bannerText, { color: colors.textPrimary }]}>{translate("ui.lit.k024")}{' '}
+            <Text style={[styles.subText, { color: colors.textSecondary }]}>{translate("ui.lit.k006")}</Text>
           </Text>
         </View>
 
@@ -50,9 +48,7 @@ export const AdminPreviewBanner: React.FC = () => {
             color={colors.onPrimary}
             style={{ marginRight: 4 }}
           />
-          <Text style={[styles.returnButtonText, { color: colors.onPrimary }]}>
-            Return to Admin
-          </Text>
+          <Text style={[styles.returnButtonText, { color: colors.onPrimary }]}>{translate("ui.lit.k253")}</Text>
         </TouchableOpacity>
       </View>
     </View>

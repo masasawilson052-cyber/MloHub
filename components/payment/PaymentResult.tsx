@@ -12,6 +12,7 @@ import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
 import { ClassifiedPaymentFailure } from '../payments/paymentFlow';
 import { PaymentFailureSheet } from '../payments/PaymentFailureSheet';
 
+import { translate } from '../../i18n/translate';
 export interface PaymentResultProps {
   colors: ThemeColors;
   status: 'SUCCESS' | 'FAILED' | 'EXPIRED';
@@ -55,8 +56,7 @@ export const PaymentResult: React.FC<PaymentResultProps> = ({
         <View style={[styles.receiptBox, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}>
           <View style={styles.receiptRow}>
             <Text style={styles.receiptLabel}>{t('paymentReceiptAmount')}</Text>
-            <Text style={[styles.receiptVal, { color: colors.success, fontWeight: '800' }]}>
-              TZS {verifiedPayment.amountTzs.toLocaleString()}
+            <Text style={[styles.receiptVal, { color: colors.success, fontWeight: '800' }]}>{translate("ui.lit.k287")}{' '}{verifiedPayment.amountTzs.toLocaleString()}
             </Text>
           </View>
           <View style={styles.receiptRow}>

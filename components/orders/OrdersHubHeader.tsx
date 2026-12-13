@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -17,7 +18,7 @@ export const OrdersHubHeader: React.FC<OrdersHubHeaderProps> = ({ activeSection 
   const router = useRouter();
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const styles = useThemedStyles(createStyles);
 
   const items: Array<{ key: OrdersHubSection; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }> = [
     { key: 'orders', label: t('ordersSegmentOrders'), icon: 'receipt-outline', route: '/(tabs)/orders' },
