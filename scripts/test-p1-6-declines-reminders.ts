@@ -94,7 +94,7 @@ async function main() {
     const { error: insErr1 } = await admin.from('orders').insert({
       id: declineOrderId,
       order_number: `P16D${suffix}`,
-      customer_id: custId,
+      user_id: custId,
       restaurant_id: 'demo_rest_sinza',
       branch_id: branch?.id || null,
       status: 'PENDING',
@@ -133,11 +133,11 @@ async function main() {
 
     const { data: outboxRow } = await admin
       .from('notification_event_outbox')
-      .select('event_type, body, data')
-      .eq('dedupe_key', `order_rejected:${declineOrderId}`)
+      .select('event_type, payload')
+      .eq('idempotency_key', `order_rejected:${declineOrderId}`)
       .maybeSingle();
     assert(
-      outboxRow?.event_type === 'ORDER_REJECTED' && String(outboxRow?.body || '').includes('chakula kimeisha'),
+      outboxRow?.event_type === 'ORDER_REJECTED' && String((outboxRow?.payload as any)?.body || '').includes('chakula kimeisha'),
       'ORDER_REJECTED outbox notification uses coded Swahili reason (chakula kimeisha)',
       JSON.stringify(outboxRow)
     );
@@ -148,7 +148,7 @@ async function main() {
     const { error: insErr2 } = await admin.from('orders').insert({
       id: remindOrderId,
       order_number: `P16R${suffix}`,
-      customer_id: custId,
+      user_id: custId,
       restaurant_id: 'demo_rest_sinza',
       branch_id: branch?.id || null,
       status: 'PENDING',
@@ -207,13 +207,13 @@ async function main() {
 
     const { data: replyNotif } = await admin
       .from('notification_event_outbox')
-      .select('event_type, body')
-      .eq('recipient_user_id', custId)
+      .select('event_type, payload')
+      .eq('aggregate_id', remindOrderId)
       .eq('event_type', 'ORDER_REMINDER_REPLY')
       .limit(1)
       .maybeSingle();
     assert(
-      replyNotif?.body === 'Inapikwa, kama dakika 5',
+      (replyNotif?.payload as any)?.body === 'Inapikwa, kama dakika 5',
       'Customer receives quick reply notification in Swahili ("Inapikwa, kama dakika 5")',
       JSON.stringify(replyNotif)
     );
