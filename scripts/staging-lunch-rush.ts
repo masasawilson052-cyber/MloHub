@@ -144,10 +144,10 @@ async function main() {
         }),
       });
       const createPayJson: any = await createPayRes.json().catch(() => ({}));
-      if (!createPayRes.ok || !createPayJson?.payment?.id) {
+      const paymentId = String(createPayJson?.paymentId || createPayJson?.payment?.id || '');
+      if (!createPayRes.ok || !paymentId) {
         throw new Error(`create-payment HTTP ${createPayRes.status}: ${JSON.stringify(createPayJson).slice(0, 160)}`);
       }
-      const paymentId = String(createPayJson.payment.id);
 
       const payRes = await fetch(`${supabaseUrl}/functions/v1/staging-test-payment`, {
         method: 'POST',
