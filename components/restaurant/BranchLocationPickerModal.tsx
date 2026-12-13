@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, Modal, ScrollView, TextInput, TouchableOpacity, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
@@ -37,7 +38,7 @@ export const BranchLocationPickerModal: React.FC<BranchLocationPickerModalProps>
   const input=(label:string,value:string,update:(value:string)=>void)=><View key={label} style={{gap:4}}><Text style={{color:colors.textPrimary}}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={v=>{update(v);setConfirmed(false);}} style={{padding:12,borderWidth:1,borderColor:colors.border,borderRadius:8,color:colors.textPrimary}} /></View>;
   const button=(label:string,action:()=>void,disabled=false)=><TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={action} style={{padding:14,backgroundColor:colors.primary,borderRadius:8,opacity:disabled?0.5:1}}><Text style={{color:colors.onPrimary}}>{label}</Text></TouchableOpacity>;
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}><ScrollView contentContainerStyle={{padding:24,gap:16,backgroundColor:colors.card,flexGrow:1}}>
-    <Text style={{fontSize:22,fontWeight:'700',color:colors.textPrimary}}>{translate("restaurant.branchLocationPicker.exactBranchLocation", language)}</Text>
+    <Text style={{fontSize:Typography.title.fontSize,fontWeight:'700',color:colors.textPrimary}}>{translate("restaurant.branchLocationPicker.exactBranchLocation", language)}</Text>
     <Text style={{color:colors.textSecondary}}>Use GPS while at the storefront, or enter its exact coordinates and address. Open the map to check the pin, then confirm it identifies the customer entrance.</Text>
     {button(busy?'Locating…':'Use current GPS location',()=>{void locate();},busy)}
     {input('Latitude (-90 to 90)',latitude,setLatitude)}{input('Longitude (-180 to 180)',longitude,setLongitude)}

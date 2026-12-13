@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -43,7 +44,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     langToggleText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -51,12 +52,12 @@ export const createSignupStyles = (colors: ThemeColors) =>
       gap: 4,
     },
     headerTitle: {
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     headerSub: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       lineHeight: 19,
     },
@@ -79,12 +80,12 @@ export const createSignupStyles = (colors: ThemeColors) =>
       borderRadius: Radii.full,
     },
     progressLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
     savedBadge: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.success,
     },
@@ -97,12 +98,12 @@ export const createSignupStyles = (colors: ThemeColors) =>
       gap: Spacing.xs,
     },
     bannerTitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     bannerSub: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       lineHeight: 18,
     },
@@ -116,12 +117,12 @@ export const createSignupStyles = (colors: ThemeColors) =>
       ...Shadows.sm,
     },
     stepTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     stepSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       lineHeight: 19,
     },
@@ -129,7 +130,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     label: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -141,7 +142,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       backgroundColor: colors.surface,
       paddingHorizontal: 14,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       color: colors.textPrimary,
     },
     inputError: {
@@ -149,12 +150,12 @@ export const createSignupStyles = (colors: ThemeColors) =>
       borderWidth: 1.5,
     },
     errorText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.danger,
     },
     helperText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       lineHeight: 17,
     },
@@ -179,7 +180,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
     },
     chipText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -199,7 +200,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       paddingVertical: 12,
     },
     primaryBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },
@@ -217,7 +218,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       paddingVertical: 10,
     },
     secondaryBtnText: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -237,7 +238,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       borderRadius: Radii.full,
     },
     verifiedPillText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.success,
     },
@@ -250,7 +251,7 @@ export const createSignupStyles = (colors: ThemeColors) =>
       gap: 6,
     },
     warningText: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       lineHeight: 18,
@@ -275,19 +276,19 @@ export const createSignupStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     reviewLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
       textTransform: 'uppercase',
     },
     reviewValue: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       lineHeight: 20,
     },
     editLink: {
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
@@ -119,7 +120,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
               <Ionicons name="ban-outline" size={20} color={colors.danger} />
               <Text style={styles.title}>{translate("restaurant.kitchenSoldOut.soldOutToday", isSw ? 'sw' : 'en')}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -208,7 +209,7 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     title: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
@@ -221,7 +222,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     subtitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.md,
       lineHeight: 18,
@@ -233,7 +234,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     errorText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.danger,
       fontWeight: '600',
     },
@@ -261,12 +262,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     rowText: { flex: 1 },
     itemName: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     itemStatus: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },

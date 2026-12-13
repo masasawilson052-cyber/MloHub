@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -89,7 +91,7 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
                 accessibilityLabel={translate("restaurant.startShiftOverlay.startShift", isSw ? 'sw' : 'en')}
                 testID="start-shift-button"
               >
-                <Ionicons name="play-circle" size={24} color="#FFFFFF" />
+                <Ionicons name="play-circle" size={24} color={colors.white} />
                 <Text style={styles.primaryBtnText}>{translate("restaurant.startShiftOverlay.startShift", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             </>
@@ -110,7 +112,7 @@ export const StartShiftOverlay: React.FC<StartShiftOverlayProps> = ({
                 accessibilityLabel={translate("restaurant.startShiftOverlay.yesIHeardIt", isSw ? 'sw' : 'en')}
                 testID="confirm-shift-sound-button"
               >
-                <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
+                <Ionicons name="checkmark-circle" size={22} color={colors.white} />
                 <Text style={styles.primaryBtnText}>
                   {translate("restaurant.startShiftOverlay.yesIHeardIt", isSw ? 'sw' : 'en')}
                 </Text>
@@ -165,19 +167,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   eyebrow: {
-    fontSize: 12.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     textAlign: 'center',
   },
   title: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     lineHeight: 20,
     textAlign: 'center',
   },
@@ -194,7 +196,7 @@ const styles = StyleSheet.create({
   },
   checkText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
   },
   primaryBtn: {
@@ -209,8 +211,8 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 17,
+    color: Colors.white,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
   },
   secondaryBtn: {
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   secondaryBtnText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { formatDateOnly, formatDateTime } from '../../utils/format';
 import React, { useState } from 'react';
 import {
@@ -28,8 +29,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { DisputeEvidenceModal } from './earnings/DisputeEvidenceModal';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface RefundsDisputesPanelProps {
   refunds: RefundRequest[];
   disputes: FinancialDispute[];
@@ -43,9 +42,8 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
   onRefresh,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [activeTab, setActiveTab] = useState<'REFUNDS' | 'DISPUTES'>('REFUNDS');
   const [selectedDispute, setSelectedDispute] = useState<FinancialDispute | null>(null);
@@ -355,5 +353,3 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
     </View>
   );
 };
-
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,8 +15,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './overview/dashboardStyles';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export interface DashboardMetrics {
   ordersTodayCount?: number;
@@ -60,9 +59,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   isOrdersPaused = false,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -86,7 +84,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       <View style={styles.greetingCard}>
         <View style={styles.greetingLeft}>
           <Text style={styles.greetingTitle}>
-            {getGreeting()}, <Text style={styles.greetingName}>{restaurantName}</Text> 👋
+            {getGreeting()}, <Text style={styles.greetingName}>{restaurantName}</Text> 
           </Text>
           <Text style={styles.greetingSubtitle}>
             {translate("restaurant.dashboardOver.liveOperationalSummaryIncoming", language)}
@@ -346,5 +344,3 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     </ScrollView>
   );
 };
-
-let styles = createStyles(lightColors);

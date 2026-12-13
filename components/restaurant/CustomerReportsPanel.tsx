@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { formatDateOnly } from '../../utils/format';
 import React from 'react';
 import {
@@ -18,8 +19,6 @@ import { Button } from '../ui/Button';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface CustomerReportItem {
   id: string;
@@ -44,7 +43,8 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
   onFixDish,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const getReasonLabel = (reason: CustomerReportItem['reason']) => {
     switch (reason) {
       case 'WRONG_PRICE':
@@ -85,7 +85,7 @@ export const CustomerReportsPanel: React.FC<CustomerReportsPanelProps> = ({
             <View key={rep.id} style={styles.reportCard}>
               <View style={styles.cardHeader}>
                 <View style={styles.reasonRow}>
-                  <Ionicons name="alert-circle" size={18} color="#DC2626" />
+                  <Ionicons name="alert-circle" size={18} color={colors.error} />
                   <Text style={styles.reasonText}>{getReasonLabel(rep.reason)}</Text>
                 </View>
 
@@ -188,7 +188,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   statusText: {
     ...Typography.Caption,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
@@ -207,7 +207,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   dateText: {
     ...Typography.Caption,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     marginBottom: 8,
   },
   footerRow: {
@@ -219,4 +219,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingTop: Spacing.xs,
   },
 });
-let styles = createStyles(lightColors);

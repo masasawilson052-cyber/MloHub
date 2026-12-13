@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -46,7 +48,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
             <Text style={[styles.title, { color: colors.textPrimary }]}>
               {translate("restaurant.kitchenDelay.delayOrder", isSw ? 'sw' : 'en', { v0: order.orderNumber })}
             </Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn} accessibilityRole="button">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -59,7 +61,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
             {DELAY_OPTIONS.map((mins) => (
               <TouchableOpacity
                 key={mins}
-                style={[styles.optBtn, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}
+                style={[styles.optBtn, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}
                 onPress={() => void handlePick(mins)}
                 disabled={submittingMin !== null}
                 accessibilityRole="button"
@@ -67,7 +69,7 @@ export const KitchenDelaySheet: React.FC<KitchenDelaySheetProps> = ({
                 testID={`delay-option-${mins}`}
               >
                 {submittingMin === mins ? (
-                  <ActivityIndicator color="#92400E" />
+                  <ActivityIndicator color={colors.warning} />
                 ) : (
                   <Text style={styles.optText}>
                     {translate("restaurant.kitchenDelay.min", isSw ? 'sw' : 'en', { v0: mins })}
@@ -115,7 +117,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: 21,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
   },
   closeBtn: {
@@ -125,7 +127,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subtitle: {
-    fontSize: 14.5,
+    fontSize: Typography.body.fontSize,
     lineHeight: 21,
   },
   optionsRow: {
@@ -141,8 +143,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   optText: {
-    color: '#92400E',
-    fontSize: 18,
+    color: Colors.warning,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '900',
   },
   cancelBtn: {
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelText: {
-    fontSize: 15.5,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
 });

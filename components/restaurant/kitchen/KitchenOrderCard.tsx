@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -56,8 +57,8 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
   const timer = getHonestKitchenTimer(order, currentTime);
   const isLate = timer.category === 'LATE';
   const isAttention = timer.category === 'ATTENTION';
-  const timerColor = isLate ? colors.danger : isAttention ? '#B45309' : colors.success;
-  const timerBg = isLate ? colors.dangerSoft : isAttention ? '#FEF3C7' : colors.successSoft;
+  const timerColor = isLate ? colors.danger : isAttention ? colors.warning : colors.success;
+  const timerBg = isLate ? colors.dangerSoft : isAttention ? colors.warningSoft : colors.successSoft;
 
   const readyLockRemaining = getReadyUnlockRemainingSeconds(order.acceptedAt, currentTime);
   const isReadyLocked = order.status === 'PREPARING' && readyLockRemaining > 0;
@@ -131,21 +132,21 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
                   </Text>
                 );
               })}
-              {item.specialNotes ? <Text style={[styles.itemNote, { color: '#B45309' }]}>! {item.specialNotes}</Text> : null}
+              {item.specialNotes ? <Text style={[styles.itemNote, { color: colors.warning }]}>! {item.specialNotes}</Text> : null}
             </View>
           );
         })}
       </View>
 
       {order.specialInstructions ? (
-        <View style={[styles.notesBox, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}>
-          <Ionicons name="warning-outline" size={18} color="#92400E" />
+        <View style={[styles.notesBox, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}>
+          <Ionicons name="warning-outline" size={18} color={colors.warning} />
           <Text style={styles.notesText}>{order.specialInstructions}</Text>
         </View>
       ) : null}
 
       {order.delayedAt && order.delayMinutes ? (
-        <Text style={[styles.delayedTag, { color: '#B45309' }]}>
+        <Text style={[styles.delayedTag, { color: colors.warning }]}>
           {translate("restaurant.kitchenOrder.delayedMCustomerNotified", isSw ? 'sw' : 'en', { v0: order.delayMinutes })}
         </Text>
       ) : null}
@@ -154,7 +155,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
         <View style={{ backgroundColor: colors.warningSoft, borderRadius: 8, padding: 8, gap: 6, marginBottom: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="notifications" size={16} color={colors.warning} />
-            <Text style={{ fontWeight: '700', fontSize: 13, color: colors.text }}>
+            <Text style={{ fontWeight: '700', fontSize: Typography.bodySmall.fontSize, color: colors.text }}>
               {t('kitchenRemindedBadge').replace('{count}', String(order.reminderCount))}
             </Text>
           </View>
@@ -180,7 +181,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
                   disabled={Boolean(replyingCode)}
                   onPress={() => handleQuickReply(code)}
                 >
-                  <Text style={{ fontSize: 11, fontWeight: '600', color: colors.text }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '600', color: colors.text }}>
                     {t(labelKey)}
                   </Text>
                 </TouchableOpacity>
@@ -204,14 +205,14 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
 
         {canDelay && (
           <TouchableOpacity
-            style={[styles.utilBtn, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}
+            style={[styles.utilBtn, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}
             onPress={() => onRequestDelay?.(order)}
             accessibilityRole="button"
             accessibilityLabel={translate("restaurant.kitchenOrder.delayOrder", isSw ? 'sw' : 'en')}
             testID={`kitchen-delay-${order.id}`}
           >
-            <Ionicons name="hourglass-outline" size={20} color="#92400E" />
-            <Text style={[styles.utilText, { color: '#92400E' }]}>{translate("restaurant.kitchenOrder.delay", isSw ? 'sw' : 'en')}</Text>
+            <Ionicons name="hourglass-outline" size={20} color={colors.warning} />
+            <Text style={[styles.utilText, { color: colors.warning }]}>{translate("restaurant.kitchenOrder.delay", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -236,7 +237,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
                 accessibilityRole="button"
                 testID={`kitchen-accept-${order.id}`}
               >
-                <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
+                <Ionicons name="checkmark-circle" size={22} color={colors.white} />
                 <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.accept", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             )}
@@ -250,7 +251,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             accessibilityRole="button"
             testID={`kitchen-start-${order.id}`}
           >
-            <Ionicons name="flame" size={22} color="#FFFFFF" />
+            <Ionicons name="flame" size={22} color={colors.white} />
             <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.startCooking", isSw ? 'sw' : 'en')}</Text>
           </TouchableOpacity>
         )}
@@ -273,7 +274,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             <Ionicons
               name={isReadyLocked ? 'lock-closed-outline' : 'bag-check'}
               size={22}
-              color={isReadyLocked ? colors.textSecondary : '#FFFFFF'}
+              color={isReadyLocked ? colors.textSecondary : colors.white}
             />
             <Text style={[styles.primaryText, isReadyLocked && { color: colors.textSecondary }]}>
               {isReadyLocked
@@ -290,7 +291,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
             accessibilityRole="button"
             testID={`kitchen-handoff-${order.id}`}
           >
-            <Ionicons name={order.fulfillmentType === 'Delivery' ? 'bicycle' : 'checkmark-done'} size={22} color="#FFFFFF" />
+            <Ionicons name={order.fulfillmentType === 'Delivery' ? 'bicycle' : 'checkmark-done'} size={22} color={colors.white} />
             <Text style={styles.primaryText}>
               {order.fulfillmentType === 'Delivery'
                 ? translate("restaurant.kitchenOrder.dispatchOrder", isSw ? 'sw' : 'en')

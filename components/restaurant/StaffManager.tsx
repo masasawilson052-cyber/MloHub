@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -24,8 +25,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './staff/staffStyles';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export interface StaffMember {
   id: string;
@@ -63,7 +62,8 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
   onDeactivateStaff,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { showToast } = useToast();
   const { t } = useLanguage();
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
@@ -212,7 +212,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Invite Team Member</Text>
-              <TouchableOpacity onPress={() => setInviteModalVisible(false)}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setInviteModalVisible(false)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -281,7 +281,7 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Update Role for {editingMember?.fullName}</Text>
-              <TouchableOpacity onPress={() => setEditingMember(null)}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setEditingMember(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -338,5 +338,3 @@ export const StaffManager: React.FC<StaffManagerProps> = ({
     </View>
   );
 };
-
-let styles = createStyles(lightColors);

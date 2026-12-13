@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import { StyleSheet } from 'react-native';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
@@ -16,7 +18,7 @@ export const kitchenBoardStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  mobileTabText: { fontSize: 15, fontWeight: '800' },
+  mobileTabText: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   column: { flex: 1, borderRadius: Radii.lg, borderWidth: 1, overflow: 'hidden' },
   colHeader: {
     flexDirection: 'row',
@@ -27,7 +29,7 @@ export const kitchenBoardStyles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   colDot: { width: 12, height: 12, borderRadius: 6 },
-  colTitle: { flex: 1, fontSize: 18, fontWeight: '900' },
+  colTitle: { flex: 1, fontSize: Typography.heading.fontSize, fontWeight: '900' },
   colBadge: {
     minWidth: 30,
     height: 30,
@@ -36,9 +38,9 @@ export const kitchenBoardStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  colBadgeText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
+  colBadgeText: { color: Colors.white, fontSize: Typography.body.fontSize, fontWeight: '900' },
   colList: { padding: Spacing.sm, gap: Spacing.sm, paddingBottom: 32 },
-  emptyCol: { textAlign: 'center', fontSize: 15, paddingVertical: 32, fontWeight: '600' },
+  emptyCol: { textAlign: 'center', fontSize: Typography.body.fontSize, paddingVertical: 32, fontWeight: '600' },
 });
 
 export const kitchenCardStyles = StyleSheet.create({
@@ -51,9 +53,9 @@ export const kitchenCardStyles = StyleSheet.create({
     gap: 8,
   },
   titleCluster: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  orderNumber: { fontSize: 22, fontWeight: '900' },
+  orderNumber: { fontSize: Typography.title.fontSize, fontWeight: '900' },
   typeBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.sm },
-  typeBadgeText: { fontSize: 13, fontWeight: '800' },
+  typeBadgeText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
   timerPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,7 +64,7 @@ export const kitchenCardStyles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: Radii.full,
   },
-  timerText: { fontSize: 15, fontWeight: '900' },
+  timerText: { fontSize: Typography.body.fontSize, fontWeight: '900' },
   itemsList: { gap: 10, paddingVertical: 4 },
   itemBlock: { gap: 4 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -74,10 +76,10 @@ export const kitchenCardStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  qtyText: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
-  itemName: { flex: 1, fontSize: 19, fontWeight: '800', lineHeight: 24 },
-  modText: { paddingLeft: 44, fontSize: 15, fontWeight: '700' },
-  itemNote: { paddingLeft: 44, fontSize: 15, fontWeight: '800', fontStyle: 'italic' },
+  qtyText: { color: Colors.white, fontSize: Typography.heading.fontSize, fontWeight: '900' },
+  itemName: { flex: 1, fontSize: Typography.heading.fontSize, fontWeight: '800', lineHeight: 24 },
+  modText: { paddingLeft: 44, fontSize: Typography.body.fontSize, fontWeight: '700' },
+  itemNote: { paddingLeft: 44, fontSize: Typography.body.fontSize, fontWeight: '800', fontStyle: 'italic' },
   notesBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -86,8 +88,8 @@ export const kitchenCardStyles = StyleSheet.create({
     borderRadius: Radii.md,
     borderWidth: 1.5,
   },
-  notesText: { flex: 1, color: '#78350F', fontSize: 15, fontWeight: '800' },
-  delayedTag: { fontSize: 13, fontWeight: '700' },
+  notesText: { flex: 1, color: Colors.textPrimary, fontSize: Typography.body.fontSize, fontWeight: '800' },
+  delayedTag: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700' },
   utilityRow: { flexDirection: 'row', gap: 8 },
   utilBtn: {
     flex: 1,
@@ -100,7 +102,7 @@ export const kitchenCardStyles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
   },
-  utilText: { fontSize: 15, fontWeight: '800' },
+  utilText: { fontSize: Typography.body.fontSize, fontWeight: '800' },
   footer: { marginTop: 2 },
   pendingActions: { flexDirection: 'row', gap: 8 },
   rejectBtn: {
@@ -112,7 +114,7 @@ export const kitchenCardStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
-  rejectText: { fontSize: 16, fontWeight: '900' },
+  rejectText: { fontSize: Typography.body.fontSize, fontWeight: '900' },
   primaryBtn: {
     minHeight: 58,
     borderRadius: Radii.md,
@@ -122,5 +124,5 @@ export const kitchenCardStyles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 16,
   },
-  primaryText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  primaryText: { color: Colors.white, fontSize: Typography.heading.fontSize, fontWeight: '900' },
 });

@@ -25,7 +25,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primary,
     },
     addDestBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.onPrimary,
     },
@@ -45,7 +45,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       marginTop: 4,
     },
     noDestSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       maxWidth: 420,
@@ -77,18 +77,18 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     destProviderName: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     destMaskedNumber: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       marginTop: 2,
     },
     destAccountName: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     destActions: {
@@ -104,7 +104,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       backgroundColor: colors.surface,
     },
     destActionText: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -123,22 +123,22 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     payoutId: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     payoutDestInfo: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
     payoutAmount: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     payoutDate: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     modalOverlay: {
@@ -168,7 +168,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     modalSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.md,
       lineHeight: 18,
@@ -192,7 +192,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     typeBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -200,7 +200,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       color: colors.primary,
     },
     inputLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       marginBottom: 4,
@@ -212,7 +212,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
       borderRadius: Radii.md,
       padding: Spacing.sm,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
       marginBottom: Spacing.xs,
     },
@@ -223,7 +223,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       marginTop: Spacing.sm,
     },
     checkboxLabel: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     modalActions: {
@@ -240,7 +240,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     cancelBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     confirmBtn: {
@@ -250,7 +250,7 @@ export const createEarningsPayoutStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primary,
     },
     confirmBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.onPrimary,
     },

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import {
   View,
@@ -16,8 +17,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface MenuModifierEditorProps {
   groups: MenuModifierGroup[];
   onChangeGroups: (groups: MenuModifierGroup[]) => void;
@@ -29,9 +28,8 @@ export const MenuModifierEditor: React.FC<MenuModifierEditorProps> = ({
   onChangeGroups,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const handleAddGroup = () => {
     const newGroup: MenuModifierGroup = {
@@ -463,7 +461,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
       paddingHorizontal: 10,
       paddingVertical: 8,
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     switchWrapper: {
@@ -527,7 +525,7 @@ const createStyles = (colors: ThemeColors) =>
       minWidth: 50,
     },
     optionMiniLabel: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       fontWeight: '600',
       marginBottom: 2,
@@ -539,7 +537,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
       paddingHorizontal: 8,
       paddingVertical: 6,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textPrimary,
     },
     removeOptionBtn: {
@@ -547,5 +545,3 @@ const createStyles = (colors: ThemeColors) =>
       paddingHorizontal: 4,
     },
   });
-
-let styles = createStyles(lightColors);

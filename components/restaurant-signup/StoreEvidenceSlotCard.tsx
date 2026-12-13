@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -70,7 +71,7 @@ export const StoreEvidenceSlotCard: React.FC<Props> = ({
               <Text
                 style={[
                   styles.verifiedPillText,
-                  { fontSize: 11, color: required ? colors.primary : colors.warning },
+                  { fontSize: Typography.caption.fontSize, color: required ? colors.primary : colors.warning },
                 ]}
               >
                 {badgeText}
@@ -117,7 +118,7 @@ export const StoreEvidenceSlotCard: React.FC<Props> = ({
             <Text
               style={[
                 styles.verifiedPillText,
-                { fontSize: 11, color: ev.status === 'REJECTED' ? colors.danger : colors.success },
+                { fontSize: Typography.caption.fontSize, color: ev.status === 'REJECTED' ? colors.danger : colors.success },
               ]}
             >
               {ev.status === 'ACCEPTED'
@@ -139,7 +140,7 @@ export const StoreEvidenceSlotCard: React.FC<Props> = ({
             <Text
               style={[
                 styles.verifiedPillText,
-                { fontSize: 11, color: ev.liveCapture ? colors.success : colors.warning },
+                { fontSize: Typography.caption.fontSize, color: ev.liveCapture ? colors.success : colors.warning },
               ]}
             >
               {ev.liveCapture ? t('signupEvidenceLiveBadge') : t('signupEvidenceNotLiveBadge')}

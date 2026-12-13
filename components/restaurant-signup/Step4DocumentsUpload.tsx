@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -159,7 +160,7 @@ export const Step4DocumentsUpload: React.FC<Props> = ({
                 <Ionicons name={spec.icon} size={20} color={colors.primary} />
                 <Text style={styles.label}>{t(spec.titleKey)}</Text>
               </View>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: statusColor }}>{statusLabel}</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: statusColor }}>{statusLabel}</Text>
             </View>
 
             <Text style={styles.helperText}>{t(spec.whereKey)}</Text>

@@ -34,7 +34,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   bigRatingText: {
     ...Typography.Display,
-    fontSize: 40,
+    fontSize: Typography.display.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -112,7 +112,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   verifiedTagText: {
     ...Typography.Caption,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     color: colors.primary,
     fontWeight: '600',
   },
@@ -129,7 +129,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   reviewDate: {
     ...Typography.Caption,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   responseBubble: {
     backgroundColor: colors.surfaceInteractive,
@@ -153,12 +153,12 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   responseDate: {
     ...Typography.Caption,
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   responseText: {
     ...Typography.Body,
     color: colors.textPrimary,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
   replySection: {
     marginTop: Spacing.sm,
@@ -187,7 +187,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.md,
     padding: Spacing.sm,
     ...Typography.Body,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     minHeight: 60,
     backgroundColor: colors.card,
   },

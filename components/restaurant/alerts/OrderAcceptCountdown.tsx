@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,7 +52,7 @@ export const OrderAcceptCountdown: React.FC<OrderAcceptCountdownProps> = ({
       <Ionicons
         name={isUrgent ? 'alarm' : 'time-outline'}
         size={15}
-        color={isUrgent ? '#FFFFFF' : '#9A3412'}
+        color={isUrgent ? Colors.white : Colors.textPrimary}
       />
       <Text style={[styles.text, isUrgent ? styles.textUrgent : styles.textNormal]}>
         {label}
@@ -70,23 +72,23 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   pillNormal: {
-    backgroundColor: '#FFEDD5',
+    backgroundColor: Colors.primaryMuted,
     borderWidth: 1,
-    borderColor: '#FB923C',
+    borderColor: Colors.border,
   },
   pillUrgent: {
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.error,
     borderWidth: 1,
-    borderColor: '#991B1B',
+    borderColor: Colors.error,
   },
   text: {
-    fontSize: 12.5,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   textNormal: {
-    color: '#9A3412',
+    color: Colors.textPrimary,
   },
   textUrgent: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
 });

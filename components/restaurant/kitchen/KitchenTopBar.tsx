@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,8 +51,8 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             style={[
               styles.busyBtn,
               {
-                backgroundColor: activeDelay === 10 ? '#F59E0B' : colors.surfaceInteractive,
-                borderColor: activeDelay === 10 ? '#D97706' : colors.border,
+                backgroundColor: activeDelay === 10 ? colors.warning : colors.surfaceInteractive,
+                borderColor: activeDelay === 10 ? colors.warning : colors.border,
               },
             ]}
             onPress={() => (activeDelay === 10 ? onDisableBusy() : onSetBusyDelay(10))}
@@ -62,12 +64,12 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             <Ionicons
               name="speedometer-outline"
               size={18}
-              color={activeDelay === 10 ? '#111827' : colors.textPrimary}
+              color={activeDelay === 10 ? colors.textPrimary : colors.textPrimary}
             />
             <Text
               style={[
                 styles.busyBtnText,
-                { color: activeDelay === 10 ? '#111827' : colors.textPrimary },
+                { color: activeDelay === 10 ? colors.textPrimary : colors.textPrimary },
               ]}
             >
               {translate("restaurant.kitchenTop.busy10", isSw ? 'sw' : 'en')}
@@ -78,8 +80,8 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             style={[
               styles.busyBtn,
               {
-                backgroundColor: activeDelay === 20 ? '#F59E0B' : colors.surfaceInteractive,
-                borderColor: activeDelay === 20 ? '#D97706' : colors.border,
+                backgroundColor: activeDelay === 20 ? colors.warning : colors.surfaceInteractive,
+                borderColor: activeDelay === 20 ? colors.warning : colors.border,
               },
             ]}
             onPress={() => (activeDelay === 20 ? onDisableBusy() : onSetBusyDelay(20))}
@@ -91,12 +93,12 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             <Ionicons
               name="flame-outline"
               size={18}
-              color={activeDelay === 20 ? '#111827' : colors.textPrimary}
+              color={activeDelay === 20 ? colors.textPrimary : colors.textPrimary}
             />
             <Text
               style={[
                 styles.busyBtnText,
-                { color: activeDelay === 20 ? '#111827' : colors.textPrimary },
+                { color: activeDelay === 20 ? colors.textPrimary : colors.textPrimary },
               ]}
             >
               {translate("restaurant.kitchenTop.busy20", isSw ? 'sw' : 'en')}
@@ -155,12 +157,12 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
             <Ionicons
               name={isFullscreen ? 'contract-outline' : 'expand-outline'}
               size={20}
-              color={isFullscreen ? '#FFFFFF' : colors.textPrimary}
+              color={isFullscreen ? colors.white : colors.textPrimary}
             />
             <Text
               style={[
                 styles.fsBtnText,
-                { color: isFullscreen ? '#FFFFFF' : colors.textPrimary },
+                { color: isFullscreen ? colors.white : colors.textPrimary },
               ]}
             >
               {isFullscreen
@@ -174,7 +176,7 @@ export const KitchenTopBar: React.FC<KitchenTopBarProps> = ({
       {isBusy && (
         <View style={styles.yellowBar} accessibilityRole="alert" testID="kitchen-busy-banner">
           <View style={styles.yellowLeft}>
-            <Ionicons name="warning" size={20} color="#78350F" />
+            <Ionicons name="warning" size={20} color={colors.textPrimary} />
             <Text style={styles.yellowText}>
               {translate("restaurant.kitchenTop.busyModeMin", isSw ? 'sw' : 'en', { v0: activeDelay, v1: remainingMin > 0 ? ` • inazima baada ya dak ${remainingMin}` : '', v2: remainingMin > 0 ? ` • auto-off in ${remainingMin}m` : '' })}
             </Text>
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   busyBtnText: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
   },
   rightControls: {
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
   },
   switchLabel: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
   fsBtn: {
@@ -259,13 +261,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   fsBtnText: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   yellowBar: {
-    backgroundColor: '#FEF08A',
+    backgroundColor: Colors.borderLight,
     borderBottomWidth: 2,
-    borderBottomColor: '#EAB308',
+    borderBottomColor: Colors.warning,
     paddingHorizontal: Spacing.md,
     paddingVertical: 10,
     flexDirection: 'row',
@@ -281,13 +283,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   yellowText: {
-    color: '#78350F',
-    fontSize: 15,
+    color: Colors.textPrimary,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
     flex: 1,
   },
   yellowOffBtn: {
-    backgroundColor: '#78350F',
+    backgroundColor: Colors.textPrimary,
     paddingHorizontal: 16,
     minHeight: 44,
     borderRadius: Radii.md,
@@ -295,12 +297,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   yellowOffText: {
-    color: '#FFFFFF',
-    fontSize: 14,
+    color: Colors.white,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   webPrintHint: {
-    fontSize: 11.5,
+    fontSize: Typography.caption.fontSize,
     paddingHorizontal: Spacing.md,
   },
 });

@@ -138,10 +138,10 @@ export const createSettingsStyles = (colors: ThemeColors) =>
     saveInfoBtnText: {
       color: colors.onPrimary,
       fontWeight: '700',
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
     },
     saveHoursBtn: {
-      backgroundColor: '#16a34a',
+      backgroundColor: colors.success,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -154,7 +154,7 @@ export const createSettingsStyles = (colors: ThemeColors) =>
     saveHoursBtnText: {
       color: colors.onPrimary,
       fontWeight: '700',
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
     branchList: {
       gap: 8,
@@ -184,7 +184,7 @@ export const createSettingsStyles = (colors: ThemeColors) =>
     },
     branchActiveText: {
       ...Typography.Caption,
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.primary,
       fontWeight: '700',
     },

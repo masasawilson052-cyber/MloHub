@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -180,16 +181,16 @@ export const Step3FastMenu: React.FC<Props> = ({
 
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
         {translate("restaurant.step3FastMenu.3FastMenuSetup", isSw ? 'sw' : 'en')}
       </Text>
-      <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
         {translate("restaurant.step3FastMenu.pickTanzanianStarterDishes", isSw ? 'sw' : 'en')}
       </Text>
 
       {/* Soft 60% Dish Photo Goal (non-blocking) */}
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.sm, borderWidth: 1, borderColor: colors.border, padding: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontSize: 12, color: colors.textSecondary, flex: 1 }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, flex: 1 }}>
           {translate("restaurant.step3FastMenu.softGoalAtLeast", isSw ? 'sw' : 'en', { v0: menuPhotoPercent, v1: existingMenuCount })}
         </Text>
         <Ionicons
@@ -211,7 +212,7 @@ export const Step3FastMenu: React.FC<Props> = ({
           ) : (
             <>
               <Ionicons name="scan-outline" size={18} color={colors.primary} />
-              <Text style={{ fontSize: 13, fontWeight: '800', color: colors.primary }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
                 {translate("restaurant.step3FastMenu.photoOfYourPaper", isSw ? 'sw' : 'en')}
               </Text>
             </>
@@ -229,7 +230,7 @@ export const Step3FastMenu: React.FC<Props> = ({
               style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: Radii.full, borderWidth: 1, borderColor: active ? colors.primary : colors.border, backgroundColor: active ? colors.primarySoft : colors.surface }}
               onPress={() => setGroup(g.id)}
             >
-              <Text style={{ fontSize: 12, fontWeight: '700', color: active ? colors.primary : colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: active ? colors.primary : colors.textSecondary }}>
                 {isSw ? g.labelSw : g.labelEn}
               </Text>
             </TouchableOpacity>
@@ -253,7 +254,7 @@ export const Step3FastMenu: React.FC<Props> = ({
               }}
               onPress={() => toggleTemplate(tpl)}
             >
-              <Text style={{ fontSize: 12, fontWeight: '700', color: picked ? colors.success : colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: picked ? colors.success : colors.textPrimary }}>
                 {picked ? '✓ ' : '+ '}
                 {isSw ? tpl.nameSw : tpl.nameEn}
               </Text>
@@ -262,7 +263,7 @@ export const Step3FastMenu: React.FC<Props> = ({
         })}
       </View>
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       <MenuDraftReviewList
         drafts={drafts}

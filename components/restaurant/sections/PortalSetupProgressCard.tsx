@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -52,7 +53,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
       </View>
       <View style={styles.setupChecklist}>
         <View style={styles.setupItem}>
-          <Ionicons name="checkmark-circle" size={18} color="#16a34a" />
+          <Ionicons name="checkmark-circle" size={18} color={colors.success} />
           <Text style={styles.setupItemTextDone}>
             {translate("restaurant.portalSetupProgress.applicationApprovedByPlatform", language)}
           </Text>
@@ -61,7 +62,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           <Ionicons
             name={hasActiveBranch ? 'checkmark-circle' : 'ellipse-outline'}
             size={18}
-            color={hasActiveBranch ? '#16a34a' : colors.textMuted}
+            color={hasActiveBranch ? colors.success : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasActiveBranch && styles.setupItemTextDone]}>
             {translate("restaurant.portalSetupProgress.addAtLeastOne", language)}
@@ -71,7 +72,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           <Ionicons
             name={hasConfiguredHours ? 'checkmark-circle' : 'ellipse-outline'}
             size={18}
-            color={hasConfiguredHours ? '#16a34a' : colors.textMuted}
+            color={hasConfiguredHours ? colors.success : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasConfiguredHours && styles.setupItemTextDone]}>
             {translate("restaurant.portalSetupProgress.configureBranchOperatingHours", language)}
@@ -81,7 +82,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           <Ionicons
             name={hasValidMenuItem ? 'checkmark-circle' : 'ellipse-outline'}
             size={18}
-            color={hasValidMenuItem ? '#16a34a' : colors.textMuted}
+            color={hasValidMenuItem ? colors.success : colors.textMuted}
           />
           <Text style={[styles.setupItemText, hasValidMenuItem && styles.setupItemTextDone]}>
             {translate("restaurant.portalSetupProgress.addAtLeastOne2", language)}
@@ -97,7 +98,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           <Ionicons
             name={activeRestaurant.isPublished ? 'checkmark-circle' : 'ellipse-outline'}
             size={18}
-            color={activeRestaurant.isPublished ? '#16a34a' : colors.textMuted}
+            color={activeRestaurant.isPublished ? colors.success : colors.textMuted}
           />
           <Text style={[styles.setupItemText, activeRestaurant.isPublished && styles.setupItemTextDone]}>
             {translate("restaurant.portalSetupProgress.readyToPublishLive", language)}
@@ -119,7 +120,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
             gap: 10,
           }}
         >
-          <Text style={{ fontSize: 12, color: colors.textSecondary, flex: 1 }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, flex: 1 }}>
             {!hasActiveBranch
               ? translate("restaurant.portalSetupProgress.nextStepAddAn", language)
               : !hasValidMenuItem
@@ -134,7 +135,7 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
                   activeRestaurant.launchStatus === 'GO_LIVE_REVIEW'
                     ? colors.info
                     : isPublishPrerequisitesMet
-                    ? '#16a34a'
+                    ? colors.success
                     : colors.textMuted,
               },
               (!isPublishPrerequisitesMet || activeRestaurant.launchStatus === 'GO_LIVE_REVIEW') && { opacity: 0.7 },
@@ -171,16 +172,16 @@ export const PortalSetupProgressCard: React.FC<Props> = ({
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-            <Ionicons name="radio-button-on" size={16} color="#16a34a" />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.success, flex: 1 }}>
+            <Ionicons name="radio-button-on" size={16} color={colors.success} />
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.success, flex: 1 }}>
               {translate("restaurant.portalSetupProgress.yourRestaurantIsLive", language)}
             </Text>
           </View>
           <TouchableOpacity
-            style={{ backgroundColor: '#16a34a', paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radii.md }}
+            style={{ backgroundColor: colors.success, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radii.md }}
             onPress={onOpenStorefront}
           >
-            <Text style={{ color: colors.onPrimary, fontSize: 11.5, fontWeight: '700' }}>
+            <Text style={{ color: colors.onPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>
               {translate("restaurant.portalSetupProgress.viewCustomerStorefront", language)}
             </Text>
           </TouchableOpacity>

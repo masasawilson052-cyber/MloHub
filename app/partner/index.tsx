@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -168,14 +169,14 @@ const createStyles = (colors: ThemeColors) =>
       padding: 24,
     },
     errorTitle: {
-      fontSize: 18,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       marginTop: 12,
       textAlign: 'center',
     },
     errorSub: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       textAlign: 'center',
       marginTop: 8,
@@ -191,6 +192,6 @@ const createStyles = (colors: ThemeColors) =>
     backBtnText: {
       color: colors.onPrimary,
       fontWeight: '800',
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
   });

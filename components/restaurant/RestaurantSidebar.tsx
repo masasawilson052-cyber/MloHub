@@ -1,3 +1,6 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { Typography } from '../../theme/typography';
+import { pickLocalized } from '../../i18n/translate';
 import React from 'react';
 import {
   View,
@@ -16,8 +19,6 @@ export { RestaurantTab, NavItemConfig, RESTAURANT_NAV_ITEMS } from '../../consta
 import { RestaurantTab, RESTAURANT_NAV_ITEMS, NavItemConfig } from '../../constants/restaurantPortal';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 export interface RestaurantNavGroup {
   titleEn: string;
@@ -61,6 +62,7 @@ export interface RestaurantSidebarProps {
   orderBadgeCount?: number;
   kitchenBadgeCount?: number;
   reservationBadgeCount?: number;
+  compact?: boolean;
 }
 
 export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
@@ -71,8 +73,10 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
   orderBadgeCount = 0,
   kitchenBadgeCount = 0,
   reservationBadgeCount = 0,
+  compact = false,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const itemMap = new Map<RestaurantTab, NavItemConfig>();
   for (const item of RESTAURANT_NAV_ITEMS) {
@@ -85,6 +89,7 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
     <View
       style={[
         styles.sidebarContainer,
+        compact && { width: 72 },
         {
           backgroundColor: colors.sidebarBackground,
           borderRightColor: colors.border,
@@ -114,11 +119,13 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
                 },
               ]}
             >
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
-                  {language === 'sw' ? group.titleSw : group.titleEn}
-                </Text>
-              </View>
+              {!compact && (
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                    {pickLocalized(language, group.titleEn, group.titleSw)}
+                  </Text>
+                </View>
+              )}
 
               {groupItems.map((item) => {
                 const isActive = activeTab === item.id;
@@ -140,7 +147,7 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
                     activeOpacity={0.75}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={language === 'sw' ? item.labelSw : item.label}
+                    accessibilityLabel={pickLocalized(language, item.label, item.labelSw)}
                   >
                     {isActive && (
                       <View
@@ -150,25 +157,27 @@ export const RestaurantSidebar: React.FC<RestaurantSidebarProps> = ({
                         ]}
                       />
                     )}
-                    <View style={styles.navItemLeft}>
+                    <View style={[styles.navItemLeft, compact && { justifyContent: 'center' }]}>
                       <Ionicons
                         name={item.icon}
-                        size={18}
+                        size={compact ? 22 : 18}
                         color={isActive ? colors.primary : colors.navText}
-                        style={styles.navIcon}
+                        style={compact ? undefined : styles.navIcon}
                       />
-                      <Text
-                        style={[
-                          styles.navLabel,
-                          {
-                            color: isActive ? colors.navActiveText : colors.navText,
-                            fontWeight: isActive ? '700' : '500',
-                          },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {language === 'sw' ? item.labelSw : item.label}
-                      </Text>
+                      {!compact && (
+                        <Text
+                          style={[
+                            styles.navLabel,
+                            {
+                              color: isActive ? colors.navActiveText : colors.navText,
+                              fontWeight: isActive ? '700' : '500',
+                            },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {pickLocalized(language, item.label, item.labelSw)}
+                        </Text>
+                      )}
                     </View>
 
                     {badge > 0 && (
@@ -246,7 +255,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 2,
   },
   sectionTitle: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
@@ -281,7 +290,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: 10,
   },
   navLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
   badge: {
     paddingHorizontal: 7,
@@ -289,7 +298,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 999,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   footer: {
@@ -297,14 +306,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopWidth: 1,
   },
   footerRoleText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   footerRoleBold: {
     fontWeight: '700',
   },
   footerSecurityText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     marginTop: 2,
   },
 });
-let styles = createStyles(lightColors);

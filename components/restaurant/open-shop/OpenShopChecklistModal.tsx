@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
@@ -339,14 +340,14 @@ const createStyles = (colors: ThemeColors, isWide: boolean) =>
     },
     headerLeft: { flex: 1 },
     kicker: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
       textTransform: 'uppercase',
       letterSpacing: 0.4,
     },
     title: {
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       marginTop: 2,

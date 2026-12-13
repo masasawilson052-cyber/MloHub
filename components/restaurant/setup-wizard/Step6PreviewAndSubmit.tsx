@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,10 +51,10 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
 
   return (
     <View style={{ gap: 14 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
         {translate("restaurant.step6PreviewAndSubmit.6CustomerPreviewSubmit", isSw ? 'sw' : 'en')}
       </Text>
-      <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
         {canSubmit
           ? translate("restaurant.step6PreviewAndSubmit.thisIsExactlyHow", isSw ? 'sw' : 'en')
           : translate("restaurant.step6PreviewAndSubmit.readinessIsFinishThe", isSw ? 'sw' : 'en', { v0: pct })}
@@ -61,38 +62,38 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
 
       {!canSubmit && readiness?.blockers && readiness.blockers.length > 0 && (
         <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.md, padding: 12, gap: 6, borderWidth: 1, borderColor: colors.warning }}>
-          <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.warning }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.warning }}>
             {translate("restaurant.step6PreviewAndSubmit.remainingItemsToReach", isSw ? 'sw' : 'en')}
           </Text>
           {readiness.blockers.map((b, i) => (
-            <Text key={i} style={{ fontSize: 12, color: colors.textPrimary }}>
+            <Text key={i} style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>
               • {b}
             </Text>
           ))}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
             {!readiness.criteria?.hasCoverImage || !readiness.criteria?.hasLogo ? (
               <TouchableOpacity onPress={() => onJumpToStep('photos')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.photos", isSw ? 'sw' : 'en')}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.photos", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasOperatingHours ? (
               <TouchableOpacity onPress={() => onJumpToStep('hours')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.hours", isSw ? 'sw' : 'en')}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.hours", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasValidMenuItem ? (
               <TouchableOpacity onPress={() => onJumpToStep('menu')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.menu", isSw ? 'sw' : 'en')}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.menu", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.deliveryConfigured ? (
               <TouchableOpacity onPress={() => onJumpToStep('delivery')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.delivery", isSw ? 'sw' : 'en')}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.delivery", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
             {!readiness.criteria?.hasPayoutConfigured ? (
               <TouchableOpacity onPress={() => onJumpToStep('payout')} style={{ backgroundColor: colors.card, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.payout", isSw ? 'sw' : 'en')}</Text>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{translate("restaurant.step6PreviewAndSubmit.payout", isSw ? 'sw' : 'en')}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -103,7 +104,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
       <View style={{ borderWidth: 1.5, borderColor: colors.border, borderRadius: Radii.lg, overflow: 'hidden', backgroundColor: colors.appBackground }}>
         <View style={{ backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="eye-outline" size={14} color={colors.textSecondary} />
-          <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
             {translate("restaurant.step6PreviewAndSubmit.customerStorefrontPreview", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -115,7 +116,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
         />
 
         <View style={{ padding: 12, gap: 8 }}>
-          <Text style={{ fontSize: 13.5, fontWeight: '800', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
             {translate("restaurant.step6PreviewAndSubmit.menuDishes", isSw ? 'sw' : 'en', { v0: menuItems.length })}
           </Text>
           {previewDishes.map((dish) => (
@@ -131,10 +132,10 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary }}>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                   {isSw ? dish.nameSw || dish.name : dish.name}
                 </Text>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>
                   TZS {dishPrice(dish).toLocaleString()}
                 </Text>
               </View>
@@ -143,7 +144,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
         </View>
       </View>
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       <TouchableOpacity
         style={{
@@ -163,7 +164,7 @@ export const Step6PreviewAndSubmit: React.FC<Props> = ({
         ) : (
           <>
             <Ionicons name="rocket-outline" size={18} color={canSubmit ? colors.onPrimary : colors.textMuted} />
-            <Text style={{ fontSize: 15, fontWeight: '800', color: canSubmit ? colors.onPrimary : colors.textMuted }}>
+            <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: canSubmit ? colors.onPrimary : colors.textMuted }}>
               {translate("restaurant.step6PreviewAndSubmit.submitToGoLive", isSw ? 'sw' : 'en')}
             </Text>
           </>

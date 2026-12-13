@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { StyleSheet } from 'react-native';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
@@ -45,7 +46,7 @@ export const createPortalStyles = (colors: ThemeColors) =>
       ...Shadows.md,
     },
     gateTitle: {
-      fontSize: 20,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       marginTop: Spacing.md,
@@ -53,7 +54,7 @@ export const createPortalStyles = (colors: ThemeColors) =>
       textAlign: 'center',
     },
     gateSubtitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textMuted,
       textAlign: 'center',
       lineHeight: 20,
@@ -70,7 +71,7 @@ export const createPortalStyles = (colors: ThemeColors) =>
     },
     gatePrimaryBtnText: {
       color: colors.onPrimary,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '600',
     },
     gateSecondaryBtn: {
@@ -82,7 +83,7 @@ export const createPortalStyles = (colors: ThemeColors) =>
     },
     gateSecondaryBtnText: {
       color: colors.textMuted,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '500',
     },
     publishBanner: {
@@ -98,17 +99,17 @@ export const createPortalStyles = (colors: ThemeColors) =>
       gap: 12,
     },
     publishBannerTitle: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '800',
       color: colors.warning,
     },
     publishBannerSub: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       color: colors.warning,
       marginTop: 2,
     },
     publishActionBtn: {
-      backgroundColor: '#d97706',
+      backgroundColor: colors.warning,
       paddingHorizontal: 12,
       paddingVertical: 8,
       borderRadius: Radii.md,
@@ -116,7 +117,7 @@ export const createPortalStyles = (colors: ThemeColors) =>
     },
     publishActionBtnText: {
       color: colors.onPrimary,
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
     },
     setupCard: {
@@ -138,12 +139,12 @@ export const createPortalStyles = (colors: ThemeColors) =>
       borderBottomColor: colors.divider,
     },
     setupCardTitle: {
-      fontSize: 13.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     setupCardStepText: {
-      fontSize: 11.5,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.primary,
     },
@@ -156,11 +157,11 @@ export const createPortalStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     setupItemText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     setupItemTextDone: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textPrimary,
       fontWeight: '600',
     },

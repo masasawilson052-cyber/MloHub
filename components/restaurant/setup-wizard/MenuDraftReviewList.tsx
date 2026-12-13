@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,7 +38,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
   return (
     <View style={{ gap: 10, marginTop: 8 }}>
       <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.sm, padding: 10 }}>
-        <Text style={{ fontSize: 12, fontWeight: '800', color: colors.warning }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning }}>
           {translate("restaurant.menuDraftReviewList.reviewDraftsNothingIs", isSw ? 'sw' : 'en', { v0: drafts.length })}
         </Text>
       </View>
@@ -58,19 +59,19 @@ export const MenuDraftReviewList: React.FC<Props> = ({
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <TextInput
-                style={{ flex: 1, fontSize: 14, fontWeight: '800', color: colors.textPrimary, borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: 4 }}
+                style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary, borderBottomWidth: 1, borderBottomColor: colors.divider, paddingVertical: 4 }}
                 value={isSw ? d.nameSw || d.name : d.name}
                 onChangeText={(v) => onChangeDraft(d.id, isSw ? { nameSw: v, name: d.name || v } : { name: v })}
                 placeholder={translate("restaurant.menuDraftReviewList.dishName", isSw ? 'sw' : 'en')}
                 placeholderTextColor={colors.textMuted}
               />
-              <TouchableOpacity onPress={() => onRemoveDraft(d.id)} style={{ padding: 4 }}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => onRemoveDraft(d.id)} style={{ padding: 4 }}>
                 <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </TouchableOpacity>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>TZS</Text>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>TZS</Text>
               <TextInput
                 style={{
                   flex: 1,
@@ -79,7 +80,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                   borderRadius: Radii.sm,
                   paddingHorizontal: 10,
                   paddingVertical: 7,
-                  fontSize: 13.5,
+                  fontSize: Typography.bodySmall.fontSize,
                   fontWeight: '700',
                   color: colors.textPrimary,
                   backgroundColor: colors.surface,
@@ -98,7 +99,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                 borderColor: colors.border,
                 borderRadius: Radii.sm,
                 padding: 8,
-                fontSize: 12,
+                fontSize: Typography.caption.fontSize,
                 color: colors.textPrimary,
                 backgroundColor: colors.surface,
               }}
@@ -122,7 +123,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
                 ) : (
                   <>
                     <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
-                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>
                       {translate("restaurant.menuDraftReviewList.writeDescription", isSw ? 'sw' : 'en')}
                     </Text>
                   </>
@@ -141,7 +142,7 @@ export const MenuDraftReviewList: React.FC<Props> = ({
         {saving ? (
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
-          <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: 14 }}>
+          <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: Typography.bodySmall.fontSize }}>
             {translate("restaurant.menuDraftReviewList.saveTheseDishes", isSw ? 'sw' : 'en', { v0: drafts.length })}
           </Text>
         )}

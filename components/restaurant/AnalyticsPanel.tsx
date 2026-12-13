@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -27,8 +28,6 @@ import {
   RestaurantFinancialSummary,
 } from '../../types/domain';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export type AnalyticsDatePreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
 
@@ -68,9 +67,8 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
   financialSummary,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [datePreset, setDatePreset] = useState<AnalyticsDatePreset>('30_DAYS');
   const [customFrom, setCustomFrom] = useState('');
@@ -842,7 +840,7 @@ const createStyles = (colors: ThemeColors) =>
       ...Typography.Caption,
       color: colors.onPrimary,
       fontWeight: '700',
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
     },
     topDishesList: {
       gap: 8,
@@ -934,5 +932,3 @@ const createStyles = (colors: ThemeColors) =>
       marginTop: 2,
     },
   });
-
-let styles = createStyles(lightColors);

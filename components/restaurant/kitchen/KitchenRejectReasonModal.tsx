@@ -68,7 +68,7 @@ export const KitchenRejectReasonModal: React.FC<KitchenRejectReasonModalProps> =
             <Text style={styles.title}>
               {t('staffDeclineSelectTitle')} (#{orderNumber})
             </Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>

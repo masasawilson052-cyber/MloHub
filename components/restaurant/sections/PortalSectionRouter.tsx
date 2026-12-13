@@ -87,22 +87,7 @@ export const PortalSectionRouter: React.FC<Props> = ({
           onOpenKitchen={() => onSelectTab(allowedTabs.includes('kitchen') ? 'kitchen' : 'orders')}
         />
 
-        <GrowthPlanCard
-          restaurantName={data.activeRestaurant.name}
-          growthPlan={data.growthPlan}
-          language={portalLang}
-          colors={colors}
-          onRefresh={data.loadRestaurantWorkspace}
-        />
-
-        {(userRole === 'OWNER' || userRole === 'MANAGER') && (
-          <RestaurantHealthCard
-            restaurantId={data.activeRestaurant.id}
-            language={portalLang}
-            colors={colors}
-          />
-        )}
-
+        {/* (a) Orders needing action now -> (b) Today summary -> (c) Quick actions */}
         <DashboardOverview
           restaurantName={data.activeRestaurant.name}
           metrics={data.metrics}
@@ -115,6 +100,24 @@ export const PortalSectionRouter: React.FC<Props> = ({
           onAddDish={onAddNewDish}
           isOrdersPaused={!data.activeRestaurant.isOpen}
           language={language as any}
+        />
+
+        {/* (d) Health card */}
+        {(userRole === 'OWNER' || userRole === 'MANAGER') && (
+          <RestaurantHealthCard
+            restaurantId={data.activeRestaurant.id}
+            language={portalLang}
+            colors={colors}
+          />
+        )}
+
+        {/* (e) 30-day growth checklist (collapsed to one progress row by default) */}
+        <GrowthPlanCard
+          restaurantName={data.activeRestaurant.name}
+          growthPlan={data.growthPlan}
+          language={portalLang}
+          colors={colors}
+          onRefresh={data.loadRestaurantWorkspace}
         />
       </ScrollView>
     )}

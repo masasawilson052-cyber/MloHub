@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -22,8 +23,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface ReservationManagerProps {
   reservations: Reservation[];
   onUpdateStatus: (reservationId: string, nextStatus: ReservationStatus) => Promise<void>;
@@ -37,7 +36,8 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
   maxTablesCapacity = 20,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [activeTab, setActiveTab] = useState<string>('TODAY');
 
   const todayStr = new Date().toISOString().split('T')[0];
@@ -103,7 +103,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
           <Ionicons
             name={isNearCapacity ? 'warning-outline' : 'cafe-outline'}
             size={20}
-            color={isNearCapacity ? '#B45309' : colors.primaryDark}
+            color={isNearCapacity ? colors.warning : colors.primaryDark}
           />
           <View>
             <Text style={styles.capacityTitle}>
@@ -175,7 +175,7 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
                   <Text style={styles.customerName}>
                     {(res as any).customerName || 'Dine-in Guest'}
                   </Text>
-                  <Text style={{ fontSize: 11, color: colors.textSecondary, fontWeight: '700' }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, fontWeight: '700' }}>
                     Ref: {res.reference || res.id}
                   </Text>
                 </View>
@@ -211,13 +211,13 @@ export const ReservationManager: React.FC<ReservationManagerProps> = ({
               </View>
 
               {res.areaPreference && res.areaPreference !== 'ANY' && (
-                <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 4 }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted, marginTop: 4 }}>
                   Area: {res.areaPreference}
                 </Text>
               )}
 
               {res.tableName && (
-                <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700', marginTop: 2 }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '700', marginTop: 2 }}>
                   Table: {res.tableName}
                 </Text>
               )}
@@ -313,12 +313,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: Spacing.sm,
   },
   capacityTitle: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   capacitySub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 2,
   },
@@ -329,7 +329,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.full,
   },
   busyPillText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.warning,
   },
@@ -355,7 +355,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.primaryDark,
   },
   filterChipText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -372,7 +372,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.card,
   },
   filterCountText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -401,7 +401,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 2,
   },
   customerName: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -421,7 +421,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 4,
   },
   detailText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
   },
   notesBox: {
@@ -431,12 +431,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: Spacing.xs,
   },
   notesLabel: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textMuted,
   },
   notesText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textPrimary,
     fontStyle: 'italic',
   },
@@ -450,4 +450,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopColor: colors.divider,
   },
 });
-let styles = createStyles(lightColors);

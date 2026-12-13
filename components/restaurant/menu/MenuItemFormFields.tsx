@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../../i18n/translate';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -86,7 +87,7 @@ export const MenuItemFormFields: React.FC<Props> = ({
               onPress={() => onChangeCategoryId(c.id)}
             >
               <Text style={[styles.catChipText, categoryId === c.id && styles.catChipTextActive]}>
-                {language === 'sw' ? c.nameSw || c.nameEn : c.nameEn}
+                {pickLocalized(language, c.nameEn, c.nameSw || c.nameEn)}
               </Text>
             </TouchableOpacity>
           ))}

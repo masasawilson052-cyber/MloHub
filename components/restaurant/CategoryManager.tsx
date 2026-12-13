@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -23,8 +24,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface CategoryManagerProps {
   visible: boolean;
   categories: MenuCategory[];
@@ -42,7 +41,8 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
   onClose,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { t } = useLanguage();
   const [newCatNameEn, setNewCatNameEn] = useState('');
   const [newCatNameSw, setNewCatNameSw] = useState('');
@@ -84,14 +84,14 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                 Organize your dishes into sections (e.g. Biryani, Grills, Drinks)
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           {errorMsg && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={16} color="#DC2626" />
+              <Ionicons name="alert-circle" size={16} color={colors.error} />
               <Text style={styles.errorText}>{errorMsg}</Text>
             </View>
           )}
@@ -137,7 +137,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                   {cat.nameSw && <Text style={styles.catNameSw}>{cat.nameSw}</Text>}
                 </View>
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityLabel="Action"
                   style={styles.trashBtn}
                   onPress={() => setPendingArchiveCat(cat)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -248,7 +248,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingVertical: 8,
     backgroundColor: colors.card,
     ...Typography.Body,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
   },
   existingTitle: {
     ...Typography.Caption,
@@ -283,7 +283,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   catIndexText: {
     ...Typography.Caption,
     fontWeight: '700',
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   catNameCol: {
@@ -309,4 +309,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingTop: Spacing.sm,
   },
 });
-let styles = createStyles(lightColors);

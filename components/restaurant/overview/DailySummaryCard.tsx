@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -135,12 +136,12 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     title: {
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     dateLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -168,12 +169,12 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.success,
     },
     metricLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
     metricValue: {
-      fontSize: 17,
+      fontSize: Typography.heading.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
       marginTop: 2,
@@ -185,7 +186,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.danger,
     },
     subNote: {
-      fontSize: 10,
+      fontSize: Typography.caption.fontSize,
       color: colors.warning,
       fontWeight: '600',
       marginTop: 2,

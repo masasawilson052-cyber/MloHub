@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,7 +41,7 @@ export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
   return (
     <View style={styles.banner} accessibilityRole="alert" testID="branch-auto-paused-banner">
       <View style={styles.leftRow}>
-        <Ionicons name="pause-circle" size={22} color="#FFFFFF" />
+        <Ionicons name="pause-circle" size={22} color={Colors.white} />
         <View style={styles.textWrap}>
           <Text style={styles.title}>
             {translate("restaurant.branchAutoPausedBanner.storePausedAfterMissed", isSw ? 'sw' : 'en', { v0: count })}
@@ -60,7 +62,7 @@ export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
         testID="resume-auto-paused-branch-button"
       >
         {resuming ? (
-          <ActivityIndicator size="small" color="#991B1B" />
+          <ActivityIndicator size="small" color={Colors.error} />
         ) : (
           <Text style={styles.resumeBtnText}>
             {translate("restaurant.branchAutoPausedBanner.resumeTakingOrders", isSw ? 'sw' : 'en')}
@@ -74,9 +76,9 @@ export const BranchAutoPausedBanner: React.FC<BranchAutoPausedBannerProps> = ({
 const styles = StyleSheet.create({
   banner: {
     width: '100%',
-    backgroundColor: '#991B1B',
+    backgroundColor: Colors.error,
     borderBottomWidth: 2,
-    borderBottomColor: '#7F1D1D',
+    borderBottomColor: Colors.textPrimary,
     paddingHorizontal: Spacing.md,
     paddingVertical: 11,
     flexDirection: 'row',
@@ -96,18 +98,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: '#FFFFFF',
-    fontSize: 14,
+    color: Colors.white,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   subtitle: {
-    color: '#FECACA',
-    fontSize: 12,
+    color: Colors.errorLight,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     marginTop: 1,
   },
   resumeBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: Radii.md,
@@ -116,8 +118,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resumeBtnText: {
-    color: '#991B1B',
-    fontSize: 13,
+    color: Colors.error,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
 });

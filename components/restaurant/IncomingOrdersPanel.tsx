@@ -1,4 +1,6 @@
-import { formatTimeOnly } from '../../utils/format';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
+import { formatDateTime } from '../../utils/format';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -31,8 +33,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface IncomingOrdersPanelProps {
   orders: Order[];
   onAcceptOrder: (orderId: string, estimatedPrepMinutes: number) => Promise<void>;
@@ -52,9 +52,11 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   language = 'en',
   userRole,
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'PREPARING' | 'READY' | 'OUT_FOR_DELIVERY' | 'COMPLETED'>('ALL');
   const [orderIssues, setOrderIssues] = useState<Record<string, OrderIssue>>({});
+  const [expandedDetailIds, setExpandedDetailIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
@@ -231,9 +233,14 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
               <View style={styles.orderCardHeader}>
                 <View style={styles.orderMetaLeft}>
                   <Text style={styles.orderNumber}>#{order.orderNumber}</Text>
-                  <Text style={styles.orderFulfillment}>
-                    {order.fulfillmentType === 'Delivery' ? '🛵 Delivery' : order.fulfillmentType === 'Takeaway' ? '🥡 Takeaway' : '🍽️ Dine-In'}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Ionicons
+                      name={order.fulfillmentType === 'Delivery' ? 'bicycle-outline' : order.fulfillmentType === 'Takeaway' ? 'bag-handle-outline' : 'restaurant-outline'}
+                      size={14}
+                      color={colors.textSecondary}
+                    />
+                    <Text style={styles.orderFulfillment}>{order.fulfillmentType}</Text>
+                  </View>
                   {order.status === 'PENDING' && order.paymentStatus === 'SUCCESS' && order.acceptByAt ? (
                     <View style={{ marginTop: 6 }}>
                       <OrderAcceptCountdown acceptByAt={order.acceptByAt} language={language} />
@@ -260,7 +267,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                     )}
                   </View>
                   <Text style={styles.orderTime}>
-                    {formatTimeOnly(order.createdAt, 'en')}
+                    {formatDateTime(order.createdAt, language)}
                   </Text>
                 </View>
               </View>
@@ -296,7 +303,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                             return (
                               <Text
                                 key={mod.option_id || mod.optionId || mIdx}
-                                style={{ fontSize: 11.5, color: colors.textSecondary }}
+                                style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}
                               >
                                 + {modGroup ? `${modGroup}: ` : ''}{modLabel}
                                 {delta > 0 ? ` (+${formatTzs(delta)})` : ''}
@@ -306,7 +313,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                         </View>
                       )}
                       {item.specialNotes ? (
-                        <Text style={{ paddingLeft: 28, fontSize: 11, fontStyle: 'italic', color: colors.textMuted, marginTop: 2 }}>
+                        <Text style={{ paddingLeft: 28, fontSize: Typography.caption.fontSize, fontStyle: 'italic', color: colors.textMuted, marginTop: 2 }}>
                           Note: {item.specialNotes}
                         </Text>
                       ) : null}
@@ -343,12 +350,29 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
               {/* Bill & Actions */}
               <View style={styles.orderFooter}>
                 <View>
-                  <Text style={styles.totalLabel}>Total Bill</Text>
-                  <Text style={styles.totalVal}>{formatTzs(order.totalTzs)}</Text>
-                  {order.fulfillmentType === 'Delivery' && typeof order.deliveryFeeTzs === 'number' && order.deliveryFeeTzs > 0 ? (
-                    <Text style={{ fontSize: 11, color: colors.textSecondary, marginTop: 2 }}>
-                      {translate("restaurant.earningsTransactions.deliveryFeePaidTo", language)}: {formatTzs(order.deliveryFeeTzs)}
+                  <Text style={styles.totalLabel}>{translate('portal.orders.restaurantEarnings', language)}</Text>
+                  <Text style={styles.totalVal}>{formatTzs((order.subtotalTzs ?? order.totalTzs) + (order.fulfillmentType === 'Delivery' ? (order.deliveryFeeTzs || 0) : 0))}</Text>
+                  <TouchableOpacity
+                    onPress={() => setExpandedDetailIds((prev) => ({ ...prev, [order.id]: !prev[order.id] }))}
+                    accessibilityRole="button"
+                    accessibilityLabel={translate('portal.orders.showDetails', language)}
+                    style={{ marginTop: 4 }}
+                  >
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '600' }}>
+                      {expandedDetailIds[order.id] ? translate('portal.orders.hideDetails', language) : translate('portal.orders.showDetails', language)}
                     </Text>
+                  </TouchableOpacity>
+                  {expandedDetailIds[order.id] ? (
+                    <View style={{ marginTop: 4, gap: 2 }}>
+                      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
+                        {translate('portal.orders.customerTotal', language)}: {formatTzs(order.totalTzs)}
+                      </Text>
+                      {order.fulfillmentType === 'Delivery' && typeof order.deliveryFeeTzs === 'number' && order.deliveryFeeTzs > 0 ? (
+                        <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
+                          {translate("restaurant.earningsTransactions.deliveryFeePaidTo", language)}: {formatTzs(order.deliveryFeeTzs)}
+                        </Text>
+                      ) : null}
+                    </View>
                   ) : null}
                 </View>
 
@@ -462,7 +486,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Accept Order #{acceptingOrder?.orderNumber}</Text>
-              <TouchableOpacity onPress={() => setAcceptingOrder(null)}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setAcceptingOrder(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -553,7 +577,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
               <Text style={[styles.modalTitle, { color: colors.danger }]}>
                 Reject Order #{rejectingOrder?.orderNumber}
               </Text>
-              <TouchableOpacity onPress={() => setRejectingOrder(null)}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setRejectingOrder(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -569,7 +593,7 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
                 onPress={() => setRejectionReason(opt.value)}
               >
                 <View style={[styles.radioDot, rejectionReason === opt.value && styles.radioDotActive]} />
-                <Text style={styles.reasonText}>{language === 'sw' ? opt.labelSw : opt.labelEn}</Text>
+                <Text style={styles.reasonText}>{pickLocalized(language, opt.labelEn, opt.labelSw)}</Text>
               </TouchableOpacity>
             ))}
 
@@ -657,7 +681,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   filterCountText: {
     ...Typography.Caption,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textSecondary,
   },
@@ -930,7 +954,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Typography.Caption,
     color: colors.warning,
     fontWeight: '600',
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
   },
   customPrepBox: {
     flexDirection: 'row',
@@ -953,7 +977,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     minWidth: 60,
@@ -965,4 +989,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontWeight: '600',
   },
 });
-let styles = createStyles(lightColors);

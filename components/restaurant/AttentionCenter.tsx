@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,8 +10,6 @@ import { RestaurantTab } from './RestaurantSidebar';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
-
-let colors: ThemeColors = lightColors;
 
 import { AttentionAlert, sortAttentionAlerts } from '../../utils/attentionAlerts';
 import { translate } from '../../i18n/translate';
@@ -27,7 +26,8 @@ export const AttentionCenter: React.FC<AttentionCenterProps> = ({
   onNavigateTab,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const sortedAlerts = sortAttentionAlerts(alerts);
   if (sortedAlerts.length === 0) {
     return (
@@ -183,7 +183,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Typography.Caption,
     color: colors.accentDark,
     fontWeight: '800',
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   alertsList: {
     gap: Spacing.xs,
@@ -211,7 +211,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   alertTitle: {
     ...Typography.BodyMedium,
     fontWeight: '700',
-    fontSize: 13.5,
+    fontSize: Typography.bodySmall.fontSize,
   },
   alertDescription: {
     ...Typography.Caption,
@@ -231,7 +231,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   actionBtnText: {
     ...Typography.Caption,
-    fontSize: 11.5,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
   },
@@ -262,4 +262,3 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 1,
   },
 });
-let styles = createStyles(lightColors);

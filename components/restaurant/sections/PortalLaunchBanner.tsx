@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,7 +73,7 @@ export const PortalLaunchBanner: React.FC<Props> = ({
             </Text>
           ) : launchReadiness ? (
             <View style={{ marginTop: 8, gap: 4 }}>
-              <Text style={{ fontSize: 12, fontWeight: '800', color: colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                 STORE LAUNCH READINESS ({launchReadiness.readinessPercent}%)
               </Text>
               <View style={{ gap: 3, marginTop: 2 }}>
@@ -88,8 +89,8 @@ export const PortalLaunchBanner: React.FC<Props> = ({
                   { label: 'Delivery configuration', met: launchReadiness.criteria?.hasAddress },
                 ].map((item, idx) => (
                   <View key={idx} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 11, color: colors.textSecondary }}>{item.label}</Text>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: item.met ? colors.success : colors.danger }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>{item.label}</Text>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: item.met ? colors.success : colors.danger }}>
                       {item.met ? '✓' : '✕'}
                     </Text>
                   </View>
@@ -98,11 +99,11 @@ export const PortalLaunchBanner: React.FC<Props> = ({
 
               {launchReadiness.blockers && launchReadiness.blockers.length > 0 && (
                 <View style={{ marginTop: 4, gap: 2 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: colors.danger }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.danger }}>
                     {translate("restaurant.portalLaunchBanner.itemsBlockingLaunch", language)}
                   </Text>
                   {launchReadiness.blockers.map((b, idx) => (
-                    <Text key={idx} style={{ fontSize: 10.5, color: colors.danger }}>
+                    <Text key={idx} style={{ fontSize: Typography.caption.fontSize, color: colors.danger }}>
                       • {b}
                     </Text>
                   ))}

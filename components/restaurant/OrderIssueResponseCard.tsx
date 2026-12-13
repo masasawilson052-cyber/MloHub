@@ -1,3 +1,4 @@
+import { Colors } from '../../theme/colors';
 import React, { useState } from 'react';
 import {
   View,
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     paddingTop: Spacing.xs,
     borderTopWidth: 1,
-    borderTopColor: '#EEEEEE',
+    borderTopColor: Colors.borderLight,
   },
   resolvedText: {
     ...Typography.bodyMedium,

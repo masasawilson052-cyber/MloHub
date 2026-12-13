@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { formatDateOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
@@ -28,8 +29,6 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './custom-meals/customMealStyles';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface CustomMealQuotesPanelProps {
   requests: CustomMealRequest[];
   onSubmitQuote: (requestId: string, quote: { priceTzs: number; prepMinutes: number; deliveryFeeTzs?: number; message?: string }) => Promise<void>;
@@ -43,7 +42,8 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
   onWithdrawQuote,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { showToast } = useToast();
   const { t } = useLanguage();
   const [quotingRequest, setQuotingRequest] = useState<CustomMealRequest | null>(null);
@@ -181,7 +181,7 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Formulate Chef Quote</Text>
-              <TouchableOpacity onPress={() => setQuotingRequest(null)}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setQuotingRequest(null)}>
                 <Ionicons name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -254,5 +254,3 @@ export const CustomMealQuotesPanel: React.FC<CustomMealQuotesPanelProps> = ({
     </View>
   );
 };
-
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -73,7 +74,7 @@ export const Step1AccountFields: React.FC<Props> = ({
             placeholder={t('signupPasswordPlaceholder')}
             placeholderTextColor={colors.textMuted}
           />
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             style={{ position: 'absolute', right: 12, top: 12 }}
             onPress={() => setShowPassword((s) => !s)}
           >
@@ -93,7 +94,7 @@ export const Step1AccountFields: React.FC<Props> = ({
           ].map((r) => (
             <Text
               key={r.label}
-              style={{ fontSize: 11.5, color: r.ok ? colors.success : colors.textMuted, fontWeight: '600' }}
+              style={{ fontSize: Typography.caption.fontSize, color: r.ok ? colors.success : colors.textMuted, fontWeight: '600' }}
             >
               {r.ok ? '✓' : '•'} {r.label}
             </Text>

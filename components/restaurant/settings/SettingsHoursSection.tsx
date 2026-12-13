@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, Switch, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -52,20 +53,20 @@ export const SettingsHoursSection: React.FC<Props> = ({
       {!activeBranch ? (
         <View style={{ padding: Spacing.md, backgroundColor: colors.appBackground, borderRadius: Radii.md, alignItems: 'center' }}>
           <Ionicons name="information-circle-outline" size={24} color={colors.primary} style={{ marginBottom: 4 }} />
-          <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center' }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textMuted, textAlign: 'center' }}>
             {translate("restaurant.settingsHours.pleaseSelectOrAdd", language)}
           </Text>
         </View>
       ) : !hasConfiguredHours && schedule.length === 0 ? (
         <View style={{ padding: Spacing.md, backgroundColor: colors.appBackground, borderRadius: Radii.md, alignItems: 'center' }}>
-          <Text style={{ fontSize: 13, color: colors.textMuted, textAlign: 'center', marginBottom: Spacing.sm }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textMuted, textAlign: 'center', marginBottom: Spacing.sm }}>
             {translate("restaurant.settingsHours.noOperatingHoursAre", language)}
           </Text>
           <TouchableOpacity
             style={{ backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radii.md }}
             onPress={onApplyStandardSchedule}
           >
-            <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: 12 }}>
+            <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: Typography.caption.fontSize }}>
               {translate("restaurant.settingsHours.setStandardHours", language)}
             </Text>
           </TouchableOpacity>
@@ -78,7 +79,7 @@ export const SettingsHoursSection: React.FC<Props> = ({
                 <Switch
                   value={item.isOpen}
                   onValueChange={() => onToggleDayOpen(idx)}
-                  trackColor={{ false: colors.border, true: '#BBF7D0' }}
+                  trackColor={{ false: colors.border, true: colors.successSoft }}
                   thumbColor={item.isOpen ? colors.primary : colors.textMuted}
                 />
                 <Text style={[styles.dayText, !item.isOpen && styles.dayTextClosed]}>{item.day}</Text>

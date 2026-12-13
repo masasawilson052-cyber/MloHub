@@ -1,17 +1,15 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { MenuItem, Order, RestaurantBranch } from '../../../types/domain';
 import { ShiftSessionState } from '../../../hooks/useShiftSession';
 import { NewOrderAlertState } from '../../../hooks/useNewOrderAlert';
 import { PortalConnectionSafetyState } from '../../../hooks/usePortalConnectionSafety';
 import { OpenShopChecklistState } from '../../../hooks/useOpenShopChecklist';
-import { StartShiftOverlay } from './StartShiftOverlay';
-import { OfflineWarningBar } from './OfflineWarningBar';
+import { BannerHost, PrioritizedBannerItem } from '../../ui/BannerHost';
+import { PortalOpeningSheet, OpeningSheetStep } from './PortalOpeningSheet';
 import { NewOrderAlertBanner } from './NewOrderAlertBanner';
-import { BranchAutoPausedBanner } from './BranchAutoPausedBanner';
-import { PriceConfirmationReminderBar } from './PriceConfirmationReminderBar';
 import { OpenShopChecklistModal } from '../open-shop/OpenShopChecklistModal';
-import { PwaInstallBanner } from '../../common/PwaInstallBanner';
-import { WebPushAlertButton } from '../../common/WebPushAlertButton';
+import { translate } from '../../../i18n/translate';
 
 export interface PortalAlertsLayerProps {
   restaurantName: string;
@@ -42,75 +40,165 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
   onResumeAutoPausedBranch,
   onWorkspaceRefresh,
 }) => {
-  const showStartOverlay = shift.isHydrated && (!shift.isShiftActive || shift.isConfirmingSound);
+  const [openingDismissed, setOpeningDismissed] = useState(false);
+  const [openChecklistRequested, setOpenChecklistRequested] = useState(false);
+
   const isAutoPausedForMissed =
     activeBranch?.operationalMode === 'PAUSED' &&
     activeBranch?.pauseReason === 'MISSED_ORDERS' &&
     Boolean(onResumeAutoPausedBranch);
 
+  // Single guided opening sheet: Step 1 (start shift) -> Step 2 (test sound) -> Step 3 (today's prices)
+  const openingStep: OpeningSheetStep | null = useMemo(() => {
+    if (!shift.isHydrated || openingDismissed) return null;
+    if (!shift.isShiftActive) return 1;
+    if (shift.isConfirmingSound) return 2;
+    if (openShop && openShop.isVisible && !openChecklistRequested) return 3;
+    return null;
+  }, [shift.isHydrated, shift.isShiftActive, shift.isConfirmingSound, openShop, openingDismissed, openChecklistRequested]);
+
+  // All portal status banners routed through BannerHost: only the highest-priority one shows, others under "N more"
+  const prioritizedBanners = useMemo<PrioritizedBannerItem[]>(() => {
+    const list: PrioritizedBannerItem[] = [];
+
+    // Priority 100: Offline
+    if (connection.isOffline) {
+      list.push({
+        id: 'portal-offline',
+        priority: 100,
+        variant: 'error',
+        title: translate('portal.banner.offlineTitle', language),
+        message: translate('portal.banner.offlineMsg', language),
+        actionLabel: translate('portal.banner.reconnect', language),
+        onAction: () => {
+          void connection.triggerManualReconnect();
+        },
+      });
+    }
+
+    // Priority 90: Auto-paused due to missed orders
+    if (isAutoPausedForMissed && onResumeAutoPausedBranch) {
+      list.push({
+        id: 'portal-auto-paused',
+        priority: 90,
+        variant: 'error',
+        title: translate('portal.banner.autoPausedTitle', language),
+        message: translate('portal.banner.autoPausedMsg', language),
+        actionLabel: translate('portal.banner.resume', language),
+        onAction: () => {
+          void onResumeAutoPausedBranch();
+        },
+      });
+    }
+
+    // Priority 80: Alerts off / audio locked
+    if (shift.isShiftActive && shift.needsAudioReunlock) {
+      list.push({
+        id: 'portal-alerts-off',
+        priority: 80,
+        variant: 'warning',
+        title: translate('portal.banner.alertsOffTitle', language),
+        message: translate('portal.banner.alertsOffMsg', language),
+        actionLabel: translate('portal.banner.turnOnAlerts', language),
+        onAction: () => {
+          void shift.reunlockAudio();
+        },
+      });
+    }
+
+    // Priority 70: Prices not confirmed recently
+    if (openShop && activeBranch?.id && openShop.isPricesStale && shift.isShiftActive) {
+      list.push({
+        id: 'portal-prices-stale',
+        priority: 70,
+        variant: 'warning',
+        title: translate('portal.banner.pricesStaleTitle', language),
+        message: translate('portal.banner.pricesStaleMsg', language),
+        actionLabel: translate('portal.banner.confirmPrices', language),
+        onAction: () => {
+          setOpenChecklistRequested(true);
+          openShop.openChecklist(1);
+        },
+      });
+    }
+
+    // Priority 50: Install app on web tablet/phone (not already standalone)
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const isStandalone =
+        window.matchMedia?.('(display-mode: standalone)')?.matches ||
+        (window.navigator as any)?.standalone === true;
+      if (!isStandalone) {
+        list.push({
+          id: 'portal-install-pwa',
+          priority: 50,
+          variant: 'info',
+          title: translate('portal.banner.installTitle', language),
+          message: translate('portal.banner.installMsg', language),
+        });
+      }
+    }
+
+    return list;
+  }, [
+    connection,
+    isAutoPausedForMissed,
+    onResumeAutoPausedBranch,
+    shift,
+    openShop,
+    activeBranch?.id,
+    language,
+  ]);
+
   return (
     <>
-      <StartShiftOverlay
-        visible={showStartOverlay}
+      <PortalOpeningSheet
+        visible={openingStep !== null}
+        step={openingStep ?? 1}
         restaurantName={restaurantName}
         branchName={branchName}
-        isConfirmingSound={shift.isConfirmingSound}
         language={language}
         onStartShift={() => {
           void shift.startShiftAndTestSound();
         }}
-        onReplayTestSound={() => {
+        onReplaySound={() => {
           void shift.replayTestSound();
         }}
-        onConfirmHeard={() => {
+        onConfirmSound={() => {
           void shift.confirmShiftAudio();
+        }}
+        onReviewPrices={() => {
+          setOpenChecklistRequested(true);
+          openShop?.openChecklist(1);
+        }}
+        onSkipPrices={() => {
+          openShop?.dismissForNow();
+          setOpeningDismissed(true);
+        }}
+        onClose={() => {
+          if (openingStep === 3) openShop?.dismissForNow();
+          setOpeningDismissed(true);
         }}
       />
 
       {openShop && activeBranch?.id && (
         <OpenShopChecklistModal
-          visible={openShop.isVisible && !showStartOverlay}
+          visible={openShop.isVisible && openChecklistRequested}
           initialStep={openShop.initialStep}
           branchId={activeBranch.id}
           branchName={activeBranch.name || branchName}
           menuItems={menuItems}
           language={language}
-          onCompleted={openShop.markCompletedToday}
-          onDismiss={openShop.dismissForNow}
+          onCompleted={async () => {
+            setOpenChecklistRequested(false);
+            await openShop.markCompletedToday();
+          }}
+          onDismiss={() => {
+            setOpenChecklistRequested(false);
+            openShop.dismissForNow();
+          }}
           onDataUpdated={async () => {
             if (onWorkspaceRefresh) await onWorkspaceRefresh();
           }}
-        />
-      )}
-
-      <OfflineWarningBar
-        isOffline={connection.isOffline}
-        needsAudioReunlock={shift.isShiftActive && shift.needsAudioReunlock}
-        language={language}
-        onReconnect={() => {
-          void connection.triggerManualReconnect();
-        }}
-        onReunlockAudio={() => {
-          void shift.reunlockAudio();
-        }}
-      />
-
-      {openShop && activeBranch?.id && (
-        <PriceConfirmationReminderBar
-          visible={openShop.isPricesStale && shift.isShiftActive && !showStartOverlay}
-          pricesConfirmedAt={activeBranch.pricesConfirmedAt}
-          language={language}
-          onConfirmPress={() => openShop.openChecklist(1)}
-        />
-      )}
-
-      {isAutoPausedForMissed && onResumeAutoPausedBranch && (
-        <BranchAutoPausedBanner
-          visible={true}
-          branchName={activeBranch?.name || branchName}
-          missedCount={activeBranch?.consecutiveMissedOrders || 2}
-          language={language}
-          onResume={onResumeAutoPausedBranch}
         />
       )}
 
@@ -125,8 +213,7 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
         onMuteTwoMinutes={alerts.muteForTwoMinutes}
       />
 
-      <PwaInstallBanner mode="kitchen" />
-      <WebPushAlertButton variant="kitchen" />
+      <BannerHost banners={prioritizedBanners} />
     </>
   );
 };

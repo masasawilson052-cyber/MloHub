@@ -72,7 +72,7 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       borderColor: colors.primary,
     },
     presetChipText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -91,7 +91,7 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
     },
     exportBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -112,7 +112,7 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       ...Shadows.sm,
     },
     metricLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textMuted,
       textTransform: 'uppercase',
@@ -124,7 +124,7 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       marginVertical: 4,
     },
     metricSub: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       lineHeight: 16,
     },
@@ -142,7 +142,7 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     cardSectionSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
       marginBottom: Spacing.md,
@@ -157,11 +157,11 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       paddingVertical: 6,
     },
     breakdownLabel: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     breakdownValue: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -172,12 +172,12 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       paddingTop: Spacing.sm,
     },
     breakdownTotalLabel: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
     },
     breakdownTotalValue: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.success,
     },
@@ -201,17 +201,17 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     txOrderNum: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     txDate: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 2,
     },
     txProviderTag: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     txAmountsGrid: {
@@ -222,11 +222,11 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       borderTopColor: colors.divider,
     },
     txAmtLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     txAmtVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
       marginTop: 2,
@@ -246,12 +246,12 @@ export const createEarningsStyles = (colors: ThemeColors) =>
       alignItems: 'center',
     },
     settlementRef: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     settlementPeriod: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       marginTop: 2,
     },

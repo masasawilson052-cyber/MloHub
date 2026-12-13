@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -48,15 +49,15 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <Ionicons name="trophy" size={18} color={colors.success} />
-            <Text style={{ fontSize: 14.5, fontWeight: '800', color: colors.success }}>
+            <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.success }}>
               {translate("restaurant.firstOrderMomentBanner.thankYouFirstOrder", isSw ? 'sw' : 'en')}
             </Text>
           </View>
-          <TouchableOpacity onPress={() => setDismissedCongrats(true)} style={{ padding: 4 }}>
+          <TouchableOpacity accessibilityLabel="Action" onPress={() => setDismissedCongrats(true)} style={{ padding: 4 }}>
             <Ionicons name="close" size={18} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
-        <Text style={{ fontSize: 12.5, color: colors.textPrimary, lineHeight: 18 }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, lineHeight: 18 }}>
           {translate("restaurant.firstOrderMomentBanner.greatWorkCompletingKeeping", isSw ? 'sw' : 'en', { v0: firstOrder.orderNumber })}
         </Text>
       </View>
@@ -97,10 +98,10 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14.5, fontWeight: '800', color: colors.primary }}>
+          <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.primary }}>
             {translate("restaurant.firstOrderMomentBanner.yourFirstOrderHas", isSw ? 'sw' : 'en')}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
             {firstOrder.orderNumber}
           </Text>
         </View>
@@ -108,7 +109,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
           style={{ backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 7, borderRadius: Radii.sm }}
           onPress={onOpenKitchen}
         >
-          <Text style={{ fontSize: 12, fontWeight: '800', color: colors.onPrimary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.onPrimary }}>
             {translate("restaurant.firstOrderMomentBanner.openKitchen", isSw ? 'sw' : 'en')}
           </Text>
         </TouchableOpacity>
@@ -124,7 +125,7 @@ export const FirstOrderMomentBanner: React.FC<Props> = ({
             />
             <Text
               style={{
-                fontSize: 12.5,
+                fontSize: Typography.bodySmall.fontSize,
                 fontWeight: '700',
                 color: colors.textPrimary,
                 textDecorationLine: s.done ? 'line-through' : 'none',

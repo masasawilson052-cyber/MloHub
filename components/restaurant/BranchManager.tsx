@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import {
   View,
@@ -26,8 +27,6 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface BranchManagerProps {
   restaurantId: string;
   branches: RestaurantBranch[];
@@ -41,7 +40,8 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
   onBranchUpdated,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<RestaurantBranch | null>(null);
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
@@ -273,7 +273,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                   ? (translate("restaurant.branchManager.editBranch", language))
                   : (translate("restaurant.branchManager.addNewBranch", language))}
               </Text>
-              <TouchableOpacity onPress={() => setIsModalOpen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={() => setIsModalOpen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Ionicons name="close" size={22} color={colors.brandInk} />
               </TouchableOpacity>
             </View>
@@ -298,13 +298,13 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
                   backgroundColor: colors.successSoft,
                   borderRadius: Radii.lg,
                   borderWidth: 1,
-                  borderColor: '#1d6637',
+                  borderColor: colors.textPrimary,
                   marginBottom: Spacing.md,
                 }}
                 onPress={() => setIsLocationPickerOpen(true)}
               >
-                <Ionicons name="map-outline" size={18} color="#1d6637" />
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#1d6637' }}>
+                <Ionicons name="map-outline" size={18} color={colors.textPrimary} />
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                   {translate("restaurant.branchManager.pickLocationFromMap", language)}
                 </Text>
               </TouchableOpacity>
@@ -413,13 +413,13 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Ionicons name={showAdvancedGps ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.textSecondary} />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>
                     {translate("restaurant.branchManager.advancedGpsCoordinates", language)}
                   </Text>
                 </View>
                 {latStr && lngStr ? (
                   <View style={{ backgroundColor: colors.successSoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: Radii.sm }}>
-                    <Text style={{ fontSize: 10, fontWeight: '700', color: '#1d6637' }}>✓ GPS Set</Text>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>✓ GPS Set</Text>
                   </View>
                 ) : null}
               </TouchableOpacity>
@@ -538,12 +538,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: Spacing.sm,
   },
   title: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 2,
     lineHeight: 16,
@@ -559,7 +559,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   addBtnText: {
     color: colors.onPrimary,
     fontWeight: '700',
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     marginLeft: 4,
   },
   emptyCard: {
@@ -573,13 +573,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderStyle: 'dashed',
   },
   emptyTitle: {
-    fontSize: 14,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 4,
   },
   emptyDesc: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 16,
@@ -607,7 +607,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 8,
   },
   branchName: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -623,7 +623,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.surfaceInteractive,
   },
   statusText: {
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   statusTextActive: {
@@ -641,7 +641,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   editBtnText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.primary,
     marginLeft: 4,
@@ -658,12 +658,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginRight: 6,
   },
   detailText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     flex: 1,
   },
   coordText: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     fontFamily: 'monospace',
   },
@@ -693,7 +693,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingBottom: Spacing.sm,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
     color: colors.textPrimary,
   },
@@ -708,7 +708,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.danger,
   },
   errorBannerText: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     color: colors.danger,
     flex: 1,
   },
@@ -722,7 +722,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flexDirection: 'row',
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 4,
@@ -733,7 +733,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textPrimary,
     backgroundColor: colors.inputBg,
   },
@@ -747,12 +747,12 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderTopColor: colors.divider,
   },
   toggleLabel: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   toggleSub: {
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textMuted,
     marginTop: 2,
   },
@@ -771,7 +771,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.md,
   },
   cancelBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.textMuted,
   },
@@ -782,9 +782,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radii.md,
   },
   saveBtnText: {
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     color: colors.onPrimary,
   },
 });
-let styles = createStyles(lightColors);

@@ -1,3 +1,4 @@
+import { pickLocalized } from '../../i18n/translate';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -120,9 +121,7 @@ export const PartnerChangesFixCard: React.FC<Props> = ({
             const isFixed = Boolean(fixedKeys[item.key]);
             const isBusy = busyKey === item.key;
             const reasonText =
-              language === 'sw'
-                ? item.reason_sw || parseStoredReason(item.reason, 'sw')
-                : item.reason_en || parseStoredReason(item.reason, 'en');
+              pickLocalized(language, item.reason_en || parseStoredReason(item.reason, 'en'), item.reason_sw || parseStoredReason(item.reason, 'sw'));
 
             return (
               <View

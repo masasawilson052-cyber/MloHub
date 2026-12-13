@@ -262,7 +262,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
                 {translate("restaurant.menuItemEditor.manageDishInformationBranch", language)}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={styles.closeBtn}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>

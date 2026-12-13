@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
@@ -88,7 +89,7 @@ export const EarningsTransactionsTab: React.FC<Props> = ({
                   : `-${formatTzs(tx.platformFeeTzs)}`}
               </Text>
               {tx.commissionReason === 'NEW_RESTAURANT_FREE_MONTH' && tx.freeMonthEndDate ? (
-                <Text style={{ fontSize: 10, color: colors.success }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.success }}>
                   {translate("restaurant.earningsTransactions.until", language)}{tx.freeMonthEndDate}
                 </Text>
               ) : null}

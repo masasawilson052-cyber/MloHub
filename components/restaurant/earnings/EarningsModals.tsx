@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -125,7 +126,7 @@ export const EarningsModals: React.FC<Props> = ({
               <Text style={styles.modalTitle}>
                 {translate("restaurant.earningsModals.addPayoutDestination", language)}
               </Text>
-              <TouchableOpacity onPress={onCloseAddModal}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={onCloseAddModal}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -204,7 +205,7 @@ export const EarningsModals: React.FC<Props> = ({
             </TouchableOpacity>
 
             {/* Owner Phone OTP Verification (required by server) */}
-            <View style={{ marginTop: 8, gap: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: otpVerified ? '#16A34A' : colors.border }}>
+            <View style={{ marginTop: 8, gap: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: otpVerified ? colors.success : colors.border }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={[styles.inputLabel, { marginTop: 0 }]}>
                   {otpVerified
@@ -213,7 +214,7 @@ export const EarningsModals: React.FC<Props> = ({
                 </Text>
                 {!otpVerified && (
                   <TouchableOpacity onPress={handleSendOtp} disabled={otpBusy}>
-                    <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12 }}>
+                    <Text style={{ color: colors.primary, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
                       {otpSent ? (translate("restaurant.earningsModals.resend", language)) : (translate("restaurant.earningsModals.sendOtp", language))}
                     </Text>
                   </TouchableOpacity>
@@ -238,7 +239,7 @@ export const EarningsModals: React.FC<Props> = ({
                   </TouchableOpacity>
                 </View>
               )}
-              {otpErr ? <Text style={{ color: '#DC2626', fontSize: 11, fontWeight: '700' }}>{otpErr}</Text> : null}
+              {otpErr ? <Text style={{ color: colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{otpErr}</Text> : null}
             </View>
 
             <View style={styles.modalActions}>
@@ -272,7 +273,7 @@ export const EarningsModals: React.FC<Props> = ({
                 <Ionicons name="warning" size={24} color={colors.warning} />
                 <Text style={styles.modalTitle}>{translate("restaurant.earningsModals.highRiskAction", language)}</Text>
               </View>
-              <TouchableOpacity onPress={onCancelReplace}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={onCancelReplace}>
                 <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>

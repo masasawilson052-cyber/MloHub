@@ -48,7 +48,7 @@ export const DisputeEvidenceModal: React.FC<DisputeEvidenceModalProps> = ({
             <Text style={styles.modalTitle}>
               {translate("restaurant.disputeEvidence.submitDisputeEvidence", language)}
             </Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={onClose}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>

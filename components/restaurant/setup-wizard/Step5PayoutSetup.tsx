@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -100,10 +101,10 @@ export const Step5PayoutSetup: React.FC<Props> = ({
 
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
         {translate("restaurant.step5PayoutSetup.5PayoutAccount", isSw ? 'sw' : 'en')}
       </Text>
-      <Text style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 19 }}>
+      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, lineHeight: 19 }}>
         {translate("restaurant.step5PayoutSetup.chooseYourNetworkAnd", isSw ? 'sw' : 'en')}
       </Text>
 
@@ -123,7 +124,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
               }}
               onPress={() => setProvider(net)}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: active ? colors.primary : colors.textPrimary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: active ? colors.primary : colors.textPrimary }}>
                 {net.label}
               </Text>
             </TouchableOpacity>
@@ -132,7 +133,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
       </View>
 
       <View style={{ gap: 4 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
           {provider.type === 'MOBILE_MONEY'
             ? translate("restaurant.step5PayoutSetup.mobileMoneyNumber", isSw ? 'sw' : 'en')
             : translate("restaurant.step5PayoutSetup.bankAccountNumber", isSw ? 'sw' : 'en')}
@@ -148,7 +149,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
       </View>
 
       <View style={{ gap: 4 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
+        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
           {translate("restaurant.step5PayoutSetup.registeredAccountName", isSw ? 'sw' : 'en')}
         </Text>
         <TextInput
@@ -160,7 +161,7 @@ export const Step5PayoutSetup: React.FC<Props> = ({
         />
         {registeredName.trim().length >= 3 && (
           <View style={{ backgroundColor: colors.primarySoft, padding: 8, borderRadius: Radii.sm }}>
-            <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>
               {translate("restaurant.step5PayoutSetup.registeredNameCheckedBy", isSw ? 'sw' : 'en', { v0: registeredName.trim() })}
             </Text>
           </View>
@@ -176,12 +177,12 @@ export const Step5PayoutSetup: React.FC<Props> = ({
           size={22}
           color={confirmedOwnership ? colors.success : colors.textSecondary}
         />
-        <Text style={{ flex: 1, fontSize: 12.5, color: colors.textPrimary, fontWeight: '600' }}>
+        <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary, fontWeight: '600' }}>
           {translate("restaurant.step5PayoutSetup.iConfirmThisRegistered", isSw ? 'sw' : 'en', { v0: restaurantName })}
         </Text>
       </TouchableOpacity>
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <TouchableOpacity

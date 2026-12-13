@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,8 +12,6 @@ import { RestaurantTab, RESTAURANT_NAV_ITEMS } from './RestaurantSidebar';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
-
-let colors: ThemeColors = lightColors;
 
 export const RESTAURANT_MOBILE_PRIMARY = ['overview', 'orders', 'kitchen', 'menu'] as const;
 
@@ -34,9 +34,8 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
   kitchenBadgeCount = 0,
   reservationBadgeCount = 0,
 }) => {
-  const { colors: _tc } = useTheme();
-  colors = _tc;
-  styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -109,7 +108,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
-                accessibilityLabel={language === 'sw' ? item.labelSw : item.label}
+                accessibilityLabel={pickLocalized(language, item.label, item.labelSw)}
               >
                 <View style={styles.iconWrap}>
                   <Ionicons
@@ -142,7 +141,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
                   ]}
                   numberOfLines={1}
                 >
-                  {language === 'sw' ? item.labelSw : item.label}
+                  {pickLocalized(language, item.label, item.labelSw)}
                 </Text>
               </TouchableOpacity>
             );
@@ -272,7 +271,7 @@ export const RestaurantMobileNav: React.FC<RestaurantMobileNavProps> = ({
                           },
                         ]}
                       >
-                        {language === 'sw' ? item.labelSw : item.label}
+                        {pickLocalized(language, item.label, item.labelSw)}
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -330,7 +329,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 2,
     },
     primaryLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       textAlign: 'center',
     },
     badge: {
@@ -345,7 +344,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     badgeText: {
-      fontSize: 9,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },
@@ -405,8 +404,6 @@ const createStyles = (colors: ThemeColors) =>
     },
     sheetItemText: {
       ...Typography.Body,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
     },
   });
-
-let styles = createStyles(lightColors);

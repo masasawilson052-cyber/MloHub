@@ -29,7 +29,7 @@ export const createStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     authoritySub: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
       lineHeight: 16,
@@ -94,7 +94,7 @@ export const createStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     cardDate: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
     },
     cardBody: {
@@ -107,12 +107,12 @@ export const createStyles = (colors: ThemeColors) =>
       flexWrap: 'wrap',
     },
     infoLabel: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
     },
     infoVal: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
     },
     amountsRow: {
@@ -124,7 +124,7 @@ export const createStyles = (colors: ThemeColors) =>
       borderTopColor: colors.divider,
     },
     amountLabel: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textMuted,
       textTransform: 'uppercase',
       fontWeight: '500',
@@ -144,13 +144,13 @@ export const createStyles = (colors: ThemeColors) =>
       borderLeftColor: colors.info,
     },
     resolutionTitle: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textSecondary,
       textTransform: 'uppercase',
     },
     resolutionText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
       marginTop: 2,
     },
@@ -176,7 +176,7 @@ export const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.successSoft,
     },
     ackBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -190,7 +190,7 @@ export const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primary,
     },
     evidenceBtnText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.onPrimary,
     },
@@ -221,13 +221,13 @@ export const createStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     modalSub: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.md,
       lineHeight: 18,
     },
     inputLabel: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '600',
       color: colors.textSecondary,
       marginBottom: 4,
@@ -239,7 +239,7 @@ export const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
       borderRadius: Radii.md,
       padding: Spacing.sm,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
       textAlignVertical: 'top',
       minHeight: 80,
@@ -250,7 +250,7 @@ export const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
       borderRadius: Radii.md,
       padding: Spacing.sm,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textPrimary,
       height: 40,
     },
@@ -268,7 +268,7 @@ export const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     cancelBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
     },
     confirmBtn: {
@@ -278,7 +278,7 @@ export const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primary,
     },
     confirmBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.onPrimary,
     },

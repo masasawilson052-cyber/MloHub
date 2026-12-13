@@ -43,7 +43,7 @@ export default function RegisterRestaurantScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.topBar}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Action"
             style={styles.backIconBtn}
             onPress={() => (flow.step > 1 ? flow.setStep((flow.step - 1) as any) : router.replace('/'))}
             accessibilityRole="button"

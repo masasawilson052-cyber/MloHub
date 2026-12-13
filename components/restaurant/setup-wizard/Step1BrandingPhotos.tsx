@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,10 +63,10 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
 
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
         {translate("restaurant.step1BrandingPhotos.1CoverPhotoLogo", isSw ? 'sw' : 'en')}
       </Text>
-      <Text style={{ fontSize: 13, color: colors.textSecondary, lineHeight: 19 }}>
+      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, lineHeight: 19 }}>
         {translate("restaurant.step1BrandingPhotos.aCrispHeaderPhoto", isSw ? 'sw' : 'en')}
       </Text>
 
@@ -80,7 +81,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           borderColor: colors.primary,
         }}
       >
-        <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
+        <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
           {translate("restaurant.step1BrandingPhotos.tipsForGreatFood", isSw ? 'sw' : 'en')}
         </Text>
         {[
@@ -88,7 +89,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           translate("restaurant.step1BrandingPhotos.placeThePlateIn", isSw ? 'sw' : 'en'),
           translate("restaurant.step1BrandingPhotos.noHeavyFiltersShow", isSw ? 'sw' : 'en'),
         ].map((tip) => (
-          <Text key={tip} style={{ fontSize: 12, color: colors.textPrimary }}>
+          <Text key={tip} style={{ fontSize: Typography.caption.fontSize, color: colors.textPrimary }}>
             {tip}
           </Text>
         ))}
@@ -115,7 +116,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           >
             <Ionicons name="sunny-outline" size={22} color={colors.success} />
           </View>
-          <Text style={{ flex: 1, fontSize: 11.5, color: colors.textSecondary }}>
+          <Text style={{ flex: 1, fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
             {translate("restaurant.step1BrandingPhotos.goodSampleBrightNatural", isSw ? 'sw' : 'en')}
           </Text>
         </View>
@@ -124,7 +125,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
       {/* Cover Photo Slot */}
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
             {translate("restaurant.step1BrandingPhotos.coverPhoto169", isSw ? 'sw' : 'en')}
           </Text>
           {Boolean(restaurant.coverImageUrl) && <Ionicons name="checkmark-circle" size={18} color={colors.success} />}
@@ -140,7 +141,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           {busy === 'cover' ? (
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: 13 }}>
+            <Text style={{ color: colors.onPrimary, fontWeight: '800', fontSize: Typography.bodySmall.fontSize }}>
               {restaurant.coverImageUrl
                 ? translate("restaurant.step1BrandingPhotos.changeCoverPhoto", isSw ? 'sw' : 'en')
                 : translate("restaurant.step1BrandingPhotos.uploadCoverPhoto", isSw ? 'sw' : 'en')}
@@ -152,7 +153,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
       {/* Logo Slot */}
       <View style={{ backgroundColor: colors.surface, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontSize: 13.5, fontWeight: '700', color: colors.textPrimary }}>
+          <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
             {translate("restaurant.step1BrandingPhotos.restaurantLogo11", isSw ? 'sw' : 'en')}
           </Text>
           {Boolean(restaurant.logoUrl) && <Ionicons name="checkmark-circle" size={18} color={colors.success} />}
@@ -168,7 +169,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
           {busy === 'logo' ? (
             <ActivityIndicator color={colors.primary} />
           ) : (
-            <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 13 }}>
+            <Text style={{ color: colors.primary, fontWeight: '800', fontSize: Typography.bodySmall.fontSize }}>
               {restaurant.logoUrl
                 ? translate("restaurant.step1BrandingPhotos.changeLogo", isSw ? 'sw' : 'en')
                 : translate("restaurant.step1BrandingPhotos.uploadLogo", isSw ? 'sw' : 'en')}
@@ -177,7 +178,7 @@ export const Step1BrandingPhotos: React.FC<Props> = ({
         </TouchableOpacity>
       </View>
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <TouchableOpacity

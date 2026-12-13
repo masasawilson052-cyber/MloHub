@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { pickLocalized } from '../../i18n/translate';
 import React, { useState } from 'react';
 import {
   View,
@@ -28,8 +30,6 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './menu/menuManagerStyles';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface MenuManagerProps {
   items: MenuItem[];
   categories: MenuCategory[];
@@ -57,7 +57,8 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
   onOpenCategoriesManager,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { showToast } = useToast();
   const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -132,7 +133,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
             onChangeText={setSearchQuery}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
+            <TouchableOpacity accessibilityLabel="Action" onPress={() => setSearchQuery('')}>
               <Ionicons name="close-circle" size={16} color={colors.textMuted} />
             </TouchableOpacity>
           ) : null}
@@ -194,7 +195,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
               onPress={() => setSelectedCategory(cat.id)}
             >
               <Text style={[styles.catFilterText, isActive && styles.catFilterTextActive]}>
-                {language === 'sw' ? cat.nameSw || cat.nameEn : cat.nameEn} ({count})
+                {pickLocalized(language, cat.nameEn, cat.nameSw || cat.nameEn)} ({count})
               </Text>
             </TouchableOpacity>
           );
@@ -279,7 +280,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                         </Text>
                       </View>
                       <FreshnessBadge tier={isFresh ? 'FRESH' : 'AGING'} />
-                      <Text style={styles.prepTimeText}>⏱️ {dish.preparationMinutes}m</Text>
+                      <Text style={styles.prepTimeText}> {dish.preparationMinutes}m</Text>
                     </View>
                   </View>
 
@@ -321,7 +322,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
                       <Text style={styles.editBtnText}>Edit</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityLabel="Action"
                       style={styles.archiveBtn}
                       onPress={() => setPendingArchiveDish(dish)}
                       activeOpacity={0.8}
@@ -353,5 +354,3 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
     </View>
   );
 };
-
-let styles = createStyles(lightColors);

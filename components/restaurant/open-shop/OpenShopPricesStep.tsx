@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -221,7 +222,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1 },
     hint: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.sm,
       lineHeight: 19,
@@ -241,13 +242,13 @@ const createStyles = (colors: ThemeColors) =>
       gap: 8,
     },
     confirmTitle: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.warning,
       flex: 1,
     },
     confirmLine: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -266,7 +267,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.card,
     },
     secondaryBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -277,7 +278,7 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primary,
     },
     primarySmallBtnText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.onPrimary,
     },
@@ -288,7 +289,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     errorText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.danger,
       fontWeight: '600',
     },
@@ -312,12 +313,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     rowInfo: { flex: 1 },
     dishName: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     editedNote: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -332,14 +333,14 @@ const createStyles = (colors: ThemeColors) =>
       minWidth: 112,
     },
     currency: {
-      fontSize: 11,
+      fontSize: Typography.caption.fontSize,
       fontWeight: '700',
       color: colors.textMuted,
       marginRight: 4,
     },
     priceInput: {
       flex: 1,
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       paddingVertical: 6,
@@ -357,7 +358,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     btnDisabled: { opacity: 0.6 },
     primaryBtnText: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.onPrimary,
     },

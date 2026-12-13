@@ -1,3 +1,4 @@
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { formatDateOnly } from '../../utils/format';
 import React, { useState } from 'react';
 import {
@@ -25,8 +26,6 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './reviews/reviewsStyles';
 import { translate } from '../../i18n/translate';
 
-let colors: ThemeColors = lightColors;
-
 export interface ExtendedReview extends Omit<Review, 'response'> {
   customerName?: string;
   response?: string | ReviewResponse;
@@ -46,7 +45,8 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
   onRespondToReview,
   language = 'en',
 }) => {
-  const { colors: _tc } = useTheme(); colors = _tc; styles = createStyles(colors);
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { showToast } = useToast();
   const { t } = useLanguage();
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                 key={star}
                 name={star <= Math.round(averageRating) ? 'star' : 'star-outline'}
                 size={18}
-                color="#EAB308"
+                color={colors.warning}
               />
             ))}
           </View>
@@ -144,7 +144,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
                       key={s}
                       name={s <= (rev.overallRating || (rev as any).rating || 5) ? 'star' : 'star-outline'}
                       size={14}
-                      color="#EAB308"
+                      color={colors.warning}
                     />
                   ))}
                 </View>
@@ -229,5 +229,3 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({
     </View>
   );
 };
-
-let styles = createStyles(lightColors);

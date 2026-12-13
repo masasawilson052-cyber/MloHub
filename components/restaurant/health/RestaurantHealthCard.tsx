@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import { formatDateOnly } from '../../../utils/format';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet } from 'react-native';
@@ -14,11 +16,11 @@ interface Props {
 }
 
 const LEVEL_COLOR: Record<string, { bg: string; fg: string; en: string; sw: string }> = {
-  GOOD: { bg: '#DCFCE7', fg: '#15803D', en: 'Good', sw: 'Nzuri' },
-  WATCH: { bg: '#FEF9C3', fg: '#A16207', en: 'Watch', sw: 'Angalizo' },
-  AT_RISK: { bg: '#FFEDD5', fg: '#C2410C', en: 'At Risk', sw: 'Hatarini' },
-  REVIEW: { bg: '#FEE2E2', fg: '#B91C1C', en: 'Admin Review', sw: 'Ukaguzi wa MloHub' },
-  INSUFFICIENT_DATA: { bg: '#F3F4F6', fg: '#4B5563', en: 'Not enough orders yet', sw: 'Bado oda hazijatosha' },
+  GOOD: { bg: Colors.successLight, fg: Colors.success, en: 'Good', sw: 'Nzuri' },
+  WATCH: { bg: Colors.warningLight, fg: Colors.textMuted, en: 'Watch', sw: 'Angalizo' },
+  AT_RISK: { bg: Colors.primaryMuted, fg: Colors.primary, en: 'At Risk', sw: 'Hatarini' },
+  REVIEW: { bg: Colors.errorLight, fg: Colors.error, en: 'Admin Review', sw: 'Ukaguzi wa MloHub' },
+  INSUFFICIENT_DATA: { bg: Colors.borderLight, fg: Colors.textSecondary, en: 'Not enough orders yet', sw: 'Bado oda hazijatosha' },
 };
 
 export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, colors }) => {
@@ -80,7 +82,7 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
       : translate("restaurant.restaurantHealth.doubleCheckPackedItems", isSw ? 'sw' : 'en');
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: report.level === 'AT_RISK' || report.level === 'REVIEW' ? '#DC2626' : colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: report.level === 'AT_RISK' || report.level === 'REVIEW' ? colors.error : colors.border }]}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>
@@ -99,7 +101,7 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
 
       {report.level === 'WATCH' ? (
         <View style={styles.tipBox}>
-          <Ionicons name="bulb-outline" size={16} color="#A16207" />
+          <Ionicons name="bulb-outline" size={16} color={colors.textMuted} />
           <Text style={styles.tipText}>{watchTip}</Text>
         </View>
       ) : null}
@@ -183,11 +185,11 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
             disabled={replyText.trim().length < 5 || savingReply}
             onPress={handleReply}
           >
-            <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 12 }}>
+            <Text style={{ color: colors.white, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
               {translate("restaurant.restaurantHealth.sendReplyNote", isSw ? 'sw' : 'en')}
             </Text>
           </TouchableOpacity>
-          {replyMsg ? <Text style={{ color: '#15803D', fontSize: 12, fontWeight: '700' }}>{replyMsg}</Text> : null}
+          {replyMsg ? <Text style={{ color: colors.success, fontSize: Typography.caption.fontSize, fontWeight: '700' }}>{replyMsg}</Text> : null}
         </View>
       ) : null}
 
@@ -210,23 +212,23 @@ export const RestaurantHealthCard: React.FC<Props> = ({ restaurantId, language, 
 const styles = StyleSheet.create({
   card: { borderWidth: 1.5, borderRadius: 14, padding: 14, marginBottom: 14, gap: 10 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
-  title: { fontSize: 16, fontWeight: '800' },
-  sub: { fontSize: 12, marginTop: 2 },
+  title: { fontSize: Typography.body.fontSize, fontWeight: '800' },
+  sub: { fontSize: Typography.caption.fontSize, marginTop: 2 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  badgeText: { fontSize: 11, fontWeight: '800' },
-  tipBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FEF9C3', borderRadius: 10, padding: 10 },
-  tipText: { color: '#854D0E', fontSize: 12, fontWeight: '700', flex: 1 },
-  redBanner: { backgroundColor: '#FEF2F2', borderColor: '#FCA5A5', borderWidth: 1, borderRadius: 10, padding: 10, gap: 6 },
-  redTitle: { color: '#991B1B', fontSize: 12, fontWeight: '800' },
-  redSub: { color: '#991B1B', fontSize: 11, fontWeight: '700' },
-  redItem: { color: '#7F1D1D', fontSize: 11 },
+  badgeText: { fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  tipBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.warningLight, borderRadius: 10, padding: 10 },
+  tipText: { color: Colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700', flex: 1 },
+  redBanner: { backgroundColor: Colors.errorLight, borderColor: Colors.border, borderWidth: 1, borderRadius: 10, padding: 10, gap: 6 },
+  redTitle: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '800' },
+  redSub: { color: Colors.error, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  redItem: { color: Colors.textPrimary, fontSize: Typography.caption.fontSize },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   metricBox: { flexBasis: '48%', flexGrow: 1, borderWidth: 1, borderRadius: 10, padding: 8, gap: 2 },
-  mLabel: { fontSize: 11, fontWeight: '700' },
-  mVal: { fontSize: 15, fontWeight: '900' },
-  mFix: { fontSize: 10 },
-  input: { borderWidth: 1, borderRadius: 8, padding: 8, minHeight: 56, fontSize: 12, textAlignVertical: 'top' },
+  mLabel: { fontSize: Typography.caption.fontSize, fontWeight: '700' },
+  mVal: { fontSize: Typography.body.fontSize, fontWeight: '900' },
+  mFix: { fontSize: Typography.caption.fontSize },
+  input: { borderWidth: 1, borderRadius: 8, padding: 8, minHeight: 56, fontSize: Typography.caption.fontSize, textAlignVertical: 'top' },
   replyBtn: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  timeline: { gap: 3, borderTopWidth: 1, borderTopColor: '#E5E7EB', paddingTop: 8 },
-  eventLine: { fontSize: 11 },
+  timeline: { gap: 3, borderTopWidth: 1, borderTopColor: Colors.border, paddingTop: 8 },
+  eventLine: { fontSize: Typography.caption.fontSize },
 });

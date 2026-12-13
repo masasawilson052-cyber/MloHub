@@ -1,3 +1,4 @@
+import { Typography } from '../../theme/typography';
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -112,22 +113,13 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
   const { showToast } = useToast();
   const { user: authUser, memberships, logout } = useAuth();
   const { width } = useWindowDimensions();
-  const isLargeScreen = width > 900;
+  const isTabletRail = width >= 768 && width < 1024;
+  const isLargeScreen = width >= 768;
   const portalLang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
 
   const data = usePortalData(initialRestaurant, language);
-  const { userRole, allowedTabs, activeTab, setActiveTab } = usePortalNavigation({
-    activeRestaurant: data.activeRestaurant,
-    authUserId: authUser?.id,
-    memberships,
-  });
-  const realtime = usePortalRealtime({
-    restaurantId: data.activeRestaurant.id,
-    loadRestaurantWorkspace: data.loadRestaurantWorkspace,
-    refreshLaunchReadiness: data.refreshLaunchReadiness,
-    showToast,
-    t,
-  });
+  const { userRole, allowedTabs, activeTab, setActiveTab } = usePortalNavigation({ activeRestaurant: data.activeRestaurant, authUserId: authUser?.id, memberships });
+  const realtime = usePortalRealtime({ restaurantId: data.activeRestaurant.id, loadRestaurantWorkspace: data.loadRestaurantWorkspace, refreshLaunchReadiness: data.refreshLaunchReadiness, showToast, t });
 
   const [isEditorVisible, setIsEditorVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
@@ -273,7 +265,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
 
       <View style={styles.workspaceRow}>
         {isLargeScreen && (
-          <View style={styles.sidebarWrapper}>
+          <View style={[styles.sidebarWrapper, isTabletRail && { width: 72 }]}>
             <RestaurantSidebar
               activeTab={activeTab}
               onSelectTab={setActiveTab}
@@ -281,6 +273,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
               orderBadgeCount={data.pendingOrders.length}
               kitchenBadgeCount={data.kitchenOrders.length}
               language={language as any}
+              compact={isTabletRail}
             />
           </View>
         )}
@@ -300,7 +293,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 gap: Spacing.sm,
               }}
             >
-              <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: colors.danger }}>
+              <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.danger }}>
                 {data.workspaceLoadError}
               </Text>
               <TouchableOpacity
@@ -309,7 +302,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
                 accessibilityRole="button"
                 accessibilityLabel="Retry loading workspace"
               >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: colors.onPrimary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.onPrimary }}>
                   {translate("restaurant.index.retry", language)}
                 </Text>
               </TouchableOpacity>

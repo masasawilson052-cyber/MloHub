@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Radii } from '../../../constants/theme';
@@ -77,10 +78,10 @@ export const Step2OpeningHours: React.FC<Props> = ({
 
   return (
     <View style={{ gap: 12 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: colors.textPrimary }}>
+      <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
         {translate("restaurant.step2OpeningHours.2OpeningHours", isSw ? 'sw' : 'en')}
       </Text>
-      <Text style={{ fontSize: 13, color: colors.textSecondary }}>
+      <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary }}>
         {translate("restaurant.step2OpeningHours.customersCanOnlyPlace", isSw ? 'sw' : 'en')}
       </Text>
 
@@ -95,7 +96,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
             style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radii.full }}
             onPress={() => applyPreset(p.days, p.o, p.c)}
           >
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.primary }}>{p.label}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary }}>{p.label}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -116,7 +117,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
               }}
               onPress={() => toggleDay(d.dow)}
             >
-              <Text style={{ fontSize: 12, fontWeight: '800', color: active ? colors.primary : colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: active ? colors.primary : colors.textSecondary }}>
                 {isSw ? d.sw : d.en}
               </Text>
             </TouchableOpacity>
@@ -126,7 +127,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
             {translate("restaurant.step2OpeningHours.opensAt", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
@@ -137,7 +138,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
           />
         </View>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textSecondary }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary }}>
             {translate("restaurant.step2OpeningHours.closesAt", isSw ? 'sw' : 'en')}
           </Text>
           <TextInput
@@ -149,7 +150,7 @@ export const Step2OpeningHours: React.FC<Props> = ({
         </View>
       </View>
 
-      {!!errMsg && <Text style={{ fontSize: 12, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
+      {!!errMsg && <Text style={{ fontSize: Typography.caption.fontSize, color: colors.danger, fontWeight: '700' }}>{errMsg}</Text>}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <TouchableOpacity

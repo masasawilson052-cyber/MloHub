@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useMemo, useState } from 'react';
 import {
   View,
@@ -147,7 +148,7 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1 },
     hint: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.textSecondary,
       marginBottom: Spacing.sm,
       lineHeight: 19,
@@ -159,7 +160,7 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: Spacing.sm,
     },
     errorText: {
-      fontSize: 13,
+      fontSize: Typography.bodySmall.fontSize,
       color: colors.danger,
       fontWeight: '600',
     },
@@ -179,12 +180,12 @@ const createStyles = (colors: ThemeColors) =>
     },
     rowInfo: { flex: 1 },
     dishName: {
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     subText: {
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -196,7 +197,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: Radii.sm,
       paddingHorizontal: 10,
       paddingVertical: 7,
-      fontSize: 14,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
       textAlign: 'center',
@@ -216,7 +217,7 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
     },
     backBtnText: {
-      fontSize: 15,
+      fontSize: Typography.body.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -232,7 +233,7 @@ const createStyles = (colors: ThemeColors) =>
     },
     btnDisabled: { opacity: 0.6 },
     primaryBtnText: {
-      fontSize: 16,
+      fontSize: Typography.body.fontSize,
       fontWeight: '800',
       color: colors.onPrimary,
     },

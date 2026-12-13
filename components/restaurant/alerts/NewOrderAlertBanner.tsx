@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -83,7 +85,7 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
     <View style={styles.banner} accessibilityRole="alert" testID="new-order-alert-banner">
       <View style={styles.leftBlock}>
         <View style={styles.pulseDot}>
-          <Ionicons name="notifications" size={18} color="#991B1B" />
+          <Ionicons name="notifications" size={18} color={Colors.error} />
         </View>
         <View style={styles.textWrap}>
           <Text style={styles.headline} numberOfLines={2}>
@@ -119,7 +121,7 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
           <Ionicons
             name={isMuted ? 'volume-mute' : 'volume-off-outline'}
             size={15}
-            color="#FFFFFF"
+            color={Colors.white}
           />
           <Text style={styles.muteBtnText}>{muteLabel}</Text>
         </TouchableOpacity>
@@ -131,9 +133,9 @@ export const NewOrderAlertBanner: React.FC<NewOrderAlertBannerProps> = ({
 const styles = StyleSheet.create({
   banner: {
     width: '100%',
-    backgroundColor: '#C2410C',
+    backgroundColor: Colors.primary,
     borderBottomWidth: 2,
-    borderBottomColor: '#7C2D12',
+    borderBottomColor: Colors.textPrimary,
     paddingHorizontal: Spacing.md,
     paddingVertical: 10,
     flexDirection: 'row',
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -161,13 +163,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headline: {
-    color: '#FFFFFF',
-    fontSize: 15,
+    color: Colors.white,
+    fontSize: Typography.body.fontSize,
     fontWeight: '800',
   },
   subline: {
-    color: '#FFEDD5',
-    fontSize: 12.5,
+    color: Colors.primaryMuted,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '600',
     marginTop: 1,
   },
@@ -178,14 +180,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   openBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: Radii.md,
   },
   openBtnText: {
-    color: '#9A3412',
-    fontSize: 13.5,
+    color: Colors.textPrimary,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   muteBtn: {
@@ -203,8 +205,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.42)',
   },
   muteBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
+    color: Colors.white,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
   },
 });

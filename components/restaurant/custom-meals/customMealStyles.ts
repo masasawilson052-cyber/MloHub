@@ -65,7 +65,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   servingsText: {
     ...Typography.Caption,
     color: colors.textSecondary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   detailsRow: {
     flexDirection: 'row',
@@ -96,12 +96,12 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Typography.Caption,
     fontWeight: '700',
     color: colors.textSecondary,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
   },
   instructionsText: {
     ...Typography.Body,
     color: colors.textPrimary,
-    fontSize: 12.5,
+    fontSize: Typography.bodySmall.fontSize,
     marginTop: 2,
   },
   cardFooter: {
@@ -116,7 +116,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   timeText: {
     ...Typography.Caption,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   actionsGroup: {
     flexDirection: 'row',

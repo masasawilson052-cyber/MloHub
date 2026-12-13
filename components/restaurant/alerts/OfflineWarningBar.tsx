@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,7 +29,7 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
       {isOffline && (
         <View style={styles.offlineBar} accessibilityRole="alert" testID="offline-warning-bar">
           <View style={styles.rowLeft}>
-            <Ionicons name="cloud-offline" size={18} color="#FFFFFF" />
+            <Ionicons name="cloud-offline" size={18} color={Colors.white} />
             <Text style={styles.offlineText}>
               {translate("restaurant.offlineWarning.offlineYouMayMiss", isSw ? 'sw' : 'en')}
             </Text>
@@ -54,7 +56,7 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
           accessibilityLabel={translate("restaurant.offlineWarning.tapToReEnable", isSw ? 'sw' : 'en')}
           testID="reunlock-audio-bar"
         >
-          <Ionicons name="volume-high" size={16} color="#92400E" />
+          <Ionicons name="volume-high" size={16} color={Colors.warning} />
           <Text style={styles.audioBarText}>
             {translate("restaurant.offlineWarning.tapHereToRe", isSw ? 'sw' : 'en')}
           </Text>
@@ -67,9 +69,9 @@ export const OfflineWarningBar: React.FC<OfflineWarningBarProps> = ({
 const styles = StyleSheet.create({
   offlineBar: {
     width: '100%',
-    backgroundColor: '#DC2626',
+    backgroundColor: Colors.error,
     borderBottomWidth: 1,
-    borderBottomColor: '#991B1B',
+    borderBottomColor: Colors.error,
     paddingHorizontal: Spacing.md,
     paddingVertical: 9,
     flexDirection: 'row',
@@ -86,27 +88,27 @@ const styles = StyleSheet.create({
     minWidth: 200,
   },
   offlineText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
+    color: Colors.white,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
     flex: 1,
   },
   retryBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: Radii.sm,
   },
   retryBtnText: {
-    color: '#B91C1C',
-    fontSize: 12.5,
+    color: Colors.error,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
   },
   audioBar: {
     width: '100%',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningLight,
     borderBottomWidth: 1,
-    borderBottomColor: '#F59E0B',
+    borderBottomColor: Colors.warning,
     paddingHorizontal: Spacing.md,
     paddingVertical: 8,
     flexDirection: 'row',
@@ -115,8 +117,8 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   audioBarText: {
-    color: '#92400E',
-    fontSize: 12.5,
+    color: Colors.warning,
+    fontSize: Typography.bodySmall.fontSize,
     fontWeight: '700',
     textAlign: 'center',
   },

@@ -156,7 +156,7 @@ export const createMenuItemEditorStyles = (colors: ThemeColors) =>
     branchSectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     branchSectionTitle: {
       ...Typography.Caption,
-      fontSize: 12.5,
+      fontSize: Typography.bodySmall.fontSize,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -192,7 +192,7 @@ export const createMenuItemEditorStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     spicePillActive: { backgroundColor: colors.warningSoft, borderColor: colors.primary },
-    spicePillText: { ...Typography.Caption, fontSize: 11, fontWeight: '600', color: colors.textSecondary },
+    spicePillText: { ...Typography.Caption, fontSize: Typography.caption.fontSize, fontWeight: '600', color: colors.textSecondary },
     spicePillTextActive: { color: colors.primary, fontWeight: '700' },
     tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     tagPill: {

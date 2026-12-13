@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Modal, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -114,14 +115,14 @@ export const SetupWizardModal: React.FC<Props> = ({
           <View style={{ backgroundColor: colors.card, padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 10 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 17, fontWeight: '800', color: colors.textPrimary }}>
+                <Text style={{ fontSize: Typography.heading.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                   {translate("restaurant.setupWizard.openYourStore", isSw ? 'sw' : 'en')}
                 </Text>
-                <Text style={{ fontSize: 12, color: colors.textSecondary }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                   {restaurant.name} • {pct}% {translate("restaurant.setupWizard.ready", isSw ? 'sw' : 'en')}
                 </Text>
               </View>
-              <TouchableOpacity onPress={onClose} style={{ padding: 6 }}>
+              <TouchableOpacity accessibilityLabel="Action" onPress={onClose} style={{ padding: 6 }}>
                 <Ionicons name="close" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
@@ -151,7 +152,7 @@ export const SetupWizardModal: React.FC<Props> = ({
                     onPress={() => setActiveStep(s.key)}
                   >
                     {done && <Ionicons name="checkmark-circle" size={13} color={colors.success} />}
-                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: active ? colors.primary : done ? colors.success : colors.textSecondary }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: active ? colors.primary : done ? colors.success : colors.textSecondary }}>
                       {isSw ? s.sw : s.en}
                     </Text>
                   </TouchableOpacity>

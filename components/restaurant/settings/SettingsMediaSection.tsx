@@ -71,12 +71,12 @@ export const SettingsMediaSection: React.FC<Props> = ({
             </Text>
           </TouchableOpacity>
           {logoUrl ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Action"
               style={[styles.mediaSmallBtn, styles.mediaDeleteBtn]}
               onPress={onRemoveLogo}
               disabled={uploadingTarget !== null}
             >
-              <Ionicons name="trash-outline" size={14} color="#ef4444" />
+              <Ionicons name="trash-outline" size={14} color={colors.error} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -103,12 +103,12 @@ export const SettingsMediaSection: React.FC<Props> = ({
             </Text>
           </TouchableOpacity>
           {coverImageUrl ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Action"
               style={[styles.mediaSmallBtn, styles.mediaDeleteBtn]}
               onPress={onRemoveCover}
               disabled={uploadingTarget !== null}
             >
-              <Ionicons name="trash-outline" size={14} color="#ef4444" />
+              <Ionicons name="trash-outline" size={14} color={colors.error} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -137,12 +137,12 @@ export const SettingsMediaSection: React.FC<Props> = ({
         {foodSpotPhotos.map((photo, idx) => (
           <View key={`${photo}-${idx}`} style={styles.galleryThumbWrapper}>
             <Image source={{ uri: photo }} style={styles.galleryThumb} resizeMode="cover" />
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Action"
               style={styles.galleryThumbRemoveBtn}
               onPress={() => onRemoveGalleryPhoto(idx)}
               disabled={uploadingTarget !== null}
             >
-              <Ionicons name="close-circle" size={20} color="#ef4444" />
+              <Ionicons name="close-circle" size={20} color={colors.error} />
             </TouchableOpacity>
           </View>
         ))}

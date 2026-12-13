@@ -174,13 +174,13 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   dishName: {
     ...Typography.H3,
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   dishNameSw: {
     ...Typography.Body,
-    fontSize: 13,
+    fontSize: Typography.bodySmall.fontSize,
     color: colors.textMuted,
     fontStyle: 'italic',
   },
@@ -199,14 +199,14 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   catPillText: {
     ...Typography.Caption,
-    fontSize: 10,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '600',
     color: colors.textSecondary,
   },
   prepTimeText: {
     ...Typography.Caption,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   priceActionCol: {
     alignItems: 'flex-end',
@@ -231,7 +231,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   availText: {
     ...Typography.Caption,
-    fontSize: 10.5,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '700',
   },
   availTextOn: {

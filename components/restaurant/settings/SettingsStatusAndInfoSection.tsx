@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -128,7 +129,7 @@ export const SettingsStatusAndInfoSection: React.FC<Props> = ({
       <Text
         style={{
           marginTop: 12,
-          fontSize: 11.5,
+          fontSize: Typography.caption.fontSize,
           color: colors.textMuted,
           fontWeight: '600',
         }}

@@ -80,6 +80,7 @@ import { runP16DeclinesReminders4TabsSuite } from './p16DeclinesReminders4Tabs.t
 import { runP21DesignFoundationSuite } from './p21DesignFoundation.test';
 import { runP22I18nFormattingSuite } from './p22I18nFormatting.test';
 import { runP23CustomerDesignFoundationSuite } from './p23CustomerDesignFoundation.test';
+import { runP24RestaurantPortalRedesignSuite } from './p24RestaurantPortalRedesign.test';
 
 
 let passed = 0;
@@ -920,6 +921,11 @@ async function runMasterTestSuite() {
   const p23Res = runP23CustomerDesignFoundationSuite();
   passed += p23Res.passed;
   failed += p23Res.failed;
+
+  // Prompt P2-4: Restaurant portal redesign (header, opening sheet, BannerHost, Home order, tablet rail, zero baseline)
+  const p24Res = runP24RestaurantPortalRedesignSuite();
+  passed += p24Res.passed;
+  failed += p24Res.failed;
 
   // Final Results
   console.log('\n================================================================');

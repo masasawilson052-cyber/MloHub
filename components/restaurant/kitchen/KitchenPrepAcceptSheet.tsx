@@ -1,3 +1,5 @@
+import { Typography } from '../../../theme/typography';
+import { Colors } from '../../../theme/colors';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -94,7 +96,7 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
                   accessibilityLabel={`${mins} minutes`}
                   testID={`prep-chip-${mins}`}
                 >
-                  <Text style={[styles.chipText, { color: active ? '#FFFFFF' : colors.textPrimary }]}>
+                  <Text style={[styles.chipText, { color: active ? colors.white : colors.textPrimary }]}>
                     {translate("restaurant.kitchenPrepAccept.min", isSw ? 'sw' : 'en', { v0: mins })}
                   </Text>
                 </TouchableOpacity>
@@ -122,7 +124,7 @@ export const KitchenPrepAcceptSheet: React.FC<KitchenPrepAcceptSheetProps> = ({
               testID="confirm-prep-accept-button"
             >
               {submitting ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={colors.white} />
               ) : (
                 <Text style={styles.confirmText}>
                   {translate("restaurant.kitchenPrepAccept.acceptMin", isSw ? 'sw' : 'en', { v0: selectedMinutes })}
@@ -158,7 +160,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: 22,
+    fontSize: Typography.title.fontSize,
     fontWeight: '800',
   },
   closeBtn: {
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: Typography.body.fontSize,
     lineHeight: 22,
   },
   chipsWrap: {
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   chipText: {
-    fontSize: 17,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
   },
   actions: {
@@ -204,7 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelText: {
-    fontSize: 16,
+    fontSize: Typography.body.fontSize,
     fontWeight: '700',
   },
   confirmBtn: {
@@ -216,8 +218,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   confirmText: {
-    color: '#FFFFFF',
-    fontSize: 17,
+    color: Colors.white,
+    fontSize: Typography.heading.fontSize,
     fontWeight: '800',
   },
 });

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -38,7 +39,7 @@ export const PortalGateDocChecklist: React.FC<Props> = ({
     }}
   >
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Text style={{ fontSize: 12, fontWeight: '800', color: colors.textPrimary, letterSpacing: 0.3 }}>{title}</Text>
+      <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.textPrimary, letterSpacing: 0.3 }}>{title}</Text>
       {isUploadingDocType && <ActivityIndicator size="small" color={colors.primary} />}
     </View>
 
@@ -60,21 +61,21 @@ export const PortalGateDocChecklist: React.FC<Props> = ({
             backgroundColor: colors.card,
             borderRadius: 8,
             borderWidth: 1,
-            borderColor: isVerified ? '#16a34a' : isRejected ? '#ef4444' : isPending ? '#d97706' : colors.border,
+            borderColor: isVerified ? colors.success : isRejected ? colors.error : isPending ? colors.warning : colors.border,
           }}
         >
           <View style={{ flex: 1, marginRight: 8 }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textPrimary }}>{item.label}</Text>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textPrimary }}>{item.label}</Text>
             <Text
               style={{
-                fontSize: 10.5,
+                fontSize: Typography.caption.fontSize,
                 fontWeight: '600',
                 color: isVerified
-                  ? '#16a34a'
+                  ? colors.success
                   : isRejected
-                  ? '#ef4444'
+                  ? colors.error
                   : isPending
-                  ? '#d97706'
+                  ? colors.warning
                   : colors.textSecondary,
                 marginTop: 2,
               }}
@@ -110,9 +111,9 @@ export const PortalGateDocChecklist: React.FC<Props> = ({
                 <Ionicons
                   name={isVerified ? 'checkmark-circle' : isPending ? 'cloud-upload-outline' : 'add-circle-outline'}
                   size={14}
-                  color={isVerified ? '#16a34a' : colors.textInverse}
+                  color={isVerified ? colors.success : colors.textInverse}
                 />
-                <Text style={{ fontSize: 11, fontWeight: '700', color: isVerified ? '#16a34a' : colors.textInverse }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '700', color: isVerified ? colors.success : colors.textInverse }}>
                   {isVerified ? 'Tayari' : isPending ? 'Badilisha' : 'Pakia'}
                 </Text>
               </>

@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import { formatDateOnly } from '../../../utils/format';
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -105,9 +106,9 @@ export const PortalAccessGate: React.FC<Props> = ({
         <SafeAreaView style={styles.gateContainer}>
           <View style={styles.gateCard}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <Ionicons name="close-circle-outline" size={38} color="#dc2626" />
+              <Ionicons name="close-circle-outline" size={38} color={colors.error} />
             </View>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
               OMBI LIMEKATALIWA • APPLICATION REJECTED
             </Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
@@ -115,10 +116,10 @@ export const PortalAccessGate: React.FC<Props> = ({
               Ombi lako la kusajili mgahawa huu limekaguliwa na msimamizi wa MloHub na halijaidhinishwa kwa sasa.
             </Text>
             <View style={{ width: '100%', backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.danger, borderRadius: 12, padding: 14, marginBottom: 18 }}>
-              <Text style={{ fontSize: 11.5, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.danger, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback", language)}
               </Text>
-              <Text style={{ fontSize: 13, color: colors.danger, lineHeight: 19, fontWeight: '600' }}>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.danger, lineHeight: 19, fontWeight: '600' }}>
                 {userApp.rejectionReason || 'Taarifa za biashara hazijakidhi vigezo vya usajili wa MloHub.'}
               </Text>
             </View>
@@ -146,20 +147,20 @@ export const PortalAccessGate: React.FC<Props> = ({
         <SafeAreaView style={styles.gateContainer}>
           <View style={styles.gateCard}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <Ionicons name="alert-circle-outline" size={38} color="#d97706" />
+              <Ionicons name="alert-circle-outline" size={38} color={colors.warning} />
             </View>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#b45309', letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
               MAREKEBISHO YANAHITAJIKA • REVISION REQUESTED
             </Text>
             <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
             <Text style={styles.gateSubtitle}>
               Msimamizi wa MloHub amekagua ombi lako na ameomba marekebisho yafuatayo kabla ya kupitisha usajili:
             </Text>
-            <View style={{ width: '100%', backgroundColor: '#fffbeb', borderWidth: 1.5, borderColor: '#f59e0b', borderRadius: 12, padding: 14, marginBottom: 18 }}>
-              <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#b45309', marginBottom: 4 }}>
+            <View style={{ width: '100%', backgroundColor: colors.warningSoft, borderWidth: 1.5, borderColor: colors.warning, borderRadius: 12, padding: 14, marginBottom: 18 }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, marginBottom: 4 }}>
                 {translate("restaurant.portalAccessGate.administratorFeedback2", language)}
               </Text>
-              <Text style={{ fontSize: 13, color: '#92400e', lineHeight: 19, fontWeight: '700' }}>{feedbackNotes}</Text>
+              <Text style={{ fontSize: Typography.bodySmall.fontSize, color: colors.warning, lineHeight: 19, fontWeight: '700' }}>{feedbackNotes}</Text>
             </View>
 
             <PortalGateDocChecklist
@@ -188,9 +189,9 @@ export const PortalAccessGate: React.FC<Props> = ({
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-            <Ionicons name="time-outline" size={36} color="#d97706" />
+            <Ionicons name="time-outline" size={36} color={colors.warning} />
           </View>
-          <Text style={{ fontSize: 11, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
+          <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning, letterSpacing: 0.8, textTransform: 'uppercase', marginBottom: 6 }}>
             OMBI LAKO LINAKAGULIWA • UNDER ADMIN REVIEW
           </Text>
           <Text style={styles.gateTitle}>"{userApp.businessName}"</Text>
@@ -198,14 +199,14 @@ export const PortalAccessGate: React.FC<Props> = ({
             Maombi ya mgahawa wako yamepokelewa na yanakaguliwa na msimamizi wa MloHub. Utaweza kufungua ukurasa huu moja kwa moja pindi yatakapoidhinishwa.
           </Text>
           <View style={{ width: '100%', backgroundColor: colors.appBackground, borderRadius: 10, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: colors.border, gap: 4 }}>
-            <Text style={{ fontSize: 11, color: colors.textSecondary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
               <Text style={{ fontWeight: '700' }}>Kumbukumbu ya Ombi (Reference): </Text>{userApp.id}
             </Text>
-            <Text style={{ fontSize: 11, color: colors.textSecondary }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
               <Text style={{ fontWeight: '700' }}>Hadhi ya Sasa: </Text>{userApp.status}
             </Text>
             {userApp.createdAt && (
-              <Text style={{ fontSize: 11, color: colors.textSecondary }}>
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
                 <Text style={{ fontWeight: '700' }}>Tarehe ya Kutuma: </Text>{formatDateOnly(userApp.createdAt, 'en')}
               </Text>
             )}
@@ -234,7 +235,7 @@ export const PortalAccessGate: React.FC<Props> = ({
     return (
       <SafeAreaView style={styles.gateContainer}>
         <View style={styles.gateCard}>
-          <Ionicons name="shield-outline" size={54} color="#ef4444" />
+          <Ionicons name="shield-outline" size={54} color={colors.error} />
           <Text style={styles.gateTitle}>Hakuna Idhini</Text>
           <Text style={styles.gateSubtitle}>
             Akaunti hii imesajiliwa kama mteja pekee. Ukurasa huu ni wa wamiliki na wasimamizi wa migahawa pekee.

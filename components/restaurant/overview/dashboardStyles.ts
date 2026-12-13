@@ -95,7 +95,7 @@ export const createStyles = (colors: ThemeColors) =>
       ...Typography.Caption,
       color: colors.textPrimary,
       fontWeight: '700',
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
     },
     sectionHeader: {
       marginBottom: Spacing.sm,
@@ -134,7 +134,7 @@ export const createStyles = (colors: ThemeColors) =>
       ...Typography.Caption,
       color: colors.textSecondary,
       fontWeight: '600',
-      fontSize: 12,
+      fontSize: Typography.caption.fontSize,
     },
     iconPill: {
       width: 32,
@@ -147,7 +147,7 @@ export const createStyles = (colors: ThemeColors) =>
       ...Typography.H1,
       color: colors.textPrimary,
       fontWeight: '800',
-      fontSize: 22,
+      fontSize: Typography.title.fontSize,
     },
     metricSub: {
       ...Typography.Caption,

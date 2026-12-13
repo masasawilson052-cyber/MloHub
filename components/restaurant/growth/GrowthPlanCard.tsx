@@ -1,3 +1,4 @@
+import { Typography } from '../../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Linking, Share, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -26,6 +27,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
   const isSw = language === 'sw';
   const { showToast } = useToast();
   const [sharing, setSharing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   if (!growthPlan || !growthPlan.launchedAt) return null;
   // Show during the 30-day new-store window (or until all 7 tasks are done)
@@ -75,38 +77,54 @@ export const GrowthPlanCard: React.FC<Props> = ({
         gap: 10,
       }}
     >
-      {/* Header */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+      {/* Header — collapsed by default to one progress row ("5 of 7 done") */}
+      <TouchableOpacity
+        onPress={() => setExpanded((prev) => !prev)}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel={translate("restaurant.growthPlan.30DaysToSuccess", isSw ? 'sw' : 'en')}
+        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}
+      >
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="sparkles" size={16} color={colors.primary} />
-            <Text style={{ fontSize: 15, fontWeight: '800', color: colors.textPrimary }}>
+            <Text style={{ fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary }}>
               {translate("restaurant.growthPlan.30DaysToSuccess", isSw ? 'sw' : 'en')}
             </Text>
           </View>
-          <Text style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
-            {growthPlan.isNew
-              ? translate("restaurant.growthPlan.daysLeftOf0", isSw ? 'sw' : 'en', { v0: growthPlan.daysRemaining })
-              : translate("restaurant.growthPlan.finishTheRemainingTasks", isSw ? 'sw' : 'en')}
+          <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, marginTop: 2 }}>
+            {translate('portal.growth.collapsedSummary', isSw ? 'sw' : 'en', {
+              done: growthPlan.completedCount,
+              total: growthPlan.totalTasks,
+            })}
           </Text>
         </View>
-        <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
-          <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>
-            {growthPlan.completedCount}/{growthPlan.totalTasks}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radii.full }}>
+            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.primary }}>
+              {growthPlan.completedCount}/{growthPlan.totalTasks}
+            </Text>
+          </View>
+          <Ionicons
+            name={expanded ? 'chevron-up' : 'chevron-down'}
+            size={18}
+            color={colors.textMuted}
+          />
         </View>
-      </View>
+      </TouchableOpacity>
 
       {/* Progress Bar */}
       <View style={{ height: 7, backgroundColor: colors.surfaceInteractive, borderRadius: 999, overflow: 'hidden' }}>
         <View style={{ height: '100%', width: `${pct}%`, backgroundColor: pct >= 100 ? colors.success : colors.primary }} />
       </View>
 
+      {expanded && (
+        <>
       {/* Boost Status Notice */}
       {growthPlan.isNew && !growthPlan.boostEligible && growthPlan.boostRemovalReason && (
         <View style={{ backgroundColor: colors.warningSoft, borderRadius: Radii.sm, padding: 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="warning-outline" size={16} color={colors.warning} />
-          <Text style={{ flex: 1, fontSize: 11.5, color: colors.textPrimary, fontWeight: '600' }}>
+          <Text style={{ flex: 1, fontSize: Typography.caption.fontSize, color: colors.textPrimary, fontWeight: '600' }}>
             {growthPlan.boostRemovalReason === 'LOW_RATING'
               ? translate("restaurant.growthPlan.discoveryBoostPausedBecause", isSw ? 'sw' : 'en')
               : translate("restaurant.growthPlan.discoveryBoostPausedToday", isSw ? 'sw' : 'en')}
@@ -143,7 +161,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
                   <Text
                     style={{
                       flex: 1,
-                      fontSize: 13,
+                      fontSize: Typography.bodySmall.fontSize,
                       fontWeight: '700',
                       color: colors.textPrimary,
                       textDecorationLine: task.completed ? 'line-through' : 'none',
@@ -151,7 +169,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
                   >
                     {isSw ? task.titleSw : task.titleEn}
                   </Text>
-                  <Text style={{ fontSize: 11, fontWeight: '800', color: task.completed ? colors.success : colors.textSecondary }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: task.completed ? colors.success : colors.textSecondary }}>
                     {task.unit === '%'
                       ? `${task.current}%/${task.target}%`
                       : task.unit === 'missed'
@@ -159,7 +177,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
                       : `${task.current}/${task.target}`}
                   </Text>
                 </View>
-                <Text style={{ fontSize: 11.5, color: colors.textSecondary, lineHeight: 16 }}>
+                <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, lineHeight: 16 }}>
                   {isSw ? task.whySw : task.whyEn}
                 </Text>
                 {isShareTask && !task.completed && (
@@ -170,7 +188,7 @@ export const GrowthPlanCard: React.FC<Props> = ({
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: 6,
-                      backgroundColor: '#25D366',
+                      backgroundColor: colors.success,
                       paddingHorizontal: 12,
                       paddingVertical: 7,
                       borderRadius: Radii.sm,
@@ -179,11 +197,11 @@ export const GrowthPlanCard: React.FC<Props> = ({
                     disabled={sharing}
                   >
                     {sharing ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" color={colors.white} />
                     ) : (
                       <>
-                        <Ionicons name="logo-whatsapp" size={15} color="#FFFFFF" />
-                        <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFFFFF' }}>
+                        <Ionicons name="logo-whatsapp" size={15} color={colors.white} />
+                        <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.white }}>
                           {translate("restaurant.growthPlan.shareOnWhatsapp", isSw ? 'sw' : 'en')}
                         </Text>
                       </>
@@ -195,6 +213,8 @@ export const GrowthPlanCard: React.FC<Props> = ({
           );
         })}
       </View>
+        </>
+      )}
     </View>
   );
 };

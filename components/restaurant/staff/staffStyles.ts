@@ -88,7 +88,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   youBadgeText: {
     ...Typography.Caption,
-    fontSize: 9,
+    fontSize: Typography.caption.fontSize,
     fontWeight: '800',
     color: colors.primary,
   },
@@ -113,7 +113,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   rolePillText: {
     ...Typography.Caption,
     fontWeight: '700',
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
     color: colors.textSecondary,
   },
   actionsRow: {
@@ -131,7 +131,7 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...Typography.Caption,
     fontWeight: '600',
     color: colors.textSecondary,
-    fontSize: 11,
+    fontSize: Typography.caption.fontSize,
   },
   modalOverlay: {
     flex: 1,
