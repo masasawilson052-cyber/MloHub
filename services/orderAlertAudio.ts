@@ -4,7 +4,17 @@ import { buildNewOrderVoiceLine } from '../utils/spokenAmount';
 const NEW_ORDER_CHIME_ASSET = require('../assets/sounds/new-order-chime.wav');
 const SHIFT_TEST_CHIME_ASSET = require('../assets/sounds/shift-test-chime.wav');
 
-type ChimeKind = 'new-order' | 'shift-test';
+type ChimeKind = 'new-order' | 'shift-test' | 'auto-accept';
+
+let alertVolume = 1.0;
+
+export function getAlertVolume(): number {
+  return alertVolume;
+}
+
+export function setAlertVolume(vol: number): void {
+  alertVolume = Math.max(0.1, Math.min(1.0, vol));
+}
 
 let sharedAudioCtx: AudioContext | null = null;
 const decodedBuffers: Partial<Record<ChimeKind, AudioBuffer>> = {};
@@ -101,6 +111,11 @@ function playWebOscillatorFallback(ctx: AudioContext, kind: ChimeKind): void {
           { freq: 1108.73, offset: 0.14, dur: 0.28 },
           { freq: 1318.51, offset: 0.28, dur: 0.45 },
         ]
+      : kind === 'auto-accept'
+      ? [
+          { freq: 659.25, offset: 0, dur: 0.12 },
+          { freq: 987.77, offset: 0.1, dur: 0.18 },
+        ]
       : [
           { freq: 880, offset: 0, dur: 0.22 },
           { freq: 1318.51, offset: 0.13, dur: 0.3 },
@@ -112,7 +127,7 @@ function playWebOscillatorFallback(ctx: AudioContext, kind: ChimeKind): void {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(n.freq, now + n.offset);
     gain.gain.setValueAtTime(0.001, now + n.offset);
-    gain.gain.linearRampToValueAtTime(0.45, now + n.offset + 0.015);
+    gain.gain.linearRampToValueAtTime(0.45 * alertVolume, now + n.offset + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.001, now + n.offset + n.dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -130,12 +145,12 @@ export async function playChime(kind: ChimeKind): Promise<boolean> {
         await ctx.resume().catch(() => undefined);
       }
       if (ctx.state !== 'running') return false;
-      const buf = await loadWebAudioBuffer(kind);
+      const buf = kind === 'auto-accept' ? null : await loadWebAudioBuffer(kind);
       if (buf) {
         const src = ctx.createBufferSource();
         src.buffer = buf;
         const gain = ctx.createGain();
-        gain.gain.setValueAtTime(1.0, ctx.currentTime);
+        gain.gain.setValueAtTime(alertVolume, ctx.currentTime);
         src.connect(gain);
         gain.connect(ctx.destination);
         src.start(0);

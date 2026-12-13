@@ -15,6 +15,7 @@ import { createSettingsStyles } from './settings/settingsStyles';
 import { SettingsStatusAndInfoSection } from './settings/SettingsStatusAndInfoSection';
 import { SettingsMediaSection } from './settings/SettingsMediaSection';
 import { SettingsHoursSection } from './settings/SettingsHoursSection';
+import { SettingsOrderSection } from './settings/SettingsOrderSection';
 import { translate } from '../../i18n/translate';
 
 export type OperatingOverride = 'OPEN' | 'BUSY' | 'PAUSED' | 'CLOSED';
@@ -267,6 +268,12 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         branches={branches}
         onBranchUpdated={onBranchUpdated || (() => {})}
         language={language}
+      />
+
+      <SettingsOrderSection
+        branch={activeBranch}
+        language={language}
+        onUpdated={onBranchUpdated}
       />
 
       <SettingsHoursSection

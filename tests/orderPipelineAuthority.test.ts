@@ -76,8 +76,9 @@ export async function runOrderPipelineAuthorityTestSuite(): Promise<{ passed: nu
   // --------------------------------------------------------------------------
   console.log('\n--- Criterion C: Authoritative Order Acceptance ---');
   assert(
-    sources.pipelineService.includes("transitionRestaurantOrder(orderId, 'ACCEPTED'"),
-    "acceptOrder delegates to OrderRepository.transitionRestaurantOrder with 'ACCEPTED'"
+    sources.pipelineService.includes("transitionRestaurantOrder(orderId, 'PREPARING'") ||
+      sources.pipelineService.includes("transitionRestaurantOrder(orderId, 'ACCEPTED'"),
+    "acceptOrder delegates to OrderRepository.transitionRestaurantOrder with 'PREPARING' (P3-2) or 'ACCEPTED'"
   );
   assert(
     sources.ordersRepo.includes("supabase.rpc('transition_restaurant_order'"),

@@ -5,10 +5,9 @@ import { useTheme } from '../../context/ThemeContext';
 import { KitchenTimerCategory, getKitchenTimerCategory, isKitchenOrderLate } from '../../utils/kitchenTimers';
 import { KitchenTopBar } from './kitchen/KitchenTopBar';
 import { KitchenOrderCard } from './kitchen/KitchenOrderCard';
-import { KitchenPrepAcceptSheet } from './kitchen/KitchenPrepAcceptSheet';
-import { KitchenDelaySheet } from './kitchen/KitchenDelaySheet';
 import { KitchenSoldOutModal } from './kitchen/KitchenSoldOutModal';
 import { KitchenRejectReasonModal } from './kitchen/KitchenRejectReasonModal';
+import { RestaurantRole } from '../../types/auth';
 import { kitchenBoardStyles as styles } from './kitchen/kitchenBoardStyles';
 import { printKitchenTicket, getAutoPrintEnabled, setAutoPrintEnabled } from './kitchen/KitchenTicketPrinter';
 import { translate } from '../../i18n/translate';
@@ -22,8 +21,11 @@ export interface KitchenBoardProps {
   onAdvanceStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
   onAcceptOrder?: (orderId: string, estimatedPrepMinutes: number) => Promise<void>;
   onRejectOrder?: (orderId: string, reason: string) => Promise<void>;
-  onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15) => Promise<void>;
+  onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15 | 30) => Promise<void>;
   onSetBusyMode?: (delayMinutes: 10 | 20 | 0) => Promise<void>;
+  pendingOrderIds?: Record<string, boolean>;
+  failedOrderErrors?: Record<string, string>;
+  userRole?: RestaurantRole;
   menuItems?: MenuItem[];
   onMenuUpdated?: () => Promise<void>;
   language?: 'en' | 'sw';
@@ -40,6 +42,9 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   onRejectOrder,
   onDelayOrder,
   onSetBusyMode,
+  pendingOrderIds = {},
+  failedOrderErrors = {},
+  userRole,
   menuItems = [],
   onMenuUpdated,
   language = 'en',
@@ -51,8 +56,6 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
 
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [activeMobileCol, setActiveMobileCol] = useState<KitchenColumnKey>('NEW');
-  const [acceptingOrder, setAcceptingOrder] = useState<Order | null>(null);
-  const [delayingOrder, setDelayingOrder] = useState<Order | null>(null);
   const [rejectingOrder, setRejectingOrder] = useState<Order | null>(null);
   const [busyUpdating, setBusyUpdating] = useState(false);
   const [autoPrintEnabled, setAutoPrintState] = useState(false);
@@ -88,13 +91,14 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
       return;
     }
     if (!autoPrintEnabled) return;
-    for (const ord of newOrders) {
+    const printable = [...newOrders, ...cookingOrders.filter((o) => o.autoAccepted)];
+    for (const ord of printable) {
       if (!printedOrderIdsRef.current.has(ord.id)) {
         printedOrderIdsRef.current.add(ord.id);
         void printKitchenTicket(ord, restaurantName, language);
       }
     }
-  }, [newOrders, orders, autoPrintEnabled, restaurantName, language]);
+  }, [newOrders, cookingOrders, orders, autoPrintEnabled, restaurantName, language]);
 
   const handleToggleFullscreen = async () => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -156,10 +160,16 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
               order={ord}
               currentTime={currentTime}
               language={language}
-              onRequestAccept={onAcceptOrder ? setAcceptingOrder : undefined}
+              usualPrepMinutes={(activeBranch as any)?.usualPrepMinutes ?? activeBranch?.basePrepMinutes ?? 20}
+              busyDelayMinutes={activeBranch?.busyDelayMinutes ?? 0}
+              kitchenStaffCanAccept={(activeBranch as any)?.kitchenStaffCanAccept !== false}
+              userRole={userRole}
+              isPending={Boolean(pendingOrderIds[ord.id])}
+              errorMessage={failedOrderErrors[ord.id]}
+              onAcceptOrder={onAcceptOrder}
               onRequestReject={onRejectOrder ? setRejectingOrder : undefined}
               onAdvanceStatus={onAdvanceStatus}
-              onRequestDelay={onDelayOrder ? setDelayingOrder : undefined}
+              onDelayOrder={onDelayOrder}
               onPrintTicket={(o) => void printKitchenTicket(o, restaurantName, language)}
             />
           ))
@@ -219,25 +229,6 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
           ? columns.map(renderColumn)
           : renderColumn(columns.find((c) => c.key === activeMobileCol) || columns[0])}
       </View>
-
-      <KitchenPrepAcceptSheet
-        order={acceptingOrder}
-        branch={activeBranch}
-        language={language}
-        onClose={() => setAcceptingOrder(null)}
-        onConfirmAccept={async (orderId, prepMins) => {
-          if (onAcceptOrder) await onAcceptOrder(orderId, prepMins);
-        }}
-      />
-
-      <KitchenDelaySheet
-        order={delayingOrder}
-        language={language}
-        onClose={() => setDelayingOrder(null)}
-        onConfirmDelay={async (orderId, mins) => {
-          if (onDelayOrder) await onDelayOrder(orderId, mins);
-        }}
-      />
 
       <KitchenSoldOutModal
         visible={isSoldOutModalOpen}

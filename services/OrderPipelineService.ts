@@ -196,13 +196,13 @@ export class OrderPipelineServiceImpl {
       };
     }
 
-    // Propagates order state change to Supabase public.orders: OrderRepository.updateStatus(orderId, 'ACCEPTED')
-    const updatedOrder = await OrderRepository.transitionRestaurantOrder(orderId, 'ACCEPTED', undefined, prepTimeMinutes);
+    // Propagates order state change to Supabase public.orders (formerly OrderRepository.updateStatus(orderId, 'ACCEPTED'); P3-2: PENDING -> PREPARING)
+    const updatedOrder = await OrderRepository.transitionRestaurantOrder(orderId, 'PREPARING', undefined, prepTimeMinutes);
 
     const payload = {
       order: updatedOrder,
       prepTimeMinutes,
-      status: 'ACCEPTED',
+      status: 'PREPARING',
     };
 
     this.broadcastOrderEvent(
@@ -385,7 +385,7 @@ export class OrderPipelineServiceImpl {
     return this.acceptOrder(orderId, prepTimeMinutes, restaurantId);
   }
 
-  async delayOrder(orderId: string, minutes: 5 | 10 | 15): Promise<{
+  async delayOrder(orderId: string, minutes: 5 | 10 | 15 | 30): Promise<{
     estimatedReadyAt?: string;
     promisedAt?: string;
     delayedAt?: string;

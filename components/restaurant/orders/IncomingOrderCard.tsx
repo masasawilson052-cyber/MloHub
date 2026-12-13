@@ -13,11 +13,17 @@ import { formatDateTime } from '../../../utils/format';
 import { Typography } from '../../../theme/typography';
 import { ThemeColors } from '../../../theme/palettes';
 import { translate } from '../../../i18n/translate';
+import { OrderActionBar } from './OrderActionBar';
 
 export interface IncomingOrderCardProps {
   order: Order;
+  usualPrepMinutes?: number;
+  busyDelayMinutes?: number;
+  kitchenStaffCanAccept?: boolean;
   isPending?: boolean;
   errorMessage?: string;
+  onAcceptOrder?: (orderId: string, prepMinutes: number) => Promise<void>;
+  onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15 | 30) => Promise<void>;
   orderIssues: Record<string, OrderIssue>;
   setOrderIssues: React.Dispatch<React.SetStateAction<Record<string, OrderIssue>>>;
   expandedDetailIds: Record<string, boolean>;
@@ -39,7 +45,8 @@ export interface IncomingOrderCardProps {
 }
 
 export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
-  order, isPending = false, errorMessage, orderIssues, setOrderIssues, expandedDetailIds, setExpandedDetailIds,
+  order, usualPrepMinutes = 20, busyDelayMinutes = 0, kitchenStaffCanAccept = true,
+  isPending = false, errorMessage, onAcceptOrder, onDelayOrder, orderIssues, setOrderIssues, expandedDetailIds, setExpandedDetailIds,
   getStatusBadge, onOpenOrder, onUpdateStatus, setAcceptingOrder, setPrepMinutes,
   setIsCustomPrep, setCustomPrepMinutesText, setRejectingOrder, setRejectionReason,
   setCustomReason, userRole, language, colors, styles,
@@ -190,123 +197,25 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                   ) : null}
                 </View>
 
-                {errorMessage ? (
-                  <View style={styles.unpaidWarningBox}>
-                    <Ionicons name="alert-circle-outline" size={14} color={colors.danger} />
-                    <Text style={[styles.unpaidWarningText, { color: colors.danger }]}>
-                      {errorMessage}
-                    </Text>
-                  </View>
-                ) : null}
-
-                <View style={styles.actionsRow}>
-                  {order.status === 'PENDING' && (!userRole || userRole === 'OWNER' || userRole === 'MANAGER') && (
-                    <>
-                      {order.paymentStatus === 'SUCCESS' ? (
-                        <>
-                          <TouchableOpacity
-                            style={[styles.rejectBtn, isPending && { opacity: 0.55 }]}
-                            disabled={isPending}
-                            onPress={() => {
-                              onOpenOrder?.(order.id);
-                              setRejectionReason('Sold out');
-                              setCustomReason('');
-                              setRejectingOrder(order);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel={translate("restaurant.incomingOrders.reject", language)}
-                          >
-                            <Text style={styles.rejectBtnText}>
-                              {translate("restaurant.incomingOrders.reject2", language)}
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={[styles.acceptBtn, isPending && { opacity: 0.55 }]}
-                            disabled={isPending}
-                            onPress={() => { setAcceptingOrder(order); setPrepMinutes(20); setIsCustomPrep(false); setCustomPrepMinutesText(''); }}
-                            accessibilityRole="button"
-                            accessibilityLabel={translate("restaurant.incomingOrders.acceptSetPrepTime", language)}
-                          >
-                            <Text style={styles.acceptBtnText}>
-                              {isPending
-                                ? translate("portal.orders.sending", language)
-                                : translate("restaurant.incomingOrders.acceptOrder", language)}
-                            </Text>
-                          </TouchableOpacity>
-                        </>
-                      ) : (
-                        <View style={styles.unpaidWarningBox}>
-                          <Ionicons name="time-outline" size={14} color={colors.warning} />
-                          <Text style={styles.unpaidWarningText}>
-                            {translate("restaurant.incomingOrders.waitingForCustomerPayment", language)}
-                          </Text>
-                        </View>
-                      )}
-                    </>
-                  )}
-
-                  {order.status === 'ACCEPTED' && (!userRole || userRole === 'OWNER' || userRole === 'MANAGER' || userRole === 'CHEF') && (
-                    <TouchableOpacity
-                      style={[styles.actionTransitionBtn, isPending && { opacity: 0.55 }]}
-                      disabled={isPending}
-                      onPress={() => onUpdateStatus(order.id, 'PREPARING')}
-                    >
-                      <Ionicons name="flame" size={16} color={colors.white} />
-                      <Text style={styles.actionTransitionText}>
-                        {isPending ? translate("portal.orders.sending", language) : translate("ui.lit.k280")}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-
-                  {order.status === 'PREPARING' && (!userRole || userRole === 'OWNER' || userRole === 'MANAGER' || userRole === 'CHEF') && (
-                    <TouchableOpacity
-                      style={[styles.actionTransitionBtn, { backgroundColor: colors.success }, isPending && { opacity: 0.55 }]}
-                      disabled={isPending}
-                      onPress={() => onUpdateStatus(order.id, 'READY')}
-                    >
-                      <Ionicons name="bag-check" size={16} color={colors.white} />
-                      <Text style={styles.actionTransitionText}>
-                        {isPending ? translate("portal.orders.sending", language) : translate("ui.lit.k172")}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-
-                  {order.status === 'READY' && (!userRole || userRole === 'OWNER' || userRole === 'MANAGER') && (
-                    order.fulfillmentType === 'Delivery' ? (
-                      <TouchableOpacity
-                        style={[styles.actionTransitionBtn, { backgroundColor: colors.info }]}
-                        onPress={() => onUpdateStatus(order.id, 'OUT_FOR_DELIVERY')}
-                        accessibilityRole="button"
-                        accessibilityLabel="Dispatch Order"
-                      >
-                        <Ionicons name="bicycle" size={16} color={colors.white} />
-                        <Text style={styles.actionTransitionText}>{translate("ui.lit.k095")}</Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        style={[styles.actionTransitionBtn, { backgroundColor: colors.primaryDark }]}
-                        onPress={() => onUpdateStatus(order.id, 'COMPLETED')}
-                        accessibilityRole="button"
-                        accessibilityLabel="Hand to Customer"
-                      >
-                        <Ionicons name="checkmark-done" size={16} color={colors.white} />
-                        <Text style={styles.actionTransitionText}>{translate("ui.lit.k131")}</Text>
-                      </TouchableOpacity>
-                    )
-                  )}
-
-                  {order.status === 'OUT_FOR_DELIVERY' && (!userRole || userRole === 'OWNER' || userRole === 'MANAGER') && (
-                    <TouchableOpacity
-                      style={[styles.actionTransitionBtn, { backgroundColor: colors.primaryDark }]}
-                      onPress={() => onUpdateStatus(order.id, 'COMPLETED')}
-                      accessibilityRole="button"
-                      accessibilityLabel="Delivered / Complete"
-                    >
-                      <Ionicons name="checkmark-done" size={16} color={colors.white} />
-                      <Text style={styles.actionTransitionText}>{translate("ui.lit.k081")}</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                <OrderActionBar
+                  order={order}
+                  usualPrepMinutes={usualPrepMinutes}
+                  busyDelayMinutes={busyDelayMinutes}
+                  kitchenStaffCanAccept={kitchenStaffCanAccept}
+                  userRole={userRole}
+                  isPending={isPending}
+                  errorMessage={errorMessage}
+                  language={language}
+                  onAcceptOrder={onAcceptOrder}
+                  onRejectOrder={(o) => {
+                    onOpenOrder?.(o.id);
+                    setRejectionReason('Sold out');
+                    setCustomReason('');
+                    setRejectingOrder(o);
+                  }}
+                  onAdvanceStatus={onUpdateStatus}
+                  onDelayOrder={onDelayOrder}
+                />
               </View>
             </View>
 );

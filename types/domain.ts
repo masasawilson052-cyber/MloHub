@@ -534,6 +534,8 @@ export interface Order {
   cancellationReasonCode?: string;
   cancellationSource?: string;
   reminderCount?: number;
+  autoAccepted?: boolean;
+  isTestOrder?: boolean;
   lastRemindedAt?: string;
   paymentMethod?: string;
   paymentReference?: string;
@@ -717,6 +719,8 @@ export interface Reservation {
   cancellationReasonCode?: string;
   cancellationSource?: string;
   reminderCount?: number;
+  autoAccepted?: boolean;
+  isTestOrder?: boolean;
   lastRemindedAt?: string;
   paymentId?: string;
   areaPreference?: AreaPreference;

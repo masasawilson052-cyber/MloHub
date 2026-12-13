@@ -85,6 +85,7 @@ import { runP25AdminDesignSystemSuite } from './p25AdminDesignSystem.test';
 import { runP26FinishingLayerSuite } from './p26FinishingLayer.test';
 import { runP30Phase2GapClosureSuite } from './p30Phase2GapClosure.test';
 import { runP31PortalFastRealtimeSuite } from './p31PortalFastRealtime.test';
+import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
 
 
 let passed = 0;
@@ -950,6 +951,11 @@ async function runMasterTestSuite() {
   const p31Res = runP31PortalFastRealtimeSuite();
   passed += p31Res.passed;
   failed += p31Res.failed;
+
+  // Prompt P3-2: One-tap accept, fewer steps, safe auto-accept & order settings
+  const p32Res = runP32OneTapAutoAcceptSuite();
+  passed += p32Res.passed;
+  failed += p32Res.failed;
 
   // Final Results
   console.log('\n================================================================');

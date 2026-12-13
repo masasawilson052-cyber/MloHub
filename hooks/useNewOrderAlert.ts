@@ -132,6 +132,29 @@ export function useNewOrderAlert(params: {
     }
   }, [unacknowledgedCount]);
 
+  // Prompt P3-2: Distinct short chime once for newly arrived auto-accepted orders
+  const seenAutoAcceptedRef = useRef<Set<string>>(new Set());
+  const autoHydratedRef = useRef(false);
+  useEffect(() => {
+    const autoList = orders.filter((o) => o.autoAccepted && o.status === 'PREPARING');
+    if (!autoHydratedRef.current) {
+      autoList.forEach((o) => seenAutoAcceptedRef.current.add(o.id));
+      autoHydratedRef.current = true;
+      return;
+    }
+    if (!isShiftActive || isMuted) return;
+    let hasFresh = false;
+    for (const o of autoList) {
+      if (!seenAutoAcceptedRef.current.has(o.id)) {
+        seenAutoAcceptedRef.current.add(o.id);
+        hasFresh = true;
+      }
+    }
+    if (hasFresh) {
+      void playChime('auto-accept');
+    }
+  }, [orders, isShiftActive, isMuted]);
+
   // Flash browser tab title on web while unacknowledged orders > 0
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;

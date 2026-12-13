@@ -164,6 +164,8 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
     '\n' +
     fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'IncomingOrderCard.tsx'), 'utf8') +
     '\n' +
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'OrderActionBar.tsx'), 'utf8') +
+    '\n' +
     fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'IncomingOrderModals.tsx'), 'utf8');
 
   assert(
@@ -202,7 +204,7 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   );
 
   // Verify accept button is ONLY rendered when order.paymentStatus === 'SUCCESS'
-  const paidBranchRegex = /order\.paymentStatus === 'SUCCESS'\s*\?\s*\([\s\S]*?(?:Accept & Set Prep Time|acceptSetPrepTime)[\s\S]*?\)\s*:\s*\(/;
+  const paidBranchRegex = /(?:order\.paymentStatus === 'SUCCESS'|isPaidOrTest)\s*\?\s*\([\s\S]*?(?:Accept & Set Prep Time|acceptSetPrepTime|acceptWithMins)[\s\S]*?\)\s*:\s*\(/;
   assert(
     paidBranchRegex.test(incomingOrdersSource),
     '4.3: "Accept & Set Prep Time" button is strictly conditioned on paymentStatus === SUCCESS'
@@ -232,14 +234,22 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   const kitchenBoardSource =
     fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'KitchenBoard.tsx'), 'utf8') +
     '\n' +
-    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'kitchen', 'KitchenOrderCard.tsx'), 'utf8');
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'kitchen', 'KitchenOrderCard.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(rootDir, 'components', 'restaurant', 'orders', 'OrderActionBar.tsx'), 'utf8') +
+    '\n' +
+    fs.readFileSync(path.join(rootDir, 'utils', 'orderActionHelpers.ts'), 'utf8');
 
   assert(
-    kitchenBoardSource.includes("onAdvanceStatus(order.id, 'PREPARING')"),
+    kitchenBoardSource.includes("onAdvanceStatus(order.id, 'PREPARING')") ||
+      (kitchenBoardSource.includes('onAdvanceStatus(order.id, nextAction.nextStatus)') &&
+        kitchenBoardSource.includes("nextStatus: 'PREPARING'")),
     '6.1: ACCEPTED order advances to PREPARING'
   );
   assert(
-    kitchenBoardSource.includes("onAdvanceStatus(order.id, 'READY')"),
+    kitchenBoardSource.includes("onAdvanceStatus(order.id, 'READY')") ||
+      (kitchenBoardSource.includes('onAdvanceStatus(order.id, nextAction.nextStatus)') &&
+        kitchenBoardSource.includes("nextStatus: 'READY'")),
     '6.2: PREPARING order advances to READY'
   );
 

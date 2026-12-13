@@ -22,6 +22,11 @@ export interface PortalBranchSummary extends RestaurantBranch {
   kitchenOnline?: boolean;
   portalHeartbeatAt?: string;
   isPrimary?: boolean;
+  usualPrepMinutes?: number;
+  autoAcceptEnabled?: boolean;
+  autoAcceptMaxTzs?: number;
+  autoAcceptMaxItems?: number;
+  kitchenStaffCanAccept?: boolean;
 }
 
 export interface PortalWorkspacePayload {
@@ -112,6 +117,10 @@ export function mapPortalOrderJson(row: any): Order {
     cancellationReason: row.cancellation_reason ?? undefined,
     cancellationReasonCode: row.cancellation_reason_code ?? undefined,
     cancellationSource: row.cancellation_source ?? undefined,
+    autoAccepted: Boolean(row.auto_accepted),
+    isTestOrder: Boolean(row.is_test_order),
+    delayedAt: row.delayed_at ?? undefined,
+    delayMinutes: row.delay_minutes != null ? Number(row.delay_minutes) : undefined,
     reminderCount: Number(row.reminder_count ?? 0),
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
@@ -164,8 +173,13 @@ function mapBranchRow(b: any): PortalBranchSummary {
     pauseReason: b.pause_reason ?? undefined,
     busyDelayMinutes: Number(b.busy_delay_minutes ?? 0),
     basePrepMinutes: Number(b.base_prep_minutes ?? 20),
+    usualPrepMinutes: Number(b.usual_prep_minutes ?? b.base_prep_minutes ?? 20),
     minPrepMinutes: Number(b.min_prep_minutes ?? 10),
     maxPrepMinutes: Number(b.max_prep_minutes ?? 60),
+    autoAcceptEnabled: Boolean(b.auto_accept_enabled),
+    autoAcceptMaxTzs: Number(b.auto_accept_max_tzs ?? 150000),
+    autoAcceptMaxItems: Number(b.auto_accept_max_items ?? 15),
+    kitchenStaffCanAccept: b.kitchen_staff_can_accept !== false,
     pricesConfirmedAt: b.prices_confirmed_at ?? undefined,
     portalHeartbeatAt: b.portal_heartbeat_at ?? undefined,
     kitchenOnline: Boolean(b.kitchen_online),
@@ -309,5 +323,37 @@ export class PortalWorkspaceRepository {
       kitchenOnline: Boolean(data?.kitchen_online),
       onlineDevicesCount: Number(data?.online_devices_count ?? 1),
     };
+  }
+
+  public static async updateOrderSettings(
+    branchId: string,
+    updates: {
+      usualPrepMinutes?: number;
+      autoAcceptEnabled?: boolean;
+      autoAcceptMaxTzs?: number;
+      autoAcceptMaxItems?: number;
+      kitchenStaffCanAccept?: boolean;
+    }
+  ): Promise<any> {
+    if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.rpc('update_branch_order_settings_secure', {
+      p_branch_id: branchId,
+      p_usual_prep_minutes: updates.usualPrepMinutes ?? null,
+      p_auto_accept_enabled: updates.autoAcceptEnabled ?? null,
+      p_auto_accept_max_tzs: updates.autoAcceptMaxTzs ?? null,
+      p_auto_accept_max_items: updates.autoAcceptMaxItems ?? null,
+      p_kitchen_staff_can_accept: updates.kitchenStaffCanAccept ?? null,
+    });
+    if (error) throw new Error(error.message || 'Failed to update order settings');
+    return data;
+  }
+
+  public static async createBranchTestOrder(branchId: string): Promise<{ orderId: string; orderNumber: string }> {
+    if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.rpc('create_branch_test_order_secure', {
+      p_branch_id: branchId,
+    });
+    if (error) throw new Error(error.message || 'Failed to create test order');
+    return { orderId: String(data?.order_id || ''), orderNumber: String(data?.order_number || '') };
   }
 }

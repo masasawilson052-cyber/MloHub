@@ -41,11 +41,15 @@ export interface IncomingOrdersPanelProps {
   orders: Order[];
   restaurantId?: string;
   branchId?: string;
+  usualPrepMinutes?: number;
+  busyDelayMinutes?: number;
+  kitchenStaffCanAccept?: boolean;
   pendingOrderIds?: Record<string, boolean>;
   failedOrderErrors?: Record<string, string>;
   onAcceptOrder: (orderId: string, estimatedPrepMinutes: number) => Promise<void>;
   onRejectOrder: (orderId: string, reason: string) => Promise<void>;
   onUpdateStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
+  onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15 | 30) => Promise<void>;
   onOpenOrder?: (orderId: string) => void;
   language?: 'en' | 'sw';
   userRole?: RestaurantRole;
@@ -55,11 +59,15 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
   orders,
   restaurantId,
   branchId,
+  usualPrepMinutes = 20,
+  busyDelayMinutes = 0,
+  kitchenStaffCanAccept = true,
   pendingOrderIds = {},
   failedOrderErrors = {},
   onAcceptOrder,
   onRejectOrder,
   onUpdateStatus,
+  onDelayOrder,
   onOpenOrder,
   language = 'en',
   userRole,
@@ -256,8 +264,13 @@ export const IncomingOrdersPanel: React.FC<IncomingOrdersPanelProps> = ({
             <IncomingOrderCard
               key={order.id}
               order={order}
+              usualPrepMinutes={usualPrepMinutes}
+              busyDelayMinutes={busyDelayMinutes}
+              kitchenStaffCanAccept={kitchenStaffCanAccept}
               isPending={Boolean(pendingOrderIds[order.id])}
               errorMessage={failedOrderErrors[order.id]}
+              onAcceptOrder={onAcceptOrder}
+              onDelayOrder={onDelayOrder}
               orderIssues={orderIssues}
               setOrderIssues={setOrderIssues}
               expandedDetailIds={expandedDetailIds}

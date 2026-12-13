@@ -122,7 +122,7 @@ export function usePortalOrderMenuActions({
   );
 
   const handleDelayOrder = useCallback(
-    async (orderId: string, minutes: 5 | 10 | 15) => {
+    async (orderId: string, minutes: 5 | 10 | 15 | 30) => {
       await runOrderTransition(
         orderId,
         () => OrderPipelineService.delayOrder(orderId, minutes).then(() => undefined),

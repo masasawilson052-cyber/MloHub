@@ -13,15 +13,23 @@ import { OrderRepository } from '../../../repositories/orders.repository';
 import { REMINDER_QUICK_REPLY_CODES, ReminderQuickReplyCode } from '../../../utils/orderDeclineReasons';
 import { kitchenCardStyles as styles } from './kitchenBoardStyles';
 import { translate } from '../../../i18n/translate';
+import { OrderActionBar } from '../orders/OrderActionBar';
+import { RestaurantRole } from '../../../types/auth';
 
 export interface KitchenOrderCardProps {
   order: Order;
   currentTime: number;
   language: 'en' | 'sw';
-  onRequestAccept?: (order: Order) => void;
+  usualPrepMinutes?: number;
+  busyDelayMinutes?: number;
+  kitchenStaffCanAccept?: boolean;
+  userRole?: RestaurantRole;
+  isPending?: boolean;
+  errorMessage?: string;
+  onAcceptOrder?: (orderId: string, prepMinutes: number) => Promise<void>;
   onRequestReject?: (order: Order) => void;
   onAdvanceStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
-  onRequestDelay?: (order: Order) => void;
+  onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15 | 30) => Promise<void>;
   onPrintTicket: (order: Order) => void;
 }
 
@@ -29,10 +37,16 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
   order,
   currentTime,
   language,
-  onRequestAccept,
+  usualPrepMinutes = 20,
+  busyDelayMinutes = 0,
+  kitchenStaffCanAccept = true,
+  userRole,
+  isPending = false,
+  errorMessage,
+  onAcceptOrder,
   onRequestReject,
   onAdvanceStatus,
-  onRequestDelay,
+  onDelayOrder,
   onPrintTicket,
 }) => {
   const { colors } = useTheme();
@@ -62,10 +76,6 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
 
   const readyLockRemaining = getReadyUnlockRemainingSeconds(order.acceptedAt, currentTime);
   const isReadyLocked = order.status === 'PREPARING' && readyLockRemaining > 0;
-  const canDelay =
-    (order.status === 'ACCEPTED' || order.status === 'PREPARING') &&
-    !order.delayedAt &&
-    Boolean(onRequestDelay);
 
   const typeBadgeText =
     order.fulfillmentType === 'Delivery'
@@ -202,102 +212,31 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           <Ionicons name="print-outline" size={20} color={colors.textPrimary} />
           <Text style={[styles.utilText, { color: colors.textPrimary }]}>{translate("restaurant.kitchenOrder.print", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
-
-        {canDelay && (
-          <TouchableOpacity
-            style={[styles.utilBtn, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}
-            onPress={() => onRequestDelay?.(order)}
-            accessibilityRole="button"
-            accessibilityLabel={translate("restaurant.kitchenOrder.delayOrder", isSw ? 'sw' : 'en')}
-            testID={`kitchen-delay-${order.id}`}
-          >
-            <Ionicons name="hourglass-outline" size={20} color={colors.warning} />
-            <Text style={[styles.utilText, { color: colors.warning }]}>{translate("restaurant.kitchenOrder.delay", isSw ? 'sw' : 'en')}</Text>
-          </TouchableOpacity>
-        )}
       </View>
 
       <View style={styles.footer}>
-        {order.status === 'PENDING' && (
-          <View style={styles.pendingActions}>
-            {onRequestReject && (
-              <TouchableOpacity
-                style={[styles.rejectBtn, { backgroundColor: colors.dangerSoft, borderColor: colors.danger }]}
-                onPress={() => onRequestReject(order)}
-                accessibilityRole="button"
-                testID={`kitchen-reject-${order.id}`}
-              >
-                <Text style={[styles.rejectText, { color: colors.danger }]}>{translate("restaurant.incomingOrders.reject2", isSw ? 'sw' : 'en')}</Text>
-              </TouchableOpacity>
-            )}
-            {onRequestAccept && (
-              <TouchableOpacity
-                style={[styles.primaryBtn, { flex: 2, backgroundColor: colors.success }]}
-                onPress={() => onRequestAccept(order)}
-                accessibilityRole="button"
-                testID={`kitchen-accept-${order.id}`}
-              >
-                <Ionicons name="checkmark-circle" size={22} color={colors.white} />
-                <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.accept", isSw ? 'sw' : 'en')}</Text>
-              </TouchableOpacity>
-            )}
+        {order.status === 'PREPARING' && isReadyLocked ? (
+          <View style={[styles.primaryBtn, { backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: colors.border }]}>
+            <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
+            <Text style={[styles.primaryText, { color: colors.textSecondary }]}>
+              {translate("restaurant.kitchenOrder.readyIn", isSw ? 'sw' : 'en', { v0: formatAlertDurationMmSs(readyLockRemaining) })}
+            </Text>
           </View>
-        )}
-
-        {order.status === 'ACCEPTED' && (
-          <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-            onPress={() => void onAdvanceStatus(order.id, 'PREPARING')}
-            accessibilityRole="button"
-            testID={`kitchen-start-${order.id}`}
-          >
-            <Ionicons name="flame" size={22} color={colors.white} />
-            <Text style={styles.primaryText}>{translate("restaurant.kitchenOrder.startCooking", isSw ? 'sw' : 'en')}</Text>
-          </TouchableOpacity>
-        )}
-
-        {order.status === 'PREPARING' && (
-          <TouchableOpacity
-            style={[
-              styles.primaryBtn,
-              {
-                backgroundColor: isReadyLocked ? colors.surfaceMuted : colors.success,
-                borderWidth: isReadyLocked ? 1.5 : 0,
-                borderColor: colors.border,
-              },
-            ]}
-            disabled={isReadyLocked}
-            onPress={() => void onAdvanceStatus(order.id, 'READY')}
-            accessibilityRole="button"
-            testID={`kitchen-ready-${order.id}`}
-          >
-            <Ionicons
-              name={isReadyLocked ? 'lock-closed-outline' : 'bag-check'}
-              size={22}
-              color={isReadyLocked ? colors.textSecondary : colors.white}
-            />
-            <Text style={[styles.primaryText, isReadyLocked && { color: colors.textSecondary }]}>
-              {isReadyLocked
-                ? translate("restaurant.kitchenOrder.readyIn", isSw ? 'sw' : 'en', { v0: formatAlertDurationMmSs(readyLockRemaining) })
-                : translate("restaurant.kitchenOrder.markReady", isSw ? 'sw' : 'en')}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {order.status === 'READY' && (
-          <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: order.fulfillmentType === 'Delivery' ? colors.info : colors.primaryDark }]}
-            onPress={() => void onAdvanceStatus(order.id, order.fulfillmentType === 'Delivery' ? 'OUT_FOR_DELIVERY' : 'COMPLETED')}
-            accessibilityRole="button"
-            testID={`kitchen-handoff-${order.id}`}
-          >
-            <Ionicons name={order.fulfillmentType === 'Delivery' ? 'bicycle' : 'checkmark-done'} size={22} color={colors.white} />
-            <Text style={styles.primaryText}>
-              {order.fulfillmentType === 'Delivery'
-                ? translate("restaurant.kitchenOrder.dispatchOrder", isSw ? 'sw' : 'en')
-                : translate("restaurant.kitchenOrder.handToCustomer", isSw ? 'sw' : 'en')}
-            </Text>
-          </TouchableOpacity>
+        ) : (
+          <OrderActionBar
+            order={order}
+            usualPrepMinutes={usualPrepMinutes}
+            busyDelayMinutes={busyDelayMinutes}
+            kitchenStaffCanAccept={kitchenStaffCanAccept}
+            userRole={userRole}
+            isPending={isPending}
+            errorMessage={errorMessage}
+            language={language}
+            onAcceptOrder={onAcceptOrder}
+            onRejectOrder={onRequestReject}
+            onAdvanceStatus={onAdvanceStatus}
+            onDelayOrder={onDelayOrder}
+          />
         )}
       </View>
     </View>
