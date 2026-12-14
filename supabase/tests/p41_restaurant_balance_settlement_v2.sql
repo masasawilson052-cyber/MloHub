@@ -486,18 +486,99 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 9: Opening Balance Dry-Run & Idempotent Apply
+    -- GROUP 9: Safe Opening Balance Dry-Run, Needs-Review Guard & Explicit Apply
     -- ========================================================================
     BEGIN
-        v_res := public.compute_opening_balances_secure(TRUE);
-        IF (v_res->>'applied_count')::INT <> 0 THEN
-            RAISE EXCEPTION 'Dry run must apply 0 batches: %', v_res;
+        -- Create two clean restaurants:
+        --   rest_p41_seeded   : has a seeded order with payment_status='SUCCESS' and NO payments row
+        --   rest_p41_captured : has a real webhook-verified SELCOM payment + snapshot (pre-ledger)
+        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, launched_at, payout_schedule, payout_weekday)
+        VALUES
+            ('rest_p41_seeded',   'P41 Seeded Only',   'p41-seeded-only',   'Swahili', 'Sinza',     v_owner_a, TRUE, TRUE, TRUE, now() - INTERVAL '60 days', 'DAILY', 2),
+            ('rest_p41_captured', 'P41 Real Captured', 'p41-real-captured', 'Swahili', 'Mikocheni', v_owner_b, TRUE, TRUE, TRUE, now() - INTERVAL '60 days', 'DAILY', 2);
+
+        INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, phone, opening_hours, is_active, operational_mode)
+        VALUES
+            ('22222222-4100-4100-8100-000000000003', 'rest_p41_seeded',   'Seeded Main',   'Sinza',     '+255712410012', NULL, TRUE, 'OPEN'),
+            ('22222222-4100-4100-8100-000000000004', 'rest_p41_captured', 'Captured Main', 'Mikocheni', '+255712410013', NULL, TRUE, 'OPEN');
+
+        -- Seeded order (payment_status='SUCCESS', NO payments row)
+        INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status, subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs, created_at, updated_at)
+        VALUES
+            ('ord_p41_seed_1', 'MLO-P41-SEED1', v_cust, 'rest_p41_seeded',   '22222222-4100-4100-8100-000000000003', 'Takeaway', 'COMPLETED', 'SUCCESS', 20000, 0, 1000, 21000, v_d1_start, v_d1_start),
+            ('ord_p41_cap_1',  'MLO-P41-CAP1',  v_cust, 'rest_p41_captured', '22222222-4100-4100-8100-000000000004', 'Takeaway', 'COMPLETED', 'SUCCESS', 15000, 0,  750, 15750, v_d1_start, v_d1_start);
+
+        -- Real webhook-verified SELCOM payment + order_financial_snapshots (pre-ledger: no ledger row yet)
+        INSERT INTO public.payments (
+            id, order_id, user_id, restaurant_id,
+            amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
+            payment_method, method_code, payment_type, phone_number,
+            status, provider, provider_reference, merchant_reference, idempotency_key,
+            webhook_verified, paid_at, confirmed_at, metadata, created_at, updated_at
+        ) VALUES (
+            'pay_p41_cap_1', 'ord_p41_cap_1', v_cust, 'rest_p41_captured',
+            15750, 750, 14250,
+            'M_PESA'::public.payment_method_enum, 'MPESA', 'ORDER_FULL', '+255712410008',
+            'SUCCESS', 'SELCOM', 'GW-P41-CAP1', 'REF-P41-CAP1', 'idem_p41_cap_1',
+            TRUE, v_d1_start, v_d1_start, '{}'::jsonb, v_d1_start, v_d1_start
+        );
+
+        INSERT INTO public.order_financial_snapshots (
+            order_id, restaurant_id, payment_id,
+            gross_food_sales_tzs, customer_service_fee_tzs, restaurant_delivery_fee_tzs,
+            discount_tzs, platform_commission_tzs, restaurant_net_payable_tzs,
+            commission_basis_points_snapshot, currency
+        ) VALUES (
+            'ord_p41_cap_1', 'rest_p41_captured', 'pay_p41_cap_1',
+            15000, 750, 0,
+            0, 750, 14250,
+            500, 'TZS'
+        );
+
+        -- 9a. Dry-run on seeded restaurant: gap=0, counted=0, needs_review=1, reason=NEEDS_REVIEW
+        v_res := public.compute_opening_balances_secure(TRUE, ARRAY['rest_p41_seeded']::VARCHAR(80)[]);
+        IF (v_res->>'applied_count')::INT <> 0
+           OR (v_res->'rows'->0->>'counted_orders')::INT <> 0
+           OR (v_res->'rows'->0->>'needs_review_orders')::INT <> 1
+           OR (v_res->'rows'->0->>'gap_tzs')::BIGINT <> 0
+           OR (v_res->'rows'->0->>'reason') <> 'NEEDS_REVIEW' THEN
+            RAISE EXCEPTION 'Seeded order must give gap=0 and needs_review=1, got %', v_res;
         END IF;
 
+        -- 9b. Dry-run on real captured pre-ledger restaurant: counted=1, needs_review=0, gap=14250
+        v_res := public.compute_opening_balances_secure(TRUE, ARRAY['rest_p41_captured']::VARCHAR(80)[]);
+        IF (v_res->'rows'->0->>'counted_orders')::INT <> 1
+           OR (v_res->'rows'->0->>'needs_review_orders')::INT <> 0
+           OR (v_res->'rows'->0->>'expected_net_tzs')::BIGINT <> 14250
+           OR (v_res->'rows'->0->>'gap_tzs')::BIGINT <> 14250
+           OR (v_res->'rows'->0->>'reason') <> 'PRE_LEDGER_PAYABLE_GAP' THEN
+            RAISE EXCEPTION 'Real captured payment must give gap=14250, got %', v_res;
+        END IF;
+
+        -- 9c. Apply without p_restaurant_ids (apply-all) is REFUSED
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        v_res := public.compute_opening_balances_secure(FALSE);
-        v_res := public.compute_opening_balances_secure(FALSE);
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.compute_opening_balances_secure(FALSE, NULL);
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'Apply-all (NULL p_restaurant_ids) must be refused'; END IF;
+
+        -- 9d. Apply on restaurant with needs_review > 0 is REFUSED (409)
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.compute_opening_balances_secure(FALSE, ARRAY['rest_p41_seeded']::VARCHAR(80)[]);
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'Apply on restaurant with needs_review > 0 must be refused'; END IF;
+
+        -- 9e. Apply on clean captured restaurant twice: 1st applies 14250, 2nd is idempotent (0)
+        v_res := public.compute_opening_balances_secure(FALSE, ARRAY['rest_p41_captured']::VARCHAR(80)[]);
+        IF (v_res->>'applied_count')::INT <> 1 THEN
+            RAISE EXCEPTION 'First apply on clean captured restaurant expected applied_count=1, got %', v_res;
+        END IF;
+        v_res := public.compute_opening_balances_secure(FALSE, ARRAY['rest_p41_captured']::VARCHAR(80)[]);
         RESET ROLE;
 
         IF (v_res->>'applied_count')::INT <> 0 THEN
@@ -506,15 +587,15 @@ BEGIN
 
         SELECT COUNT(*) INTO v_cnt
         FROM public.financial_posting_batches
-        WHERE idempotency_key = 'opening_balance:' || v_rest_a;
-        IF v_cnt > 1 THEN
-            RAISE EXCEPTION 'Opening balance batch duplicated for %', v_rest_a;
+        WHERE idempotency_key = 'opening_balance:rest_p41_captured';
+        IF v_cnt <> 1 THEN
+            RAISE EXCEPTION 'Expected exactly 1 opening_balance batch for rest_p41_captured, got %', v_cnt;
         END IF;
 
-        INSERT INTO _p41_results VALUES (9, 'Opening Balance Dry-Run & Idempotency', TRUE, 'dry-run=0, 2nd apply=0');
+        INSERT INTO _p41_results VALUES (9, 'Safe Opening Balance & Needs-Review Guard', TRUE, 'seeded=gap0/review1, captured=14250, apply-all & review refused, idempotent');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
-        INSERT INTO _p41_results VALUES (9, 'Opening Balance Dry-Run & Idempotency', FALSE, SQLERRM);
+        INSERT INTO _p41_results VALUES (9, 'Safe Opening Balance & Needs-Review Guard', FALSE, SQLERRM);
     END;
 
     -- ========================================================================

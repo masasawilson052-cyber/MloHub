@@ -26,4 +26,4 @@ After applying `20261214000003` and `20261214000004`, run the read-only dry-run 
 SELECT public.compute_opening_balances_secure(p_dry_run := TRUE);
 ```
 
-Only after finance sign-off, run `compute_opening_balances_secure(p_dry_run := FALSE)` as an AAL2-authenticated admin, and switch `platform_financial_settings.settlement_engine` from `'V1'` to `'V2'` via the two-admin maker-checker RPCs (`request_settlement_engine_switch_secure` + `approve_settlement_engine_switch_secure`).
+Only after finance sign-off (and resolving every restaurant with `needs_review_orders > 0`), run `compute_opening_balances_secure(p_dry_run := FALSE, p_restaurant_ids := ARRAY['<id1>', ...])` explicitly per approved restaurant as an AAL2-authenticated admin, and switch `platform_financial_settings.settlement_engine` from `'V1'` to `'V2'` via the two-admin maker-checker RPCs (`request_settlement_engine_switch_secure` + `approve_settlement_engine_switch_secure`).
