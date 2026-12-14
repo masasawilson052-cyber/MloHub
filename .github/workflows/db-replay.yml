@@ -117,6 +117,9 @@ jobs:
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p40_core_rpc_guards.sql
 
       - name: Run unit & contract test suite
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ''
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ''
         run: npm test
 
       - name: Run lint & typecheck
