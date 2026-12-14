@@ -37,6 +37,7 @@ DECLARE
     v_order_2    VARCHAR(80) := 'ord_p40_002';
     v_order_canc VARCHAR(80) := 'ord_p40_003';
     v_pay_1      VARCHAR(80) := 'pay_p40_001';
+    v_pay_2      VARCHAR(80) := 'pay_p40_002';
     v_refund_req UUID := '33333333-3333-4333-8333-333333333301';
 
     v_res        JSONB;
@@ -122,7 +123,7 @@ BEGIN
         (v_order_1, v_item_a1, 'Pilau A', 11000, 1, 11000),
         (v_order_2, v_item_b1, 'Pilau B', 12000, 1, 12000);
 
-    -- Exact insert matching supabase/functions/create-payment/index.ts (lines 706-728 & 801-806)
+    -- Exact inserts matching supabase/functions/create-payment/index.ts (lines 706-728 & 801-806)
     INSERT INTO public.payments (
         id, order_id, user_id, restaurant_id,
         amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
@@ -135,6 +136,23 @@ BEGIN
         'M_PESA'::public.payment_method_enum, 'MPESA', 'ORDER_FULL', '+255712000001',
         'PENDING', 'SELCOM', 'GW-P40-001', 'REF-P40-001', 'idem_pay_p40_001',
         '{"commission_rate_snapshot":0.05,"restaurant_name":"P40 Kitchen A"}'::jsonb, now(), now()
+    );
+
+    -- Paid payment row for v_order_2 (required by transition_restaurant_order accept 402 guard)
+    INSERT INTO public.payments (
+        id, order_id, user_id, restaurant_id,
+        amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
+        payment_method, method_code, payment_type, phone_number,
+        status, provider, provider_reference, merchant_reference, idempotency_key,
+        webhook_verified, paid_at, confirmed_at,
+        metadata, created_at, updated_at
+    ) VALUES (
+        v_pay_2, v_order_2, v_cust_id, v_rest_b,
+        12500, 600, 11400,
+        'M_PESA'::public.payment_method_enum, 'MPESA', 'ORDER_FULL', '+255712000001',
+        'SUCCESS', 'SELCOM', 'GW-P40-002', 'REF-P40-002', 'idem_pay_p40_002',
+        TRUE, now(), now(),
+        '{"commission_rate_snapshot":0.05,"restaurant_name":"P40 Kitchen B"}'::jsonb, now(), now()
     );
 
     -- ========================================================================
@@ -282,19 +300,47 @@ BEGIN
         RESET ROLE;
         IF NOT v_failed THEN RAISE EXCEPTION 'authenticated must be refused maybe_auto_accept_order'; END IF;
 
-        -- Diagnostic notice of payment row right before happy-path call
-        SELECT provider, provider_reference, merchant_reference, status
-        INTO v_pay_diag
-        FROM public.payments
-        WHERE id = v_pay_1;
-        RAISE NOTICE '[DIAG Group 4] Before webhook: provider=%, provider_reference=%, merchant_reference=%, status=%',
-            v_pay_diag.provider, v_pay_diag.provider_reference, v_pay_diag.merchant_reference, v_pay_diag.status;
+        -- Exact diagnostic checks against the row selected by WHERE merchant_reference = 'REF-P40-001'
+        DECLARE
+            v_match_cnt INTEGER;
+            v_proc_cnt  INTEGER;
+            v_fn_md5    TEXT;
+        BEGIN
+            SELECT COUNT(*) INTO v_match_cnt FROM public.payments WHERE merchant_reference = 'REF-P40-001';
+            SELECT COUNT(*) INTO v_proc_cnt FROM pg_proc WHERE proname = 'confirm_payment_webhook_rpc';
+            SELECT md5(pg_get_functiondef('public.confirm_payment_webhook_rpc(text,text,text,numeric,text,jsonb)'::regprocedure)) INTO v_fn_md5;
+            SELECT provider, provider_reference, merchant_reference, status
+            INTO v_pay_diag
+            FROM public.payments
+            WHERE merchant_reference = 'REF-P40-001'
+            LIMIT 1;
+            RAISE NOTICE '[DIAG Group 4] count(REF-P40-001)=%, proc_cnt=%, fn_md5=%', v_match_cnt, v_proc_cnt, v_fn_md5;
+            RAISE NOTICE '[DIAG Group 4] provider=%, len(provider)=%, provider_reference=%, len(provider_ref)=%, status=%',
+                v_pay_diag.provider, length(v_pay_diag.provider), v_pay_diag.provider_reference, length(v_pay_diag.provider_reference), v_pay_diag.status;
+            RAISE NOTICE '[DIAG Group 4] checks: upper_diff=%, not_in_list=%, ref_diff=%',
+                (upper(v_pay_diag.provider) <> upper('SELCOM')),
+                (lower('SELCOM') NOT IN ('clickpesa','selcom','sandbox')),
+                (v_pay_diag.provider_reference IS NOT NULL AND v_pay_diag.provider_reference <> 'GW-P40-001');
+        END;
 
-        -- 4b. service_role happy path + idempotency (calling twice -> 1 capture, 1 ledger batch)
+        -- 4b. service_role happy path + idempotency in separate labelled blocks ("call 1" and "call 2")
         SET LOCAL ROLE service_role;
         PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
-        v_res  := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
-        v_res2 := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
+        BEGIN
+            v_res := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
+            RAISE NOTICE '[DIAG Group 4] call 1 OK: %', v_res;
+        EXCEPTION WHEN OTHERS THEN
+            RESET ROLE;
+            RAISE EXCEPTION 'call 1 failed: %', SQLERRM;
+        END;
+
+        BEGIN
+            v_res2 := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
+            RAISE NOTICE '[DIAG Group 4] call 2 OK: %', v_res2;
+        EXCEPTION WHEN OTHERS THEN
+            RESET ROLE;
+            RAISE EXCEPTION 'call 2 failed: %', SQLERRM;
+        END;
         RESET ROLE;
 
         SELECT COUNT(*) INTO v_cnt FROM public.payments WHERE order_id = v_order_1 AND status = 'SUCCESS';
@@ -484,8 +530,8 @@ BEGIN
     -- GROUP 7: approve_refund_secure & global ledger balance
     -- ========================================================================
     BEGIN
-        INSERT INTO public.refund_requests (id, order_id, payment_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, reason_detail, status, requested_by)
-        VALUES (v_refund_req, v_order_1, v_pay_1, v_cust_id, v_rest_a, 2000, 'MISSING_ITEM', 'P40 test missing item', 'REQUESTED', v_cust_id);
+        INSERT INTO public.refund_requests (id, order_id, payment_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, reason_detail, status, requested_by, idempotency_key)
+        VALUES (v_refund_req, v_order_1, v_pay_1, v_cust_id, v_rest_a, 2000, 'MISSING_ITEM', 'P40 test missing item', 'REQUESTED', v_cust_id, 'refund:p40:001');
 
         SET LOCAL ROLE anon;
         PERFORM set_config('request.jwt.claims', '{}', true);
