@@ -2,6 +2,8 @@
 
 This document is the authoritative guide that every AI assistant must read first before modifying any part of MloHub. Changes must stay safe, secure, responsive, and consistent.
 
+Every task follows docs/WORKING_METHOD.md (rules A–N).
+
 ---
 
 ## 1. Stack
