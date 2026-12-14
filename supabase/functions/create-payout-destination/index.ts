@@ -127,7 +127,17 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      // 3b. Require recent owner phone OTP verification (verified via verify-otp with purpose PAYOUT_DESTINATION_CHANGE)
+      // 3b. Require fresh sign-in (within last 10 minutes) — works for phone-only owners without passwords
+      const lastSignInMs = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : 0;
+      if (!lastSignInMs || Date.now() - lastSignInMs > 10 * 60 * 1000) {
+        return reply(403, {
+          success: false,
+          error: 'RECENT_SIGN_IN_REQUIRED',
+          message: 'Please sign in again (within the last 10 minutes) before changing your payout destination.',
+        });
+      }
+
+      // 3c. Require recent owner OTP verification (SMS phone OTP or email OTP fallback, purpose PAYOUT_DESTINATION_CHANGE)
       const { data: ownerMembers } = await adminClient
         .from('restaurant_members')
         .select('user_id')
@@ -137,20 +147,24 @@ Deno.serve(async (req: Request) => {
 
       const ownerIds = (ownerMembers || []).map((m: any) => m.user_id).filter(Boolean);
       const { data: ownerProfiles } = ownerIds.length
-        ? await adminClient.from('profiles').select('phone').in('id', ownerIds)
+        ? await adminClient.from('profiles').select('phone, email').in('id', ownerIds)
         : { data: [] as any[] };
 
       const ownerPhones = (ownerProfiles || [])
         .map((p: any) => String(p.phone || '').replace(/[^0-9]/g, ''))
         .filter((d: string) => d.length >= 9)
         .map((d: string) => (d.startsWith('255') ? `+${d}` : d.startsWith('0') ? `+255${d.slice(1)}` : `+255${d}`));
+      const ownerEmails = (ownerProfiles || [])
+        .map((p: any) => String(p.email || '').trim().toLowerCase())
+        .filter((e: string) => e.includes('@'));
+      const otpTargets = [...ownerPhones, ...ownerEmails];
 
       const cutoffIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-      const { data: verifiedOtp } = ownerPhones.length
+      const { data: verifiedOtp } = otpTargets.length
         ? await adminClient
             .from('otp_challenges')
             .select('id')
-            .in('phone', ownerPhones)
+            .in('phone', otpTargets)
             .eq('purpose', 'PAYOUT_DESTINATION_CHANGE')
             .eq('is_verified', true)
             .is('invalidated_at', null)
@@ -164,7 +178,7 @@ Deno.serve(async (req: Request) => {
         return reply(403, {
           success: false,
           error: 'OWNER_OTP_REQUIRED',
-          message: 'Owner phone OTP verification is required to add or change a payout destination.',
+          message: 'Fresh owner OTP verification (SMS or email) is required to add or change a payout destination.',
         });
       }
 

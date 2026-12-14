@@ -1,0 +1,160 @@
+import { StyleSheet } from 'react-native';
+import type { ThemeColors } from '../../../theme/palettes';
+import { Typography } from '../../../theme/typography';
+import { Spacing } from '../../../theme/spacing';
+import { Radii as Radius } from '../../../theme/radius';
+
+export const createAdminMoneyOutStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: Spacing.md },
+    card: {
+      backgroundColor: colors.card,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: Radius.md,
+      padding: Spacing.md,
+      gap: Spacing.sm,
+    },
+    pausedBanner: {
+      backgroundColor: colors.surfaceMuted,
+      borderColor: colors.error,
+      borderWidth: 1,
+      borderRadius: Radius.md,
+      padding: Spacing.md,
+      gap: Spacing.sm,
+    },
+    pausedText: {
+      color: colors.error,
+      fontSize: Typography.body.fontSize,
+      fontWeight: '700',
+    },
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: Spacing.sm,
+      flexWrap: 'wrap',
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: Typography.heading.fontSize,
+      fontWeight: '800',
+    },
+    badge: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      borderRadius: Radius.full,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    badgeText: {
+      color: colors.textPrimary,
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '700',
+    },
+    rowItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+      paddingVertical: Spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    rowMain: { flex: 1, gap: 2 },
+    rowTitle: {
+      color: colors.textPrimary,
+      fontSize: Typography.body.fontSize,
+      fontWeight: '700',
+    },
+    rowMeta: {
+      color: colors.textSecondary,
+      fontSize: Typography.caption.fontSize,
+    },
+    amountText: {
+      color: colors.textPrimary,
+      fontSize: Typography.price.fontSize,
+      fontWeight: '800',
+    },
+    btnRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: Spacing.sm,
+      marginTop: Spacing.xs,
+    },
+    primaryBtn: {
+      backgroundColor: colors.primary,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderRadius: Radius.sm,
+      minHeight: 44,
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: Spacing.xs,
+    },
+    primaryBtnText: {
+      color: colors.white,
+      fontSize: Typography.label.fontSize,
+      fontWeight: '800',
+    },
+    secondaryBtn: {
+      backgroundColor: colors.surfaceMuted,
+      borderColor: colors.border,
+      borderWidth: 1,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderRadius: Radius.sm,
+      minHeight: 44,
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: Spacing.xs,
+    },
+    secondaryBtnText: {
+      color: colors.textPrimary,
+      fontSize: Typography.label.fontSize,
+      fontWeight: '700',
+    },
+    dangerBtn: {
+      backgroundColor: colors.surfaceMuted,
+      borderColor: colors.error,
+      borderWidth: 1,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderRadius: Radius.sm,
+      minHeight: 44,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    dangerBtnText: {
+      color: colors.error,
+      fontSize: Typography.label.fontSize,
+      fontWeight: '700',
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.appBackground,
+      color: colors.textPrimary,
+      borderRadius: Radius.sm,
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.sm,
+      fontSize: Typography.body.fontSize,
+      minHeight: 44,
+    },
+    multilineInput: {
+      minHeight: 88,
+      textAlignVertical: 'top',
+    },
+    emptyText: {
+      color: colors.textSecondary,
+      fontSize: Typography.body.fontSize,
+      paddingVertical: Spacing.sm,
+    },
+    center: {
+      paddingVertical: Spacing.xl,
+      alignItems: 'center',
+    },
+  });
