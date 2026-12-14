@@ -367,22 +367,43 @@ BEGIN
             '{}'::jsonb, now(), now()
         );
 
-        v_res := public.finalize_payment_capture_rpc(
-            v_pay_comm, NULL, 'GW-P42-COMM1',
+        -- Confirm COMMISSION_SETTLEMENT via real confirm_payment_webhook_rpc as service_role
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        v_res := public.confirm_payment_webhook_rpc(
+            'SELCOM',
+            'REF-P42-COMM1',
+            'GW-P42-COMM1',
             (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
-            'payment:' || v_pay_comm || ':capture'
+            'evt_p42_comm_001',
+            '{"result":"SUCCESS"}'::jsonb
         );
-        IF (v_res->>'excess_to_payable_tzs')::BIGINT <> 2000 THEN
-            RAISE EXCEPTION 'Expected 2000 excess credited to RESTAURANT_PAYABLE, got %', v_res;
+        IF COALESCE((v_res->>'success')::BOOLEAN, FALSE) IS NOT TRUE THEN
+            RAISE EXCEPTION 'Webhook confirmation for COMMISSION_SETTLEMENT failed: %', v_res;
         END IF;
 
-        v_res := public.finalize_payment_capture_rpc(
-            v_pay_comm, NULL, 'GW-P42-COMM1',
+        -- Second identical webhook call must return idempotent=true
+        v_res := public.confirm_payment_webhook_rpc(
+            'SELCOM',
+            'REF-P42-COMM1',
+            'GW-P42-COMM1',
             (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
-            'payment:' || v_pay_comm || ':capture'
+            'evt_p42_comm_002',
+            '{"result":"SUCCESS"}'::jsonb
         );
+        RESET ROLE;
         IF COALESCE((v_res->>'idempotent')::BOOLEAN, FALSE) IS NOT TRUE THEN
-            RAISE EXCEPTION 'Second COMMISSION_SETTLEMENT capture must be idempotent, got %', v_res;
+            RAISE EXCEPTION 'Second COMMISSION_SETTLEMENT webhook must be idempotent, got %', v_res;
+        END IF;
+
+        -- Verify 2000 excess was credited to RESTAURANT_PAYABLE
+        SELECT COALESCE(SUM(amount_tzs), 0) INTO v_cnt
+        FROM public.financial_ledger_entries
+        WHERE payment_id = v_pay_comm
+          AND account_type = 'RESTAURANT_PAYABLE'::public.financial_account_type_enum
+          AND direction = 'CREDIT'::public.financial_direction_enum;
+        IF v_cnt <> 2000 THEN
+            RAISE EXCEPTION 'Expected 2000 excess credited to RESTAURANT_PAYABLE, got %', v_cnt;
         END IF;
 
         IF (SELECT cash_suspended_for_debt FROM public.restaurants WHERE id = v_rest_a) THEN
