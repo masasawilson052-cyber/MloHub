@@ -37,7 +37,10 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: '3.6.0'
+
+      - name: Print Supabase CLI version
+        run: supabase --version
 
       - name: Cache Supabase Docker images
         id: docker-cache
