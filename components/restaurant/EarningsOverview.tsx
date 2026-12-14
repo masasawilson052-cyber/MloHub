@@ -23,6 +23,7 @@ import { EarningsTransactionsTab } from './earnings/EarningsTransactionsTab';
 import { EarningsSettlementsTab } from './earnings/EarningsSettlementsTab';
 import { EarningsPayoutsTab } from './earnings/EarningsPayoutsTab';
 import { EarningsModals } from './earnings/EarningsModals';
+import { RestaurantStatementPanel } from './earnings/RestaurantStatementPanel';
 import { translate } from '../../i18n/translate';
 
 export interface EarningsRecord {
@@ -42,7 +43,7 @@ export interface EarningsRecord {
   paymentProvider?: string;
 }
 
-export type FinanceSection = 'OVERVIEW' | 'TRANSACTIONS' | 'SETTLEMENTS' | 'PAYOUTS' | 'REFUNDS_DISPUTES';
+export type FinanceSection = 'OVERVIEW' | 'STATEMENT' | 'TRANSACTIONS' | 'SETTLEMENTS' | 'PAYOUTS' | 'REFUNDS_DISPUTES';
 export type DateFilterPreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
 
 export interface EarningsOverviewProps {
@@ -235,6 +236,7 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   const canSetupPayouts = userRole === 'OWNER';
   const tabItems: { key: FinanceSection; icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
     { key: 'OVERVIEW', icon: 'pie-chart-outline', label: translate("restaurant.earningsOver.overview", language) },
+    { key: 'STATEMENT', icon: 'document-text-outline', label: translate("restaurant.balance.statementTab", language) },
     {
       key: 'TRANSACTIONS',
       icon: 'receipt-outline',
@@ -277,6 +279,8 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
 
       {activeSection === 'OVERVIEW' && (
         <EarningsOverviewTab
+          restaurantId={restaurantId}
+          canEditSchedule={userRole === 'OWNER'}
           styles={styles}
           colors={colors}
           language={language}
@@ -294,6 +298,10 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
           netPayable={netPayable}
         />
       )}
+
+      {activeSection === 'STATEMENT' && restaurantId ? (
+        <RestaurantStatementPanel restaurantId={restaurantId} language={language} />
+      ) : null}
 
       {activeSection === 'TRANSACTIONS' && (
         <EarningsTransactionsTab

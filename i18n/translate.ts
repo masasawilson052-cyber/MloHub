@@ -4,6 +4,7 @@ import { CUSTOMER_PART2_EN } from './areas/customer.part2.en';
 import { RESTAURANT_PART1_EN } from './areas/restaurant.part1.en';
 import { RESTAURANT_PART2_EN } from './areas/restaurant.part2.en';
 import { RESTAURANT_PART3_EN } from './areas/restaurant.part3.en';
+import { RESTAURANT_PART4_EN } from './areas/restaurant.part4.en';
 import { ADMIN_PART1_EN } from './areas/admin.part1.en';
 import { ADMIN_PART2_EN } from './areas/admin.part2.en';
 import { SIGNUP_EN } from './areas/signup.en';
@@ -16,6 +17,7 @@ import { CUSTOMER_PART2_SW } from './areas/customer.part2.sw';
 import { RESTAURANT_PART1_SW } from './areas/restaurant.part1.sw';
 import { RESTAURANT_PART2_SW } from './areas/restaurant.part2.sw';
 import { RESTAURANT_PART3_SW } from './areas/restaurant.part3.sw';
+import { RESTAURANT_PART4_SW } from './areas/restaurant.part4.sw';
 import { ADMIN_PART1_SW } from './areas/admin.part1.sw';
 import { ADMIN_PART2_SW } from './areas/admin.part2.sw';
 import { SIGNUP_SW } from './areas/signup.sw';
@@ -30,6 +32,7 @@ export const AREA_TRANSLATIONS_EN: Record<string, string> = {
   ...RESTAURANT_PART1_EN,
   ...RESTAURANT_PART2_EN,
   ...RESTAURANT_PART3_EN,
+  ...RESTAURANT_PART4_EN,
   ...ADMIN_PART1_EN,
   ...ADMIN_PART2_EN,
   ...SIGNUP_EN,
@@ -45,6 +48,7 @@ export const AREA_TRANSLATIONS_SW: Record<string, string> = {
   ...RESTAURANT_PART1_SW,
   ...RESTAURANT_PART2_SW,
   ...RESTAURANT_PART3_SW,
+  ...RESTAURANT_PART4_SW,
   ...ADMIN_PART1_SW,
   ...ADMIN_PART2_SW,
   ...SIGNUP_SW,

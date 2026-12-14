@@ -1,0 +1,42 @@
+import { StyleSheet } from 'react-native';
+import { ThemeColors } from '../../../theme/palettes';
+import { Typography } from '../../../theme/typography';
+
+export const createAdminBalanceStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { gap: 12 },
+    topRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
+    engineBadge: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary },
+    switchBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.card },
+    switchBtnText: { fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary },
+    pendingBox: { backgroundColor: colors.card, borderRadius: 10, borderWidth: 1, borderColor: colors.warning, padding: 12, gap: 8 },
+    pendingTitle: { fontSize: Typography.caption.fontSize, fontWeight: '800', color: colors.warning },
+    pendingRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+    pendingText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary },
+    pendingSub: { fontSize: Typography.caption.fontSize, color: colors.textSecondary },
+    awaitingText: { fontSize: Typography.caption.fontSize, color: colors.textMuted, fontWeight: '700' },
+    btnPair: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+    approveBtn: { backgroundColor: colors.success, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+    approveText: { color: colors.white, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+    rejectBtn: { backgroundColor: colors.appBackground, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+    rejectText: { color: colors.textPrimary, fontSize: Typography.caption.fontSize, fontWeight: '700' },
+    sortRow: { gap: 8, paddingVertical: 2 },
+    sortChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+    sortChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    sortChipText: { fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.textSecondary },
+    sortChipTextActive: { color: colors.white },
+    center: { padding: 32, alignItems: 'center' },
+    emptyText: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary, textAlign: 'center', padding: 24 },
+    list: { gap: 10 },
+    rowCard: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 10 },
+    rowHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    restName: { fontSize: Typography.body.fontSize, fontWeight: '800', color: colors.textPrimary },
+    schedTag: { fontSize: Typography.metadata.fontSize, fontWeight: '700', color: colors.textSecondary },
+    metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+    metric: { flexGrow: 1, flexBasis: 120 },
+    metricLabel: { fontSize: Typography.metadata.fontSize, color: colors.textSecondary },
+    metricVal: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800', marginTop: 2 },
+    actionsRow: { flexDirection: 'row', gap: 10, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.border },
+    actionBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
+    actionBtnText: { fontSize: Typography.caption.fontSize, fontWeight: '700', color: colors.primary },
+  });

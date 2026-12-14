@@ -116,6 +116,9 @@ jobs:
       - name: Run SQL test p40_core_rpc_guards.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p40_core_rpc_guards.sql
 
+      - name: Run SQL test p41_restaurant_balance_settlement_v2.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p41_restaurant_balance_settlement_v2.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { formatTzs } from '../../../utils/formatters';
@@ -6,8 +6,15 @@ import { ThemeColors } from '../../../theme/palettes';
 import { EarningsStyles } from './earningsStyles';
 import { DateFilterPreset } from '../EarningsOverview';
 import { translate } from '../../../i18n/translate';
+import {
+  RestaurantBalance,
+  RestaurantBalanceRepository,
+} from '../../../repositories/restaurantBalance.repository';
+import { RestaurantBalanceCard } from './RestaurantBalanceCard';
 
 interface Props {
+  restaurantId?: string;
+  canEditSchedule?: boolean;
   styles: EarningsStyles;
   colors: ThemeColors;
   language: 'en' | 'sw';
@@ -26,6 +33,8 @@ interface Props {
 }
 
 export const EarningsOverviewTab: React.FC<Props> = ({
+  restaurantId,
+  canEditSchedule = false,
   styles,
   colors,
   language,
@@ -41,8 +50,38 @@ export const EarningsOverviewTab: React.FC<Props> = ({
   adjustments,
   deliveryShare,
   netPayable,
-}) => (
+}) => {
+  const [balance, setBalance] = useState<RestaurantBalance | null>(null);
+  const [balanceLoading, setBalanceLoading] = useState(false);
+
+  const loadBalance = useCallback(async () => {
+    if (!restaurantId) return;
+    setBalanceLoading(true);
+    try {
+      const data = await RestaurantBalanceRepository.getBalance(restaurantId);
+      setBalance(data);
+    } catch {
+      // Non-fatal fallback to existing summary cards
+    } finally {
+      setBalanceLoading(false);
+    }
+  }, [restaurantId]);
+
+  useEffect(() => {
+    loadBalance();
+  }, [loadBalance]);
+
+  return (
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollList}>
+    {restaurantId ? (
+      <RestaurantBalanceCard
+        balance={balance}
+        loading={balanceLoading}
+        canEditSchedule={canEditSchedule}
+        language={language}
+        onUpdated={loadBalance}
+      />
+    ) : null}
     <View style={styles.topControlRow}>
       <View style={styles.filterChipGroup}>
         {(['TODAY', '7_DAYS', '30_DAYS', 'CUSTOM'] as const).map((preset) => (
@@ -133,4 +172,5 @@ export const EarningsOverviewTab: React.FC<Props> = ({
       </View>
     </View>
   </ScrollView>
-);
+  );
+};
