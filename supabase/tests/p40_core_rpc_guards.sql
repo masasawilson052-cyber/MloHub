@@ -300,35 +300,11 @@ BEGIN
         RESET ROLE;
         IF NOT v_failed THEN RAISE EXCEPTION 'authenticated must be refused maybe_auto_accept_order'; END IF;
 
-        -- Exact diagnostic checks against the row selected by WHERE merchant_reference = 'REF-P40-001'
-        DECLARE
-            v_match_cnt INTEGER;
-            v_proc_cnt  INTEGER;
-            v_fn_md5    TEXT;
-        BEGIN
-            SELECT COUNT(*) INTO v_match_cnt FROM public.payments WHERE merchant_reference = 'REF-P40-001';
-            SELECT COUNT(*) INTO v_proc_cnt FROM pg_proc WHERE proname = 'confirm_payment_webhook_rpc';
-            SELECT md5(pg_get_functiondef('public.confirm_payment_webhook_rpc(text,text,text,numeric,text,jsonb)'::regprocedure)) INTO v_fn_md5;
-            SELECT provider, provider_reference, merchant_reference, status
-            INTO v_pay_diag
-            FROM public.payments
-            WHERE merchant_reference = 'REF-P40-001'
-            LIMIT 1;
-            RAISE NOTICE '[DIAG Group 4] count(REF-P40-001)=%, proc_cnt=%, fn_md5=%', v_match_cnt, v_proc_cnt, v_fn_md5;
-            RAISE NOTICE '[DIAG Group 4] provider=%, len(provider)=%, provider_reference=%, len(provider_ref)=%, status=%',
-                v_pay_diag.provider, length(v_pay_diag.provider), v_pay_diag.provider_reference, length(v_pay_diag.provider_reference), v_pay_diag.status;
-            RAISE NOTICE '[DIAG Group 4] checks: upper_diff=%, not_in_list=%, ref_diff=%',
-                (upper(v_pay_diag.provider) <> upper('SELCOM')),
-                (lower('SELCOM') NOT IN ('clickpesa','selcom','sandbox')),
-                (v_pay_diag.provider_reference IS NOT NULL AND v_pay_diag.provider_reference <> 'GW-P40-001');
-        END;
-
         -- 4b. service_role happy path + idempotency in separate labelled blocks ("call 1" and "call 2")
         SET LOCAL ROLE service_role;
         PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         BEGIN
             v_res := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
-            RAISE NOTICE '[DIAG Group 4] call 1 OK: %', v_res;
         EXCEPTION WHEN OTHERS THEN
             RESET ROLE;
             RAISE EXCEPTION 'call 1 failed: %', SQLERRM;
@@ -336,15 +312,84 @@ BEGIN
 
         BEGIN
             v_res2 := public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-P40-001', 'SELCOM', 11500, 'EVT-P40-001', '{"currency":"TZS","test":true}'::jsonb);
-            RAISE NOTICE '[DIAG Group 4] call 2 OK: %', v_res2;
         EXCEPTION WHEN OTHERS THEN
             RESET ROLE;
             RAISE EXCEPTION 'call 2 failed: %', SQLERRM;
         END;
-        RESET ROLE;
 
+        -- Verify call 2 returned success=true AND idempotent=true
+        IF COALESCE((v_res2->>'success')::boolean, FALSE) IS NOT TRUE
+           OR COALESCE((v_res2->>'idempotent')::boolean, FALSE) IS NOT TRUE THEN
+            RESET ROLE;
+            RAISE EXCEPTION 'call 2 did not return success+idempotent: %', v_res2;
+        END IF;
+
+        -- 4c. Call with wrong gateway reference ('GW-WRONG') MUST be refused with mismatch error
+        v_failed := FALSE;
+        BEGIN
+            PERFORM public.confirm_payment_webhook_rpc('REF-P40-001', 'GW-WRONG', 'SELCOM', 11500, 'EVT-P40-WRONG', '{"currency":"TZS"}'::jsonb);
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM NOT ILIKE '%Payment provider/reference mismatch%' THEN
+                RESET ROLE;
+                RAISE EXCEPTION 'expected provider/reference mismatch for GW-WRONG, got: %', SQLERRM;
+            END IF;
+            v_failed := TRUE;
+        END;
+        IF NOT v_failed THEN
+            RESET ROLE;
+            RAISE EXCEPTION 'GW-WRONG must be refused with Payment provider/reference mismatch';
+        END IF;
+
+        -- 4d. Legacy row simulation: provider_reference already overwritten with merchant_reference still confirms idempotently
+        RESET ROLE;
+        DECLARE
+            v_pay_old   VARCHAR(80) := 'pay_p40_old';
+            v_batch_old UUID := gen_random_uuid();
+            v_res_old   JSONB;
+        BEGIN
+            INSERT INTO public.payments (
+                id, order_id, user_id, restaurant_id,
+                amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
+                payment_method, method_code, payment_type, phone_number,
+                status, provider, provider_reference, provider_transaction_id, merchant_reference, idempotency_key,
+                webhook_verified, paid_at, confirmed_at, metadata, created_at, updated_at
+            ) VALUES (
+                v_pay_old, v_order_2, v_cust_id, v_rest_b,
+                12500, 600, 11400,
+                'M_PESA'::public.payment_method_enum, 'MPESA', 'ORDER_FULL', '+255712000001',
+                'SUCCESS', 'SELCOM', 'REF-P40-OLD', 'GW-P40-OLD', 'REF-P40-OLD', 'idem_pay_p40_old',
+                TRUE, now(), now(), '{}'::jsonb, now(), now()
+            );
+            INSERT INTO public.financial_posting_batches (id, batch_type, total_amount_tzs, is_balanced, idempotency_key, created_at)
+            VALUES (v_batch_old, 'ORDER_PAYMENT_CAPTURE', 12500, TRUE, 'payment:' || v_pay_old || ':capture', now());
+
+            SET LOCAL ROLE service_role;
+            PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+            v_res_old := public.confirm_payment_webhook_rpc('REF-P40-OLD', 'GW-P40-OLD', 'SELCOM', 12500, 'EVT-P40-OLD', '{"currency":"TZS"}'::jsonb);
+            IF COALESCE((v_res_old->>'success')::boolean, FALSE) IS NOT TRUE
+               OR COALESCE((v_res_old->>'idempotent')::boolean, FALSE) IS NOT TRUE THEN
+                RESET ROLE;
+                RAISE EXCEPTION 'legacy rewritten row did not confirm idempotently with gateway ref: %', v_res_old;
+            END IF;
+            v_res_old := public.confirm_payment_webhook_rpc('REF-P40-OLD', 'REF-P40-OLD', 'SELCOM', 12500, 'EVT-P40-OLD-2', '{"currency":"TZS"}'::jsonb);
+            IF COALESCE((v_res_old->>'success')::boolean, FALSE) IS NOT TRUE
+               OR COALESCE((v_res_old->>'idempotent')::boolean, FALSE) IS NOT TRUE THEN
+                RESET ROLE;
+                RAISE EXCEPTION 'legacy rewritten row did not confirm idempotently with merchant ref: %', v_res_old;
+            END IF;
+            RESET ROLE;
+        END;
+
+        -- Verify 1 SUCCESS payment, 1 capture posting batch, and provider_reference preserved on v_pay_1
         SELECT COUNT(*) INTO v_cnt FROM public.payments WHERE order_id = v_order_1 AND status = 'SUCCESS';
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'expected 1 SUCCESS payment after duplicate webhook, got % (res1=%, res2=%)', v_cnt, v_res, v_res2; END IF;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'expected 1 SUCCESS payment after duplicate webhook, got %', v_cnt; END IF;
+
+        SELECT COUNT(*) INTO v_cnt FROM public.financial_posting_batches WHERE idempotency_key = 'payment:' || v_pay_1 || ':capture';
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'expected 1 capture posting batch after duplicate webhook, got %', v_cnt; END IF;
+
+        IF NOT EXISTS (SELECT 1 FROM public.payments WHERE id = v_pay_1 AND provider_reference = 'GW-P40-001') THEN
+            RAISE EXCEPTION 'payments.provider_reference was overwritten after capture!';
+        END IF;
 
         IF NOT EXISTS (SELECT 1 FROM public.orders WHERE id = v_order_1 AND status = 'PREPARING' AND auto_accepted = TRUE) THEN
             RAISE EXCEPTION 'maybe_auto_accept_order did not auto-accept v_order_1 (res1=%)', v_res;
@@ -361,7 +406,7 @@ BEGIN
         ) q;
         IF v_unbalanced > 0 THEN RAISE EXCEPTION 'unbalanced ledger posting batch after payment capture'; END IF;
 
-        INSERT INTO _p40_results VALUES (4, 'confirm_payment_webhook_rpc & maybe_auto_accept_order', 'PASS', 'service_role only, idempotent, auto-accept, ledger balanced');
+        INSERT INTO _p40_results VALUES (4, 'confirm_payment_webhook_rpc & maybe_auto_accept_order', 'PASS', 'service_role only, idempotent call 2, GW-WRONG refused, legacy row ok, auto-accept, ledger balanced');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p40_results VALUES (4, 'confirm_payment_webhook_rpc & maybe_auto_accept_order', 'FAIL', SQLERRM);
