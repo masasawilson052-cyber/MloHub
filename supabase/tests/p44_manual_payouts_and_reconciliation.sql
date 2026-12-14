@@ -335,19 +335,50 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.confirm_manual_payout_item_secure(p_batch_item_id => v_item_id);
+        -- Second confirm must be idempotent and post no new batch
+        v_res2 := public.confirm_manual_payout_item_secure(p_batch_item_id => v_item_id);
         RESET ROLE;
+
+        IF COALESCE((v_res2->>'idempotent')::boolean, FALSE) IS NOT TRUE THEN
+            RAISE EXCEPTION 'second confirm on manual refund item did not return idempotent=true: %', v_res2;
+        END IF;
 
         IF NOT EXISTS (SELECT 1 FROM public.refund_requests WHERE id = v_refund_1 AND status = 'REFUNDED') THEN
             RAISE EXCEPTION 'refund_requests v_refund_1 was not finalized to REFUNDED';
         END IF;
-        SELECT COUNT(*) INTO v_cnt
-        FROM public.financial_ledger_entries
-        WHERE entry_type = 'REFUND_REVERSAL' AND entity_id = v_order_1 AND amount_tzs = 5000;
-        IF v_cnt < 2 THEN
-            RAISE EXCEPTION 'expected REFUND_REVERSAL ledger entries posted by finalize_refund_provider_result, got %', v_cnt;
-        END IF;
 
-        INSERT INTO _p44_results VALUES (2, 'Manual refund confirmation via canonical finalize_refund_provider_result', TRUE, 'REFUNDED + REFUND_REVERSAL ledger entries identical to API refund');
+        DECLARE
+            v_ref_batches INT;
+            v_ref_entries INT;
+            v_ref_debits  BIGINT;
+            v_ref_credits BIGINT;
+        BEGIN
+            SELECT COUNT(*) INTO v_ref_batches
+            FROM public.financial_posting_batches
+            WHERE idempotency_key = 'refund:' || v_refund_1::TEXT || ':REFUNDED'
+              AND is_balanced = TRUE;
+
+            IF v_ref_batches <> 1 THEN
+                RAISE EXCEPTION 'expected exactly 1 balanced posting batch for refund:%:REFUNDED, got %', v_refund_1, v_ref_batches;
+            END IF;
+
+            SELECT
+                COUNT(*),
+                COALESCE(SUM(e.amount_tzs) FILTER (WHERE e.direction = 'DEBIT'), 0),
+                COALESCE(SUM(e.amount_tzs) FILTER (WHERE e.direction = 'CREDIT'), 0)
+            INTO v_ref_entries, v_ref_debits, v_ref_credits
+            FROM public.financial_ledger_entries e
+            JOIN public.financial_posting_batches b ON b.id = e.batch_id
+            WHERE b.idempotency_key = 'refund:' || v_refund_1::TEXT || ':REFUNDED'
+              AND e.entry_type = 'REFUND_REVERSAL';
+
+            IF v_ref_entries <> 2 OR v_ref_debits <> 5000 OR v_ref_credits <> 5000 THEN
+                RAISE EXCEPTION 'expected 2 REFUND_REVERSAL entries with DEBIT=CREDIT=5000, got entries=%, debit=%, credit=%',
+                    v_ref_entries, v_ref_debits, v_ref_credits;
+            END IF;
+        END;
+
+        INSERT INTO _p44_results VALUES (2, 'Manual refund confirmation via canonical finalize_refund_provider_result', TRUE, 'REFUNDED + 1 balanced batch + 2 REFUND_REVERSAL entries (DEBIT=CREDIT=5000) + idempotent repeat');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p44_results VALUES (2, 'Manual refund confirmation via canonical finalize_refund_provider_result', FALSE, SQLERRM);
