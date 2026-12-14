@@ -1,0 +1,106 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createFiscalReceiptProvider } from '../_shared/fiscal/FiscalReceiptProvider.ts';
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }), { status: 405 });
+  }
+
+  const workerSecret = Deno.env.get('NOTIFICATION_WORKER_SECRET');
+  const provided = req.headers.get('x-worker-secret');
+  if (!workerSecret || provided !== workerSecret) {
+    return new Response(JSON.stringify({ error: 'UNAUTHORIZED' }), { status: 401 });
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const adminClient = createClient(supabaseUrl, serviceRoleKey);
+
+  const { data: cfg } = await adminClient
+    .from('platform_financial_settings')
+    .select('environment_name, fiscal_receipts_enabled, fiscal_receipt_provider')
+    .limit(1)
+    .maybeSingle();
+
+  if (!cfg?.fiscal_receipts_enabled) {
+    return new Response(JSON.stringify({ success: true, processed: 0, reason: 'DISABLED' }), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const provider = createFiscalReceiptProvider(
+    String(cfg.fiscal_receipt_provider || 'NONE'),
+    String(cfg.environment_name || 'production')
+  );
+
+  const { data: queue } = await adminClient
+    .from('fiscal_receipts')
+    .select('id, source_type, source_id, taxable_amount_tzs, vat_amount_tzs, attempt_count')
+    .in('status', ['QUEUED', 'FAILED'])
+    .lt('attempt_count', 5)
+    .lte('next_retry_at', new Date().toISOString())
+    .order('created_at', { ascending: true })
+    .limit(25);
+
+  let confirmed = 0;
+  let failed = 0;
+
+  for (const row of queue || []) {
+    const attempts = Number(row.attempt_count || 0) + 1;
+    try {
+      const result = await provider.submit({
+        id: row.id,
+        sourceType: row.source_type,
+        sourceId: row.source_id,
+        taxableAmountTzs: Number(row.taxable_amount_tzs || 0),
+        vatAmountTzs: Number(row.vat_amount_tzs || 0),
+      });
+
+      if (result.status === 'CONFIRMED') {
+        await adminClient
+          .from('fiscal_receipts')
+          .update({
+            status: 'CONFIRMED',
+            attempt_count: attempts,
+            verification_code: result.verificationCode || null,
+            qr_payload: result.qrPayload || null,
+            provider_response: result.rawResponse || null,
+            last_error: null,
+            confirmed_at: new Date().toISOString(),
+          })
+          .eq('id', row.id);
+        confirmed += 1;
+      } else {
+        const backoffMs = Math.min(3600_000, attempts * 300_000);
+        await adminClient
+          .from('fiscal_receipts')
+          .update({
+            status: 'FAILED',
+            attempt_count: attempts,
+            last_error: result.errorMessage || 'Provider declined',
+            next_retry_at: new Date(Date.now() + backoffMs).toISOString(),
+          })
+          .eq('id', row.id);
+        failed += 1;
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown provider error';
+      const backoffMs = Math.min(3600_000, attempts * 300_000);
+      await adminClient
+        .from('fiscal_receipts')
+        .update({
+          status: 'FAILED',
+          attempt_count: attempts,
+          last_error: msg,
+          next_retry_at: new Date(Date.now() + backoffMs).toISOString(),
+        })
+        .eq('id', row.id);
+      failed += 1;
+    }
+  }
+
+  return new Response(
+    JSON.stringify({ success: true, confirmed, failed, provider: provider.name }),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+});

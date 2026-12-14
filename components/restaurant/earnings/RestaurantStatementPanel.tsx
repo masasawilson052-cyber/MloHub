@@ -15,6 +15,7 @@ import { useToast } from '../../../context/ToastContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Typography } from '../../../theme/typography';
 import { translate } from '../../../i18n/translate';
+import { CommissionInvoicesCard } from './CommissionInvoicesCard';
 import { formatDateOnly as formatDate, formatMoney as formatTzs } from '../../../utils/format';
 import {
   RestaurantBalanceRepository,
@@ -226,6 +227,8 @@ export const RestaurantStatementPanel: React.FC<Props> = ({
           ) : null}
         </View>
       )}
+
+      <CommissionInvoicesCard restaurantId={restaurantId} />
     </ScrollView>
   );
 };

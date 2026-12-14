@@ -131,6 +131,9 @@ jobs:
       - name: Run SQL test p44_manual_payouts_and_reconciliation.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p44_manual_payouts_and_reconciliation.sql
 
+      - name: Run SQL test p45_invoicing_tax_accounting.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p45_invoicing_tax_accounting.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''
