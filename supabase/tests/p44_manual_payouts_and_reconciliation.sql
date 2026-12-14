@@ -88,23 +88,25 @@ BEGIN
         (v_rest_b, v_owner_b, 'OWNER', TRUE, ARRAY['ALL'])
     ON CONFLICT DO NOTHING;
 
-    IF NOT EXISTS (SELECT 1 FROM public.platform_financial_settings) THEN
-        INSERT INTO public.platform_financial_settings (
-            settlement_engine, min_payout_amount_tzs, max_single_payout_tzs, max_daily_payout_tzs,
-            payout_mode, selcom_payout_contract_verified, payouts_paused_for_reconciliation
-        ) VALUES ('V2', 5000, 2000000, 10000000, 'MANUAL', FALSE, FALSE);
-    ELSE
-        UPDATE public.platform_financial_settings
-        SET settlement_engine = 'V2',
-            min_payout_amount_tzs = 5000,
-            max_single_payout_tzs = 2000000,
-            max_daily_payout_tzs = 10000000,
-            payout_mode = 'MANUAL',
-            selcom_payout_contract_verified = FALSE,
-            payouts_paused_for_reconciliation = FALSE,
-            payouts_paused_reason = NULL,
-            payouts_paused_at = NULL;
-    END IF;
+    INSERT INTO public.platform_financial_settings (
+        id, settlement_engine, min_payout_amount_tzs,
+        payout_mode, selcom_payout_contract_verified, payouts_paused_for_reconciliation
+    ) VALUES (TRUE, 'V2', 5000, 'MANUAL', FALSE, FALSE)
+    ON CONFLICT (id) DO UPDATE SET
+        settlement_engine = 'V2',
+        min_payout_amount_tzs = 5000,
+        payout_mode = 'MANUAL',
+        selcom_payout_contract_verified = FALSE,
+        payouts_paused_for_reconciliation = FALSE,
+        payouts_paused_reason = NULL,
+        payouts_paused_at = NULL;
+
+    INSERT INTO public.platform_operational_settings (
+        id, max_single_payout_tzs, max_daily_payout_tzs
+    ) VALUES (TRUE, 2000000, 10000000)
+    ON CONFLICT (id) DO UPDATE SET
+        max_single_payout_tzs = 2000000,
+        max_daily_payout_tzs  = 10000000;
 
     -- Destination A: already verified (LEGACY_REVIEW) and past 48h cooling period
     INSERT INTO public.merchant_payout_destinations (
