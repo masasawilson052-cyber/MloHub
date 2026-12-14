@@ -29,4 +29,10 @@ export const MONEY_OUT_SW: Record<string, string> = {
   'admin.moneyOut.reconcileDone': 'Zinalingana: {matched}, Tofauti: {mismatched}, Zimepuuzwa: {ignored}',
   'admin.moneyOut.actionSaved': 'Hatua imehifadhiwa.',
   'admin.moneyOut.needOtherAdmin': 'Msimamizi mwingine lazima akamilishe hatua hii.',
+  'admin.moneyOut.err.destNameUnverified': 'Akaunti hii ya malipo inahitaji uthibitisho wa jina kabla ya malipo ya kwanza.',
+  'admin.moneyOut.err.destOnHold': 'Akaunti hii ya malipo bado iko ndani ya muda wa usalama wa saa 48.',
+  'admin.moneyOut.err.destNotVerified': 'Mgahawa huu hauna akaunti ya malipo iliyothibitishwa.',
+  'admin.moneyOut.err.dailyLimit': 'Fungu hili linazidi kikomo cha malipo ya siku.',
+  'admin.moneyOut.err.singleLimit': 'Kipengele hiki kinazidi kikomo cha malipo ya mara moja.',
+  'admin.moneyOut.err.payoutsPaused': 'Malipo yamesitishwa kwa sababu ya tofauti ya ulinganisho. Tatua na uendelee kwanza.',
 };

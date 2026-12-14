@@ -354,22 +354,39 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 3: 48-hour destination hold + name verification (LEGACY_REVIEW vs new)
+    -- GROUP 3: 48-hour destination hold + name verification (stable error codes)
     -- ========================================================================
     BEGIN
-        -- 3a. Beta destination is unverified & inside 48h hold -> batch creation MUST refuse
+        -- 3a. Beta destination is PENDING_VERIFICATION -> batch creation MUST refuse with DEST_NOT_VERIFIED
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.create_manual_payout_batch_secure(p_settlement_ids => ARRAY[v_settle_3]);
         EXCEPTION WHEN OTHERS THEN
-            IF SQLERRM ILIKE '%name-verified%' THEN v_blocked := TRUE; END IF;
+            IF SQLERRM LIKE '%DEST_NOT_VERIFIED%' THEN v_blocked := TRUE; END IF;
         END;
         RESET ROLE;
-        IF NOT v_blocked THEN RAISE EXCEPTION 'unverified destination must be blocked from payout batch'; END IF;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'unverified destination must raise DEST_NOT_VERIFIED'; END IF;
 
-        -- 3b. Admin verifies destination name (ADMIN_CALL) -> still blocked by 48h hold!
+        -- 3b. Mark VERIFIED without name_verification_method -> MUST refuse with DEST_NAME_UNVERIFIED
+        UPDATE public.merchant_payout_destinations
+        SET verification_status = 'VERIFIED'::public.destination_verification_status_enum,
+            name_verification_method = NULL
+        WHERE id = v_dest_b;
+
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.create_manual_payout_batch_secure(p_settlement_ids => ARRAY[v_settle_3]);
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '%DEST_NAME_UNVERIFIED%' THEN v_blocked := TRUE; END IF;
+        END;
+        RESET ROLE;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'destination without name check must raise DEST_NAME_UNVERIFIED'; END IF;
+
+        -- 3c. Admin verifies destination name (ADMIN_CALL) -> still blocked by 48h hold (DEST_ON_HOLD)!
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.admin_verify_payout_destination_name_secure(
@@ -381,12 +398,12 @@ BEGIN
         BEGIN
             PERFORM public.create_manual_payout_batch_secure(p_settlement_ids => ARRAY[v_settle_3]);
         EXCEPTION WHEN OTHERS THEN
-            IF SQLERRM ILIKE '%48-hour hold%' THEN v_blocked := TRUE; END IF;
+            IF SQLERRM LIKE '%DEST_ON_HOLD%' THEN v_blocked := TRUE; END IF;
         END;
         RESET ROLE;
-        IF NOT v_blocked THEN RAISE EXCEPTION 'destination inside 48-hour hold must be blocked even after name check'; END IF;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'destination inside 48-hour hold must raise DEST_ON_HOLD'; END IF;
 
-        -- 3c. Age destination past 48h hold -> batch creation now succeeds
+        -- 3d. Age destination past 48h hold -> batch creation now succeeds
         UPDATE public.merchant_payout_destinations
         SET eligible_for_payout_at = now() - INTERVAL '1 hour'
         WHERE id = v_dest_b;
@@ -399,7 +416,7 @@ BEGIN
             RAISE EXCEPTION 'batch creation failed after name check + 48h hold elapsed: %', v_res;
         END IF;
 
-        INSERT INTO _p44_results VALUES (3, '48h destination hold & name verification', TRUE, 'unverified refused, inside 48h refused, allowed after ADMIN_CALL + 48h');
+        INSERT INTO _p44_results VALUES (3, '48h destination hold & name verification', TRUE, 'DEST_NOT_VERIFIED, DEST_NAME_UNVERIFIED, DEST_ON_HOLD enforced; allowed after ADMIN_CALL + 48h');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p44_results VALUES (3, '48h destination hold & name verification', FALSE, SQLERRM);
@@ -455,17 +472,31 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 5: Statement CSV reconciliation (IGNORED_UNRELATED never pauses; own-ref mismatch pauses)
+    -- GROUP 5: Statement CSV reconciliation (self-contained; IGNORED_UNRELATED vs own-ref mismatch pause)
     -- ========================================================================
     BEGIN
+        -- Create Group 5's own confirmed merchant payout (independent of Group 1)
+        INSERT INTO public.merchant_payouts (
+            settlement_id, restaurant_id, destination_id,
+            destination_type_snapshot, provider_snapshot, masked_identifier_snapshot, account_name_snapshot,
+            amount_tzs, currency, provider, provider_reference,
+            status, idempotency_key, processing_at, completed_at, released_by
+        ) VALUES (
+            v_settle_2, v_rest_a, v_dest_a,
+            'MOBILE_MONEY', 'MPESA', '***001', 'Alpha Kitchen Ltd',
+            25000, 'TZS', 'MPESA', 'SELCOM-REC-44005',
+            'SUCCESS'::public.merchant_payout_status_enum, 'p44_grp5_rec_payout',
+            now() - INTERVAL '1 hour', now() - INTERVAL '30 minutes', v_admin_2
+        ) ON CONFLICT (idempotency_key) DO NOTHING;
+
         -- 5a. Unrelated bank fee + matched our payout ref -> 0 mismatches, payouts NOT paused
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_res := public.import_payout_reconciliation_csv_secure(
             p_provider => 'SELCOM',
             p_rows => jsonb_build_array(
-                jsonb_build_object('reference', 'SELCOM-MAN-44001', 'amount_tzs', 45000, 'status', 'SUCCESS'),
-                jsonb_build_object('reference', 'BANK-FEE-20261214', 'amount_tzs', 1500, 'status', 'DEBIT')
+                jsonb_build_object('reference', 'SELCOM-REC-44005', 'amount_tzs', 25000, 'status', 'SUCCESS', 'narration', 'Alpha payout'),
+                jsonb_build_object('reference', 'BANK-FEE-20261214', 'amount_tzs', 1500, 'status', 'DEBIT', 'narration', 'Monthly account fee')
             )
         );
         RESET ROLE;
@@ -483,7 +514,7 @@ BEGIN
         v_res := public.import_payout_reconciliation_csv_secure(
             p_provider => 'SELCOM',
             p_rows => jsonb_build_array(
-                jsonb_build_object('reference', 'SELCOM-MAN-44001', 'amount_tzs', 46000, 'status', 'SUCCESS')
+                jsonb_build_object('reference', 'SELCOM-REC-44005', 'amount_tzs', 26000, 'status', 'SUCCESS', 'narration', 'Alpha payout mismatch')
             )
         );
         RESET ROLE;
@@ -493,7 +524,19 @@ BEGIN
             RAISE EXCEPTION 'own-ref amount mismatch must pause payouts: %', v_res;
         END IF;
 
-        -- 5c. Unpause payouts with audit reason
+        -- 5c. Batch creation while paused MUST raise 423 PAYOUTS_PAUSED
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.create_manual_payout_batch_secure(p_settlement_ids => ARRAY[v_settle_2]);
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '%PAYOUTS_PAUSED%' THEN v_blocked := TRUE; END IF;
+        END;
+        RESET ROLE;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'paused payouts must raise 423 PAYOUTS_PAUSED'; END IF;
+
+        -- 5d. Unpause payouts with audit reason
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_2, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.admin_unpause_payouts_after_reconciliation_secure(
@@ -505,7 +548,7 @@ BEGIN
             RAISE EXCEPTION 'payouts remained paused after admin_unpause_payouts_after_reconciliation_secure';
         END IF;
 
-        INSERT INTO _p44_results VALUES (5, 'Reconciliation CSV (IGNORED_UNRELATED vs own-ref mismatch pause)', TRUE, 'unrelated ignored without pause, own-ref mismatch paused, unpause succeeded');
+        INSERT INTO _p44_results VALUES (5, 'Reconciliation CSV (IGNORED_UNRELATED vs own-ref mismatch pause)', TRUE, 'self-contained: unrelated ignored, mismatch paused (423 PAYOUTS_PAUSED), unpause ok');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p44_results VALUES (5, 'Reconciliation CSV (IGNORED_UNRELATED vs own-ref mismatch pause)', FALSE, SQLERRM);

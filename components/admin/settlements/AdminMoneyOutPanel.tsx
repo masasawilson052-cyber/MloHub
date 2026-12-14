@@ -7,7 +7,7 @@ import { useToast } from '../../../context/ToastContext';
 import { formatTzs } from '../../../config/platformFees';
 import { translate } from '../../../i18n/translate';
 import { moneyOutRepository, MoneyOutQueueResponse } from '../../../repositories/moneyOut.repository';
-import { parseReconciliationStatementCsv } from '../../../utils/payoutBatchCsv';
+import { mapPayoutErrorToI18nKey, parseReconciliationStatementCsv } from '../../../utils/payoutBatchCsv';
 import { createAdminMoneyOutStyles } from './AdminMoneyOutStyles';
 import { AdminMoneyOutBatches } from './AdminMoneyOutBatches';
 
@@ -43,7 +43,9 @@ export const AdminMoneyOutPanel: React.FC<AdminMoneyOutPanelProps> = ({
     try {
       setData(await moneyOutRepository.getQueue('ALL', 100));
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : translate('common.error', language), 'error');
+      const raw = err instanceof Error ? err.message : '';
+      const mappedKey = raw ? mapPayoutErrorToI18nKey(raw) : null;
+      showToast(mappedKey ? translate(mappedKey, language) : raw || translate('common.error', language), 'error');
     } finally {
       setLoading(false);
     }
@@ -64,7 +66,9 @@ export const AdminMoneyOutPanel: React.FC<AdminMoneyOutPanelProps> = ({
       await fn();
       await loadQueue();
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : translate('common.error', language), 'error');
+      const raw = err instanceof Error ? err.message : '';
+      const mappedKey = raw ? mapPayoutErrorToI18nKey(raw) : null;
+      showToast(mappedKey ? translate(mappedKey, language) : raw || translate('common.error', language), 'error');
     } finally {
       setBusy(false);
     }

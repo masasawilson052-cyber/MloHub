@@ -29,4 +29,10 @@ export const MONEY_OUT_EN: Record<string, string> = {
   'admin.moneyOut.reconcileDone': 'Matched: {matched}, Mismatched: {mismatched}, Ignored: {ignored}',
   'admin.moneyOut.actionSaved': 'Action saved successfully.',
   'admin.moneyOut.needOtherAdmin': 'A different admin must complete this step.',
+  'admin.moneyOut.err.destNameUnverified': 'This payout destination requires name verification before its first payout.',
+  'admin.moneyOut.err.destOnHold': 'This payout destination is within its 48-hour security hold.',
+  'admin.moneyOut.err.destNotVerified': 'This restaurant has no verified default payout destination.',
+  'admin.moneyOut.err.dailyLimit': 'Batch exceeds the daily payout limit.',
+  'admin.moneyOut.err.singleLimit': 'Item exceeds the single payout limit.',
+  'admin.moneyOut.err.payoutsPaused': 'Payouts are paused after a reconciliation mismatch. Resolve and resume first.',
 };

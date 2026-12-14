@@ -6,6 +6,28 @@ export interface ReconciliationStatementRow {
   reference: string;
   amount_tzs: number;
   status: string;
+  narration: string;
+}
+
+export const RECONCILIATION_ROW_KEYS = ['amount_tzs', 'narration', 'reference', 'status'] as const;
+
+const PAYOUT_ERROR_CODE_TO_I18N: Record<string, string> = {
+  DEST_NAME_UNVERIFIED: 'admin.moneyOut.err.destNameUnverified',
+  DEST_ON_HOLD: 'admin.moneyOut.err.destOnHold',
+  DEST_NOT_VERIFIED: 'admin.moneyOut.err.destNotVerified',
+  DAILY_LIMIT: 'admin.moneyOut.err.dailyLimit',
+  SINGLE_LIMIT: 'admin.moneyOut.err.singleLimit',
+  PAYOUTS_PAUSED: 'admin.moneyOut.err.payoutsPaused',
+};
+
+/**
+ * Extracts a stable server error code (e.g. "409 DEST_ON_HOLD: ...") into an i18n key.
+ */
+export function mapPayoutErrorToI18nKey(rawMessage: string): string | null {
+  for (const [code, key] of Object.entries(PAYOUT_ERROR_CODE_TO_I18N)) {
+    if (rawMessage.includes(code)) return key;
+  }
+  return null;
 }
 
 /**
@@ -53,8 +75,8 @@ function splitCsvLine(line: string): string[] {
 }
 
 /**
- * Parses a Selcom or bank statement CSV into rows for import_payout_reconciliation_csv_secure.
- * Accepts flexible header names (reference/ref/provider_reference, amount_tzs/amount, status).
+ * Parses a Selcom or bank statement CSV into rows matching
+ * import_payout_reconciliation_csv_secure(reference, amount_tzs, status, narration).
  */
 export function parseReconciliationStatementCsv(csvText: string): ReconciliationStatementRow[] {
   const lines = csvText
@@ -70,6 +92,7 @@ export function parseReconciliationStatementCsv(csvText: string): Reconciliation
   const refIdx = headers.findIndex((h) => ['reference', 'ref', 'provider_reference', 'transid'].includes(h));
   const amtIdx = headers.findIndex((h) => ['amount_tzs', 'amount', 'debit', 'value'].includes(h));
   const statusIdx = headers.findIndex((h) => ['status', 'state', 'result'].includes(h));
+  const narrIdx = headers.findIndex((h) => ['narration', 'description', 'memo', 'notes'].includes(h));
 
   if (refIdx < 0 || amtIdx < 0) return [];
 
@@ -85,6 +108,7 @@ export function parseReconciliationStatementCsv(csvText: string): Reconciliation
       reference: ref,
       amount_tzs: amount,
       status: statusIdx >= 0 && cols[statusIdx] ? cols[statusIdx].trim().toUpperCase() : 'SUCCESS',
+      narration: narrIdx >= 0 && cols[narrIdx] ? cols[narrIdx].trim() : '',
     });
   }
 
