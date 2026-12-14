@@ -281,11 +281,18 @@ BEGIN
         v_order_2 := v_res->>'order_id';
         RESET ROLE;
 
-        UPDATE public.orders SET status = 'READY', accepted_at = now() - INTERVAL '5 minutes' WHERE id = v_order_2;
-
-        -- Restaurant reports wrong cash amount -> opens dispute
+        -- Move order cleanly through transition_restaurant_order (PREPARING -> READY) as owner
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_2, 'PREPARING', v_owner_a, 15, NULL, NULL);
+        RESET ROLE;
+        UPDATE public.orders SET accepted_at = now() - INTERVAL '5 minutes' WHERE id = v_order_2;
+
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_2, 'READY', v_owner_a, NULL, NULL, NULL);
+
+        -- Restaurant reports wrong cash amount -> opens dispute
         v_res := public.confirm_cash_received_secure(v_order_2, 10000);
         IF COALESCE((v_res->>'disputed')::BOOLEAN, FALSE) IS NOT TRUE THEN
             RAISE EXCEPTION 'Mismatch must open dispute, got %', v_res;
@@ -319,7 +326,6 @@ BEGIN
     -- GROUP 5: Debt Limit Auto-Suspend -> COMMISSION_SETTLEMENT Overpay -> Re-Enable
     -- ========================================================================
     BEGIN
-        -- With cash_max_owed_tzs=4000, two 20,000 cash orders owe > 4000? Let's ensure debt crosses 4000 if needed:
         IF NOT (SELECT cash_suspended_for_debt FROM public.restaurants WHERE id = v_rest_a) THEN
             PERFORM public.post_restaurant_ledger_movement_internal(
                 v_rest_a, 'CASH_COMMISSION_DUE', 'RESTAURANT_RECEIVABLE', 'DEBIT', 5000,
@@ -341,8 +347,12 @@ BEGIN
             RAISE EXCEPTION 'Expected RESTAURANT_DEBT_LIMIT, got %', v_res;
         END IF;
 
-        -- Pay MloHub now with intentional overpayment (+2000 excess -> credited to RESTAURANT_PAYABLE)
+        -- Switch JWT claims to owner (finance access) before reading get_restaurant_balance
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
         v_bal := public.get_restaurant_balance(v_rest_a);
+        RESET ROLE;
+
         INSERT INTO public.payments (
             id, order_id, user_id, restaurant_id,
             amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
@@ -366,7 +376,6 @@ BEGIN
             RAISE EXCEPTION 'Expected 2000 excess credited to RESTAURANT_PAYABLE, got %', v_res;
         END IF;
 
-        -- Idempotent replay of finalize_payment_capture_rpc
         v_res := public.finalize_payment_capture_rpc(
             v_pay_comm, NULL, 'GW-P42-COMM1',
             (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
@@ -376,7 +385,6 @@ BEGIN
             RAISE EXCEPTION 'Second COMMISSION_SETTLEMENT capture must be idempotent, got %', v_res;
         END IF;
 
-        -- Cash automatically turns back ON
         IF (SELECT cash_suspended_for_debt FROM public.restaurants WHERE id = v_rest_a) THEN
             RAISE EXCEPTION 'Cash should auto-re-enable after COMMISSION_SETTLEMENT';
         END IF;
@@ -388,25 +396,53 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 6: Customer Free Cancel Before Accept, Refused/No-Show Block & Admin Waive
+    -- GROUP 6: Customer Free Cancel, Real Transition Refused/No-Show Block & Waive
     -- ========================================================================
     BEGIN
         -- 6a. Customer cancels cash order free before accept
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
-        v_res := public.create_order_secure(
+        v_order_3 := (public.create_order_secure(
             v_branch_a,
             jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
             'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-cancel-free', 'CASH'::public.payment_method_enum
-        );
-        v_order_3 := v_res->>'order_id';
+        ))->>'order_id';
+        RESET ROLE;
+
+        -- Refusing a PENDING cash order MUST be rejected with 400
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.transition_restaurant_order(v_order_3, 'CANCELLED', v_owner_a, NULL, 'Tried refusing while PENDING', 'CUSTOMER_REFUSED');
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        RESET ROLE;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'CUSTOMER_REFUSED on PENDING cash order must be rejected (400)'; END IF;
+
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_res := public.cancel_cash_order_by_customer_secure(v_order_3, 'Changed my mind');
         RESET ROLE;
         IF (v_res->>'status') <> 'CANCELLED' THEN
             RAISE EXCEPTION 'Customer free cancel before accept failed: %', v_res;
         END IF;
 
-        -- 6b. Two refused/no-show incidents block customer for cash; admin waive unblocks
+        -- 6b. Refusing an ONLINE order MUST be rejected (400)
+        INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status, subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs, created_at, updated_at)
+        VALUES ('ord_p42_online_chk', 'MLO-P42-ONL1', v_cust_ok, v_rest_a, v_branch_a, 'Takeaway', 'READY', 'SUCCESS', 20000, 0, 1000, 21000, now(), now());
+
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.transition_restaurant_order('ord_p42_online_chk', 'CANCELLED', v_owner_a, NULL, 'Tried refusing online order', 'CUSTOMER_REFUSED');
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        RESET ROLE;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'CUSTOMER_REFUSED on online order must be rejected (400)'; END IF;
+
+        -- 6c. Incident 1 via real transition_restaurant_order: create -> PREPARING -> READY -> CUSTOMER_REFUSED
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_order_4 := (public.create_order_secure(
@@ -418,23 +454,49 @@ BEGIN
 
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_4, 'PREPARING', v_owner_a, 15, NULL, NULL);
+        RESET ROLE;
+        UPDATE public.orders SET accepted_at = now() - INTERVAL '5 minutes' WHERE id = v_order_4;
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_4, 'READY', v_owner_a, NULL, NULL, NULL);
         PERFORM public.transition_restaurant_order(v_order_4, 'CANCELLED', v_owner_a, NULL, 'Customer refused delivery at gate', 'CUSTOMER_REFUSED');
         RESET ROLE;
 
-        -- Add 2nd incident directly on v_order_3 for threshold=2 check
-        INSERT INTO public.customer_cash_incidents (order_id, customer_user_id, restaurant_id, reason_code, note, reported_by)
-        VALUES (v_order_3, v_cust_ok, v_rest_a, 'CUSTOMER_NOT_REACHABLE', 'Phone switched off for 30 min', v_owner_a)
-        RETURNING id INTO v_inc_id;
+        -- 6d. Incident 2 via real transition_restaurant_order: create -> PREPARING -> READY -> CUSTOMER_NOT_REACHABLE
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
+        v_order_3 := (public.create_order_secure(
+            v_branch_a,
+            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-noshow-2', 'CASH'::public.payment_method_enum
+        ))->>'order_id';
+        RESET ROLE;
 
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_3, 'PREPARING', v_owner_a, 15, NULL, NULL);
+        RESET ROLE;
+        UPDATE public.orders SET accepted_at = now() - INTERVAL '5 minutes' WHERE id = v_order_3;
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
+        PERFORM public.transition_restaurant_order(v_order_3, 'READY', v_owner_a, NULL, NULL, NULL);
+        PERFORM public.transition_restaurant_order(v_order_3, 'CANCELLED', v_owner_a, NULL, 'Phone switched off for 30 min', 'CUSTOMER_NOT_REACHABLE');
+        RESET ROLE;
+
+        -- Expect CUSTOMER_CASH_BLOCKED after 2 real transition incidents
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_res := public.check_cash_eligibility(v_branch_a, 20000);
         RESET ROLE;
         IF (v_res->>'reason_code') <> 'CUSTOMER_CASH_BLOCKED' OR COALESCE((v_res->>'customer_blocked')::BOOLEAN, FALSE) IS NOT TRUE THEN
-            RAISE EXCEPTION 'Expected CUSTOMER_CASH_BLOCKED after 2 incidents, got %', v_res;
+            RAISE EXCEPTION 'Expected CUSTOMER_CASH_BLOCKED after 2 transition incidents, got %', v_res;
         END IF;
 
-        -- Admin waives 1 incident -> customer unblocked
+        -- Admin waives incident -> customer unblocked
+        SELECT id INTO v_inc_id FROM public.customer_cash_incidents WHERE order_id = v_order_3;
+        IF v_inc_id IS NULL THEN RAISE EXCEPTION 'Expected incident row for %', v_order_3; END IF;
+
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.admin_waive_cash_incident_secure(v_inc_id, 'Verified network outage with customer');
@@ -448,10 +510,10 @@ BEGIN
             RAISE EXCEPTION 'Expected eligible after admin waived 1 incident, got %', v_res;
         END IF;
 
-        INSERT INTO _p42_results VALUES (6, 'Free Cancel, 2-Incident Block & Admin Waive', TRUE, 'free cancel ok, 2 incidents blocked, waive unblocked');
+        INSERT INTO _p42_results VALUES (6, 'Free Cancel, Transition Refused/No-Show Block & Waive', TRUE, 'PENDING & online rejected; 2 real transitions blocked -> waive unblocked');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
-        INSERT INTO _p42_results VALUES (6, 'Free Cancel, 2-Incident Block & Admin Waive', FALSE, SQLERRM);
+        INSERT INTO _p42_results VALUES (6, 'Free Cancel, Transition Refused/No-Show Block & Waive', FALSE, SQLERRM);
     END;
 
     -- ========================================================================
