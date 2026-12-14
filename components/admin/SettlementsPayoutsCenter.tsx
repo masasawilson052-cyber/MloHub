@@ -12,6 +12,7 @@ import { SettlementsListPanel } from './settlements/SettlementsListPanel';
 import { PayoutsListPanel } from './settlements/PayoutsListPanel';
 import { SettlementModals } from './settlements/SettlementModals';
 import { AdminRestaurantBalancesPanel } from './settlements/AdminRestaurantBalancesPanel';
+import { AdminCashReportPanel } from './settlements/AdminCashReportPanel';
 import { translate } from '../../i18n/translate';
 
 interface SettlementsPayoutsCenterProps {
@@ -22,7 +23,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
   const { colors } = useTheme();
   const { user } = useAuth();
   const isSw = language === 'sw';
-  const [activeTab, setActiveTab] = useState<'SETTLEMENTS' | 'PAYOUTS' | 'BALANCES'>('SETTLEMENTS');
+  const [activeTab, setActiveTab] = useState<'SETTLEMENTS' | 'PAYOUTS' | 'BALANCES' | 'CASH'>('SETTLEMENTS');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -71,7 +72,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
 
       <View style={styles.controlsRow}>
         <View style={styles.tabPair}>
-          {(['SETTLEMENTS', 'PAYOUTS', 'BALANCES'] as const).map((t) => (
+          {(['SETTLEMENTS', 'PAYOUTS', 'BALANCES', 'CASH'] as const).map((t) => (
             <TouchableOpacity
               key={t}
               style={[
@@ -88,7 +89,9 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
                   ? translate("admin.settlementsPayoutsCent.settlements", isSw ? 'sw' : 'en')
                   : t === 'PAYOUTS'
                     ? translate("admin.settlementsPayoutsCent.payouts", isSw ? 'sw' : 'en')
-                    : translate("admin.balances.tab", isSw ? 'sw' : 'en')}
+                    : t === 'BALANCES'
+                      ? translate("admin.balances.tab", isSw ? 'sw' : 'en')
+                      : translate("admin.cash.tab", isSw ? 'sw' : 'en')}
               </Text>
             </TouchableOpacity>
           ))}
@@ -120,6 +123,8 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         {activeTab === 'BALANCES' ? (
           <AdminRestaurantBalancesPanel currentUserId={user?.id} language={language} />
+        ) : activeTab === 'CASH' ? (
+          <AdminCashReportPanel language={language} />
         ) : s.loading ? (
           <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
         ) : activeTab === 'SETTLEMENTS' ? (

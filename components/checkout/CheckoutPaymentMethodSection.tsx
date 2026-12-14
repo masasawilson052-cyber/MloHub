@@ -9,7 +9,9 @@ import { MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { PaymentProviderLogo } from '../payments/PaymentProviderLogo';
 import { createOrderReviewStyles } from './orderReviewStyles';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
-import { translate } from '../../i18n/translate';
+import { CashEligibilityResult, CashOnDeliveryRepository } from '../../repositories/cashOnDelivery.repository';
+import { translate, pickLocalized } from '../../i18n/translate';
+import { formatMoney } from '../../utils/format';
 
 export interface CheckoutPaymentMethodSectionProps {
   colors: ThemeColors;
@@ -17,6 +19,8 @@ export interface CheckoutPaymentMethodSectionProps {
   onSelectMethod: (method: PaymentMethodCode) => void;
   payerPhone: string;
   onChangePayerPhone: (phone: string) => void;
+  branchId?: string;
+  totalTzs?: number;
 }
 
 export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSectionProps> = ({
@@ -25,20 +29,32 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
   onSelectMethod,
   payerPhone,
   onChangePayerPhone,
+  branchId,
+  totalTzs,
 }) => {
   const { t, language } = useLanguage();
   const styles = createOrderReviewStyles(colors);
   const [disabledCodes, setDisabledCodes] = useState<string[]>([]);
+  const [cashEligibility, setCashEligibility] = useState<CashEligibilityResult | null>(null);
 
   useEffect(() => {
     let active = true;
     PlatformSwitchesRepository.getPublicSwitches().then((sw) => {
       if (active) setDisabledCodes(sw.disabledPaymentMethods || []);
     });
+    if (branchId) {
+      CashOnDeliveryRepository.checkEligibility(branchId, totalTzs)
+        .then((res) => {
+          if (active) setCashEligibility(res);
+        })
+        .catch(() => {
+          if (active) setCashEligibility(null);
+        });
+    }
     return () => {
       active = false;
     };
-  }, []);
+  }, [branchId, totalTzs]);
 
   const visibleMethods = useMemo(
     () => MOBILE_MONEY_METHODS.filter((m) => !disabledCodes.includes(m.id.toUpperCase())),
@@ -86,6 +102,65 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
           </Text>
         </View>
       )}
+
+      {cashEligibility?.customer_blocked ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            padding: 10,
+            borderRadius: 8,
+            backgroundColor: colors.warningSoft,
+            borderWidth: 1,
+            borderColor: colors.warning,
+            marginBottom: 10,
+          }}
+        >
+          <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
+          <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary }}>
+            {pickLocalized(
+              language,
+              cashEligibility.blocked_reason_en || '',
+              cashEligibility.blocked_reason_sw || ''
+            )}
+          </Text>
+        </View>
+      ) : null}
+
+      {cashEligibility?.eligible ? (
+        <TouchableOpacity
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            padding: 12,
+            borderRadius: 10,
+            borderWidth: 1.5,
+            borderColor:
+              selectedMethod === ('CASH_ON_DELIVERY' as PaymentMethodCode)
+                ? colors.primary
+                : colors.border,
+            backgroundColor: colors.card,
+            marginBottom: 10,
+            width: '100%',
+          }}
+          onPress={() => onSelectMethod('CASH_ON_DELIVERY' as PaymentMethodCode)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="cash-outline" size={20} color={colors.success} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
+              {translate('cash.checkout.optionTitle', language)}
+            </Text>
+            {typeof totalTzs === 'number' && totalTzs > 0 ? (
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary }}>
+                {translate('cash.checkout.optionSub', language, { amount: formatMoney(totalTzs) })}
+              </Text>
+            ) : null}
+          </View>
+        </TouchableOpacity>
+      ) : null}
 
       <View style={styles.paymentMethodsGrid}>
         {visibleMethods.map((pm) => (

@@ -232,10 +232,16 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const isCommissionSettlement =
+      String((body as any).payment_type || '').toUpperCase() === 'COMMISSION_SETTLEMENT';
+    const commissionRestaurantId = String((body as any).restaurant_id || '').trim();
+    const commissionAmountTzs = Math.round(Number((body as any).amount_tzs || 0));
+
     const targetCount = [
       Boolean(orderId),
       Boolean(reservationId),
       Boolean(customMealRequestId && quoteId),
+      Boolean(isCommissionSettlement && commissionRestaurantId),
     ].filter(Boolean).length;
 
     if (targetCount !== 1) {
@@ -456,6 +462,37 @@ Deno.serve(async (req: Request) => {
       commissionBaseTzs = Number(lockedSubtotal || quote.quoted_price_tzs);
       restaurantId = quote.restaurant_id;
       restaurantName = (quote.restaurants as any)?.name || '';
+    } else if (isCommissionSettlement && commissionRestaurantId) {
+      const { data: canView, error: permErr } = await adminClient.rpc(
+        '_caller_can_view_restaurant_finance',
+        { p_restaurant_id: commissionRestaurantId, p_uid: user.id }
+      );
+      if (permErr || !canView) {
+        return response(403, {
+          success: false,
+          error: 'FINANCE_ACCESS_REQUIRED',
+          message: 'Only restaurant finance members or admins can pay MloHub commission balances.',
+        });
+      }
+      if (!Number.isFinite(commissionAmountTzs) || commissionAmountTzs <= 0) {
+        return response(400, {
+          success: false,
+          error: 'INVALID_COMMISSION_AMOUNT',
+        });
+      }
+      const { data: restRow, error: restErr } = await adminClient
+        .from('restaurants')
+        .select('id, name')
+        .eq('id', commissionRestaurantId)
+        .single();
+      if (restErr || !restRow) {
+        return response(404, { success: false, error: 'RESTAURANT_NOT_FOUND' });
+      }
+      paymentType = 'COMMISSION_SETTLEMENT';
+      amountTzs = commissionAmountTzs;
+      commissionBaseTzs = 0;
+      restaurantId = restRow.id;
+      restaurantName = restRow.name || '';
     }
 
     if (

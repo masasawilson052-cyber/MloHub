@@ -39,7 +39,7 @@ export interface EarningsRecord {
   platformFeeTzs: number;
   refundTzs?: number;
   netPayoutTzs: number;
-  paymentStatus: 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+  paymentStatus: 'PENDING' | 'PENDING_CASH' | 'PROCESSING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
   paymentProvider?: string;
 }
 

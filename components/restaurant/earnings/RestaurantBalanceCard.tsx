@@ -12,6 +12,7 @@ import {
   RestaurantBalance,
   RestaurantBalanceRepository,
 } from '../../../repositories/restaurantBalance.repository';
+import { PayMlohubModal } from './PayMlohubModal';
 
 interface Props {
   balance: RestaurantBalance | null;
@@ -32,6 +33,7 @@ export const RestaurantBalanceCard: React.FC<Props> = ({
   const { showToast } = useToast();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [showPayMlohub, setShowPayMlohub] = useState(false);
 
   if (loading && !balance) {
     return (
@@ -85,6 +87,11 @@ export const RestaurantBalanceCard: React.FC<Props> = ({
           color={isOwed ? colors.danger : colors.primary}
         />
         <Text style={[styles.heroText, isOwed && { color: colors.danger }]}>{headline}</Text>
+        {balance.owed_to_mlohub_tzs > 0 ? (
+          <TouchableOpacity style={styles.payNowBtn} onPress={() => setShowPayMlohub(true)}>
+            <Text style={styles.payNowBtnText}>{translate('cash.portal.payMlohubNow', language)}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <View style={styles.grid}>
@@ -153,6 +160,15 @@ export const RestaurantBalanceCard: React.FC<Props> = ({
           </View>
         ) : null}
       </View>
+
+      <PayMlohubModal
+        visible={showPayMlohub}
+        restaurantId={balance.restaurant_id}
+        owedTzs={balance.owed_to_mlohub_tzs}
+        language={language}
+        onClose={() => setShowPayMlohub(false)}
+        onSuccess={onUpdated}
+      />
     </View>
   );
 };
@@ -198,6 +214,17 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: Typography.heading3.fontSize,
       fontWeight: '800',
       color: colors.textPrimary,
+    },
+    payNowBtn: {
+      backgroundColor: colors.danger,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 8,
+    },
+    payNowBtnText: {
+      color: colors.white,
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '800',
     },
     grid: {
       flexDirection: 'row',

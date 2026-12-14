@@ -551,6 +551,7 @@ export type OrderStatus =
 
 export type PaymentStatus =
   | 'PENDING'
+  | 'PENDING_CASH'
   | 'PROCESSING'
   | 'SUCCESS'
   | 'FAILED'

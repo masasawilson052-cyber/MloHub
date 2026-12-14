@@ -63,7 +63,10 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
     !order.delayedAt &&
     Boolean(onDelayOrder);
 
-  const isPaidOrTest = order.paymentStatus === 'SUCCESS' || Boolean(order.isTestOrder);
+  const isPaidOrTest =
+    order.paymentStatus === 'SUCCESS' ||
+    order.paymentStatus === 'PENDING_CASH' ||
+    Boolean(order.isTestOrder);
   const nextAction = getNextActionForOrder(order, language);
   const canTriggerNext =
     nextAction &&

@@ -75,7 +75,12 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   }, []);
 
   const newOrders = useMemo(
-    () => orders.filter((o) => o.status === 'PENDING' && o.paymentStatus === 'SUCCESS'),
+    () =>
+      orders.filter(
+        (o) =>
+          o.status === 'PENDING' &&
+          (o.paymentStatus === 'SUCCESS' || o.paymentStatus === 'PENDING_CASH')
+      ),
     [orders]
   );
   const cookingOrders = useMemo(

@@ -65,7 +65,9 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                     />
                     <Text style={styles.orderFulfillment}>{order.fulfillmentType}</Text>
                   </View>
-                  {order.status === 'PENDING' && order.paymentStatus === 'SUCCESS' && order.acceptByAt ? (
+                  {order.status === 'PENDING' &&
+                  (order.paymentStatus === 'SUCCESS' || order.paymentStatus === 'PENDING_CASH') &&
+                  order.acceptByAt ? (
                     <View style={{ marginTop: 6 }}>
                       <OrderAcceptCountdown acceptByAt={order.acceptByAt} language={language} />
                     </View>
@@ -76,6 +78,8 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                     {order.status === 'PENDING' ? (
                       order.paymentStatus === 'SUCCESS' ? (
                         <Badge label="NEW • PAID" variant="success" size="sm" />
+                      ) : order.paymentStatus === 'PENDING_CASH' ? (
+                        <Badge label={translate('cash.portal.pendingCashBadge', language)} variant="info" size="sm" />
                       ) : (
                         <Badge label="PAYMENT PENDING" variant="warning" size="sm" />
                       )
@@ -83,8 +87,20 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                       <>
                         {getStatusBadge(order.status)}
                         <Badge
-                          label={order.paymentStatus === 'SUCCESS' ? 'Paid' : order.paymentStatus}
-                          variant={order.paymentStatus === 'SUCCESS' ? 'success' : 'neutral'}
+                          label={
+                            order.paymentStatus === 'SUCCESS'
+                              ? 'Paid'
+                              : order.paymentStatus === 'PENDING_CASH'
+                                ? translate('cash.portal.pendingCashBadge', language)
+                                : order.paymentStatus
+                          }
+                          variant={
+                            order.paymentStatus === 'SUCCESS'
+                              ? 'success'
+                              : order.paymentStatus === 'PENDING_CASH'
+                                ? 'info'
+                                : 'neutral'
+                          }
                           size="sm"
                         />
                       </>

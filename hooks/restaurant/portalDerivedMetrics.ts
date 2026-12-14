@@ -73,7 +73,9 @@ export function buildPortalAlerts(params: {
   const { pendingOrders, domainOrders, menuItems, reservations, language } = params;
   const list: AttentionAlert[] = [];
 
-  const paidPendingOrders = pendingOrders.filter((o) => o.paymentStatus === 'SUCCESS');
+  const paidPendingOrders = pendingOrders.filter(
+    (o) => o.paymentStatus === 'SUCCESS' || o.paymentStatus === 'PENDING_CASH'
+  );
   if (paidPendingOrders.length > 0) {
     list.push({
       id: 'alert-paid-pending-orders',
