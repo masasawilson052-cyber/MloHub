@@ -1,0 +1,29 @@
+# MloHub Production Release Checklist (Pre-Flight Checks)
+
+Run these read-only verification queries against production **before** applying migrations in a release window (see also [production-release.md](./production-release.md)).
+
+## P4-1: Restaurant Running Ledger Balance & Settlement v2
+
+### 1. Duplicate Settlement Period Check (Required before `idx_merchant_settlements_period_unique`)
+
+Must return **0 rows** before applying `20261214000004_p4_1_restaurant_balance_and_settlement_v2.sql`:
+
+```sql
+SELECT restaurant_id, period_start, period_end, count(*)
+FROM public.merchant_settlements
+WHERE status <> 'CANCELLED'
+GROUP BY 1, 2, 3
+HAVING count(*) > 1;
+```
+
+If any duplicate rows exist, inspect and resolve them explicitly before applying the migration — never delete paid or settled rows automatically.
+
+### 2. Opening Balance Dry-Run (Required before enabling Settlement v2)
+
+After applying `20261214000003` and `20261214000004`, run the read-only dry-run and review every restaurant gap with finance before applying:
+
+```sql
+SELECT public.compute_opening_balances_secure(p_dry_run := TRUE);
+```
+
+Only after finance sign-off, run `compute_opening_balances_secure(p_dry_run := FALSE)` as an AAL2-authenticated admin, and switch `platform_financial_settings.settlement_engine` from `'V1'` to `'V2'` via the two-admin maker-checker RPCs (`request_settlement_engine_switch_secure` + `approve_settlement_engine_switch_secure`).

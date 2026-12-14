@@ -204,7 +204,7 @@ BEGIN
     v_counter_account := CASE
         WHEN p_entry_type = 'CASH_COMMISSION_DUE'::public.financial_entry_type_enum
             THEN 'PLATFORM_REVENUE'::public.financial_account_type_enum
-        ELSE 'ADJUSTMENT_ACCOUNT'::public.financial_account_type_enum
+        ELSE 'ADJUSTMENT'::public.financial_account_type_enum
     END;
 
     v_entity_id := COALESCE(p_entity_id, p_restaurant_id);
@@ -904,17 +904,14 @@ BEGIN
               AND fle.direction = 'CREDIT'
         ), 0)::BIGINT,
         COALESCE(SUM(fle.amount_tzs) FILTER (
-            WHERE fle.entry_type IN (
-                'REFUND_REVERSAL'::public.financial_entry_type_enum,
-                'MERCHANT_REFUND_DEBIT'::public.financial_entry_type_enum
-            ) AND fle.direction = 'DEBIT'
+            WHERE fle.entry_type = 'REFUND_REVERSAL'::public.financial_entry_type_enum
+              AND fle.direction = 'DEBIT'
         ), 0)::BIGINT,
         COALESCE(SUM(
             CASE
                 WHEN fle.entry_type NOT IN (
                     'RESTAURANT_PAYABLE_CREDIT'::public.financial_entry_type_enum,
-                    'REFUND_REVERSAL'::public.financial_entry_type_enum,
-                    'MERCHANT_REFUND_DEBIT'::public.financial_entry_type_enum
+                    'REFUND_REVERSAL'::public.financial_entry_type_enum
                 ) THEN
                     CASE WHEN fle.direction = 'CREDIT' THEN fle.amount_tzs ELSE -fle.amount_tzs END
                 ELSE 0
