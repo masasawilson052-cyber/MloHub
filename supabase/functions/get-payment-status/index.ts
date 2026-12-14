@@ -180,8 +180,18 @@ Deno.serve(async (req: Request) => {
         .eq('id', payment.id)
         .single();
       if (reconciledError) throw reconciledError;
+      const { data: recRow } = await adminClient
+        .from('payment_receipts')
+        .select('receipt_number')
+        .eq('payment_id', payment.id)
+        .maybeSingle();
       return new Response(
-        JSON.stringify({ success: true, payment: reconciledPayment, reconciled: true }),
+        JSON.stringify({
+          success: true,
+          payment: reconciledPayment,
+          receipt_number: recRow?.receipt_number ?? null,
+          reconciled: true,
+        }),
         {
           status: 200,
           headers: jsonHeaders,
@@ -189,10 +199,20 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const { data: existingRecRow } =
+      payment.status === 'SUCCESS'
+        ? await adminClient
+            .from('payment_receipts')
+            .select('receipt_number')
+            .eq('payment_id', payment.id)
+            .maybeSingle()
+        : { data: null };
+
     return new Response(
       JSON.stringify({
         success: true,
         payment,
+        receipt_number: existingRecRow?.receipt_number ?? null,
       }),
       {
         status: 200,

@@ -122,6 +122,9 @@ jobs:
       - name: Run SQL test p42_cash_on_delivery.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p42_cash_on_delivery.sql
 
+      - name: Run SQL test p43_receipts_and_payment_ux.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p43_receipts_and_payment_ux.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''
