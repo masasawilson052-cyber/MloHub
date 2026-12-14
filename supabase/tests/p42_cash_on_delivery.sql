@@ -367,16 +367,16 @@ BEGIN
             '{}'::jsonb, now(), now()
         );
 
-        -- Confirm COMMISSION_SETTLEMENT via real confirm_payment_webhook_rpc as service_role
+        -- Confirm COMMISSION_SETTLEMENT via real confirm_payment_webhook_rpc as service_role (named args)
         SET LOCAL ROLE service_role;
         PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.confirm_payment_webhook_rpc(
-            'SELCOM',
-            'REF-P42-COMM1',
-            'GW-P42-COMM1',
-            (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
-            'evt_p42_comm_001',
-            '{"result":"SUCCESS"}'::jsonb
+            p_merchant_reference => 'REF-P42-COMM1',
+            p_gateway_reference  => 'GW-P42-COMM1',
+            p_provider           => 'selcom',
+            p_collected_amount   => (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
+            p_event_id           => 'EVT-P42-COMM1',
+            p_raw_payload        => '{"currency":"TZS"}'::jsonb
         );
         IF COALESCE((v_res->>'success')::BOOLEAN, FALSE) IS NOT TRUE THEN
             RAISE EXCEPTION 'Webhook confirmation for COMMISSION_SETTLEMENT failed: %', v_res;
@@ -384,12 +384,12 @@ BEGIN
 
         -- Second identical webhook call must return idempotent=true
         v_res := public.confirm_payment_webhook_rpc(
-            'SELCOM',
-            'REF-P42-COMM1',
-            'GW-P42-COMM1',
-            (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
-            'evt_p42_comm_002',
-            '{"result":"SUCCESS"}'::jsonb
+            p_merchant_reference => 'REF-P42-COMM1',
+            p_gateway_reference  => 'GW-P42-COMM1',
+            p_provider           => 'selcom',
+            p_collected_amount   => (v_bal->>'owed_to_mlohub_tzs')::BIGINT + 2000,
+            p_event_id           => 'EVT-P42-COMM1',
+            p_raw_payload        => '{"currency":"TZS"}'::jsonb
         );
         RESET ROLE;
         IF COALESCE((v_res->>'idempotent')::BOOLEAN, FALSE) IS NOT TRUE THEN
