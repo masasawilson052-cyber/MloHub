@@ -109,11 +109,11 @@ BEGIN
     -- Destination A: already verified (LEGACY_REVIEW) and past 48h cooling period
     INSERT INTO public.merchant_payout_destinations (
         id, restaurant_id, destination_type, provider, masked_account_identifier, account_name,
-        is_default, is_active, verification_status, verified_at, name_verification_method,
+        is_default, verification_status, verified_at, name_verification_method,
         changed_at, eligible_for_payout_at, created_by
     ) VALUES (
         v_dest_a, v_rest_a, 'MOBILE_MONEY', 'MPESA', '***001', 'Alpha Kitchen Ltd',
-        TRUE, TRUE, 'VERIFIED', now() - INTERVAL '10 days', 'LEGACY_REVIEW',
+        TRUE, 'VERIFIED', now() - INTERVAL '10 days', 'LEGACY_REVIEW',
         now() - INTERVAL '5 days', now() - INTERVAL '3 days', v_owner_a
     );
     -- Ensure eligible_for_payout_at is in the past (bypassing insert trigger's GREATEST only via update for test fixture)
@@ -125,34 +125,32 @@ BEGIN
     -- Destination B: newly created (inside 48h hold, NOT name-verified)
     INSERT INTO public.merchant_payout_destinations (
         id, restaurant_id, destination_type, provider, masked_account_identifier, account_name,
-        is_default, is_active, verification_status, verified_at, name_verification_method, created_by
+        is_default, verification_status, verified_at, name_verification_method, created_by
     ) VALUES (
         v_dest_b, v_rest_b, 'MOBILE_MONEY', 'TIGO_PESA', '***002', 'Beta Grill Ltd',
-        TRUE, TRUE, 'PENDING', NULL, NULL, v_owner_b
+        TRUE, 'PENDING_VERIFICATION', NULL, NULL, v_owner_b
     );
 
     -- Settlements for Alpha (v_settle_1 = 45,000, v_settle_2 = 25,000) and Beta (v_settle_3 = 30,000)
     INSERT INTO public.merchant_settlements (
-        id, restaurant_id, settlement_date, period_start, period_end,
-        gross_sales_tzs, commission_tzs, delivery_fee_deducted_tzs, refunds_tzs, adjustments_tzs,
-        net_payable_tzs, status, approved_by, approved_at
+        id, restaurant_id, period_start, period_end,
+        gross_sales_tzs, platform_fees_tzs, refund_adjustments_tzs, dispute_adjustments_tzs, other_adjustments_tzs,
+        net_payable_tzs, status, reference, approved_by, approved_at
     ) VALUES
-        (v_settle_1, v_rest_a, DATE '2026-12-10', '2026-12-10 00:00:00+03', '2026-12-11 00:00:00+03',
-         50000, 5000, 0, 0, 0, 45000, 'APPROVED', v_admin_1, now() - INTERVAL '2 hours'),
-        (v_settle_2, v_rest_a, DATE '2026-12-11', '2026-12-11 00:00:00+03', '2026-12-12 00:00:00+03',
-         28000, 3000, 0, 0, 0, 25000, 'APPROVED', v_admin_1, now() - INTERVAL '1 hour'),
-        (v_settle_3, v_rest_b, DATE '2026-12-10', '2026-12-10 00:00:00+03', '2026-12-11 00:00:00+03',
-         33000, 3000, 0, 0, 0, 30000, 'APPROVED', v_admin_1, now() - INTERVAL '1 hour');
+        (v_settle_1, v_rest_a, '2026-12-10 00:00:00+03', '2026-12-11 00:00:00+03',
+         50000, 5000, 0, 0, 0, 45000, 'APPROVED', 'SET-P44-001', v_admin_1, now() - INTERVAL '2 hours'),
+        (v_settle_2, v_rest_a, '2026-12-11 00:00:00+03', '2026-12-12 00:00:00+03',
+         28000, 3000, 0, 0, 0, 25000, 'APPROVED', 'SET-P44-002', v_admin_1, now() - INTERVAL '1 hour'),
+        (v_settle_3, v_rest_b, '2026-12-10 00:00:00+03', '2026-12-11 00:00:00+03',
+         33000, 3000, 0, 0, 0, 30000, 'APPROVED', 'SET-P44-003', v_admin_1, now() - INTERVAL '1 hour');
 
     -- Order + Payment + Approved Refund for Group 2
     INSERT INTO public.orders (
-        id, user_id, restaurant_id, branch_id, order_type, status,
-        subtotal_tzs, delivery_fee_tzs, total_tzs, payment_method, payment_status,
-        delivery_address, customer_phone, created_at, updated_at
+        id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status,
+        subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs, created_at, updated_at
     ) VALUES (
-        v_order_1, v_cust, v_rest_a, v_branch_a, 'DELIVERY', 'DELIVERED',
-        15000, 2000, 17000, 'M_PESA', 'SUCCESS',
-        'Sinza Mori', '+255712440008', now() - INTERVAL '1 day', now() - INTERVAL '1 day'
+        v_order_1, 'MLO-P44-001', v_cust, v_rest_a, v_branch_a, 'Delivery', 'DELIVERED', 'SUCCESS',
+        15000, 2000, 0, 17000, now() - INTERVAL '1 day', now() - INTERVAL '1 day'
     );
 
     INSERT INTO public.payments (
@@ -172,7 +170,7 @@ BEGIN
     INSERT INTO public.refund_requests (
         id, order_id, payment_id, customer_user_id, restaurant_id,
         requested_amount_tzs, approved_amount_tzs, reason_code, reason_detail,
-        responsibility, status, requested_by, approved_by, approved_at, idempotency_key
+        responsibility, status, requested_by, reviewed_by, reviewed_at, idempotency_key
     ) VALUES (
         v_refund_1, v_order_1, v_pay_1, v_cust, v_rest_a,
         5000, 5000, 'MISSING_ITEM', 'Missing soda in delivery',
