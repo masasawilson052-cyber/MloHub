@@ -58,6 +58,18 @@ jobs:
           supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime,storage-api
           supabase db reset --no-seed
 
+      - name: Dump public schema for fixture verification
+        run: |
+          pg_dump --schema-only --schema=public "postgresql://postgres:postgres@127.0.0.1:54322/postgres" > schema.sql
+
+      - name: Upload public schema artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-schema-sql
+          path: schema.sql
+          retention-days: 14
+
       - name: Save Supabase Docker images to cache
         if: steps.docker-cache.outputs.cache-hit != 'true'
         run: |
