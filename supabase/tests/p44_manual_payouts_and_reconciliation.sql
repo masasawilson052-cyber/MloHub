@@ -5,6 +5,20 @@ BEGIN;
 -- P4-4 SQL Test Pack: Safe Manual Payouts, Unified Money-Out, 48h Hold & CSV Reconciliation
 -- Uses proven-green fixture column sets, named arguments everywhere, and
 -- per-group BEGIN ... EXCEPTION isolation so ALL 6 PASS/FAIL lines print in one run.
+--
+-- Authoritative Enum Reference (verified from schema migrations):
+--   order_status_enum                    : PENDING, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY, COMPLETED, CANCELLED
+--   payment_status_enum                  : PENDING, SUCCESS, FAILED, CANCELLED, REFUNDED, EXPIRED, PENDING_CASH
+--   payment_method_enum                  : M_PESA, AIRTEL_MONEY, MIXX_BY_YAS, HALOPESA, CARD, CASH, CRDB, NMB
+--   merchant_settlement_status_enum      : DRAFT, CALCULATED, UNDER_REVIEW, PENDING_APPROVAL, APPROVED, PAYOUT_PENDING, PAID, FAILED, ON_HOLD, CANCELLED
+--   merchant_payout_status_enum          : QUEUED, PENDING, PROCESSING, SUCCESS, FAILED, REVERSED, ON_HOLD, MANUAL_REVIEW
+--   refund_status_enum                   : REQUESTED, UNDER_REVIEW, APPROVED, PROVIDER_PROCESSING, REFUNDED, PARTIALLY_REFUNDED, REJECTED, FAILED, CANCELLED, MANUAL_ACTION_REQUIRED
+--   refund_responsibility_enum           : PLATFORM, RESTAURANT, CUSTOMER, PROVIDER, SHARED, UNDETERMINED
+--   reconciliation_result_enum           : MATCHED, STATUS_MISMATCH, AMOUNT_MISMATCH, MISSING_INTERNAL, MISSING_PROVIDER, DUPLICATE, REVIEW_REQUIRED, IGNORED_UNRELATED
+--   payout_destination_type_enum         : MOBILE_MONEY, BANK
+--   destination_verification_status_enum : UNVERIFIED, PENDING_VERIFICATION, VERIFIED, REJECTED
+--   user_role_enum                       : CUSTOMER, RESTAURANT_OWNER, RESTAURANT_STAFF, ADMIN, SUPER_ADMIN
+--   restaurant_member_role_enum          : OWNER, MANAGER, CHEF, STAFF
 -- ============================================================================
 
 CREATE TEMP TABLE _p44_results (
@@ -52,6 +66,7 @@ BEGIN
     -- ========================================================================
     -- 0. Shared Deterministic Fixtures
     -- ========================================================================
+    BEGIN
     INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
     VALUES
         (v_owner_a, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner_a@p44.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P44 Owner A"}'::jsonb),
@@ -149,10 +164,10 @@ BEGIN
     -- Order + Payment + Approved Refund for Group 2
     INSERT INTO public.orders (
         id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status,
-        subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs, created_at, updated_at
+        subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs, completed_at, created_at, updated_at
     ) VALUES (
-        v_order_1, 'MLO-P44-001', v_cust, v_rest_a, v_branch_a, 'Delivery', 'DELIVERED', 'SUCCESS',
-        15000, 2000, 0, 17000, now() - INTERVAL '1 day', now() - INTERVAL '1 day'
+        v_order_1, 'MLO-P44-001', v_cust, v_rest_a, v_branch_a, 'Delivery', 'COMPLETED', 'SUCCESS',
+        15000, 2000, 0, 17000, now() - INTERVAL '23 hours', now() - INTERVAL '1 day', now() - INTERVAL '1 day'
     );
 
     INSERT INTO public.payments (
@@ -179,6 +194,9 @@ BEGIN
         'RESTAURANT'::public.refund_responsibility_enum, 'APPROVED'::public.refund_status_enum,
         v_cust, v_admin_1, now() - INTERVAL '1 hour', 'refund:p44:001'
     );
+    EXCEPTION WHEN OTHERS THEN
+        RAISE EXCEPTION 'FIXTURE SETUP FAILED: %', SQLERRM;
+    END;
 
     -- ========================================================================
     -- GROUP 1: Exactly 2-admin manual payout chain + canonical finalize_merchant_payout_rpc + idempotency
