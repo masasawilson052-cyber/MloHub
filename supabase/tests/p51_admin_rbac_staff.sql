@@ -5,10 +5,16 @@ BEGIN;
 -- P5-1 SQL Test Pack: Role-Based Admin Permissions, RLS Direct-SELECT Isolation,
 --                     Staff Management Guards & Audit/Notification Verification
 --
--- Authoritative Enum Reference (Rule I):
---   user_role_enum : CUSTOMER, RESTAURANT_OWNER, RESTAURANT_STAFF, ADMIN,
---                    SUPER_ADMIN, FINANCE, OPERATIONS, SUPPORT, MODERATOR,
---                    ONBOARDING, VIEWER
+-- Authoritative Enum & CHECK Constraint Reference (Rule I):
+--   user_role_enum                     : CUSTOMER, RESTAURANT_OWNER, RESTAURANT_STAFF, ADMIN,
+--                                        SUPER_ADMIN, FINANCE, OPERATIONS, SUPPORT, MODERATOR,
+--                                        ONBOARDING, VIEWER
+--   order_status_enum                  : PENDING, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY, COMPLETED, CANCELLED
+--   payment_status_enum                : PENDING, SUCCESS, FAILED, CANCELLED, REFUNDED, EXPIRED, PENDING_CASH
+--   payment_method_enum                : M_PESA, AIRTEL_MONEY, MIXX_BY_YAS, HALOPESA, CARD, CASH, CRDB, NMB
+--   restaurant_applications.status     : CHECK (status IN ('DRAFT','PENDING','SUBMITTED','UNDER_REVIEW','CHANGES_REQUESTED','APPROVED','REJECTED'))
+--   restaurant_branches.operational_mode: branch_operational_mode_enum ('OPEN','BUSY','PAUSED','CLOSED')
+--   profiles.status                    : 'ACTIVE', 'SUSPENDED', 'INACTIVE'
 -- ============================================================================
 
 CREATE TEMP TABLE _p51_results (
@@ -99,7 +105,7 @@ BEGIN
         ON CONFLICT DO NOTHING;
 
         INSERT INTO public.restaurant_applications (id, applicant_user_id, business_name, owner_name, owner_phone, status)
-        VALUES (v_app_id, v_owner, 'P51 Pending App', 'P51 Owner', '+255712510009', 'PENDING_REVIEW')
+        VALUES (v_app_id, v_owner, 'P51 Pending App', 'P51 Owner', '+255712510009', 'PENDING')
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status, subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs)
@@ -253,15 +259,17 @@ BEGIN
         BEGIN
             INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, phone, is_active, operational_mode)
             VALUES (gen_random_uuid(), v_rest, 'Viewer Hack', 'Sinza', '+255712519999', TRUE, 'OPEN');
-        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%row-level security%' OR SQLERRM ILIKE '%permission denied%' THEN v_blocked := TRUE; END IF;
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused INSERT on restaurant_branches'; END IF;
 
         v_blocked := FALSE;
         BEGIN
-            INSERT INTO public.branch_delivery_zones (branch_id, zone_name, delivery_fee_tzs, min_order_tzs, is_active)
+            INSERT INTO public.branch_delivery_zones (branch_id, zone_name, fee_tzs, minimum_order_tzs, is_active)
             VALUES (v_branch, 'Viewer Zone', 1000, 0, TRUE);
-        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%row-level security%' OR SQLERRM ILIKE '%permission denied%' THEN v_blocked := TRUE; END IF;
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused INSERT on branch_delivery_zones'; END IF;
 
@@ -280,9 +288,10 @@ BEGIN
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_blocked := FALSE;
         BEGIN
-            INSERT INTO public.branch_device_sessions (restaurant_id, branch_id, user_id, device_id)
+            INSERT INTO public.branch_device_sessions (restaurant_id, branch_id, user_id, device_label)
             VALUES (v_rest, v_branch, v_cust, 'dev_spoof_p51');
-        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%row-level security%' OR SQLERRM ILIKE '%permission denied%' THEN v_blocked := TRUE; END IF;
         END;
         RESET ROLE;
         IF NOT v_blocked THEN RAISE EXCEPTION 'Restaurant member must not insert branch_device_sessions for another user_id'; END IF;
