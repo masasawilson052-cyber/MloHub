@@ -923,7 +923,7 @@ DECLARE
     v_pending_tax JSONB := '[]'::jsonb;
     v_pending_engine JSONB := '[]'::jsonb;
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.view');
+    PERFORM public.require_finance_admin_aal2();
 
     SELECT
         COALESCE(settlement_engine, 'V1') AS settlement_engine,
@@ -3146,7 +3146,7 @@ DECLARE
     v_review_rest_count INTEGER := 0;
     v_applied_count INTEGER := 0;
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.approve');
+    PERFORM public.require_finance_admin_aal2();
 
     IF NOT COALESCE(p_dry_run, TRUE) THEN
         IF p_restaurant_ids IS NULL OR COALESCE(array_length(p_restaurant_ids, 1), 0) = 0 THEN
@@ -3517,7 +3517,7 @@ DECLARE
     v_env TEXT := 'production';
     v_req_id UUID;
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.approve');
+    PERFORM public.require_finance_admin_aal2();
 
     IF p_reason IS NULL OR length(trim(p_reason)) < 5 THEN
         RAISE EXCEPTION '400 REASON_REQUIRED: Audit reason (min 5 chars) is required.';
@@ -3578,7 +3578,7 @@ DECLARE
     v_req RECORD;
     v_env TEXT := 'production';
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.approve');
+    PERFORM public.require_finance_admin_aal2();
 
     SELECT * INTO v_req FROM public.tax_settings_change_requests WHERE id = p_request_id FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION '404 REQUEST_NOT_FOUND: Tax change request % not found.', p_request_id; END IF;
@@ -3646,7 +3646,7 @@ DECLARE
     v_cash_on BOOLEAN := FALSE;
     v_id UUID;
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.approve');
+    PERFORM public.require_finance_admin_aal2();
 
     IF p_to_engine NOT IN ('V1', 'V2') THEN
         RAISE EXCEPTION '400 INVALID_ENGINE: Engine must be V1 or V2.';
@@ -3706,7 +3706,7 @@ DECLARE
     v_req RECORD;
     v_cash_on BOOLEAN := FALSE;
 BEGIN
-    PERFORM public.require_admin_permission_aal2('finance.approve');
+    PERFORM public.require_finance_admin_aal2();
 
     SELECT * INTO v_req
     FROM public.settlement_engine_switch_requests

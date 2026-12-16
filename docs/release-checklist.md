@@ -42,3 +42,9 @@ ORDER BY created_at ASC;
 ```
 
 Confirm every listed account is an authorized MloHub super-administrator before running `supabase db push`.
+
+## Production Migration History Baseline Note
+
+Production (`rrebkpeumvqffuwtqvje`) currently has **no `supabase_migrations.schema_migrations` table** (it was provisioned without CLI migration tracking). Before applying any migrations to production:
+1. Take a read-only schema comparison dump (`supabase db dump --project-ref rrebkpeumvqffuwtqvje --schema public`).
+2. Diff production's live schema against the repo's migration history and establish/baseline `supabase_migrations.schema_migrations` (marking already-present objects via `supabase migration repair --status applied` or equivalent) before running `supabase db push`.
