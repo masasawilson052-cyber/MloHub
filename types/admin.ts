@@ -1,6 +1,7 @@
 export type AdminTabId =
-  | 'OVERVIEW'
-  | 'ORDERS'
+  | 'OPERATIONS'
+  | 'SERVICE_ZONES'
+  | 'SUPPORT_INBOX'
   | 'APPLICATIONS'
   | 'RESTAURANTS'
   | 'VERIFICATION'

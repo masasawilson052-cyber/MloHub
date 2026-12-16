@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   AdminTabId,
-  AdminOverview,
   ApplicationsQueue,
   RestaurantsManager,
   VerificationCenter,
@@ -19,6 +18,8 @@ import {
   SettlementsPayoutsCenter,
   LiveOpsBoard,
   SupportInboxPanel,
+  OperationsScreen,
+  ServiceZonesScreen,
 } from './index';
 import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
@@ -81,10 +82,15 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
     );
   }
   switch (activeTab) {
-    case 'LIVE':
-      return <LiveOpsBoard language={language} onRedCountChange={onLiveRedCountChange} />;
-    case 'OVERVIEW':
-      return <AdminOverview onNavigateTab={onSelectTab} language={language} />;
+    case 'OPERATIONS':
+      return <OperationsScreen />;
+    case 'SERVICE_ZONES':
+      return (
+        <ServiceZonesScreen
+          canEditSettings={hasPermission ? hasPermission('settings.edit') : true}
+          canActOps={hasPermission ? hasPermission('ops.act') : true}
+        />
+      );
     case 'APPLICATIONS':
       return (
         <ApplicationsQueue
@@ -126,8 +132,6 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
           language={language}
         />
       );
-    case 'ORDERS':
-      return <OrdersMonitor language={language} />;
     case 'SUPPORT_INBOX':
       return <SupportInboxPanel canModerate={hasPermission ? hasPermission('moderation.act') : false} />;
     case 'PAYMENTS':

@@ -49,7 +49,7 @@ export default function AdminPortalScreen() {
 
   const [activeTab, setActiveTab] = useState<AdminTabId>(() => {
     const normalized = params.tab?.toUpperCase() as AdminTabId | undefined;
-    return normalized && VALID_TABS.includes(normalized) ? normalized : 'LIVE';
+    return normalized && VALID_TABS.includes(normalized) ? normalized : 'OPERATIONS';
   });
   const [liveRedCount, setLiveRedCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);

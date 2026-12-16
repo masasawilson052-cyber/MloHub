@@ -51,12 +51,60 @@ export interface UnresponsiveBranch {
 
 import type { PlatformIncident } from './platformSwitches';
 
+export interface AutoPausedBranchRow {
+  branchId: string;
+  branchName: string;
+  restaurantId: string;
+  restaurantName: string;
+  pausedUntil: string | null;
+  pauseReason: string | null;
+}
+
+export interface P1SupportCaseRow {
+  id: string;
+  caseNumber: string;
+  source: string;
+  subject: string;
+  status: string;
+  orderId: string | null;
+  createdAt: string;
+}
+
+export interface KitchenOfflineAlertRow {
+  id: string;
+  branchId: string;
+  restaurantId: string;
+  branchName: string;
+  restaurantName: string;
+  waitingOrdersCount: number;
+  lastHeartbeatAt: string | null;
+  openedAt: string;
+}
+
+export interface KitchenStatusRow {
+  branchId: string;
+  branchName: string;
+  restaurantId: string;
+  restaurantName: string;
+  ward: string | null;
+  operationalMode: string;
+  pausedUntil: string | null;
+  busyUntil: string | null;
+  lastSeenAt: string | null;
+  isOnline: boolean;
+  openOrdersCount: number;
+}
+
 export interface AdminLiveOpsSnapshot {
   generatedAt: string;
   counts: LiveOpsCounts;
   problems: LiveOpsProblem[];
   unresponsiveBranches: UnresponsiveBranch[];
   openIncidents: PlatformIncident[];
+  autoPausedBranches?: AutoPausedBranchRow[];
+  p1Cases?: P1SupportCaseRow[];
+  offlineAlerts?: KitchenOfflineAlertRow[];
+  kitchens?: KitchenStatusRow[];
 }
 
 export interface AdminOrderPiiDetail {
@@ -95,8 +143,10 @@ export interface AdminOrderSummaryRow {
   restaurantName: string;
   branchId: string | null;
   branchName: string;
+  zoneName?: string | null;
   status: string;
   paymentStatus: string;
+  paymentMethod?: string | null;
   diningOption: string;
   subtotalTzs: number;
   deliveryFeeTzs: number;

@@ -89,6 +89,7 @@ import { runP32OneTapAutoAcceptSuite } from './p32OneTapAutoAccept.test';
 import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
 import { runP52SupportInboxSuite } from './p52SupportInbox.test';
+import { runP53OperationsZonesSuite } from './p53OperationsZones.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
@@ -992,6 +993,11 @@ async function runMasterTestSuite() {
   const p52Res = runP52SupportInboxSuite();
   passed += p52Res.passed;
   failed += p52Res.failed;
+
+  // Prompt P5-3: Unified Operations & Service Zones
+  const p53Res = runP53OperationsZonesSuite();
+  passed += p53Res.passed;
+  failed += p53Res.failed;
 
   // Final Results
   console.log('\n================================================================');

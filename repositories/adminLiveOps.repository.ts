@@ -89,6 +89,54 @@ export class AdminLiveOpsRepository {
             metadata: inc.metadata || {},
           }))
         : [],
+      autoPausedBranches: Array.isArray(data.auto_paused_branches)
+        ? data.auto_paused_branches.map((b: any) => ({
+            branchId: String(b.branch_id),
+            branchName: String(b.branch_name || ''),
+            restaurantId: String(b.restaurant_id || ''),
+            restaurantName: String(b.restaurant_name || ''),
+            pausedUntil: b.paused_until ?? null,
+            pauseReason: b.pause_reason ?? null,
+          }))
+        : [],
+      p1Cases: Array.isArray(data.p1_cases)
+        ? data.p1_cases.map((c: any) => ({
+            id: String(c.id),
+            caseNumber: String(c.case_number || ''),
+            source: String(c.source || ''),
+            subject: String(c.subject || ''),
+            status: String(c.status || ''),
+            orderId: c.order_id ?? null,
+            createdAt: String(c.created_at || ''),
+          }))
+        : [],
+      offlineAlerts: Array.isArray(data.offline_alerts)
+        ? data.offline_alerts.map((a: any) => ({
+            id: String(a.id),
+            branchId: String(a.branch_id),
+            restaurantId: String(a.restaurant_id || ''),
+            branchName: String(a.branch_name || ''),
+            restaurantName: String(a.restaurant_name || ''),
+            waitingOrdersCount: Number(a.waiting_orders_count ?? 0),
+            lastHeartbeatAt: a.last_heartbeat_at ?? null,
+            openedAt: String(a.opened_at || ''),
+          }))
+        : [],
+      kitchens: Array.isArray(data.kitchens)
+        ? data.kitchens.map((k: any) => ({
+            branchId: String(k.branch_id),
+            branchName: String(k.branch_name || ''),
+            restaurantId: String(k.restaurant_id || ''),
+            restaurantName: String(k.restaurant_name || ''),
+            ward: k.ward ?? null,
+            operationalMode: String(k.operational_mode || 'OPEN'),
+            pausedUntil: k.paused_until ?? null,
+            busyUntil: k.busy_until ?? null,
+            lastSeenAt: k.last_seen_at ?? null,
+            isOnline: Boolean(k.is_online),
+            openOrdersCount: Number(k.open_orders_count ?? 0),
+          }))
+        : [],
     };
   }
 
@@ -186,7 +234,15 @@ export class AdminLiveOpsRepository {
   }
 
   public static async searchOrders(
-    filter: { search?: string; status?: string; paymentStatus?: string; limit?: number } = {},
+    filter: {
+      search?: string;
+      status?: string;
+      paymentStatus?: string;
+      zone?: string;
+      diningOption?: string;
+      paymentMethod?: string;
+      limit?: number;
+    } = {},
     cursor?: string | null
   ): Promise<AdminOrdersPage> {
     if (!isSupabaseConfigured()) {
@@ -197,6 +253,9 @@ export class AdminLiveOpsRepository {
         search: filter.search || '',
         status: filter.status || 'ALL',
         payment_status: filter.paymentStatus || 'ALL',
+        zone: filter.zone || 'ALL',
+        dining_option: filter.diningOption || 'ALL',
+        payment_method: filter.paymentMethod || 'ALL',
         limit: filter.limit ?? 25,
       },
       p_cursor: cursor ?? null,

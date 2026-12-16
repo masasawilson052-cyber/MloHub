@@ -141,8 +141,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               {visibleItems.map((item) => {
                 const isActive = activeTab === item.id;
                 let badgeCount = 0;
-                if (item.id === 'LIVE') badgeCount = badges.liveProblems || 0;
-                if (item.id === 'OVERVIEW') badgeCount = badges.criticalAttention || 0;
+                if (item.id === 'OPERATIONS') badgeCount = (badges.liveProblems || 0) + (badges.criticalAttention || 0);
                 if (item.id === 'APPLICATIONS') badgeCount = badges.pendingApplications || 0;
                 if (item.id === 'REPORTS') badgeCount = badges.openReports || 0;
                 if (item.id === 'VERIFICATION') badgeCount = badges.staleMenus || 0;

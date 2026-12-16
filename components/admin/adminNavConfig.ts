@@ -2,9 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { AdminPermission } from '../../db/types';
 
 export type AdminTabId =
-  | 'LIVE'
-  | 'OVERVIEW'
-  | 'ORDERS'
+  | 'OPERATIONS'
+  | 'SERVICE_ZONES'
   | 'SUPPORT_INBOX'
   | 'APPLICATIONS'
   | 'RESTAURANTS'
@@ -42,10 +41,9 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     titleEn: 'OPERATIONS',
     titleSw: 'UENDESHAJI',
     items: [
-      { id: 'LIVE', labelEn: 'Live', labelSw: 'Moja kwa Moja', icon: 'radio-outline', requiredPermission: 'ops.view' },
-      { id: 'OVERVIEW', labelEn: 'Attention Center', labelSw: 'Kituo Kikuu', icon: 'speedometer-outline', requiredPermission: 'ops.view' },
-      { id: 'ORDERS', labelEn: 'Orders Monitor', labelSw: 'Ufuatiliaji wa Oda', icon: 'cart-outline', requiredPermission: 'ops.view' },
-  { id: 'SUPPORT_INBOX', labelEn: 'Support Inbox', labelSw: 'Kikasha cha Msaada', icon: 'mail-unread-outline', requiredPermission: 'support.view' },
+      { id: 'OPERATIONS', labelEn: 'Operations', labelSw: 'Uendeshaji', icon: 'radio-outline', requiredPermission: 'ops.view' },
+      { id: 'SERVICE_ZONES', labelEn: 'Service Zones', labelSw: 'Maeneo ya Huduma', icon: 'map-outline', requiredPermission: 'ops.view' },
+      { id: 'SUPPORT_INBOX', labelEn: 'Support Inbox', labelSw: 'Kikasha cha Msaada', icon: 'mail-unread-outline', requiredPermission: 'support.view' },
     ],
   },
   {

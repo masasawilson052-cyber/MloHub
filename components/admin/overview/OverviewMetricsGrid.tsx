@@ -58,7 +58,7 @@ export const OverviewMetricsGrid: React.FC<OverviewMetricsGridProps> = ({
       label: t('adminOverviewKpiOrders'),
       value: `${metrics.completedOrders} / ${metrics.totalOrders}`,
       icon: 'receipt-outline',
-      tab: 'ORDERS',
+      tab: 'OPERATIONS',
     },
     {
       label: t('adminOverviewKpiGmv'),
