@@ -328,7 +328,7 @@ BEGIN
         BEGIN
             PERFORM public.create_order_secure(
                 p_branch_id => v_branch_a,
-                p_items => jsonb_build_array(jsonb_build_object('menuItemId', v_item_a, 'quantity', 1)),
+                p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
                 p_fulfillment_type => 'Delivery',
                 p_delivery_address => 'Sinza Kwaremy',
                 p_delivery_quote_id => v_quote_a,
@@ -385,7 +385,7 @@ BEGIN
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         SELECT public.create_order_secure(
             p_branch_id => v_branch_a,
-            p_items => jsonb_build_array(jsonb_build_object('menuItemId', v_item_a, 'quantity', 1)),
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
             p_fulfillment_type => 'Delivery',
             p_delivery_address => 'Sinza Kwaremy',
             p_delivery_quote_id => v_quote_ok,
