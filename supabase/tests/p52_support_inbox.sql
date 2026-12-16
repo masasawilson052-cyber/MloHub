@@ -45,6 +45,7 @@ DECLARE
     v_cust       UUID := '11111111-5200-5200-8500-000000000006';
     v_cust2      UUID := '11111111-5200-5200-8500-000000000007';
     v_owner      UUID := '11111111-5200-5200-8500-000000000008';
+    v_cust3      UUID := '11111111-5200-5200-8500-000000000009';
 
     v_rest       VARCHAR(80) := 'rest_p52_alpha';
     v_branch     UUID := '22222222-5200-5200-8500-000000000001';
@@ -101,6 +102,7 @@ BEGIN
             (v_moderator, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mod@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Mod"}'::jsonb),
             (v_cust,      '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust1@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust1"}'::jsonb),
             (v_cust2,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust2@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust2"}'::jsonb),
+            (v_cust3,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust3@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust3"}'::jsonb),
             (v_owner,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Owner"}'::jsonb)
         ON CONFLICT (id) DO NOTHING;
 
@@ -113,6 +115,7 @@ BEGIN
             (v_moderator, 'mod@p52.test',   'P52 Mod',     '+255712520005', TRUE, 'MODERATOR',        ARRAY['MODERATOR'::public.user_role_enum],        'ACTIVE'),
             (v_cust,      'cust1@p52.test', 'P52 Cust1',   '+255712520006', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
             (v_cust2,     'cust2@p52.test', 'P52 Cust2',   '+255712520007', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
+            (v_cust3,     'cust3@p52.test', 'P52 Cust3',   '+255712520009', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
             (v_owner,     'owner@p52.test', 'P52 Owner',   '+255712520008', TRUE, 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum], 'ACTIVE')
         ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'ACTIVE';
 
@@ -393,6 +396,7 @@ BEGIN
 
         UPDATE public.support_cases SET status = 'RESOLVED', resolved_at = clock_timestamp() - INTERVAL '73 hours' WHERE id = v_rep_case;
         SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.auto_close_resolved_support_cases_job();
         RESET ROLE;
 
@@ -411,7 +415,7 @@ BEGIN
     -- ========================================================================
     BEGIN
         SET LOCAL ROLE authenticated;
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust3, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.create_support_case_secure(
@@ -439,12 +443,12 @@ BEGIN
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION '6th open customer case must raise TOO_MANY_OPEN_CASES'; END IF;
         RESET ROLE;
 
-        SELECT id INTO v_case_id FROM public.support_cases WHERE requester_user_id = v_cust2 AND status = 'OPEN' LIMIT 1;
+        SELECT id INTO v_case_id FROM public.support_cases WHERE requester_user_id = v_cust3 AND status = 'OPEN' LIMIT 1;
         INSERT INTO public.support_case_messages (case_id, author_type, author_user_id, audience, body)
-        SELECT v_case_id, 'CUSTOMER', v_cust2, 'CUSTOMER', 'spam ' || g FROM generate_series(1, 10) g;
+        SELECT v_case_id, 'CUSTOMER', v_cust3, 'CUSTOMER', 'spam ' || g FROM generate_series(1, 10) g;
 
         SET LOCAL ROLE authenticated;
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust3, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.post_support_case_reply_secure(p_case_id => v_case_id, p_body => '11th msg in 1 min');
