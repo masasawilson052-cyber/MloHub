@@ -40,7 +40,7 @@ DECLARE
 
     v_rest       VARCHAR(80) := 'rest_p51_alpha';
     v_branch     UUID := '22222222-5100-5100-8500-000000000001';
-    v_app_id     UUID := '33333333-5100-5100-8500-000000000001';
+    v_app_id     VARCHAR(80) := 'app_p51_001';
     v_ord_id     VARCHAR(80) := 'ord_p51_001';
     v_pay_id     VARCHAR(80) := 'pay_p51_001';
 
@@ -160,7 +160,7 @@ BEGIN
         PERFORM public.get_admin_live_ops();
         PERFORM public.get_admin_finance_summary();
         v_blocked := FALSE;
-        BEGIN PERFORM public.admin_pause_branch_secure(p_branch_id => v_branch, p_minutes => 15, p_reason => 'viewer'); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
+        BEGIN PERFORM public.admin_pause_branch_secure(p_branch_id => v_branch, p_reason => 'viewer', p_duration_minutes => 15); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused ops.act'; END IF;
         v_blocked := FALSE;
         BEGIN PERFORM public.compute_opening_balances_secure(p_dry_run => TRUE, p_restaurant_ids => ARRAY[v_rest]); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' OR SQLERRM LIKE '%FINANCE_ADMIN_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
@@ -172,7 +172,7 @@ BEGIN
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_onboarding, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.check_application_duplicates(p_application_id => v_app_id);
         v_blocked := FALSE;
-        BEGIN PERFORM public.set_restaurant_cash_approval_secure(p_restaurant_id => v_rest, p_approved => TRUE, p_note => 'onb'); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
+        BEGIN PERFORM public.set_restaurant_cash_approval_secure(p_restaurant_id => v_rest, p_approved => TRUE, p_reason => 'onb'); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'ONBOARDING must be refused set_restaurant_cash_approval_secure'; END IF;
         RESET ROLE;
 
@@ -193,14 +193,14 @@ BEGIN
         IF NOT public.has_admin_permission('pii.reveal') OR NOT public.has_admin_permission('support.reply') OR public.has_admin_permission('finance.approve') THEN
             RESET ROLE; RAISE EXCEPTION 'SUPPORT permissions mismatch';
         END IF;
-        PERFORM public.admin_inspect_order_pii_secure(p_order_id => v_ord_id, p_reason => 'Verify customer delivery');
+        PERFORM public.admin_inspect_order_pii_secure(p_order_id => v_ord_id);
         RESET ROLE;
 
         -- 1g. FINANCE: finance.approve (dry-run & cash approval) ok; ops.act & staff.manage refused
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_finance, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.compute_opening_balances_secure(p_dry_run => TRUE, p_restaurant_ids => ARRAY[v_rest]);
-        PERFORM public.set_restaurant_cash_approval_secure(p_restaurant_id => v_rest, p_approved => TRUE, p_note => 'finance approved');
+        PERFORM public.set_restaurant_cash_approval_secure(p_restaurant_id => v_rest, p_approved => TRUE, p_reason => 'finance approved');
         v_blocked := FALSE;
         BEGIN PERFORM public.get_admin_staff_list(); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'FINANCE must be refused staff.manage'; END IF;
@@ -209,9 +209,9 @@ BEGIN
         -- 1h. OPERATIONS: ops.act & restaurants.suspend ok; finance.approve & platform.delete refused
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ops, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        PERFORM public.admin_pause_branch_secure(p_branch_id => v_branch, p_minutes => 10, p_reason => 'ops pause');
+        PERFORM public.admin_pause_branch_secure(p_branch_id => v_branch, p_reason => 'ops pause', p_duration_minutes => 10);
         v_blocked := FALSE;
-        BEGIN PERFORM public.admin_delete_restaurant(p_restaurant_id => v_rest, p_confirmation_text => 'DELETE'); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
+        BEGIN PERFORM public.admin_delete_restaurant(p_restaurant_id => v_rest); EXCEPTION WHEN OTHERS THEN IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF; END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'OPERATIONS must be refused platform.delete'; END IF;
         RESET ROLE;
 
