@@ -198,5 +198,4 @@ ON CONFLICT (event_type, channel, locale)
 DO UPDATE SET
     title_template = EXCLUDED.title_template,
     body_template  = EXCLUDED.body_template,
-    is_active      = TRUE,
-    updated_at     = timezone('utc'::text, now());
+    is_active      = TRUE;
