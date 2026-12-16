@@ -26,6 +26,14 @@ BEGIN;
 --   support_cases.source               : CHECK (source IN ('ORDER_ISSUE','SUPPORT_REQUEST','DATA_REPORT','REVIEW_REPORT','CASH_INCIDENT','DISPUTE','RESTAURANT_HELP'))
 --   support_cases.status               : CHECK (status IN ('OPEN','IN_PROGRESS','WAITING_CUSTOMER','WAITING_RESTAURANT','RESOLVED','CLOSED'))
 --   support_case_messages.audience     : CHECK (audience IN ('CUSTOMER','RESTAURANT','STAFF'))
+--
+-- P5-1 Admin Permission Matrix (admin_role_permissions):
+--   SUPER_ADMIN : ALL permissions
+--   OPERATIONS  : ops.view, ops.act, restaurants.approve, restaurants.suspend, audit.view
+--   SUPPORT     : ops.view, support.view, support.reply, support.refund_request, pii.reveal, users.suspend
+--   FINANCE     : finance.view, finance.approve, audit.view
+--   MODERATOR   : support.view, moderation.act, users.suspend
+--   VIEWER      : ops.view, support.view, finance.view, audit.view
 -- ============================================================================
 
 CREATE TEMP TABLE _p52_results (
@@ -345,8 +353,8 @@ BEGIN
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_moderator, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.resolve_data_report_secure(p_report_id => v_g5_rep, p_status => 'RESOLVED', p_notes => 'Hours updated');
 
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_finance, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        PERFORM public.admin_waive_cash_incident_secure(p_incident_id => v_g5_inc, p_note => 'Waived by finance');
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM public.admin_waive_cash_incident_secure(p_incident_id => v_g5_inc, p_note => 'Waived by support');
         RESET ROLE;
 
         IF (SELECT status FROM public.support_cases WHERE id = v_rep_case) <> 'RESOLVED' THEN
@@ -495,24 +503,27 @@ BEGIN
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'Second CSAT must raise CSAT_ALREADY_SUBMITTED'; END IF;
 
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_moderator, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.reveal_support_case_pii_secure(p_case_id => v_rep_case, p_reason => 'Check phone');
         EXCEPTION WHEN OTHERS THEN
             IF SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%' THEN v_blocked := TRUE; END IF;
         END;
-        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'SUPPORT without pii.reveal must be refused'; END IF;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'MODERATOR without pii.reveal must be refused'; END IF;
 
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_super_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         SELECT public.reveal_support_case_pii_secure(p_case_id => v_rep_case, p_reason => 'Verify delivery contact') INTO v_res;
         RESET ROLE;
 
         IF COALESCE(v_res->>'phone', '') <> '+255712520006' THEN
             RAISE EXCEPTION 'Expected unmasked phone, got %', v_res;
         END IF;
-        SELECT COUNT(*) INTO v_cnt FROM public.audit_logs WHERE action = 'SUPPORT_CASE_PII_REVEAL' AND target_id = v_rep_case::TEXT;
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 SUPPORT_CASE_PII_REVEAL audit log, got %', v_cnt; END IF;
+        SELECT COUNT(*) INTO v_cnt FROM public.audit_logs
+        WHERE action = 'SUPPORT_CASE_PII_REVEAL'
+          AND target_id = v_rep_case::TEXT
+          AND details->>'reason' = 'Verify delivery contact';
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 SUPPORT_CASE_PII_REVEAL audit log with reason, got %', v_cnt; END IF;
 
         INSERT INTO _p52_results VALUES (8, 'CSAT once by requester + pii.reveal permission & audit', TRUE, 'CSAT & PII audit verified');
     EXCEPTION WHEN OTHERS THEN
