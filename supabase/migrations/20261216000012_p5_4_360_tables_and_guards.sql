@@ -223,9 +223,6 @@ BEGIN
 END;
 $$;
 
--- Fix typo in ORDER_EXCEEDS_CASH_LIMIT if any: wait, let's check line 179 above!
--- Oh! Look at line 179: I wrote 'ORDER_EXEDS_CASH_LIMIT' instead of 'ORDER_EXCEEDS_CASH_LIMIT'. Let's fix that immediately!
-
 REVOKE ALL ON FUNCTION public.check_cash_eligibility(UUID, BIGINT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.check_cash_eligibility(UUID, BIGINT) TO authenticated, service_role;
 
