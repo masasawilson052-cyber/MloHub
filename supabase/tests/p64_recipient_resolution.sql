@@ -23,6 +23,8 @@ DECLARE
     v_owner    UUID := '11111111-6400-6400-8500-000000000002';
     v_support  UUID := '11111111-6400-6400-8500-000000000003';
     v_rest     VARCHAR(80) := 'rest_p64_001';
+    v_branch   UUID := '22222222-6400-6400-8500-000000000001';
+    v_ord      VARCHAR(80) := 'ord_p64_001';
     v_rev_id   VARCHAR(80) := 'rev_p64_001';
     v_case_id  UUID;
     v_res      JSONB;
@@ -61,8 +63,22 @@ BEGIN
         VALUES (v_rest, 'P64 Bistro', 'p64-bistro', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, now() - INTERVAL '30 days')
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.reviews (id, user_id, restaurant_id, rating, comment)
-        VALUES (v_rev_id, v_cust, v_rest, 5, 'Great food')
+        INSERT INTO public.restaurant_branches (
+            id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
+            is_active, cash_enabled, operational_mode, delivery_enabled, pickup_enabled, dine_in_enabled, opening_hours
+        )
+        VALUES (
+            v_branch, v_rest, 'Main', 'Sinza', 'Sinza', 'Kinondoni', '+255712640020', -6.7790, 39.2250,
+            TRUE, TRUE, 'OPEN', TRUE, TRUE, TRUE, '{"mon_fri":"00:00-23:59","sat_sun":"00:00-23:59"}'::jsonb
+        )
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, status, payment_method, payment_status, subtotal_tzs, total_tzs, delivery_fee_tzs, service_fee_tzs, dining_option)
+        VALUES (v_ord, 'MLO-P64-001', v_cust, v_rest, v_branch, 'COMPLETED', 'M_PESA', 'SUCCESS', 10000, 12000, 1500, 500, 'DELIVERY')
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO public.reviews (id, order_id, user_id, restaurant_id, rating, comment, visibility_status, moderation_status)
+        VALUES (v_rev_id, v_ord, v_cust, v_rest, 5, 'Great food', 'PUBLISHED', 'APPROVED')
         ON CONFLICT (id) DO NOTHING;
     EXCEPTION WHEN OTHERS THEN
         RAISE EXCEPTION 'FIXTURE SETUP FAILED: %', SQLERRM;
@@ -109,7 +125,7 @@ BEGIN
 
         SELECT ARRAY_AGG(r.recipient_user_id) INTO v_rec_ids
         FROM public.resolve_event_recipients(
-            p_event_type => v_evt.event_type,
+            p_event_type => v_evt.event_type::VARCHAR,
             p_aggregate_type => v_evt.aggregate_type,
             p_aggregate_id => v_evt.aggregate_id,
             p_payload => v_evt.payload
