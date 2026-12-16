@@ -776,7 +776,7 @@ DECLARE
 BEGIN
     SELECT
         COUNT(*) FILTER (WHERE status <> 'CANCELLED'::public.order_status_enum)::INTEGER,
-        COUNT(*) FILTER (WHERE status = 'CANCELLED'::public.order_status_enum)::INTEGER
+        COUNT(*) FILTER (WHERE status = 'CANCELLED'::public.order_status_enum AND cancellation_source::TEXT = 'SYSTEM' AND accepted_at IS NULL)::INTEGER
     INTO v_orders, v_missed
     FROM public.orders
     WHERE created_at >= v_start AND created_at < v_end;
@@ -796,7 +796,7 @@ BEGIN
     SELECT COUNT(*)::INTEGER, COALESCE(SUM(amount_tzs), 0)::BIGINT
     INTO v_payouts_cnt, v_payouts_tzs
     FROM public.merchant_payouts
-    WHERE created_at >= v_start AND created_at < v_end
+    WHERE completed_at >= v_start AND completed_at < v_end
       AND status = 'SUCCESS'::public.merchant_payout_status_enum;
 
     RETURN jsonb_build_object(

@@ -176,17 +176,18 @@ BEGIN
         IF v_cnt < 1 THEN RAISE EXCEPTION 'Expected ADMIN_CASH_LIMIT_REACHED for v_finance'; END IF;
 
         -- Non-blocking positive control: forced _emit_staff_alert_internal failure does not abort application update
-        CREATE OR REPLACE FUNCTION public._emit_staff_alert_internal(
-            p_event_type TEXT, p_dedupe_key TEXT, p_title_en TEXT, p_title_sw TEXT,
-            p_body_en TEXT, p_body_sw TEXT, p_data JSONB DEFAULT '{}'::jsonb,
-            p_target_user_id UUID DEFAULT NULL, p_restaurant_id VARCHAR(80) DEFAULT NULL
-        ) RETURNS INTEGER LANGUAGE plpgsql SECURITY DEFINER AS $f$
+        -- Run inside inner subtransaction so RAISE 'P55_NONBLOCK_ROLLBACK' restores the real function
         BEGIN
-            RAISE EXCEPTION 'FORCED_ALERT_FAILURE';
-        END;
-        $f$;
+            CREATE OR REPLACE FUNCTION public._emit_staff_alert_internal(
+                p_event_type TEXT, p_dedupe_key TEXT, p_title_en TEXT, p_title_sw TEXT,
+                p_body_en TEXT, p_body_sw TEXT, p_data JSONB DEFAULT '{}'::jsonb,
+                p_target_user_id UUID DEFAULT NULL, p_restaurant_id VARCHAR(80) DEFAULT NULL
+            ) RETURNS INTEGER LANGUAGE plpgsql SECURITY DEFINER AS $f$
+            BEGIN
+                RAISE EXCEPTION 'FORCED_ALERT_FAILURE';
+            END;
+            $f$;
 
-        BEGIN
             INSERT INTO public.restaurant_applications (id, business_name, owner_name, owner_phone, cuisine_type, neighborhood, address, status)
             VALUES (v_app_2, 'P55 NonBlock', 'Owner Two', '+255712550031', 'Swahili', 'Sinza', 'Plot 2', 'SUBMITTED');
             RAISE EXCEPTION 'P55_NONBLOCK_ROLLBACK';
@@ -209,10 +210,30 @@ BEGIN
         INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, status, payment_method, payment_status, subtotal_tzs, total_tzs, delivery_fee_tzs, service_fee_tzs, dining_option, created_at)
         VALUES ('ord_p55_mis', 'MLO-P55-MIS', v_cust, v_rest_a, v_branch_a, 'COMPLETED', 'M_PESA', 'SUCCESS', 10000, 12000, 1500, 500, 'DELIVERY', (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours');
 
-        INSERT INTO public.payments (id, order_id, user_id, amount_tzs, provider, status, merchant_reference, idempotency_key, created_at)
-        VALUES ('pay_p55_mis', 'ord_p55_mis', v_cust, 12000, 'selcom', 'SUCCESS', 'REF-P55-MIS', 'idem-p55-mis', (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours');
+        INSERT INTO public.payments (
+            id, order_id, user_id, restaurant_id,
+            amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs, currency,
+            payment_method, method_code, provider, payment_type, phone_number,
+            provider_reference, provider_transaction_id, merchant_reference, idempotency_key,
+            status, webhook_verified, paid_at, confirmed_at, metadata, created_at, updated_at
+        )
+        VALUES (
+            'pay_p55_mis', 'ord_p55_mis', v_cust, v_rest_a,
+            12000, 800, 11200, 'TZS',
+            'M_PESA', 'MPESA', 'selcom', 'ORDER_FULL', '+255712550006',
+            'GW-P55-MIS', 'TX-P55-MIS', 'REF-P55-MIS', 'idem-p55-mis',
+            'SUCCESS', TRUE, (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours',
+            (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours',
+            '{}'::jsonb,
+            (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours',
+            (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours'
+        );
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         v_res := public.run_daily_money_reconciliation_job(p_date => v_fixed_date);
+        RESET ROLE;
+
         IF COALESCE((v_res->>'all_balanced')::boolean, TRUE) IS TRUE THEN
             RAISE EXCEPTION 'Expected mismatch on fixed date, got %', v_res;
         END IF;
@@ -228,8 +249,10 @@ BEGIN
         WHERE recipient_user_id = v_finance;
         IF v_cnt < 1 THEN RAISE EXCEPTION 'Expected resolve_event_recipients to include FINANCE'; END IF;
 
+        RESET ROLE;
         INSERT INTO _p55_results VALUES (3, 'Reconciliation mismatch to FINANCE & outbox recipients', TRUE, 'FINANCE notified + resolved');
     EXCEPTION WHEN OTHERS THEN
+        RESET ROLE;
         INSERT INTO _p55_results VALUES (3, 'Reconciliation mismatch to FINANCE & outbox recipients', FALSE, SQLERRM);
     END;
 
@@ -266,6 +289,8 @@ BEGIN
         SET first_response_due_at = clock_timestamp() - INTERVAL '10 minutes'
         WHERE id = v_case_id;
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         v_res := public.check_support_sla_breaches_job();
         IF COALESCE((v_res->>'alerted_cases')::integer, 0) < 1 THEN
             RAISE EXCEPTION 'Expected check_support_sla_breaches_job to alert case';
@@ -273,6 +298,7 @@ BEGIN
 
         -- Running a second time must not re-alert (sla_breach_alerted_at set)
         v_res := public.check_support_sla_breaches_job();
+        RESET ROLE;
         IF COALESCE((v_res->>'alerted_cases')::integer, -1) <> 0 THEN
             RAISE EXCEPTION 'Expected 0 re-alerts on second SLA cron run, got %', v_res;
         END IF;
@@ -287,7 +313,11 @@ BEGIN
     -- Group 5: 08:00 EAT Daily Digest (fixed date, money gated on finance.view)
     -- ========================================================================
     BEGIN
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         v_res := public.generate_staff_daily_digest_job(p_date => v_fixed_date);
+        RESET ROLE;
+
         IF COALESCE((v_res->>'notified')::integer, 0) < 1 THEN
             RAISE EXCEPTION 'Expected daily digest to notify staff';
         END IF;
@@ -308,8 +338,10 @@ BEGIN
             RAISE EXCEPTION 'SUPER_ADMIN with finance.view must receive payouts_total_tzs in digest';
         END IF;
 
+        RESET ROLE;
         INSERT INTO _p55_results VALUES (5, '08:00 EAT Daily Digest & finance.view gating', TRUE, 'fixed date + role-gated totals verified');
     EXCEPTION WHEN OTHERS THEN
+        RESET ROLE;
         INSERT INTO _p55_results VALUES (5, '08:00 EAT Daily Digest & finance.view gating', FALSE, SQLERRM);
     END;
 
