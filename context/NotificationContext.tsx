@@ -5,6 +5,11 @@ import { RealtimeEventEngine } from '../db/realtime/eventEngine';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { NotificationRepository } from '../repositories/notifications.repository';
 import { NotificationPreferencesRepository } from '../repositories/notificationPreferences.repository';
+import {
+  DEFAULT_QUIET_HOURS_END,
+  DEFAULT_QUIET_HOURS_START,
+  MARKETING_CONSENT_POLICY_VERSION,
+} from '../utils/notificationSettingsMapping';
 import { NotificationChannel } from '../types/domain';
 import { useAuth } from './AuthContext';
 import { RealtimeService } from '../services/RealtimeService';
@@ -74,11 +79,16 @@ export interface NotificationPreferences {
   customMealUpdates: boolean;
   paymentNotifications: boolean;
   ratingReminders: boolean;
+  restaurantMilestones: boolean;
+  systemAnnouncements: boolean;
   offersPromotions: boolean;
   nearbySuggestions: boolean;
   pushEnabled: boolean;
   smsEnabled: boolean;
   emailEnabled: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart: string;
+  quietHoursEnd: string;
 }
 
 const INITIAL_PREFERENCES: NotificationPreferences = {
@@ -87,11 +97,16 @@ const INITIAL_PREFERENCES: NotificationPreferences = {
   customMealUpdates: true,
   paymentNotifications: true,
   ratingReminders: true,
-  offersPromotions: true,
+  restaurantMilestones: true,
+  systemAnnouncements: true,
+  offersPromotions: false,
   nearbySuggestions: false,
   pushEnabled: true,
   smsEnabled: true,
   emailEnabled: false,
+  quietHoursEnabled: false,
+  quietHoursStart: DEFAULT_QUIET_HOURS_START,
+  quietHoursEnd: DEFAULT_QUIET_HOURS_END,
 };
 
 const INITIAL_NOTIFICATIONS: Notification[] = [
@@ -335,35 +350,32 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   const refreshPreferences = useCallback(async () => {
     if (!runtimeConfig.allowLocalDataFallbacks && user?.id) {
       try {
-        const rows = await NotificationPreferencesRepository.getPreferences(user.id);
-        if (rows && rows.length > 0) {
-          setPreferences((prev) => {
-            const updated = { ...prev };
-            for (const row of rows) {
-              if (row.category === 'RESERVATION') {
-                updated.reservationUpdates = row.enabled;
-                updated.reservationReminders = row.enabled;
-              } else if (row.category === 'CUSTOM_MEAL') {
-                updated.customMealUpdates = row.enabled;
-              } else if (row.category === 'PAYMENT') {
-                updated.paymentNotifications = row.enabled;
-              } else if (row.category === 'REVIEW') {
-                updated.ratingReminders = row.enabled;
-              } else if (row.category === 'PROMOTION') {
-                updated.offersPromotions = row.enabled;
-              } else if (row.category === 'SUGGESTION') {
-                updated.nearbySuggestions = row.enabled;
-              } else if (row.channel === 'SMS' && (row.category === 'ALL' || !row.category)) {
-                updated.smsEnabled = row.enabled;
-              } else if (row.channel === 'PUSH' && (row.category === 'ALL' || !row.category)) {
-                updated.pushEnabled = row.enabled;
-              } else if (row.channel === 'EMAIL' && (row.category === 'ALL' || !row.category)) {
-                updated.emailEnabled = row.enabled;
-              }
+        const [rows, marketingConsent] = await Promise.all([
+          NotificationPreferencesRepository.getPreferences(user.id),
+          NotificationPreferencesRepository.getMarketingConsent(user.id, 'PUSH'),
+        ]);
+        setPreferences((prev) => {
+          const updated = { ...prev, offersPromotions: Boolean(marketingConsent?.consented) };
+          for (const row of rows || []) {
+            if (row.category === 'REVIEW') {
+              updated.ratingReminders = row.enabled;
+            } else if (row.category === 'RESTAURANT') {
+              updated.restaurantMilestones = row.enabled;
+            } else if (row.category === 'SYSTEM') {
+              updated.systemAnnouncements = row.enabled;
+            } else if (row.channel === 'SMS' && (row.category === 'ALL' || !row.category)) {
+              updated.smsEnabled = row.enabled;
+            } else if (row.channel === 'PUSH' && (row.category === 'ALL' || !row.category)) {
+              updated.pushEnabled = row.enabled;
+              updated.quietHoursEnabled = Boolean(row.quietHoursEnabled);
+              if (row.quietHoursStart) updated.quietHoursStart = row.quietHoursStart;
+              if (row.quietHoursEnd) updated.quietHoursEnd = row.quietHoursEnd;
+            } else if (row.channel === 'EMAIL' && (row.category === 'ALL' || !row.category)) {
+              updated.emailEnabled = row.enabled;
             }
-            return updated;
-          });
-        }
+          }
+          return updated;
+        });
       } catch (e) {
         console.warn('[NotificationContext] Failed to load canonical notification preferences:', e);
       }
@@ -469,6 +481,48 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
     if (!runtimeConfig.allowLocalDataFallbacks && user?.id) {
       try {
+        if (key === 'offersPromotions') {
+          await NotificationPreferencesRepository.updateMarketingConsent({
+            channel: 'PUSH',
+            consented: Boolean(value),
+            policyVersion: MARKETING_CONSENT_POLICY_VERSION,
+          });
+          return;
+        }
+
+        if (key === 'quietHoursEnabled' || key === 'quietHoursStart' || key === 'quietHoursEnd') {
+          const nextQhEnabled = key === 'quietHoursEnabled' ? Boolean(value) : prevPreferences.quietHoursEnabled;
+          const nextQhStart = key === 'quietHoursStart' ? String(value) : prevPreferences.quietHoursStart;
+          const nextQhEnd = key === 'quietHoursEnd' ? String(value) : prevPreferences.quietHoursEnd;
+          await Promise.all([
+            NotificationPreferencesRepository.updatePreference({
+              channel: 'PUSH',
+              category: 'ALL',
+              enabled: prevPreferences.pushEnabled,
+              quietHoursEnabled: nextQhEnabled,
+              quietHoursStart: nextQhStart,
+              quietHoursEnd: nextQhEnd,
+            }),
+            NotificationPreferencesRepository.updatePreference({
+              channel: 'SMS',
+              category: 'ALL',
+              enabled: prevPreferences.smsEnabled,
+              quietHoursEnabled: nextQhEnabled,
+              quietHoursStart: nextQhStart,
+              quietHoursEnd: nextQhEnd,
+            }),
+            NotificationPreferencesRepository.updatePreference({
+              channel: 'EMAIL',
+              category: 'ALL',
+              enabled: prevPreferences.emailEnabled,
+              quietHoursEnabled: nextQhEnabled,
+              quietHoursStart: nextQhStart,
+              quietHoursEnd: nextQhEnd,
+            }),
+          ]);
+          return;
+        }
+
         let channel: NotificationChannel = 'PUSH';
         let category = 'ALL';
 
@@ -481,30 +535,26 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         } else if (key === 'emailEnabled') {
           channel = 'EMAIL';
           category = 'ALL';
-        } else if (key === 'reservationUpdates' || key === 'reservationReminders') {
-          channel = 'PUSH';
-          category = 'RESERVATION';
-        } else if (key === 'customMealUpdates') {
-          channel = 'PUSH';
-          category = 'CUSTOM_MEAL';
-        } else if (key === 'paymentNotifications') {
-          channel = 'PUSH';
-          category = 'PAYMENT';
         } else if (key === 'ratingReminders') {
           channel = 'PUSH';
           category = 'REVIEW';
-        } else if (key === 'offersPromotions') {
+        } else if (key === 'restaurantMilestones') {
           channel = 'PUSH';
-          category = 'PROMOTION';
-        } else if (key === 'nearbySuggestions') {
+          category = 'RESTAURANT';
+        } else if (key === 'systemAnnouncements') {
           channel = 'PUSH';
-          category = 'SUGGESTION';
+          category = 'SYSTEM';
+        } else {
+          return;
         }
 
         await NotificationPreferencesRepository.updatePreference({
           channel,
           category,
           enabled: Boolean(value),
+          quietHoursEnabled: category === 'ALL' ? prevPreferences.quietHoursEnabled : false,
+          quietHoursStart: prevPreferences.quietHoursStart,
+          quietHoursEnd: prevPreferences.quietHoursEnd,
         });
       } catch (err) {
         console.warn('[NotificationContext] Failed to persist preference to database, reverting:', err);

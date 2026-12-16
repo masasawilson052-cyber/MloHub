@@ -5,9 +5,19 @@ import { claimOutboxBatch } from './claim.ts';
 import { renderBilingualTemplates, selectTemplateEventKey, TemplateRow } from './render.ts';
 import { buildTargetUrl, getRouteFromSql, NotificationRoute } from './route.ts';
 import { dispatchExpoPushForRecipient } from './channels/push.ts';
-import { chunkExpoMessages } from './channels/pushLogic.ts';
+import { buildExpoDeliveryIdempotencyKey, chunkExpoMessages } from './channels/pushLogic.ts';
+import { drainDueQueuedPushDeliveries } from './channels/queuedPush.ts';
 import { dispatchWebPushForRecipient } from './channels/webpush.ts';
 import { dispatchIgnoredOrderSmsFallback, dispatchSmsForRecipient } from './channels/sms.ts';
+
+const SMS_ORDER_EVENTS = new Set([
+  'ORDER_ACCEPTED',
+  'ORDER_OUT_FOR_DELIVERY',
+  'ORDER_READY',
+  'ORDER_REJECTED',
+  'ORDER_CANCELLED',
+  'KITCHEN_OFFLINE',
+]);
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 const response = (status: number, body: Record<string, unknown>) =>
@@ -47,6 +57,8 @@ Deno.serve(async (req: Request) => {
     .filter(Boolean)
     .map((p) => normalizePhone(p).carrierDigits)
     .filter(Boolean);
+
+  const queuedPushSent = await drainDueQueuedPushDeliveries(admin, expoAccessToken).catch(() => 0);
 
   while (Date.now() - runStartedAt < 8000) {
     const { events, error: claimError } = await claimOutboxBatch(admin, workerId, requestedBatch);
@@ -105,13 +117,41 @@ Deno.serve(async (req: Request) => {
     const userIds = Array.from(allRecipientIds);
     const profilesById = new Map<string, any>();
     const tokensByUserId = new Map<string, any[]>();
-    const prefsByUserKey = new Map<string, boolean>();
+    const deliveryDecisions = new Map<string, { deliver: boolean; reason: string; deliver_after: string | null }>();
+
+    const deliveryChecks: Array<{ user_id: string; channel: string; event_type: string; communication_class: string }> = [];
+    for (const event of events) {
+      const recs = recipientsByEventId.get(String(event.id)) || [];
+      const checkPush = ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(event.priority));
+      const checkSms = smsUpdatesEnabled && SMS_ORDER_EVENTS.has(String(event.event_type));
+      for (const r of recs) {
+        const uid = String(r.recipient_user_id);
+        if (checkPush) {
+          deliveryChecks.push({
+            user_id: uid,
+            channel: 'PUSH',
+            event_type: String(event.event_type),
+            communication_class: String(event.communication_class || 'TRANSACTIONAL'),
+          });
+        }
+        if (checkSms) {
+          deliveryChecks.push({
+            user_id: uid,
+            channel: 'SMS',
+            event_type: String(event.event_type),
+            communication_class: String(event.communication_class || 'TRANSACTIONAL'),
+          });
+        }
+      }
+    }
 
     if (userIds.length > 0) {
-      const [{ data: profRows }, { data: tokRows }, { data: prefRows }] = await Promise.all([
+      const [{ data: profRows }, { data: tokRows }, evalRes] = await Promise.all([
         admin.from('profiles').select('id, phone, is_phone_verified, language').in('id', userIds),
         admin.from('push_tokens').select('id, user_id, expo_token, platform').in('user_id', userIds).is('revoked_at', null),
-        admin.from('notification_preferences').select('user_id, channel, category, enabled').in('user_id', userIds),
+        deliveryChecks.length > 0
+          ? admin.rpc('_evaluate_outbox_deliveries', { p_checks: deliveryChecks })
+          : Promise.resolve({ data: [] }),
       ]);
       for (const p of profRows || []) profilesById.set(String(p.id), p);
       for (const t of tokRows || []) {
@@ -119,8 +159,12 @@ Deno.serve(async (req: Request) => {
         list.push(t);
         tokensByUserId.set(String(t.user_id), list);
       }
-      for (const pr of prefRows || []) {
-        prefsByUserKey.set(`${pr.user_id}:${pr.channel}:${pr.category}`, Boolean(pr.enabled));
+      for (const d of (evalRes?.data || []) as any[]) {
+        deliveryDecisions.set(`${d.user_id}:${d.channel}:${d.event_type}`, {
+          deliver: Boolean(d.deliver),
+          reason: String(d.reason || 'OK'),
+          deliver_after: d.deliver_after || null,
+        });
       }
     }
 
@@ -145,37 +189,87 @@ Deno.serve(async (req: Request) => {
                 profile?.language === 'en' ? 'en' : profile?.language === 'sw' ? 'sw' : recipient.preferred_language === 'en' ? 'en' : 'sw';
 
               if (!isAdminEvent && inAppRendered.hasTemplate) {
-                const prefVal = prefsByUserKey.get(`${uid}:IN_APP:${route.category}`);
-                if (!route.user_can_mute || prefVal !== false) {
-                  await admin.from('notifications').upsert(
-                    {
-                      id: `notif_${crypto.randomUUID()}`,
-                      user_id: uid,
-                      type: event.event_type,
-                      category: route.category,
-                      title_en: inAppRendered.titleEn,
-                      title_sw: inAppRendered.titleSw,
-                      message_en: inAppRendered.bodyEn,
-                      message_sw: inAppRendered.bodySw,
-                      event_id: event.id,
-                      communication_class: event.communication_class,
-                      priority: event.priority,
-                      locale: userLocale,
-                      dedupe_key: `${event.id}:${uid}:IN_APP`,
-                      data: { ...payload, url: targetUrl },
-                      created_at: new Date().toISOString(),
-                    },
-                    { onConflict: 'user_id,dedupe_key' },
-                  );
-                }
+                await admin.from('notifications').upsert(
+                  {
+                    id: `notif_${crypto.randomUUID()}`,
+                    user_id: uid,
+                    type: event.event_type,
+                    category: route.category,
+                    title_en: inAppRendered.titleEn,
+                    title_sw: inAppRendered.titleSw,
+                    message_en: inAppRendered.bodyEn,
+                    message_sw: inAppRendered.bodySw,
+                    event_id: event.id,
+                    communication_class: event.communication_class,
+                    priority: event.priority,
+                    locale: userLocale,
+                    dedupe_key: `${event.id}:${uid}:IN_APP`,
+                    data: { ...payload, url: targetUrl },
+                    created_at: new Date().toISOString(),
+                  },
+                  { onConflict: 'user_id,dedupe_key' },
+                );
               }
 
               if (['CRITICAL', 'HIGH', 'NORMAL'].includes(String(event.priority))) {
-                const prefVal = prefsByUserKey.get(`${uid}:PUSH:${route.category}`);
-                if (!route.user_can_mute || prefVal !== false) {
-                  const pushTitle = userLocale === 'en' ? pushRendered.titleEn : pushRendered.titleSw;
-                  const pushBody = userLocale === 'en' ? pushRendered.bodyEn : pushRendered.bodySw;
+                const pushDecision = deliveryDecisions.get(`${uid}:PUSH:${event.event_type}`) || {
+                  deliver: true,
+                  reason: 'OK',
+                  deliver_after: null,
+                };
+                const pushTitle = userLocale === 'en' ? pushRendered.titleEn : pushRendered.titleSw;
+                const pushBody = userLocale === 'en' ? pushRendered.bodyEn : pushRendered.bodySw;
+                const userTokens = tokensByUserId.get(uid) || [];
 
+                if (!pushDecision.deliver) {
+                  if (pushDecision.reason === 'QUIET_HOURS' && pushDecision.deliver_after) {
+                    for (const pt of userTokens) {
+                      await admin.from('notification_deliveries').upsert(
+                        {
+                          outbox_event_id: event.id,
+                          user_id: uid,
+                          channel: 'PUSH',
+                          recipient_address: pt.expo_token,
+                          provider: 'EXPO',
+                          status: 'QUEUED',
+                          idempotency_key: buildExpoDeliveryIdempotencyKey(String(event.id), uid, String(pt.id)),
+                          next_attempt_at: pushDecision.deliver_after,
+                          error_code: 'QUIET_HOURS',
+                          rendered_title: pushTitle,
+                          rendered_body: pushBody,
+                          provider_response: {
+                            channelId: route.android_channel,
+                            targetUrl,
+                            eventType: event.event_type,
+                            orderNumber: payload.order_number,
+                            aggregateId: event.aggregate_id,
+                            priority: event.priority,
+                            sound: event.event_type === 'RESTAURANT_NEW_PAID_ORDER' ? 'new-order-chime.wav' : 'default',
+                          },
+                          updated_at: new Date().toISOString(),
+                        },
+                        { onConflict: 'idempotency_key' },
+                      );
+                    }
+                  } else {
+                    await admin.from('notification_deliveries').upsert(
+                      {
+                        outbox_event_id: event.id,
+                        user_id: uid,
+                        channel: 'PUSH',
+                        recipient_address: 'SUPPRESSED',
+                        provider: 'PREFERENCE_GUARD',
+                        status: 'SUPPRESSED',
+                        idempotency_key: `${event.id}:${uid}:PUSH:SUPPRESSED`,
+                        error_code: pushDecision.reason,
+                        rendered_title: pushTitle,
+                        rendered_body: pushBody,
+                        updated_at: new Date().toISOString(),
+                      },
+                      { onConflict: 'idempotency_key' },
+                    );
+                  }
+                } else {
                   if (webPushEnabled) {
                     await dispatchWebPushForRecipient({ admin, event, userId: uid, title: pushTitle, body: pushBody, targetUrl });
                   }
@@ -189,23 +283,45 @@ Deno.serve(async (req: Request) => {
                     channelId: route.android_channel,
                     targetUrl,
                     expoAccessToken,
-                    preloadedTokens: tokensByUserId.get(uid) || [],
+                    preloadedTokens: userTokens,
                     sound: event.event_type === 'RESTAURANT_NEW_PAID_ORDER' ? 'new-order-chime.wav' : 'default',
                   });
                 }
               }
 
-              if (smsUpdatesEnabled) {
-                await dispatchSmsForRecipient({
-                  admin,
-                  event,
-                  recipientUserId: uid,
-                  profile,
-                  userLocale,
-                  category: route.category,
-                  allowlist,
-                  appHost,
-                });
+              if (smsUpdatesEnabled && SMS_ORDER_EVENTS.has(String(event.event_type))) {
+                const smsDecision = deliveryDecisions.get(`${uid}:SMS:${event.event_type}`) || {
+                  deliver: true,
+                  reason: 'OK',
+                  deliver_after: null,
+                };
+                if (!smsDecision.deliver) {
+                  await admin.from('notification_deliveries').upsert(
+                    {
+                      outbox_event_id: event.id,
+                      user_id: uid,
+                      channel: 'SMS',
+                      recipient_address: 'SUPPRESSED',
+                      provider: 'PREFERENCE_GUARD',
+                      status: 'SUPPRESSED',
+                      idempotency_key: `${event.id}:${uid}:SMS:SUPPRESSED`,
+                      error_code: smsDecision.reason,
+                      updated_at: new Date().toISOString(),
+                    },
+                    { onConflict: 'idempotency_key' },
+                  );
+                } else {
+                  await dispatchSmsForRecipient({
+                    admin,
+                    event,
+                    recipientUserId: uid,
+                    profile,
+                    userLocale,
+                    category: route.category,
+                    allowlist,
+                    appHost,
+                  });
+                }
               }
             }
 
@@ -258,5 +374,5 @@ Deno.serve(async (req: Request) => {
     // best-effort heartbeat
   }
 
-  return response(200, { success: true, workerId, claimed: totalClaimed, processed, failed, ignoredSmsSent });
+  return response(200, { success: true, workerId, claimed: totalClaimed, processed, failed, ignoredSmsSent, queuedPushSent });
 });

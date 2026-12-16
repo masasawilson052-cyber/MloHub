@@ -93,6 +93,7 @@ import { runP53OperationsZonesSuite } from './p53OperationsZones.test';
 import { runP54ModerationTrustSuite } from './p54ModerationTrust.test';
 import { runP55ScaleAuditAlertsSuite } from './p55ScaleAuditAlerts.test';
 import { runP61PushChannelsAndRoutingSuite } from './p61PushChannelsAndRouting.test';
+import { runP62SettingsRouteParitySuite } from './p62SettingsRouteParity.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
@@ -1016,6 +1017,11 @@ async function runMasterTestSuite() {
   const p61Res = await runP61PushChannelsAndRoutingSuite();
   passed += p61Res.passed;
   failed += p61Res.failed;
+
+  // Prompt P6-2: Notification Preferences, Quiet Hours & Marketing Consent
+  const p62Res = await runP62SettingsRouteParitySuite();
+  passed += p62Res.passed;
+  failed += p62Res.failed;
 
   // Final Results
   console.log('\n================================================================');

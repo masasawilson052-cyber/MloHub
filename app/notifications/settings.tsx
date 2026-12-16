@@ -23,7 +23,9 @@ import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
+import { QuietHoursCard } from '../../components/notifications/QuietHoursCard';
 import { translate } from '../../i18n/translate';
+import { ROUTE_CATEGORY_SETTINGS } from '../../utils/notificationSettingsMapping';
 
 export default function NotificationSettingsScreen() {
   const { colors } = useTheme();
@@ -44,7 +46,7 @@ export default function NotificationSettingsScreen() {
     }).catch(() => {});
   }, []);
 
-  const handleToggle = async (key: any, val: boolean) => {
+  const handleToggle = async (key: any, val: boolean | string) => {
     try {
       await updatePreference(key, val);
       setSavedToast(true);
@@ -143,47 +145,77 @@ export default function NotificationSettingsScreen() {
               thumbColor={colors.white}
             />
           </View>
+
+          <View style={[styles.settingRow, { borderBottomWidth: 0 }]}>
+            <View style={styles.settingTextWrap}>
+              <Text style={styles.settingLabel}>
+                {translate("notifications.settings.emailMessages", language)}
+              </Text>
+              <Text style={styles.settingSub}>
+                {translate("notifications.settings.receiveEmailAlerts", language)}
+              </Text>
+            </View>
+            <Switch
+              value={preferences.emailEnabled}
+              onValueChange={(val) => handleToggle('emailEnabled', val)}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+            />
+          </View>
         </View>
 
-        {/* SECTION 2: ORDER & DINING UPDATES */}
+        {/* SECTION 2: NOTIFICATION CATEGORIES (1:1 WITH _notification_route) */}
         <Text style={styles.sectionHeader}>
           {translate("notifications.settings.notificationCategories", language)}
         </Text>
         <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.paymentConfirmations", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.paymentReceiptsAndRefund", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.paymentNotifications}
-              onValueChange={(val) => handleToggle('paymentNotifications', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.reservationUpdates", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.tableBookingConfirmationsAnd", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.reservationUpdates}
-              onValueChange={(val) => handleToggle('reservationUpdates', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
+          {ROUTE_CATEGORY_SETTINGS.map((item, idx) => {
+            const isLast = idx === ROUTE_CATEGORY_SETTINGS.length - 1;
+            const prefKey = item.preferenceKey as keyof typeof preferences;
+            const currentVal = item.userCanMute ? Boolean(preferences[prefKey]) : true;
+            return (
+              <View key={item.category} style={[styles.settingRow, isLast && { borderBottomWidth: 0 }]}>
+                <View style={styles.settingTextWrap}>
+                  <View style={styles.labelRow}>
+                    <Text style={styles.settingLabel}>{translate(item.titleKey, language)}</Text>
+                    {!item.userCanMute && (
+                      <View style={styles.lockedBadge}>
+                        <Ionicons name="lock-closed" size={11} color={colors.textMuted} />
+                        <Text style={styles.lockedBadgeText}>
+                          {translate("notifications.settings.lockedBadge", language)}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.settingSub}>{translate(item.subtitleKey, language)}</Text>
+                  {item.storage === 'marketing_consents' && (
+                    <Text style={[styles.settingSub, { color: colors.textSecondary, marginTop: 4 }]}>
+                      {translate("notifications.settings.marketingConsentNote", language)}
+                    </Text>
+                  )}
+                </View>
+                <Switch
+                  value={currentVal}
+                  disabled={!item.userCanMute}
+                  onValueChange={(val) => handleToggle(prefKey, val)}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor={colors.white}
+                />
+              </View>
+            );
+          })}
         </View>
+
+        {/* SECTION 3: QUIET HOURS */}
+        <QuietHoursCard
+          language={language}
+          enabled={preferences.quietHoursEnabled}
+          start={preferences.quietHoursStart}
+          end={preferences.quietHoursEnd}
+          onToggleEnabled={(val) => handleToggle('quietHoursEnabled', val)}
+          onChangeStart={(val) => handleToggle('quietHoursStart', val)}
+          onChangeEnd={(val) => handleToggle('quietHoursEnd', val)}
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -287,6 +319,26 @@ function createStyles(colors: ThemeColors) {
       color: colors.textMuted,
       lineHeight: 16,
       marginTop: 2,
+    },
+    labelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      flexWrap: 'wrap',
+    },
+    lockedBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: Radii.sm,
+      backgroundColor: colors.surfaceInteractive,
+    },
+    lockedBadgeText: {
+      fontSize: Typography.caption.fontSize,
+      fontWeight: '600',
+      color: colors.textMuted,
     },
   });
 }

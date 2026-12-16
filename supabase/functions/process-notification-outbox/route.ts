@@ -5,6 +5,8 @@ export interface NotificationRoute {
   android_channel: string;
   url_template: string;
   user_can_mute: boolean;
+  always_deliver: boolean;
+  quiet_hours_apply: boolean;
 }
 
 export function buildTargetUrl(urlTemplate: string, payload: Record<string, unknown>): string {
@@ -29,6 +31,8 @@ export async function getRouteFromSql(
     android_channel: 'staff',
     url_template: '/notifications',
     user_can_mute: true,
+    always_deliver: false,
+    quiet_hours_apply: true,
   };
   cache.set(eventType, resolved);
   return resolved;

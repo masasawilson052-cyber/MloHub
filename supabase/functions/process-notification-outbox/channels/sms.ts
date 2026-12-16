@@ -41,18 +41,7 @@ export async function dispatchSmsForRecipient(params: {
       if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
         const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
         if (allowed) {
-          const isExempt = ['ORDER_REJECTED', 'ORDER_CANCELLED', 'KITCHEN_OFFLINE'].includes(event.event_type);
-          let smsAllowed = true;
-          if (!isExempt) {
-            const { data: smsPref } = await admin
-              .from('notification_preferences')
-              .select('enabled')
-              .eq('user_id', recipientUserId)
-              .eq('channel', 'SMS')
-              .eq('category', category)
-              .maybeSingle();
-            if (smsPref && smsPref.enabled === false) smsAllowed = false;
-          }
+          const smsAllowed = true;
 
           if (smsAllowed) {
             let smsText = '';

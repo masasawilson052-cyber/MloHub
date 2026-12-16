@@ -241,6 +241,40 @@ export const Customer360Modal: React.FC<Customer360ModalProps> = ({ visible, use
               </Card>
 
               <Card style={styles.card}>
+                <Text style={styles.sectionTitle}>{t('admin.three60.customer.notifications')}</Text>
+                {(data.notification_preferences || []).map((np) => (
+                  <View key={`${np.channel}:${np.category}`} style={styles.listItem}>
+                    <Text style={styles.itemTitle}>
+                      {np.channel} · {np.category}: {np.enabled ? 'ON' : 'OFF'}
+                      {np.quiet_hours_enabled ? ` · Quiet ${np.quiet_hours_start || ''}-${np.quiet_hours_end || ''}` : ''}
+                    </Text>
+                  </View>
+                ))}
+                {(data.marketing_consents || []).map((mc) => (
+                  <View key={`mc:${mc.channel}`} style={styles.listItem}>
+                    <Text style={styles.itemTitle}>
+                      {`${mc.channel} · ${mc.consented ? 'CONSENTED' : 'OFF'} (${mc.consent_policy_version})`}
+                    </Text>
+                  </View>
+                ))}
+                <Text style={[styles.sectionTitle, { marginTop: 10 }]}>
+                  {t('admin.three60.customer.deliveries')} ({(data.notification_deliveries || []).length})
+                </Text>
+                {(data.notification_deliveries || []).length === 0 ? (
+                  <Text style={styles.meta}>{t('admin.three60.customer.noDeliveries')}</Text>
+                ) : (
+                  (data.notification_deliveries || []).slice(0, 10).map((del) => (
+                    <View key={del.id} style={styles.listItem}>
+                      <Text style={styles.itemTitle}>
+                        {del.channel} · {del.status}{del.reason ? ` · ${del.reason}` : ''}
+                      </Text>
+                      <Text style={styles.meta}>{formatDateTime(del.created_at, language)}</Text>
+                    </View>
+                  ))
+                )}
+              </Card>
+
+              <Card style={styles.card}>
                 <Text style={styles.sectionTitle}>{t('admin.three60.notes.title')}</Text>
                 <Text style={styles.hint}>{t('admin.three60.notes.subtitle')}</Text>
                 <TextField

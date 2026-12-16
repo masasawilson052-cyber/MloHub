@@ -62,6 +62,30 @@ export interface Customer360Data {
     created_at: string;
     author_name: string;
   }>;
+  notification_preferences?: Array<{
+    channel: string;
+    category: string;
+    enabled: boolean;
+    quiet_hours_enabled: boolean;
+    quiet_hours_start: string | null;
+    quiet_hours_end: string | null;
+    quiet_hours_timezone: string | null;
+    updated_at: string;
+  }>;
+  marketing_consents?: Array<{
+    channel: string;
+    consented: boolean;
+    consent_policy_version: string;
+    consented_at: string | null;
+    withdrawn_at: string | null;
+  }>;
+  notification_deliveries?: Array<{
+    id: string;
+    channel: string;
+    status: string;
+    reason: string | null;
+    created_at: string;
+  }>;
 }
 
 export interface Restaurant360Data {
@@ -133,6 +157,30 @@ export interface Restaurant360Data {
     note: string;
     created_at: string;
     author_name: string;
+  }>;
+  notification_preferences?: Array<{
+    channel: string;
+    category: string;
+    enabled: boolean;
+    quiet_hours_enabled: boolean;
+    quiet_hours_start: string | null;
+    quiet_hours_end: string | null;
+    quiet_hours_timezone: string | null;
+    updated_at: string;
+  }>;
+  marketing_consents?: Array<{
+    channel: string;
+    consented: boolean;
+    consent_policy_version: string;
+    consented_at: string | null;
+    withdrawn_at: string | null;
+  }>;
+  notification_deliveries?: Array<{
+    id: string;
+    channel: string;
+    status: string;
+    reason: string | null;
+    created_at: string;
   }>;
 }
 
