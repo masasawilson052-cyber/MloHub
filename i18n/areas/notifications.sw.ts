@@ -37,4 +37,13 @@ export const NOTIFICATIONS_SW: Record<string, string> = {
   "notifications.notificationActionModa.leaveYourFeedbackOptional": "Toa maoni yako (hiari)...",
   "notifications.notificationActionModa.submitReview": "Wasilisha",
   "notifications.notification.viewDetails": "Tazama Zaidi",
+  "notifications.prompt.shiftTitle": "Washa Arifa za Maagizo Mapya",
+  "notifications.prompt.shiftBody": "Ruhusu arifa za simu ili jiko na wafanyakazi wapate kengele ya agizo jipya hata skrini ikiwa imefungwa.",
+  "notifications.prompt.paymentTitle": "Pata Taarifa za Oda Papo Hapo",
+  "notifications.prompt.paymentBody": "Ruhusu taarifa za moja kwa moja ili ujue chakula kinapoandaliwa na kinapofika mlangoni pako.",
+  "notifications.prompt.notNow": "Baadaye",
+  "notifications.prompt.enable": "Ruhusu Arifa",
+  "notifications.settings.permissionDeniedTitle": "Arifa za simu zimezimwa",
+  "notifications.settings.permissionDeniedBody": "Washa arifa katika mipangilio ya kifaa chako ili kupata taarifa za oda na jikoni.",
+  "notifications.settings.openSettings": "Fungua Mipangilio",
 };

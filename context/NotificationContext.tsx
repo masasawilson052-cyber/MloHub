@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { RealtimeEventEngine } from '../db/realtime/eventEngine';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { NotificationRepository } from '../repositories/notifications.repository';
@@ -374,6 +376,11 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   }, [refreshNotifications, refreshPreferences]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void Notifications.setBadgeCountAsync(unreadCount).catch(() => {});
+  }, [unreadCount]);
 
   const markAsRead = async (id: string) => {
     if (runtimeConfig.allowLocalDataFallbacks) {

@@ -1,6 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ScrollView,
   View,
@@ -9,7 +9,10 @@ import {
   TouchableOpacity,
   Switch,
   useWindowDimensions,
+  Platform,
+  Linking,
 } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +35,14 @@ export default function NotificationSettingsScreen() {
   const isLargeScreen = width > 768;
 
   const [savedToast, setSavedToast] = useState(false);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void Notifications.getPermissionsAsync().then(({ status }) => {
+      setPermissionDenied(status === 'denied');
+    }).catch(() => {});
+  }, []);
 
   const handleToggle = async (key: any, val: boolean) => {
     try {
@@ -76,6 +87,21 @@ export default function NotificationSettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {permissionDenied && (
+          <View style={[styles.toastBanner, { marginBottom: 12 }]}>
+            <Text style={styles.toastText}>
+              {translate('notifications.settings.permissionDeniedTitle', language)}
+            </Text>
+            <Text style={[styles.headerSub, { marginTop: 4, marginBottom: 8 }]}>
+              {translate('notifications.settings.permissionDeniedBody', language)}
+            </Text>
+            <TouchableOpacity onPress={() => void Linking.openSettings()}>
+              <Text style={[styles.toastText, { textDecorationLine: 'underline' }]}>
+                {translate('notifications.settings.openSettings', language)}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
         {/* SECTION 1: DELIVERY CHANNELS */}
         <Text style={styles.sectionHeader}>
           {translate("notifications.settings.notificationChannels", language)}

@@ -21,6 +21,7 @@ import { OrderRepository } from '../../repositories/orders.repository';
 import { executeOrderAgain } from '../../services/cart/reorderOrder';
 import { markRatingOrderHandled } from '../../services/reviews/ratingTags';
 import { useActiveOrders } from '../../hooks/useActiveOrders';
+import { setActiveOrderNumber, subscribeActiveOrderRefresh } from '../../utils/activeOrderScreen';
 
 import { OrderCard } from '../../components/orders/OrderCard';
 import { OrdersHubHeader } from '../../components/orders/OrdersHubHeader';
@@ -64,6 +65,11 @@ export default function OrdersScreen() {
 
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  useEffect(() => {
+    setActiveOrderNumber(selectedOrder?.orderNumber ?? null);
+    return () => setActiveOrderNumber(null);
+  }, [selectedOrder?.orderNumber]);
+  useEffect(() => subscribeActiveOrderRefresh(() => { void refreshOrders(); }), [refreshOrders]);
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   // Help & Cancel states

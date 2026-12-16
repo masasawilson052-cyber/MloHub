@@ -92,6 +92,7 @@ import { runP52SupportInboxSuite } from './p52SupportInbox.test';
 import { runP53OperationsZonesSuite } from './p53OperationsZones.test';
 import { runP54ModerationTrustSuite } from './p54ModerationTrust.test';
 import { runP55ScaleAuditAlertsSuite } from './p55ScaleAuditAlerts.test';
+import { runP61PushChannelsAndRoutingSuite } from './p61PushChannelsAndRouting.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
@@ -1010,6 +1011,11 @@ async function runMasterTestSuite() {
   const p55Res = runP55ScaleAuditAlertsSuite();
   passed += p55Res.passed;
   failed += p55Res.failed;
+
+  // Prompt P6-1: Push Registration, Channels, Routing & Sign-Out
+  const p61Res = await runP61PushChannelsAndRoutingSuite();
+  passed += p61Res.passed;
+  failed += p61Res.failed;
 
   // Final Results
   console.log('\n================================================================');

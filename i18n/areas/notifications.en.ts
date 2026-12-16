@@ -37,4 +37,13 @@ export const NOTIFICATIONS_EN: Record<string, string> = {
   "notifications.notificationActionModa.leaveYourFeedbackOptional": "Leave your feedback (optional)...",
   "notifications.notificationActionModa.submitReview": "Submit Review",
   "notifications.notification.viewDetails": "View Details",
+  "notifications.prompt.shiftTitle": "Enable New-Order Push Alerts",
+  "notifications.prompt.shiftBody": "Allow phone notifications so kitchen staff hear every new paid order even when the app is in the background.",
+  "notifications.prompt.paymentTitle": "Get Real-Time Order Alerts",
+  "notifications.prompt.paymentBody": "Allow notifications to know the exact moment your food is accepted, prepared, and arrives.",
+  "notifications.prompt.notNow": "Not Now",
+  "notifications.prompt.enable": "Enable Alerts",
+  "notifications.settings.permissionDeniedTitle": "Phone notifications are disabled",
+  "notifications.settings.permissionDeniedBody": "Enable notifications in your device settings to receive order and kitchen alerts.",
+  "notifications.settings.openSettings": "Open Settings",
 };

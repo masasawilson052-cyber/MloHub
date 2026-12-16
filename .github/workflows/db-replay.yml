@@ -161,6 +161,9 @@ jobs:
       - name: Run SQL test p60_notifications_worker.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p60_notifications_worker.sql
 
+      - name: Run SQL test p61_device_registration_and_signout.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p61_device_registration_and_signout.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

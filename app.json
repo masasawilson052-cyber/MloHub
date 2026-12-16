@@ -51,7 +51,13 @@
         }
       ],
       "expo-image",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "sounds": ["./assets/sounds/new-order-chime.wav"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

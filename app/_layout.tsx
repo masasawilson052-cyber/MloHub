@@ -45,11 +45,18 @@ function RootNavigationLayout() {
   useEffect(() => {
     PwaService.init();
     ClientErrorLogger.initGlobalHandlers();
+    void PushNotificationService.setupNotificationChannels();
     const cleanup = PushNotificationService.initNotificationListeners();
     return () => {
       cleanup?.();
     };
   }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && user?.id) {
+      void PushNotificationService.registerIfGrantedOnStartOrSignIn();
+    }
+  }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
