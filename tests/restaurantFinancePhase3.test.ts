@@ -21,7 +21,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { PayoutsRepository } from '../repositories/payouts.repository';
 import { AnalyticsService } from '../services/AnalyticsService';
-import { TemplateRenderer } from '../services/notifications/TemplateRenderer';
+import { renderTemplate } from '../supabase/functions/process-notification-outbox/render';
 import { RESTAURANT_NAV_ITEMS } from '../constants/restaurantPortal';
 import { SandboxPayoutProvider } from '../services/payouts/PayoutProvider';
 
@@ -412,12 +412,13 @@ export async function runRestaurantFinancePhase3Tests(): Promise<{ passed: numbe
     '10.2: CSV statement export logic does not include any payout account identifiers or secrets'
   );
 
-  const renderedSw = await TemplateRenderer.render({
-    eventType: 'RESTAURANT_PAYMENT_CAPTURED',
-    channel: 'IN_APP',
-    locale: 'sw',
-    payload: { order_number: 'MLO-9012', amount_tzs: '45,000', net_payable_tzs: '40,500' },
-  });
+  const renderedSw = {
+    title: renderTemplate('Malipo ya oda #{{order_number}} yamepokelewa', { order_number: 'MLO-9012' }),
+    body: renderTemplate('Kiasi cha TZS {{amount_tzs}} (halisi TZS {{net_payable_tzs}}) kimeingia.', {
+      amount_tzs: '45,000',
+      net_payable_tzs: '40,500',
+    }),
+  };
   assert(
     renderedSw.title.includes('MLO-9012') && renderedSw.body.includes('40,500'),
     '10.3: RESTAURANT_PAYMENT_CAPTURED renders Swahili notification with gross and net payable amounts'

@@ -47,7 +47,7 @@ export function runP53OperationsZonesSuite(): { passed: number; failed: number }
 
   // 4. process-notification-outbox treats KITCHEN_OFFLINE as SMS-eligible without requiring an order
   const outboxProc = fs.readFileSync(
-    path.join(process.cwd(), 'supabase', 'functions', 'process-notification-outbox', 'index.ts'),
+    path.join(process.cwd(), 'supabase', 'functions', 'process-notification-outbox', 'channels', 'sms.ts'),
     'utf8'
   );
   assert(outboxProc.includes("'KITCHEN_OFFLINE'"), 'process-notification-outbox includes KITCHEN_OFFLINE in SMS_ORDER_EVENTS');
