@@ -16,13 +16,19 @@ export async function dispatchExpoPushForRecipient(params: {
   channelId: string;
   targetUrl: string;
   expoAccessToken?: string | null;
+  preloadedTokens?: Array<{ id: string; expo_token: string; platform: string }>;
+  sound?: string;
 }): Promise<number> {
-  const { admin, event, userId, title, body, channelId, targetUrl, expoAccessToken } = params;
-  const { data: pushTokens } = await admin
-    .from('push_tokens')
-    .select('id, expo_token, platform')
-    .eq('user_id', userId)
-    .is('revoked_at', null);
+  const { admin, event, userId, title, body, channelId, targetUrl, expoAccessToken, preloadedTokens, sound } = params;
+  const pushTokens = preloadedTokens !== undefined
+    ? preloadedTokens
+    : (
+        await admin
+          .from('push_tokens')
+          .select('id, expo_token, platform')
+          .eq('user_id', userId)
+          .is('revoked_at', null)
+      ).data;
 
   if (!pushTokens || pushTokens.length === 0) return 0;
 
@@ -52,7 +58,7 @@ export async function dispatchExpoPushForRecipient(params: {
       url: targetUrl,
     },
     channelId,
-    sound: 'default',
+    sound: sound || 'default',
     priority: ['CRITICAL', 'HIGH'].includes(String(event.priority)) ? 'high' : 'default',
   }));
 
