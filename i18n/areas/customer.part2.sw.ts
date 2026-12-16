@@ -13,6 +13,8 @@ export const CUSTOMER_PART2_SW: Record<string, string> = {
   "customer.googleMap.menu": "Menyu ›",
   "customer.language.chooseLanguage": "Chagua Lugha",
   "customer.language.selectYourPreferredLanguage": "Badili lugha ya mfumo mzima wa MloHub",
+  "customer.language.swahiliTimeTitle": "Saa za Kiswahili",
+  "customer.language.swahiliTimeDesc": "Onyesha saa ya Kiswahili pamoja na saa 24, mfano 13:40 (saa 7:40 mchana)",
   "customer.location.selectDeliveryLocation": "Chagua Eneo Lako",
   "customer.location.discoverRealOpenRestaurants": "Gundua migahawa halisi iliyo wazi na huduma za uwasilishaji",
   "customer.location.useCurrentDeviceLocation": "Tumia Mahali Nilipo Sasa",

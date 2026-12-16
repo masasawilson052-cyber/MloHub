@@ -13,9 +13,11 @@ import { PHONE_AUTH_SW } from '../i18n/phoneAuth.sw';
 import { ORDERS_P16_EN, OrdersP16Translations } from '../i18n/ordersP16.en';
 import { ORDERS_P16_SW } from '../i18n/ordersP16.sw';
 import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW, setActiveLanguage } from '../i18n/translate';
+import { setSwahiliTimeEnabled as applySwahiliTimeGlobal } from '../utils/eatTime';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 const LANGUAGE_STORAGE_KEY = 'mlohub_language';
+const SWAHILI_TIME_STORAGE_KEY = 'mlohub_swahili_time';
 
 export type SignupTranslations = Record<keyof typeof SIGNUP_EN, string>;
 export type Language = 'en' | 'sw';
@@ -1657,6 +1659,8 @@ export interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
+  swahiliTimeEnabled: boolean;
+  setSwahiliTimeEnabled: (enabled: boolean) => void;
   t: (key: keyof Translations | (string & {}), params?: Record<string, string | number>) => string;
   getTrustBadgeLabel: (code?: DishTrustBadgeCode | string | null) => string;
   getTrustBadgeExplanation: (code?: DishTrustBadgeCode | string | null) => string;
@@ -1704,6 +1708,36 @@ async function persistLanguageToProfile(lang: Language): Promise<void> {
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => readStoredLanguageSync() ?? 'en');
+  const [swahiliTimeEnabled, setSwahiliTimeState] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const saved = window.localStorage.getItem(SWAHILI_TIME_STORAGE_KEY) === 'true';
+        applySwahiliTimeGlobal(saved);
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  });
+
+  const setSwahiliTimeEnabled = useCallback((enabled: boolean) => {
+    const next = Boolean(enabled);
+    applySwahiliTimeGlobal(next);
+    setSwahiliTimeState(next);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(SWAHILI_TIME_STORAGE_KEY, next ? 'true' : 'false');
+      }
+    } catch {
+      // ignore
+    }
+    if (typeof navigator !== 'undefined' && navigator.product === 'ReactNative') {
+      void import('@react-native-async-storage/async-storage')
+        .then((m) => m.default.setItem(SWAHILI_TIME_STORAGE_KEY, next ? 'true' : 'false'))
+        .catch(() => {});
+    }
+  }, []);
 
   // Hydrate persisted language on native or from authenticated profile
   useEffect(() => {
@@ -1715,6 +1749,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
           const saved = await mod.default.getItem(LANGUAGE_STORAGE_KEY);
           if (active && (saved === 'en' || saved === 'sw')) {
             setLanguageState(saved);
+          }
+          const savedSwTime = await mod.default.getItem(SWAHILI_TIME_STORAGE_KEY);
+          if (active && savedSwTime != null) {
+            const enabled = savedSwTime === 'true';
+            applySwahiliTimeGlobal(enabled);
+            setSwahiliTimeState(enabled);
           }
         } catch {
           // ignore
@@ -1829,6 +1869,8 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         language,
         setLanguage,
         toggleLanguage,
+        swahiliTimeEnabled,
+        setSwahiliTimeEnabled,
         t,
         getTrustBadgeLabel: boundGetTrustBadgeLabel,
         getTrustBadgeExplanation: boundGetTrustBadgeExplanation,

@@ -94,6 +94,7 @@ import { runP54ModerationTrustSuite } from './p54ModerationTrust.test';
 import { runP55ScaleAuditAlertsSuite } from './p55ScaleAuditAlerts.test';
 import { runP61PushChannelsAndRoutingSuite } from './p61PushChannelsAndRouting.test';
 import { runP62SettingsRouteParitySuite } from './p62SettingsRouteParity.test';
+import { runP63EatTimeAndClockSuite } from './p63EatTimeAndClock.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
@@ -1022,6 +1023,11 @@ async function runMasterTestSuite() {
   const p62Res = await runP62SettingsRouteParitySuite();
   passed += p62Res.passed;
   failed += p62Res.failed;
+
+  // Prompt P6-3: EAT Timezone, Server Clock & Swahili Time
+  const p63Res = await runP63EatTimeAndClockSuite();
+  passed += p63Res.passed;
+  failed += p63Res.failed;
 
   // Final Results
   console.log('\n================================================================');

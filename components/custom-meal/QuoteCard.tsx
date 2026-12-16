@@ -11,6 +11,7 @@ import { Badge } from '../ui/Badge';
 import { RestaurantQuote } from '../../types/domain';
 import { formatTzs } from '../../utils/formatters';
 import { translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 
 export interface QuoteCardProps {
   quote: RestaurantQuote;
@@ -29,7 +30,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
 
   const isAccepted = quote.status === 'ACCEPTED';
   const isSuperseded = quote.status === 'SUPERSEDED';
-  const isExpiredByTime = Boolean(quote.validUntil && new Date(quote.validUntil).getTime() < Date.now());
+  const isExpiredByTime = Boolean(quote.validUntil && new Date(quote.validUntil).getTime() < serverNow());
   const isExpired = quote.status === 'EXPIRED' || isExpiredByTime;
 
   const subtotalVal = quote.subtotalTzs || quote.quotedPriceTzs || 0;

@@ -12,6 +12,7 @@ import { AnalyticsLowerSections } from './analytics/AnalyticsLowerSections';
 import { ServerAnalyticsPanel } from './analytics/ServerAnalyticsSection';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { formatNumber } from '../../utils/format';
+import { addEatDays, serverNow, startOfEatDay } from '../../utils/eatTime';
 export type AnalyticsDatePreset = 'TODAY' | '7_DAYS' | '30_DAYS' | 'CUSTOM';
 export interface DiscoveryAnalyticsData {
   menuFreshnessPercentage: number;
@@ -67,17 +68,17 @@ export const AnalyticsPanel: React.FC<AnalyticsPanelProps> = ({
   const [customTo, setCustomTo] = useState('');
 
   const { fromDate, toDate } = useMemo(() => {
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const now = new Date(serverNow());
+    const todayStart = startOfEatDay(now);
     if (datePreset === 'TODAY') {
       return { fromDate: todayStart.toISOString(), toDate: now.toISOString() };
     }
     if (datePreset === '7_DAYS') {
-      const from = new Date(todayStart.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const from = addEatDays(todayStart, -7);
       return { fromDate: from.toISOString(), toDate: now.toISOString() };
     }
     if (datePreset === '30_DAYS') {
-      const from = new Date(todayStart.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const from = addEatDays(todayStart, -30);
       return { fromDate: from.toISOString(), toDate: now.toISOString() };
     }
     return {

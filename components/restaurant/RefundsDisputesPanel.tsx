@@ -28,6 +28,7 @@ import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DisputeEvidenceModal } from './earnings/DisputeEvidenceModal';
 import { translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 
 export interface RefundsDisputesPanelProps {
   refunds: RefundRequest[];
@@ -265,7 +266,7 @@ export const RefundsDisputesPanel: React.FC<RefundsDisputesPanelProps> = ({
             disputes.map((disp) => {
               const disputedAmt = Number(disp.disputedAmountTzs || 0);
               const deadlineDate = disp.evidenceDeadlineAt ? new Date(disp.evidenceDeadlineAt) : null;
-              const isOverdue = deadlineDate ? deadlineDate.getTime() < Date.now() : false;
+              const isOverdue = deadlineDate ? deadlineDate.getTime() < serverNow() : false;
 
               return (
                 <View key={disp.id} style={styles.card}>

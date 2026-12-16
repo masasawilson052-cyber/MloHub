@@ -15,6 +15,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Header } from '../../components/Header';
+import { serverNow } from '../../utils/eatTime';
 import { HomeSearchAndModeBar } from '../../components/discovery/HomeSearchAndModeBar';
 import { CategoryGrid } from '../../components/discovery/CategoryGrid';
 import { NewNearYouRow } from '../../components/discovery/NewNearYouRow';
@@ -161,7 +162,7 @@ export default function HomeScreen() {
 
   const activeCachedAt = isCustomQuery ? filteredFeed.cachedAt : homeFeed.cachedAt;
   const activeShowingCached = isCustomQuery ? filteredFeed.isShowingCached : homeFeed.isShowingCached;
-  const cachedMinutes = activeCachedAt ? Math.max(1, Math.round((Date.now() - activeCachedAt) / 60000)) : null;
+  const cachedMinutes = activeCachedAt ? Math.max(1, Math.round((serverNow() - activeCachedAt) / 60000)) : null;
   const cachedLabel =
     cachedMinutes != null
       ? cachedMinutes < 60

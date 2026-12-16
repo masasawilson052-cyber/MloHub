@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { formatTzs } from '../utils/format';
 import {
   MloHubDB,
   MloHubDatabaseSchema,
@@ -133,7 +134,7 @@ function mapDomainRestaurantToEntity(r: Restaurant): RestaurantEntity {
     rating: r.rating ?? 0,
     reviews: r.reviewsCount || 0,
     reviewsCount: r.reviewsCount || 0,
-    price: r.minPriceTzs ? `TZS ${r.minPriceTzs.toLocaleString()}` : '',
+    price: r.minPriceTzs ? formatTzs(r.minPriceTzs) : '',
     minPrice: r.minPriceTzs || 0,
     maxPrice: r.maxPriceTzs || 0,
     minPriceTzs: r.minPriceTzs || 0,

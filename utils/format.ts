@@ -3,6 +3,8 @@
  * Pure TypeScript (Node/tsx-safe). All dates/times use Africa/Dar_es_Salaam (EAT, UTC+3).
  */
 
+import { formatSwahiliClock, isSwahiliTimeEnabled, serverNow } from './eatTime';
+
 export type FormatLang = 'en' | 'sw';
 
 const EAT_OFFSET_MS = 3 * 60 * 60 * 1000;
@@ -41,6 +43,8 @@ export function formatMoney(amountTzs: number | null | undefined): string {
   return `TZS ${formatNumber(amountTzs)}`.replace('TZS -', '-TZS ');
 }
 
+export const formatTzs = formatMoney;
+
 /**
  * Formats a distance in meters as "850 m" or "4.2 km".
  */
@@ -69,12 +73,18 @@ export function formatTimeWindow(
  */
 export function formatTimeOnly(
   input: string | Date | number | null | undefined,
-  _lang?: FormatLang
+  lang?: FormatLang
 ): string {
   if (input == null) return '';
   const eat = toEatDate(input);
   if (!eat) return '';
-  return `${pad2(eat.getUTCHours())}:${pad2(eat.getUTCMinutes())}`;
+  const h = eat.getUTCHours();
+  const m = eat.getUTCMinutes();
+  const base = `${pad2(h)}:${pad2(m)}`;
+  if (lang === 'sw' && isSwahiliTimeEnabled()) {
+    return `${base} (${formatSwahiliClock(h, m)})`;
+  }
+  return base;
 }
 
 /**
@@ -86,14 +96,14 @@ export function formatTimeOnly(
 export function formatDateTime(
   input: string | Date | number | null | undefined,
   lang: FormatLang = 'en',
-  nowInput: Date = new Date()
+  nowInput: Date = new Date(serverNow())
 ): string {
   if (input == null) return '';
   const eat = toEatDate(input);
   const eatNow = toEatDate(nowInput);
   if (!eat || !eatNow) return '';
 
-  const timeStr = `${pad2(eat.getUTCHours())}:${pad2(eat.getUTCMinutes())}`;
+  const timeStr = formatTimeOnly(input, lang);
   const dayKey = Date.UTC(eat.getUTCFullYear(), eat.getUTCMonth(), eat.getUTCDate());
   const todayKey = Date.UTC(eatNow.getUTCFullYear(), eatNow.getUTCMonth(), eatNow.getUTCDate());
   const diffDays = Math.round((todayKey - dayKey) / 86400000);
@@ -159,7 +169,7 @@ export function formatWeekdayMonth(
 export function formatRelativeTime(
   input: string | Date | number | null | undefined,
   lang: FormatLang = 'en',
-  nowInput: Date = new Date()
+  nowInput: Date = new Date(serverNow())
 ): string {
   if (input == null) return '';
   const d = input instanceof Date ? input : new Date(input);

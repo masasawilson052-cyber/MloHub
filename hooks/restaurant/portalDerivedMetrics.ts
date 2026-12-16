@@ -15,6 +15,7 @@ import {
   DiscoveryAnalyticsData,
 } from '../../components/restaurant';
 import { translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 
 export function mapDomainRestaurantToEntity(rest: any): RestaurantEntity {
   return {
@@ -90,7 +91,7 @@ export function buildPortalAlerts(params: {
     });
   }
 
-  const nowMs = Date.now();
+  const nowMs = serverNow();
   const lateKitchenOrders = domainOrders.filter((o) => {
     if (o.status !== 'ACCEPTED' && o.status !== 'PREPARING') return false;
     const createdMs = new Date(o.createdAt).getTime();
@@ -127,7 +128,7 @@ export function buildPortalAlerts(params: {
 
   const itemsNeedingVerification = menuItems.filter((item) => {
     const updatedMs = new Date(item.updatedAt).getTime();
-    return (Date.now() - updatedMs) / (1000 * 60 * 60 * 24) > 7;
+    return (serverNow() - updatedMs) / (1000 * 60 * 60 * 24) > 7;
   });
   if (itemsNeedingVerification.length > 0) {
     list.push({
@@ -180,7 +181,7 @@ export function buildDashboardMetrics(params: {
   const cookingCount = domainOrders.filter((o) => o.status === 'PREPARING').length;
   const unavailableCount = menuItems.filter((m) => !m.isAvailable).length;
   const needingVerifyCount = menuItems.filter(
-    (item) => (Date.now() - new Date(item.updatedAt).getTime()) / (1000 * 60 * 60 * 24) > 7
+    (item) => (serverNow() - new Date(item.updatedAt).getTime()) / (1000 * 60 * 60 * 24) > 7
   ).length;
   const todayDateStr = now.toISOString().split('T')[0];
   const reservationsToday = reservations.filter(
@@ -241,7 +242,7 @@ export function buildDiscoveryAnalytics(menuItems: MenuItem[], domainOrders: Ord
   const verifiedRatio =
     menuItems.length > 0
       ? Math.round(
-          (menuItems.filter((m) => (Date.now() - new Date(m.updatedAt).getTime()) / (1000 * 60 * 60 * 24) <= 7)
+          (menuItems.filter((m) => (serverNow() - new Date(m.updatedAt).getTime()) / (1000 * 60 * 60 * 24) <= 7)
             .length /
             menuItems.length) *
             100

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Alert } from 'react-native';
+import { formatTzs } from '../utils/format';
 import { OrderService, OrderQuote } from '../services/OrderService';
 import { RealtimeService } from '../services/RealtimeService';
 import { useFeeRules } from '../hooks/useFeeRules';
@@ -174,7 +175,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
               hasChanges = true;
               Alert.alert(
                 'Price Updated',
-                `The price for "${item.dishName}" has updated from TZS ${item.priceTzs.toLocaleString()} to TZS ${payload.priceTzs.toLocaleString()}.`
+                `The price for "${item.dishName}" has updated from ${formatTzs(item.priceTzs)} to ${formatTzs(payload.priceTzs)}.`
               );
             }
             if (payload.isAvailable === false || payload.stockQuantity === 0) {

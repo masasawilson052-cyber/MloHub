@@ -11,6 +11,7 @@ import { RestaurantRole } from '../../types/auth';
 import { kitchenBoardStyles as styles } from './kitchen/kitchenBoardStyles';
 import { printKitchenTicket, getAutoPrintEnabled, setAutoPrintEnabled } from './kitchen/KitchenTicketPrinter';
 import { translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 
 export { KitchenTimerCategory, getKitchenTimerCategory, isKitchenOrderLate };
 
@@ -54,7 +55,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   const isTablet = width >= 1024;
   const isSw = language === 'sw';
 
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  const [currentTime, setCurrentTime] = useState(() => serverNow());
   const [activeMobileCol, setActiveMobileCol] = useState<KitchenColumnKey>('NEW');
   const [rejectingOrder, setRejectingOrder] = useState<Order | null>(null);
   const [busyUpdating, setBusyUpdating] = useState(false);
@@ -66,7 +67,7 @@ export const KitchenBoard: React.FC<KitchenBoardProps> = ({
   const hydratedRef = useRef(false);
 
   useEffect(() => {
-    const id = setInterval(() => setCurrentTime(Date.now()), 1000);
+    const id = setInterval(() => setCurrentTime(serverNow()), 1000);
     return () => clearInterval(id);
   }, []);
 

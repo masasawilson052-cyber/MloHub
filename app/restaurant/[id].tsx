@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../context/LanguageContext';
+import { serverNow } from '../../utils/eatTime';
 import { useMloHubDB } from '../../context/DbContext';
 import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
@@ -208,7 +209,7 @@ export default function RestaurantDetailScreen() {
       : Math.max(insets.bottom, Spacing.md) + Spacing.xl;
 
   const cachedMinutes = pageQuery.cachedAt
-    ? Math.max(1, Math.round((Date.now() - pageQuery.cachedAt) / 60000))
+    ? Math.max(1, Math.round((serverNow() - pageQuery.cachedAt) / 60000))
     : null;
   const cachedLabel =
     cachedMinutes != null

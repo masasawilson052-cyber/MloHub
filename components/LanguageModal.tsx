@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React from 'react';
-import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Language } from '../context/LanguageContext';
+import { Modal, View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
+import { Language, useLanguage } from '../context/LanguageContext';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 
 import { useTheme } from '../context/ThemeContext';
@@ -25,6 +25,7 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const { swahiliTimeEnabled, setSwahiliTimeEnabled } = useLanguage();
   const options: { id: Language; label: string; subLabel: string; code: string }[] = [
     { id: 'en', label: 'English', subLabel: 'Default International', code: 'EN' },
     { id: 'sw', label: 'Kiswahili', subLabel: 'Lugha ya Taifa (Tanzania)', code: 'SW' },
@@ -77,6 +78,25 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
               );
             })}
           </View>
+
+          {currentLanguage === 'sw' && (
+            <View style={styles.swahiliTimeRow}>
+              <View style={{ flex: 1, marginRight: Spacing.sm }}>
+                <Text style={styles.swahiliTimeTitle}>
+                  {translate('customer.language.swahiliTimeTitle', currentLanguage)}
+                </Text>
+                <Text style={styles.swahiliTimeSub}>
+                  {translate('customer.language.swahiliTimeDesc', currentLanguage)}
+                </Text>
+              </View>
+              <Switch
+                value={swahiliTimeEnabled}
+                onValueChange={setSwahiliTimeEnabled}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor={colors.white}
+              />
+            </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -170,5 +190,24 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.onPrimary,
     fontWeight: '900',
     fontSize: Typography.body.fontSize,
+  },
+  swahiliTimeRow: {
+    marginTop: Spacing.md,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  swahiliTimeTitle: {
+    fontSize: Typography.bodySmall.fontSize,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  swahiliTimeSub: {
+    fontSize: Typography.caption.fontSize,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
 });

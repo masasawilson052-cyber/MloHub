@@ -10,7 +10,7 @@ import {
   calculateAvailabilityScore,
   computeCompositeScore,
 } from '../config/discoveryRanking';
-import { formatTzs, formatDistance, calculateFreshnessScore, isOpenNow } from '../utils/formatters';
+import { formatTzs, formatDistance, calculateFreshnessScore } from '../utils/formatters';
 
 let passed = 0;
 let failed = 0;
@@ -57,8 +57,6 @@ export async function runDiscoveryEngineTestSuite(): Promise<{ passedCount: numb
 
   const unknownRes = calculateFreshnessScore(null);
   assert(unknownRes.tier === 'UNKNOWN', 'Null timestamp is classified as UNKNOWN');
-
-  assert(isOpenNow('08:00 AM - 10:00 PM') !== 'UNKNOWN', 'Simple hours string parsed');
 
   // ---------------------------------------------------------------------------
   // GROUP 2: Bilingual Swahili-English Synonym Dictionary

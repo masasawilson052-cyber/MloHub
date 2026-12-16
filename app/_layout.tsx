@@ -6,7 +6,7 @@ import { MLOHUB_FONT_ASSETS } from '../lib/loadFonts';
 import { FontFamilies } from '../theme/fonts';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DbProvider, useMloHubDB } from '../context/DbContext';
 import { AuthProvider, useAuth } from '../context/AuthContext';
@@ -25,6 +25,8 @@ import { getAppPlatformVariant } from '../lib/appVariant';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { syncServerClock } from '../utils/eatTime';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
@@ -47,8 +49,22 @@ function RootNavigationLayout() {
     ClientErrorLogger.initGlobalHandlers();
     void PushNotificationService.setupNotificationChannels();
     const cleanup = PushNotificationService.initNotificationListeners();
+
+    const refreshClock = () => {
+      if (!isSupabaseConfigured() || !supabase) return;
+      void syncServerClock(async () => {
+        const { data } = await supabase.rpc('get_server_time');
+        return typeof data === 'string' ? data : null;
+      }).catch(() => {});
+    };
+    refreshClock();
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshClock();
+    });
+
     return () => {
       cleanup?.();
+      appStateSub.remove();
     };
   }, []);
 

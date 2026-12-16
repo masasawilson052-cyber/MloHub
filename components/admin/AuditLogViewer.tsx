@@ -1,6 +1,7 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import { formatDateTime } from '../../utils/format';
+import { addEatDays, serverNow, startOfEatDay } from '../../utils/eatTime';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -58,14 +59,14 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
 
   const getDateBounds = (filter: DateFilterType) => {
     if (filter === 'ALL') return { from: undefined, to: undefined };
-    const now = new Date();
-    const fromDate = new Date();
+    const now = new Date(serverNow());
+    let fromDate = now;
     if (filter === 'TODAY') {
-      fromDate.setHours(0, 0, 0, 0);
+      fromDate = startOfEatDay(now);
     } else if (filter === '7_DAYS') {
-      fromDate.setDate(now.getDate() - 7);
+      fromDate = addEatDays(now, -7);
     } else if (filter === '30_DAYS') {
-      fromDate.setDate(now.getDate() - 30);
+      fromDate = addEatDays(now, -30);
     }
     return { from: fromDate.toISOString(), to: now.toISOString() };
   };

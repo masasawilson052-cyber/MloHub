@@ -15,6 +15,7 @@ import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.
 import { SupportContactInfo } from '../../types/platformSwitches';
 import { SupportTicketModal } from '../common/SupportTicketModal';
 import { translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 
 export interface ArrivalCardProps {
   order: Order;
@@ -83,7 +84,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
   const targetIso = order.promisedAt || order.estimatedReadyAt;
   const timeFormatted = formatDarTime(targetIso);
 
-  const nowMs = Date.now();
+  const nowMs = serverNow();
   const targetMs = targetIso ? new Date(targetIso).getTime() : 0;
   const diffMinutes = targetMs > 0 ? Math.round((targetMs - nowMs) / 60000) : 0;
 

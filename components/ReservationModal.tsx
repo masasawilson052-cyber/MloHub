@@ -5,6 +5,7 @@ import { pickLocalized } from '../i18n/translate';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import { formatTimeOnly, formatMoney, formatNumber, formatWeekdayMonth } from '../utils/format';
+import { addEatDays, eatDateStr, eatDayOfMonth, serverNow } from '../utils/eatTime';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Modal,
@@ -55,13 +56,12 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
 
   const next14Days = useMemo(() => {
     const days: { iso: string; label: string; weekday: string; dayNum: number; month: string }[] = [];
-    const today = new Date();
+    const today = new Date(serverNow());
     for (let i = 0; i < 14; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() + i);
-      const iso = d.toISOString().split('T')[0];
+      const d = addEatDays(today, i);
+      const iso = eatDateStr(d);
       const { weekday, month } = formatWeekdayMonth(d, language);
-      const dayNum = d.getDate();
+      const dayNum = eatDayOfMonth(d);
       let label = `${weekday} ${dayNum} ${month}`;
       if (i === 0) label = translate("customer.reservation.today", language, { v0: dayNum });
       else if (i === 1) label = translate("customer.reservation.tomorrow", language, { v0: dayNum });
@@ -127,9 +127,8 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
   if (!restaurant) return null;
 
   const handleDateSelect = (offsetDays: number, label: string) => {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    setDateStr(d.toISOString().split('T')[0]);
+    const d = addEatDays(serverNow(), offsetDays);
+    setDateStr(eatDateStr(d));
     setDateLabel(label);
   };
 

@@ -17,6 +17,7 @@ import { Typography } from '../../../theme/typography';
 import { translate } from '../../../i18n/translate';
 import { CommissionInvoicesCard } from './CommissionInvoicesCard';
 import { formatDateOnly as formatDate, formatMoney as formatTzs } from '../../../utils/format';
+import { addEatDays, endOfEatMonth, serverNow, startOfEatMonth } from '../../../utils/eatTime';
 import {
   RestaurantBalanceRepository,
   RestaurantStatementPage,
@@ -36,18 +37,20 @@ interface Props {
 }
 
 function getRangeBounds(range: StatementRange): { fromIso: string; toIso: string } {
-  const now = new Date();
+  const now = new Date(serverNow());
   if (range === 'THIS_MONTH') {
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const start = startOfEatMonth(now);
     return { fromIso: start.toISOString(), toIso: now.toISOString() };
   }
   if (range === 'LAST_MONTH') {
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+    const thisMonthStart = startOfEatMonth(now);
+    const prevMonthRef = new Date(thisMonthStart.getTime() - 1000);
+    const start = startOfEatMonth(prevMonthRef);
+    const end = endOfEatMonth(prevMonthRef);
     return { fromIso: start.toISOString(), toIso: end.toISOString() };
   }
   const days = range === '30_DAYS' ? 30 : 90;
-  const start = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  const start = addEatDays(now, -days);
   return { fromIso: start.toISOString(), toIso: now.toISOString() };
 }
 

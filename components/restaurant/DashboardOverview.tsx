@@ -16,6 +16,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { createStyles } from './overview/dashboardStyles';
 import { translate } from '../../i18n/translate';
+import { eatHour, serverNow } from '../../utils/eatTime';
 
 export interface DashboardMetrics {
   ordersTodayCount?: number;
@@ -66,7 +67,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const styles = useThemedStyles(createStyles);
 
   const getGreeting = () => {
-    const hour = new Date().getHours();
+    const hour = eatHour(serverNow());
     if (hour < 12) return translate("restaurant.dashboardOver.goodMorning", language);
     if (hour < 17) return translate("restaurant.dashboardOver.goodAfternoon", language);
     return translate("restaurant.dashboardOver.goodEvening", language);

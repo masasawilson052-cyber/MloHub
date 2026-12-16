@@ -23,6 +23,7 @@ import { EarningsTransactionsTab } from './earnings/EarningsTransactionsTab';
 import { EarningsSettlementsTab } from './earnings/EarningsSettlementsTab';
 import { EarningsPayoutsTab } from './earnings/EarningsPayoutsTab';
 import { EarningsModals } from './earnings/EarningsModals';
+import { addEatDays, serverNow, startOfEatDay } from '../../utils/eatTime';
 import { RestaurantStatementPanel } from './earnings/RestaurantStatementPanel';
 import { translate } from '../../i18n/translate';
 
@@ -117,16 +118,16 @@ export const EarningsOverview: React.FC<EarningsOverviewProps> = ({
   const handleDateFilterSelect = (preset: DateFilterPreset) => {
     setDateFilter(preset);
     if (onDateFilterChange) {
-      const now = new Date();
+      const now = new Date(serverNow());
       let fromDate: Date;
       if (preset === 'TODAY') {
-        fromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        fromDate = startOfEatDay(now);
       } else if (preset === '7_DAYS') {
-        fromDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        fromDate = addEatDays(now, -7);
       } else if (preset === '30_DAYS') {
-        fromDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        fromDate = addEatDays(now, -30);
       } else {
-        fromDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+        fromDate = addEatDays(now, -90);
       }
       onDateFilterChange(preset, fromDate.toISOString(), now.toISOString());
     }

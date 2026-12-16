@@ -13,6 +13,8 @@ export const CUSTOMER_PART2_EN: Record<string, string> = {
   "customer.googleMap.menu": "Menu ›",
   "customer.language.chooseLanguage": "Choose Language",
   "customer.language.selectYourPreferredLanguage": "Select your preferred language for MloHub",
+  "customer.language.swahiliTimeTitle": "Swahili clock format",
+  "customer.language.swahiliTimeDesc": "Show Swahili time alongside 24-hour time, e.g. 13:40 (saa 7:40 mchana)",
   "customer.location.selectDeliveryLocation": "Select Delivery Location",
   "customer.location.discoverRealOpenRestaurants": "Discover real open restaurants and delivery services",
   "customer.location.useCurrentDeviceLocation": "Use Current Device Location",
