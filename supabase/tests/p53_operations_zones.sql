@@ -86,10 +86,10 @@ BEGIN
             roles = EXCLUDED.roles,
             status = 'ACTIVE';
 
-        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, launched_at)
+        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at)
         VALUES
-            (v_rest_a, 'P53 Sinza Grill', 'p53-sinza', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, TRUE, now() - INTERVAL '30 days'),
-            (v_rest_b, 'P53 Miko Cafe',   'p53-miko',  'Swahili', 'Mikocheni', v_owner, TRUE, TRUE, TRUE, TRUE, now() - INTERVAL '30 days')
+            (v_rest_a, 'P53 Sinza Grill', 'p53-sinza', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '30 days'),
+            (v_rest_b, 'P53 Miko Cafe',   'p53-miko',  'Swahili', 'Mikocheni', v_owner, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '30 days')
         ON CONFLICT (id) DO NOTHING;
 
         -- Sinza (-6.7790, 39.2250), Mikocheni (-6.7620, 39.2580) ~4 km apart
@@ -154,8 +154,20 @@ BEGIN
         IF v_cnt <> 0 THEN RAISE EXCEPTION 'PAUSED branch_b must not trigger offline alert'; END IF;
 
         SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox
-        WHERE idempotency_key LIKE 'kitchen_offline_sms:' || v_branch_a::TEXT || ':%';
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 owner SMS outbox row, got %', v_cnt; END IF;
+        WHERE idempotency_key LIKE 'kitchen_offline_sms:' || v_branch_a::TEXT || ':%'
+          AND event_type = 'KITCHEN_OFFLINE'::public.notification_event_type_enum;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 KITCHEN_OFFLINE owner SMS outbox row, got %', v_cnt; END IF;
+
+        -- Verify resolve_event_recipients returns owner for KITCHEN_OFFLINE
+        SELECT COUNT(*) INTO v_cnt
+        FROM public.resolve_event_recipients(
+            p_event_type => 'KITCHEN_OFFLINE',
+            p_aggregate_type => 'BRANCH',
+            p_aggregate_id => v_branch_a::TEXT,
+            p_payload => jsonb_build_object('restaurant_id', v_rest_a)
+        )
+        WHERE recipient_user_id = v_owner AND recipient_role = 'OWNER';
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'resolve_event_recipients did not return OWNER for KITCHEN_OFFLINE'; END IF;
 
         -- Second run within 30 min: dedupes alert, staff notification, and owner SMS
         SET LOCAL ROLE service_role;
@@ -249,6 +261,30 @@ BEGIN
     BEGIN
         -- Make branch_b OPEN so both restaurants are open
         UPDATE public.restaurant_branches SET operational_mode = 'OPEN' WHERE id = v_branch_b;
+
+        -- Rule O sanity check BEFORE pausing: resume v_area_a first, verify branch_a IS present in DELIVERY & PICKUP
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ops, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM public.resume_service_zone_secure(p_service_area_id => v_area_a, p_note => 'Pre-check unpaused');
+        RESET ROLE;
+
+        SELECT COUNT(*) INTO v_cnt
+        FROM public.get_discovery_feed(p_lat => -6.7790, p_lng => 39.2250, p_service => 'DELIVERY')
+        WHERE branch_id = v_branch_a AND can_deliver = TRUE;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Sanity check failed: branch_a must appear with can_deliver=TRUE before pause'; END IF;
+
+        SELECT COUNT(*) INTO v_cnt
+        FROM public.get_discovery_feed(p_lat => -6.7790, p_lng => 39.2250, p_service => 'PICKUP')
+        WHERE branch_id = v_branch_a;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Sanity check failed: branch_a must appear in PICKUP before pause'; END IF;
+
+        -- Re-pause DELIVERY_INTO_AREA on Sinza
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ops, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM public.pause_service_zone_secure(
+            p_service_area_id => v_area_a, p_scope => 'DELIVERY_INTO_AREA', p_reason => 'Heavy flooding in Sinza'
+        );
+        RESET ROLE;
 
         -- 3a. DELIVERY_INTO_AREA on Sinza: customer inside Sinza has can_deliver = FALSE in DELIVERY, unaffected in PICKUP
         SELECT COUNT(*) INTO v_cnt

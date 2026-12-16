@@ -45,6 +45,14 @@ export function runP53OperationsZonesSuite(): { passed: number; failed: number }
   assert(zonesRepo.includes('pause_service_zone_secure'), 'zones repo calls pause_service_zone_secure');
   assert(zonesRepo.includes('resume_service_zone_secure'), 'zones repo calls resume_service_zone_secure');
 
+  // 4. process-notification-outbox treats KITCHEN_OFFLINE as SMS-eligible without requiring an order
+  const outboxProc = fs.readFileSync(
+    path.join(process.cwd(), 'supabase', 'functions', 'process-notification-outbox', 'index.ts'),
+    'utf8'
+  );
+  assert(outboxProc.includes("'KITCHEN_OFFLINE'"), 'process-notification-outbox includes KITCHEN_OFFLINE in SMS_ORDER_EVENTS');
+  assert(outboxProc.includes("const isBranchAlert = event.event_type === 'KITCHEN_OFFLINE'"), 'process-notification-outbox skips order lookup for KITCHEN_OFFLINE');
+
   console.log(`--- Prompt P5-3 Results: ${passed} Passed | ${failed} Failed ---`);
   return { passed, failed };
 }

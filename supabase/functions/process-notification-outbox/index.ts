@@ -27,6 +27,7 @@ const SMS_ORDER_EVENTS = [
   'ORDER_READY',
   'ORDER_REJECTED',
   'ORDER_CANCELLED',
+  'KITCHEN_OFFLINE',
 ];
 
 Deno.serve(async (req: Request) => {
@@ -276,22 +277,26 @@ Deno.serve(async (req: Request) => {
 
         // 3. SMS NOTIFICATIONS
         if (smsUpdatesEnabled && SMS_ORDER_EVENTS.includes(event.event_type) && event.aggregate_id) {
-          // Check: At most 3 SMS per order
-          const { count: smsCount } = await admin
-            .from('sms_logs')
-            .select('*', { count: 'exact', head: true })
-            .eq('order_id', event.aggregate_id)
-            .in('status', ['SENDING', 'SENT']);
+          const isBranchAlert = event.event_type === 'KITCHEN_OFFLINE';
+          let smsCount = 0;
+          if (!isBranchAlert) {
+            const { count } = await admin
+              .from('sms_logs')
+              .select('*', { count: 'exact', head: true })
+              .eq('order_id', event.aggregate_id)
+              .in('status', ['SENDING', 'SENT']);
+            smsCount = count || 0;
+          }
 
-          if ((smsCount || 0) < 3) {
+          if (smsCount < 3) {
             if (profile?.is_phone_verified && profile.phone) {
               const norm = normalizePhone(profile.phone);
               if (norm.valid && norm.carrierDigits && norm.e164 && norm.carrier) {
                 // Check allowlist if configured
                 const allowed = allowlist.length === 0 || allowlist.includes(norm.carrierDigits);
                 if (allowed) {
-                  // Check preferences: ORDER_REJECTED and ORDER_CANCELLED ALWAYS send
-                  const isExempt = ['ORDER_REJECTED', 'ORDER_CANCELLED'].includes(event.event_type);
+                  // Check preferences: ORDER_REJECTED, ORDER_CANCELLED, and KITCHEN_OFFLINE ALWAYS send
+                  const isExempt = ['ORDER_REJECTED', 'ORDER_CANCELLED', 'KITCHEN_OFFLINE'].includes(event.event_type);
                   let smsAllowed = true;
                   if (!isExempt) {
                     const { data: smsPref } = await admin
@@ -307,22 +312,35 @@ Deno.serve(async (req: Request) => {
                   }
 
                   if (smsAllowed) {
-                    // Fetch order details for SMS rendering
-                    const { data: order } = await admin
-                      .from('orders')
-                      .select('id, order_number, dining_option, branch_id, status, promised_at, estimated_ready_at, total_tzs, payment_status, cancellation_reason, restaurant_branches(name, restaurant:restaurants(name))')
-                      .eq('id', event.aggregate_id)
-                      .maybeSingle();
+                    const lang = userLocale;
+                    let smsText = '';
+                    let orderForSms: any = null;
 
-                    if (order) {
+                    if (isBranchAlert) {
+                      const rName = String(payload.restaurant_name || 'MloHub');
+                      const bName = String(payload.branch_name || '');
+                      const waiting = Number(payload.waiting_orders || 1);
+                      smsText =
+                        lang === 'en'
+                          ? `MloHub: ${rName} (${bName}) has ${waiting} waiting order(s) and appears offline. Open MloHub Partner.`
+                          : `MloHub: ${rName} (${bName}) ina oda ${waiting} zinazosubiri na haionekani hewani. Fungua MloHub Partner.`;
+                    } else {
+                      const { data: order } = await admin
+                        .from('orders')
+                        .select('id, order_number, dining_option, branch_id, status, promised_at, estimated_ready_at, total_tzs, payment_status, cancellation_reason, restaurant_branches(name, restaurant:restaurants(name))')
+                        .eq('id', event.aggregate_id)
+                        .maybeSingle();
+                      orderForSms = order;
+                    }
+
+                    if (orderForSms) {
+                      const order = orderForSms;
                       const orderNum = order.order_number || event.aggregate_id.substring(0, 8);
                       const shortLink = `${appHost}/o/${orderNum}`;
                       const rName =
                         (order.restaurant_branches as any)?.restaurant?.name ||
                         (order.restaurant_branches as any)?.name ||
                         'MloHub';
-                      const lang = userLocale;
-                      let smsText = '';
 
                       if (event.event_type === 'ORDER_ACCEPTED') {
                         if (String(order.dining_option || '').toLowerCase() === 'delivery') {
@@ -380,8 +398,9 @@ Deno.serve(async (req: Request) => {
                               : `MloHub: Oda ${orderNum} imefutwa.${refundNotice} Fuatilia: ${shortLink}`;
                         }
                       }
+                    }
 
-                      if (smsText) {
+                    if (smsText) {
                         const { sanitized } = sanitizeGsm7(smsText);
                         const smsDedupeKey = `${event.id}:${recipient.recipient_user_id}:SMS`;
                         const smsLogId = `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
@@ -390,7 +409,7 @@ Deno.serve(async (req: Request) => {
                         // Pre-insert with SENDING to protect against concurrency duplicate charges
                         const { error: insertErr } = await admin.from('sms_logs').insert({
                           id: smsLogId,
-                          order_id: event.aggregate_id,
+                          order_id: isBranchAlert ? null : event.aggregate_id,
                           recipient: norm.e164,
                           carrier: norm.carrier,
                           template_id: event.event_type,
