@@ -341,6 +341,36 @@ Deno.serve(async (req: Request) => {
     details: { edgeFunctionErrorsLastHour },
   });
 
+  // 9. Support Contacts Configured (DEGRADED warning only when empty; never DOWN)
+  try {
+    const { data: swData } = await adminClient.rpc('get_public_platform_switches');
+    const sc = swData?.support_contact || {};
+    const missingContacts: string[] = [];
+    if (!String(sc.phone || '').trim()) missingContacts.push('phone');
+    if (!String(sc.whatsapp || '').trim()) missingContacts.push('whatsapp');
+    if (!String(sc.email || '').trim()) missingContacts.push('email');
+
+    checks.push({
+      name: 'Support Contacts Configured',
+      category: 'Customer & Merchant Support',
+      status: missingContacts.length > 0 ? 'DEGRADED' : 'HEALTHY',
+      message:
+        missingContacts.length > 0
+          ? `Support contact(s) not configured (${missingContacts.join(', ')}); app shows in-app help only.`
+          : 'Support phone, WhatsApp, and email configured.',
+      checkedAt: now.toISOString(),
+      details: { missingContacts },
+    });
+  } catch {
+    checks.push({
+      name: 'Support Contacts Configured',
+      category: 'Customer & Merchant Support',
+      status: 'UNVERIFIED',
+      message: 'Could not verify support contact settings.',
+      checkedAt: now.toISOString(),
+    });
+  }
+
   // Overall Status Resolution: fail closed to UNVERIFIED rather than fabricating HEALTHY
   const hasDown = checks.some((c) => c.status === 'DOWN');
   const hasDegraded = checks.some((c) => c.status === 'DEGRADED');

@@ -1,14 +1,10 @@
-import { Colors } from '../../../theme/colors';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, Modal, ScrollView, TextInput,
-  TouchableOpacity, StyleSheet, Platform, Linking, ActivityIndicator,
+  TouchableOpacity, Linking, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
-import { Radii } from '../../../theme/radius';
-import { Typography } from '../../../theme/typography';
-import { Shadows } from '../../../theme/shadows';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { Button } from '../../ui/Button';
@@ -20,6 +16,9 @@ import { ItemIssuePicker, OrderItemLine } from './ItemIssuePicker';
 import { PhotoEvidencePicker } from './PhotoEvidencePicker';
 import { OrderIssueTimeline } from './OrderIssueTimeline';
 import { translate } from '../../../i18n/translate';
+import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
+import { SupportContactInfo } from '../../../types/platformSwitches';
+import { orderHelpModalStyles as styles } from './orderHelpModalStyles';
 
 export interface OrderHelpModalProps {
   visible: boolean;
@@ -35,9 +34,6 @@ export interface OrderHelpModalProps {
   };
   userId: string;
 }
-
-const SUPPORT_WHATSAPP = process.env.EXPO_PUBLIC_SUPPORT_WHATSAPP || '+255700000000';
-const SUPPORT_PHONE = process.env.EXPO_PUBLIC_SUPPORT_PHONE || '+255700000000';
 
 export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   visible,
@@ -58,10 +54,27 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [supportContact, setSupportContact] = useState<SupportContactInfo>({
+    phone: '',
+    whatsapp: '',
+    email: '',
+    hours: '',
+  });
 
   useEffect(() => {
     if (visible && order.id) {
       loadIssue();
+    }
+    if (visible) {
+      let mounted = true;
+      PlatformSwitchesRepository.getPublicSwitches()
+        .then((sw) => {
+          if (mounted && sw?.supportContact) setSupportContact(sw.supportContact);
+        })
+        .catch(() => {});
+      return () => {
+        mounted = false;
+      };
     }
   }, [visible, order.id]);
 
@@ -143,8 +156,13 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
     }
   };
 
+  const whatsappVal = (supportContact.whatsapp || '').trim();
+  const phoneVal = (supportContact.phone || '').trim();
+  const emailVal = (supportContact.email || '').trim();
+
   const openWhatsApp = () => {
-    const cleanPhone = SUPPORT_WHATSAPP.replace(/[^0-9]/g, '');
+    if (!whatsappVal) return;
+    const cleanPhone = whatsappVal.replace(/[^0-9]/g, '');
     const msg =
       translate("customer.orderHelp.helloMlohubINeed", language, { v0: order.orderNumber || order.id });
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
@@ -152,7 +170,13 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   };
 
   const openPhone = () => {
-    Linking.openURL(`tel:${SUPPORT_PHONE}`).catch(() => {});
+    if (!phoneVal) return;
+    Linking.openURL(`tel:${phoneVal}`).catch(() => {});
+  };
+
+  const openEmail = () => {
+    if (!emailVal) return;
+    Linking.openURL(`mailto:${emailVal}`).catch(() => {});
   };
 
   if (!visible) return null;
@@ -266,18 +290,36 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
               <Text style={[styles.supportSubtitle, { color: colors.textSecondary }]}>
                 {translate("customer.orderHelp.weAreHereTo", language)}
               </Text>
-              <View style={styles.contactRow}>
-                <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.success }]} onPress={openWhatsApp}>
-                  <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
-                  <Text style={styles.contactBtnText}>{translate("common.ui.whatsapp")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
-                  <Ionicons name="call-outline" size={18} color={colors.white} />
-                  <Text style={styles.contactBtnText}>
-                    {translate("customer.orderHelp.callSupport", language)}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+              {whatsappVal || phoneVal || emailVal ? (
+                <View style={styles.contactRow}>
+                  {whatsappVal ? (
+                    <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.success }]} onPress={openWhatsApp}>
+                      <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
+                      <Text style={styles.contactBtnText}>{translate("common.ui.whatsapp", language)}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {phoneVal ? (
+                    <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
+                      <Ionicons name="call-outline" size={18} color={colors.white} />
+                      <Text style={styles.contactBtnText}>
+                        {translate("customer.orderHelp.callSupport", language)}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  {emailVal ? (
+                    <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openEmail}>
+                      <Ionicons name="mail-outline" size={18} color={colors.white} />
+                      <Text style={styles.contactBtnText}>
+                        {translate("support.emailSupport", language)}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : (
+                <Text style={[styles.supportSubtitle, { color: colors.textSecondary }]}>
+                  {translate("support.inAppOnlyNote", language)}
+                </Text>
+              )}
             </View>
           </ScrollView>
         </View>
@@ -285,105 +327,3 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: Platform.OS === 'web' ? 'center' : 'flex-end',
-    alignItems: 'center',
-    padding: Platform.OS === 'web' ? Spacing.xl : 0,
-  },
-  container: {
-    width: '100%',
-    maxWidth: Platform.OS === 'web' ? 560 : undefined,
-    height: Platform.OS === 'web' ? '85%' : '90%',
-    borderTopLeftRadius: Radii.xl,
-    borderTopRightRadius: Radii.xl,
-    borderBottomLeftRadius: Platform.OS === 'web' ? Radii.xl : 0,
-    borderBottomRightRadius: Platform.OS === 'web' ? Radii.xl : 0,
-    borderWidth: Platform.OS === 'web' ? 1 : 0,
-    overflow: 'hidden',
-    ...Shadows.lg,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-  },
-  headerTitle: {
-    ...Typography.heading3,
-    fontWeight: '700',
-  },
-  orderNumber: {
-    ...Typography.bodySmall,
-    marginTop: 2,
-  },
-  closeBtn: {
-    padding: Spacing.xs,
-  },
-  body: {
-    flex: 1,
-  },
-  bodyContent: {
-    padding: Spacing.xl,
-    paddingBottom: Spacing.xxl * 2,
-  },
-  noteSection: {
-    marginTop: Spacing.sm,
-  },
-  inputLabel: {
-    ...Typography.heading3,
-    fontWeight: '700',
-    marginBottom: Spacing.xs,
-  },
-  textArea: {
-    borderWidth: 1,
-    borderRadius: Radii.md,
-    padding: Spacing.md,
-    minHeight: 70,
-    textAlignVertical: 'top',
-  },
-  errorMsg: {
-    ...Typography.bodySmall,
-    marginTop: Spacing.sm,
-    fontWeight: '600',
-  },
-  supportBox: {
-    marginTop: Spacing.xl,
-    padding: Spacing.lg,
-    borderRadius: Radii.lg,
-    borderWidth: 1,
-  },
-  supportTitle: {
-    ...Typography.heading3,
-    fontWeight: '700',
-  },
-  supportSubtitle: {
-    ...Typography.bodySmall,
-    marginTop: 2,
-    marginBottom: Spacing.md,
-  },
-  contactRow: {
-    flexDirection: 'row',
-    gap: Spacing.md,
-  },
-  contactBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.md,
-    borderRadius: Radii.md,
-    gap: Spacing.xs,
-  },
-  contactBtnText: {
-    ...Typography.label,
-    color: Colors.white,
-    fontWeight: '700',
-  },
-});

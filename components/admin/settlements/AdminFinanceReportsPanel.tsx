@@ -16,12 +16,15 @@ import {
   buildReceivablesAgeingCsv,
 } from '../../../utils/financeReportCsv';
 import { createAdminMoneyOutStyles } from './AdminMoneyOutStyles';
+import { AdminTaxSettingsCard } from './AdminTaxSettingsCard';
 
 interface AdminFinanceReportsPanelProps {
+  currentUserId?: string;
   language?: 'en' | 'sw';
 }
 
 export const AdminFinanceReportsPanel: React.FC<AdminFinanceReportsPanelProps> = ({
+  currentUserId,
   language = 'en',
 }) => {
   const { colors } = useTheme();
@@ -70,6 +73,8 @@ export const AdminFinanceReportsPanel: React.FC<AdminFinanceReportsPanelProps> =
 
   return (
     <View style={styles.container}>
+      <AdminTaxSettingsCard currentUserId={currentUserId} language={language} onChanged={loadReport} />
+
       <View style={styles.headerRow}>
         <Text style={styles.sectionTitle}>{translate('invoicing.reportsTitle', language)}</Text>
         <View style={styles.badge}>

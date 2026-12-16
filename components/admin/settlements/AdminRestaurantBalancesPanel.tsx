@@ -13,6 +13,7 @@ import {
 } from '../../../repositories/restaurantBalance.repository';
 import { AdminBalanceModals } from './AdminBalanceModals';
 import { createAdminBalanceStyles } from './AdminBalanceStyles';
+import { AdminSettlementEngineCard } from './AdminSettlementEngineCard';
 
 interface Props {
   currentUserId?: string;
@@ -96,64 +97,9 @@ export const AdminRestaurantBalancesPanel: React.FC<Props> = ({ currentUserId, l
     { key: 'NAME', labelKey: 'admin.balances.sortName' },
   ];
 
-  const nextEngine = data?.active_engine === 'V1' ? 'V2' : 'V1';
-
   return (
     <View style={styles.container}>
-      <View style={styles.topRow}>
-        <Text style={styles.engineBadge}>
-          {translate('admin.balances.activeEngine', language, { engine: data?.active_engine ?? 'V1' })}
-        </Text>
-        <TouchableOpacity
-          style={styles.switchBtn}
-          disabled={busy || !data}
-          onPress={() =>
-            handleAction(
-              () => RestaurantBalanceRepository.requestEngineSwitch(nextEngine, `Switch to ${nextEngine}`),
-              'Switch request failed'
-            )
-          }
-        >
-          <Ionicons name="swap-horizontal-outline" size={16} color={colors.primary} />
-          <Text style={styles.switchBtnText}>
-            {translate('admin.balances.switchEngine', language, { engine: nextEngine })}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {data && data.pending_engine_switches.length > 0 ? (
-        <View style={styles.pendingBox}>
-          <Text style={styles.pendingTitle}>{translate('admin.balances.pendingEngineSwitches', language)}</Text>
-          {data.pending_engine_switches.map((sw) => {
-            const isSame = currentUserId && sw.requested_by === currentUserId;
-            return (
-              <View key={sw.id} style={styles.pendingRow}>
-                <Text style={styles.pendingText}>{`${sw.from_engine} -> ${sw.to_engine}: ${sw.reason}`}</Text>
-                {isSame ? (
-                  <Text style={styles.awaitingText}>{translate('admin.balances.awaitingOtherAdmin', language)}</Text>
-                ) : (
-                  <View style={styles.btnPair}>
-                    <TouchableOpacity
-                      style={styles.approveBtn}
-                      disabled={busy}
-                      onPress={() => handleAction(() => RestaurantBalanceRepository.approveEngineSwitch(sw.id, true), 'Approval failed')}
-                    >
-                      <Text style={styles.approveText}>{translate('admin.balances.approve', language)}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.rejectBtn}
-                      disabled={busy}
-                      onPress={() => handleAction(() => RestaurantBalanceRepository.approveEngineSwitch(sw.id, false), 'Rejection failed')}
-                    >
-                      <Text style={styles.rejectText}>{translate('admin.balances.reject', language)}</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            );
-          })}
-        </View>
-      ) : null}
+      <AdminSettlementEngineCard currentUserId={currentUserId} language={language} onChanged={load} />
 
       {data && data.pending_adjustments.length > 0 ? (
         <View style={styles.pendingBox}>

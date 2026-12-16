@@ -102,6 +102,13 @@ export class AdminSystemHealthService {
     }
 
     const telemetry = await telemetryPromise;
+    const sw = await PlatformSwitchesRepository.getPublicSwitches(true).catch(() => null);
+    const missingSupport: string[] = [];
+    if (sw) {
+      if (!sw.supportContact.phone.trim()) missingSupport.push('phone');
+      if (!sw.supportContact.whatsapp.trim()) missingSupport.push('whatsapp');
+      if (!sw.supportContact.email.trim()) missingSupport.push('email');
+    }
     const fallbackChecks: SubsystemHealth[] = [
       {
         name: 'PostgreSQL Database',
@@ -120,6 +127,17 @@ export class AdminSystemHealthService {
             ? 'One or more cron jobs missed >= 2 runs.'
             : 'All cron schedules within expected run windows.'
           : 'Cron telemetry unverified.',
+        checkedAt: now,
+      },
+      {
+        name: 'Support Contacts Configured',
+        category: 'Customer & Merchant Support',
+        status: !sw ? 'UNVERIFIED' : missingSupport.length > 0 ? 'DEGRADED' : 'HEALTHY',
+        message: !sw
+          ? 'Support contact settings unverified.'
+          : missingSupport.length > 0
+            ? `Support contact(s) empty (${missingSupport.join(', ')}); showing in-app help only.`
+            : 'Support phone, WhatsApp, and email configured.',
         checkedAt: now,
       },
       {

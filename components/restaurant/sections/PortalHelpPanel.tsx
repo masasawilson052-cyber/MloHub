@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
@@ -9,6 +9,8 @@ import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { translate } from '../../../i18n/translate';
 import { Button } from '../../ui/Button';
+import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
+import { SupportContactInfo } from '../../../types/platformSwitches';
 
 export interface PortalHelpPanelProps {
   language: 'en' | 'sw';
@@ -18,6 +20,28 @@ export interface PortalHelpPanelProps {
 export const PortalHelpPanel: React.FC<PortalHelpPanelProps> = ({ language, onOpenHelpCenter }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const [contact, setContact] = useState<SupportContactInfo>({
+    phone: '',
+    whatsapp: '',
+    email: '',
+    hours: '',
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    PlatformSwitchesRepository.getPublicSwitches()
+      .then((sw) => {
+        if (mounted && sw?.supportContact) setContact(sw.supportContact);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const phone = (contact.phone || '').trim();
+  const whatsapp = (contact.whatsapp || '').trim();
+  const email = (contact.email || '').trim();
 
   return (
     <View style={styles.container}>
@@ -38,13 +62,36 @@ export const PortalHelpPanel: React.FC<PortalHelpPanelProps> = ({ language, onOp
             variant="primary"
             size="md"
           />
-          <Button
-            title={translate('portal.help.callSupport', language)}
-            onPress={() => void Linking.openURL('tel:+255700000000')}
-            variant="outline"
-            size="md"
-          />
+          {phone ? (
+            <Button
+              title={translate('portal.help.callSupport', language)}
+              onPress={() => void Linking.openURL(`tel:${phone}`)}
+              variant="outline"
+              size="md"
+            />
+          ) : null}
+          {whatsapp ? (
+            <Button
+              title={translate('support.whatsappSupport', language)}
+              onPress={() => void Linking.openURL(`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`)}
+              variant="outline"
+              size="md"
+            />
+          ) : null}
+          {email ? (
+            <Button
+              title={translate('support.emailSupport', language)}
+              onPress={() => void Linking.openURL(`mailto:${email}`)}
+              variant="outline"
+              size="md"
+            />
+          ) : null}
         </View>
+        {!phone && !whatsapp && !email ? (
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            {translate('support.inAppOnlyNote', language)}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

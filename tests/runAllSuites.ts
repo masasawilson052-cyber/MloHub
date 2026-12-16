@@ -90,6 +90,7 @@ import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
+import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
 
 
 let passed = 0;
@@ -980,6 +981,11 @@ async function runMasterTestSuite() {
   const p36Res = await runP36PrintingAndSignupSuite();
   passed += p36Res.passed;
   failed += p36Res.failed;
+
+  // Prompt P5-0: Admin money controls & support contact placeholder cleanup
+  const p50Res = runP50MoneyControlsAndSupportSuite();
+  passed += p50Res.passed;
+  failed += p50Res.failed;
 
   // Final Results
   console.log('\n================================================================');

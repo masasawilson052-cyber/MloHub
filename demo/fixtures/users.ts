@@ -98,7 +98,7 @@ export const DEMO_USERS: UserEntity[] = [
     id: 'usr-admin',
     fullName: 'MloHub Admin Team',
     email: 'admin@mlohub.tz',
-    phone: '+255 700 000 000',
+    phone: '+255 755 200 005',
     passwordHash: defaultPasswordHash,
     role: UserRole.SUPER_ADMIN,
     roles: [UserRole.SUPER_ADMIN],

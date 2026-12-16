@@ -262,6 +262,27 @@ async function main() {
     })
   );
 
+  // 7. Support Contacts Configured (Advisory Warning Only — never blocks GO)
+  results.push(
+    await runCheck('7. Support Contacts Configured', async () => {
+      const { data: sw, error } = await admin.rpc('get_public_platform_switches');
+      if (error) return { ok: true, warn: true, detail: `Could not verify support contacts: ${error.message}` };
+      const sc = sw?.support_contact || {};
+      const missing: string[] = [];
+      if (!String(sc.phone || '').trim()) missing.push('phone');
+      if (!String(sc.whatsapp || '').trim()) missing.push('whatsapp');
+      if (!String(sc.email || '').trim()) missing.push('email');
+      if (missing.length > 0) {
+        return {
+          ok: true,
+          warn: true,
+          detail: `Support contact(s) empty (${missing.join(', ')}) — app falls back to in-app help only.`,
+        };
+      }
+      return { ok: true, detail: 'Support phone, WhatsApp, and email configured' };
+    })
+  );
+
   const failures = results.filter((r) => !r.ok);
   const warnings = results.filter((r) => r.ok && r.warn);
 

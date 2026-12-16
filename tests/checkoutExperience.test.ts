@@ -147,7 +147,7 @@ export async function runCheckoutExperienceTestSuite(): Promise<void> {
       branchId: 'branch-1',
       branchName: 'Oysterbay Branch',
       userId: 'usr-should-be-stripped',
-      customerPhone: '+255700000000',
+      customerPhone: '+255754123456',
       sensitiveAuthToken: 'secret_token_never_store',
     },
   ];

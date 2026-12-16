@@ -9,6 +9,7 @@ import { CASH_EN } from './areas/cash.en';
 import { PAYMENTS_P43_EN } from './areas/payments.en';
 import { MONEY_OUT_EN } from './areas/moneyOut.en';
 import { INVOICING_EN } from './areas/invoicing.en';
+import { MONEY_CONTROLS_EN } from './areas/moneyControls.en';
 import { ADMIN_PART1_EN } from './areas/admin.part1.en';
 import { ADMIN_PART2_EN } from './areas/admin.part2.en';
 import { SIGNUP_EN } from './areas/signup.en';
@@ -26,6 +27,7 @@ import { CASH_SW } from './areas/cash.sw';
 import { PAYMENTS_P43_SW } from './areas/payments.sw';
 import { MONEY_OUT_SW } from './areas/moneyOut.sw';
 import { INVOICING_SW } from './areas/invoicing.sw';
+import { MONEY_CONTROLS_SW } from './areas/moneyControls.sw';
 import { ADMIN_PART1_SW } from './areas/admin.part1.sw';
 import { ADMIN_PART2_SW } from './areas/admin.part2.sw';
 import { SIGNUP_SW } from './areas/signup.sw';
@@ -45,6 +47,7 @@ export const AREA_TRANSLATIONS_EN: Record<string, string> = {
   ...PAYMENTS_P43_EN,
   ...MONEY_OUT_EN,
   ...INVOICING_EN,
+  ...MONEY_CONTROLS_EN,
   ...ADMIN_PART1_EN,
   ...ADMIN_PART2_EN,
   ...SIGNUP_EN,
@@ -65,6 +68,7 @@ export const AREA_TRANSLATIONS_SW: Record<string, string> = {
   ...PAYMENTS_P43_SW,
   ...MONEY_OUT_SW,
   ...INVOICING_SW,
+  ...MONEY_CONTROLS_SW,
   ...ADMIN_PART1_SW,
   ...ADMIN_PART2_SW,
   ...SIGNUP_SW,

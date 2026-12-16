@@ -15,6 +15,7 @@ import { AdminRestaurantBalancesPanel } from './settlements/AdminRestaurantBalan
 import { AdminCashReportPanel } from './settlements/AdminCashReportPanel';
 import { AdminMoneyOutPanel } from './settlements/AdminMoneyOutPanel';
 import { AdminFinanceReportsPanel } from './settlements/AdminFinanceReportsPanel';
+import { AdminOpeningBalancesPanel } from './settlements/AdminOpeningBalancesPanel';
 import { translate } from '../../i18n/translate';
 
 interface SettlementsPayoutsCenterProps {
@@ -25,7 +26,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
   const { colors } = useTheme();
   const { user } = useAuth();
   const isSw = language === 'sw';
-  const [activeTab, setActiveTab] = useState<'MONEY_OUT' | 'SETTLEMENTS' | 'PAYOUTS' | 'BALANCES' | 'CASH' | 'REPORTS'>('MONEY_OUT');
+  const [activeTab, setActiveTab] = useState<'MONEY_OUT' | 'SETTLEMENTS' | 'PAYOUTS' | 'BALANCES' | 'OPENING_BALANCES' | 'CASH' | 'REPORTS'>('MONEY_OUT');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -74,7 +75,7 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
 
       <View style={styles.controlsRow}>
         <View style={styles.tabPair}>
-          {(['MONEY_OUT', 'SETTLEMENTS', 'PAYOUTS', 'BALANCES', 'CASH', 'REPORTS'] as const).map((t) => (
+          {(['MONEY_OUT', 'SETTLEMENTS', 'PAYOUTS', 'BALANCES', 'OPENING_BALANCES', 'CASH', 'REPORTS'] as const).map((t) => (
             <TouchableOpacity
               key={t}
               style={[
@@ -89,6 +90,8 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
               <Text style={{ color: activeTab === t ? colors.white : colors.textPrimary, fontWeight: '800', fontSize: Typography.caption.fontSize }}>
                 {t === 'MONEY_OUT'
                   ? translate("admin.moneyOut.tab", isSw ? 'sw' : 'en')
+                  : t === 'OPENING_BALANCES'
+                    ? translate("admin.moneyControls.openingTab", isSw ? 'sw' : 'en')
                   : t === 'REPORTS'
                     ? translate("invoicing.tab", isSw ? 'sw' : 'en')
                   : t === 'SETTLEMENTS'
@@ -129,8 +132,10 @@ export const SettlementsPayoutsCenter: React.FC<SettlementsPayoutsCenterProps> =
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
         {activeTab === 'MONEY_OUT' ? (
           <AdminMoneyOutPanel currentUserId={user?.id} language={language} />
+        ) : activeTab === 'OPENING_BALANCES' ? (
+          <AdminOpeningBalancesPanel language={language} />
         ) : activeTab === 'REPORTS' ? (
-          <AdminFinanceReportsPanel language={language} />
+          <AdminFinanceReportsPanel currentUserId={user?.id} language={language} />
         ) : activeTab === 'BALANCES' ? (
           <AdminRestaurantBalancesPanel currentUserId={user?.id} language={language} />
         ) : activeTab === 'CASH' ? (
