@@ -268,7 +268,7 @@ BEGIN
         BEGIN
             PERFORM public.approve_tax_settings_change_secure(p_request_id => v_req_id, p_approve => TRUE);
         EXCEPTION WHEN OTHERS THEN
-            IF SQLERRM ILIKE '%different admin%' THEN v_blocked := TRUE; END IF;
+            IF SQLERRM LIKE '%SAME_ADMIN_FORBIDDEN%' THEN v_blocked := TRUE; END IF;
         END;
         RESET ROLE;
         IF NOT v_blocked THEN RAISE EXCEPTION 'Admin 1 must not self-approve tax settings'; END IF;
@@ -398,7 +398,7 @@ BEGIN
                 p_reason => 'Testing VFD stub guard in production'
             );
         EXCEPTION WHEN OTHERS THEN
-            IF SQLERRM ILIKE '%not allowed in production%' THEN v_blocked := TRUE; END IF;
+            IF SQLERRM LIKE '%VFD_STUB_FORBIDDEN_IN_PROD%' THEN v_blocked := TRUE; END IF;
         END;
         RESET ROLE;
         IF NOT v_blocked THEN RAISE EXCEPTION 'VFD_STUB must be refused when environment_name=production'; END IF;
