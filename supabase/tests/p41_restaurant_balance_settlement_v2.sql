@@ -226,23 +226,32 @@ BEGIN
     -- GROUP 3: Normal Day Settlement v2 + Duplicate Period Refused
     -- ========================================================================
     BEGIN
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.calculate_merchant_settlement_v2(v_rest_a, v_d1_start, v_d1_end, v_day1);
+        RESET ROLE;
         IF (v_res->>'net_payable_tzs')::BIGINT <> 18000
            OR (v_res->>'carried_out_balance_tzs')::BIGINT <> 0
            OR (v_res->>'status') <> 'PENDING_APPROVAL' THEN
             RAISE EXCEPTION 'Unexpected Day 1 settlement: %', v_res;
         END IF;
 
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
         v_bal := public.get_restaurant_balance(v_rest_a);
+        RESET ROLE;
         IF (v_bal->>'available_tzs')::BIGINT <> 18000 OR (v_bal->>'pending_tzs')::BIGINT <> 0 THEN
             RAISE EXCEPTION 'After settlement expected available=18000 pending=0, got %', v_bal;
         END IF;
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.calculate_merchant_settlement_v2(v_rest_a, v_d1_start, v_d1_end, v_day1);
         EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
         END;
+        RESET ROLE;
         IF NOT v_blocked THEN
             RAISE EXCEPTION 'Duplicate settlement for same period should be refused';
         END IF;
@@ -286,14 +295,20 @@ BEGIN
             'ord_p41_cash2'
         );
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.calculate_merchant_settlement_v2(v_rest_a, v_d2_start, clock_timestamp() + INTERVAL '1 second', v_day2);
+        RESET ROLE;
         IF (v_res->>'net_payable_tzs')::BIGINT <> 0
            OR (v_res->>'carried_out_balance_tzs')::BIGINT <> -15000
            OR (v_res->>'carry_reason') <> 'NEGATIVE_BALANCE_CARRIED_FORWARD' THEN
             RAISE EXCEPTION 'Expected negative carry -15000, got %', v_res;
         END IF;
 
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
         v_bal := public.get_restaurant_balance(v_rest_a);
+        RESET ROLE;
         IF (v_bal->>'owed_to_mlohub_tzs')::BIGINT <> 15000 THEN
             RAISE EXCEPTION 'Expected owed_to_mlohub=15000, got %', v_bal;
         END IF;
@@ -314,12 +329,15 @@ BEGIN
             (v_batch_id, 'PAYMENT_COLLECTION', 'ORDER', 'ord_p41_a3', NULL, 'TZS',
              25000, 'DEBIT', 'PROVIDER_RECEIVABLE', 'Order ord_p41_a3 capture', clock_timestamp() + INTERVAL '2 seconds', 'p41:cap:a3:prov');
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.calculate_merchant_settlement_v2(
             v_rest_a,
             clock_timestamp() + INTERVAL '1 second',
             clock_timestamp() + INTERVAL '10 seconds',
             v_day3
         );
+        RESET ROLE;
         IF (v_res->>'carried_in_balance_tzs')::BIGINT <> -15000
            OR (v_res->>'net_payable_tzs')::BIGINT <> 10000
            OR (v_res->>'carried_out_balance_tzs')::BIGINT <> 0
@@ -351,7 +369,10 @@ BEGIN
             (v_batch_id, 'RESTAURANT_PAYABLE_CREDIT', 'ORDER', 'ord_p41_b1', v_rest_b, 'TZS', 3200, 'CREDIT', 'RESTAURANT_PAYABLE', 'Small order b1', v_d1_start + INTERVAL '4 hours', 'p41:cap:b1:rest'),
             (v_batch_id, 'PAYMENT_COLLECTION', 'ORDER', 'ord_p41_b1', NULL, 'TZS', 3200, 'DEBIT', 'PROVIDER_RECEIVABLE', 'Small order b1', v_d1_start + INTERVAL '4 hours', 'p41:cap:b1:prov');
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.calculate_merchant_settlement_v2(v_rest_b, v_d1_start, v_d1_end, v_day1);
+        RESET ROLE;
         IF (v_res->>'net_payable_tzs')::BIGINT <> 0
            OR (v_res->>'carried_out_balance_tzs')::BIGINT <> 3200
            OR (v_res->>'carry_reason') <> 'BELOW_MINIMUM_PAYOUT_THRESHOLD' THEN
@@ -367,7 +388,10 @@ BEGIN
             (v_batch_id, 'RESTAURANT_PAYABLE_CREDIT', 'ORDER', 'ord_p41_b2', v_rest_b, 'TZS', 3000, 'CREDIT', 'RESTAURANT_PAYABLE', 'Small order b2', v_d2_start + INTERVAL '4 hours', 'p41:cap:b2:rest'),
             (v_batch_id, 'PAYMENT_COLLECTION', 'ORDER', 'ord_p41_b2', NULL, 'TZS', 3000, 'DEBIT', 'PROVIDER_RECEIVABLE', 'Small order b2', v_d2_start + INTERVAL '4 hours', 'p41:cap:b2:prov');
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.calculate_merchant_settlement_v2(v_rest_b, v_d2_start, v_d2_end, v_day2);
+        RESET ROLE;
         IF (v_res->>'carried_in_balance_tzs')::BIGINT <> 3200
            OR (v_res->>'net_payable_tzs')::BIGINT <> 6200
            OR (v_res->>'status') <> 'PENDING_APPROVAL' THEN
@@ -446,7 +470,10 @@ BEGIN
     -- GROUP 8: Engine Switch (V1 active => V2 no-op, V2 active => V1 no-op)
     -- ========================================================================
     BEGIN
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.run_settlements_v2_job(v_day3);
+        RESET ROLE;
         IF COALESCE((v_res->>'skipped_engine')::BOOLEAN, FALSE) IS NOT TRUE
            OR (v_res->>'created_count')::INT <> 0 THEN
             RAISE EXCEPTION 'V2 job must skip while V1 active: %', v_res;
@@ -473,7 +500,10 @@ BEGIN
             RAISE EXCEPTION 'Engine should be V2 after second admin approval: %', v_res;
         END IF;
 
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.run_daily_merchant_settlements_job(v_day3);
+        RESET ROLE;
         IF COALESCE((v_res->>'skipped_engine')::BOOLEAN, FALSE) IS NOT TRUE
            OR (v_res->>'created_count')::INT <> 0 THEN
             RAISE EXCEPTION 'V1 job must skip while V2 active: %', v_res;
@@ -535,13 +565,16 @@ BEGIN
             500, 'TZS'
         );
 
-        -- 9a. Dry-run on seeded restaurant: gap=0, counted=0, needs_review=1, reason=NEEDS_REVIEW
+        -- 9a. Dry-run on seeded restaurant (finance/super admin + AAL2): gap=0, counted=0, needs_review=1, reason=NEEDS_REVIEW
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_res := public.compute_opening_balances_secure(TRUE, ARRAY['rest_p41_seeded']::VARCHAR(80)[]);
         IF (v_res->>'applied_count')::INT <> 0
            OR (v_res->'rows'->0->>'counted_orders')::INT <> 0
            OR (v_res->'rows'->0->>'needs_review_orders')::INT <> 1
            OR (v_res->'rows'->0->>'gap_tzs')::BIGINT <> 0
            OR (v_res->'rows'->0->>'reason') <> 'NEEDS_REVIEW' THEN
+            RESET ROLE;
             RAISE EXCEPTION 'Seeded order must give gap=0 and needs_review=1, got %', v_res;
         END IF;
 
@@ -552,12 +585,11 @@ BEGIN
            OR (v_res->'rows'->0->>'expected_net_tzs')::BIGINT <> 14250
            OR (v_res->'rows'->0->>'gap_tzs')::BIGINT <> 14250
            OR (v_res->'rows'->0->>'reason') <> 'PRE_LEDGER_PAYABLE_GAP' THEN
+            RESET ROLE;
             RAISE EXCEPTION 'Real captured payment must give gap=14250, got %', v_res;
         END IF;
 
         -- 9c. Apply without p_restaurant_ids (apply-all) is REFUSED
-        SET LOCAL ROLE authenticated;
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_1, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.compute_opening_balances_secure(FALSE, NULL);
@@ -602,6 +634,8 @@ BEGIN
     -- GROUP 10: Statement Pagination Exactness + 12-Month Cap + Global DEBIT=CREDIT
     -- ========================================================================
     BEGIN
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner_a, 'role', 'authenticated')::text, true);
         v_blocked := FALSE;
         BEGIN
             PERFORM public.get_restaurant_statement(
@@ -612,11 +646,15 @@ BEGIN
             );
         EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
         END;
-        IF NOT v_blocked THEN RAISE EXCEPTION 'Statement range > 12 months should be refused'; END IF;
+        IF NOT v_blocked THEN
+            RESET ROLE;
+            RAISE EXCEPTION 'Statement range > 12 months should be refused';
+        END IF;
 
         v_all := public.get_restaurant_statement(v_rest_a, v_d1_start, clock_timestamp() + INTERVAL '1 hour', NULL, NULL, 50);
         v_p1  := public.get_restaurant_statement(v_rest_a, v_d1_start, clock_timestamp() + INTERVAL '1 hour', NULL, NULL, 2);
         IF COALESCE((v_p1->>'has_more')::BOOLEAN, FALSE) IS NOT TRUE THEN
+            RESET ROLE;
             RAISE EXCEPTION 'Expected has_more=true on page 1 with limit=2, got %', v_p1;
         END IF;
         v_p2 := public.get_restaurant_statement(
@@ -627,6 +665,7 @@ BEGIN
             (v_p1->>'next_cursor_id')::UUID,
             50
         );
+        RESET ROLE;
 
         IF ((v_p1->'rows'->0->>'running_balance_tzs')::BIGINT <> (v_all->'rows'->0->>'running_balance_tzs')::BIGINT)
            OR ((v_p1->'rows'->1->>'running_balance_tzs')::BIGINT <> (v_all->'rows'->1->>'running_balance_tzs')::BIGINT)

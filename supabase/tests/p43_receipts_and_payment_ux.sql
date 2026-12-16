@@ -334,7 +334,10 @@ BEGIN
         IF v_cnt < 1 THEN RAISE EXCEPTION 'Expected receipt_issue_failures row for %', v_pay_fail; END IF;
 
         -- Recovery job fills the missing receipt with exact next number (v_start_seq + 4)
+        SET LOCAL ROLE service_role;
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         v_res := public.issue_missing_receipts_job(p_since => now() - INTERVAL '1 hour');
+        RESET ROLE;
         SELECT receipt_number INTO v_r_fail FROM public.payment_receipts WHERE payment_id = v_pay_fail;
         IF v_r_fail <> ('MLO-' || v_year::TEXT || '-' || LPAD((v_start_seq + 4)::TEXT, 6, '0')) THEN
             RAISE EXCEPTION 'Recovery job expected MLO-%-%, got %', v_year, LPAD((v_start_seq + 4)::TEXT, 6, '0'), v_r_fail;
