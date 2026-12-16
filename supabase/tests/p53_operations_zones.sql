@@ -129,8 +129,7 @@ BEGIN
         ON CONFLICT (id) DO NOTHING;
 
         UPDATE public.platform_operational_settings
-        SET sms_notifications_enabled = TRUE,
-            maintenance_mode = FALSE,
+        SET maintenance_mode = FALSE,
             orders_paused = FALSE
         WHERE id = TRUE;
     EXCEPTION WHEN OTHERS THEN
@@ -154,7 +153,8 @@ BEGIN
         SELECT COUNT(*) INTO v_cnt FROM public.kitchen_offline_alerts WHERE branch_id = v_branch_b AND status = 'OPEN';
         IF v_cnt <> 0 THEN RAISE EXCEPTION 'PAUSED branch_b must not trigger offline alert'; END IF;
 
-        SELECT COUNT(*) INTO v_cnt FROM public.notification_outbox WHERE event_type = 'KITCHEN_OFFLINE_ALERT' AND (payload->>'branch_id')::UUID = v_branch_a;
+        SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox
+        WHERE idempotency_key LIKE 'kitchen_offline_sms:' || v_branch_a::TEXT || ':%';
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 owner SMS outbox row, got %', v_cnt; END IF;
 
         -- Second run within 30 min: dedupes alert, staff notification, and owner SMS
@@ -165,7 +165,8 @@ BEGIN
 
         SELECT COUNT(*) INTO v_cnt FROM public.kitchen_offline_alerts WHERE branch_id = v_branch_a AND status = 'OPEN';
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Duplicate OPEN alert created for branch_a: %', v_cnt; END IF;
-        SELECT COUNT(*) INTO v_cnt FROM public.notification_outbox WHERE event_type = 'KITCHEN_OFFLINE_ALERT' AND (payload->>'branch_id')::UUID = v_branch_a;
+        SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox
+        WHERE idempotency_key LIKE 'kitchen_offline_sms:' || v_branch_a::TEXT || ':%';
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Duplicate owner SMS created within 30m: %', v_cnt; END IF;
 
         -- Heartbeat returns -> auto-resolves open alert
