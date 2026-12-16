@@ -212,14 +212,14 @@ BEGIN
 
         INSERT INTO public.payments (
             id, order_id, user_id, restaurant_id,
-            amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs, currency,
+            amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
             payment_method, method_code, provider, payment_type, phone_number,
             provider_reference, provider_transaction_id, merchant_reference, idempotency_key,
             status, webhook_verified, paid_at, confirmed_at, metadata, created_at, updated_at
         )
         VALUES (
             'pay_p55_mis', 'ord_p55_mis', v_cust, v_rest_a,
-            12000, 800, 11200, 'TZS',
+            12000, 800, 11200,
             'M_PESA', 'MPESA', 'selcom', 'ORDER_FULL', '+255712550006',
             'GW-P55-MIS', 'TX-P55-MIS', 'REF-P55-MIS', 'idem-p55-mis',
             'SUCCESS', TRUE, (v_fixed_date::TIMESTAMP AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '12 hours',
