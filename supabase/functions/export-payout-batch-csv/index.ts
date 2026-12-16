@@ -70,6 +70,17 @@ Deno.serve(async (req: Request) => {
       return replyJson(401, { success: false, error: 'INVALID_SESSION' });
     }
 
+    const { data: permitted, error: permErr } = await authClient.rpc('has_admin_permission', {
+      p_permission: 'finance.approve',
+    });
+    if (permErr || !permitted) {
+      return replyJson(403, {
+        success: false,
+        error: 'ADMIN_PERMISSION_REQUIRED',
+        message: 'Permission finance.approve with MFA AAL2 is required to export payout batch CSV.',
+      });
+    }
+
     const body = await req.json().catch(() => ({}));
     const batchId = typeof body?.batchId === 'string' ? body.batchId.trim() : '';
     if (!batchId) {

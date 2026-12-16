@@ -11,103 +11,29 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { UserRole } from '../../db/types';
+import { UserRole, AdminPermission } from '../../db/types';
 import { useTheme } from '../../context/ThemeContext';
 
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
-export type AdminTabId =
-  | 'LIVE'
-  | 'OVERVIEW'
-  | 'ORDERS'
-  | 'APPLICATIONS'
-  | 'RESTAURANTS'
-  | 'VERIFICATION'
-  | 'REPORTS'
-  | 'PAYMENTS'
-  | 'REFUNDS'
-  | 'SETTLEMENTS'
-  | 'ANALYTICS'
-  | 'NOTIFICATIONS'
-  | 'USERS'
-  | 'ADMIN_USERS'
-  | 'AUDIT_LOGS'
-  | 'HEALTH'
-  | 'SETTINGS';
+import {
+  ADMIN_NAV_ITEMS,
+  ADMIN_NAV_SECTIONS,
+  AdminNavSection,
+  AdminNavTab,
+  AdminTabId,
+} from './adminNavConfig';
 
-export interface AdminNavTab {
-  id: AdminTabId;
-  labelEn: string;
-  labelSw: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  badge?: number;
-  superAdminOnly?: boolean;
-}
-
-export interface AdminNavSection {
-  titleEn: string;
-  titleSw: string;
-  items: AdminNavTab[];
-}
-
-export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
-  {
-    titleEn: 'OPERATIONS',
-    titleSw: 'UENDESHAJI',
-    items: [
-      { id: 'LIVE', labelEn: 'Live', labelSw: 'Moja kwa Moja', icon: 'radio-outline' },
-      { id: 'OVERVIEW', labelEn: 'Attention Center', labelSw: 'Kituo Kikuu', icon: 'speedometer-outline' },
-      { id: 'ORDERS', labelEn: 'Orders Monitor', labelSw: 'Ufuatiliaji wa Oda', icon: 'cart-outline' },
-    ],
-  },
-  {
-    titleEn: 'MARKETPLACE GOVERNANCE',
-    titleSw: 'UDHIBITI WA SOKO',
-    items: [
-      { id: 'APPLICATIONS', labelEn: 'Applications', labelSw: 'Maombi ya Migahawa', icon: 'document-text-outline' },
-      { id: 'RESTAURANTS', labelEn: 'Restaurants', labelSw: 'Migahawa Yote', icon: 'restaurant-outline' },
-      { id: 'VERIFICATION', labelEn: 'Verification & Freshness', labelSw: 'Uthibitisho & Ubora', icon: 'shield-checkmark-outline' },
-      { id: 'REPORTS', labelEn: 'Customer Reports', labelSw: 'Ripoti za Wateja', icon: 'alert-circle-outline' },
-    ],
-  },
-  {
-    titleEn: 'FINANCE & PAYOUTS',
-    titleSw: 'FEDHA & MALIPO',
-    items: [
-      { id: 'PAYMENTS', labelEn: 'Payments Monitor', labelSw: 'Malipo ya Wateja', icon: 'card-outline' },
-      { id: 'REFUNDS', labelEn: 'Refunds & Disputes', labelSw: 'Marejesho & Migogoro', icon: 'repeat-outline' },
-      { id: 'SETTLEMENTS', labelEn: 'Settlements & Payouts', labelSw: 'Malipo ya Migahawa', icon: 'wallet-outline' },
-    ],
-  },
-  {
-    titleEn: 'GROWTH & INTELLIGENCE',
-    titleSw: 'UKUAJI & TAKWIMU',
-    items: [
-      { id: 'ANALYTICS', labelEn: 'Search & Demand', labelSw: 'Takwimu za Utafutaji', icon: 'trending-up-outline' },
-      { id: 'NOTIFICATIONS', labelEn: 'Announcements', labelSw: 'Matangazo ya Jukwaa', icon: 'megaphone-outline' },
-    ],
-  },
-  {
-    titleEn: 'SYSTEM & GOVERNANCE',
-    titleSw: 'MFUMO & USALAMA',
-    items: [
-      { id: 'USERS', labelEn: 'Users & Roles', labelSw: 'Watumiaji & Majukumu', icon: 'people-outline' },
-      { id: 'ADMIN_USERS', labelEn: 'Admin Operators', labelSw: 'Wasimamizi Wakuu', icon: 'key-outline', superAdminOnly: true },
-      { id: 'AUDIT_LOGS', labelEn: 'Audit Trail', labelSw: 'Kumbukumbu ya Ulinzi', icon: 'list-outline' },
-      { id: 'HEALTH', labelEn: 'System Health', labelSw: 'Hali ya Mfumo', icon: 'pulse-outline' },
-      { id: 'SETTINGS', labelEn: 'Platform Settings', labelSw: 'Mipangilio ya Jukwaa', icon: 'settings-outline' },
-    ],
-  },
-];
-
-export const ADMIN_NAV_ITEMS: AdminNavTab[] = ADMIN_NAV_SECTIONS.flatMap((s) => s.items);
+export { ADMIN_NAV_ITEMS, ADMIN_NAV_SECTIONS };
+export type { AdminNavSection, AdminNavTab, AdminTabId };
 
 interface AdminSidebarProps {
   activeTab: AdminTabId;
   onSelectTab: (tab: AdminTabId) => void;
   userRole?: UserRole | string;
+  hasPermission?: (perm?: AdminPermission) => boolean;
   language?: 'en' | 'sw';
   compact?: boolean;
   onToggleCollapse?: () => void;
@@ -126,6 +52,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   activeTab,
   onSelectTab,
   userRole = UserRole.ADMIN,
+  hasPermission,
   language = 'en',
   compact = false,
   onToggleCollapse,
@@ -183,9 +110,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         contentContainerStyle={styles.scrollContent}
       >
         {ADMIN_NAV_SECTIONS.map((section, sIdx) => {
-          const visibleItems = section.items.filter(
-            (item) => !item.superAdminOnly || isSuperAdmin
-          );
+          const visibleItems = section.items.filter((item) => {
+            if (hasPermission) {
+              return hasPermission(item.requiredPermission);
+            }
+            return !item.superAdminOnly || isSuperAdmin;
+          });
           if (visibleItems.length === 0) return null;
 
           return (

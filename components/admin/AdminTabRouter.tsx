@@ -19,7 +19,14 @@ import {
   SettlementsPayoutsCenter,
   LiveOpsBoard,
 } from './index';
-import { UserEntity, RestaurantEntity, AuditLogEntity } from '../../db/types';
+import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
+import { ADMIN_NAV_ITEMS } from './AdminSidebar';
+import { Card } from '../ui/Card';
+import { Icon } from '../ui/Icon';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
+import { Typography } from '../../theme/typography';
+import { Text, View } from 'react-native';
 import { RestaurantApplication, DataReport } from '../../types/domain';
 import { createAdminActions } from '../../hooks/admin/useAdminActions';
 
@@ -34,6 +41,7 @@ interface AdminTabRouterProps {
   adminUsersList: UserEntity[];
   auditLogs: AuditLogEntity[];
   actions: ReturnType<typeof createAdminActions>;
+  hasPermission?: (perm?: AdminPermission) => boolean;
   onSelectTab: (tab: AdminTabId) => void;
   onLiveRedCountChange: (count: number) => void;
 }
@@ -49,9 +57,28 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
   adminUsersList,
   auditLogs,
   actions,
+  hasPermission,
   onSelectTab,
   onLiveRedCountChange,
 }) => {
+  const { t } = useLanguage();
+  const { colors } = useTheme();
+  const navMeta = ADMIN_NAV_ITEMS.find((item) => item.id === activeTab);
+  if (hasPermission && navMeta?.requiredPermission && !hasPermission(navMeta.requiredPermission)) {
+    return (
+      <View style={{ padding: 20 }}>
+        <Card style={{ padding: 24, alignItems: 'center', gap: 10 }}>
+          <Icon name="shield" size={36} color={colors.danger} />
+          <Text style={{ color: colors.textPrimary, fontWeight: '700', fontSize: Typography.heading.fontSize }}>
+            {t('admin.staff.tabRestrictedTitle')}
+          </Text>
+          <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>
+            {t('admin.staff.tabRestrictedBody')}
+          </Text>
+        </Card>
+      </View>
+    );
+  }
   switch (activeTab) {
     case 'LIVE':
       return <LiveOpsBoard language={language} onRedCountChange={onLiveRedCountChange} />;

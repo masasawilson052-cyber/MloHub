@@ -140,6 +140,12 @@ jobs:
       - name: Run SQL test p50_money_controls_and_support.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p50_money_controls_and_support.sql
 
+      - name: Verify P5-1 guard-only RPC diffs
+        run: node scripts/verify-guard-only-diff.mjs
+
+      - name: Run SQL test p51_admin_rbac_staff.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p51_admin_rbac_staff.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

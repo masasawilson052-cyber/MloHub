@@ -4,7 +4,50 @@ export enum UserRole {
   RESTAURANT_STAFF = 'RESTAURANT_STAFF',
   ADMIN = 'ADMIN',
   SUPER_ADMIN = 'SUPER_ADMIN',
+  OPERATIONS = 'OPERATIONS',
+  SUPPORT = 'SUPPORT',
+  FINANCE = 'FINANCE',
+  MODERATOR = 'MODERATOR',
+  ONBOARDING = 'ONBOARDING',
+  VIEWER = 'VIEWER',
 }
+
+export type AdminStaffRole =
+  | UserRole.SUPER_ADMIN
+  | UserRole.OPERATIONS
+  | UserRole.SUPPORT
+  | UserRole.FINANCE
+  | UserRole.MODERATOR
+  | UserRole.ONBOARDING
+  | UserRole.VIEWER;
+
+export type AdminPermission =
+  | 'ops.view'
+  | 'ops.act'
+  | 'support.view'
+  | 'support.reply'
+  | 'support.refund_request'
+  | 'pii.reveal'
+  | 'users.suspend'
+  | 'restaurants.approve'
+  | 'restaurants.suspend'
+  | 'moderation.act'
+  | 'finance.view'
+  | 'finance.approve'
+  | 'settings.edit'
+  | 'staff.manage'
+  | 'audit.view'
+  | 'platform.delete';
+
+export const ADMIN_STAFF_ROLES: UserRole[] = [
+  UserRole.SUPER_ADMIN,
+  UserRole.OPERATIONS,
+  UserRole.SUPPORT,
+  UserRole.FINANCE,
+  UserRole.MODERATOR,
+  UserRole.ONBOARDING,
+  UserRole.VIEWER,
+];
 
 export type WorkspaceType = 'CUSTOMER' | 'RESTAURANT_OWNER' | 'MLOHUB_ADMIN';
 
@@ -526,7 +569,7 @@ export function getUserRoles(user?: Partial<UserEntity> | null): UserRole[] {
 export function hasAdminAccess(user?: Partial<UserEntity> | null): boolean {
   if (!user) return false;
   const roles = getUserRoles(user);
-  return roles.includes(UserRole.ADMIN) || roles.includes(UserRole.SUPER_ADMIN);
+  return roles.includes(UserRole.ADMIN) || ADMIN_STAFF_ROLES.some((r) => roles.includes(r));
 }
 
 // DTOs & Auth Payloads

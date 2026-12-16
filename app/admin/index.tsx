@@ -29,16 +29,12 @@ import {
 import { AdminTabRouter } from '../../components/admin/AdminTabRouter';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { ADMIN_NAV_SECTIONS } from '../../components/admin/AdminSidebar';
+import { translate } from '../../i18n/translate';
 import { AdminMfaGate } from '../../components/admin/security/AdminMfaGate';
 import { useAdminTabData } from '../../hooks/admin/useAdminTabData';
+import { useAdminPermissions } from '../../hooks/admin/useAdminPermissions';
 import { createAdminActions } from '../../hooks/admin/useAdminActions';
-
-import { translate } from '../../i18n/translate';
-const VALID_TABS: AdminTabId[] = [
-  'LIVE', 'OVERVIEW', 'ORDERS', 'APPLICATIONS', 'RESTAURANTS', 'VERIFICATION',
-  'REPORTS', 'PAYMENTS', 'REFUNDS', 'SETTLEMENTS', 'ANALYTICS',
-  'NOTIFICATIONS', 'USERS', 'ADMIN_USERS', 'AUDIT_LOGS', 'HEALTH', 'SETTINGS',
-];
+import { resolvePermittedAdminTab, VALID_ADMIN_TABS as VALID_TABS } from '../../components/admin/adminNavConfig';
 
 export default function AdminPortalScreen() {
   const router = useRouter();
@@ -80,6 +76,14 @@ export default function AdminPortalScreen() {
     },
     [router]
   );
+
+  const perms = useAdminPermissions(isAuthorized);
+  useEffect(() => {
+    if (!perms.loading && perms.is_staff) {
+      const target = resolvePermittedAdminTab(activeTab, perms.hasPermission);
+      if (target !== activeTab) setActiveTab(target);
+    }
+  }, [perms.loading, perms.is_staff, activeTab, perms]);
 
   const data = useAdminTabData(activeTab, isAuthorized);
 
@@ -186,6 +190,7 @@ export default function AdminPortalScreen() {
               activeTab={activeTab}
               onSelectTab={selectAdminTab}
               userRole={activeUser.role}
+              hasPermission={perms.is_staff ? perms.hasPermission : undefined}
               language={language}
               compact={sidebarCollapsed || width < 1100}
               onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
@@ -218,6 +223,7 @@ export default function AdminPortalScreen() {
               adminUsersList={data.adminUsersList}
               auditLogs={data.auditLogs}
               actions={actions}
+              hasPermission={perms.is_staff ? perms.hasPermission : undefined}
               onSelectTab={selectAdminTab}
               onLiveRedCountChange={setLiveRedCount}
             />
@@ -229,6 +235,7 @@ export default function AdminPortalScreen() {
             activeTab={activeTab}
             onSelectTab={selectAdminTab}
             userRole={activeUser.role}
+            hasPermission={perms.is_staff ? perms.hasPermission : undefined}
             language={language}
             badges={badges}
           />

@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { UserRole } from '../../db/types';
+import { UserRole, AdminPermission } from '../../db/types';
 import { AdminTabId, ADMIN_NAV_ITEMS } from './AdminSidebar';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -20,6 +20,7 @@ interface AdminMobileNavProps {
   activeTab: AdminTabId;
   onSelectTab: (tab: AdminTabId) => void;
   userRole?: UserRole | string;
+  hasPermission?: (perm?: AdminPermission) => boolean;
   language?: 'en' | 'sw';
   badges?: {
     liveProblems?: number;
@@ -92,6 +93,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
   activeTab,
   onSelectTab,
   userRole = UserRole.ADMIN,
+  hasPermission,
   language = 'en',
   badges = {},
 }) => {
@@ -122,8 +124,16 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
     }
   };
 
+  const visibleTabsForGroup = (group: NavGroupDef) =>
+    group.tabs.filter((tabId) => {
+      const item = ADMIN_NAV_ITEMS.find((i) => i.id === tabId);
+      if (!item) return false;
+      if (hasPermission) return hasPermission(item.requiredPermission);
+      return !item.superAdminOnly || isSuperAdmin;
+    });
+
   const getGroupBadge = (group: NavGroupDef): number => {
-    return group.tabs.reduce((sum, tabId) => sum + getItemBadge(tabId), 0);
+    return visibleTabsForGroup(group).reduce((sum, tabId) => sum + getItemBadge(tabId), 0);
   };
 
   const handleGroupPress = (group: NavGroupDef) => {
@@ -151,7 +161,7 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
     >
       {/* 5 Grouped Primary Controls */}
       <View style={styles.tabBar}>
-        {NAV_GROUPS.map((group) => {
+        {NAV_GROUPS.filter((g) => visibleTabsForGroup(g).length > 0).map((group) => {
           const isGroupActive = group.tabs.includes(activeTab);
           const groupBadge = getGroupBadge(group);
 
@@ -237,10 +247,9 @@ export const AdminMobileNav: React.FC<AdminMobileNavProps> = ({
               </View>
 
               <View style={styles.itemsList}>
-                {openGroup.tabs.map((tabId) => {
+                {visibleTabsForGroup(openGroup).map((tabId) => {
                   const navItem = ADMIN_NAV_ITEMS.find((item) => item.id === tabId);
                   if (!navItem) return null;
-                  if (navItem.superAdminOnly && !isSuperAdmin) return null;
 
                   const isItemActive = activeTab === tabId;
                   const itemBadge = getItemBadge(tabId);

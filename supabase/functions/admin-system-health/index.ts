@@ -55,19 +55,14 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('role, roles')
-      .eq('id', user.id)
-      .maybeSingle();
+    const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') || serviceRoleKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: permitted, error: permErr } = await userClient.rpc('has_admin_permission', {
+      p_permission: 'ops.view',
+    });
 
-    const isAdmin = profile && (
-      profile.role === 'ADMIN' ||
-      profile.role === 'SUPER_ADMIN' ||
-      (Array.isArray(profile.roles) && (profile.roles.includes('ADMIN') || profile.roles.includes('SUPER_ADMIN')))
-    );
-
-    if (!isAdmin) {
+    if (permErr || !permitted) {
       return new Response(
         JSON.stringify({ error: '403 Forbidden: Administrator authorization required' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

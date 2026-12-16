@@ -1,21 +1,26 @@
-import { Typography } from '../../theme/typography';
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { UserEntity, UserRole } from '../../db/types';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ADMIN_STAFF_ROLES, UserEntity, UserRole } from '../../db/types';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
+import { Typography } from '../../theme/typography';
+import { formatDateTime } from '../../utils/format';
+import {
+  AdminStaffMember,
+  AdminStaffRepository,
+} from '../../repositories/adminStaff.repository';
+import { Badge } from '../ui/Badge';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Chip } from '../ui/Chip';
 import { ConfirmSheet } from '../ui/ConfirmSheet';
-import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
+import { SectionHeader } from '../ui/SectionHeader';
+import { Skeleton } from '../ui/Skeleton';
+import { TextField } from '../ui/TextField';
 
 interface AdminUsersManagerProps {
   currentUserId?: string;
@@ -26,182 +31,343 @@ interface AdminUsersManagerProps {
   language?: 'en' | 'sw';
 }
 
+function mapStaffError(err: unknown, t: (key: string) => string): string {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  if (msg.includes('SELF_ROLE_CHANGE_FORBIDDEN')) return t('admin.staff.selfRoleError');
+  if (msg.includes('SELF_DEACTIVATE_FORBIDDEN')) return t('admin.staff.selfDeactivateError');
+  if (msg.includes('LAST_SUPER_ADMIN_FORBIDDEN')) return t('admin.staff.lastSuperAdminError');
+  if (msg.includes('SUPER_ADMIN_REQUIRED')) return t('admin.staff.superAdminOnlyError');
+  return msg || t('adminActionFailed');
+}
+
 export const AdminUsersManager: React.FC<AdminUsersManagerProps> = ({
   currentUserId,
-  currentUserRole,
-  adminUsers,
-  onGrantAdmin,
-  onRevokeAdmin,
 }) => {
   const { colors } = useTheme();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
-  const isSw = language === 'sw';
-  const isSuperAdmin = currentUserRole === UserRole.SUPER_ADMIN || currentUserRole === 'SUPER_ADMIN';
+  const styles = useThemedStyles(createStyles);
+
+  const [staff, setStaff] = useState<AdminStaffMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
-  const [selectedRole, setSelectedRole] = useState<UserRole.ADMIN | UserRole.SUPER_ADMIN>(UserRole.ADMIN);
-  const [submitting, setSubmitting] = useState(false);
-  const [revokeTarget, setRevokeTarget] = useState<UserEntity | null>(null);
+  const [inviteRoles, setInviteRoles] = useState<UserRole[]>([UserRole.OPERATIONS]);
+  const [inviteReason, setInviteReason] = useState('');
 
-  if (!isSuperAdmin) {
-    return (
-      <View style={[styles.restricted, { backgroundColor: colors.appBackground }]}>
-        <Ionicons name="lock-closed-outline" size={48} color={colors.danger} />
-        <Text style={[styles.restrictedTitle, { color: colors.textPrimary }]}>
-          {translate("admin.adminUsersManager.superAdminAccessRequired", isSw ? 'sw' : 'en')}
-        </Text>
-      </View>
-    );
-  }
+  const [editingMember, setEditingMember] = useState<AdminStaffMember | null>(null);
+  const [editRoles, setEditRoles] = useState<UserRole[]>([]);
+  const [statusTarget, setStatusTarget] = useState<AdminStaffMember | null>(null);
 
-  const handleGrant = async () => {
-    if (!inviteEmail.trim() || !inviteName.trim()) {
-      showToast({
-        message: translate("admin.adminUsersManager.pleaseEnterEmailAddress", isSw ? 'sw' : 'en'),
-        type: 'error',
-      });
+  const loadRoster = useCallback(async () => {
+    setLoading(true);
+    try {
+      const rows = await AdminStaffRepository.listStaff();
+      setStaff(rows);
+    } catch (e) {
+      showToast({ message: mapStaffError(e, t), type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast, t]);
+
+  useEffect(() => {
+    void loadRoster();
+  }, [loadRoster]);
+
+  const toggleRole = (list: UserRole[], role: UserRole): UserRole[] =>
+    list.includes(role) ? list.filter((r) => r !== role) : [...list, role];
+
+  const handleInvite = async () => {
+    if (!inviteEmail.trim() || !inviteEmail.includes('@') || inviteRoles.length === 0) {
+      showToast({ message: t('admin.staff.invalidInput'), type: 'error' });
       return;
     }
     setSubmitting(true);
     try {
-      await onGrantAdmin(inviteEmail.trim(), inviteName.trim(), selectedRole);
+      await AdminStaffRepository.inviteStaff({
+        email: inviteEmail.trim(),
+        fullName: inviteName.trim(),
+        roles: inviteRoles,
+        reason: inviteReason.trim() || undefined,
+      });
       showToast({
-        message: translate("admin.adminUsersManager.adminAccessGrantedTo", isSw ? 'sw' : 'en', { v0: inviteName }),
+        message: t('admin.staff.inviteSuccess', { email: inviteEmail.trim() }),
         type: 'success',
       });
       setInviteEmail('');
       setInviteName('');
-    } catch (e: any) {
-      showToast({ message: e?.message || t('adminActionFailed'), type: 'error' });
+      setInviteReason('');
+      await loadRoster();
+    } catch (e) {
+      showToast({ message: mapStaffError(e, t), type: 'error' });
     } finally {
       setSubmitting(false);
     }
   };
 
-  const requestRevoke = (target: UserEntity) => {
-    if (target.id === currentUserId) {
-      showToast({
-        message: translate("admin.adminUsersManager.youCannotRevokeYour", isSw ? 'sw' : 'en'),
-        type: 'error',
-      });
-      return;
-    }
-    const superAdmins = adminUsers.filter((u) => u.role === UserRole.SUPER_ADMIN);
-    if (target.role === UserRole.SUPER_ADMIN && superAdmins.length <= 1) {
-      showToast({
-        message: translate("admin.adminUsersManager.cannotRevokeTheSole", isSw ? 'sw' : 'en'),
-        type: 'error',
-      });
-      return;
-    }
-    setRevokeTarget(target);
-  };
-
-  const confirmRevoke = async () => {
-    if (!revokeTarget) return;
+  const handleSaveRoles = async () => {
+    if (!editingMember || editRoles.length === 0) return;
     setSubmitting(true);
     try {
-      await onRevokeAdmin(revokeTarget.id);
+      await AdminStaffRepository.updateStaffRoles(editingMember.id, editRoles);
       showToast({
-        message: translate("admin.adminUsersManager.accessRevokedFor", isSw ? 'sw' : 'en', { v0: revokeTarget.fullName }),
+        message: t('admin.staff.rolesUpdated', { name: editingMember.full_name }),
         type: 'success',
       });
-      setRevokeTarget(null);
-    } catch (e: any) {
-      showToast({ message: e?.message || t('adminActionFailed'), type: 'error' });
+      setEditingMember(null);
+      await loadRoster();
+    } catch (e) {
+      showToast({ message: mapStaffError(e, t), type: 'error' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmStatus = async () => {
+    if (!statusTarget) return;
+    const nextActive = statusTarget.status !== 'ACTIVE';
+    setSubmitting(true);
+    try {
+      await AdminStaffRepository.setStaffActive(statusTarget.id, nextActive);
+      showToast({
+        message: t('admin.staff.statusUpdated', { name: statusTarget.full_name }),
+        type: 'success',
+      });
+      setStatusTarget(null);
+      await loadRoster();
+    } catch (e) {
+      showToast({ message: mapStaffError(e, t), type: 'error' });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.appBackground }}
-      contentContainerStyle={styles.content}
-    >
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{t('adminTabAdminUsers')}</Text>
-
-      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Text style={[styles.heading, { color: colors.textPrimary }]}>
-          {translate("admin.adminUsersManager.grantAdministratorAccess", isSw ? 'sw' : 'en')}
-        </Text>
-        <TextInput
-          style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
-          value={inviteName}
-          onChangeText={setInviteName}
-          placeholder={translate("admin.adminUsersManager.fullName", isSw ? 'sw' : 'en')}
-          placeholderTextColor={colors.inputPlaceholder}
-        />
-        <TextInput
-          style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
-          value={inviteEmail}
-          onChangeText={setInviteEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="admin@mlohub.co.tz"
-          placeholderTextColor={colors.inputPlaceholder}
-        />
-        <View style={styles.chipRow}>
-          {([UserRole.ADMIN, UserRole.SUPER_ADMIN] as const).map((r) => (
-            <TouchableOpacity
-              key={r}
-              style={[styles.chip, { backgroundColor: selectedRole === r ? colors.primary : colors.surfaceInteractive, borderColor: colors.border }]}
-              onPress={() => setSelectedRole(r)}
-            >
-              <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: selectedRole === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <TouchableOpacity disabled={submitting} style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleGrant}>
-          {submitting ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Text style={styles.btnText}>{translate("admin.adminUsersManager.grantAccess", isSw ? 'sw' : 'en')}</Text>}
-        </TouchableOpacity>
+    <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={styles.headerBlock}>
+        <Text style={styles.title}>{t('admin.staff.title')}</Text>
+        <Text style={styles.subtitle}>{t('admin.staff.subtitle')}</Text>
       </View>
 
-      {adminUsers.map((u) => (
-        <View key={u.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={styles.rowTop}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.heading, { color: colors.textPrimary }]}>{u.fullName || u.email}</Text>
-              <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
-            </View>
-            {u.id !== currentUserId && (
-              <TouchableOpacity onPress={() => requestRevoke(u)}>
-                <Text style={{ color: colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
-                  {translate("admin.adminUsersManager.revoke", isSw ? 'sw' : 'en')}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
+      <Card style={styles.card}>
+        <SectionHeader title={t('admin.staff.inviteSectionTitle')} />
+        <View style={styles.formGrid}>
+          <TextField
+            label={t('admin.staff.emailLabel')}
+            placeholder={t('admin.staff.emailPlaceholder')}
+            value={inviteEmail}
+            onChangeText={setInviteEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+          <TextField
+            label={t('admin.staff.fullNameLabel')}
+            placeholder={t('admin.staff.fullNamePlaceholder')}
+            value={inviteName}
+            onChangeText={setInviteName}
+          />
+          <TextField
+            label={t('admin.staff.reasonLabel')}
+            placeholder={t('admin.staff.reasonPlaceholder')}
+            value={inviteReason}
+            onChangeText={setInviteReason}
+          />
         </View>
-      ))}
+        <Text style={styles.fieldLabel}>{t('admin.staff.rolesLabel')}</Text>
+        <View style={styles.chipWrap}>
+          {ADMIN_STAFF_ROLES.map((role) => (
+            <Chip
+              key={role}
+              label={t(`admin.staff.roles.${role}`)}
+              selected={inviteRoles.includes(role)}
+              onPress={() => setInviteRoles((prev) => toggleRole(prev, role))}
+            />
+          ))}
+        </View>
+        <Button
+          title={t('admin.staff.inviteButton')}
+          onPress={() => void handleInvite()}
+          loading={submitting}
+          disabled={submitting}
+        />
+      </Card>
+
+      <Card style={styles.card}>
+        <SectionHeader title={t('admin.staff.rosterTitle', { count: staff.length })} />
+        {loading ? (
+          <View style={styles.skeletonCol}>
+            <Skeleton height={64} />
+            <Skeleton height={64} />
+          </View>
+        ) : staff.length === 0 ? (
+          <Text style={styles.emptyText}>{t('admin.staff.emptyRoster')}</Text>
+        ) : (
+          <View style={styles.rosterList}>
+            {staff.map((member) => {
+              const isSelf = member.id === currentUserId;
+              const isActive = member.status === 'ACTIVE';
+              const rolesList = Array.isArray(member.roles) && member.roles.length > 0 ? member.roles : [member.role];
+              return (
+                <View key={member.id} style={styles.memberRow}>
+                  <View style={styles.memberMain}>
+                    <View style={styles.memberNameRow}>
+                      <Text style={styles.memberName}>{member.full_name}</Text>
+                      <Badge
+                        label={isActive ? t('admin.staff.statusActive') : t('admin.staff.statusSuspended')}
+                        variant={isActive ? 'success' : 'error'}
+                      />
+                      <Badge
+                        label={member.mfa_enabled ? t('admin.staff.mfaVerified') : t('admin.staff.mfaPending')}
+                        variant={member.mfa_enabled ? 'info' : 'warning'}
+                      />
+                    </View>
+                    <Text style={styles.memberEmail}>{member.email}</Text>
+                    <Text style={styles.memberMeta}>
+                      {member.last_sign_in_at
+                        ? t('admin.staff.lastSignIn', {
+                            time: formatDateTime(member.last_sign_in_at, language),
+                          })
+                        : t('admin.staff.neverSignedIn')}
+                    </Text>
+                    <View style={styles.chipWrap}>
+                      {rolesList.map((r) => (
+                        <Badge key={r} label={t(`admin.staff.roles.${r}`)} variant="neutral" />
+                      ))}
+                    </View>
+                  </View>
+
+                  {!isSelf && (
+                    <View style={styles.memberActions}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        title={t('admin.staff.editRolesButton')}
+                        onPress={() => {
+                          setEditingMember(member);
+                          setEditRoles(rolesList);
+                        }}
+                      />
+                      <Button
+                        variant={isActive ? 'destructive' : 'secondary'}
+                        size="sm"
+                        title={isActive ? t('admin.staff.deactivateButton') : t('admin.staff.reactivateButton')}
+                        onPress={() => setStatusTarget(member)}
+                      />
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </Card>
+
+      <Modal
+        visible={Boolean(editingMember)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditingMember(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <Card style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Icon name="shield" size={20} color={colors.primary} />
+              <Text style={styles.modalTitle}>{editingMember?.full_name}</Text>
+            </View>
+            <View style={styles.chipWrap}>
+              {ADMIN_STAFF_ROLES.map((role) => (
+                <Chip
+                  key={role}
+                  label={t(`admin.staff.roles.${role}`)}
+                  selected={editRoles.includes(role)}
+                  onPress={() => setEditRoles((prev) => toggleRole(prev, role))}
+                />
+              ))}
+            </View>
+            <View style={styles.modalActions}>
+              <Button
+                variant="secondary"
+                title={t('admin.staff.cancelButton')}
+                onPress={() => setEditingMember(null)}
+              />
+              <Button
+                title={t('admin.staff.saveRolesButton')}
+                onPress={() => void handleSaveRoles()}
+                loading={submitting}
+                disabled={submitting || editRoles.length === 0}
+              />
+            </View>
+          </Card>
+        </View>
+      </Modal>
 
       <ConfirmSheet
-        visible={Boolean(revokeTarget)}
-        title={translate("admin.adminUsersManager.revokeAdminAccess", isSw ? 'sw' : 'en')}
-        message={revokeTarget ? `${revokeTarget.fullName} (${revokeTarget.email})` : ''}
-        confirmLabel={t('adminConfirm')}
-        cancelLabel={t('adminCancel')}
-        confirmVariant="danger"
-        onCancel={() => setRevokeTarget(null)}
-        onConfirm={() => void confirmRevoke()}
+        visible={Boolean(statusTarget)}
+        title={
+          statusTarget?.status === 'ACTIVE'
+            ? t('admin.staff.deactivateTitle')
+            : t('admin.staff.reactivateTitle')
+        }
+        message={
+          statusTarget?.status === 'ACTIVE'
+            ? t('admin.staff.deactivateMessage', { name: statusTarget?.full_name || '' })
+            : t('admin.staff.reactivateMessage', { name: statusTarget?.full_name || '' })
+        }
+        confirmLabel={
+          statusTarget?.status === 'ACTIVE'
+            ? t('admin.staff.deactivateButton')
+            : t('admin.staff.reactivateButton')
+        }
+        confirmVariant={statusTarget?.status === 'ACTIVE' ? 'danger' : 'primary'}
+        isLoading={submitting}
+        onCancel={() => setStatusTarget(null)}
+        onConfirm={() => void handleConfirmStatus()}
       />
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
-  restricted: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  restrictedTitle: { fontSize: Typography.heading.fontSize, fontWeight: '900', textAlign: 'center' },
-  content: { padding: 16, gap: 12, paddingBottom: 40 },
-  title: { fontSize: Typography.heading.fontSize, fontWeight: '900' },
-  card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  heading: { fontSize: Typography.body.fontSize, fontWeight: '800' },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: Typography.bodySmall.fontSize },
-  chipRow: { flexDirection: 'row', gap: 8 },
-  chip: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
-  btn: { paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  btnText: { fontSize: Typography.bodySmall.fontSize, fontWeight: '800' },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { padding: 16, gap: 16, maxWidth: 960, width: '100%', alignSelf: 'center' },
+    headerBlock: { gap: 4 },
+    title: { fontSize: Typography.title.fontSize, fontWeight: '800', color: colors.textPrimary },
+    subtitle: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary },
+    card: { padding: 16, gap: 12 },
+    formGrid: { gap: 10 },
+    fieldLabel: { fontSize: Typography.label.fontSize, fontWeight: '700', color: colors.textPrimary },
+    chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    skeletonCol: { gap: 10 },
+    emptyText: { color: colors.textMuted, fontSize: Typography.bodySmall.fontSize },
+    rosterList: { gap: 12 },
+    memberRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      gap: 12,
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.divider,
+    },
+    memberMain: { flex: 1, minWidth: 240, gap: 6 },
+    memberNameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+    memberName: { fontSize: Typography.body.fontSize, fontWeight: '700', color: colors.textPrimary },
+    memberEmail: { fontSize: Typography.bodySmall.fontSize, color: colors.textSecondary },
+    memberMeta: { fontSize: Typography.caption.fontSize, color: colors.textMuted },
+    memberActions: { flexDirection: 'row', gap: 8 },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    modalCard: { width: '100%', maxWidth: 460, padding: 20, gap: 16 },
+    modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    modalTitle: { fontSize: Typography.heading.fontSize, fontWeight: '700', color: colors.textPrimary },
+    modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  });
