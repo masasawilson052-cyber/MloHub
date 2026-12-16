@@ -51,7 +51,7 @@ BEGIN
             (v_cust_a,  'c@p62.test',    'P62 Cust',    '+255712620001', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE', 'sw'),
             (v_staff_b, 's@p62.test',    'P62 Staff',   '+255712620002', TRUE, 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum], 'ACTIVE', 'sw'),
             (v_support, 'sup@p62.test',  'P62 Support', '+255712620003', TRUE, 'SUPPORT',          ARRAY['SUPPORT'::public.user_role_enum],          'ACTIVE', 'en'),
-            (v_viewer,  'view@p62.test', 'P62 Viewer',  '+255712620004', TRUE, 'VIEWER',           ARRAY['VIEWER'::public.user_role_enum],           'ACTIVE', 'en')
+            (v_viewer,  'view@p62.test', 'P62 Finance', '+255712620004', TRUE, 'FINANCE',          ARRAY['FINANCE'::public.user_role_enum],          'ACTIVE', 'en')
         ON CONFLICT (id) DO UPDATE SET
             full_name = EXCLUDED.full_name,
             email = EXCLUDED.email,
@@ -356,7 +356,7 @@ BEGIN
             v_cust_a, 'PUSH', 'ExponentPushToken[secret_p62]', 'PREFERENCE_GUARD', 'SUPPRESSED', 'p62_del_001', 'MASTER_OFF'
         );
 
-        -- VIEWER refused
+        -- FINANCE refused (FINANCE has no support.view; VIEWER does, per the P5-1 matrix)
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_viewer, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_blocked := FALSE;
@@ -365,7 +365,7 @@ BEGIN
         EXCEPTION WHEN OTHERS THEN
             v_blocked := (SQLERRM LIKE '%ADMIN_PERMISSION_REQUIRED%');
         END;
-        IF NOT v_blocked THEN RAISE EXCEPTION 'Expected VIEWER to be refused get_admin_customer_360'; END IF;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'Expected FINANCE (no support.view) to be refused get_admin_customer_360'; END IF;
 
         -- SUPPORT with aal2 succeeds
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
