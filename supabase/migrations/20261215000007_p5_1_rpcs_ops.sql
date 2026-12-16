@@ -21,7 +21,7 @@ DECLARE
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
        AND NOT (auth.uid() IS NULL AND session_user IN ('postgres', 'supabase_admin', 'service_role'))
-       AND NOT public.has_admin_permission('ops.view')) THEN
+       AND NOT public.has_admin_permission('ops.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -291,7 +291,7 @@ DECLARE
     v_has_more BOOLEAN := FALSE;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('ops.view')) THEN
+       AND NOT public.has_admin_permission('ops.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -372,7 +372,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('ops.view');
 
-  IF NOT public.has_admin_permission('ops.view')) THEN
+  IF NOT public.has_admin_permission('ops.view') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
   END IF;
 
@@ -681,7 +681,7 @@ AS $$
 BEGIN
   PERFORM public.require_admin_permission_aal2('ops.view');
 
-  IF NOT public.has_admin_permission('ops.view')) THEN
+  IF NOT public.has_admin_permission('ops.view') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
   END IF;
 
@@ -948,7 +948,7 @@ DECLARE
     v_rows JSONB;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('ops.view')) THEN
+       AND NOT public.has_admin_permission('ops.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -1064,7 +1064,7 @@ DECLARE
     v_is_new BOOLEAN;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('ops.view')) THEN
+       AND NOT public.has_admin_permission('ops.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 

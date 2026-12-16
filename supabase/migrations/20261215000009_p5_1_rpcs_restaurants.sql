@@ -13,7 +13,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -184,7 +184,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -259,7 +259,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -378,7 +378,7 @@ DECLARE
     v_rec RECORD;
     v_now TIMESTAMPTZ := clock_timestamp();
 BEGIN
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator access required to run duplicate checks.';
     END IF;
 
@@ -613,7 +613,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -870,7 +870,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -949,7 +949,7 @@ DECLARE
 BEGIN
     PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-    IF NOT public.has_admin_permission('restaurants.approve')) THEN
+    IF NOT public.has_admin_permission('restaurants.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -1007,7 +1007,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('restaurants.approve');
 
-  IF NOT public.has_admin_permission('restaurants.approve')) THEN
+  IF NOT public.has_admin_permission('restaurants.approve') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
   END IF;
 
@@ -1133,7 +1133,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.reactivate_restaurant(p_restaurant_id VARCHAR(80))
 RETURNS JSONB AS $$
 BEGIN
-    IF NOT public.has_admin_permission('restaurants.suspend')) THEN
+    IF NOT public.has_admin_permission('restaurants.suspend') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 

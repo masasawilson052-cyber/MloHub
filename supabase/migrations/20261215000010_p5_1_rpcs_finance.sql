@@ -17,7 +17,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('finance.view');
 
-  IF NOT public.has_admin_permission('finance.view')) THEN
+  IF NOT public.has_admin_permission('finance.view') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
   END IF;
 
@@ -312,7 +312,7 @@ DECLARE
     v_cases JSONB;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('finance.view')) THEN
+       AND NOT public.has_admin_permission('finance.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -394,7 +394,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('finance.view');
 
-  IF NOT public.has_admin_permission('finance.view')) THEN
+  IF NOT public.has_admin_permission('finance.view') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
   END IF;
 
@@ -453,7 +453,7 @@ DECLARE
     v_stuck_count INTEGER := 0;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('finance.view')) THEN
+       AND NOT public.has_admin_permission('finance.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -562,7 +562,7 @@ DECLARE
     v_stored RECORD;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('finance.view')) THEN
+       AND NOT public.has_admin_permission('finance.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -698,8 +698,6 @@ BEGIN
 END;
 $$;
 
--- Source: 20261214000007_p4_2_cash_on_delivery.sql:1807
-
 -- Source: 20261215000002_p5_0_hotfix_definer_guard_bypass.sql -> permission: finance.view
 CREATE OR REPLACE FUNCTION public.get_admin_cash_report(
     p_days INTEGER DEFAULT 30
@@ -820,8 +818,6 @@ BEGIN
 END;
 $$;
 
--- Source: 20261214000013_p4_4_manual_payouts_money_out_and_reconcile.sql:756
-
 -- Source: 20261215000002_p5_0_hotfix_definer_guard_bypass.sql -> permission: finance.view
 CREATE OR REPLACE FUNCTION public.get_admin_money_out_queue(
     p_status TEXT DEFAULT 'ALL',
@@ -912,8 +908,6 @@ BEGIN
     RETURN jsonb_build_object('settings', v_settings, 'queue', v_items, 'batches', v_batches);
 END;
 $$;
-
--- Source: 20261214000005_p4_1_safe_opening_balances.sql:22
 
 -- Source: 20261215000003_p5_0_money_controls_rbac_and_support_cleanup.sql -> permission: finance.view
 CREATE OR REPLACE FUNCTION public.get_admin_money_controls_state()
@@ -1032,7 +1026,7 @@ DECLARE
     v_today_used BIGINT := 0;
 BEGIN
     IF auth.role() IS DISTINCT FROM 'service_role'
-       AND NOT public.has_admin_permission('finance.view')) THEN
+       AND NOT public.has_admin_permission('finance.view') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -1666,7 +1660,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('finance.approve');
 
-  IF NOT public.has_admin_permission('finance.approve')) THEN
+  IF NOT public.has_admin_permission('finance.approve') THEN
     RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
   END IF;
 
@@ -1960,7 +1954,7 @@ DECLARE
     v_failed INTEGER := 0;
 BEGIN
     PERFORM public.require_admin_permission_aal2('finance.approve');
-    IF NOT public.has_admin_permission('finance.approve')) THEN
+    IF NOT public.has_admin_permission('finance.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -2157,7 +2151,7 @@ DECLARE
     v_failed INTEGER := 0;
 BEGIN
     PERFORM public.require_admin_permission_aal2('finance.approve');
-    IF NOT public.has_admin_permission('finance.approve')) THEN
+    IF NOT public.has_admin_permission('finance.approve') THEN
         RAISE EXCEPTION '403 Forbidden: Administrator credentials required.';
     END IF;
 
@@ -2213,7 +2207,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('finance.approve');
 
-  IF NOT public.has_admin_permission('finance.approve')) THEN
+  IF NOT public.has_admin_permission('finance.approve') THEN
     RAISE EXCEPTION '403 Forbidden: SUPER_ADMIN required.';
   END IF;
 
@@ -2301,7 +2295,7 @@ DECLARE
 BEGIN
   PERFORM public.require_admin_permission_aal2('finance.approve');
 
-  IF NOT public.has_admin_permission('finance.approve')) THEN
+  IF NOT public.has_admin_permission('finance.approve') THEN
     RAISE EXCEPTION '403 Forbidden: SUPER_ADMIN required.';
   END IF;
 

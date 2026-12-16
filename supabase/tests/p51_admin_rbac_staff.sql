@@ -244,7 +244,50 @@ BEGIN
         IF v_cnt <> 0 THEN RESET ROLE; RAISE EXCEPTION 'FINANCE must not SELECT restaurant_applications'; END IF;
         RESET ROLE;
 
-        -- 2d. Restaurant OWNER (aal1) CAN still call record_branch_portal_heartbeat_secure
+        -- 2d. VIEWER direct INSERT/UPDATE/DELETE on restaurant_branches, branch_delivery_zones,
+        --     platform_operational_settings, payments, merchant_settlements are all refused
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_viewer, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+
+        v_blocked := FALSE;
+        BEGIN
+            INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, phone, is_active, operational_mode)
+            VALUES (gen_random_uuid(), v_rest, 'Viewer Hack', 'Sinza', '+255712519999', TRUE, 'OPEN');
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused INSERT on restaurant_branches'; END IF;
+
+        v_blocked := FALSE;
+        BEGIN
+            INSERT INTO public.branch_delivery_zones (branch_id, zone_name, delivery_fee_tzs, min_order_tzs, is_active)
+            VALUES (v_branch, 'Viewer Zone', 1000, 0, TRUE);
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused INSERT on branch_delivery_zones'; END IF;
+
+        UPDATE public.platform_operational_settings SET support_email = 'hack@p51.test' WHERE id = TRUE;
+        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE platform_operational_settings'; END IF;
+
+        UPDATE public.payments SET status = 'FAILED'::public.payment_status_enum WHERE id = v_pay_id;
+        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE payments'; END IF;
+
+        DELETE FROM public.merchant_settlements;
+        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not DELETE merchant_settlements'; END IF;
+        RESET ROLE;
+
+        -- 2e. Restaurant member cannot INSERT branch_device_sessions for another user_id
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+        v_blocked := FALSE;
+        BEGIN
+            INSERT INTO public.branch_device_sessions (restaurant_id, branch_id, user_id, device_id)
+            VALUES (v_rest, v_branch, v_cust, 'dev_spoof_p51');
+        EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
+        END;
+        RESET ROLE;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'Restaurant member must not insert branch_device_sessions for another user_id'; END IF;
+
+        -- 2f. Restaurant OWNER (aal1) CAN still call record_branch_portal_heartbeat_secure
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_res := public.record_branch_portal_heartbeat_secure(p_branch_id => v_branch);
@@ -253,7 +296,7 @@ BEGIN
             RAISE EXCEPTION 'Restaurant OWNER must be able to call record_branch_portal_heartbeat_secure';
         END IF;
 
-        INSERT INTO _p51_results VALUES (2, 'RLS Direct SELECT Isolation & Restaurant Heartbeat', TRUE, 'VIEWER/MODERATOR/FINANCE RLS enforced; owner heartbeat ok');
+        INSERT INTO _p51_results VALUES (2, 'RLS Direct SELECT/Write Isolation & Restaurant Heartbeat', TRUE, 'VIEWER/MODERATOR/FINANCE RLS & device-session isolation enforced; owner heartbeat ok');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p51_results VALUES (2, 'RLS Direct SELECT Isolation & Restaurant Heartbeat', FALSE, SQLERRM);
