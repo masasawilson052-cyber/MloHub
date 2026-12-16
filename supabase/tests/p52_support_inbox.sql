@@ -14,7 +14,8 @@ BEGIN;
 --   restaurant_branches.operational_mode: branch_operational_mode_enum ('OPEN','BUSY','PAUSED','CLOSED')
 --   financial_dispute_type_enum        : CUSTOMER_REFUND_DISPUTE, MERCHANT_ADJUSTMENT_DISPUTE, PAYOUT_DISPUTE, PAYMENT_MISMATCH
 --   financial_dispute_status_enum      : OPEN, EVIDENCE_REQUIRED, UNDER_REVIEW, RESOLVED_CUSTOMER, RESOLVED_RESTAURANT, RESOLVED_PLATFORM
---   review_report_reason_enum          : FAKE_EXPERIENCE, CONFLICT_OF_INTEREST, HARASSMENT, HATE_OR_ABUSE, SPAM_OR_PROMO, PRIVACY_VIOLATION, OFF_TOPIC
+--   review_report_reason_enum          : FAKE_EXPERIENCE, CONFLICT_OF_INTEREST, HARASSMENT, HATE_OR_ABUSE,
+--                                        PERSONAL_INFORMATION, SPAM, OFF_TOPIC, INCENTIVIZED_REVIEW, THREAT, OTHER
 --   order_issues.issue_type            : CHECK (issue_type IN ('MISSING_ITEMS','WRONG_ITEMS','QUALITY','LATE','NEVER_ARRIVED','PAID_NOT_CONFIRMED','OTHER'))
 --   order_issues.status                : CHECK (status IN ('OPEN','RESTAURANT_RESPONDED','REFUND_REQUESTED','RESOLVED','DECLINED','ESCALATED'))
 --   support_tickets.status             : CHECK (status IN ('OPEN','IN_PROGRESS','RESOLVED'))
@@ -49,15 +50,29 @@ DECLARE
     v_branch     UUID := '22222222-5200-5200-8500-000000000001';
     v_ord_1      VARCHAR(80) := 'ord_p52_001';
     v_ord_2      VARCHAR(80) := 'ord_p52_002';
+    v_ord_3      VARCHAR(80) := 'ord_p52_003';
+    v_ord_4      VARCHAR(80) := 'ord_p52_004';
     v_pay_1      VARCHAR(80) := 'pay_p52_001';
     v_rev_1      VARCHAR(80) := 'rev_p52_001';
-    v_rep_1      VARCHAR(80) := 'rep_p52_001';
-    v_rrep_1     VARCHAR(80) := 'rrep_p52_001';
-    v_issue_1    UUID := '33333333-5200-5200-8500-000000000001';
-    v_issue_2    UUID := '33333333-5200-5200-8500-000000000002';
-    v_ticket_1   UUID := '44444444-5200-5200-8500-000000000001';
-    v_inc_1      UUID := '55555555-5200-5200-8500-000000000001';
-    v_disp_1     UUID := '66666666-5200-5200-8500-000000000001';
+    v_rev_2      VARCHAR(80) := 'rev_p52_002';
+
+    -- Group 1 source IDs
+    v_g1_issue   UUID := '33333333-5200-5200-8500-000000000001';
+    v_g1_ticket  UUID := '44444444-5200-5200-8500-000000000001';
+    v_g1_rep     VARCHAR(80) := 'rep_p52_g1';
+    v_g1_rrep    VARCHAR(80) := 'rrep_p52_g1';
+    v_g1_inc     UUID := '55555555-5200-5200-8500-000000000001';
+    v_g1_disp    UUID := '66666666-5200-5200-8500-000000000001';
+
+    -- Independent per-group IDs (Rule M)
+    v_g2_issue   UUID := '33333333-5200-5200-8500-000000000002';
+    v_g3_ticket  UUID := '44444444-5200-5200-8500-000000000003';
+    v_g4_rrep    VARCHAR(80) := 'rrep_p52_g4';
+    v_g5_rep     VARCHAR(80) := 'rep_p52_g5';
+    v_g5_inc     UUID := '55555555-5200-5200-8500-000000000005';
+    v_g6_ticket  UUID := '44444444-5200-5200-8500-000000000006';
+    v_g6_rep     VARCHAR(80) := 'rep_p52_g6';
+    v_g8_rep     VARCHAR(80) := 'rep_p52_g8';
 
     v_case_id    UUID;
     v_rev_case   UUID;
@@ -116,7 +131,9 @@ BEGIN
         INSERT INTO public.orders (id, order_number, user_id, restaurant_id, branch_id, dining_option, status, payment_status, subtotal_tzs, delivery_fee_tzs, service_fee_tzs, total_tzs)
         VALUES
             (v_ord_1, 'MLO-P52-001', v_cust, v_rest, v_branch, 'Takeaway', 'COMPLETED', 'SUCCESS', 12000, 0, 500, 12500),
-            (v_ord_2, 'MLO-P52-002', v_cust, v_rest, v_branch, 'Delivery', 'CANCELLED', 'PENDING_CASH', 15000, 2000, 500, 17500)
+            (v_ord_2, 'MLO-P52-002', v_cust, v_rest, v_branch, 'Delivery', 'CANCELLED', 'PENDING_CASH', 15000, 2000, 500, 17500),
+            (v_ord_3, 'MLO-P52-003', v_cust, v_rest, v_branch, 'Delivery', 'CANCELLED', 'PENDING_CASH', 10000, 2000, 500, 12500),
+            (v_ord_4, 'MLO-P52-004', v_cust, v_rest, v_branch, 'Delivery', 'COMPLETED', 'SUCCESS', 10000, 2000, 500, 12500)
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.payments (
@@ -128,7 +145,9 @@ BEGIN
         ) ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.reviews (id, user_id, restaurant_id, order_id, rating, comment)
-        VALUES (v_rev_1, v_cust, v_rest, v_ord_1, 4, 'Great pilau')
+        VALUES
+            (v_rev_1, v_cust, v_rest, v_ord_1, 4, 'Great pilau'),
+            (v_rev_2, v_cust, v_rest, v_ord_4, 5, 'Fast delivery')
         ON CONFLICT (id) DO NOTHING;
     EXCEPTION WHEN OTHERS THEN
         RAISE EXCEPTION 'FIXTURE SETUP FAILED: %', SQLERRM;
@@ -139,36 +158,36 @@ BEGIN
     -- ========================================================================
     BEGIN
         INSERT INTO public.order_issues (id, order_id, customer_id, restaurant_id, issue_type, description, status)
-        VALUES (v_issue_1, v_ord_1, v_cust, v_rest, 'MISSING_ITEMS', 'Missing soda', 'OPEN');
+        VALUES (v_g1_issue, v_ord_1, v_cust, v_rest, 'MISSING_ITEMS', 'Missing soda', 'OPEN');
 
         INSERT INTO public.support_tickets (id, user_id, order_id, subject, message, status)
-        VALUES (v_ticket_1, v_cust, v_ord_1, 'Need receipt copy', 'Please share my receipt details', 'OPEN');
+        VALUES (v_g1_ticket, v_cust, v_ord_1, 'Need receipt copy', 'Please share my receipt details', 'OPEN');
 
         INSERT INTO public.data_reports (id, reporter_user_id, restaurant_id, branch_id, report_type, message, status)
-        VALUES (v_rep_1, v_cust, v_rest, v_branch, 'WRONG_HOURS', 'Closed early today', 'OPEN');
+        VALUES (v_g1_rep, v_cust, v_rest, v_branch, 'WRONG_HOURS', 'Closed early today', 'OPEN');
 
         INSERT INTO public.review_reports (id, review_id, reporter_user_id, reason_code, details, status)
-        VALUES (v_rrep_1, v_rev_1, v_cust2, 'SPAM_OR_PROMO'::public.review_report_reason_enum, 'Promo link', 'OPEN');
+        VALUES (v_g1_rrep, v_rev_1, v_cust2, 'SPAM'::public.review_report_reason_enum, 'Promo link', 'OPEN');
 
         INSERT INTO public.customer_cash_incidents (id, order_id, customer_user_id, restaurant_id, reason_code, note, reported_by)
-        VALUES (v_inc_1, v_ord_2, v_cust, v_rest, 'CUSTOMER_REFUSED', 'Customer refused at gate', v_owner);
+        VALUES (v_g1_inc, v_ord_2, v_cust, v_rest, 'CUSTOMER_REFUSED', 'Customer refused at gate', v_owner);
 
         INSERT INTO public.financial_disputes (id, dispute_type, entity_type, entity_id, customer_user_id, restaurant_id, payment_id, disputed_amount_tzs, opened_by, reason_code, description, status)
-        VALUES (v_disp_1, 'PAYMENT_MISMATCH'::public.financial_dispute_type_enum, 'PAYMENT', v_pay_1, v_cust, v_rest, v_pay_1, 12500, v_finance, 'MISMATCH', 'Amount mismatch check', 'OPEN'::public.financial_dispute_status_enum);
+        VALUES (v_g1_disp, 'PAYMENT_MISMATCH'::public.financial_dispute_type_enum, 'PAYMENT', v_pay_1, v_cust, v_rest, v_pay_1, 12500, v_finance, 'MISMATCH', 'Amount mismatch check', 'OPEN'::public.financial_dispute_status_enum);
 
         SELECT COUNT(*) INTO v_cnt FROM public.support_cases
-        WHERE (source = 'ORDER_ISSUE' AND source_id = v_issue_1::TEXT)
-           OR (source = 'SUPPORT_REQUEST' AND source_id = v_ticket_1::TEXT)
-           OR (source = 'DATA_REPORT' AND source_id = v_rep_1)
-           OR (source = 'REVIEW_REPORT' AND source_id = v_rrep_1)
-           OR (source = 'CASH_INCIDENT' AND source_id = v_inc_1::TEXT)
-           OR (source = 'DISPUTE' AND source_id = v_disp_1::TEXT);
+        WHERE (source = 'ORDER_ISSUE' AND source_id = v_g1_issue::TEXT)
+           OR (source = 'SUPPORT_REQUEST' AND source_id = v_g1_ticket::TEXT)
+           OR (source = 'DATA_REPORT' AND source_id = v_g1_rep)
+           OR (source = 'REVIEW_REPORT' AND source_id = v_g1_rrep)
+           OR (source = 'CASH_INCIDENT' AND source_id = v_g1_inc::TEXT)
+           OR (source = 'DISPUTE' AND source_id = v_g1_disp::TEXT);
         IF v_cnt <> 6 THEN
             RAISE EXCEPTION 'Expected 6 synced cases, got %', v_cnt;
         END IF;
 
-        SELECT case_number INTO v_num1 FROM public.support_cases WHERE source = 'ORDER_ISSUE' AND source_id = v_issue_1::TEXT;
-        SELECT case_number INTO v_num2 FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_ticket_1::TEXT;
+        SELECT case_number INTO v_num1 FROM public.support_cases WHERE source = 'ORDER_ISSUE' AND source_id = v_g1_issue::TEXT;
+        SELECT case_number INTO v_num2 FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_g1_ticket::TEXT;
         IF v_num1 NOT LIKE 'SC-%' OR v_num2 NOT LIKE 'SC-%' OR v_num1 = v_num2 THEN
             RAISE EXCEPTION 'Invalid or duplicate case numbers: %, %', v_num1, v_num2;
         END IF;
@@ -179,33 +198,41 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 2: Non-blocking trigger failure logs & sync job backfills
+    -- GROUP 2: Non-blocking trigger failure logs (rolled back cleanly after check)
     -- ========================================================================
     BEGIN
-        -- Force an inner failure in _create_support_case_internal inside this rolled-back test tx
-        EXECUTE $fn$
-            CREATE OR REPLACE FUNCTION public._create_support_case_internal(
-                p_source TEXT, p_source_id TEXT, p_requester_type TEXT, p_requester_user_id UUID,
-                p_order_id VARCHAR(80), p_restaurant_id VARCHAR(80), p_category TEXT,
-                p_subject TEXT, p_initial_body TEXT, p_created_at TIMESTAMPTZ DEFAULT clock_timestamp(),
-                p_is_backfilled BOOLEAN DEFAULT FALSE
-            ) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $inner$
-            BEGIN
-                RAISE EXCEPTION 'FORCED_TRIGGER_SYNC_ERROR';
-            END;
-            $inner$;
-        $fn$;
+        BEGIN
+            EXECUTE $fn$
+                CREATE OR REPLACE FUNCTION public._create_support_case_internal(
+                    p_source TEXT, p_source_id TEXT, p_requester_type TEXT, p_requester_user_id UUID,
+                    p_order_id VARCHAR(80), p_restaurant_id VARCHAR(80), p_category TEXT,
+                    p_subject TEXT, p_initial_body TEXT, p_created_at TIMESTAMPTZ DEFAULT clock_timestamp(),
+                    p_is_backfilled BOOLEAN DEFAULT FALSE
+                ) RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $inner$
+                BEGIN
+                    RAISE EXCEPTION 'FORCED_TRIGGER_SYNC_ERROR';
+                END;
+                $inner$;
+            $fn$;
 
-        INSERT INTO public.order_issues (id, order_id, customer_id, restaurant_id, issue_type, description, status)
-        VALUES (v_issue_2, v_ord_2, v_cust, v_rest, 'LATE', 'Still waiting', 'OPEN');
+            INSERT INTO public.order_issues (id, order_id, customer_id, restaurant_id, issue_type, description, status)
+            VALUES (v_g2_issue, v_ord_2, v_cust, v_rest, 'LATE', 'Still waiting', 'OPEN');
 
-        SELECT COUNT(*) INTO v_cnt FROM public.order_issues WHERE id = v_issue_2;
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Source order_issue insert was blocked by trigger error!'; END IF;
+            SELECT COUNT(*) INTO v_cnt FROM public.order_issues WHERE id = v_g2_issue;
+            IF v_cnt <> 1 THEN RAISE EXCEPTION 'Source order_issue insert was blocked by trigger error!'; END IF;
 
-        SELECT COUNT(*) INTO v_cnt FROM public.support_case_sync_failures WHERE source = 'ORDER_ISSUE' AND source_id = v_issue_2::TEXT;
-        IF v_cnt < 1 THEN RAISE EXCEPTION 'Expected sync failure row in support_case_sync_failures'; END IF;
+            SELECT COUNT(*) INTO v_cnt FROM public.support_case_sync_failures WHERE source = 'ORDER_ISSUE' AND source_id = v_g2_issue::TEXT;
+            IF v_cnt < 1 THEN RAISE EXCEPTION 'Expected sync failure row in support_case_sync_failures'; END IF;
 
-        INSERT INTO _p52_results VALUES (2, 'Forced trigger error never blocks source insert and logs failure', TRUE, 'Logged failure & saved order_issue');
+            -- Roll back only this inner block so _create_support_case_internal is restored!
+            RAISE EXCEPTION 'P52_G2_ROLLBACK';
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'P52_G2_ROLLBACK' THEN
+                RAISE;
+            END IF;
+        END;
+
+        INSERT INTO _p52_results VALUES (2, 'Forced trigger error never blocks source insert and logs failure', TRUE, 'Logged failure & saved order_issue (restored cleanly)');
     EXCEPTION WHEN OTHERS THEN
         INSERT INTO _p52_results VALUES (2, 'Forced trigger error never blocks source insert and logs failure', FALSE, SQLERRM);
     END;
@@ -214,7 +241,9 @@ BEGIN
     -- GROUP 3: Audience Isolation (CUSTOMER / RESTAURANT / STAFF)
     -- ========================================================================
     BEGIN
-        SELECT id INTO v_case_id FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_ticket_1::TEXT;
+        INSERT INTO public.support_tickets (id, user_id, order_id, subject, message, status)
+        VALUES (v_g3_ticket, v_cust, v_ord_1, 'G3 isolation check', 'Customer opened ticket for isolation', 'OPEN');
+        SELECT id INTO v_case_id FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_g3_ticket::TEXT;
         UPDATE public.support_cases SET restaurant_id = v_rest WHERE id = v_case_id;
 
         SET LOCAL ROLE authenticated;
@@ -223,11 +252,9 @@ BEGIN
         PERFORM public.reply_support_case_secure(p_case_id => v_case_id, p_audience => 'RESTAURANT', p_body => 'Kitchen please check order');
         PERFORM public.reply_support_case_secure(p_case_id => v_case_id, p_audience => 'CUSTOMER', p_body => 'We are checking with kitchen');
 
-        -- Customer replies to case
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         PERFORM public.post_support_case_reply_secure(p_case_id => v_case_id, p_body => 'Customer private reply');
 
-        -- Customer view: sees only CUSTOMER audience, never RESTAURANT or STAFF
         SELECT public.get_my_support_case_detail(p_case_id => v_case_id) INTO v_res;
         IF v_res::text LIKE '%Internal staff only note%' OR v_res::text LIKE '%Kitchen please check order%' THEN
             RESET ROLE; RAISE EXCEPTION 'Customer saw STAFF or RESTAURANT message!';
@@ -236,7 +263,6 @@ BEGIN
             RESET ROLE; RAISE EXCEPTION 'Customer did not see CUSTOMER messages!';
         END IF;
 
-        -- Restaurant owner view: sees only RESTAURANT audience, never CUSTOMER or STAFF
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         SELECT public.get_my_support_case_detail(p_case_id => v_case_id) INTO v_res;
         IF v_res::text LIKE '%Internal staff only note%' OR v_res::text LIKE '%We are checking with kitchen%' OR v_res::text LIKE '%Customer private reply%' THEN
@@ -257,7 +283,10 @@ BEGIN
     -- GROUP 4: REVIEW_REPORT restricted to moderation.act only
     -- ========================================================================
     BEGIN
-        SELECT id INTO v_rev_case FROM public.support_cases WHERE source = 'REVIEW_REPORT' AND source_id = v_rrep_1;
+        INSERT INTO public.review_reports (id, review_id, reporter_user_id, reason_code, details, status)
+        VALUES (v_g4_rrep, v_rev_2, v_cust2, 'SPAM'::public.review_report_reason_enum, 'G4 moderation check', 'OPEN');
+        SELECT id INTO v_rev_case FROM public.support_cases WHERE source = 'REVIEW_REPORT' AND source_id = v_g4_rrep;
+        IF v_rev_case IS NULL THEN RAISE EXCEPTION 'REVIEW_REPORT case was not created'; END IF;
 
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
@@ -283,7 +312,6 @@ BEGIN
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'SUPPORT must be refused REVIEW_REPORT detail'; END IF;
 
-        -- MODERATOR succeeds
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_moderator, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         SELECT public.get_admin_support_inbox(p_queue => 'MODERATION') INTO v_res;
         IF v_res::text NOT LIKE '%' || v_rev_case::text || '%' THEN
@@ -302,15 +330,20 @@ BEGIN
     -- GROUP 5: One-way sync: source resolution -> case RESOLVED
     -- ========================================================================
     BEGIN
-        SELECT id INTO v_rep_case FROM public.support_cases WHERE source = 'DATA_REPORT' AND source_id = v_rep_1;
-        SELECT id INTO v_inc_case FROM public.support_cases WHERE source = 'CASH_INCIDENT' AND source_id = v_inc_1::TEXT;
+        INSERT INTO public.data_reports (id, reporter_user_id, restaurant_id, branch_id, report_type, message, status)
+        VALUES (v_g5_rep, v_cust, v_rest, v_branch, 'WRONG_HOURS', 'G5 report', 'OPEN');
+        INSERT INTO public.customer_cash_incidents (id, order_id, customer_user_id, restaurant_id, reason_code, note, reported_by)
+        VALUES (v_g5_inc, v_ord_3, v_cust, v_rest, 'CUSTOMER_REFUSED', 'G5 cash incident', v_owner);
+
+        SELECT id INTO v_rep_case FROM public.support_cases WHERE source = 'DATA_REPORT' AND source_id = v_g5_rep;
+        SELECT id INTO v_inc_case FROM public.support_cases WHERE source = 'CASH_INCIDENT' AND source_id = v_g5_inc::TEXT;
 
         SET LOCAL ROLE authenticated;
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ops, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        PERFORM public.resolve_data_report_secure(p_report_id => v_rep_1, p_status => 'RESOLVED', p_notes => 'Hours updated');
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_moderator, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+        PERFORM public.resolve_data_report_secure(p_report_id => v_g5_rep, p_status => 'RESOLVED', p_notes => 'Hours updated');
 
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_finance, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        PERFORM public.admin_waive_cash_incident_secure(p_incident_id => v_inc_1, p_note => 'Waived by finance');
+        PERFORM public.admin_waive_cash_incident_secure(p_incident_id => v_g5_inc, p_note => 'Waived by finance');
         RESET ROLE;
 
         IF (SELECT status FROM public.support_cases WHERE id = v_rep_case) <> 'RESOLVED' THEN
@@ -330,8 +363,14 @@ BEGIN
     -- GROUP 6: SLA pause/resume clock shift & 72h auto-close job
     -- ========================================================================
     BEGIN
+        INSERT INTO public.support_tickets (id, user_id, order_id, subject, message, status)
+        VALUES (v_g6_ticket, v_cust, v_ord_1, 'G6 SLA ticket', 'G6 SLA check', 'OPEN');
+        INSERT INTO public.data_reports (id, reporter_user_id, restaurant_id, branch_id, report_type, message, status)
+        VALUES (v_g6_rep, v_cust, v_rest, v_branch, 'WRONG_PRICE', 'G6 auto close report', 'OPEN');
+
         SELECT id, resolution_due_at INTO v_case_id, v_due_before
-        FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_ticket_1::TEXT;
+        FROM public.support_cases WHERE source = 'SUPPORT_REQUEST' AND source_id = v_g6_ticket::TEXT;
+        SELECT id INTO v_rep_case FROM public.support_cases WHERE source = 'DATA_REPORT' AND source_id = v_g6_rep;
 
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
@@ -340,7 +379,6 @@ BEGIN
         );
         RESET ROLE;
 
-        -- Simulate 30 minutes paused
         UPDATE public.support_cases SET sla_paused_at = clock_timestamp() - INTERVAL '30 minutes' WHERE id = v_case_id;
 
         SET LOCAL ROLE authenticated;
@@ -353,8 +391,7 @@ BEGIN
             RAISE EXCEPTION 'SLA due timestamp did not shift forward on resume';
         END IF;
 
-        -- 72h auto-close check on resolved case
-        UPDATE public.support_cases SET resolved_at = clock_timestamp() - INTERVAL '73 hours' WHERE id = v_rep_case;
+        UPDATE public.support_cases SET status = 'RESOLVED', resolved_at = clock_timestamp() - INTERVAL '73 hours' WHERE id = v_rep_case;
         SET LOCAL ROLE service_role;
         PERFORM public.auto_close_resolved_support_cases_job();
         RESET ROLE;
@@ -373,7 +410,6 @@ BEGIN
     -- GROUP 7: Open-case cap (5 customer), attachment cap (3), 10/min rate limit
     -- ========================================================================
     BEGIN
-        -- Attachment cap (>3 paths)
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_blocked := FALSE;
@@ -387,7 +423,6 @@ BEGIN
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION '4 attachments must raise MAX_ATTACHMENTS_EXCEEDED'; END IF;
 
-        -- 5 open customer cases allowed, 6th refused
         FOR i IN 1..5 LOOP
             PERFORM public.create_support_case_secure(
                 p_source => 'SUPPORT_REQUEST', p_category => 'order', p_subject => 'Open case ' || i, p_body => 'Details ' || i
@@ -404,8 +439,7 @@ BEGIN
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION '6th open customer case must raise TOO_MANY_OPEN_CASES'; END IF;
         RESET ROLE;
 
-        -- 10/min rate limit on replies
-        SELECT id INTO v_case_id FROM public.support_cases WHERE requester_user_id = v_cust2 LIMIT 1;
+        SELECT id INTO v_case_id FROM public.support_cases WHERE requester_user_id = v_cust2 AND status = 'OPEN' LIMIT 1;
         INSERT INTO public.support_case_messages (case_id, author_type, author_user_id, audience, body)
         SELECT v_case_id, 'CUSTOMER', v_cust2, 'CUSTOMER', 'spam ' || g FROM generate_series(1, 10) g;
 
@@ -430,7 +464,11 @@ BEGIN
     -- GROUP 8: CSAT once by requester + PII reveal permission & audit log
     -- ========================================================================
     BEGIN
-        -- v_rep_case was requested by v_cust and is RESOLVED/CLOSED
+        INSERT INTO public.data_reports (id, reporter_user_id, restaurant_id, branch_id, report_type, message, status)
+        VALUES (v_g8_rep, v_cust, v_rest, v_branch, 'OTHER', 'G8 CSAT & PII report', 'OPEN');
+        SELECT id INTO v_rep_case FROM public.support_cases WHERE source = 'DATA_REPORT' AND source_id = v_g8_rep;
+        UPDATE public.support_cases SET status = 'RESOLVED', resolved_at = clock_timestamp() WHERE id = v_rep_case;
+
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2, 'role', 'authenticated', 'aal', 'aal1')::text, true);
         v_blocked := FALSE;
@@ -452,7 +490,6 @@ BEGIN
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'Second CSAT must raise CSAT_ALREADY_SUBMITTED'; END IF;
 
-        -- PII reveal: SUPPORT lacks pii.reveal; SUPER_ADMIN has pii.reveal and logs audit
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         v_blocked := FALSE;
         BEGIN
