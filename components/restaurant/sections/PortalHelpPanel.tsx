@@ -11,13 +11,15 @@ import { translate } from '../../../i18n/translate';
 import { Button } from '../../ui/Button';
 import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
 import { SupportContactInfo } from '../../../types/platformSwitches';
+import { SupportSelfHelpSection } from '../../support/SupportSelfHelpSection';
 
 export interface PortalHelpPanelProps {
   language: 'en' | 'sw';
   onOpenHelpCenter: () => void;
+  restaurantId?: string | null;
 }
 
-export const PortalHelpPanel: React.FC<PortalHelpPanelProps> = ({ language, onOpenHelpCenter }) => {
+export const PortalHelpPanel: React.FC<PortalHelpPanelProps> = ({ language, onOpenHelpCenter, restaurantId = null }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [contact, setContact] = useState<SupportContactInfo>({
@@ -93,6 +95,7 @@ export const PortalHelpPanel: React.FC<PortalHelpPanelProps> = ({ language, onOp
           </Text>
         ) : null}
       </View>
+      <SupportSelfHelpSection source="RESTAURANT_HELP" restaurantId={restaurantId} />
     </View>
   );
 };

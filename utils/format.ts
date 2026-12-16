@@ -191,6 +191,10 @@ export type CountableUnit = 'order' | 'item' | 'dish' | 'review' | 'minute';
  * e.g. formatCount(1, 'order', 'sw') -> "oda 1", formatCount(3, 'order', 'sw') -> "oda 3"
  *      formatCount(1, 'order', 'en') -> "1 order", formatCount(3, 'order', 'en') -> "3 orders"
  */
+export function pickLocalized(lang: FormatLang, en: string, sw: string): string {
+  return lang === 'sw' ? sw : en;
+}
+
 export function formatCount(
   count: number,
   unit: CountableUnit,

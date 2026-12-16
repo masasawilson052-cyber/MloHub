@@ -18,6 +18,7 @@ import {
   RefundsDisputesCenter,
   SettlementsPayoutsCenter,
   LiveOpsBoard,
+  SupportInboxPanel,
 } from './index';
 import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
@@ -127,6 +128,8 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
       );
     case 'ORDERS':
       return <OrdersMonitor language={language} />;
+    case 'SUPPORT_INBOX':
+      return <SupportInboxPanel canModerate={hasPermission ? hasPermission('moderation.act') : false} />;
     case 'PAYMENTS':
       return <PaymentsMonitor language={language} />;
     case 'REFUNDS':

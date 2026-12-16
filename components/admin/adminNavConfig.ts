@@ -5,6 +5,7 @@ export type AdminTabId =
   | 'LIVE'
   | 'OVERVIEW'
   | 'ORDERS'
+  | 'SUPPORT_INBOX'
   | 'APPLICATIONS'
   | 'RESTAURANTS'
   | 'VERIFICATION'
@@ -44,6 +45,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       { id: 'LIVE', labelEn: 'Live', labelSw: 'Moja kwa Moja', icon: 'radio-outline', requiredPermission: 'ops.view' },
       { id: 'OVERVIEW', labelEn: 'Attention Center', labelSw: 'Kituo Kikuu', icon: 'speedometer-outline', requiredPermission: 'ops.view' },
       { id: 'ORDERS', labelEn: 'Orders Monitor', labelSw: 'Ufuatiliaji wa Oda', icon: 'cart-outline', requiredPermission: 'ops.view' },
+  { id: 'SUPPORT_INBOX', labelEn: 'Support Inbox', labelSw: 'Kikasha cha Msaada', icon: 'mail-unread-outline', requiredPermission: 'support.view' },
     ],
   },
   {

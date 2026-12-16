@@ -19,6 +19,7 @@ import { translate } from '../../../i18n/translate';
 import { PlatformSwitchesRepository } from '../../../repositories/platformSwitches.repository';
 import { SupportContactInfo } from '../../../types/platformSwitches';
 import { orderHelpModalStyles as styles } from './orderHelpModalStyles';
+import { SupportSelfHelpSection } from '../../support/SupportSelfHelpSection';
 
 export interface OrderHelpModalProps {
   visible: boolean;
@@ -281,6 +282,11 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 ) : null}
               </View>
             )}
+
+            {/* Self-help & In-app Support Requests */}
+            <View style={{ marginTop: Spacing.md }}>
+              <SupportSelfHelpSection source="SUPPORT_REQUEST" orderId={order.id} />
+            </View>
 
             {/* Talk to MloHub section */}
             <View style={[styles.supportBox, { backgroundColor: `${colors.primary}0D`, borderColor: colors.border }]}>

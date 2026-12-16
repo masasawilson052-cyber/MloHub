@@ -56,7 +56,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     labelEn: 'Operations',
     labelSw: 'Uendeshaji',
     icon: 'briefcase',
-    tabs: ['OVERVIEW', 'ORDERS', 'REPORTS'],
+    tabs: ['OVERVIEW', 'ORDERS', 'SUPPORT_INBOX', 'REPORTS'],
   },
   {
     key: 'MERCHANTS',
