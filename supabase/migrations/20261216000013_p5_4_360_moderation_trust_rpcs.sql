@@ -557,7 +557,7 @@ BEGIN
 
     SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_devices
     FROM (
-        SELECT bds.id, bds.branch_id, COALESCE(rb.branch_name, rb.name, 'Branch') AS branch_name,
+        SELECT bds.id, bds.branch_id, COALESCE(rb.name, 'Branch') AS branch_name,
                bds.device_label, bds.app_version, bds.last_seen_at
         FROM public.branch_device_sessions bds
         LEFT JOIN public.restaurant_branches rb ON rb.id = bds.branch_id
@@ -589,7 +589,7 @@ BEGIN
         ) t;
 
         v_finance := jsonb_build_object(
-            'balance', public._compute_restaurant_balance_internal(p_restaurant_id),
+            'balance', public.get_restaurant_balance(p_restaurant_id),
             'invoices', v_invoices
         );
     END IF;
@@ -1075,15 +1075,23 @@ BEGIN
         LIMIT 20
     ) t;
 
-    SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_rest_debt
-    FROM (
-        SELECT r.id AS restaurant_id, r.name AS restaurant_name,
-               COALESCE((public._compute_restaurant_balance_internal(r.id)->>'owed_to_mlohub_tzs')::BIGINT, 0) AS owed_tzs,
-               v_max_owed AS max_owed_tzs
-        FROM public.restaurants r
-        WHERE r.is_active = TRUE
-    ) t
-    WHERE t.owed_tzs >= ROUND(v_max_owed * 0.8);
+    IF public.has_admin_permission('finance.view') THEN
+        SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_rest_debt
+        FROM (
+            SELECT r.id AS restaurant_id, r.name AS restaurant_name,
+                   COALESCE((public.get_restaurant_balance(r.id)->>'owed_to_mlohub_tzs')::BIGINT, 0) AS owed_tzs,
+                   v_max_owed AS max_owed_tzs
+            FROM public.restaurants r
+            WHERE r.is_active = TRUE
+              AND EXISTS (
+                  SELECT 1 FROM public.restaurant_branches rb
+                  WHERE rb.restaurant_id = r.id AND rb.is_active = TRUE AND rb.cash_enabled = TRUE
+              )
+        ) t
+        WHERE t.owed_tzs >= ROUND(v_max_owed * 0.8);
+    ELSE
+        v_rest_debt := '[]'::jsonb;
+    END IF;
 
     RETURN jsonb_build_object(
         'customer_high_refunds', v_cust_refunds,

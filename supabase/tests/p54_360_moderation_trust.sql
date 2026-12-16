@@ -38,6 +38,8 @@ DECLARE
 
     v_rest_a     VARCHAR(80) := 'rest_p54_a';
     v_branch_a   UUID := '22222222-5400-5400-8500-000000000001';
+    v_item_a     VARCHAR(80) := 'item_p54_001';
+    v_quote_ok   UUID := '44444444-5400-5400-8500-000000000001';
     v_ord_1      VARCHAR(80) := 'ord_p54_001';
     v_ord_2      VARCHAR(80) := 'ord_p54_002';
     v_rev_1      VARCHAR(80) := 'rev_p54_001';
@@ -97,8 +99,34 @@ BEGIN
         VALUES (v_rest_a, 'P54 Kitchen', 'p54-kitchen', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', TRUE)
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, ward, district, phone, latitude, longitude, is_active, cash_enabled)
-        VALUES (v_branch_a, v_rest_a, 'Main', 'Sinza', 'Sinza', 'Kinondoni', '+255712540020', -6.7790, 39.2250, TRUE, TRUE)
+        INSERT INTO public.restaurant_branches (
+            id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
+            is_active, cash_enabled, operational_mode, delivery_enabled, pickup_enabled, dine_in_enabled, opening_hours
+        )
+        VALUES (
+            v_branch_a, v_rest_a, 'Main', 'Sinza', 'Sinza', 'Kinondoni', '+255712540020', -6.7790, 39.2250,
+            TRUE, TRUE, 'OPEN', TRUE, TRUE, TRUE, '{"mon_fri":"00:00-23:59","sat_sun":"00:00-23:59"}'::jsonb
+        )
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO public.branch_delivery_pricing (branch_id, pricing_mode, base_fee_tzs, minimum_fee_tzs, maximum_fee_tzs, max_delivery_distance_meters, configuration_confirmed)
+        VALUES (v_branch_a, 'ROUTE_DISTANCE', 2000, 1500, 6000, 15000, TRUE)
+        ON CONFLICT (branch_id) DO NOTHING;
+
+        INSERT INTO public.menu_items (id, restaurant_id, name_en, name_sw, price_tzs, is_available, is_archived)
+        VALUES (v_item_a, v_rest_a, 'P54 Pilau', 'Pilau P54', 8000, TRUE, FALSE)
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO public.delivery_quotes (
+            id, user_id, branch_id,
+            pickup_latitude, pickup_longitude,
+            destination_latitude, destination_longitude,
+            distance_meters, duration_seconds, delivery_fee_tzs, expires_at
+        ) VALUES (
+            v_quote_ok, v_cust_2, v_branch_a,
+            -6.7790, 39.2250,
+            -6.7790, 39.2250, 1000, 600, 2000, now() + INTERVAL '15 minutes'
+        )
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.restaurant_members (restaurant_id, user_id, role, is_active, status, permissions)
@@ -135,10 +163,10 @@ BEGIN
         VALUES (v_doc_1, v_rest_a, v_owner, 'TIN_DOCUMENT', 'p54/tin_secret.pdf', 'VERIFIED')
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.customer_cash_incidents (customer_user_id, order_id, restaurant_id, reported_by, reason_code, admin_waived)
+        INSERT INTO public.customer_cash_incidents (customer_user_id, order_id, restaurant_id, reported_by, reason_code, note, admin_waived)
         VALUES
-            (v_cust_1, v_ord_1, v_rest_a, v_owner, 'CUSTOMER_REFUSED', FALSE),
-            (v_cust_1, v_ord_2, v_rest_a, v_owner, 'CUSTOMER_NOT_REACHABLE', FALSE)
+            (v_cust_1, v_ord_1, v_rest_a, v_owner, 'CUSTOMER_REFUSED', 'Customer refused cash delivery at gate', FALSE),
+            (v_cust_1, v_ord_2, v_rest_a, v_owner, 'CUSTOMER_NOT_REACHABLE', 'Phone unreachable on delivery arrival', FALSE)
         ON CONFLICT DO NOTHING;
 
         INSERT INTO public.push_devices (user_id, device_fingerprint, platform, device_model, is_active)
@@ -231,7 +259,24 @@ BEGIN
         END;
         IF NOT v_blocked THEN RAISE EXCEPTION 'Expected ACCOUNT_SUSPENDED for suspended customer'; END IF;
 
-        -- Positive control: reactivate customer -> create_support_case_secure succeeds
+        -- Suspended customer refused create_order_secure
+        v_blocked := FALSE;
+        BEGIN
+            PERFORM public.create_order_secure(
+                p_branch_id => v_branch_a,
+                p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+                p_fulfillment_type => 'Delivery',
+                p_delivery_address => 'Sinza Kwaremy',
+                p_delivery_quote_id => v_quote_ok,
+                p_idempotency_key => 'p54_susp_order_1',
+                p_payment_method => 'M_PESA'::public.payment_method_enum
+            );
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '%suspended or inactive%' THEN v_blocked := TRUE; END IF;
+        END;
+        IF NOT v_blocked THEN RAISE EXCEPTION 'Expected suspended or inactive error on create_order_secure'; END IF;
+
+        -- Positive control: reactivate customer -> create_support_case_secure & create_order_secure succeed
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_support, 'role', 'authenticated', 'aal', 'aal2')::text, true);
         PERFORM public.suspend_user_profile_secure(p_user_id => v_cust_2, p_should_suspend => FALSE, p_reason => 'Restored');
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_2, 'role', 'authenticated', 'aal', 'aal1')::text, true);
@@ -243,6 +288,19 @@ BEGIN
         );
         IF NOT COALESCE((v_res->>'success')::boolean, FALSE) THEN
             RAISE EXCEPTION 'Expected active customer create_support_case_secure to succeed';
+        END IF;
+
+        v_res := public.create_order_secure(
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Delivery',
+            p_delivery_address => 'Sinza Kwaremy',
+            p_delivery_quote_id => v_quote_ok,
+            p_idempotency_key => 'p54_active_order_1',
+            p_payment_method => 'M_PESA'::public.payment_method_enum
+        );
+        IF NULLIF(COALESCE(v_res->>'order_id', ''), '') IS NULL THEN
+            RAISE EXCEPTION 'Expected active customer create_order_secure to succeed: %', v_res;
         END IF;
 
         RESET ROLE;

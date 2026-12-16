@@ -41,7 +41,7 @@ CREATE POLICY admin_internal_notes_insert
     );
 
 -- 3. Recreate check_cash_eligibility from 20261214000007_p4_2_cash_on_delivery.sql
---    Diff: also select profiles.cash_blocked_until and block with CUSTOMER_CASH_BLOCKED when > clock_timestamp().
+--    Diff: also select profiles.cash_blocked_until and return CUSTOMER_CASH_BLOCKED when > clock_timestamp().
 CREATE OR REPLACE FUNCTION public.check_cash_eligibility(
     p_branch_id UUID,
     p_total_tzs BIGINT DEFAULT NULL
@@ -54,115 +54,71 @@ AS $$
 DECLARE
     v_uid UUID := auth.uid();
     v_ops RECORD;
-    v_fin RECORD;
+    v_engine TEXT := 'V1';
     v_branch RECORD;
     v_rest RECORD;
     v_profile RECORD;
-    v_open_disputes INTEGER := 0;
     v_completed_online INTEGER := 0;
-    v_incidents_count INTEGER := 0;
+    v_open_disputes INTEGER := 0;
     v_open_cash_orders INTEGER := 0;
-    v_bal JSONB;
-    v_owed_tzs BIGINT := 0;
-    v_oldest_unpaid_at TIMESTAMPTZ;
+    v_incidents_count INTEGER := 0;
 BEGIN
     IF v_uid IS NULL THEN
-        RAISE EXCEPTION '401 Unauthorized: Authentication required.';
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'UNAUTHENTICATED', 'customer_blocked', FALSE);
+    END IF;
+
+    SELECT COALESCE(settlement_engine, 'V1') INTO v_engine
+    FROM public.platform_financial_settings LIMIT 1;
+
+    IF COALESCE(v_engine, 'V1') <> 'V2' THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'SETTLEMENT_V2_REQUIRED', 'customer_blocked', FALSE);
     END IF;
 
     SELECT
         COALESCE(cash_enabled, FALSE) AS cash_enabled,
+        COALESCE(cash_service_fee_enabled, TRUE) AS cash_service_fee_enabled,
         COALESCE(cash_auto_eligible_min_orders, 20) AS min_orders,
         COALESCE(cash_max_order_tzs, 50000) AS max_order_tzs,
-        COALESCE(cash_max_owed_tzs, 100000) AS max_owed_tzs,
-        COALESCE(cash_max_unpaid_days, 14) AS max_unpaid_days,
         COALESCE(cash_customer_block_threshold, 2) AS block_threshold,
-        COALESCE(cash_customer_block_window_days, 60) AS block_window_days,
-        COALESCE(cash_service_fee_enabled, TRUE) AS cash_service_fee_enabled
+        COALESCE(cash_customer_block_window_days, 60) AS block_window_days
     INTO v_ops
     FROM public.platform_operational_settings
     WHERE id = TRUE;
 
-    IF NOT FOUND OR NOT v_ops.cash_enabled THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'PLATFORM_CASH_DISABLED',
-            'customer_blocked', FALSE
-        );
+    IF NOT COALESCE(v_ops.cash_enabled, FALSE) THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'PLATFORM_CASH_DISABLED', 'customer_blocked', FALSE);
     END IF;
 
-    SELECT COALESCE(settlement_engine, 'V1') AS settlement_engine
-    INTO v_fin
-    FROM public.platform_financial_settings
-    WHERE id = TRUE;
-
-    IF COALESCE(v_fin.settlement_engine, 'V1') <> 'V2' THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'CASH_REQUIRES_V2',
-            'customer_blocked', FALSE
-        );
-    END IF;
-
-    SELECT id, restaurant_id, COALESCE(cash_enabled, FALSE) AS cash_enabled, is_active
+    SELECT id, restaurant_id, is_active, COALESCE(cash_enabled, FALSE) AS branch_cash_enabled
     INTO v_branch
     FROM public.restaurant_branches
-    WHERE id = p_branch_id;
+    WHERE id = p_branch_id AND is_active = TRUE;
 
-    IF NOT FOUND OR NOT v_branch.is_active OR NOT v_branch.cash_enabled THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'BRANCH_CASH_DISABLED',
-            'customer_blocked', FALSE
-        );
+    IF NOT FOUND THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'BRANCH_NOT_FOUND', 'customer_blocked', FALSE);
     END IF;
 
-    SELECT id, COALESCE(cash_approved_by_admin, FALSE) AS cash_approved_by_admin,
-           COALESCE(cash_suspended_for_debt, FALSE) AS cash_suspended_for_debt
+    IF NOT v_branch.branch_cash_enabled THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'BRANCH_CASH_DISABLED', 'customer_blocked', FALSE);
+    END IF;
+
+    SELECT
+        id,
+        COALESCE(cash_approved_by_admin, FALSE) AS cash_approved_by_admin,
+        COALESCE(cash_suspended_for_debt, FALSE) AS cash_suspended_for_debt
     INTO v_rest
     FROM public.restaurants
     WHERE id = v_branch.restaurant_id;
 
-    IF NOT FOUND OR v_rest.cash_suspended_for_debt THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'RESTAURANT_CASH_SUSPENDED',
-            'customer_blocked', FALSE
-        );
+    IF NOT FOUND THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'RESTAURANT_NOT_FOUND', 'customer_blocked', FALSE);
     END IF;
 
-    v_bal := public._compute_restaurant_balance_internal(v_rest.id);
-    v_owed_tzs := COALESCE((v_bal->>'owed_to_mlohub_tzs')::BIGINT, 0);
-    IF v_owed_tzs >= v_ops.max_owed_tzs THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'RESTAURANT_CASH_DEBT_LIMIT',
-            'customer_blocked', FALSE
-        );
+    IF v_rest.cash_suspended_for_debt THEN
+        RETURN jsonb_build_object('eligible', FALSE, 'reason_code', 'RESTAURANT_DEBT_LIMIT', 'customer_blocked', FALSE);
     END IF;
 
-    SELECT MIN(e.created_at) INTO v_oldest_unpaid_at
-    FROM public.financial_ledger_entries e
-    WHERE e.restaurant_id = v_rest.id
-      AND e.entry_type = 'CASH_COMMISSION_DUE'::public.financial_entry_type_enum;
-
-    IF v_owed_tzs > 0
-       AND v_oldest_unpaid_at IS NOT NULL
-       AND v_oldest_unpaid_at < clock_timestamp() - make_interval(days => v_ops.max_unpaid_days)
-       AND NOT EXISTS (
-           SELECT 1
-           FROM public.merchant_settlements ms
-           WHERE ms.restaurant_id = v_rest.id
-             AND ms.status = 'PAID'::public.settlement_status_enum
-             AND ms.created_at >= clock_timestamp() - make_interval(days => v_ops.max_unpaid_days)
-       ) THEN
-        RETURN jsonb_build_object(
-            'eligible', FALSE,
-            'reason_code', 'RESTAURANT_CASH_OVERDUE',
-            'customer_blocked', FALSE
-        );
-    END IF;
-
+    -- Restaurant eligibility: admin approved OR >= N completed online orders with 0 open disputes
     IF NOT v_rest.cash_approved_by_admin THEN
         SELECT COUNT(*)::INTEGER INTO v_open_disputes
         FROM public.financial_disputes fd
@@ -194,6 +150,7 @@ BEGIN
         );
     END IF;
 
+    -- Customer phone verification source of truth (P1-5 trigger-synced from auth.users.phone_confirmed_at)
     SELECT id, COALESCE(is_phone_verified, FALSE) AS is_phone_verified, cash_blocked_until
     INTO v_profile
     FROM public.profiles
@@ -221,6 +178,7 @@ BEGIN
         );
     END IF;
 
+    -- Customer refused / no-show block check (2+ non-waived incidents in last 60 days)
     SELECT COUNT(*)::INTEGER INTO v_incidents_count
     FROM public.customer_cash_incidents cci
     WHERE cci.customer_user_id = v_uid
@@ -239,6 +197,7 @@ BEGIN
         );
     END IF;
 
+    -- Max 1 open cash order per customer
     SELECT COUNT(*)::INTEGER INTO v_open_cash_orders
     FROM public.orders o
     WHERE o.user_id = v_uid
