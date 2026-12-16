@@ -395,6 +395,7 @@ BEGIN
         END IF;
 
         UPDATE public.support_cases SET status = 'RESOLVED', resolved_at = clock_timestamp() - INTERVAL '73 hours' WHERE id = v_rep_case;
+        UPDATE public.support_case_messages SET created_at = clock_timestamp() - INTERVAL '74 hours' WHERE case_id = v_rep_case;
         SET LOCAL ROLE service_role;
         PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.auto_close_resolved_support_cases_job();
@@ -428,9 +429,10 @@ BEGIN
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION '4 attachments must raise MAX_ATTACHMENTS_EXCEEDED'; END IF;
 
         FOR i IN 1..5 LOOP
-            PERFORM public.create_support_case_secure(
+            SELECT public.create_support_case_secure(
                 p_source => 'SUPPORT_REQUEST', p_category => 'order', p_subject => 'Open case ' || i, p_body => 'Details ' || i
-            );
+            ) INTO v_res;
+            v_case_id := (v_res->>'case_id')::UUID;
         END LOOP;
         v_blocked := FALSE;
         BEGIN
@@ -443,7 +445,6 @@ BEGIN
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION '6th open customer case must raise TOO_MANY_OPEN_CASES'; END IF;
         RESET ROLE;
 
-        SELECT id INTO v_case_id FROM public.support_cases WHERE requester_user_id = v_cust3 AND status = 'OPEN' LIMIT 1;
         INSERT INTO public.support_case_messages (case_id, author_type, author_user_id, audience, body)
         SELECT v_case_id, 'CUSTOMER', v_cust3, 'CUSTOMER', 'spam ' || g FROM generate_series(1, 10) g;
 
