@@ -228,16 +228,28 @@ BEGIN
         -- 2a. VIEWER cannot SELECT restaurant_applications directly (lacks restaurants.approve)
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_viewer, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        SELECT COUNT(*) INTO v_cnt FROM public.restaurant_applications WHERE id = v_app_id;
+        BEGIN
+            SELECT COUNT(*) INTO v_cnt FROM public.restaurant_applications WHERE id = v_app_id;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' THEN v_cnt := 0; ELSE RESET ROLE; RAISE; END IF;
+        END;
         RESET ROLE;
         IF v_cnt <> 0 THEN RAISE EXCEPTION 'VIEWER must not SELECT restaurant_applications (got %)', v_cnt; END IF;
 
         -- 2b. MODERATOR cannot SELECT payments or audit_logs directly
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_moderator, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-        SELECT COUNT(*) INTO v_cnt FROM public.payments WHERE id = v_pay_id;
+        BEGIN
+            SELECT COUNT(*) INTO v_cnt FROM public.payments WHERE id = v_pay_id;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' THEN v_cnt := 0; ELSE RESET ROLE; RAISE; END IF;
+        END;
         IF v_cnt <> 0 THEN RESET ROLE; RAISE EXCEPTION 'MODERATOR must not SELECT payments'; END IF;
-        SELECT COUNT(*) INTO v_cnt FROM public.audit_logs;
+        BEGIN
+            SELECT COUNT(*) INTO v_cnt FROM public.audit_logs;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' THEN v_cnt := 0; ELSE RESET ROLE; RAISE; END IF;
+        END;
         IF v_cnt <> 0 THEN RESET ROLE; RAISE EXCEPTION 'MODERATOR must not SELECT audit_logs'; END IF;
         RESET ROLE;
 
@@ -273,14 +285,32 @@ BEGIN
         END;
         IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must be refused INSERT on branch_delivery_zones'; END IF;
 
-        UPDATE public.platform_operational_settings SET support_email = 'hack@p51.test' WHERE id = TRUE;
-        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE platform_operational_settings'; END IF;
+        v_blocked := FALSE;
+        BEGIN
+            UPDATE public.platform_operational_settings SET support_email = 'hack@p51.test' WHERE id = TRUE;
+            IF NOT FOUND THEN v_blocked := TRUE; END IF;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' OR SQLERRM ILIKE '%row-level security%' THEN v_blocked := TRUE; END IF;
+        END;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE platform_operational_settings'; END IF;
 
-        UPDATE public.payments SET status = 'FAILED'::public.payment_status_enum WHERE id = v_pay_id;
-        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE payments'; END IF;
+        v_blocked := FALSE;
+        BEGIN
+            UPDATE public.payments SET status = 'FAILED'::public.payment_status_enum WHERE id = v_pay_id;
+            IF NOT FOUND THEN v_blocked := TRUE; END IF;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' OR SQLERRM ILIKE '%row-level security%' THEN v_blocked := TRUE; END IF;
+        END;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not UPDATE payments'; END IF;
 
-        DELETE FROM public.merchant_settlements;
-        IF FOUND THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not DELETE merchant_settlements'; END IF;
+        v_blocked := FALSE;
+        BEGIN
+            DELETE FROM public.merchant_settlements;
+            IF NOT FOUND THEN v_blocked := TRUE; END IF;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM ILIKE '%permission denied%' OR SQLERRM ILIKE '%row-level security%' THEN v_blocked := TRUE; END IF;
+        END;
+        IF NOT v_blocked THEN RESET ROLE; RAISE EXCEPTION 'VIEWER must not DELETE merchant_settlements'; END IF;
         RESET ROLE;
 
         -- 2e. Restaurant member cannot INSERT branch_device_sessions for another user_id
