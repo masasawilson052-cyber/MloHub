@@ -47,12 +47,12 @@ export const RefundsManagePanel: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [refList, dispList] = await Promise.all([
-        RefundsRepository.listAll(50),
-        DisputesRepository.listAll(50),
+      const [refPage, dispPage] = await Promise.all([
+        RefundsRepository.listAdminPage({ page: 1, pageSize: 25 }),
+        DisputesRepository.listAdminPage({ page: 1, pageSize: 25 }),
       ]);
-      setRefunds(refList);
-      setDisputes(dispList);
+      setRefunds(refPage.items);
+      setDisputes(dispPage.items);
     } catch (e: any) {
       showToast({ message: e?.message || t('adminActionFailed'), type: 'error' });
     } finally {

@@ -1,0 +1,31 @@
+export const SCALE_AUDIT_ALERTS_SW: Record<string, string> = {
+  'admin.audit.staffFilterPlaceholder': 'Chuja kwa kitambulisho cha mfanyakazi',
+  'admin.audit.targetTypeAll': 'Walengwa wote',
+  'admin.audit.dateFrom': 'Kuanzia (YYYY-MM-DD)',
+  'admin.audit.dateTo': 'Hadi (YYYY-MM-DD)',
+  'admin.audit.exportCsv': 'Hamisha CSV',
+  'admin.audit.reasonLabel': 'Sababu: {reason}',
+
+  'admin.staffAlerts.title': 'Arifa za Wafanyakazi',
+  'admin.staffAlerts.bellLabel': 'Arifa za wafanyakazi',
+  'admin.staffAlerts.unreadCount': '{count} hazijasomwa',
+  'admin.staffAlerts.markAllRead': 'Weka zote zimesomwa',
+  'admin.staffAlerts.preferencesTitle': 'Mipangilio ya arifa kwa jukumu',
+  'admin.staffAlerts.inApp': 'Kengele ndani ya app',
+  'admin.staffAlerts.push': 'Push',
+  'admin.staffAlerts.empty': 'Hakuna arifa za wafanyakazi bado.',
+  'admin.staffAlerts.digestTitle': 'Muhtasari wa Kila Siku 08:00 EAT',
+  'admin.staffAlerts.digestSummary': 'Oda {orders} · zilizokosekana {missed} · kesi {opened}/{resolved} · SLA {breaches}',
+
+  'admin.staffAlerts.event.ADMIN_NEW_APPLICATION': 'Ombi jipya la mgahawa limewasilishwa',
+  'admin.staffAlerts.event.ADMIN_SLA_BREACH': 'Ukiukaji wa muda wa SLA',
+  'admin.staffAlerts.event.ADMIN_PAYOUTS_PAUSED': 'Malipo yamesitishwa kwa uhakiki',
+  'admin.staffAlerts.event.ADMIN_KITCHEN_OFFLINE': 'Jiko halijibu na kuna oda zinazosubiri',
+  'admin.staffAlerts.event.ADMIN_CASH_LIMIT_REACHED': 'Kikomo cha deni la taslimu kimefikiwa',
+  'admin.staffAlerts.event.ADMIN_RECONCILIATION_MISMATCH': 'Tofauti ya hesabu za pesa za kila siku',
+  'admin.staffAlerts.event.ADMIN_DAILY_DIGEST': 'Muhtasari wa kila siku saa 08:00 EAT',
+
+  'admin.pagination.prev': 'Iliyotangulia',
+  'admin.pagination.next': 'Inayofuata',
+  'admin.pagination.pageOf': 'Ukurasa {page} · jumla {total}',
+};

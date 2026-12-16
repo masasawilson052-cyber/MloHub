@@ -6,13 +6,15 @@ import {
   AuditLogEntity,
 } from '../../db/types';
 import {
-  ApplicationRepository,
   RestaurantRepository,
-  AuditLogRepository,
-  DataReportsRepository,
-  ProfileAdminRepository,
   AdminActionInboxRepository,
 } from '../../repositories';
+import {
+  fetchApplicationsPage,
+  fetchDataReportsPage,
+  fetchProfilesPage,
+  fetchAuditLogsPage,
+} from '../../repositories/adminScaleAlerts.repository';
 import { AdminActionInboxItem } from '../../types/admin';
 import { RestaurantApplication, DataReport } from '../../types/domain';
 import { AdminTabId } from '../../components/admin/AdminSidebar';
@@ -63,8 +65,8 @@ export function useAdminTabData(activeTab: AdminTabId, isAuthorized: boolean) {
     setLoadError(null);
     try {
       if (sliceKey === 'APPLICATIONS') {
-        const apps = await ApplicationRepository.listAll();
-        setApplications(apps);
+        const pageRes = await fetchApplicationsPage({ page: 1, pageSize: 25 });
+        setApplications((pageRes.rows || []) as unknown as RestaurantApplication[]);
       } else if (sliceKey === 'RESTAURANTS') {
         const rests = await RestaurantRepository.list();
         setRestaurants(
@@ -80,10 +82,11 @@ export function useAdminTabData(activeTab: AdminTabId, isAuthorized: boolean) {
           }))
         );
       } else if (sliceKey === 'REPORTS') {
-        const reps = await DataReportsRepository.listAll();
-        setReports(reps);
+        const pageRes = await fetchDataReportsPage({ page: 1, pageSize: 25 });
+        setReports((pageRes.rows || []) as unknown as DataReport[]);
       } else if (sliceKey === 'USERS') {
-        const profiles = await ProfileAdminRepository.listAll();
+        const pageRes = await fetchProfilesPage({ page: 1, pageSize: 25 });
+        const profiles = pageRes.rows || [];
         setAllUsers(
           (profiles || []).map((p: any) => ({
             id: p.id,
@@ -105,7 +108,8 @@ export function useAdminTabData(activeTab: AdminTabId, isAuthorized: boolean) {
           }))
         );
       } else if (sliceKey === 'AUDIT_LOGS') {
-        const logs = await AuditLogRepository.listRecent(50);
+        const pageRes = await fetchAuditLogsPage({ page: 1, pageSize: 25 });
+        const logs = pageRes.rows || [];
         setAuditLogs(
           (logs || []).map((l: any) => ({
             id: l.id,

@@ -1,0 +1,31 @@
+export const SCALE_AUDIT_ALERTS_EN: Record<string, string> = {
+  'admin.audit.staffFilterPlaceholder': 'Filter by staff ID',
+  'admin.audit.targetTypeAll': 'All targets',
+  'admin.audit.dateFrom': 'From (YYYY-MM-DD)',
+  'admin.audit.dateTo': 'To (YYYY-MM-DD)',
+  'admin.audit.exportCsv': 'Export CSV',
+  'admin.audit.reasonLabel': 'Reason: {reason}',
+
+  'admin.staffAlerts.title': 'Staff Notifications',
+  'admin.staffAlerts.bellLabel': 'Staff notifications',
+  'admin.staffAlerts.unreadCount': '{count} unread',
+  'admin.staffAlerts.markAllRead': 'Mark all read',
+  'admin.staffAlerts.preferencesTitle': 'Alert preferences by role',
+  'admin.staffAlerts.inApp': 'In-app bell',
+  'admin.staffAlerts.push': 'Push',
+  'admin.staffAlerts.empty': 'No staff alerts yet.',
+  'admin.staffAlerts.digestTitle': '08:00 EAT Daily Digest',
+  'admin.staffAlerts.digestSummary': '{orders} orders · {missed} missed · {opened}/{resolved} cases · {breaches} SLA breaches',
+
+  'admin.staffAlerts.event.ADMIN_NEW_APPLICATION': 'New restaurant application submitted',
+  'admin.staffAlerts.event.ADMIN_SLA_BREACH': 'Support case SLA breach',
+  'admin.staffAlerts.event.ADMIN_PAYOUTS_PAUSED': 'Payouts paused for reconciliation',
+  'admin.staffAlerts.event.ADMIN_KITCHEN_OFFLINE': 'Kitchen offline with waiting orders',
+  'admin.staffAlerts.event.ADMIN_CASH_LIMIT_REACHED': 'Restaurant cash debt limit reached',
+  'admin.staffAlerts.event.ADMIN_RECONCILIATION_MISMATCH': 'Daily money reconciliation mismatch',
+  'admin.staffAlerts.event.ADMIN_DAILY_DIGEST': '08:00 EAT daily staff digest',
+
+  'admin.pagination.prev': 'Previous',
+  'admin.pagination.next': 'Next',
+  'admin.pagination.pageOf': 'Page {page} · {total} total',
+};

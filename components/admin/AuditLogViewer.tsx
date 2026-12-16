@@ -16,7 +16,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { AuditLog } from '../../types/domain';
 import { AuditLogEntity } from '../../db/types';
-import { AuditLogRepository } from '../../repositories/auditLogs.repository';
+import {
+  fetchAuditLogsPage,
+  logAuditCsvExport,
+} from '../../repositories/adminScaleAlerts.repository';
+import { buildAuditLogsCsv } from '../../utils/auditCsv';
 import { AdminDataState } from './AdminDataState';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
@@ -36,6 +40,10 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
   const styles = useThemedStyles(createStyles);
 
   const [actionFilter, setActionFilter] = useState<string>('ALL');
+  const [staffFilter, setStaffFilter] = useState<string>('');
+  const [targetFilter, setTargetFilter] = useState<string>('ALL');
+  const [dateFromInput, setDateFromInput] = useState<string>('');
+  const [dateToInput, setDateToInput] = useState<string>('');
   const [dateFilter, setDateFilter] = useState<DateFilterType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -67,19 +75,33 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
     setError(null);
 
     try {
-      const { from, to } = getDateBounds(dateFilter);
-      const res = await AuditLogRepository.listAdminPage({
+      const { from } = getDateBounds(dateFilter);
+      const fromDateStr = dateFromInput.trim() || (from ? from.slice(0, 10) : undefined);
+      const toDateStr = dateToInput.trim() || undefined;
+      const res = await fetchAuditLogsPage({
+        adminUserId: staffFilter.trim() || undefined,
+        action: actionFilter !== 'ALL' ? actionFilter : undefined,
+        targetType: targetFilter !== 'ALL' ? targetFilter : undefined,
+        dateFrom: fromDateStr,
+        dateTo: toDateStr,
+        search: searchQuery.trim() || undefined,
         page,
         pageSize,
-        status: actionFilter !== 'ALL' ? actionFilter : undefined,
-        from,
-        to,
-        search: searchQuery.trim() || undefined,
       });
 
-      setLogs(res.items);
-      setTotalCount(res.total);
-      setHasNext(res.hasNext);
+      const mapped: AuditLog[] = (res.rows || []).map((r) => ({
+        id: r.id,
+        actorUserId: r.admin_user_id,
+        adminName: r.admin_name || r.admin_user_id,
+        action: r.action,
+        entityType: r.target_type,
+        entityId: r.target_id,
+        metadata: { ...(r.details || {}), ...(r.reason ? { reason: r.reason } : {}) },
+        createdAt: r.created_at,
+      }));
+      setLogs(mapped);
+      setTotalCount(Number(res.total || 0));
+      setHasNext(page * pageSize < Number(res.total || 0));
     } catch (err: any) {
       console.warn('[AuditLogViewer] Failed to load server audit page:', err?.message);
       if (initialLogsFallback.length > 0) {
@@ -104,7 +126,44 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [page, actionFilter, dateFilter, searchQuery, initialLogsFallback]);
+  }, [page, actionFilter, staffFilter, targetFilter, dateFromInput, dateToInput, dateFilter, searchQuery, initialLogsFallback]);
+
+  const handleExportCsv = async () => {
+    const filters = {
+      admin_user_id: staffFilter.trim() || null,
+      action: actionFilter !== 'ALL' ? actionFilter : null,
+      target_type: targetFilter !== 'ALL' ? targetFilter : null,
+      date_from: dateFromInput.trim() || null,
+      date_to: dateToInput.trim() || null,
+      search: searchQuery.trim() || null,
+    };
+    try {
+      await logAuditCsvExport(filters);
+      const csv = buildAuditLogsCsv(
+        logs.map((l) => ({
+          id: l.id,
+          created_at: l.createdAt,
+          admin_user_id: l.actorUserId,
+          admin_name: l.adminName ?? '',
+          action: l.action,
+          target_type: l.entityType,
+          target_id: l.entityId,
+          reason: typeof l.metadata?.reason === 'string' ? l.metadata.reason : null,
+        })),
+      );
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mlohub-audit-logs-p${page}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (err: any) {
+      setError(err?.message || 'CSV export failed');
+    }
+  };
 
   useEffect(() => {
     loadLogs();
@@ -159,6 +218,19 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
           </Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{translate("admin.ui.appendOnlySecurityLogRecording")}</Text>
         </View>
+
+        <TouchableOpacity
+          style={[styles.refreshBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          onPress={handleExportCsv}
+          disabled={loading || logs.length === 0}
+          accessibilityRole="button"
+          accessibilityLabel={translate('admin.audit.exportCsv', language)}
+        >
+          <Ionicons name="download-outline" size={16} color={colors.textPrimary} />
+          <Text style={[styles.refreshBtnText, { color: colors.textPrimary }]}>
+            {translate('admin.audit.exportCsv', language)}
+          </Text>
+        </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.refreshBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
@@ -256,6 +328,46 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
           </View>
 
           <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Ionicons name="person-outline" size={14} color={colors.textMuted} />
+            <TextInput
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              placeholder={translate('admin.audit.staffFilterPlaceholder', language)}
+              placeholderTextColor={colors.inputPlaceholder}
+              value={staffFilter}
+              onChangeText={(txt) => {
+                setStaffFilter(txt);
+                setPage(1);
+              }}
+            />
+          </View>
+
+          <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              placeholder={translate('admin.audit.dateFrom', language)}
+              placeholderTextColor={colors.inputPlaceholder}
+              value={dateFromInput}
+              onChangeText={(txt) => {
+                setDateFromInput(txt);
+                setPage(1);
+              }}
+            />
+          </View>
+
+          <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.searchInput, { color: colors.textPrimary }]}
+              placeholder={translate('admin.audit.dateTo', language)}
+              placeholderTextColor={colors.inputPlaceholder}
+              value={dateToInput}
+              onChangeText={(txt) => {
+                setDateToInput(txt);
+                setPage(1);
+              }}
+            />
+          </View>
+
+          <View style={[styles.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Ionicons name="search" size={14} color={colors.textMuted} />
             <TextInput
               style={[styles.searchInput, { color: colors.textPrimary }]}
@@ -317,6 +429,11 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
                     </Text>
                   </View>
 
+                  {typeof log.metadata?.reason === 'string' && log.metadata.reason.trim().length > 0 && (
+                    <Text style={[styles.timestamp, { color: colors.textSecondary }]}>
+                      {translate('admin.audit.reasonLabel', language, { reason: log.metadata.reason })}
+                    </Text>
+                  )}
                   <View style={styles.actorRow}>
                     <View style={styles.actorItem}>
                       <Ionicons name="person-circle-outline" size={14} color={colors.primary} />

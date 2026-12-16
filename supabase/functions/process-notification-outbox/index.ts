@@ -185,10 +185,13 @@ Deno.serve(async (req: Request) => {
               pushTemplates.get('sw') ||
               template;
 
+            const isAdminAlert = String(event.event_type || '').startsWith('ADMIN_');
             const resolvedPushTitle = isNotAcceptedTimeout
               ? userLocale === 'en'
                 ? `Order #${payload.order_number || ''} cancelled`
                 : `Oda #${payload.order_number || ''} imefutwa`
+              : isAdminAlert && (payload.title_en || payload.title_sw)
+              ? String(userLocale === 'en' ? payload.title_en || payload.title_sw : payload.title_sw || payload.title_en)
               : pushTemplate
               ? render(pushTemplate.title_template, payload)
               : userLocale === 'en'
@@ -198,6 +201,8 @@ Deno.serve(async (req: Request) => {
               ? userLocale === 'en'
                 ? `The restaurant didn't confirm in time. Your TZS ${timeoutAmountStr} is being refunded.`
                 : `Mgahawa haukuthibitisha kwa wakati. TZS ${timeoutAmountStr} yako inarejeshwa.`
+              : isAdminAlert && (payload.body_en || payload.body_sw)
+              ? String(userLocale === 'en' ? payload.body_en || payload.body_sw : payload.body_sw || payload.body_en)
               : pushTemplate
               ? render(pushTemplate.body_template, payload)
               : userLocale === 'en'

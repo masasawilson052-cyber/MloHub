@@ -125,8 +125,8 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   console.log('\n--- Criteria J-M: Application Repository Operations ---');
 
   record(
-    adminIndexContent.includes('ApplicationRepository.listAll()'),
-    'Criterion J: Applications loaded via ApplicationRepository.listAll()'
+    adminIndexContent.includes('fetchApplicationsPage('),
+    'Criterion J: Applications loaded via paginated fetchApplicationsPage()'
   );
 
   record(
@@ -186,9 +186,8 @@ export async function runAdminPortalCutoverTestSuite(): Promise<{ passed: number
   console.log('\n--- Criteria R-U: Platform Identity & Role Management ---');
 
   record(
-    typeof ProfileAdminRepository.listAll === 'function' &&
-    adminIndexContent.includes('ProfileAdminRepository.listAll()'),
-    'Criterion R: Platform users loaded from ProfileAdminRepository.listAll()'
+    adminIndexContent.includes('fetchProfilesPage('),
+    'Criterion R: Platform users loaded via paginated fetchProfilesPage()'
   );
 
   record(

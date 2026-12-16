@@ -14,6 +14,7 @@ import { ADMIN_STAFF_EN } from './areas/adminStaff.en';
 import { SUPPORT_INBOX_EN } from './areas/supportInbox.en';
 import { OPERATIONS_ZONES_EN } from './areas/operationsZones.en';
 import { THREE60_MODERATION_EN } from './areas/three60Moderation.en';
+import { SCALE_AUDIT_ALERTS_EN } from './areas/scaleAuditAlerts.en';
 import { ADMIN_PART1_EN } from './areas/admin.part1.en';
 import { ADMIN_PART2_EN } from './areas/admin.part2.en';
 import { SIGNUP_EN } from './areas/signup.en';
@@ -36,6 +37,7 @@ import { ADMIN_STAFF_SW } from './areas/adminStaff.sw';
 import { SUPPORT_INBOX_SW } from './areas/supportInbox.sw';
 import { OPERATIONS_ZONES_SW } from './areas/operationsZones.sw';
 import { THREE60_MODERATION_SW } from './areas/three60Moderation.sw';
+import { SCALE_AUDIT_ALERTS_SW } from './areas/scaleAuditAlerts.sw';
 import { ADMIN_PART1_SW } from './areas/admin.part1.sw';
 import { ADMIN_PART2_SW } from './areas/admin.part2.sw';
 import { SIGNUP_SW } from './areas/signup.sw';
@@ -60,6 +62,7 @@ export const AREA_TRANSLATIONS_EN: Record<string, string> = {
   ...SUPPORT_INBOX_EN,
   ...OPERATIONS_ZONES_EN,
   ...THREE60_MODERATION_EN,
+  ...SCALE_AUDIT_ALERTS_EN,
   ...ADMIN_PART1_EN,
   ...ADMIN_PART2_EN,
   ...SIGNUP_EN,
@@ -85,6 +88,7 @@ export const AREA_TRANSLATIONS_SW: Record<string, string> = {
   ...SUPPORT_INBOX_SW,
   ...OPERATIONS_ZONES_SW,
   ...THREE60_MODERATION_SW,
+  ...SCALE_AUDIT_ALERTS_SW,
   ...ADMIN_PART1_SW,
   ...ADMIN_PART2_SW,
   ...SIGNUP_SW,

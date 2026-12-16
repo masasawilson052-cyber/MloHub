@@ -10,6 +10,7 @@ import { isAdminOnlyApp } from '../../lib/appVariant';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 import { translate } from '../../i18n/translate';
+import { StaffNotificationsModal } from './notifications/StaffNotificationsModal';
 
 interface AdminHeaderProps {
   userName?: string;
@@ -39,6 +40,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const isCompact = width < 760;
   const isSuperAdmin = userRole === UserRole.SUPER_ADMIN || userRole === 'SUPER_ADMIN';
   const isLive = isSupabaseConfigured();
+  const [staffAlertsOpen, setStaffAlertsOpen] = React.useState(false);
+  const [staffUnread, setStaffUnread] = React.useState(0);
 
   return (
     <View style={[styles.bar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
@@ -93,6 +96,19 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
         <ThemeQuickSwitcher compact={isCompact} />
 
+        <TouchableOpacity
+          style={[styles.iconBtn, { borderColor: colors.border }]}
+          onPress={() => setStaffAlertsOpen(true)}
+          accessibilityLabel={t('admin.staffAlerts.bellLabel')}
+        >
+          <Ionicons name="mail-unread-outline" size={16} color={colors.textPrimary} />
+          {staffUnread > 0 && (
+            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+              <Text style={styles.badgeText}>{staffUnread}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
         {onOpenActions && (
           <TouchableOpacity
             style={[styles.iconBtn, { borderColor: colors.border }]}
@@ -144,6 +160,11 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <Ionicons name="log-out-outline" size={16} color={colors.danger} />
         </TouchableOpacity>
       </View>
+      <StaffNotificationsModal
+        visible={staffAlertsOpen}
+        onClose={() => setStaffAlertsOpen(false)}
+        onUnreadCountChange={setStaffUnread}
+      />
     </View>
   );
 };
