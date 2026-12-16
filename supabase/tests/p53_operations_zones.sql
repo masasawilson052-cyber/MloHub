@@ -47,6 +47,7 @@ DECLARE
     v_ord_1      VARCHAR(80) := 'ord_p53_001';
     v_ord_cash   VARCHAR(80) := 'ord_p53_cash_1';
     v_quote_a    UUID := '33333333-5300-5300-8500-000000000001';
+    v_quote_ok   UUID := '33333333-5300-5300-8500-000000000002';
     v_city_id    UUID;
     v_area_a     UUID;
     v_area_b     UUID;
@@ -311,10 +312,14 @@ BEGIN
 
         -- Checkout blocked for Delivery into Sinza
         INSERT INTO public.delivery_quotes (
-            id, user_id, branch_id, destination_latitude, destination_longitude,
+            id, user_id, branch_id,
+            pickup_latitude, pickup_longitude,
+            destination_latitude, destination_longitude,
             distance_meters, duration_seconds, delivery_fee_tzs, expires_at
         ) VALUES (
-            v_quote_a, v_cust, v_branch_a, -6.7790, 39.2250, 1000, 600, 2000, now() + INTERVAL '15 minutes'
+            v_quote_a, v_cust, v_branch_a,
+            -6.7790, 39.2250,
+            -6.7790, 39.2250, 1000, 600, 2000, now() + INTERVAL '15 minutes'
         );
 
         SET LOCAL ROLE authenticated;
@@ -326,7 +331,9 @@ BEGIN
                 p_items => jsonb_build_array(jsonb_build_object('menuItemId', v_item_a, 'quantity', 1)),
                 p_fulfillment_type => 'Delivery',
                 p_delivery_address => 'Sinza Kwaremy',
-                p_delivery_quote_id => v_quote_a
+                p_delivery_quote_id => v_quote_a,
+                p_idempotency_key => 'p53_blocked_ctrl_1',
+                p_payment_method => 'M_PESA'::public.payment_method_enum
             );
         EXCEPTION WHEN OTHERS THEN
             IF SQLERRM LIKE '%ZONE_ORDERS_PAUSED%' THEN v_blocked := TRUE; END IF;
@@ -361,6 +368,34 @@ BEGIN
         FROM public.get_discovery_feed(p_lat => -6.7620, p_lng => 39.2580, p_service => 'PICKUP')
         WHERE branch_id = v_branch_a;
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expired paused_until must lift zone pause automatically'; END IF;
+
+        -- Positive control: same create_order_secure call succeeds once pause expires (fresh quote + idempotency key)
+        INSERT INTO public.delivery_quotes (
+            id, user_id, branch_id,
+            pickup_latitude, pickup_longitude,
+            destination_latitude, destination_longitude,
+            distance_meters, duration_seconds, delivery_fee_tzs, expires_at
+        ) VALUES (
+            v_quote_ok, v_cust, v_branch_a,
+            -6.7790, 39.2250,
+            -6.7790, 39.2250, 1000, 600, 2000, now() + INTERVAL '15 minutes'
+        );
+
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+        SELECT public.create_order_secure(
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menuItemId', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Delivery',
+            p_delivery_address => 'Sinza Kwaremy',
+            p_delivery_quote_id => v_quote_ok,
+            p_idempotency_key => 'p53_pos_ctrl_1',
+            p_payment_method => 'M_PESA'::public.payment_method_enum
+        ) INTO v_res;
+        RESET ROLE;
+        IF NULLIF(COALESCE(v_res->>'order_id', ''), '') IS NULL THEN
+            RAISE EXCEPTION 'Positive control checkout failed after zone pause expired: %', v_res;
+        END IF;
 
         INSERT INTO _p53_results VALUES (3, 'Zone pause scopes (DELIVERY_INTO_AREA, RESTAURANTS_IN_AREA, expiry, null loc)', TRUE, 'All scope & expiry rules verified');
     EXCEPTION WHEN OTHERS THEN
