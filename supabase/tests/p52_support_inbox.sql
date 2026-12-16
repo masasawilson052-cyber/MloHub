@@ -527,10 +527,10 @@ BEGIN
             RAISE EXCEPTION 'Expected unmasked phone, got %', v_res;
         END IF;
         SELECT COUNT(*) INTO v_cnt FROM public.audit_logs
-        WHERE action = 'SUPPORT_CASE_PII_REVEAL'
+        WHERE action = 'REVEAL_SUPPORT_CASE_PII'
           AND target_id = v_rep_case::TEXT
           AND details->>'reason' = 'Verify delivery contact';
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 SUPPORT_CASE_PII_REVEAL audit log with reason, got %', v_cnt; END IF;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 REVEAL_SUPPORT_CASE_PII audit log with reason, got %', v_cnt; END IF;
 
         INSERT INTO _p52_results VALUES (8, 'CSAT once by requester + pii.reveal permission & audit', TRUE, 'CSAT & PII audit verified');
     EXCEPTION WHEN OTHERS THEN
