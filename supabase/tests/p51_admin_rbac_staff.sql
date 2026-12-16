@@ -64,17 +64,17 @@ BEGIN
 
         INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
         VALUES
-            (v_super_1,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa1@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Super 1"}'::jsonb),
-            (v_ops,        '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ops@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Ops"}'::jsonb),
-            (v_support,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sup@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Support"}'::jsonb),
-            (v_finance,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fin@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Finance"}'::jsonb),
-            (v_moderator,  '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mod@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Mod"}'::jsonb),
-            (v_onboarding, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'onb@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Onboard"}'::jsonb),
-            (v_viewer,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'view@p51.test',  'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Viewer"}'::jsonb),
-            (v_cust,       '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust@p51.test',  'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Cust"}'::jsonb),
-            (v_owner,      '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@p51.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Owner"}'::jsonb),
-            (v_staff_mgr,  '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mgr@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 StaffMgr"}'::jsonb),
-            (v_super_2,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa2@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Super 2"}'::jsonb)
+            (v_super_1,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa1@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Super 1","phone":"+255712510001"}'::jsonb),
+            (v_ops,        '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ops@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Ops","phone":"+255712510002"}'::jsonb),
+            (v_support,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sup@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Support","phone":"+255712510003"}'::jsonb),
+            (v_finance,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fin@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Finance","phone":"+255712510004"}'::jsonb),
+            (v_moderator,  '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mod@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Mod","phone":"+255712510005"}'::jsonb),
+            (v_onboarding, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'onb@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Onboard","phone":"+255712510006"}'::jsonb),
+            (v_viewer,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'view@p51.test',  'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Viewer","phone":"+255712510007"}'::jsonb),
+            (v_cust,       '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust@p51.test',  'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Cust","phone":"+255712510008"}'::jsonb),
+            (v_owner,      '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@p51.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Owner","phone":"+255712510009"}'::jsonb),
+            (v_staff_mgr,  '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mgr@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 StaffMgr","phone":"+255712510010"}'::jsonb),
+            (v_super_2,    '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa2@p51.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P51 Super 2","phone":"+255712510011"}'::jsonb)
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.profiles (id, email, full_name, phone, is_phone_verified, role, roles, status)
@@ -90,7 +90,14 @@ BEGIN
             (v_owner,      'owner@p51.test', 'P51 Owner',     '+255712510009', TRUE, 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum], 'ACTIVE'),
             (v_staff_mgr,  'mgr@p51.test',   'P51 StaffMgr',  '+255712510010', TRUE, 'VIEWER',           ARRAY['VIEWER'::public.user_role_enum],           'ACTIVE'),
             (v_super_2,    'sa2@p51.test',   'P51 Super 2',   '+255712510011', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE')
-        ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'ACTIVE';
+        ON CONFLICT (id) DO UPDATE SET
+            full_name = EXCLUDED.full_name,
+            email = EXCLUDED.email,
+            phone = EXCLUDED.phone,
+            is_phone_verified = EXCLUDED.is_phone_verified,
+            role = EXCLUDED.role,
+            roles = EXCLUDED.roles,
+            status = 'ACTIVE';
 
         INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, launched_at)
         VALUES (v_rest, 'P51 Bistro', 'p51-bistro', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, now() - INTERVAL '30 days')

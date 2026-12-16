@@ -103,15 +103,15 @@ BEGIN
     BEGIN
         INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
         VALUES
-            (v_super_1,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa1@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Super"}'::jsonb),
-            (v_ops,       '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ops@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Ops"}'::jsonb),
-            (v_support,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sup@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Support"}'::jsonb),
-            (v_finance,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fin@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Finance"}'::jsonb),
-            (v_moderator, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mod@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Mod"}'::jsonb),
-            (v_cust,      '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust1@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust1"}'::jsonb),
-            (v_cust2,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust2@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust2"}'::jsonb),
-            (v_cust3,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust3@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust3"}'::jsonb),
-            (v_owner,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Owner"}'::jsonb)
+            (v_super_1,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sa1@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Super","phone":"+255712520001"}'::jsonb),
+            (v_ops,       '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'ops@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Ops","phone":"+255712520002"}'::jsonb),
+            (v_support,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sup@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Support","phone":"+255712520003"}'::jsonb),
+            (v_finance,   '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fin@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Finance","phone":"+255712520004"}'::jsonb),
+            (v_moderator, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'mod@p52.test',   'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Mod","phone":"+255712520005"}'::jsonb),
+            (v_cust,      '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust1@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust1","phone":"+255712520006"}'::jsonb),
+            (v_cust2,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust2@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust2","phone":"+255712520007"}'::jsonb),
+            (v_cust3,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'cust3@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Cust3","phone":"+255712520009"}'::jsonb),
+            (v_owner,     '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'owner@p52.test', 'x', now(), now(), now(), '{}'::jsonb, '{"full_name":"P52 Owner","phone":"+255712520008"}'::jsonb)
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.profiles (id, email, full_name, phone, is_phone_verified, role, roles, status)
@@ -125,7 +125,14 @@ BEGIN
             (v_cust2,     'cust2@p52.test', 'P52 Cust2',   '+255712520007', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
             (v_cust3,     'cust3@p52.test', 'P52 Cust3',   '+255712520009', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
             (v_owner,     'owner@p52.test', 'P52 Owner',   '+255712520008', TRUE, 'RESTAURANT_OWNER', ARRAY['RESTAURANT_OWNER'::public.user_role_enum], 'ACTIVE')
-        ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'ACTIVE';
+        ON CONFLICT (id) DO UPDATE SET
+            full_name = EXCLUDED.full_name,
+            email = EXCLUDED.email,
+            phone = EXCLUDED.phone,
+            is_phone_verified = EXCLUDED.is_phone_verified,
+            role = EXCLUDED.role,
+            roles = EXCLUDED.roles,
+            status = 'ACTIVE';
 
         INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, launched_at)
         VALUES (v_rest, 'P52 Bistro', 'p52-bistro', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, now() - INTERVAL '30 days')
