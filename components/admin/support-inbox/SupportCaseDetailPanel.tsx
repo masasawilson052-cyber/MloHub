@@ -25,6 +25,7 @@ import {
   SupportSavedReply,
 } from '../../../repositories/supportInbox.repository';
 import { SupportOrder360Card } from './SupportOrder360Card';
+import { Restaurant360Modal } from '../three60/Restaurant360Modal';
 
 interface SupportCaseDetailPanelProps {
   detail: SupportCaseDetailPayload;
@@ -52,6 +53,7 @@ export function SupportCaseDetailPanel({ detail, onRefresh, onBack }: SupportCas
   const [actionReason, setActionReason] = useState('');
   const [confirmNudge, setConfirmNudge] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
+  const [rest360Id, setRest360Id] = useState<string | null>(null);
 
   const sc = detail.case;
   const order360 = detail.order_360;
@@ -206,6 +208,7 @@ export function SupportCaseDetailPanel({ detail, onRefresh, onBack }: SupportCas
             size="sm"
             onPress={() => setRevealOpen(true)}
           />
+          {sc.restaurant_id && <Button title={t('admin.three60.restaurant.viewBtn')} variant="tertiary" size="sm" onPress={() => setRest360Id(sc.restaurant_id)} />}
           {sc.status !== 'RESOLVED' && sc.status !== 'CLOSED' && (
             <Button
               title={t('admin.supportInbox.markResolved')}
@@ -356,6 +359,7 @@ export function SupportCaseDetailPanel({ detail, onRefresh, onBack }: SupportCas
 
       <ConfirmSheet visible={confirmNudge} title={t('admin.supportInbox.nudgeRestaurant')} message={t('admin.supportInbox.nudgeRestaurant')} confirmLabel={t('common.confirm')} cancelLabel={t('common.cancel')} isLoading={busyAction} onConfirm={handleNudge} onCancel={() => setConfirmNudge(false)} />
       <Toast visible={Boolean(toastState)} message={toastState?.msg || ''} type={toastState?.type || 'info'} onDismiss={() => setToastState(null)} />
+      <Restaurant360Modal visible={Boolean(rest360Id)} restaurantId={rest360Id} onClose={() => setRest360Id(null)} onChanged={onRefresh} />
     </ScrollView>
   );
 }

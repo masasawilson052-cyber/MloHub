@@ -90,6 +90,7 @@ import { runP33SimpleModeFewerTabsSuite } from './p33SimpleModeFewerTabs.test';
 import { runP34ServerNumbersTruthSuite } from './p34ServerNumbersTruth.test';
 import { runP52SupportInboxSuite } from './p52SupportInbox.test';
 import { runP53OperationsZonesSuite } from './p53OperationsZones.test';
+import { runP54ModerationTrustSuite } from './p54ModerationTrust.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
@@ -998,6 +999,11 @@ async function runMasterTestSuite() {
   const p53Res = runP53OperationsZonesSuite();
   passed += p53Res.passed;
   failed += p53Res.failed;
+
+  // Prompt P5-4: Customer & Restaurant 360, Moderation & Trust Signals
+  const p54Res = runP54ModerationTrustSuite();
+  passed += p54Res.passed;
+  failed += p54Res.failed;
 
   // Final Results
   console.log('\n================================================================');

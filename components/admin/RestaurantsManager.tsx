@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { RestaurantEntity } from '../../db/types';
 import { RestaurantDetailAdmin } from './RestaurantDetailAdmin';
+import { Restaurant360Modal } from './three60/Restaurant360Modal';
 import { NewRestaurantsCohortPanel } from './NewRestaurantsCohortPanel';
 import { AdminRestaurantHealthPanel } from './AdminRestaurantHealthPanel';
 
@@ -52,6 +53,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
   const [filter, setFilter] = useState<RestaurantFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRestaurant, setActiveRestaurant] = useState<RestaurantEntity | null>(null);
+  const [three60RestaurantId, setThree60RestaurantId] = useState<string | null>(null);
 
   const isRestaurantArchived = (r: RestaurantEntity) => {
     return !!((r as any).archivedAt || (r as any).archived_at);
@@ -393,6 +395,9 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                       <View style={[styles.statusDot, r.isOpen ? styles.dotOpen : styles.dotClosed]} />
                       <Text style={styles.openText}>{r.isOpen ? 'Open Now' : 'Closed'}</Text>
                     </View>
+                    <TouchableOpacity onPress={() => setThree60RestaurantId(r.id)} style={styles.inspectAction}>
+                      <Text style={styles.inspectText}>{translate('admin.three60.restaurant.viewBtn', language)}</Text>
+                    </TouchableOpacity>
                     <View style={styles.inspectAction}>
                       <Text style={styles.inspectText}>{translate("admin.ui.manage")}</Text>
                       <Ionicons name="chevron-forward" size={14} color={colors.primary} />
@@ -419,6 +424,11 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
         onApproveLaunch={onApproveLaunch}
         onRequestLaunchCorrections={onRequestLaunchCorrections}
         language={language}
+      />
+      <Restaurant360Modal
+        visible={Boolean(three60RestaurantId)}
+        restaurantId={three60RestaurantId}
+        onClose={() => setThree60RestaurantId(null)}
       />
     </View>
   );

@@ -152,6 +152,9 @@ jobs:
       - name: Run SQL test p53_operations_zones.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p53_operations_zones.sql
 
+      - name: Run SQL test p54_360_moderation_trust.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p54_360_moderation_trust.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

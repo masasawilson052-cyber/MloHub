@@ -20,6 +20,8 @@ import {
   SupportInboxPanel,
   OperationsScreen,
   ServiceZonesScreen,
+  ModerationQueueScreen,
+  TrustSignalsScreen,
 } from './index';
 import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
@@ -134,6 +136,10 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
       );
     case 'SUPPORT_INBOX':
       return <SupportInboxPanel canModerate={hasPermission ? hasPermission('moderation.act') : false} />;
+    case 'MODERATION':
+      return <ModerationQueueScreen />;
+    case 'TRUST_SIGNALS':
+      return <TrustSignalsScreen />;
     case 'PAYMENTS':
       return <PaymentsMonitor language={language} />;
     case 'REFUNDS':

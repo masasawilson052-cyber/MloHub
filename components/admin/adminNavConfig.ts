@@ -8,6 +8,8 @@ export type AdminTabId =
   | 'APPLICATIONS'
   | 'RESTAURANTS'
   | 'VERIFICATION'
+  | 'MODERATION'
+  | 'TRUST_SIGNALS'
   | 'REPORTS'
   | 'PAYMENTS'
   | 'REFUNDS'
@@ -53,6 +55,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       { id: 'APPLICATIONS', labelEn: 'Applications', labelSw: 'Maombi ya Migahawa', icon: 'document-text-outline', requiredPermission: 'restaurants.approve' },
       { id: 'RESTAURANTS', labelEn: 'Restaurants', labelSw: 'Migahawa Yote', icon: 'restaurant-outline', requiredPermission: 'restaurants.approve' },
       { id: 'VERIFICATION', labelEn: 'Verification & Freshness', labelSw: 'Uthibitisho & Ubora', icon: 'shield-checkmark-outline', requiredPermission: 'restaurants.approve' },
+      { id: 'MODERATION', labelEn: 'Moderation', labelSw: 'Udhibiti wa Maoni', icon: 'eye-off-outline', requiredPermission: 'moderation.act' },
+      { id: 'TRUST_SIGNALS', labelEn: 'Trust Signals', labelSw: 'Ishara za Uaminifu', icon: 'shield-outline', requiredPermission: 'support.view' },
       { id: 'REPORTS', labelEn: 'Customer Reports', labelSw: 'Ripoti za Wateja', icon: 'alert-circle-outline', requiredPermission: 'moderation.act' },
     ],
   },

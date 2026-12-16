@@ -6,6 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmSheet } from '../ui/ConfirmSheet';
+import { Customer360Modal } from './three60/Customer360Modal';
 import { translate } from '../../i18n/translate';
 
 interface UsersManagerProps {
@@ -23,6 +24,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
   const [roleFilter, setRoleFilter] = useState<'ALL' | UserRole>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmUser, setConfirmUser] = useState<{ user: UserEntity; suspend: boolean } | null>(null);
+  const [three60UserId, setThree60UserId] = useState<string | null>(null);
 
   const filtered = users.filter((u) => {
     if (u.role === UserRole.ADMIN || u.role === UserRole.SUPER_ADMIN) return false;
@@ -81,6 +83,11 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
                 <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{u.fullName || u.email}</Text>
                 <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
               </View>
+              <TouchableOpacity onPress={() => setThree60UserId(u.id)}>
+                <Text style={{ color: colors.primary, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
+                  {t('admin.three60.customer.viewBtn')}
+                </Text>
+              </TouchableOpacity>
               {onToggleSuspendUser && (
                 <TouchableOpacity onPress={() => setConfirmUser({ user: u, suspend: !isSuspended })}>
                   <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
@@ -102,6 +109,11 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
         confirmVariant={confirmUser?.suspend ? 'danger' : 'primary'}
         onCancel={() => setConfirmUser(null)}
         onConfirm={() => void handleConfirm()}
+      />
+      <Customer360Modal
+        visible={Boolean(three60UserId)}
+        userId={three60UserId}
+        onClose={() => setThree60UserId(null)}
       />
     </ScrollView>
   );
