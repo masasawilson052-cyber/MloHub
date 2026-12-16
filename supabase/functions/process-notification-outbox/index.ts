@@ -444,7 +444,6 @@ Deno.serve(async (req: Request) => {
                           console.log('[SMS] Skipped duplicate dispatch via dedupe_key');
                         }
                       }
-                    }
                   }
                 }
               }
