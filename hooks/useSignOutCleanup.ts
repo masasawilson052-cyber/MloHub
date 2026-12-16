@@ -2,12 +2,12 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { supabase } from '../services/supabase';
 import { authStorage } from '../lib/authStorage';
-import { executeSignOutCleanup, SignOutCleanupDeps } from '../utils/signOutCleanupLogic';
+import { executeSignOutCleanup } from '../utils/signOutCleanupLogic';
 
 const EXPO_TOKEN_KEY = 'MLOHUB_LAST_EXPO_PUSH_TOKEN';
 const DEVICE_FP_KEY = 'MLOHUB_DEVICE_FINGERPRINT';
 
-export interface SignOutCleanupDeps {
+export interface SignOutPlatformDeps {
   deactivateDevice: (token: string | null, fingerprint: string | null) => Promise<void>;
   deleteWebSubscription: () => Promise<void>;
   dismissAllNotifications: () => Promise<void>;
@@ -40,11 +40,11 @@ async function defaultDeleteWebSubscription(): Promise<void> {
   }
 }
 
-export async function runSignOutCleanup(overrides?: Partial<SignOutCleanupDeps>): Promise<void> {
+export async function runSignOutCleanup(overrides?: Partial<SignOutPlatformDeps>): Promise<void> {
   const token = await authStorage.getItem(EXPO_TOKEN_KEY).catch(() => null);
   const fp = await authStorage.getItem(DEVICE_FP_KEY).catch(() => null);
 
-  const deps: SignOutCleanupDeps = {
+  const deps: SignOutPlatformDeps = {
     deactivateDevice: overrides?.deactivateDevice ?? defaultDeactivateDevice,
     deleteWebSubscription: overrides?.deleteWebSubscription ?? defaultDeleteWebSubscription,
     dismissAllNotifications:

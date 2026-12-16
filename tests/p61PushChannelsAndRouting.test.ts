@@ -7,7 +7,7 @@ import {
   subscribeActiveOrderRefresh,
   notifyActiveOrderRefresh,
 } from '../utils/activeOrderScreen';
-import { executeSignOutCleanup } from '../utils/signOutCleanupLogic';
+import { executeSignOutCleanup, performSignOut } from '../utils/signOutCleanupLogic';
 import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
 
 export async function runP61PushChannelsAndRoutingSuite(): Promise<{ passed: number; failed: number }> {
@@ -110,11 +110,35 @@ export async function runP61PushChannelsAndRoutingSuite(): Promise<{ passed: num
     `All ${channelMatches.length} SQL _notification_route channels map to the 6 Android channels`,
   );
 
-  // 6. AuthContext calls runSignOutCleanup before supabase.auth.signOut
-  const authCtx = fs.readFileSync(path.join(process.cwd(), 'context', 'AuthContext.tsx'), 'utf8');
-  const cleanupIdx = authCtx.indexOf('await runSignOutCleanup()');
-  const signOutIdx = authCtx.indexOf('await supabase.auth.signOut()', cleanupIdx);
-  assert(cleanupIdx > 0 && signOutIdx > cleanupIdx, 'AuthContext runs runSignOutCleanup before supabase.auth.signOut');
+  // 6. Behavioural sign-out test: cleanup resolves before authSignOut, and authSignOut still runs if cleanup rejects
+  const order: string[] = [];
+  let cleanupFinished = false;
+  await performSignOut({
+    clearSession: async () => { order.push('clearSession'); },
+    cleanup: async () => {
+      await new Promise((r) => setTimeout(r, 10));
+      cleanupFinished = true;
+      order.push('cleanup');
+    },
+    authSignOut: async () => {
+      assert(cleanupFinished, 'cleanup resolved before authSignOut was called');
+      order.push('authSignOut');
+    },
+    applyAuthState: async () => { order.push('applyAuthState'); },
+  });
+  assert(
+    order.join(',') === 'clearSession,cleanup,authSignOut,applyAuthState',
+    'performSignOut executes clearSession -> cleanup -> authSignOut -> applyAuthState',
+  );
+
+  let signedOutWhenOffline = false;
+  await performSignOut({
+    clearSession: async () => {},
+    cleanup: async () => { throw new Error('network offline'); },
+    authSignOut: async () => { signedOutWhenOffline = true; },
+    applyAuthState: async () => {},
+  });
+  assert(signedOutWhenOffline, 'authSignOut still runs when cleanup rejects (offline)');
 
   // 7. i18n parity for P6-1 keys
   const p61Keys = [

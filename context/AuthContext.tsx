@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { runSignOutCleanup } from '../hooks/useSignOutCleanup';
+import { performSignOut } from '../utils/signOutCleanupLogic';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { authStorage } from '../lib/authStorage';
 import { normalizeTanzaniaPhone } from '../utils/phone';
@@ -780,18 +781,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const signOut = async (): Promise<void> => {
     setLoading(true);
     try {
-      try {
-        await authStorage.removeItem('@mlohub_customer_session');
-      } catch {}
-      if (isSupabaseConfigured()) {
-        await runSignOutCleanup();
-        await supabase.auth.signOut();
-      }
-      if (runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        await DemoAuthAdapter.logout(session?.access_token || '');
-      }
-      await applyAuthState(null);
+      await performSignOut({
+        clearSession: async () => {
+          await authStorage.removeItem('@mlohub_customer_session');
+        },
+        cleanup: async () => {
+          if (isSupabaseConfigured()) await runSignOutCleanup();
+        },
+        authSignOut: async () => {
+          if (isSupabaseConfigured()) await supabase.auth.signOut();
+          if (runtimeConfig.allowLocalDataFallbacks) {
+            const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
+            await DemoAuthAdapter.logout(session?.access_token || '');
+          }
+        },
+        applyAuthState: async () => {
+          await applyAuthState(null);
+        },
+      });
     } catch (err) {
       console.warn('[AuthContext] SignOut error:', err);
     } finally {

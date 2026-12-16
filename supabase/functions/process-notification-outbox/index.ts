@@ -27,12 +27,13 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceRoleKey);
   const workerId = `notification-worker-${crypto.randomUUID()}`;
   const body = await req.json().catch(() => ({}));
+  const requestedBatch = Number(body.batchSize) || 200;
+  const runStartedAt = Date.now();
 
-  const { events, error: claimError } = await claimOutboxBatch(admin, workerId, Number(body.batchSize) || 100);
-  if (claimError) return response(503, { success: false, error: 'OUTBOX_CLAIM_FAILED' });
-
+  let totalClaimed = 0;
   let processed = 0;
   let failed = 0;
+  const routeCache = new Map<string, NotificationRoute>();
   const appHost = Deno.env.get('APP_HOST') || 'mlohub.expo.app';
   const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') || null;
   const webPushEnabled = isWebPushConfigured();
@@ -47,8 +48,15 @@ Deno.serve(async (req: Request) => {
     .map((p) => normalizePhone(p).carrierDigits)
     .filter(Boolean);
 
-  if (events.length > 0) {
-    const routeCache = new Map<string, NotificationRoute>();
+  while (Date.now() - runStartedAt < 8000) {
+    const { events, error: claimError } = await claimOutboxBatch(admin, workerId, requestedBatch);
+    if (claimError) {
+      if (totalClaimed === 0) return response(503, { success: false, error: 'OUTBOX_CLAIM_FAILED' });
+      break;
+    }
+    if (events.length === 0) break;
+    totalClaimed += events.length;
+
     const uniqueEventTypes = Array.from(new Set(events.map((e) => String(e.event_type))));
     await Promise.all(uniqueEventTypes.map((et) => getRouteFromSql(admin, routeCache, et)));
 
@@ -69,7 +77,6 @@ Deno.serve(async (req: Request) => {
       templatesByKey.set(row.event_type, list);
     }
 
-    // Resolve recipients for all claimed events (bounded concurrency 10)
     const recipientsByEventId = new Map<string, any[]>();
     const allRecipientIds = new Set<string>();
     for (const evChunk of chunkExpoMessages(events, 10)) {
@@ -89,13 +96,12 @@ Deno.serve(async (req: Request) => {
               }
             }
           } catch {
-            // handled per-event during dispatch if missing
+            // handled per-event
           }
         }),
       );
     }
 
-    // Batch-load profiles, push_tokens, and preferences for all recipients of this batch
     const userIds = Array.from(allRecipientIds);
     const profilesById = new Map<string, any>();
     const tokensByUserId = new Map<string, any[]>();
@@ -118,7 +124,6 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Process claimed events with bounded concurrency 10
     for (const evChunk of chunkExpoMessages(events, 10)) {
       await Promise.all(
         evChunk.map(async (event) => {
@@ -245,7 +250,7 @@ Deno.serve(async (req: Request) => {
       worker_name: 'process-notification-outbox',
       last_heartbeat: new Date().toISOString(),
       status: failed > 0 && processed === 0 ? 'DEGRADED' : 'HEALTHY',
-      details: { claimed: events.length, processed, failed, ignoredSmsSent, lastRun: new Date().toISOString() },
+      details: { claimed: totalClaimed, processed, failed, ignoredSmsSent, lastRun: new Date().toISOString() },
       error_count_last_hour: failed,
       updated_at: new Date().toISOString(),
     });
@@ -253,5 +258,5 @@ Deno.serve(async (req: Request) => {
     // best-effort heartbeat
   }
 
-  return response(200, { success: true, workerId, claimed: events.length, processed, failed, ignoredSmsSent });
+  return response(200, { success: true, workerId, claimed: totalClaimed, processed, failed, ignoredSmsSent });
 });

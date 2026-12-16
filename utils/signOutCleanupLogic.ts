@@ -15,3 +15,23 @@ export async function executeSignOutCleanup(deps: SignOutCleanupDeps): Promise<v
     deps.endLiveActivities(),
   ]);
 }
+
+export async function performSignOut(params: {
+  clearSession: () => Promise<void>;
+  cleanup: () => Promise<void>;
+  authSignOut: () => Promise<void>;
+  applyAuthState: () => Promise<void>;
+}): Promise<void> {
+  try {
+    await params.clearSession();
+  } catch {
+    // non-fatal
+  }
+  try {
+    await params.cleanup();
+  } catch {
+    // non-fatal: continue sign-out when offline
+  }
+  await params.authSignOut();
+  await params.applyAuthState();
+}
