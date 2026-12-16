@@ -1,4 +1,5 @@
 import { Typography } from '../../../theme/typography';
+import { serverNow } from '../../../utils/eatTime';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Modal,
@@ -71,7 +72,7 @@ export const KitchenSoldOutModal: React.FC<KitchenSoldOutModalProps> = ({
     if (!ov) return item.isAvailable === false;
     const unavailMs = ov.unavailableUntil ? Date.parse(ov.unavailableUntil) : NaN;
     const op = String(ov.operationalStatus || '');
-    if (Number.isFinite(unavailMs) && unavailMs <= Date.now() && (op === 'SOLD_OUT_TEMPORARILY' || op === 'TEMPORARILY_UNAVAILABLE')) {
+    if (Number.isFinite(unavailMs) && unavailMs <= serverNow() && (op === 'SOLD_OUT_TEMPORARILY' || op === 'TEMPORARILY_UNAVAILABLE')) {
       return item.isAvailable === false;
     }
     return ov.isAvailable === false || ov.stockStatus === 'OUT_OF_STOCK';

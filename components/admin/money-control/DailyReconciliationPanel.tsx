@@ -9,14 +9,14 @@ import { formatTzs } from '../../../config/platformFees';
 import type { DailyMoneyReconciliationReport } from '../../../types/moneyControl';
 import { exportReconciliationCsv } from './reconciliationCsv';
 import { translate } from '../../../i18n/translate';
+import { addEatDays, eatDateStr, serverNow } from '../../../utils/eatTime';
 
 interface Props {
   language: 'en' | 'sw';
 }
 
 function getDarDateYmd(offsetDays = 0): string {
-  const now = new Date(Date.now() + 3 * 3600 * 1000 + offsetDays * 86400 * 1000);
-  return now.toISOString().slice(0, 10);
+  return eatDateStr(addEatDays(serverNow(), offsetDays));
 }
 
 export const DailyReconciliationPanel: React.FC<Props> = ({ language }) => {

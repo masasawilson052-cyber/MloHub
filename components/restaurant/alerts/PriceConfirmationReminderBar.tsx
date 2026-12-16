@@ -6,6 +6,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii } from '../../../constants/theme';
 import { translate } from '../../../i18n/translate';
+import { serverNow } from '../../../utils/eatTime';
 
 export interface PriceConfirmationReminderBarProps {
   visible: boolean;
@@ -26,7 +27,7 @@ export const PriceConfirmationReminderBar: React.FC<PriceConfirmationReminderBar
   if (!visible) return null;
 
   const daysAgo = pricesConfirmedAt
-    ? Math.max(0, Math.floor((Date.now() - Date.parse(pricesConfirmedAt)) / (24 * 3600 * 1000)))
+    ? Math.max(0, Math.floor((serverNow() - Date.parse(pricesConfirmedAt)) / (24 * 3600 * 1000)))
     : null;
 
   const subtitle =

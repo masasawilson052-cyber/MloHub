@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { serverNow } from '../utils/eatTime';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { formatBranchUnavailableMessage } from '../utils/branchOrderErrors';
 
@@ -45,7 +46,7 @@ export function useBranchAvailabilityCheck(params: {
         const mode = String(branch.operational_mode || 'OPEN').toUpperCase();
         const pausedUntilMs = branch.paused_until ? new Date(branch.paused_until).getTime() : null;
         const isPausedActive =
-          mode === 'PAUSED' && (pausedUntilMs === null || pausedUntilMs > Date.now());
+          mode === 'PAUSED' && (pausedUntilMs === null || pausedUntilMs > serverNow());
 
         if (mode === 'CLOSED' || isPausedActive) {
           setUnavailableCode('BRANCH_NOT_ACCEPTING_ORDERS');

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
+import { serverNow } from '../../../utils/eatTime';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../../constants/theme';
 import { BranchMenuItem, MenuItem } from '../../../types/domain';
@@ -85,7 +86,7 @@ export const OpenShopChecklistModal: React.FC<OpenShopChecklistModalProps> = ({
   }, [visible, branchId, propBranchOverrides]);
 
   const dishes: OpenShopDishRow[] = useMemo(() => {
-    const nowMs = Date.now();
+    const nowMs = serverNow();
     const overrideMap = new Map<string, BranchMenuItem>();
     for (const o of branchOverrides) {
       overrideMap.set(o.menuItemId, o);

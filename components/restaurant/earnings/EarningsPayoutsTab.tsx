@@ -1,5 +1,6 @@
 import { Typography } from '../../../theme/typography';
 import { formatDateTime, formatDateOnly } from '../../../utils/format';
+import { serverNow } from '../../../utils/eatTime';
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -96,7 +97,7 @@ export const EarningsPayoutsTab: React.FC<Props> = ({
               </View>
               <Text style={payoutStyles.destMaskedNumber}>{d.maskedAccountIdentifier}</Text>
               <Text style={payoutStyles.destAccountName}>{d.accountName}</Text>
-              {d.eligibleForPayoutAt && new Date(d.eligibleForPayoutAt).getTime() > Date.now() ? (
+              {d.eligibleForPayoutAt && new Date(d.eligibleForPayoutAt).getTime() > serverNow() ? (
                 <Text style={{ color: colors.warning, fontSize: Typography.caption.fontSize, fontWeight: '700', marginTop: 2 }}>
                   {translate("restaurant.earningsPayouts.24hSecurityCoolingUntil", language, { v0: formatDateTime(d.eligibleForPayoutAt, 'en') })}
                 </Text>

@@ -151,3 +151,13 @@ export function formatSwahiliClock(hour24: number, minute: number): string {
   const minutePart = m > 0 ? `:${pad2(m)}` : '';
   return `saa ${swahiliHour}${minutePart} ${period}`;
 }
+
+export function computeOrderAcceptRemainingSeconds(
+  acceptByAt?: string,
+  nowMs: number = serverNow(),
+): number | null {
+  if (!acceptByAt) return null;
+  const deadlineMs = new Date(acceptByAt).getTime();
+  if (!Number.isFinite(deadlineMs)) return null;
+  return Math.max(0, Math.floor((deadlineMs - nowMs) / 1000));
+}

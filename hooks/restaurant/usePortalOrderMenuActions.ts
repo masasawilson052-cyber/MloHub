@@ -3,6 +3,7 @@ import { OrderPipelineService } from '../../services/OrderPipelineService';
 import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
 import { OrderStatus, MenuItem, MenuModifierGroup, RestaurantBranch } from '../../types/domain';
 import { BranchPriceOverride } from '../../components/restaurant';
+import { serverNow } from '../../utils/eatTime';
 import { MenuRepository, BranchOperationsRepository, CustomMealRepository } from '../../repositories';
 import { LazyPortalTab } from './usePortalLazyTabs';
 import { translate } from '../../i18n/translate';
@@ -309,12 +310,12 @@ export function usePortalOrderMenuActions({
         items: [{ name: mealTitle, quantity: 1, unitPriceTzs: quote.priceTzs }],
         deliveryFeeTzs: quote.deliveryFeeTzs || 0,
         estimatedPrepMinutes: quote.prepMinutes,
-        promisedReadyAt: new Date(Date.now() + quote.prepMinutes * 60 * 1000).toISOString(),
+        promisedReadyAt: new Date(serverNow() + quote.prepMinutes * 60 * 1000).toISOString(),
         fulfillmentMode: (targetInv?.request?.fulfillmentMode as any) || 'PICKUP',
         restaurantNote: quote.message,
         dietaryAcknowledged: true,
         allergyAcknowledged: true,
-        validUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+        validUntil: new Date(serverNow() + 24 * 3600 * 1000).toISOString(),
       });
       await loadRestaurantWorkspace();
     },

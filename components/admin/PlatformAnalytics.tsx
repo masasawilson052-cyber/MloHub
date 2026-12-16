@@ -1,5 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
+import { serverNow } from '../../utils/eatTime';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +58,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
 
       try {
         const now = new Date();
-        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        const thirtyDaysAgo = new Date(serverNow() - 30 * 24 * 60 * 60 * 1000);
 
         // First try authoritative server-side SQL aggregation RPC
         const { data: rpcData, error: rpcError } = await supabase.rpc('get_admin_search_demand_metrics', {

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { RestaurantEntity } from '../../db/types';
 import { PlatformSettingsRepository } from '../../repositories/platformSettings.repository';
+import { serverNow } from '../../utils/eatTime';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -39,7 +40,7 @@ export const VerificationCenter: React.FC<VerificationCenterProps> = ({
     };
   }, []);
 
-  const cutoffMs = Date.now() - freshDays * 86400 * 1000;
+  const cutoffMs = serverNow() - freshDays * 86400 * 1000;
   const rows = restaurants.filter((r) => {
     const last = (r as any).lastVerifiedAt ? new Date((r as any).lastVerifiedAt).getTime() : 0;
     const isFresh = last >= cutoffMs;

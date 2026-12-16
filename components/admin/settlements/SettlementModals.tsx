@@ -1,6 +1,7 @@
 import { Typography } from '../../../theme/typography';
 import { Colors } from '../../../theme/colors';
 import { formatDateTime } from '../../../utils/format';
+import { serverNow } from '../../../utils/eatTime';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,7 +55,7 @@ export const SettlementModals: React.FC<Props> = ({
     }
   }, [holdTarget, releaseTarget, retryTarget]);
 
-  const nowMs = Date.now();
+  const nowMs = serverNow();
 
   return (
     <>

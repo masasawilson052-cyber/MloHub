@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useThemedStyles } from '../../../hooks/useThemedStyles';
+import { serverNow } from '../../../utils/eatTime';
 import { ThemeColors } from '../../../theme/palettes';
 import { Spacing } from '../../../theme/spacing';
 import { Typography } from '../../../theme/typography';
@@ -38,7 +39,7 @@ export function ZonePauseModal({ area, onClose, onPaused, onError }: ZonePauseMo
       const mins = Number(durationMins);
       const pausedUntil =
         Number.isFinite(mins) && mins > 0
-          ? new Date(Date.now() + mins * 60 * 1000).toISOString()
+          ? new Date(serverNow() + mins * 60 * 1000).toISOString()
           : null;
       await AdminZonesRepository.pauseZone({
         serviceAreaId: area.id,

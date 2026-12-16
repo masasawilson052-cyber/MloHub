@@ -1,3 +1,5 @@
+import { serverNow } from '../../../utils/eatTime';
+
 export interface ReviewReasonPreset {
   code: string;
   labelEn: string;
@@ -55,7 +57,7 @@ export function parseStoredReason(raw?: string | null, lang: 'en' | 'sw' = 'en')
  * Computes waiting time in EAT (UTC+3) working hours (Mon-Sat, 08:00-18:00).
  * Turns 'warning' (orange) after 8 working hours and 'danger' (red) after 24 working hours.
  */
-export function computeApplicationWaitSla(isoTimestamp?: string | null, nowMs = Date.now()): {
+export function computeApplicationWaitSla(isoTimestamp?: string | null, nowMs = serverNow()): {
   workingHours: number;
   elapsedHours: number;
   severity: 'normal' | 'warning' | 'danger';

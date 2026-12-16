@@ -13,6 +13,7 @@ import {
   syncServerClock,
 } from '../utils/eatTime';
 import { formatTimeOnly, formatTzs } from '../utils/format';
+import { computeOrderAcceptRemainingSeconds } from '../utils/eatTime';
 import * as formatters from '../utils/formatters';
 
 function assert(cond: boolean, msg: string) {
@@ -87,6 +88,18 @@ export async function runP63EatTimeAndClockSuite(): Promise<{ passed: number; fa
   await check('4. isOpenNow removed from utils/formatters.ts and formatTzs formats money', () => {
     assert(!('isOpenNow' in formatters), 'isOpenNow must be removed from utils/formatters.ts');
     assert(formatTzs(12500) === 'TZS 12,500', `formatTzs(12500) got ${formatTzs(12500)}`);
+  });
+
+  await check('5. OrderAcceptCountdown shows server remaining time when phone clock is 10 minutes fast', async () => {
+    try {
+      const realServerMs = Date.now() - 10 * 60 * 1000;
+      await syncServerClock(async () => new Date(realServerMs).toISOString());
+      const acceptByAt = new Date(realServerMs + 180_000).toISOString(); // 3 min left on server
+      const rem = computeOrderAcceptRemainingSeconds(acceptByAt);
+      assert(rem !== null && rem >= 178 && rem <= 182, `Expected ~180s remaining, got ${rem}`);
+    } finally {
+      setServerClockOffsetMs(0);
+    }
   });
 
   const failed = results.filter((r) => !r.pass);

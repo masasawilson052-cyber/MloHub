@@ -1,5 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
+import { serverNow } from '../../utils/eatTime';
 import React, { useState } from 'react';
 import {
   View,
@@ -361,7 +362,7 @@ export const RestaurantsManager: React.FC<RestaurantsManagerProps> = ({
                       const confirmedAt = (r as any).pricesConfirmedAt as string | null | undefined;
                       const parsedMs = confirmedAt ? Date.parse(confirmedAt) : NaN;
                       const daysAgo = Number.isFinite(parsedMs)
-                        ? Math.max(0, Math.floor((Date.now() - parsedMs) / (24 * 3600 * 1000)))
+                        ? Math.max(0, Math.floor((serverNow() - parsedMs) / (24 * 3600 * 1000)))
                         : null;
                       const isStale = daysAgo === null || daysAgo > 7;
                       const label =

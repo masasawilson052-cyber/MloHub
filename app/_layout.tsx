@@ -27,6 +27,7 @@ import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
+import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {
@@ -47,6 +48,7 @@ function RootNavigationLayout() {
   useEffect(() => {
     PwaService.init();
     ClientErrorLogger.initGlobalHandlers();
+    void hydrateSwahiliTimePreference();
     void PushNotificationService.setupNotificationChannels();
     const cleanup = PushNotificationService.initNotificationListeners();
 

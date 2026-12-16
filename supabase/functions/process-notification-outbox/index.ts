@@ -188,7 +188,7 @@ Deno.serve(async (req: Request) => {
               const userLocale =
                 profile?.language === 'en' ? 'en' : profile?.language === 'sw' ? 'sw' : recipient.preferred_language === 'en' ? 'en' : 'sw';
 
-              if (!isAdminEvent && inAppRendered.hasTemplate) {
+              if (!isAdminEvent && event.aggregate_type !== 'SUPPORT_CASE' && inAppRendered.hasTemplate) {
                 await admin.from('notifications').upsert(
                   {
                     id: `notif_${crypto.randomUUID()}`,

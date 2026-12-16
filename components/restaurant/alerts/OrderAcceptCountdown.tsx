@@ -6,6 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { formatAlertDurationMmSs } from '../../../hooks/useNewOrderAlert';
 import { Radii } from '../../../theme/radius';
 import { translate } from '../../../i18n/translate';
+import { computeOrderAcceptRemainingSeconds, serverNow } from '../../../utils/eatTime';
+
+export { computeOrderAcceptRemainingSeconds };
 
 export interface OrderAcceptCountdownProps {
   acceptByAt?: string;
@@ -16,21 +19,17 @@ export const OrderAcceptCountdown: React.FC<OrderAcceptCountdownProps> = ({
   acceptByAt,
   language,
 }) => {
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => serverNow());
 
   useEffect(() => {
     if (!acceptByAt) return;
-    setNowMs(Date.now());
-    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    setNowMs(serverNow());
+    const id = setInterval(() => setNowMs(serverNow()), 1000);
     return () => clearInterval(id);
   }, [acceptByAt]);
 
-  if (!acceptByAt) return null;
-
-  const deadlineMs = new Date(acceptByAt).getTime();
-  if (!Number.isFinite(deadlineMs)) return null;
-
-  const remainingSec = Math.max(0, Math.floor((deadlineMs - nowMs) / 1000));
+  const remainingSec = computeOrderAcceptRemainingSeconds(acceptByAt, nowMs);
+  if (remainingSec === null) return null;
   const isUrgent = remainingSec < 120; // Red under 2 minutes
   const timer = formatAlertDurationMmSs(remainingSec);
   const isSw = language === 'sw';

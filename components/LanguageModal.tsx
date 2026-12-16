@@ -3,7 +3,8 @@ import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
-import { Language, useLanguage } from '../context/LanguageContext';
+import { Language } from '../context/LanguageContext';
+import { useSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 
 import { useTheme } from '../context/ThemeContext';
@@ -25,7 +26,7 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { swahiliTimeEnabled, setSwahiliTimeEnabled } = useLanguage();
+  const { swahiliTimeEnabled, setSwahiliTimePreference } = useSwahiliTimePreference();
   const options: { id: Language; label: string; subLabel: string; code: string }[] = [
     { id: 'en', label: 'English', subLabel: 'Default International', code: 'EN' },
     { id: 'sw', label: 'Kiswahili', subLabel: 'Lugha ya Taifa (Tanzania)', code: 'SW' },
@@ -91,7 +92,7 @@ export const LanguageModal: React.FC<LanguageModalProps> = ({
               </View>
               <Switch
                 value={swahiliTimeEnabled}
-                onValueChange={setSwahiliTimeEnabled}
+                onValueChange={(val) => void setSwahiliTimePreference(val)}
                 trackColor={{ false: colors.border, true: colors.primary }}
                 thumbColor={colors.white}
               />

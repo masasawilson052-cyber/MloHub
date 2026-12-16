@@ -1,4 +1,5 @@
 import { Typography } from '../../../theme/typography';
+import { serverNow } from '../../../utils/eatTime';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -309,7 +310,7 @@ export const PlatformSwitchesPanel: React.FC = () => {
             style={[styles.btn, { backgroundColor: colors.primary }]}
             onPress={() => {
               const hrs = Math.max(1, parseInt(bannerHours, 10) || 2);
-              const endsAt = new Date(Date.now() + hrs * 3600 * 1000).toISOString();
+              const endsAt = new Date(serverNow() + hrs * 3600 * 1000).toISOString();
               applySwitch('CUSTOMER_BANNER', true, {
                 text_en: bannerEn.trim(),
                 text_sw: bannerSw.trim(),

@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, TextInput } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { pickLocalized, translate } from '../../i18n/translate';
+import { serverNow } from '../../utils/eatTime';
 import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 import { MenuItem, MenuCategory } from '../../types/domain';
@@ -267,7 +268,7 @@ export const MenuManager: React.FC<MenuManagerProps> = ({
           filteredItems.map((dish) => {
             const isSelected = selectedItemIds.includes(dish.id);
             const categoryObj = categories.find((c) => c.id === dish.categoryId);
-            const isFresh = (Date.now() - new Date(dish.updatedAt || dish.createdAt).getTime()) <= 7 * 24 * 60 * 60 * 1000;
+            const isFresh = (serverNow() - new Date(dish.updatedAt || dish.createdAt).getTime()) <= 7 * 24 * 60 * 60 * 1000;
 
             return (
               <View key={dish.id} style={[styles.dishCard, !dish.isAvailable && styles.dishCardSoldOut]}>

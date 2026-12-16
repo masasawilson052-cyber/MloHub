@@ -3,6 +3,7 @@ import { ScrollView, View, Text, StyleSheet, TouchableOpacity, useWindowDimensio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { serverNow } from '../../utils/eatTime';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
@@ -158,7 +159,7 @@ export default function CustomMealScreen() {
         landmark: draft.landmark.trim() || undefined,
         exactDeliveryAddress: exactAddress.trim() || undefined,
         exactDeliveryPhone: exactPhone.trim() || undefined,
-        desiredAt: new Date(Date.now() + hoursNum * 3600 * 1000).toISOString(),
+        desiredAt: new Date(serverNow() + hoursNum * 3600 * 1000).toISOString(),
         specialInstructions: draft.description.trim() || undefined,
       });
 
