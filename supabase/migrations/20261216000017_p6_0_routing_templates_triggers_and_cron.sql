@@ -572,6 +572,16 @@ VALUES
     ('ORDER_READY', 'PUSH',   'en', '{{restaurant_name}}: your order is ready, {{ready_time_eat}}', 'Order #{{order_number}} is packed and ready.', ARRAY['restaurant_name','ready_time_eat','order_number'], TRUE),
     ('ORDER_READY', 'PUSH',   'sw', '{{restaurant_name}}: oda yako iko tayari, {{ready_time_eat}}', 'Oda #{{order_number}} imefungwa na iko tayari.', ARRAY['restaurant_name','ready_time_eat','order_number'], TRUE),
 
+    -- ORDER_ACCEPTED, ORDER_PREPARING, ORDER_COMPLETED, ORDER_CANCELLED (PUSH en + sw)
+    ('ORDER_ACCEPTED',  'PUSH', 'en', '{{restaurant_name}} accepted your order', 'Order #{{order_number}} is confirmed and will be prepared shortly.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_ACCEPTED',  'PUSH', 'sw', '{{restaurant_name}} imekubali oda yako', 'Oda #{{order_number}} imethibitishwa na itaandaliwa hivi punde.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_PREPARING', 'PUSH', 'en', '{{restaurant_name}} is preparing your order', 'Order #{{order_number}} is in the kitchen.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_PREPARING', 'PUSH', 'sw', '{{restaurant_name}} inaandaa oda yako', 'Oda #{{order_number}} iko jikoni.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_COMPLETED', 'PUSH', 'en', 'Enjoy your meal from {{restaurant_name}}', 'Order #{{order_number}} is complete. Tap to rate it.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_COMPLETED', 'PUSH', 'sw', 'Furahia mlo wako kutoka {{restaurant_name}}', 'Oda #{{order_number}} imekamilika. Gusa kuipa tathmini.', ARRAY['restaurant_name','order_number'], TRUE),
+    ('ORDER_CANCELLED', 'PUSH', 'en', 'Order #{{order_number}} cancelled', '{{restaurant_name}} order was cancelled. Tap for details.', ARRAY['order_number','restaurant_name'], TRUE),
+    ('ORDER_CANCELLED', 'PUSH', 'sw', 'Oda #{{order_number}} imeghairiwa', 'Oda ya {{restaurant_name}} imeghairiwa. Gusa kuona maelezo.', ARRAY['order_number','restaurant_name'], TRUE),
+
     -- RESTAURANT_NEW_PAID_ORDER
     ('RESTAURANT_NEW_PAID_ORDER', 'IN_APP', 'en', 'New paid order #{{order_number}}', 'TZS {{total_tzs}} order waiting for acceptance.', ARRAY['order_number','total_tzs'], TRUE),
     ('RESTAURANT_NEW_PAID_ORDER', 'IN_APP', 'sw', 'Oda mpya iliyolipwa #{{order_number}}', 'Oda ya TZS {{total_tzs}} inasubiri kukubaliwa.', ARRAY['order_number','total_tzs'], TRUE),

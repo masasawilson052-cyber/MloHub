@@ -181,6 +181,7 @@ BEGIN
     -- Group 3: Payment trigger (PAYMENT_FAILED, PAYMENT_CONFIRMED, non-blocking)
     -- ========================================================================
     BEGIN
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         UPDATE public.payments SET status = 'FAILED' WHERE id = v_pay_1;
         SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox WHERE idempotency_key = 'payment:' || v_pay_1 || ':FAILED' AND event_type = 'PAYMENT_FAILED';
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected PAYMENT_FAILED outbox event'; END IF;
@@ -196,7 +197,7 @@ BEGIN
                 p_event_type public.notification_event_type_enum,
                 p_aggregate_type VARCHAR,
                 p_aggregate_id VARCHAR,
-                p_payload JSONB,
+                p_payload JSONB DEFAULT '{}'::jsonb,
                 p_idempotency_key VARCHAR DEFAULT NULL,
                 p_priority public.notification_priority_enum DEFAULT 'NORMAL',
                 p_communication_class public.communication_class_enum DEFAULT 'TRANSACTIONAL'
