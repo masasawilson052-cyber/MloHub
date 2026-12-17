@@ -31,6 +31,7 @@ import { SavedAddressesModal } from '../../components/profile/SavedAddressesModa
 import { SavedFavoritesModal } from '../../components/profile/SavedFavoritesModal';
 import { SupportModal } from '../../components/profile/SupportModal';
 import { PrivacySecurityModal } from '../../components/profile/PrivacySecurityModal';
+import { InviteFriendsModal } from '../../components/profile/InviteFriendsModal';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
@@ -42,8 +43,8 @@ import { translate } from '../../i18n/translate';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ showLanguage?: string }>();
-  const { language, setLanguage } = useLanguage();
+  const params = useLocalSearchParams<{ showLanguage?: string; invite?: string; ref?: string }>();
+  const { language, setLanguage, t } = useLanguage();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
 
@@ -63,6 +64,7 @@ export default function ProfileScreen() {
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(params.invite === '1' || Boolean(params.ref));
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -477,6 +479,22 @@ export default function ProfileScreen() {
 
           <TouchableOpacity
             style={[styles.menuRow, { borderBottomColor: colors.divider }]}
+            onPress={() => setIsInviteModalOpen(true)}
+            accessible={true}
+            accessibilityRole="button"
+          >
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="gift-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{t('inviteFriendsTitle')}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{t('inviteFriendsSubtitle')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.menuRow, { borderBottomColor: colors.divider }]}
             onPress={() => setIsSupportModalOpen(true)}
             accessible={true}
             accessibilityRole="button"
@@ -644,6 +662,12 @@ export default function ProfileScreen() {
         currentLanguage={language}
         onSelectLanguage={setLanguage}
         onClose={() => setIsLanguageModalOpen(false)}
+      />
+
+      <InviteFriendsModal
+        visible={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        initialRefCode={typeof params.ref === 'string' ? params.ref : null}
       />
     </SafeAreaView>
   );

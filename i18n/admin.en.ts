@@ -130,6 +130,19 @@ export const ADMIN_EN = {
   adminPromosPauseBtn: 'Pause Offer',
   adminPromosBoostBtn: 'Boost (Co-fund)',
   adminPromosReasonPlaceholder: 'Reason for pausing (3+ chars)',
+
+  // P7-4 Referrals
+  adminReferralsTitle: 'Customer Referrals',
+  adminReferralsSubtitle: 'Track referral rewards, fraud rejections, and configure voucher amounts.',
+  adminReferralsSettingsTitle: 'Referral Reward Amounts (TZS)',
+  adminReferralsFriendLabel: 'Friend voucher (TZS)',
+  adminReferralsReferrerLabel: 'Referrer reward (TZS)',
+  adminReferralsMinOrderLabel: 'Minimum order (TZS)',
+  adminReferralsSaveBtn: 'Save Settings',
+  adminReferralsSavedToast: 'Referral settings updated and audited.',
+  adminReferralsFilterAll: 'All',
+  adminReferralsEmpty: 'No referrals match this filter.',
+  adminReferralsReasonLabel: 'Reject reason',
 } as const;
 
 export type AdminTranslations = Record<keyof typeof ADMIN_EN, string>;

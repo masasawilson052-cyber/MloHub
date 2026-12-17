@@ -7,6 +7,9 @@ import { FontFamilies } from '../theme/fonts';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import * as Linking from 'expo-linking';
+import { extractReferralCodeFromUrl } from '../utils/referralDeepLink';
+import { savePendingReferralCode } from '../utils/referralPendingCode';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DbProvider, useMloHubDB } from '../context/DbContext';
 import { AuthProvider, useAuth } from '../context/AuthContext';
@@ -64,9 +67,21 @@ function RootNavigationLayout() {
       if (state === 'active') refreshClock();
     });
 
+    const captureRefUrl = (url: string | null | undefined) => {
+      const code = extractReferralCodeFromUrl(url);
+      if (code) void savePendingReferralCode(code);
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      captureRefUrl(window.location.href);
+    } else {
+      void Linking.getInitialURL().then(captureRefUrl).catch(() => {});
+    }
+    const linkSub = Linking.addEventListener('url', (ev) => captureRefUrl(ev.url));
+
     return () => {
       cleanup?.();
       appStateSub.remove();
+      linkSub.remove();
     };
   }, []);
 

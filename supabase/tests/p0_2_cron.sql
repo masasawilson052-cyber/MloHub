@@ -12,22 +12,22 @@ DECLARE
     v_restored JSONB;
     v_auth_blocked BOOLEAN := FALSE;
 BEGIN
-    -- 1. ensure_mlohub_cron_jobs gives 14 of 14 (P6-0 adds check-push-receipts; P6-5 adds cleanup-notification-data & check-notification-backlog)
+    -- 1. ensure_mlohub_cron_jobs gives 15 of 15 (P6-0 adds check-push-receipts; P6-5 adds cleanup-notification-data & check-notification-backlog; P7-4 adds mlohub_process_referral_rewards)
     v_res1 := public.ensure_mlohub_cron_jobs();
-    IF (v_res1->>'expected')::INTEGER <> 14 THEN
-        RAISE EXCEPTION 'FAIL: expected 14 cron definitions, got %', v_res1;
+    IF (v_res1->>'expected')::INTEGER <> 15 THEN
+        RAISE EXCEPTION 'FAIL: expected 15 cron definitions, got %', v_res1;
     END IF;
     IF NOT (v_res1->>'pg_cron')::BOOLEAN THEN
         RAISE EXCEPTION 'FAIL: pg_cron extension must be installed on local Supabase, got %', v_res1;
     END IF;
-    IF (v_res1->>'scheduled')::INTEGER <> 14 THEN
-        RAISE EXCEPTION 'FAIL: expected 14 of 14 scheduled jobs after first ensure, got %', v_res1;
+    IF (v_res1->>'scheduled')::INTEGER <> 15 THEN
+        RAISE EXCEPTION 'FAIL: expected 15 of 15 scheduled jobs after first ensure, got %', v_res1;
     END IF;
 
-    -- 2. Second call is idempotent and still leaves exactly 14 MloHub jobs
+    -- 2. Second call is idempotent and still leaves exactly 15 MloHub jobs
     v_res2 := public.ensure_mlohub_cron_jobs();
-    IF (v_res2->>'scheduled')::INTEGER <> 14 THEN
-        RAISE EXCEPTION 'FAIL: expected 14 of 14 scheduled jobs after second ensure, got %', v_res2;
+    IF (v_res2->>'scheduled')::INTEGER <> 15 THEN
+        RAISE EXCEPTION 'FAIL: expected 15 of 15 scheduled jobs after second ensure, got %', v_res2;
     END IF;
 
     SELECT COUNT(*)::INTEGER
@@ -35,16 +35,16 @@ BEGIN
     FROM cron.job j
     WHERE j.jobname IN (SELECT job_name FROM public.mlohub_cron_job_definitions());
 
-    IF v_count <> 14 THEN
-        RAISE EXCEPTION 'FAIL: expected exactly 14 rows in cron.job for MloHub definitions, got %', v_count;
+    IF v_count <> 15 THEN
+        RAISE EXCEPTION 'FAIL: expected exactly 15 rows in cron.job for MloHub definitions, got %', v_count;
     END IF;
 
-    -- 3. Unschedule one job -> telemetry reports NOT_SCHEDULED & 13 of 14
+    -- 3. Unschedule one job -> telemetry reports NOT_SCHEDULED & 14 of 15
     PERFORM cron.unschedule('mlohub_cron_history_cleanup');
 
     v_telem := public.get_admin_system_health_telemetry();
-    IF (v_telem->'cron_summary'->>'scheduled')::INTEGER <> 13 THEN
-        RAISE EXCEPTION 'FAIL: expected cron_summary.scheduled = 13 after unschedule, got %', v_telem->'cron_summary';
+    IF (v_telem->'cron_summary'->>'scheduled')::INTEGER <> 14 THEN
+        RAISE EXCEPTION 'FAIL: expected cron_summary.scheduled = 14 after unschedule, got %', v_telem->'cron_summary';
     END IF;
 
     SELECT elem->>'status'
@@ -56,10 +56,10 @@ BEGIN
         RAISE EXCEPTION 'FAIL: expected NOT_SCHEDULED for unscheduled job, got %', v_missing_status;
     END IF;
 
-    -- 4. ensure_mlohub_cron_jobs brings it back to 14 of 14
+    -- 4. ensure_mlohub_cron_jobs brings it back to 15 of 15
     v_restored := public.ensure_mlohub_cron_jobs();
-    IF (v_restored->>'scheduled')::INTEGER <> 14 THEN
-        RAISE EXCEPTION 'FAIL: expected ensure to restore 14 of 14 jobs, got %', v_restored;
+    IF (v_restored->>'scheduled')::INTEGER <> 15 THEN
+        RAISE EXCEPTION 'FAIL: expected ensure to restore 15 of 15 jobs, got %', v_restored;
     END IF;
 
     -- 5. authenticated role MUST NOT be able to execute ensure_mlohub_cron_jobs()
