@@ -34,6 +34,7 @@ import { runDishCardTrustVisibilityTests } from './dishCardTrustVisibility.test'
 import { runDbContextCutoverTestSuite } from './dbContextCutover.test';
 import { runCustomerCutoverTestSuite } from './customerCutover.test';
 import { runP73OffersAndRailsTests } from './p73OffersAndRails.test';
+import { runP74ReferralsTests } from './p74Referrals.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1033,6 +1034,10 @@ async function runMasterTestSuite() {
   // Prompt P7-3: Cart Offer Progress & Filter Contract
   runP73OffersAndRailsTests();
   passed += 5;
+
+  // Prompt P7-4: Referrals Deep Link & WhatsApp Share
+  runP74ReferralsTests();
+  passed += 3;
 
   // Final Results
   console.log('\n================================================================');

@@ -22,6 +22,7 @@ import {
   ServiceZonesScreen,
   ModerationQueueScreen,
   TrustSignalsScreen,
+  AdminReferralsPanel,
 } from './index';
 import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
@@ -171,6 +172,8 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
       return <AuditLogViewer logs={auditLogs} language={language} />;
     case 'ANALYTICS':
       return <PlatformAnalytics language={language} />;
+    case 'REFERRALS':
+      return <AdminReferralsPanel hasPermission={hasPermission} />;
     case 'HEALTH':
       return <SystemHealth language={language} />;
     case 'SETTINGS':

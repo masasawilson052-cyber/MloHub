@@ -122,4 +122,17 @@ export const ADMIN_SW: AdminTranslations = {
   adminOverviewKpiRevenue: 'Mapato ya Jukwaa (TZS)',
   adminOverviewKpiFreshness: 'Usasishaji wa Menyu',
   adminOverviewKpiIncidents: 'Matukio Yaliyo Wazi',
+
+  // P7-4 Rufaa za Wateja
+  adminReferralsTitle: 'Rufaa za Wateja',
+  adminReferralsSubtitle: 'Fuatilia zawadi za rufaa, sababu za kukataliwa, na weka viwango vya vocha.',
+  adminReferralsSettingsTitle: 'Viwango vya Zawadi za Rufaa (TZS)',
+  adminReferralsFriendLabel: 'Vocha ya rafiki (TZS)',
+  adminReferralsReferrerLabel: 'Zawadi ya mwalikaji (TZS)',
+  adminReferralsMinOrderLabel: 'Oda ya chini (TZS)',
+  adminReferralsSaveBtn: 'Hifadhi Mipangilio',
+  adminReferralsSavedToast: 'Mipangilio ya rufaa imehifadhiwa na kurekodiwa.',
+  adminReferralsFilterAll: 'Zote',
+  adminReferralsEmpty: 'Hakuna rufaa zinazolingana na kichujio hiki.',
+  adminReferralsReasonLabel: 'Sababu ya kukataliwa',
 };
