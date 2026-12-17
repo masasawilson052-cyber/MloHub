@@ -48,18 +48,22 @@ const headers = {
 
 async function rest<T = any>(p: string, opts: RequestInit = {}): Promise<T> {
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     try {
       const res = await fetch(`${supabaseUrl}${p}`, {
         ...opts,
         headers: { ...headers, ...(opts.headers || {}) },
+        signal: AbortSignal.timeout(25_000),
       });
       const txt = await res.text();
       if (!res.ok) throw new Error(`${res.status} ${p}: ${txt}`);
       return txt ? JSON.parse(txt) : (null as T);
     } catch (err) {
       lastErr = err;
-      if (attempt < 3) await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+      if (attempt < 11) {
+        const delayMs = Math.min(10_000, 500 * Math.pow(2, attempt));
+        await new Promise((r) => setTimeout(r, delayMs));
+      }
     }
   }
   throw lastErr;
@@ -87,6 +91,9 @@ async function main() {
 
   try {
     for (let i = 0; i < totalOrders; i++) {
+      const targetMs = startedAt.getTime() + i * intervalMs;
+      const waitMs = targetMs - Date.now();
+      if (waitMs > 0) await sleep(waitMs);
       const orderId = `ord_${runTag}_${i}`;
       const batch = LIFECYCLE_EVENTS.map((ev) => ({
         id: `nevt_${runTag}_${i}_${ev}`,
@@ -102,13 +109,13 @@ async function main() {
         priority: ev === 'RESTAURANT_NEW_PAID_ORDER' ? 'CRITICAL' : 'HIGH',
         communication_class: 'TRANSACTIONAL',
       }));
-      await rest('/rest/v1/notification_event_outbox', {
+      await rest('/rest/v1/notification_event_outbox?on_conflict=id', {
         method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
         body: JSON.stringify(batch),
       });
       for (const row of batch) createdIds.push(row.id);
       if ((i + 1) % 50 === 0) console.log(`  Enqueued ${i + 1}/${totalOrders} orders (${createdIds.length} events)...`);
-      await sleep(intervalMs);
     }
 
     // Allow up to 45s for final events to drain
