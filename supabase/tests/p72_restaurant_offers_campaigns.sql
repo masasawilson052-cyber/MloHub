@@ -225,6 +225,9 @@ BEGIN
             p_payment_method => 'M_PESA'::public.payment_method_enum
         );
         RESET ROLE;
+        UPDATE public.orders SET status = 'ACCEPTED', accepted_at = now() WHERE id = (v_ord->>'order_id');
+        UPDATE public.orders SET status = 'PREPARING' WHERE id = (v_ord->>'order_id');
+        UPDATE public.orders SET status = 'READY' WHERE id = (v_ord->>'order_id');
         UPDATE public.orders SET status = 'COMPLETED', completed_at = now() WHERE id = (v_ord->>'order_id');
 
         SET LOCAL ROLE authenticated;
