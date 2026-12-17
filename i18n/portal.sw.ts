@@ -136,4 +136,14 @@ export const portalSw: PortalTranslations = {
   portalStatusReconnecting: 'Inaunganisha upya',
   portalStatusOffline: 'Nje ya mtandao',
   portalBuildVersionLabel: 'Toleo la Programu',
+
+  // P7-5 Kadi ya Stempu za Uaminifu
+  portalStampCardTitle: 'Kadi ya Stempu za Uaminifu',
+  portalStampCardSubtitle: 'Wazawadie wateja wa kudumu punguzo la asilimia kila oda ya N iliyolipwa na kukamilika (stempu 1 kwa siku, siku 90).',
+  portalStampTargetLabel: 'Idadi ya oda (3–10)',
+  portalStampDiscountLabel: 'Punguzo % (1–50)',
+  portalStampHoldersLabel: 'Wateja wenye kadi',
+  portalStampRedeemedLabel: 'Zawadi zilizotumika',
+  portalStampSaveBtn: 'Hifadhi Kadi ya Stempu',
+  portalStampSavedToast: 'Kadi ya stempu imehifadhiwa.',
 };

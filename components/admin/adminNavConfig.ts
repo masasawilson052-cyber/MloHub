@@ -15,6 +15,7 @@ export type AdminTabId =
   | 'REFUNDS'
   | 'SETTLEMENTS'
   | 'ANALYTICS'
+  | 'OFFER_REPORT'
   | 'NOTIFICATIONS'
   | 'USERS'
   | 'ADMIN_USERS'
@@ -74,6 +75,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     titleSw: 'UKUAJI & TAKWIMU',
     items: [
       { id: 'ANALYTICS', labelEn: 'Search & Demand', labelSw: 'Takwimu za Utafutaji', icon: 'trending-up-outline', requiredPermission: 'ops.view' },
+      { id: 'OFFER_REPORT', labelEn: 'Offer Report', labelSw: 'Ripoti ya Ofa', icon: 'pricetags-outline', requiredPermission: 'promotions.manage' },
       { id: 'NOTIFICATIONS', labelEn: 'Announcements', labelSw: 'Matangazo ya Jukwaa', icon: 'megaphone-outline', requiredPermission: 'ops.act' },
     ],
   },

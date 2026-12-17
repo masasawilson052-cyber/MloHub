@@ -160,4 +160,9 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   dishModalNotesPlaceholder: 'Mf. Punguza chumvi, pilipili pembeni...',
   dishModalAdding: 'Inaweka...',
   dishModalAddToCart: 'Weka Kikapuni · TZS {amount}',
+
+  // P7-5 Kadi ya Stempu za Uaminifu
+  loyaltyStampProgress: 'Stempu {count} kati ya {target}',
+  loyaltyStampRewardHint: 'Kamilisha oda {target} upate punguzo la {pct}% kwenye oda yako ijayo.',
+  loyaltyStampRewardReady: 'Zawadi imefunguliwa! Punguzo la {pct}% litatumika moja kwa moja.',
 };

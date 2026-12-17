@@ -120,6 +120,20 @@ export const ADMIN_EN = {
   adminOverviewKpiRevenue: 'Platform Revenue (TZS)',
   adminOverviewKpiFreshness: 'Catalog Freshness',
   adminOverviewKpiIncidents: 'Open Incidents',
+
+  // P7-5 Offer Performance Report
+  adminOfferReportTitle: 'Offer Performance Report',
+  adminOfferReportSubtitle: 'Weekly breakdown by offer, funder, ROI, and non-discounted orders at the same restaurants.',
+  adminOfferReportPausedBanner: 'Platform-funded offers are paused due to a reconciliation mismatch.',
+  adminOfferReportPlatSpendToday: 'Platform Spend Today',
+  adminOfferReportDailyCap: 'Daily Platform Cap',
+  adminOfferReportEmpty: 'No offer redemptions recorded in this period.',
+  adminOfferReportOrders: 'Orders',
+  adminOfferReportNew: 'New',
+  adminOfferReportReturning: 'Returning',
+  adminOfferReportRestFunded: 'Restaurant',
+  adminOfferReportPlatFunded: 'Platform',
+  adminOfferReportWithoutOffer: 'Orders without offer (same restaurants)',
 } as const;
 
 export type AdminTranslations = Record<keyof typeof ADMIN_EN, string>;

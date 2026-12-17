@@ -37,6 +37,7 @@ export type AdminPermission =
   | 'settings.edit'
   | 'staff.manage'
   | 'audit.view'
+  | 'promotions.manage'
   | 'platform.delete';
 
 export const ADMIN_STAFF_ROLES: UserRole[] = [

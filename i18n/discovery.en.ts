@@ -158,6 +158,11 @@ export const DISCOVERY_EN = {
   dishModalNotesPlaceholder: 'e.g. Less salt, chili on the side...',
   dishModalAdding: 'Adding...',
   dishModalAddToCart: 'Add to Cart · TZS {amount}',
+
+  // P7-5 Loyalty Stamp Card
+  loyaltyStampProgress: '{count} of {target} stamps',
+  loyaltyStampRewardHint: 'Complete {target} orders to save {pct}% on your next order.',
+  loyaltyStampRewardReady: 'Reward unlocked! {pct}% off applies automatically at checkout.',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;
