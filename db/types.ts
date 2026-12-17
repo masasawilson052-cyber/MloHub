@@ -32,11 +32,13 @@ export type AdminPermission =
   | 'restaurants.approve'
   | 'restaurants.suspend'
   | 'moderation.act'
+  | 'promotions.manage'
   | 'finance.view'
   | 'finance.approve'
   | 'settings.edit'
   | 'staff.manage'
   | 'audit.view'
+  | 'promotions.manage'
   | 'platform.delete';
 
 export const ADMIN_STAFF_ROLES: UserRole[] = [

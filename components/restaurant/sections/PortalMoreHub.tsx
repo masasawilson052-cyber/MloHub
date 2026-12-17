@@ -46,6 +46,7 @@ export const PortalMoreHub: React.FC<PortalMoreHubProps> = ({
   const canSwitchMode = userRole === 'OWNER' || userRole === 'MANAGER';
 
   const allRows: MoreRowConfig[] = [
+    { id: 'offers', labelKey: 'portalNavOffers', icon: 'pricetag-outline' },
     { id: 'reviews', labelKey: 'restaurant.nav.reviews', icon: 'star-outline', badge: reviewsCount > 0 ? undefined : 0 },
     { id: 'reservations', labelKey: 'restaurant.nav.reservations', icon: 'calendar-outline', badge: reservationsBadge },
     { id: 'custom-meals', labelKey: 'restaurant.nav.customMeals', icon: 'sparkles-outline', badge: customMealsBadge },

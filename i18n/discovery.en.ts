@@ -158,6 +158,32 @@ export const DISCOVERY_EN = {
   dishModalNotesPlaceholder: 'e.g. Less salt, chili on the side...',
   dishModalAdding: 'Adding...',
   dishModalAddToCart: 'Add to Cart · TZS {amount}',
+
+  // P7-4 Invite & Referrals
+  inviteFriendsTitle: 'Invite Friends',
+  inviteFriendsSubtitle: 'Share your invite code via WhatsApp and earn vouchers together.',
+  inviteYourCodeLabel: 'Your Invite Code',
+  inviteCopyCodeBtn: 'Copy Code',
+  inviteCodeCopied: 'Invite code copied!',
+  inviteShareWhatsAppBtn: 'Share on WhatsApp',
+  inviteRewardExplainer: 'Your friend gets TZS {friend} off their first order over TZS {min}. You get TZS {referrer} once their order is delivered and confirmed after 48 hours.',
+  inviteApplySectionTitle: 'Have an invite code?',
+  inviteApplyPlaceholder: 'Enter invite code',
+  inviteApplyBtn: 'Apply Code',
+  inviteApplySuccess: 'Invite applied! Your voucher is ready to use at checkout.',
+  inviteApplyGenericError: 'This invite can\'t be used',
+  inviteVouchersTitle: 'Your Referral Vouchers',
+  inviteVouchersEmpty: 'No active referral vouchers yet.',
+  inviteHistoryTitle: 'Invited Friends',
+  inviteHistoryEmpty: 'No invites yet. Share your code on WhatsApp to start earning!',
+  inviteStatusPending: 'Pending order',
+  inviteStatusQualified: 'Order completed (verifying 48h)',
+  inviteStatusRewarded: 'Rewarded',
+  inviteStatusRejected: 'Not eligible',
+  // P7-5 Loyalty Stamp Card
+  loyaltyStampProgress: '{count} of {target} stamps',
+  loyaltyStampRewardHint: 'Complete {target} orders to save {pct}% on your next order.',
+  loyaltyStampRewardReady: 'Reward unlocked! {pct}% off applies automatically at checkout.',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;

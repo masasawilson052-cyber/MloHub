@@ -9,12 +9,15 @@ export type AdminTabId =
   | 'RESTAURANTS'
   | 'VERIFICATION'
   | 'MODERATION'
+  | 'PROMOTIONS'
   | 'TRUST_SIGNALS'
   | 'REPORTS'
   | 'PAYMENTS'
   | 'REFUNDS'
   | 'SETTLEMENTS'
   | 'ANALYTICS'
+  | 'REFERRALS'
+  | 'OFFER_REPORT'
   | 'NOTIFICATIONS'
   | 'USERS'
   | 'ADMIN_USERS'
@@ -56,6 +59,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       { id: 'RESTAURANTS', labelEn: 'Restaurants', labelSw: 'Migahawa Yote', icon: 'restaurant-outline', requiredPermission: 'restaurants.approve' },
       { id: 'VERIFICATION', labelEn: 'Verification & Freshness', labelSw: 'Uthibitisho & Ubora', icon: 'shield-checkmark-outline', requiredPermission: 'restaurants.approve' },
       { id: 'MODERATION', labelEn: 'Moderation', labelSw: 'Udhibiti wa Maoni', icon: 'eye-off-outline', requiredPermission: 'moderation.act' },
+      { id: 'PROMOTIONS', labelEn: 'Promotions', labelSw: 'Ofa na Kampeni', icon: 'pricetag-outline', requiredPermission: 'promotions.manage' },
       { id: 'TRUST_SIGNALS', labelEn: 'Trust Signals', labelSw: 'Ishara za Uaminifu', icon: 'shield-outline', requiredPermission: 'support.view' },
       { id: 'REPORTS', labelEn: 'Customer Reports', labelSw: 'Ripoti za Wateja', icon: 'alert-circle-outline', requiredPermission: 'moderation.act' },
     ],
@@ -74,6 +78,8 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     titleSw: 'UKUAJI & TAKWIMU',
     items: [
       { id: 'ANALYTICS', labelEn: 'Search & Demand', labelSw: 'Takwimu za Utafutaji', icon: 'trending-up-outline', requiredPermission: 'ops.view' },
+      { id: 'REFERRALS', labelEn: 'Referrals', labelSw: 'Rufaa za Wateja', icon: 'gift-outline', requiredPermission: 'support.view' },
+      { id: 'OFFER_REPORT', labelEn: 'Offer Report', labelSw: 'Ripoti ya Ofa', icon: 'pricetags-outline', requiredPermission: 'promotions.manage' },
       { id: 'NOTIFICATIONS', labelEn: 'Announcements', labelSw: 'Matangazo ya Jukwaa', icon: 'megaphone-outline', requiredPermission: 'ops.act' },
     ],
   },

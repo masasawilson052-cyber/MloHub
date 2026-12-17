@@ -10,6 +10,7 @@ export type RestaurantTab =
   | 'menu'
   | 'reservations'
   | 'reviews'
+  | 'offers'
   | 'earnings'
   | 'analytics'
   | 'staff'
@@ -144,6 +145,13 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     labelSw: 'Zaidi',
     icon: 'grid-outline',
     allowedRoles: ['OWNER', 'MANAGER', 'STAFF'],
+  },
+  {
+    id: 'offers',
+    label: 'Offers',
+    labelSw: 'Ofa',
+    icon: 'pricetag-outline',
+    allowedRoles: ['OWNER', 'MANAGER'],
   },
   {
     id: 'reviews',

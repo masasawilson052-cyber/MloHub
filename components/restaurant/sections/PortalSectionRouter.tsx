@@ -26,6 +26,7 @@ import { FirstOrderMomentBanner } from '../growth/FirstOrderMomentBanner';
 import { KitchenOnlineCard } from '../overview/KitchenOnlineCard';
 import { PortalOrdersWorkspace } from './PortalOrdersWorkspace';
 import { PortalMoreHub } from './PortalMoreHub';
+import { RestaurantOffersPanel } from '../offers/RestaurantOffersPanel';
 import { PortalHelpPanel } from './PortalHelpPanel';
 import { SimpleModeScreen } from '../simple/SimpleModeScreen';
 import { BranchOperationsRepository } from '../../../repositories';
@@ -302,6 +303,14 @@ export const PortalSectionRouter: React.FC<Props> = ({
           reservations={data.reservations}
           onUpdateStatus={org.handleUpdateReservationStatus}
           language={language as any}
+        />
+      )}
+
+      {activeTab === 'offers' && allowedTabs.includes('offers') && (
+        <RestaurantOffersPanel
+          restaurantId={data.activeRestaurant.id}
+          branches={data.branches}
+          menuItems={data.menuItems as any}
         />
       )}
 
