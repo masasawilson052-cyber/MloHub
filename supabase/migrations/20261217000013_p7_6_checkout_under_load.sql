@@ -1068,6 +1068,11 @@ BEGIN
         'promotion_warning', v_pricing->'promotion_warning',
         'total_tzs', v_total,
         'fulfillment_type', p_fulfillment_type,
+        'payment_method', p_payment_method,
+        'payment_status', CASE WHEN v_is_cash THEN 'PENDING_CASH' ELSE 'PENDING' END
+    );
+END;
+$$;
 
 REVOKE ALL ON FUNCTION public.create_order_secure(UUID, JSONB, VARCHAR, TEXT, TEXT, UUID, UUID, VARCHAR, public.payment_method_enum, VARCHAR, INTEGER) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.create_order_secure(UUID, JSONB, VARCHAR, TEXT, TEXT, UUID, UUID, VARCHAR, public.payment_method_enum, VARCHAR, INTEGER) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_order_secure(UUID, JSONB, VARCHAR, TEXT, TEXT, UUID, UUID, VARCHAR, public.payment_method_enum, VARCHAR, INTEGER) TO authenticated, service_role;
