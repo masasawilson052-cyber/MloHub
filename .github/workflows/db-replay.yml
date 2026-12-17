@@ -179,6 +179,9 @@ jobs:
       - name: Run SQL test p66_notif_health_and_retention.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p66_notif_health_and_retention.sql
 
+      - name: Run SQL test p70_order_cleanup_dead_code.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p70_order_cleanup_dead_code.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

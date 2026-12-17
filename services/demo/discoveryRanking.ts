@@ -7,7 +7,7 @@
  * Restaurant Rating, Menu Freshness, and Availability Confidence.
  */
 
-import { FreshnessTier, ScoreBreakdown } from '../types/discovery';
+import { FreshnessTier, ScoreBreakdown } from '../../types/discovery';
 
 export interface RankingWeights {
   relevance: number;    // Default: 0.35

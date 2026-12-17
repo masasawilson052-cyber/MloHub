@@ -9,7 +9,7 @@ import {
   calculateFreshnessFromTier,
   calculateAvailabilityScore,
   computeCompositeScore,
-} from '../config/discoveryRanking';
+} from '../services/demo/discoveryRanking';
 import { formatTzs, formatDistance, calculateFreshnessScore } from '../utils/formatters';
 
 let passed = 0;

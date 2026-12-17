@@ -61,7 +61,7 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
   const readSrc = (p: string) => fs.readFileSync(p, 'utf-8').replace(/\r\n/g, '\n');
 
   // Read critical source files for static verification
-  const favoritesModalSrc = readSrc(path.join(rootDir, 'components', 'profile', 'FavoritesModal.tsx'));
+  const favoritesModalSrc = readSrc(path.join(rootDir, 'components', 'profile', 'SavedFavoritesModal.tsx'));
   const loginSrc = readSrc(path.join(rootDir, 'app', 'auth', 'login.tsx'));
   const demoQuickFillSrc = readSrc(path.join(rootDir, 'demo', 'DemoAccountsQuickFill.tsx'));
   const systemHealthSrc = readSrc(path.join(rootDir, 'components', 'admin', 'SystemHealth.tsx'));
@@ -197,16 +197,16 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
   // ==========================================================================
   console.log('\n--- 3. UI Component Isolation ---');
 
-  // Criterion K: FavoritesModal does not import RESTAURANTS constant
+  // Criterion K: SavedFavoritesModal does not import RESTAURANTS constant
   assert(
     !favoritesModalSrc.includes("import { RESTAURANTS") &&
     !favoritesModalSrc.includes("from '../../constants/data'"),
-    'Criterion K1: FavoritesModal.tsx does not import RESTAURANTS constant'
+    'Criterion K1: SavedFavoritesModal.tsx does not import RESTAURANTS constant'
   );
   assert(
-    favoritesModalSrc.includes('restaurants?:') &&
-    favoritesModalSrc.includes('restaurants = [],'),
-    'Criterion K2: FavoritesModal.tsx receives restaurants via props'
+    favoritesModalSrc.includes('FavoritesRepository.listFavorites') &&
+    favoritesModalSrc.includes('RestaurantRepository.list'),
+    'Criterion K2: SavedFavoritesModal.tsx loads favorites from repositories'
   );
 
   // Criterion L: Quick Demo Account UI is strictly guarded by runtimeConfig.isDemo

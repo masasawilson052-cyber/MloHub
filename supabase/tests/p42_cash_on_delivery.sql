@@ -163,9 +163,11 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_res := public.create_order_secure(
-            v_branch_a,
-            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-cash-1', 'CASH'::public.payment_method_enum
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'idem-p42-cash-1',
+            p_payment_method => 'CASH'::public.payment_method_enum
         );
         v_order_1 := v_res->>'order_id';
 
@@ -173,9 +175,11 @@ BEGIN
         v_blocked := FALSE;
         BEGIN
             PERFORM public.create_order_secure(
-                v_branch_a,
-                jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-                'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-cash-2', 'CASH'::public.payment_method_enum
+                p_branch_id => v_branch_a,
+                p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+                p_fulfillment_type => 'Takeaway',
+                p_idempotency_key => 'idem-p42-cash-2',
+                p_payment_method => 'CASH'::public.payment_method_enum
             );
         EXCEPTION WHEN OTHERS THEN v_blocked := TRUE;
         END;
@@ -274,9 +278,11 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_res := public.create_order_secure(
-            v_branch_a,
-            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-cash-mismatch', 'CASH'::public.payment_method_enum
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'idem-p42-cash-mismatch',
+            p_payment_method => 'CASH'::public.payment_method_enum
         );
         v_order_2 := v_res->>'order_id';
         RESET ROLE;
@@ -424,9 +430,11 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_order_3 := (public.create_order_secure(
-            v_branch_a,
-            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-cancel-free', 'CASH'::public.payment_method_enum
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'idem-p42-cancel-free',
+            p_payment_method => 'CASH'::public.payment_method_enum
         ))->>'order_id';
         RESET ROLE;
 
@@ -467,9 +475,11 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_order_4 := (public.create_order_secure(
-            v_branch_a,
-            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-refuse-1', 'CASH'::public.payment_method_enum
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'idem-p42-refuse-1',
+            p_payment_method => 'CASH'::public.payment_method_enum
         ))->>'order_id';
         RESET ROLE;
 
@@ -488,9 +498,11 @@ BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_ok, 'role', 'authenticated')::text, true);
         v_order_3 := (public.create_order_secure(
-            v_branch_a,
-            jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem-p42-noshow-2', 'CASH'::public.payment_method_enum
+            p_branch_id => v_branch_a,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'idem-p42-noshow-2',
+            p_payment_method => 'CASH'::public.payment_method_enum
         ))->>'order_id';
         RESET ROLE;
 

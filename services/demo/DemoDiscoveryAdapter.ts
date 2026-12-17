@@ -16,7 +16,7 @@ import {
   calculateRatingScore,
   calculateFreshnessFromTier,
   calculateAvailabilityScore,
-} from '../../config/discoveryRanking';
+} from './discoveryRanking';
 import { DEMO_RESTAURANTS } from '../../demo/fixtures/restaurants';
 import { MloHubDB } from '../../db';
 
