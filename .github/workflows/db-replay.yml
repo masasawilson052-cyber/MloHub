@@ -188,6 +188,9 @@ jobs:
       - name: Run SQL test p71_promotions_pricing_ledger.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p71_promotions_pricing_ledger.sql
 
+      - name: Run SQL test p72_restaurant_offers_campaigns.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p72_restaurant_offers_campaigns.sql
+
       - name: Run SQL test p73_offers_and_smart_rails.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p73_offers_and_smart_rails.sql
 

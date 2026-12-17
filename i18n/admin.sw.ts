@@ -122,4 +122,14 @@ export const ADMIN_SW: AdminTranslations = {
   adminOverviewKpiRevenue: 'Mapato ya Jukwaa (TZS)',
   adminOverviewKpiFreshness: 'Usasishaji wa Menyu',
   adminOverviewKpiIncidents: 'Matukio Yaliyo Wazi',
+
+  // P7-2 Ofa na Kampeni za Jukwaa
+  adminPromosTitle: 'Ofa na Kampeni',
+  adminPromosCapLabel: 'Kikomo cha Siku',
+  adminPromosSpentToday: 'Matumizi Leo',
+  adminPromosSpentMonth: 'Matumizi Mwezi Huu',
+  adminPromosCreateVoucher: 'Unda Vocha ya Jukwaa',
+  adminPromosPauseBtn: 'Sitisha Ofa',
+  adminPromosBoostBtn: 'Boost (Changia)',
+  adminPromosReasonPlaceholder: 'Sababu ya kusitisha (herufi 3+)',
 };

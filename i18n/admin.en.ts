@@ -120,6 +120,16 @@ export const ADMIN_EN = {
   adminOverviewKpiRevenue: 'Platform Revenue (TZS)',
   adminOverviewKpiFreshness: 'Catalog Freshness',
   adminOverviewKpiIncidents: 'Open Incidents',
+
+  // P7-2 Admin Promotions
+  adminPromosTitle: 'Promotions & Campaigns',
+  adminPromosCapLabel: 'Daily Platform Cap',
+  adminPromosSpentToday: 'Spent Today',
+  adminPromosSpentMonth: 'Spent This Month',
+  adminPromosCreateVoucher: 'Create Platform Voucher',
+  adminPromosPauseBtn: 'Pause Offer',
+  adminPromosBoostBtn: 'Boost (Co-fund)',
+  adminPromosReasonPlaceholder: 'Reason for pausing (3+ chars)',
 } as const;
 
 export type AdminTranslations = Record<keyof typeof ADMIN_EN, string>;

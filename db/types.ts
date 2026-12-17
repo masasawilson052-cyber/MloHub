@@ -32,6 +32,7 @@ export type AdminPermission =
   | 'restaurants.approve'
   | 'restaurants.suspend'
   | 'moderation.act'
+  | 'promotions.manage'
   | 'finance.view'
   | 'finance.approve'
   | 'settings.edit'
