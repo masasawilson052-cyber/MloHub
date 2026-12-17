@@ -94,6 +94,7 @@ DECLARE
     v_min_order_subtotal INTEGER := 2000;
     v_effective_min_order INTEGER := 2000;
     v_promo_daily_cap BIGINT := 0;
+    v_plat_promos_paused BOOLEAN := FALSE;
     v_vat_registered BOOLEAN := FALSE;
     v_vat_rate_bps INTEGER := 1800;
     v_vat_inclusive BOOLEAN := TRUE;
@@ -207,6 +208,7 @@ BEGIN
         delivery_min_order_tzs,
         minimum_order_value_tzs,
         COALESCE(promotion_daily_cap_tzs, 0),
+        COALESCE(platform_promotions_paused, FALSE),
         COALESCE(vat_registered, FALSE),
         COALESCE(vat_rate_bps, 1800),
         COALESCE(vat_prices_inclusive, TRUE),
@@ -215,6 +217,7 @@ BEGIN
         v_delivery_min_order_tzs,
         v_min_order_subtotal,
         v_promo_daily_cap,
+        v_plat_promos_paused,
         v_vat_registered,
         v_vat_rate_bps,
         v_vat_inclusive,
@@ -542,12 +545,6 @@ BEGIN
                 v_cand_missing  := NULL;
                 v_cand_disc     := 0;
 
-                -- Assigned-user voucher check (non-transferable, from P7-4)
-                IF v_cand.assigned_user_id IS NOT NULL AND v_cand.assigned_user_id <> p_user_id THEN
-                    v_cand_err_code := '403 PROMO_CODE_INVALID';
-                    v_cand_err_msg  := 'This voucher is assigned to another account.';
-                END IF;
-
                 -- Guardrail: platform-funded offers paused (restaurant offers stay active)
                 IF v_plat_promos_paused AND (v_cand.platform_share_pct > 0 OR v_cand.owner_type = 'PLATFORM') THEN
                     v_cand_err_code := '409 PROMO_EXHAUSTED';
@@ -569,6 +566,12 @@ BEGIN
                         v_cand_err_code := '400 PROMO_CODE_INVALID';
                         v_cand_err_msg  := 'Loyalty stamp reward is not yet unlocked.';
                     END IF;
+                END IF;
+
+                -- Assigned-user voucher check (non-transferable)
+                IF v_cand.assigned_user_id IS NOT NULL AND v_cand.assigned_user_id <> p_user_id THEN
+                    v_cand_err_code := '403 PROMO_CODE_INVALID';
+                    v_cand_err_msg  := 'This voucher is assigned to another account.';
                 END IF;
 
                 -- Daypart check
@@ -1613,7 +1616,7 @@ BEGIN
             'Hitilafu ya uhakiki wa ofa imegunduliwa',
             v_reason,
             'Ofa zinazofadhiliwa na MloHub zimesitishwa kwa muda hadi uhakiki ukamilike: ' || v_reason,
-            '/admin'
+            jsonb_build_object('url', '/admin', 'day', v_day, 'redemptions_tzs', v_sum_red, 'orders_tzs', v_sum_ord, 'ledger_tzs', v_sum_ledger)
         );
 
         RETURN jsonb_build_object(
@@ -1693,9 +1696,9 @@ AS $$
         ('cleanup-notification-data', '30 0 * * *', $cmd$SELECT public.cleanup_notification_data_job();$cmd$, 'Notification PDPC Retention (03:30 EAT)', 'Usafishaji wa taarifa za PDPC (03:30 EAT)', '03:30 EAT', 1440, FALSE),
         ('mlohub_cron_history_cleanup', '15 0 * * *', $cmd$DELETE FROM cron.job_run_details WHERE end_time < now() - INTERVAL '14 days';$cmd$, 'Cron History Cleanup (03:15 EAT)', 'Usafishaji wa kumbukumbu za cron (03:15 EAT)', '03:15 EAT', 1440, FALSE),
         ('mlohub_monthly_commission_invoices', '0 0 1 * *', $cmd$SELECT public.generate_monthly_commission_invoices_job();$cmd$, 'Monthly Commission Invoices (1st 03:00 EAT)', 'Ankara za kamisheni za mwezi (tarehe 1)', '1st 03:00 EAT', 43200, FALSE),
-        ('mlohub_process_referral_rewards', '*/15 * * * *', $cmd$SELECT public.process_referral_rewards_job();$cmd$, 'Referral Rewards (Every 15 min)', 'Zawadi za Rufaa (Kila dakika 15)', 'Every 15 min', 15, FALSE),
         ('mlohub_daily_stamp_expiry', '45 0 * * *', $cmd$SELECT public.expire_inactive_stamp_cards_job();$cmd$, 'Loyalty Stamp 90d Expiry (03:45 EAT)', 'Kuisha kwa stempu za uaminifu (03:45 EAT)', '03:45 EAT', 1440, FALSE),
-        ('mlohub_daily_promo_reconciliation_0615_eat', '15 3 * * *', $cmd$SELECT public.run_daily_promo_reconciliation_job();$cmd$, 'Daily Promo Reconciliation (06:15 EAT)', 'Uhakiki wa ofa za kila siku (06:15 EAT)', '06:15 EAT', 1440, FALSE)
+        ('mlohub_daily_promo_reconciliation_0615_eat', '15 3 * * *', $cmd$SELECT public.run_daily_promo_reconciliation_job();$cmd$, 'Daily Promo Reconciliation (06:15 EAT)', 'Uhakiki wa ofa za kila siku (06:15 EAT)', '06:15 EAT', 1440, FALSE),
+        ('mlohub_process_referral_rewards', '*/15 * * * *', $cmd$SELECT public.process_referral_rewards_job();$cmd$, 'Referral Rewards (Every 15 min)', 'Zawadi za Rufaa (Kila dakika 15)', 'Every 15 min', 15, FALSE)
     ) AS defs(job_name, schedule_utc, command, label_en, label_sw, eat_time_label, interval_minutes, needs_vault);
 $$;
 
