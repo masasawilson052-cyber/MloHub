@@ -70,7 +70,9 @@ try {
 
   # 3. Deploy every Edge Function (excluding _shared)
   $FunctionsDir = Join-Path $RepoRoot 'supabase\functions'
-  $Functions = Get-ChildItem -Path $FunctionsDir -Directory | Where-Object { $_.Name -ne '_shared' } | Sort-Object Name
+  $Functions = Get-ChildItem -Path $FunctionsDir -Directory | Where-Object {
+    $_.Name -ne '_shared' -and (Test-Path (Join-Path $_.FullName 'index.ts'))
+  } | Sort-Object Name
 
   Write-Host "`nDeploying $($Functions.Count) Edge Functions to $ProjectRef..." -ForegroundColor Green
   foreach ($fn in $Functions) {
