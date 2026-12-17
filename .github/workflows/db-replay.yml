@@ -173,6 +173,9 @@ jobs:
       - name: Run SQL test p64_recipient_resolution.sql
         run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p64_recipient_resolution.sql
 
+      - name: Run SQL test p65_reservations_table_fk.sql
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p65_reservations_table_fk.sql
+
       - name: Run unit & contract test suite
         env:
           EXPO_PUBLIC_SUPABASE_URL: ''

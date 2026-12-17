@@ -91,7 +91,7 @@ export const PortalOrdersWorkspace: React.FC<PortalOrdersWorkspaceProps> = ({
   return (
     <View style={styles.container}>
       <View style={[styles.subNavBar, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.subNavScroll}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.subNavScroll}>
           {tabs.map((tab) => {
             const active = subView === tab.id;
             return (
@@ -174,6 +174,7 @@ const createStyles = (colors: ThemeColors) =>
       flex: 1,
     },
     subNavBar: {
+      width: '100%',
       borderBottomWidth: 1,
       paddingVertical: Spacing.xs,
     },

@@ -74,8 +74,10 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   orderCardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
     paddingBottom: Spacing.sm,
@@ -83,7 +85,10 @@ export const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   orderMetaLeft: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
     gap: 8,
   },
   orderNumber: {

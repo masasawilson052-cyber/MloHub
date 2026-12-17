@@ -69,6 +69,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: Radii.full,
     alignSelf: 'flex-start',
+    maxWidth: '100%',
+    flexShrink: 0,
   },
   pillNormal: {
     backgroundColor: Colors.primaryMuted,
@@ -83,6 +85,8 @@ const styles = StyleSheet.create({
   text: {
     fontSize: Typography.bodySmall.fontSize,
     fontWeight: '800',
+    minWidth: 0,
+    flexShrink: 1,
   },
   textNormal: {
     color: Colors.textPrimary,
