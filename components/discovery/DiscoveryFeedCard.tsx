@@ -21,6 +21,7 @@ export interface DiscoveryFeedCardProps {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onPress: () => void;
+  offerLabel?: string | null;
   priority?: 'low' | 'normal' | 'high';
   isAboveFold?: boolean;
 }
@@ -31,6 +32,7 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
   onPress,
+  offerLabel,
   priority = 'normal',
   isAboveFold = false,
 }) => {
@@ -198,6 +200,15 @@ export const DiscoveryFeedCard: React.FC<DiscoveryFeedCardProps> = ({
             </View>
           ) : null}
         </View>
+
+        {offerLabel ? (
+          <View style={styles.offerPill}>
+            <Ionicons name="pricetag" size={12} color={colors.primary} />
+            <Text style={styles.offerPillText} numberOfLines={1}>
+              {offerLabel}
+            </Text>
+          </View>
+        ) : null}
       </View>
     </Card>
   );
@@ -358,5 +369,21 @@ const createStyles = (colors: ThemeColors) =>
     priceText: {
       ...Typography.labelLarge,
       color: colors.primary,
+    },
+    offerPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      alignSelf: 'flex-start',
+      marginTop: Spacing.xs,
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: 3,
+      borderRadius: Radii.full,
+      backgroundColor: colors.primarySoft,
+    },
+    offerPillText: {
+      ...Typography.caption,
+      color: colors.primary,
+      fontWeight: '700',
     },
   });

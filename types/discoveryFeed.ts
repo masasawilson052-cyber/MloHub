@@ -5,6 +5,7 @@ export type DiscoveryFeedSort =
   | 'NEAREST'
   | 'FASTEST'
   | 'CHEAPEST'
+  | 'PRICE_LOW'
   | 'TOP_RATED';
 
 export interface DiscoveryFeedFilters {
@@ -12,6 +13,7 @@ export interface DiscoveryFeedFilters {
   maxDistanceM?: number;
   openNow?: boolean;
   verifiedKitchen?: boolean;
+  hasOffer?: boolean;
   cuisine?: string;
   query?: string;
   ward?: string;
@@ -90,10 +92,46 @@ export interface DiscoveryFeedPage {
   nextCursor: string | null;
 }
 
+export interface ActiveBranchOffer {
+  branchId: string;
+  promotionId: string;
+  restaurantId: string | null;
+  ownerType: 'PLATFORM' | 'RESTAURANT';
+  kind: 'SPEND_X_SAVE_Y' | 'FREE_DELIVERY' | 'DISH_DEAL' | 'FIRST_ORDER_AT_RESTAURANT' | 'PLATFORM_VOUCHER';
+  audience: string;
+  minSubtotalTzs: number;
+  discountPercent: number | null;
+  discountFixedTzs: number | null;
+  maxDiscountTzs: number | null;
+  menuItemId: string | null;
+  originalPriceTzs: number | null;
+  dealPriceTzs: number | null;
+  code: string | null;
+  titleEn: string | null;
+  titleSw: string | null;
+  labelEn: string;
+  labelSw: string;
+}
+
+export interface HomeOrderAgainItem {
+  orderId: string;
+  orderNumber: string;
+  restaurantId: string;
+  restaurantName: string;
+  branchId: string;
+  totalTzs: number;
+  createdAt: string;
+  items: { menuItemId: string; itemName: string; quantity: number }[];
+}
+
 export interface HomeFeedData {
   service: DiscoveryServiceMode;
   newNearYou: DiscoveryFeedItem[];
   popularDishes: HomePopularDish[];
+  orderAgain: HomeOrderAgainItem[];
+  rightNowDishes: HomePopularDish[];
+  under5000Dishes: HomePopularDish[];
+  offersNearYou: DiscoveryFeedItem[];
   restaurants: DiscoveryFeedItem[];
   fartherAway: DiscoveryFeedItem[];
   nextCursor: string | null;

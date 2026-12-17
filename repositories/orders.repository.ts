@@ -3,6 +3,7 @@ import { runtimeConfig } from '../lib/runtimeConfig';
 import { Order, OrderItem, OrderStatus, PaymentStatus, OrderOperationalEvent } from '../types/domain';
 import { NotificationService } from '../services/NotificationService';
 import { computeServiceFeeTzs, DEFAULT_FEE_RULES } from '../config/platformFees';
+import type { ServerOrderPricingPreview } from '../utils/cartOfferProgress';
 
 export const ORDER_HISTORY_PAGE_SIZE = 20;
 
@@ -150,6 +151,7 @@ export class OrderRepository {
         p_delivery_address: order.fulfillmentType === 'Delivery' ? (order.deliveryAddress?.trim() || null) : null,
         p_special_instructions: order.specialInstructions?.trim() || null,
         p_idempotency_key: (order as any).idempotencyKey || null,
+        p_promotion_code: (order as any).promotionCode?.trim() || null,
       };
 
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_order_secure', rpcPayload);
@@ -169,6 +171,55 @@ export class OrderRepository {
 
     // Direct table insertion is strictly prohibited. Orders must be created via create_order_secure RPC.
     throw new Error('Direct table insertion is prohibited. Orders must be created via create_order_secure RPC.');
+  }
+
+  public static async previewOrderPricing(params: {
+    branchId: string;
+    items: { menuItemId: string; quantity: number; selectedModifiers?: any }[];
+    fulfillmentType?: string;
+    deliveryQuoteId?: string | null;
+    deliveryZoneId?: string | null;
+    paymentMethod?: string | null;
+    promotionCode?: string | null;
+  }): Promise<ServerOrderPricingPreview | null> {
+    if (!isSupabaseConfigured() || !params.branchId || params.items.length === 0) return null;
+    const { data, error } = await supabase.rpc('preview_order_pricing_secure', {
+      p_branch_id: params.branchId,
+      p_items: params.items.map((i) => ({
+        menu_item_id: i.menuItemId,
+        quantity: i.quantity || 1,
+        selected_modifiers: i.selectedModifiers || null,
+      })),
+      p_fulfillment_type: params.fulfillmentType || 'Delivery',
+      p_delivery_quote_id: params.deliveryQuoteId ?? null,
+      p_delivery_zone_id: params.deliveryZoneId ?? null,
+      p_payment_method: params.paymentMethod ?? null,
+      p_promotion_code: params.promotionCode?.trim() || null,
+    });
+    if (error || !data) return null;
+    return {
+      subtotalTzs: Number(data.subtotal_tzs ?? 0),
+      serviceFeeTzs: Number(data.service_fee_tzs ?? 0),
+      deliveryFeeTzs: Number(data.delivery_fee_tzs ?? 0),
+      discountTzs: Number(data.discount_tzs ?? 0),
+      vatTzs: Number(data.vat_tzs ?? 0),
+      totalTzs: Number(data.total_tzs ?? 0),
+      promotionId: data.promotion_id ? String(data.promotion_id) : null,
+      promotionCode: data.promotion_code ? String(data.promotion_code) : null,
+      promotionKind: data.promotion_kind ? String(data.promotion_kind) : null,
+      promotionTitleEn: data.promotion_title_en ? String(data.promotion_title_en) : null,
+      promotionTitleSw: data.promotion_title_sw ? String(data.promotion_title_sw) : null,
+      promotionWarning: data.promotion_warning
+        ? {
+            code: String(data.promotion_warning.code || ''),
+            message: data.promotion_warning.message ? String(data.promotion_warning.message) : undefined,
+            amountMissingTzs:
+              data.promotion_warning.amount_missing_tzs != null
+                ? Number(data.promotion_warning.amount_missing_tzs)
+                : null,
+          }
+        : null,
+    };
   }
 
   public static async getOrderById(id: string): Promise<Order | null> {

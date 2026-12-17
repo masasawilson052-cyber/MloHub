@@ -33,6 +33,7 @@ import { runTrustEngineTests } from './trustEngine.test';
 import { runDishCardTrustVisibilityTests } from './dishCardTrustVisibility.test';
 import { runDbContextCutoverTestSuite } from './dbContextCutover.test';
 import { runCustomerCutoverTestSuite } from './customerCutover.test';
+import { runP73OffersAndRailsTests } from './p73OffersAndRails.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1028,6 +1029,10 @@ async function runMasterTestSuite() {
   const p63Res = await runP63EatTimeAndClockSuite();
   passed += p63Res.passed;
   failed += p63Res.failed;
+
+  // Prompt P7-3: Cart Offer Progress & Filter Contract
+  runP73OffersAndRailsTests();
+  passed += 5;
 
   // Final Results
   console.log('\n================================================================');

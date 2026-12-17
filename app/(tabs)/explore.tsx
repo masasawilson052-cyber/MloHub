@@ -71,6 +71,7 @@ export default function ExploreScreen() {
   const [maxPriceTzs, setMaxPriceTzs] = useState<number | undefined>(params.budget ? Number(params.budget) : undefined);
   const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(params.dist ? Number(params.dist) : undefined);
   const [openNowOnly, setOpenNowOnly] = useState(params.openNow === 'true');
+  const [hasOfferOnly, setHasOfferOnly] = useState(false);
   const [verifiedKitchenOnly, setVerifiedKitchenOnly] = useState(params.verifiedKitchen === 'true');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(params.category);
 
@@ -109,6 +110,7 @@ export default function ExploreScreen() {
       maxPriceTzs != null ||
       maxDistanceKm != null ||
       openNowOnly ||
+      hasOfferOnly ||
       verifiedKitchenOnly ||
       selectedCategoryId
   );
@@ -206,6 +208,8 @@ export default function ExploreScreen() {
           }}
           openNowOnly={openNowOnly}
           onToggleOpenNow={() => setOpenNowOnly((v) => !v)}
+          hasOfferOnly={hasOfferOnly}
+          onToggleHasOffer={() => setHasOfferOnly((v) => !v)}
           verifiedKitchenOnly={verifiedKitchenOnly}
           onToggleVerifiedKitchen={() => setVerifiedKitchenOnly((v) => !v)}
           maxPriceTzs={maxPriceTzs}

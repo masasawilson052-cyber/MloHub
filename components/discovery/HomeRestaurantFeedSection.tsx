@@ -22,6 +22,7 @@ export interface HomeRestaurantFeedSectionProps {
   nextCursor: string | null;
   hasActiveFilters: boolean;
   favorites: string[];
+  offerLabelsByBranch?: Record<string, string>;
   onToggleFavorite: (restaurantId: string) => void;
   onOpenRestaurant: (restaurantId: string) => void;
   onRetry: () => void;
@@ -45,6 +46,7 @@ export const HomeRestaurantFeedSection: React.FC<HomeRestaurantFeedSectionProps>
   nextCursor,
   hasActiveFilters,
   favorites,
+  offerLabelsByBranch,
   onToggleFavorite,
   onOpenRestaurant,
   onRetry,
@@ -69,6 +71,7 @@ export const HomeRestaurantFeedSection: React.FC<HomeRestaurantFeedSectionProps>
             item={item}
             service={cardService}
             isFavorite={favorites.includes(item.restaurantId)}
+            offerLabel={offerLabelsByBranch?.[item.branchId] ?? null}
             onToggleFavorite={() => onToggleFavorite(item.restaurantId)}
             onPress={() => onOpenRestaurant(item.restaurantId)}
             priority={idx < aboveFoldCount ? 'high' : 'normal'}

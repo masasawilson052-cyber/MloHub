@@ -20,6 +20,7 @@ import { HomeSearchAndModeBar } from '../../components/discovery/HomeSearchAndMo
 import { CategoryGrid } from '../../components/discovery/CategoryGrid';
 import { NewNearYouRow } from '../../components/discovery/NewNearYouRow';
 import { PopularNearYouRow } from '../../components/discovery/PopularNearYouRow';
+import { HomeSmartRails } from '../../components/discovery/HomeSmartRails';
 import { HomeStickyFilterBar } from '../../components/discovery/HomeStickyFilterBar';
 import { HomeRestaurantFeedSection } from '../../components/discovery/HomeRestaurantFeedSection';
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
@@ -31,11 +32,13 @@ import { SectionHeader, EmptyState, Banner } from '../../components/ui';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { pickLocalized } from '../../i18n/translate';
 import { useMloHubDB } from '../../context/DbContext';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useHomeFeed } from '../../hooks/useHomeFeed';
 import { useDiscoveryFeed } from '../../hooks/useDiscoveryFeed';
+import { useActiveBranchOffers } from '../../hooks/useActiveBranchOffers';
 import {
   DiscoveryFeedFilters,
   DiscoveryFeedSort,
@@ -54,7 +57,7 @@ export default function HomeScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { isAuthenticated } = useAuth();
   const {
     favorites,
@@ -180,6 +183,14 @@ export default function HomeScreen() {
   const activeError = isCustomQuery ? filteredFeed.error : homeFeed.error;
   const activeLoadMore = isCustomQuery ? filteredFeed.loadMore : homeFeed.loadMore;
   const activeReload = isCustomQuery ? filteredFeed.reload : homeFeed.reload;
+  const offersMap = useActiveBranchOffers(useMemo(() => primaryRestaurants.map((r) => r.branchId), [primaryRestaurants]));
+  const offerLabelsByBranch = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const [bid, list] of Object.entries(offersMap)) {
+      if (list[0]) out[bid] = pickLocalized(language, list[0].labelEn, list[0].labelSw);
+    }
+    return out;
+  }, [offersMap, language]);
 
   const handleScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -260,6 +271,7 @@ export default function HomeScreen() {
           <ActiveOrderBanner />
 
           {!homeFeed.isLoading && newNearYou.length > 0 ? <NewNearYouRow restaurants={newNearYou} /> : null}
+          <HomeSmartRails data={homeFeed.data} isLoading={homeFeed.isLoading} />
 
           <PopularNearYouRow
             dishes={popularDishes}
@@ -315,6 +327,7 @@ export default function HomeScreen() {
               nextCursor={activeNextCursor}
               hasActiveFilters={hasActiveFilters}
               favorites={favorites}
+              offerLabelsByBranch={offerLabelsByBranch}
               onToggleFavorite={(id) => void toggleFavorite(id)}
               onOpenRestaurant={(id) => router.push(`/restaurant/${id}` as any)}
               onRetry={activeReload}

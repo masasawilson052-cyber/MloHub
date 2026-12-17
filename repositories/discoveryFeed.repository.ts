@@ -1,11 +1,13 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
+  ActiveBranchOffer,
   DiscoveryFeedFilters,
   DiscoveryFeedItem,
   DiscoveryFeedPage,
   DiscoveryFeedSort,
   DiscoveryServiceMode,
   HomeFeedData,
+  HomeOrderAgainItem,
   HomePopularDish,
 } from '../types/discoveryFeed';
 
@@ -111,6 +113,7 @@ export function buildFeedFiltersJson(filters?: DiscoveryFeedFilters): Record<str
   }
   if (filters.openNow) payload.open_now = true;
   if (filters.verifiedKitchen) payload.verified_kitchen = true;
+  if (filters.hasOffer) payload.has_offer = true;
   if (filters.cuisine && filters.cuisine.trim()) payload.cuisine = filters.cuisine.trim();
   if (filters.query && filters.query.trim()) payload.query = filters.query.trim();
   if (filters.ward && filters.ward.trim()) payload.ward = filters.ward.trim();
@@ -163,6 +166,10 @@ export class DiscoveryFeedRepository {
         service: params.service || 'DELIVERY',
         newNearYou: [],
         popularDishes: [],
+        orderAgain: [],
+        rightNowDishes: [],
+        under5000Dishes: [],
+        offersNearYou: [],
         restaurants: [],
         fartherAway: [],
         nextCursor: null,
@@ -180,14 +187,86 @@ export class DiscoveryFeedRepository {
       throw new Error(error?.message || 'Could not load home feed.');
     }
 
+    const mapOrderAgain = (row: any): HomeOrderAgainItem => ({
+      orderId: String(row.order_id),
+      orderNumber: String(row.order_number || ''),
+      restaurantId: String(row.restaurant_id),
+      restaurantName: String(row.restaurant_name || ''),
+      branchId: String(row.branch_id),
+      totalTzs: Number(row.total_tzs ?? 0),
+      createdAt: String(row.created_at || ''),
+      items: Array.isArray(row.items)
+        ? row.items.map((it: any) => ({
+            menuItemId: String(it.menu_item_id),
+            itemName: String(it.item_name || ''),
+            quantity: Number(it.quantity ?? 1),
+          }))
+        : [],
+    });
+
     return {
       service: data.service === 'PICKUP' ? 'PICKUP' : 'DELIVERY',
       newNearYou: Array.isArray(data.new_near_you) ? data.new_near_you.map(mapFeedRow) : [],
       popularDishes: Array.isArray(data.popular_dishes) ? data.popular_dishes.map(mapPopularDishRow) : [],
+      orderAgain: Array.isArray(data.order_again) ? data.order_again.map(mapOrderAgain) : [],
+      rightNowDishes: Array.isArray(data.right_now_dishes) ? data.right_now_dishes.map(mapPopularDishRow) : [],
+      under5000Dishes: Array.isArray(data.under_5000_dishes) ? data.under_5000_dishes.map(mapPopularDishRow) : [],
+      offersNearYou: Array.isArray(data.offers_near_you) ? data.offers_near_you.map(mapFeedRow) : [],
       restaurants: Array.isArray(data.restaurants) ? data.restaurants.map(mapFeedRow) : [],
       fartherAway: Array.isArray(data.farther_away) ? data.farther_away.map(mapFeedRow) : [],
       nextCursor: data.next_cursor ?? null,
       generatedAt: String(data.generated_at || new Date().toISOString()),
     };
+  }
+
+  public static async getActiveOffersForBranches(branchIds: string[]): Promise<ActiveBranchOffer[]> {
+    if (!isSupabaseConfigured() || branchIds.length === 0) return [];
+    const { data, error } = await supabase.rpc('get_active_offers_for_branches', {
+      p_branch_ids: branchIds,
+    });
+    if (error || !Array.isArray(data)) return [];
+    return data.map((row: any) => ({
+      branchId: String(row.branch_id),
+      promotionId: String(row.promotion_id),
+      restaurantId: row.restaurant_id ? String(row.restaurant_id) : null,
+      ownerType: row.owner_type === 'PLATFORM' ? 'PLATFORM' : 'RESTAURANT',
+      kind: row.kind,
+      audience: String(row.audience || 'ALL'),
+      minSubtotalTzs: Number(row.min_subtotal_tzs ?? 0),
+      discountPercent: row.discount_percent != null ? Number(row.discount_percent) : null,
+      discountFixedTzs: row.discount_fixed_tzs != null ? Number(row.discount_fixed_tzs) : null,
+      maxDiscountTzs: row.max_discount_tzs != null ? Number(row.max_discount_tzs) : null,
+      menuItemId: row.menu_item_id ? String(row.menu_item_id) : null,
+      originalPriceTzs: row.original_price_tzs != null ? Number(row.original_price_tzs) : null,
+      dealPriceTzs: row.deal_price_tzs != null ? Number(row.deal_price_tzs) : null,
+      code: row.code ? String(row.code) : null,
+      titleEn: row.title_en ? String(row.title_en) : null,
+      titleSw: row.title_sw ? String(row.title_sw) : null,
+      labelEn: String(row.label_en || ''),
+      labelSw: String(row.label_sw || row.label_en || ''),
+    }));
+  }
+
+  public static async trackRailEvent(params: {
+    stage: 'RAIL_IMPRESSION' | 'RAIL_TAP';
+    railName: string;
+    restaurantId?: string | null;
+    branchId?: string | null;
+    menuItemId?: string | null;
+  }): Promise<void> {
+    if (!isSupabaseConfigured()) return;
+    try {
+      await supabase.from('discovery_funnel_events').insert({
+        stage: params.stage,
+        restaurant_id: params.restaurantId ?? null,
+        metadata: {
+          rail_name: params.railName,
+          branch_id: params.branchId ?? null,
+          menu_item_id: params.menuItemId ?? null,
+        },
+      });
+    } catch {
+      // Non-blocking analytics
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -20,6 +20,9 @@ import { Button } from '../ui/Button';
 import { PriceText } from '../ui/PriceText';
 import { EmptyState } from '../ui/EmptyState';
 import { FeeBreakdown } from '../checkout/FeeBreakdown';
+import { CartOfferBanner } from './CartOfferBanner';
+import { OrderRepository } from '../../repositories/orders.repository';
+import { formatCartOfferProgress, ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
 import { CheckoutErrorBanner } from '../checkout/CheckoutErrorBanner';
 import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
 
@@ -59,7 +62,39 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     clearCartUpdatedNotice,
   } = useCart();
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [promoCode, setPromoCode] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [pricingPreview, setPricingPreview] = useState<ServerOrderPricingPreview | null>(null);
   const effectiveBranchId = branchId || (items.length > 0 ? items[0].branchId : null);
+
+  useEffect(() => {
+    let active = true;
+    if (!visible || !effectiveBranchId || items.length === 0) {
+      setPricingPreview(null);
+      return;
+    }
+    OrderRepository.previewOrderPricing({
+      branchId: effectiveBranchId,
+      items: items.map((i) => ({
+        menuItemId: i.dishId,
+        quantity: i.quantity,
+        selectedModifiers: (i as any).selectedModifiers || null,
+      })),
+      fulfillmentType: 'Takeaway',
+      promotionCode: appliedPromoCode,
+    })
+      .then((res) => {
+        if (active) setPricingPreview(res);
+      })
+      .catch(() => {
+        if (active) setPricingPreview(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [visible, effectiveBranchId, items, appliedPromoCode]);
+
+  const offerBanner = formatCartOfferProgress(pricingPreview, language === 'sw' ? 'sw' : 'en');
   const branchAvailability = useBranchAvailabilityCheck({
     visible: visible && items.length > 0,
     branchId: effectiveBranchId,
@@ -237,12 +272,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </View>
                 ) : null}
 
+                <CartOfferBanner
+                  promoCode={promoCode}
+                  onChangePromoCode={setPromoCode}
+                  onApplyPromoCode={() => setAppliedPromoCode(promoCode.trim() || null)}
+                  banner={offerBanner}
+                />
+
                 <FeeBreakdown
-                  foodSubtotalTzs={subtotalTzs}
+                  foodSubtotalTzs={pricingPreview?.subtotalTzs ?? subtotalTzs}
                   deliveryFeePending={true}
                   deliveryFromFeeTzs={lowestDeliveryFeeTzs}
-                  serviceFeeTzs={serviceFeeTzs}
-                  totalTzs={estimatedTotalBillTzs}
+                  serviceFeeTzs={pricingPreview?.serviceFeeTzs ?? serviceFeeTzs}
+                  discountTzs={pricingPreview?.discountTzs ?? 0}
+                  totalTzs={
+                    pricingPreview
+                      ? Math.max(0, pricingPreview.subtotalTzs + pricingPreview.serviceFeeTzs - pricingPreview.discountTzs + (lowestDeliveryFeeTzs ?? 0))
+                      : estimatedTotalBillTzs
+                  }
                   fulfillmentType="Delivery"
                   compact={true}
                   containerStyle={{ marginBottom: Spacing.sm }}

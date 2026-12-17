@@ -33,6 +33,8 @@ export interface ExploreControlsBarProps {
   onClearCategory: () => void;
   openNowOnly: boolean;
   onToggleOpenNow: () => void;
+  hasOfferOnly?: boolean;
+  onToggleHasOffer?: () => void;
   verifiedKitchenOnly: boolean;
   onToggleVerifiedKitchen: () => void;
   maxPriceTzs?: number;
@@ -64,6 +66,8 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
   onClearCategory,
   openNowOnly,
   onToggleOpenNow,
+  hasOfferOnly = false,
+  onToggleHasOffer,
   verifiedKitchenOnly,
   onToggleVerifiedKitchen,
   maxPriceTzs,
@@ -185,6 +189,14 @@ export const ExploreControlsBar: React.FC<ExploreControlsBarProps> = ({
         ) : null}
 
         <Chip label={t('discoveryFilterOpenNow')} selected={openNowOnly} onPress={onToggleOpenNow} />
+        {onToggleHasOffer ? (
+          <Chip
+            label={pickLocalized(language, 'Offers', 'Ofa')}
+            selected={hasOfferOnly}
+            icon={<Ionicons name="pricetag-outline" size={14} color={hasOfferOnly ? colors.onPrimary : colors.primary} />}
+            onPress={onToggleHasOffer}
+          />
+        ) : null}
         <Chip
           label={t('discoveryFilterVerifiedKitchen')}
           selected={verifiedKitchenOnly}
