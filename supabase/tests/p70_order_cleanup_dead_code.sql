@@ -131,9 +131,18 @@ BEGIN
             RAISE EXCEPTION 'Expected exactly 1 create_order_secure function, found %', v_cnt;
         END IF;
 
-        -- 5-arg shape MUST fail with undefined_function (42883)
+        IF to_regprocedure('public.create_order_secure(uuid,jsonb,character varying,text,text)') IS NOT NULL THEN
+            RAISE EXCEPTION 'Legacy 5-arg create_order_secure signature should not exist';
+        END IF;
+
+        IF to_regprocedure('public.create_order_secure(uuid,jsonb,character varying,text,text,uuid)') IS NOT NULL THEN
+            RAISE EXCEPTION 'Legacy 6-arg create_order_secure signature should not exist';
+        END IF;
+
+        -- Unauthenticated old-shape 5-arg positional call resolves to current 10-arg function and hits 401 auth check
         v_missing := FALSE;
         BEGIN
+            PERFORM set_config('request.jwt.claims', '{}'::text, true);
             EXECUTE $sql$
                 SELECT public.create_order_secure(
                     $1,
@@ -143,16 +152,17 @@ BEGIN
                     NULL::TEXT
                 )
             $sql$ USING v_branch_a, jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1));
-        EXCEPTION WHEN undefined_function THEN
-            v_missing := TRUE;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '401%' THEN v_missing := TRUE; END IF;
         END;
         IF NOT v_missing THEN
-            RAISE EXCEPTION '5-arg create_order_secure should not exist';
+            RAISE EXCEPTION '5-arg old-shape call should reach current function and raise 401';
         END IF;
 
-        -- 6-arg shape MUST fail with undefined_function (42883)
+        -- Unauthenticated old-shape 6-arg positional call resolves to current 10-arg function and hits 401 auth check
         v_missing := FALSE;
         BEGIN
+            PERFORM set_config('request.jwt.claims', '{}'::text, true);
             EXECUTE $sql$
                 SELECT public.create_order_secure(
                     $1,
@@ -163,16 +173,16 @@ BEGIN
                     NULL::UUID
                 )
             $sql$ USING v_branch_a, jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1));
-        EXCEPTION WHEN undefined_function THEN
-            v_missing := TRUE;
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '401%' THEN v_missing := TRUE; END IF;
         END;
         IF NOT v_missing THEN
-            RAISE EXCEPTION '6-arg create_order_secure should not exist';
+            RAISE EXCEPTION '6-arg old-shape call should reach current function and raise 401';
         END IF;
 
-        INSERT INTO _p70_results VALUES (1, 'Only 9-arg create_order_secure exists; 5-arg and 6-arg fail with undefined_function', TRUE, 'pg_proc count = 1');
+        INSERT INTO _p70_results VALUES (1, 'Only one create_order_secure exists; old signatures gone; old-shape calls run the current checks', TRUE, 'pg_proc count = 1');
     EXCEPTION WHEN OTHERS THEN
-        INSERT INTO _p70_results VALUES (1, 'Only 9-arg create_order_secure exists; 5-arg and 6-arg fail with undefined_function', FALSE, SQLERRM);
+        INSERT INTO _p70_results VALUES (1, 'Only one create_order_secure exists; old signatures gone; old-shape calls run the current checks', FALSE, SQLERRM);
     END;
 
     -- ========================================================================

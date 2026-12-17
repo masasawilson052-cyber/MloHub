@@ -90,9 +90,9 @@ BEGIN
             roles = EXCLUDED.roles,
             status = 'ACTIVE';
 
-        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_enabled)
+        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin)
         VALUES (v_rest, 'P71 Test Kitchen', 'p71-test', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '30 days', TRUE)
-        ON CONFLICT (id) DO UPDATE SET cash_enabled = TRUE;
+        ON CONFLICT (id) DO UPDATE SET cash_approved_by_admin = TRUE;
 
         INSERT INTO public.restaurant_branches (
             id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
@@ -107,10 +107,10 @@ BEGIN
         VALUES (v_rest, v_owner, 'OWNER', TRUE, ARRAY['ALL'])
         ON CONFLICT DO NOTHING;
 
-        INSERT INTO public.menu_items (id, restaurant_id, item_name, name_en, name_sw, price_tzs, is_available, is_archived)
+        INSERT INTO public.menu_items (id, restaurant_id, name_en, name_sw, price_tzs, is_available, is_archived)
         VALUES
-            (v_item_1, v_rest, 'P71 Pilau', 'P71 Pilau', 'Pilau P71', 10000, TRUE, FALSE),
-            (v_item_2, v_rest, 'P71 Chai',  'P71 Chai',  'Chai P71',   2500, TRUE, FALSE)
+            (v_item_1, v_rest, 'P71 Pilau', 'Pilau P71', 10000, TRUE, FALSE),
+            (v_item_2, v_rest, 'P71 Chai',  'Chai P71',   2500, TRUE, FALSE)
         ON CONFLICT (id) DO NOTHING;
 
         UPDATE public.platform_operational_settings
@@ -197,6 +197,7 @@ BEGIN
         END IF;
 
         -- Pause promo so it doesn't interfere with later groups
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.update_promotion_status_secure(v_promo_id, 'PAUSED');
         INSERT INTO _p71_results VALUES (1, 'Spend-X-Save-Y min, cap & preview == create', TRUE, 'discount=3000, missing=5500');
     EXCEPTION WHEN OTHERS THEN
@@ -265,9 +266,9 @@ BEGIN
         );
 
         SELECT * INTO v_snap FROM public.order_financial_snapshots WHERE order_id = v_ord_id;
-        -- Commission base = 10000 - 1000 = 9000; 800 bps = 720; net payable = 10000 - 1000 - 720 = 8280
-        IF v_snap.platform_commission_tzs <> 720 OR v_snap.restaurant_net_payable_tzs <> 8280 THEN
-            RAISE EXCEPTION 'Expected comm=720, net=8280; got comm=%, net=%', v_snap.platform_commission_tzs, v_snap.restaurant_net_payable_tzs;
+        -- Takeaway = 500 bps; Commission base = 10000 - 1000 = 9000; 500 bps = 450; net payable = 10000 - 1000 - 450 = 8550
+        IF v_snap.platform_commission_tzs <> 450 OR v_snap.restaurant_net_payable_tzs <> 8550 THEN
+            RAISE EXCEPTION 'Expected comm=450, net=8550; got comm=%, net=%', v_snap.platform_commission_tzs, v_snap.restaurant_net_payable_tzs;
         END IF;
 
         SELECT COUNT(*) INTO v_cnt FROM public.financial_ledger_entries
@@ -283,8 +284,9 @@ BEGIN
             RAISE EXCEPTION 'Daily reconciliation unbalanced after discounted mobile-money order: %', v_recon;
         END IF;
 
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.update_promotion_status_secure(v_promo_id, 'PAUSED');
-        INSERT INTO _p71_results VALUES (2, '50/50 co-funded split, commission base & mobile-money recon=0', TRUE, 'comm=720, net=8280, recon=OK');
+        INSERT INTO _p71_results VALUES (2, '50/50 co-funded split, commission base & mobile-money recon=0', TRUE, 'comm=450, net=8550, recon=OK');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p71_results VALUES (2, '50/50 co-funded split, commission base & mobile-money recon=0', FALSE, SQLERRM);
@@ -323,8 +325,8 @@ BEGIN
 
         v_ord_id := v_ord->>'order_id';
         SELECT * INTO v_snap FROM public.order_financial_snapshots WHERE order_id = v_ord_id;
-        IF v_snap.platform_commission_tzs <> 720 THEN
-            RAISE EXCEPTION 'Expected cash comm=720 on 9000 base, got %', v_snap.platform_commission_tzs;
+        IF v_snap.platform_commission_tzs <> 450 THEN
+            RAISE EXCEPTION 'Expected cash comm=450 on 9000 base (Takeaway 500 bps), got %', v_snap.platform_commission_tzs;
         END IF;
 
         SET LOCAL ROLE authenticated;
@@ -346,8 +348,9 @@ BEGIN
             RAISE EXCEPTION 'Daily reconciliation unbalanced after discounted cash order: %', v_recon;
         END IF;
 
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.update_promotion_status_secure(v_promo_id, 'PAUSED');
-        INSERT INTO _p71_results VALUES (3, 'Discounted cash order + confirm_cash + recon=0', TRUE, 'comm=720, recon=OK');
+        INSERT INTO _p71_results VALUES (3, 'Discounted cash order + confirm_cash + recon=0', TRUE, 'comm=450, recon=OK');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
         INSERT INTO _p71_results VALUES (3, 'Discounted cash order + confirm_cash + recon=0', FALSE, SQLERRM);
@@ -420,11 +423,11 @@ BEGIN
         UPDATE public.orders SET status = 'CANCELLED', cancelled_at = now() WHERE id = v_ord_id;
 
         INSERT INTO public.refund_requests (
-            order_id, payment_id, restaurant_id, customer_user_id,
-            requested_amount_tzs, approved_amount_tzs, reason_code, responsibility, status
+            order_id, payment_id, restaurant_id, customer_user_id, requested_by,
+            requested_amount_tzs, approved_amount_tzs, reason_code, responsibility, status, idempotency_key
         ) VALUES (
-            v_ord_id, v_pay_id, v_rest, v_cust_a,
-            (v_ord->>'total_tzs')::BIGINT, (v_ord->>'total_tzs')::BIGINT, 'CANCELLED', 'MERCHANT', 'APPROVED'
+            v_ord_id, v_pay_id, v_rest, v_cust_a, v_cust_a,
+            (v_ord->>'total_tzs')::BIGINT, (v_ord->>'total_tzs')::BIGINT, 'CANCELLED', 'RESTAURANT', 'APPROVED', 'p71_g4_refund'
         ) RETURNING id INTO v_ref_id;
 
         PERFORM public.finalize_refund_provider_result(
@@ -455,6 +458,7 @@ BEGIN
             RAISE EXCEPTION 'Expected restored use discount=1500, got %', v_prev;
         END IF;
 
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.update_promotion_status_secure(v_promo_id, 'PAUSED');
         INSERT INTO _p71_results VALUES (4, 'Full refund reverses redemption & restores customer use', TRUE, 'status=REVERSED, spent=0');
     EXCEPTION WHEN OTHERS THEN
@@ -559,6 +563,7 @@ BEGIN
             RAISE EXCEPTION 'Expected PROMO_ALREADY_USED via shared phone, got %', v_prev->'promotion_warning';
         END IF;
 
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}'::text, true);
         PERFORM public.update_promotion_status_secure(v_promo_id, 'PAUSED');
         INSERT INTO _p71_results VALUES (5, 'Budget exhaustion & per_customer_limit by phone across accounts', TRUE, 'All checks passed');
     EXCEPTION WHEN OTHERS THEN
