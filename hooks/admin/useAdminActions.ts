@@ -6,7 +6,7 @@ import {
   NotificationRepository,
   ProfileAdminRepository,
 } from '../../repositories';
-import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
+import { RealtimeEventEngine } from '../../lib/realtime/eventEngine';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface AdminActionsDeps {

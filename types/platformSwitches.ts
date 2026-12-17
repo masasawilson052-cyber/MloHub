@@ -113,6 +113,24 @@ export interface ClientErrorSummary {
   lastSeenAt: string;
 }
 
+export interface NotificationPipelineHealth {
+  pendingCount: number;
+  oldestPendingAgeSeconds: number;
+  eventsPerMinute: number;
+  deadLetters24h: number;
+  deadLetters1h: number;
+  pushAccepted24h: number;
+  pushDelivered24h: number;
+  smsSentToday: number;
+  smsCostTodayTzs: number;
+  workerHeartbeat: {
+    workerName: string;
+    lastHeartbeat: string;
+    status: string;
+    errorCountLastHour: number;
+  } | null;
+}
+
 export interface SystemHealthTelemetry {
   checkedAt: string;
   hasCronRed: boolean;
@@ -124,4 +142,5 @@ export interface SystemHealthTelemetry {
   openIncidents: PlatformIncident[];
   clientErrors24hTotal: number;
   topClientErrors24h: ClientErrorSummary[];
+  notificationHealth?: NotificationPipelineHealth | null;
 }

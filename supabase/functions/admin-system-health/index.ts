@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { buildNotificationHealthCheck } from './notificationHealth.ts';
 
 export type SubsystemStatus = 'HEALTHY' | 'DEGRADED' | 'DOWN' | 'UNVERIFIED';
 
@@ -366,6 +367,9 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  const notifHealth = await buildNotificationHealthCheck(adminClient, now);
+  checks.push(notifHealth.check);
+
   // Overall Status Resolution: fail closed to UNVERIFIED rather than fabricating HEALTHY
   const hasDown = checks.some((c) => c.status === 'DOWN');
   const hasDegraded = checks.some((c) => c.status === 'DEGRADED');
@@ -384,6 +388,7 @@ Deno.serve(async (req: Request) => {
       checkedAt: now.toISOString(),
       checks,
       telemetry,
+      notificationHealth: notifHealth.metrics,
       edgeFunctionErrorsLastHour,
     }),
     {

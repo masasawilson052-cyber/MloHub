@@ -76,7 +76,9 @@ export class AdminSystemHealthService {
           overallStatus,
           checkedAt: data.checkedAt || now,
           checks: data.checks,
-          telemetry,
+          telemetry: telemetry
+            ? { ...telemetry, notificationHealth: data.notificationHealth ?? null }
+            : null,
           edgeFunctionErrorsLastHour: Number(data.edgeFunctionErrorsLastHour || 0),
         };
       }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { resolvePortalAccess } from '../../db/auth/guards';
+import { resolvePortalAccess } from '../../lib/portalAccess';
 import { VerificationDocumentType, RestaurantVerificationDocument } from '../../types/domain';
 import {
   listDocumentsForApplication,

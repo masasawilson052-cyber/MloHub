@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { OrderPipelineService } from '../../services/OrderPipelineService';
-import { RealtimeEventEngine } from '../../db/realtime/eventEngine';
+import { RealtimeEventEngine } from '../../lib/realtime/eventEngine';
 import { OrderStatus, MenuItem, MenuModifierGroup, RestaurantBranch } from '../../types/domain';
 import { BranchPriceOverride } from '../../components/restaurant';
 import { serverNow } from '../../utils/eatTime';

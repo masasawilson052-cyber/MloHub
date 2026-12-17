@@ -125,6 +125,8 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
                 outbox={report.telemetry.outbox}
                 payments30m={report.telemetry.payments30m}
                 edgeFunctionErrorsLastHour={report.edgeFunctionErrorsLastHour || 0}
+                notificationHealth={report.telemetry.notificationHealth}
+                language={language === 'sw' ? 'sw' : 'en'}
               />
               <ClientErrorsHealthCard
                 total24h={report.telemetry.clientErrors24hTotal}

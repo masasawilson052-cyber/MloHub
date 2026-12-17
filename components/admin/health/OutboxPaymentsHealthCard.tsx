@@ -4,18 +4,23 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
-import { OutboxHealthTelemetry, Payments30mTelemetry } from '../../../types/platformSwitches';
+import { OutboxHealthTelemetry, Payments30mTelemetry, NotificationPipelineHealth } from '../../../types/platformSwitches';
+import { formatTzs, formatDateTime } from '../../../utils/format';
 
 interface OutboxPaymentsHealthCardProps {
   outbox: OutboxHealthTelemetry;
   payments30m: Payments30mTelemetry;
   edgeFunctionErrorsLastHour: number;
+  notificationHealth?: NotificationPipelineHealth | null;
+  language?: 'en' | 'sw';
 }
 
 export const OutboxPaymentsHealthCard: React.FC<OutboxPaymentsHealthCardProps> = ({
   outbox,
   payments30m,
   edgeFunctionErrorsLastHour,
+  notificationHealth,
+  language = 'en',
 }) => {
   const { colors } = useTheme();
   const { t } = useLanguage();
@@ -57,6 +62,21 @@ export const OutboxPaymentsHealthCard: React.FC<OutboxPaymentsHealthCardProps> =
             </View>
           ))}
         </View>
+        {notificationHealth ? (
+          <View style={{ marginTop: 10, gap: 4 }}>
+            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>
+              {`Oldest pending: ${notificationHealth.oldestPendingAgeSeconds}s · ${notificationHealth.eventsPerMinute}/min · Dead (24h): ${notificationHealth.deadLetters24h}`}
+            </Text>
+            <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>
+              {`Push delivered/accepted (24h): ${notificationHealth.pushDelivered24h}/${notificationHealth.pushAccepted24h} · SMS today: ${notificationHealth.smsSentToday} (${formatTzs(notificationHealth.smsCostTodayTzs)})`}
+            </Text>
+            {notificationHealth.workerHeartbeat ? (
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>
+                {`Worker: ${notificationHealth.workerHeartbeat.status} (${formatDateTime(notificationHealth.workerHeartbeat.lastHeartbeat, language)})`}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: payBad ? colors.danger : colors.border }]}>

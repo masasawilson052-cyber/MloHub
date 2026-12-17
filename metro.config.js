@@ -54,8 +54,31 @@ if (isIsolatedBuild) {
       };
     }
 
-    // 4. Stub in-memory db/index, db/seed, db/repositories while keeping
-    //    db/types, db/auth/crypto, db/auth/guards, and db/realtime/eventEngine intact.
+    // 4. Stub in-memory db/* modules in isolated (production/staging) builds
+    if (
+      normalized.includes('db/auth/crypto') ||
+      normalized.endsWith('/auth/crypto')
+    ) {
+      return {
+        type: 'sourceFile',
+        filePath: path.resolve(__dirname, 'lib/stubs/cryptoStub.js'),
+      };
+    }
+
+    if (normalized.includes('db/realtime/eventEngine')) {
+      return {
+        type: 'sourceFile',
+        filePath: path.resolve(__dirname, 'lib/realtime/eventEngine.ts'),
+      };
+    }
+
+    if (normalized.includes('db/types') || normalized.endsWith('/db/types')) {
+      return {
+        type: 'sourceFile',
+        filePath: path.resolve(__dirname, 'lib/stubs/typesStub.js'),
+      };
+    }
+
     if (
       normalized === './db' ||
       normalized === '../db' ||
