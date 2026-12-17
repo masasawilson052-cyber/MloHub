@@ -802,43 +802,6 @@ BEGIN
         LIMIT 1;
 
         IF FOUND THEN
-            -- Short-lock atomic promotion budget & daily platform cap enforcement (last writes before RETURN)
-    IF v_promo_id IS NOT NULL AND v_discount_tzs > 0 THEN
-        UPDATE public.promotions
-        SET spent_tzs = spent_tzs + v_discount_tzs,
-            status = CASE
-                WHEN budget_tzs IS NOT NULL AND (spent_tzs + v_discount_tzs) >= budget_tzs THEN 'ENDED'
-                ELSE status
-            END,
-            updated_at = v_now
-        WHERE id = v_promo_id
-          AND status = 'ACTIVE'
-          AND (budget_tzs IS NULL OR (spent_tzs + v_discount_tzs) <= budget_tzs);
-
-        IF NOT FOUND THEN
-            RAISE EXCEPTION '409 PRICE_CHANGED:%', (v_total + v_discount_tzs);
-        END IF;
-
-        IF v_plat_disc > 0 THEN
-            SELECT COALESCE(promotion_daily_cap_tzs, 0)
-            INTO v_cap_tzs
-            FROM public.platform_financial_settings
-            WHERE id = TRUE
-            FOR UPDATE;
-
-            SELECT COALESCE(SUM(pr.platform_funded_tzs), 0)::BIGINT
-            INTO v_today_plat_spent
-            FROM public.promotion_redemptions pr
-            WHERE pr.status = 'APPLIED'
-              AND pr.created_at >= date_trunc('day', v_now AT TIME ZONE 'Africa/Dar_es_Salaam') AT TIME ZONE 'Africa/Dar_es_Salaam'
-              AND pr.created_at < (date_trunc('day', v_now AT TIME ZONE 'Africa/Dar_es_Salaam') AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '1 day';
-
-            IF v_today_plat_spent > v_cap_tzs THEN
-                RAISE EXCEPTION '409 PRICE_CHANGED:%', (v_total + v_discount_tzs);
-            END IF;
-        END IF;
-    END IF;
-
     RETURN jsonb_build_object(
                 'success', TRUE,
                 'idempotent_replay', TRUE,
@@ -1050,6 +1013,43 @@ BEGIN
                 v_order_id, v_restaurant_id, 'OPEN_ORDER',
                 jsonb_build_object('order_id', v_order_id, 'payment_method', 'CASH', 'total_tzs', v_total)
             );
+        END IF;
+    END IF;
+
+    -- Short-lock atomic promotion budget & daily platform cap enforcement (last writes before RETURN)
+    IF v_promo_id IS NOT NULL AND v_discount_tzs > 0 THEN
+        UPDATE public.promotions
+        SET spent_tzs = spent_tzs + v_discount_tzs,
+            status = CASE
+                WHEN budget_tzs IS NOT NULL AND (spent_tzs + v_discount_tzs) >= budget_tzs THEN 'ENDED'
+                ELSE status
+            END,
+            updated_at = v_now
+        WHERE id = v_promo_id
+          AND status = 'ACTIVE'
+          AND (budget_tzs IS NULL OR (spent_tzs + v_discount_tzs) <= budget_tzs);
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION '409 PRICE_CHANGED:%', (v_total + v_discount_tzs);
+        END IF;
+
+        IF v_plat_disc > 0 THEN
+            SELECT COALESCE(promotion_daily_cap_tzs, 0)
+            INTO v_cap_tzs
+            FROM public.platform_financial_settings
+            WHERE id = TRUE
+            FOR UPDATE;
+
+            SELECT COALESCE(SUM(pr.platform_funded_tzs), 0)::BIGINT
+            INTO v_today_plat_spent
+            FROM public.promotion_redemptions pr
+            WHERE pr.status = 'APPLIED'
+              AND pr.created_at >= date_trunc('day', v_now AT TIME ZONE 'Africa/Dar_es_Salaam') AT TIME ZONE 'Africa/Dar_es_Salaam'
+              AND pr.created_at < (date_trunc('day', v_now AT TIME ZONE 'Africa/Dar_es_Salaam') AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '1 day';
+
+            IF v_today_plat_spent > v_cap_tzs THEN
+                RAISE EXCEPTION '409 PRICE_CHANGED:%', (v_total + v_discount_tzs);
+            END IF;
         END IF;
     END IF;
 
