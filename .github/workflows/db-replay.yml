@@ -144,7 +144,7 @@ jobs:
     env:
       EXPO_PUBLIC_APP_ENV: staging
       EXPO_PUBLIC_SUPABASE_URL: https://kjyclojgzeepxksjyzuq.supabase.co
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: staging-placeholder-anon-key
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-staging-build-anon-key-00000000
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
