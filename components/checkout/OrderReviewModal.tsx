@@ -27,6 +27,7 @@ import { usePhoneLoginSwitch } from '../../hooks/usePhoneLoginSwitch';
 import { CheckoutErrorBanner } from './CheckoutErrorBanner';
 import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
 import { translateCheckoutError } from '../../utils/branchOrderErrors';
+import { formatTzs } from '../../utils/format';
 import { FeeBreakdown } from './FeeBreakdown';
 import { OrderConfirmationView } from './OrderConfirmationView';
 import { CheckoutAddressSection } from './CheckoutAddressSection';
@@ -289,6 +290,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
         deliveryZoneId: fulfillment === 'Delivery' ? selectedDeliveryZone?.id : undefined,
         specialInstructions: items.map((it) => it.notes).filter(Boolean).join('; ') || undefined,
         idempotencyKey: orderIdempotencyKeyRef.current,
+        expectedTotalTzs: currentQuote.totalTzs,
       });
 
       setCreatedOrder(order);
@@ -314,8 +316,15 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
       }
       console.error('Failed to submit standard menu order:', err);
       setStep('REVIEW');
-      const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
-      setCheckoutError(friendly || t('orderFailed'));
+      const errMsg = String(err?.message || '');
+      const priceMatch = errMsg.match(/PRICE_CHANGED:(\d+)/);
+      if (priceMatch) {
+        const newTotal = Number(priceMatch[1]);
+        setCheckoutError(t('checkoutPriceChanged').replace('{total}', formatTzs(newTotal)));
+      } else {
+        const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
+        setCheckoutError(friendly || t('orderFailed'));
+      }
     } finally {
       setIsSubmitting(false);
       isSubmittingRef.current = false;

@@ -184,6 +184,9 @@ export const DISCOVERY_EN = {
   loyaltyStampProgress: '{count} of {target} stamps',
   loyaltyStampRewardHint: 'Complete {target} orders to save {pct}% on your next order.',
   loyaltyStampRewardReady: 'Reward unlocked! {pct}% off applies automatically at checkout.',
+
+  // P7-6 Checkout Price Guard
+  checkoutPriceChanged: 'This offer just ran out. New total: {total}',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;
