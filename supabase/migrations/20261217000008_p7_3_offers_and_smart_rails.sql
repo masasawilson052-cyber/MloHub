@@ -111,7 +111,7 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-    v_now TIMESTAMPTZ := COALESCE(p_now, clock_timestamp());
+    v_now TIMESTAMPTZ := clock_timestamp();
     v_user_id UUID := auth.uid();
     v_enabled BOOLEAN := TRUE;
     v_res JSONB := '[]'::jsonb;
