@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     .map((p) => p.trim())
     .filter(Boolean)
     .map((p) => normalizePhone(p).carrierDigits)
-    .filter(Boolean);
+    .filter((p): p is string => Boolean(p));
 
   const queuedPushSent = await drainDueQueuedPushDeliveries(admin, expoAccessToken).catch(() => 0);
 

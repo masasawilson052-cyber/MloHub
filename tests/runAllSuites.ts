@@ -651,6 +651,8 @@ async function runMasterTestSuite() {
   assert(broadcastRes.recipientCount > 0, 'Broadcast received by registered users across the platform');
 
   // Stage 2: Supabase Data Layer & Repositories Test Suite
+  const demoInlinePassed = passed;
+  const demoInlineFailed = failed;
   const dataLayerResults = await runSupabaseDataLayerTestSuite();
   passed += dataLayerResults.passedCount;
   failed += dataLayerResults.failedCount;
@@ -1033,19 +1035,68 @@ async function runMasterTestSuite() {
   failed += p63Res.failed;
 
   // Prompt P7-3: Cart Offer Progress & Filter Contract
-  runP73OffersAndRailsTests();
-  passed += 5;
+  const p73Res = runP73OffersAndRailsTests();
+  passed += p73Res.passed;
+  failed += p73Res.failed;
 
   // Prompt P7-2: Offer Example Calculation & Preview Parity
-  runP72OffersPortalTests();
-  passed += 3;
+  const p72Res = runP72OffersPortalTests();
+  passed += p72Res.passed;
+  failed += p72Res.failed;
 
   // Prompt P7-4: Referrals Deep Link & WhatsApp Share
-  runP74ReferralsTests();
-  passed += 3;
+  const p74Res = runP74ReferralsTests();
+  passed += p74Res.passed;
+  failed += p74Res.failed;
+
+  const demoPassed =
+    demoInlinePassed +
+    dataLayerResults.passedCount +
+    securityResults.passedCount +
+    discoveryResults.passedCount +
+    customerResults.passedCount +
+    restaurantPortalResults.passedCount +
+    adminPortalResults.passedCount +
+    smsOtpResults.passed +
+    paymentResults.passed +
+    realtimeResults.passed +
+    authResults.passedCount +
+    dbCutoverResults.passed +
+    customerCutoverResults.passed +
+    portalCutoverResults.passed +
+    adminCutoverResults.passed +
+    demoIsolationResults.passed +
+    stage3OnboardingResults.passed +
+    orderPipelineResults.passed;
+
+  const demoFailed =
+    demoInlineFailed +
+    dataLayerResults.failedCount +
+    securityResults.failedCount +
+    discoveryResults.failedCount +
+    customerResults.failedCount +
+    restaurantPortalResults.failedCount +
+    adminPortalResults.failedCount +
+    smsOtpResults.failed +
+    paymentResults.failed +
+    realtimeResults.failed +
+    authResults.failedCount +
+    dbCutoverResults.failed +
+    customerCutoverResults.failed +
+    portalCutoverResults.failed +
+    adminCutoverResults.failed +
+    demoIsolationResults.failed +
+    stage3OnboardingResults.failed +
+    orderPipelineResults.failed;
+
+  const prodPassed = passed - demoPassed;
+  const prodFailed = failed - demoFailed;
 
   // Final Results
+  console.log('\n=== Demo-only Suites Summary ===');
+  console.log(`Demo-only: ${demoPassed} passed, ${demoFailed} failed`);
   console.log('\n================================================================');
+  console.log(`Production-path: ${prodPassed} passed, ${prodFailed} failed | Demo-only: ${demoPassed} passed, ${demoFailed} failed`);
   console.log(`🏁 MASTER TEST SUITE RESULTS: ${passed} Passed | ${failed} Failed`);
   console.log('================================================================\n');
 

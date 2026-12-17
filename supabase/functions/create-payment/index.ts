@@ -148,7 +148,7 @@ Deno.serve(async (req: Request) => {
       customMealRequestId,
       quoteId,
       methodCode,
-      paymentType = 'ORDER_FULL',
+      paymentType: requestedPaymentType = 'ORDER_FULL',
       payerPhone,
       idempotencyKey: bodyIdemKey,
       idempotency_key: bodySnakeIdemKey,
@@ -163,6 +163,7 @@ Deno.serve(async (req: Request) => {
       idempotencyKey?: string;
       idempotency_key?: string;
     };
+    let paymentType = requestedPaymentType;
     const idempotencyKey = (bodyIdemKey || bodySnakeIdemKey || req.headers.get('Idempotency-Key') || req.headers.get('idempotency-key') || '').trim() || undefined;
 
     if (!methodCode || !payerPhone) {

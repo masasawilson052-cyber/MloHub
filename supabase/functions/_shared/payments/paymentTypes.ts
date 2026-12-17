@@ -28,7 +28,8 @@ export type PaymentType =
   | 'CUSTOM_MEAL_QUOTE'
   | 'CUSTOM_MEAL_FULL'
   | 'RESERVATION_DEPOSIT_50'
-  | 'RESERVATION_FULL_100';
+  | 'RESERVATION_FULL_100'
+  | 'COMMISSION_SETTLEMENT';
 
 export interface AuthoritativePaymentRequest {
   userId: string;
