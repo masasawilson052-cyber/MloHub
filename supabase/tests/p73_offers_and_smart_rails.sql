@@ -41,11 +41,10 @@ DECLARE
     v_item_now   VARCHAR(80) := 'item_p73_now';
     v_item_other VARCHAR(80) := 'item_p73_other';
 
-    v_now_eat    TIME := (clock_timestamp() AT TIME ZONE 'Africa/Dar_es_Salaam')::TIME;
-    v_dp_now_s   TIME := ((clock_timestamp() AT TIME ZONE 'Africa/Dar_es_Salaam') - INTERVAL '30 minutes')::TIME;
-    v_dp_now_e   TIME := ((clock_timestamp() AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '30 minutes')::TIME;
-    v_dp_off_s   TIME := ((clock_timestamp() AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '3 hours')::TIME;
-    v_dp_off_e   TIME := ((clock_timestamp() AT TIME ZONE 'Africa/Dar_es_Salaam') + INTERVAL '4 hours')::TIME;
+    v_dp_now_s   TIME := '05:00:00'::TIME;
+    v_dp_now_e   TIME := '10:00:00'::TIME;
+    v_dp_off_s   TIME := '11:00:00'::TIME;
+    v_dp_off_e   TIME := '15:00:00'::TIME;
 
     v_promo_first UUID;
     v_promo_deal  UUID;
@@ -167,19 +166,33 @@ BEGIN
     END;
 
     -- ========================================================================
-    -- GROUP 2: Right now daypart rail & Under TZS 5,000 budget rail
+    -- GROUP 2: Right now daypart rail (08:00 & 13:00 EAT) & Under TZS 5,000 budget rail
     -- ========================================================================
     BEGIN
         SET LOCAL ROLE authenticated;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_new, 'role', 'authenticated', 'aal', 'aal1')::text, true);
-        v_feed := public.get_home_feed(p_lat => -6.7790, p_lng => 39.2250, p_service => 'PICKUP');
-        RESET ROLE;
 
-        -- Right now: v_item_now included, v_item_other excluded
+        -- 08:00 EAT -> breakfast (05:00-10:00) shown, lunch (11:00-15:00) hidden
+        v_feed := public.get_home_feed(
+            p_lat => -6.7790, p_lng => 39.2250, p_service => 'PICKUP',
+            p_now => '2026-12-17 08:00:00+03'::timestamptz
+        );
         SELECT COUNT(*) INTO v_cnt FROM jsonb_array_elements(v_feed->'right_now_dishes') e WHERE e->>'menu_item_id' = v_item_now;
         SELECT COUNT(*) INTO v_cnt2 FROM jsonb_array_elements(v_feed->'right_now_dishes') e WHERE e->>'menu_item_id' = v_item_other;
         IF v_cnt <> 1 OR v_cnt2 <> 0 THEN
-            RAISE EXCEPTION 'Right now daypart mismatch: now=%, off=%', v_cnt, v_cnt2;
+            RAISE EXCEPTION '08:00 EAT daypart mismatch: breakfast=%, lunch=%', v_cnt, v_cnt2;
+        END IF;
+
+        -- 13:00 EAT -> lunch (11:00-15:00) shown, breakfast (05:00-10:00) hidden
+        v_feed := public.get_home_feed(
+            p_lat => -6.7790, p_lng => 39.2250, p_service => 'PICKUP',
+            p_now => '2026-12-17 13:00:00+03'::timestamptz
+        );
+        SELECT COUNT(*) INTO v_cnt FROM jsonb_array_elements(v_feed->'right_now_dishes') e WHERE e->>'menu_item_id' = v_item_other;
+        SELECT COUNT(*) INTO v_cnt2 FROM jsonb_array_elements(v_feed->'right_now_dishes') e WHERE e->>'menu_item_id' = v_item_now;
+        RESET ROLE;
+        IF v_cnt <> 1 OR v_cnt2 <> 0 THEN
+            RAISE EXCEPTION '13:00 EAT daypart mismatch: lunch=%, breakfast=%', v_cnt, v_cnt2;
         END IF;
 
         -- Under TZS 5,000: v_item_cheap (5000) included, v_item_over (5001) excluded
@@ -189,10 +202,10 @@ BEGIN
             RAISE EXCEPTION 'Under 5000 rail mismatch: cheap=%, over=%', v_cnt, v_cnt2;
         END IF;
 
-        INSERT INTO _p73_results VALUES (2, 'Right now daypart & Under TZS 5,000 rails', TRUE, 'daypart=OK, 5000<=OK, 5001 excluded');
+        INSERT INTO _p73_results VALUES (2, 'Right now daypart (08:00 & 13:00 EAT) & Under TZS 5,000 rails', TRUE, '08:00=breakfast, 13:00=lunch, <=5000 OK');
     EXCEPTION WHEN OTHERS THEN
         RESET ROLE;
-        INSERT INTO _p73_results VALUES (2, 'Right now daypart & Under TZS 5,000 rails', FALSE, SQLERRM);
+        INSERT INTO _p73_results VALUES (2, 'Right now daypart (08:00 & 13:00 EAT) & Under TZS 5,000 rails', FALSE, SQLERRM);
     END;
 
     -- ========================================================================

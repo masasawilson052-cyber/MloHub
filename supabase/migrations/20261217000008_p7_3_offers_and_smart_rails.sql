@@ -111,7 +111,7 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-    v_now TIMESTAMPTZ := clock_timestamp();
+    v_now TIMESTAMPTZ := COALESCE(p_now, clock_timestamp());
     v_user_id UUID := auth.uid();
     v_enabled BOOLEAN := TRUE;
     v_res JSONB := '[]'::jsonb;
@@ -217,907 +217,6 @@ $$;
 REVOKE ALL ON FUNCTION public.get_active_offers_for_branches(UUID[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_active_offers_for_branches(UUID[]) TO anon, authenticated, service_role;
 
-��- -   L a t e s t   d e f i n i t i o n   o f   g e t _ d i s c o v e r y _ f e e d  
- - -   F i l e :   s u p a b a s e / m i g r a t i o n s / 2 0 2 6 1 2 1 6 0 0 0 0 0 8 _ p 5 _ 3 _ z o n e _ p a u s e _ d i s c o v e r y _ a n d _ c h e c k o u t . s q l   ( l i n e s   6 - 6 3 5 )  
-  
- C R E A T E   O R   R E P L A C E   F U N C T I O N   p u b l i c . g e t _ d i s c o v e r y _ f e e d (  
-         p _ l a t           D O U B L E   P R E C I S I O N   D E F A U L T   N U L L ,  
-         p _ l n g           D O U B L E   P R E C I S I O N   D E F A U L T   N U L L ,  
-         p _ s e r v i c e   T E X T   D E F A U L T   ' D E L I V E R Y ' ,  
-         p _ s o r t         T E X T   D E F A U L T   ' R E C O M M E N D E D ' ,  
-         p _ f i l t e r s   J S O N B   D E F A U L T   ' { } ' : : j s o n b ,  
-         p _ c u r s o r     T E X T   D E F A U L T   N U L L ,  
-         p _ l i m i t       I N T E G E R   D E F A U L T   2 0  
- )  
- R E T U R N S   T A B L E   (  
-         b r a n c h _ i d                             U U I D ,  
-         r e s t a u r a n t _ i d                     V A R C H A R ( 8 0 ) ,  
-         r e s t a u r a n t _ n a m e                 T E X T ,  
-         s l u g                                       T E X T ,  
-         c u i s i n e                                 T E X T ,  
-         c o v e r _ i m a g e _ u r l                 T E X T ,  
-         c o v e r _ c a r d _ u r l                   T E X T ,  
-         l o g o _ u r l                               T E X T ,  
-         a r e a _ l a b e l                           T E X T ,  
-         b r a n c h _ n a m e                         T E X T ,  
-         b r a n c h _ l a t                           D O U B L E   P R E C I S I O N ,  
-         b r a n c h _ l n g                           D O U B L E   P R E C I S I O N ,  
-         d i s t a n c e _ m                           I N T E G E R ,  
-         c a n _ d e l i v e r                         B O O L E A N ,  
-         d e l i v e r y _ f e e _ f r o m _ t z s     I N T E G E R ,  
-         e t a _ m i n                                 I N T E G E R ,  
-         e t a _ m a x                                 I N T E G E R ,  
-         o p e n _ n o w                               B O O L E A N ,  
-         n e x t _ o p e n _ a t                       T I M E S T A M P T Z ,  
-         o p e r a t i o n a l _ m o d e               T E X T ,  
-         i s _ p a u s e d                             B O O L E A N ,  
-         i s _ b u s y                                 B O O L E A N ,  
-         m i n _ p r i c e _ t z s                     I N T E G E R ,  
-         r a t i n g                                   N U M E R I C ( 3 , 1 ) ,  
-         r e v i e w s _ c o u n t                     I N T E G E R ,  
-         i s _ n e w                                   B O O L E A N ,  
-         k i t c h e n _ v e r i f i e d               B O O L E A N ,  
-         h e a l t h _ l e v e l                       T E X T ,  
-         p i c k u p _ e n a b l e d                   B O O L E A N ,  
-         d e l i v e r y _ e n a b l e d               B O O L E A N ,  
-         d i n e _ i n _ e n a b l e d                 B O O L E A N ,  
-         r e s u l t _ g r o u p                       T E X T ,  
-         r a n k _ p o s i t i o n                     I N T E G E R ,  
-         n e x t _ c u r s o r                         T E X T  
- )  
- L A N G U A G E   p l p g s q l  
- S T A B L E  
- S E C U R I T Y   D E F I N E R  
- S E T   s e a r c h _ p a t h   =   p u b l i c ,   p g _ t e m p  
- A S   $ $  
- D E C L A R E  
-         v _ n o w   T I M E S T A M P T Z   : =   c l o c k _ t i m e s t a m p ( ) ;  
-         v _ s e r v i c e   T E X T   : =   C A S E   u p p e r ( t r i m ( C O A L E S C E ( p _ s e r v i c e ,   p _ f i l t e r s - > > ' s e r v i c e ' ,   ' D E L I V E R Y ' ) ) )  
-                 W H E N   ' P I C K U P '       T H E N   ' P I C K U P '  
-                 W H E N   ' T A K E A W A Y '   T H E N   ' P I C K U P '  
-                 E L S E   ' D E L I V E R Y '  
-         E N D ;  
-         v _ s e r v i c e _ e n u m   p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m ;  
-         v _ s o r t   T E X T   : =   C A S E   u p p e r ( t r i m ( C O A L E S C E ( p _ s o r t ,   ' R E C O M M E N D E D ' ) ) )  
-                 W H E N   ' N E A R E S T '               T H E N   ' N E A R E S T '  
-                 W H E N   ' F A S T E S T '               T H E N   ' F A S T E S T '  
-                 W H E N   ' C H E A P E S T '             T H E N   ' C H E A P E S T '  
-                 W H E N   ' T O P _ R A T E D '           T H E N   ' T O P _ R A T E D '  
-                 W H E N   ' H I G H E S T _ R A T E D '   T H E N   ' T O P _ R A T E D '  
-                 E L S E   ' R E C O M M E N D E D '  
-         E N D ;  
-         v _ f i l t e r s   J S O N B   : =   C O A L E S C E ( p _ f i l t e r s ,   ' { } ' : : j s o n b ) ;  
-         v _ l i m i t   I N T E G E R   : =   G R E A T E S T ( 1 ,   L E A S T ( C O A L E S C E ( p _ l i m i t ,   2 0 ) ,   6 0 ) ) ;  
-         v _ o f f s e t   I N T E G E R   : =   0 ;  
-         v _ m a x _ p r i c e   I N T E G E R   : =   N U L L ;  
-         v _ m a x _ d i s t _ m   I N T E G E R   : =   N U L L ;  
-         v _ o p e n _ n o w _ o n l y   B O O L E A N   : =   F A L S E ;  
-         v _ v e r i f i e d _ k i t c h e n _ o n l y   B O O L E A N   : =   F A L S E ;  
-         v _ c u i s i n e _ f i l t e r   T E X T   : =   N U L L ;  
-         v _ q u e r y _ f i l t e r   T E X T   : =   N U L L ;  
-         v _ w a r d _ f i l t e r   T E X T   : =   N U L L ;  
-         v _ b o x _ r a d i u s _ m   D O U B L E   P R E C I S I O N   : =   4 0 0 0 0 . 0 ;  
-         v _ l a t _ d e l t a   D O U B L E   P R E C I S I O N   : =   N U L L ;  
-         v _ l n g _ d e l t a   D O U B L E   P R E C I S I O N   : =   N U L L ;  
-         v _ f r e e _ d a y s   I N T E G E R   : =   3 0 ;  
-         v _ d a y _ s t a r t   T I M E S T A M P T Z ;  
-         v _ d a y _ e n d   T I M E S T A M P T Z ;  
-         v _ l o c a l _ t s   T I M E S T A M P ;  
-         v _ d o w   S M A L L I N T ;  
-         v _ y e s t e r d a y _ d o w   S M A L L I N T ;  
-         v _ c l o c k   T I M E ;  
- B E G I N  
-         v _ s e r v i c e _ e n u m   : =   C A S E   W H E N   v _ s e r v i c e   =   ' P I C K U P '  
-                 T H E N   ' P I C K U P ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m  
-                 E L S E   ' R E S T A U R A N T _ D E L I V E R Y ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m  
-         E N D ;  
-  
-         I F   p _ c u r s o r   I S   N O T   N U L L   A N D   t r i m ( p _ c u r s o r )   ~   ' ^ [ 0 - 9 ] + $ '   T H E N  
-                 v _ o f f s e t   : =   L E A S T ( t r i m ( p _ c u r s o r ) : : I N T E G E R ,   1 0 0 0 0 ) ;  
-         E N D   I F ;  
-  
-         I F   N U L L I F ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' m a x _ p r i c e _ t z s ' ,   ' ' ) ) ,   ' ' )   I S   N O T   N U L L   T H E N  
-                 v _ m a x _ p r i c e   : =   ( v _ f i l t e r s - > > ' m a x _ p r i c e _ t z s ' ) : : I N T E G E R ;  
-         E N D   I F ;  
-         I F   N U L L I F ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' m a x _ d i s t a n c e _ m ' ,   ' ' ) ) ,   ' ' )   I S   N O T   N U L L   T H E N  
-                 v _ m a x _ d i s t _ m   : =   ( v _ f i l t e r s - > > ' m a x _ d i s t a n c e _ m ' ) : : I N T E G E R ;  
-         E L S I F   N U L L I F ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' m a x _ d i s t a n c e _ k m ' ,   ' ' ) ) ,   ' ' )   I S   N O T   N U L L   T H E N  
-                 v _ m a x _ d i s t _ m   : =   R O U N D ( ( ( v _ f i l t e r s - > > ' m a x _ d i s t a n c e _ k m ' ) : : N U M E R I C )   *   1 0 0 0 . 0 ) : : I N T E G E R ;  
-         E N D   I F ;  
-         v _ o p e n _ n o w _ o n l y   : =   C O A L E S C E ( ( v _ f i l t e r s - > > ' o p e n _ n o w ' ) : : B O O L E A N ,   F A L S E ) ;  
-         v _ v e r i f i e d _ k i t c h e n _ o n l y   : =   C O A L E S C E ( ( v _ f i l t e r s - > > ' v e r i f i e d _ k i t c h e n ' ) : : B O O L E A N ,   F A L S E ) ;  
-         v _ c u i s i n e _ f i l t e r   : =   N U L L I F ( l o w e r ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' c u i s i n e ' ,   v _ f i l t e r s - > > ' c a t e g o r y ' ,   ' ' ) ) ) ,   ' ' ) ;  
-         v _ q u e r y _ f i l t e r   : =   N U L L I F ( l o w e r ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' q u e r y ' ,   ' ' ) ) ) ,   ' ' ) ;  
-         v _ w a r d _ f i l t e r   : =   N U L L I F ( l o w e r ( t r i m ( C O A L E S C E ( v _ f i l t e r s - > > ' w a r d ' ,   ' ' ) ) ) ,   ' ' ) ;  
-  
-         I F   v _ m a x _ d i s t _ m   I S   N O T   N U L L   T H E N  
-                 v _ b o x _ r a d i u s _ m   : =   G R E A T E S T ( v _ m a x _ d i s t _ m : : D O U B L E   P R E C I S I O N   +   5 0 0 . 0 ,   1 0 0 0 . 0 ) ;  
-         E N D   I F ;  
-  
-         I F   p _ l a t   I S   N O T   N U L L   A N D   p _ l n g   I S   N O T   N U L L   T H E N  
-                 v _ l a t _ d e l t a   : =   v _ b o x _ r a d i u s _ m   /   1 1 1 3 2 0 . 0 ;  
-                 v _ l n g _ d e l t a   : =   v _ b o x _ r a d i u s _ m   /   ( 1 1 1 3 2 0 . 0   *   G R E A T E S T ( 0 . 2 ,   c o s ( r a d i a n s ( p _ l a t ) ) ) ) ;  
-         E N D   I F ;  
-  
-         S E L E C T   G R E A T E S T ( 1 ,   C O A L E S C E ( n e w _ r e s t a u r a n t _ f r e e _ d a y s ,   3 0 ) )  
-         I N T O   v _ f r e e _ d a y s  
-         F R O M   p u b l i c . p l a t f o r m _ f i n a n c i a l _ s e t t i n g s  
-         W H E R E   i d   =   T R U E ;  
-  
-         v _ l o c a l _ t s   : =   v _ n o w   A T   T I M E   Z O N E   ' A f r i c a / D a r _ e s _ S a l a a m ' ;  
-         v _ d o w   : =   E X T R A C T ( D O W   F R O M   v _ l o c a l _ t s ) : : S M A L L I N T ;  
-         v _ y e s t e r d a y _ d o w   : =   ( ( v _ d o w   +   6 )   %   7 ) : : S M A L L I N T ;  
-         v _ c l o c k   : =   v _ l o c a l _ t s : : T I M E ;  
-  
-         v _ d a y _ s t a r t   : =   d a t e _ t r u n c ( ' d a y ' ,   v _ l o c a l _ t s )   A T   T I M E   Z O N E   ' A f r i c a / D a r _ e s _ S a l a a m ' ;  
-         v _ d a y _ e n d   : =   v _ d a y _ s t a r t   +   I N T E R V A L   ' 1   d a y ' ;  
-  
-         R E T U R N   Q U E R Y  
-         W I T H   b b o x _ b r a n c h e s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         b . i d   A S   b r a n c h _ i d ,  
-                         b . r e s t a u r a n t _ i d ,  
-                         b . n a m e   A S   b r a n c h _ n a m e ,  
-                         b . w a r d ,  
-                         b . d i s t r i c t ,  
-                         b . l a t i t u d e : : D O U B L E   P R E C I S I O N   A S   b _ l a t ,  
-                         b . l o n g i t u d e : : D O U B L E   P R E C I S I O N   A S   b _ l n g ,  
-                         b . o p e r a t i o n a l _ m o d e ,  
-                         b . p a u s e d _ u n t i l ,  
-                         b . b u s y _ u n t i l ,  
-                         b . b u s y _ d e l a y _ m i n u t e s ,  
-                         b . b a s e _ p r e p _ m i n u t e s ,  
-                         b . o p e n i n g _ h o u r s ,  
-                         b . p i c k u p _ e n a b l e d ,  
-                         b . d e l i v e r y _ e n a b l e d ,  
-                         b . d i n e _ i n _ e n a b l e d ,  
-                         r . n a m e : : T E X T   A S   r e s t a u r a n t _ n a m e ,  
-                         r . s l u g : : T E X T   A S   s l u g ,  
-                         r . c u i s i n e : : T E X T   A S   c u i s i n e ,  
-                         r . t a g s ,  
-                         r . s p e c i a l i s t _ c a t e g o r y ,  
-                         C O A L E S C E ( r . a p p r o v e d _ s t o r e f r o n t _ u r l ,   r . c o v e r _ i m a g e _ u r l ) : : T E X T   A S   c o v e r _ i m a g e _ u r l ,  
-                         r . c o v e r _ c a r d _ u r l : : T E X T   A S   c o v e r _ c a r d _ u r l ,  
-                         r . l o g o _ u r l : : T E X T   A S   l o g o _ u r l ,  
-                         r . m i n _ p r i c e _ t z s   A S   c a c h e d _ m i n _ p r i c e _ t z s ,  
-                         r . l a u n c h e d _ a t ,  
-                         C O A L E S C E ( r . k i t c h e n _ v e r i f i e d ,   F A L S E )   A S   k i t c h e n _ v e r i f i e d ,  
-                         C O A L E S C E ( r . h e a l t h _ l e v e l ,   ' I N S U F F I C I E N T _ D A T A ' ) : : T E X T   A S   h e a l t h _ l e v e l ,  
-                         C O A L E S C E ( r . h e a l t h _ b o o s t _ s u p p r e s s e d ,   F A L S E )   A S   h e a l t h _ b o o s t _ s u p p r e s s e d ,  
-                         C A S E  
-                                 W H E N   p _ l a t   I S   N O T   N U L L   A N D   p _ l n g   I S   N O T   N U L L   A N D   b . l a t i t u d e   I S   N O T   N U L L   A N D   b . l o n g i t u d e   I S   N O T   N U L L   T H E N  
-                                         R O U N D (  
-                                                 6 3 7 1 0 0 0 . 0   *   2 . 0   *   a s i n ( s q r t (  
-                                                         L E A S T ( 1 . 0 ,  
-                                                                 p o w e r ( s i n ( r a d i a n s ( ( b . l a t i t u d e : : D O U B L E   P R E C I S I O N   -   p _ l a t )   /   2 . 0 ) ) ,   2 )   +  
-                                                                 c o s ( r a d i a n s ( p _ l a t ) )   *   c o s ( r a d i a n s ( b . l a t i t u d e : : D O U B L E   P R E C I S I O N ) )   *  
-                                                                 p o w e r ( s i n ( r a d i a n s ( ( b . l o n g i t u d e : : D O U B L E   P R E C I S I O N   -   p _ l n g )   /   2 . 0 ) ) ,   2 )  
-                                                         )  
-                                                 ) )  
-                                         ) : : I N T E G E R  
-                                 E L S E   N U L L  
-                         E N D   A S   d i s t a n c e _ m  
-                 F R O M   p u b l i c . r e s t a u r a n t _ b r a n c h e s   b  
-                 J O I N   p u b l i c . r e s t a u r a n t s   r   O N   r . i d   =   b . r e s t a u r a n t _ i d  
-                 W H E R E   b . i s _ a c t i v e   =   T R U E  
-                     A N D   r . i s _ a c t i v e   =   T R U E  
-                     A N D   r . i s _ p u b l i s h e d   =   T R U E  
-                     A N D   r . i s _ v e r i f i e d   =   T R U E  
-                     A N D   r . v e r i f i c a t i o n _ s t a t u s   =   ' V E R I F I E D ' : : p u b l i c . v e r i f i c a t i o n _ s t a t u s _ e n u m  
-                     A N D   r . l a u n c h _ s t a t u s   =   ' P U B L I S H E D '  
-                     A N D   r . a r c h i v e d _ a t   I S   N U L L  
-                     A N D   r . n a m e   N O T   I L I K E   ' [ D E L E T E D ] % '  
-                     A N D   ( v _ s e r v i c e   < >   ' P I C K U P '   O R   b . p i c k u p _ e n a b l e d   =   T R U E )  
-                     A N D   ( v _ s e r v i c e   < >   ' D E L I V E R Y '   O R   b . d e l i v e r y _ e n a b l e d   =   T R U E   O R   b . p i c k u p _ e n a b l e d   =   T R U E )  
-                     A N D   (  
-                             p _ l a t   I S   N U L L   O R   p _ l n g   I S   N U L L  
-                             O R   (  
-                                     b . l a t i t u d e   I S   N O T   N U L L  
-                                     A N D   b . l o n g i t u d e   I S   N O T   N U L L  
-                                     A N D   b . l a t i t u d e   B E T W E E N   ( p _ l a t   -   v _ l a t _ d e l t a )   A N D   ( p _ l a t   +   v _ l a t _ d e l t a )  
-                                     A N D   b . l o n g i t u d e   B E T W E E N   ( p _ l n g   -   v _ l n g _ d e l t a )   A N D   ( p _ l n g   +   v _ l n g _ d e l t a )  
-                             )  
-                     )  
-                     A N D   ( N O T   v _ v e r i f i e d _ k i t c h e n _ o n l y   O R   C O A L E S C E ( r . k i t c h e n _ v e r i f i e d ,   F A L S E )   =   T R U E )  
-         ) ,  
-         c a n d i d a t e _ i d s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T   D I S T I N C T   b b . b r a n c h _ i d ,   b b . r e s t a u r a n t _ i d   F R O M   b b o x _ b r a n c h e s   b b  
-         ) ,  
-         - -   S e t - b a s e d   s t r u c t u r e d   h o u r s   l o o k u p   ( e x a c t   c h e c k o u t   r u l e s :   m a p p e d   s e r v i c e   - >   P I C K U P   - >   l e g a c y   J S O N B   - >   o p e n )  
-         s t r u c t u r e d _ h o u r s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         b o h . b r a n c h _ i d ,  
-                         B O O L _ O R ( b o h . s e r v i c e _ t y p e   =   v _ s e r v i c e _ e n u m )   A S   h a s _ e x a c t _ s e r v i c e ,  
-                         B O O L _ O R ( b o h . s e r v i c e _ t y p e   =   ' P I C K U P ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m )   A S   h a s _ p i c k u p _ s e r v i c e ,  
-                         B O O L _ O R (  
-                                 b o h . s e r v i c e _ t y p e   =   v _ s e r v i c e _ e n u m  
-                                 A N D   b o h . d a y _ o f _ w e e k   =   v _ y e s t e r d a y _ d o w  
-                                 A N D   N O T   b o h . i s _ c l o s e d  
-                                 A N D   b o h . c l o s e s _ a t   <   b o h . o p e n s _ a t  
-                                 A N D   v _ c l o c k   <   b o h . c l o s e s _ a t  
-                         )   A S   e x a c t _ y _ o v e r n i g h t _ o p e n ,  
-                         B O O L _ O R (  
-                                 b o h . s e r v i c e _ t y p e   =   v _ s e r v i c e _ e n u m  
-                                 A N D   b o h . d a y _ o f _ w e e k   =   v _ d o w  
-                                 A N D   N O T   b o h . i s _ c l o s e d  
-                                 A N D   (  
-                                         ( b o h . c l o s e s _ a t   <   b o h . o p e n s _ a t   A N D   v _ c l o c k   > =   b o h . o p e n s _ a t )  
-                                         O R   ( b o h . c l o s e s _ a t   > =   b o h . o p e n s _ a t   A N D   v _ c l o c k   > =   b o h . o p e n s _ a t   A N D   v _ c l o c k   <   b o h . c l o s e s _ a t )  
-                                 )  
-                         )   A S   e x a c t _ t o d a y _ o p e n ,  
-                         B O O L _ O R (  
-                                 b o h . s e r v i c e _ t y p e   =   ' P I C K U P ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m  
-                                 A N D   b o h . d a y _ o f _ w e e k   =   v _ y e s t e r d a y _ d o w  
-                                 A N D   N O T   b o h . i s _ c l o s e d  
-                                 A N D   b o h . c l o s e s _ a t   <   b o h . o p e n s _ a t  
-                                 A N D   v _ c l o c k   <   b o h . c l o s e s _ a t  
-                         )   A S   p i c k u p _ y _ o v e r n i g h t _ o p e n ,  
-                         B O O L _ O R (  
-                                 b o h . s e r v i c e _ t y p e   =   ' P I C K U P ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m  
-                                 A N D   b o h . d a y _ o f _ w e e k   =   v _ d o w  
-                                 A N D   N O T   b o h . i s _ c l o s e d  
-                                 A N D   (  
-                                         ( b o h . c l o s e s _ a t   <   b o h . o p e n s _ a t   A N D   v _ c l o c k   > =   b o h . o p e n s _ a t )  
-                                         O R   ( b o h . c l o s e s _ a t   > =   b o h . o p e n s _ a t   A N D   v _ c l o c k   > =   b o h . o p e n s _ a t   A N D   v _ c l o c k   <   b o h . c l o s e s _ a t )  
-                                 )  
-                         )   A S   p i c k u p _ t o d a y _ o p e n  
-                 F R O M   p u b l i c . b r a n c h _ o p e r a t i n g _ h o u r s   b o h  
-                 W H E R E   b o h . b r a n c h _ i d   I N   ( S E L E C T   c i . b r a n c h _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                     A N D   b o h . s e r v i c e _ t y p e   I N   ( v _ s e r v i c e _ e n u m ,   ' P I C K U P ' : : p u b l i c . b r a n c h _ s e r v i c e _ t y p e _ e n u m )  
-                 G R O U P   B Y   b o h . b r a n c h _ i d  
-         ) ,  
-         p r e p _ s t a t s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         o . b r a n c h _ i d ,  
-                         P E R C E N T I L E _ C O N T ( 0 . 5 )   W I T H I N   G R O U P   (  
-                                 O R D E R   B Y   L E A S T ( 9 0 . 0 ,   G R E A T E S T ( 5 . 0 ,   E X T R A C T ( E P O C H   F R O M   ( o . r e a d y _ a t   -   o . a c c e p t e d _ a t ) )   /   6 0 . 0 ) )  
-                         )   A S   m e d i a n _ p r e p _ m i n  
-                 F R O M   p u b l i c . o r d e r s   o  
-                 W H E R E   o . b r a n c h _ i d   I N   ( S E L E C T   c i . b r a n c h _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                     A N D   o . a c c e p t e d _ a t   I S   N O T   N U L L  
-                     A N D   o . r e a d y _ a t   I S   N O T   N U L L  
-                     A N D   o . r e a d y _ a t   >   o . a c c e p t e d _ a t  
-                     A N D   o . c r e a t e d _ a t   > =   ( v _ n o w   -   I N T E R V A L   ' 3 0   d a y s ' )  
-                 G R O U P   B Y   o . b r a n c h _ i d  
-         ) ,  
-         r e v i e w _ s t a t s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         r v . r e s t a u r a n t _ i d ,  
-                         C O U N T ( * ) : : I N T E G E R   A S   p u b _ r e v i e w s _ c o u n t ,  
-                         R O U N D ( A V G ( r v . r a t i n g ) : : N U M E R I C ,   1 )   A S   p u b _ a v g _ r a t i n g  
-                 F R O M   p u b l i c . r e v i e w s   r v  
-                 W H E R E   r v . r e s t a u r a n t _ i d   I N   ( S E L E C T   c i . r e s t a u r a n t _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                     A N D   r v . v i s i b i l i t y _ s t a t u s   =   ' P U B L I S H E D '  
-                 G R O U P   B Y   r v . r e s t a u r a n t _ i d  
-         ) ,  
-         m i s s e d _ t o d a y _ s t a t s   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         o . r e s t a u r a n t _ i d ,  
-                         C O U N T ( * ) : : I N T E G E R   A S   m i s s e d _ t o d a y  
-                 F R O M   p u b l i c . o r d e r s   o  
-                 W H E R E   o . r e s t a u r a n t _ i d   I N   ( S E L E C T   c i . r e s t a u r a n t _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                     A N D   o . s t a t u s   =   ' C A N C E L L E D ' : : p u b l i c . o r d e r _ s t a t u s _ e n u m  
-                     A N D   o . c a n c e l l a t i o n _ s o u r c e   =   ' S Y S T E M '  
-                     A N D   o . a c c e p t e d _ a t   I S   N U L L  
-                     A N D   o . a c c e p t _ b y _ a t   I S   N O T   N U L L  
-                     A N D   o . c r e a t e d _ a t   > =   v _ d a y _ s t a r t  
-                     A N D   o . c r e a t e d _ a t   <   v _ d a y _ e n d  
-                 G R O U P   B Y   o . r e s t a u r a n t _ i d  
-         ) ,  
-         l a t e s t _ h e a l t h   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T   D I S T I N C T   O N   ( h s . r e s t a u r a n t _ i d )  
-                         h s . r e s t a u r a n t _ i d ,  
-                         h s . l a t e _ r e a d y _ r a t e _ p c t  
-                 F R O M   p u b l i c . r e s t a u r a n t _ h e a l t h _ s n a p s h o t s   h s  
-                 W H E R E   h s . r e s t a u r a n t _ i d   I N   ( S E L E C T   c i . r e s t a u r a n t _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                 O R D E R   B Y   h s . r e s t a u r a n t _ i d ,   h s . s n a p s h o t _ d a t e   D E S C  
-         ) ,  
-         b r a n c h _ z o n e _ m a t c h   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         b d z . b r a n c h _ i d ,  
-                         M I N ( b d z . f e e _ t z s ) : : I N T E G E R   A S   z o n e _ m i n _ f e e _ t z s  
-                 F R O M   p u b l i c . b r a n c h _ d e l i v e r y _ z o n e s   b d z  
-                 W H E R E   v _ w a r d _ f i l t e r   I S   N O T   N U L L  
-                     A N D   b d z . i s _ a c t i v e   =   T R U E  
-                     A N D   b d z . b r a n c h _ i d   I N   ( S E L E C T   c i . b r a n c h _ i d   F R O M   c a n d i d a t e _ i d s   c i )  
-                     A N D   (  
-                             l o w e r ( b d z . z o n e _ n a m e )   =   v _ w a r d _ f i l t e r  
-                             O R   E X I S T S   (  
-                                     S E L E C T   1  
-                                     F R O M   u n n e s t ( b d z . s u p p o r t e d _ w a r d s )   w  
-                                     W H E R E   l o w e r ( t r i m ( w ) )   =   v _ w a r d _ f i l t e r  
-                             )  
-                     )  
-                 G R O U P   B Y   b d z . b r a n c h _ i d  
-         ) ,  
-         l e g a c y _ h o u r s _ e v a l   A S   (  
-                 S E L E C T  
-                         b b . b r a n c h _ i d ,  
-                         C A S E   W H E N   v _ y e s t e r d a y _ d o w   B E T W E E N   1   A N D   5   T H E N   b b . o p e n i n g _ h o u r s - > > ' m o n _ f r i '   E L S E   b b . o p e n i n g _ h o u r s - > > ' s a t _ s u n '   E N D   A S   y _ r a n g e ,  
-                         C A S E   W H E N   v _ d o w   B E T W E E N   1   A N D   5   T H E N   b b . o p e n i n g _ h o u r s - > > ' m o n _ f r i '   E L S E   b b . o p e n i n g _ h o u r s - > > ' s a t _ s u n '   E N D   A S   t _ r a n g e  
-                 F R O M   b b o x _ b r a n c h e s   b b  
-         ) ,  
-         e v a l u a t e d   A S   (  
-                 S E L E C T  
-                         b b . b r a n c h _ i d ,  
-                         b b . r e s t a u r a n t _ i d ,  
-                         b b . r e s t a u r a n t _ n a m e ,  
-                         b b . s l u g ,  
-                         b b . c u i s i n e ,  
-                         b b . c o v e r _ i m a g e _ u r l ,  
-                         b b . c o v e r _ c a r d _ u r l ,  
-                         b b . l o g o _ u r l ,  
-                         C O A L E S C E ( N U L L I F ( t r i m ( b b . w a r d ) ,   ' ' ) ,   N U L L I F ( t r i m ( b b . d i s t r i c t ) ,   ' ' ) ) : : T E X T   A S   a r e a _ l a b e l ,  
-                         b b . b r a n c h _ n a m e : : T E X T   A S   b r a n c h _ n a m e ,  
-                         b b . b _ l a t   A S   b r a n c h _ l a t ,  
-                         b b . b _ l n g   A S   b r a n c h _ l n g ,  
-                         b b . d i s t a n c e _ m ,  
-                         (  
-                                 b b . d e l i v e r y _ e n a b l e d   =   T R U E  
-                                 A N D   (  
-                                         (  
-                                                 b d p . b r a n c h _ i d   I S   N O T   N U L L  
-                                                 A N D   b d p . c o n f i g u r a t i o n _ c o n f i r m e d   =   T R U E  
-                                                 A N D   ( b b . d i s t a n c e _ m   I S   N U L L   O R   b b . d i s t a n c e _ m   < =   b d p . m a x _ d e l i v e r y _ d i s t a n c e _ m e t e r s )  
-                                         )  
-                                         O R   ( b z m . b r a n c h _ i d   I S   N O T   N U L L )  
-                                 )  
-                                 A N D   ( p _ l a t   I S   N U L L   O R   p _ l n g   I S   N U L L   O R   N O T   E X I S T S   ( S E L E C T   1   F R O M   p u b l i c . _ p a u s e d _ z o n e _ f o r _ p o i n t ( p _ l a t ,   p _ l n g ,   ' D E L I V E R Y _ I N T O _ A R E A ' ) ) )  
-                         )   A S   c a n _ d e l i v e r ,  
-                         C A S E  
-                                 W H E N   b b . d e l i v e r y _ e n a b l e d   =   T R U E  
-                                           A N D   b d p . b r a n c h _ i d   I S   N O T   N U L L  
-                                           A N D   b d p . c o n f i g u r a t i o n _ c o n f i r m e d   =   T R U E  
-                                           A N D   ( b b . d i s t a n c e _ m   I S   N U L L   O R   b b . d i s t a n c e _ m   < =   b d p . m a x _ d e l i v e r y _ d i s t a n c e _ m e t e r s )  
-                                 T H E N  
-                                         L E A S T (  
-                                                 b d p . m a x i m u m _ f e e _ t z s ,  
-                                                 G R E A T E S T (  
-                                                         b d p . m i n i m u m _ f e e _ t z s ,  
-                                                         b d p . b a s e _ f e e _ t z s   +   (  
-                                                                 C A S E  
-                                                                         W H E N   G R E A T E S T ( 0 ,   C E I L ( C O A L E S C E ( b b . d i s t a n c e _ m ,   0 )   *   1 . 3 )   -   b d p . i n c l u d e d _ d i s t a n c e _ m e t e r s )   >   0  
-                                                                                   A N D   b d p . b i l l i n g _ i n c r e m e n t _ m e t e r s   >   0  
-                                                                         T H E N   C E I L (  
-                                                                                 G R E A T E S T ( 0 ,   C E I L ( C O A L E S C E ( b b . d i s t a n c e _ m ,   0 )   *   1 . 3 )   -   b d p . i n c l u d e d _ d i s t a n c e _ m e t e r s ) : : N U M E R I C  
-                                                                                 /   b d p . b i l l i n g _ i n c r e m e n t _ m e t e r s : : N U M E R I C  
-                                                                         ) : : I N T E G E R   *   b d p . f e e _ p e r _ i n c r e m e n t _ t z s  
-                                                                         E L S E   0  
-                                                                 E N D  
-                                                         )  
-                                                 )  
-                                         ) : : I N T E G E R  
-                                 W H E N   b b . d e l i v e r y _ e n a b l e d   =   T R U E   A N D   b z m . b r a n c h _ i d   I S   N O T   N U L L   T H E N  
-                                         b z m . z o n e _ m i n _ f e e _ t z s  
-                                 E L S E   N U L L  
-                         E N D   A S   d e l i v e r y _ f e e _ f r o m _ t z s ,  
-                         G R E A T E S T (  
-                                 1 0 ,  
-                                 R O U N D (  
-                                         C O A L E S C E ( p s . m e d i a n _ p r e p _ m i n ,   b b . b a s e _ p r e p _ m i n u t e s : : D O U B L E   P R E C I S I O N ,   2 0 . 0 )  
-                                         +   C A S E  
-                                                 W H E N   b b . o p e r a t i o n a l _ m o d e   =   ' B U S Y ' : : p u b l i c . b r a n c h _ o p e r a t i o n a l _ m o d e _ e n u m  
-                                                           A N D   ( b b . b u s y _ u n t i l   I S   N U L L   O R   b b . b u s y _ u n t i l   >   v _ n o w )  
-                                                 T H E N   C O A L E S C E ( b b . b u s y _ d e l a y _ m i n u t e s ,   0 )  
-                                                 E L S E   0  
-                                             E N D  
-                                 ) : : I N T E G E R  
-                                 +   C A S E  
-                                         W H E N   v _ s e r v i c e   =   ' D E L I V E R Y '   A N D   b b . d i s t a n c e _ m   I S   N O T   N U L L  
-                                         T H E N   C E I L ( b b . d i s t a n c e _ m : : N U M E R I C   /   3 0 0 . 0 ) : : I N T E G E R  
-                                         E L S E   0  
-                                     E N D  
-                         ) : : I N T E G E R   A S   b a s e _ e t a _ m i n ,  
-                         - -   S e t - b a s e d   o p e n _ n o w   e v a l u a t i o n   ( i d e n t i c a l   r u l e s   t o   i s _ b r a n c h _ o p e n _ a t )  
-                         (  
-                                 b b . o p e r a t i o n a l _ m o d e   < >   ' C L O S E D ' : : p u b l i c . b r a n c h _ o p e r a t i o n a l _ m o d e _ e n u m  
-                                 A N D   N O T   (  
-                                         b b . o p e r a t i o n a l _ m o d e   =   ' P A U S E D ' : : p u b l i c . b r a n c h _ o p e r a t i o n a l _ m o d e _ e n u m  
-                                         A N D   ( b b . p a u s e d _ u n t i l   I S   N U L L   O R   b b . p a u s e d _ u n t i l   >   v _ n o w )  
-                                 )  
-                                 A N D   (  
-                                         C A S E  
-                                                 W H E N   s h . h a s _ e x a c t _ s e r v i c e   T H E N   ( C O A L E S C E ( s h . e x a c t _ y _ o v e r n i g h t _ o p e n ,   F A L S E )   O R   C O A L E S C E ( s h . e x a c t _ t o d a y _ o p e n ,   F A L S E ) )  
-                                                 W H E N   s h . h a s _ p i c k u p _ s e r v i c e   T H E N   ( C O A L E S C E ( s h . p i c k u p _ y _ o v e r n i g h t _ o p e n ,   F A L S E )   O R   C O A L E S C E ( s h . p i c k u p _ t o d a y _ o p e n ,   F A L S E ) )  
-                                                 W H E N   b b . o p e n i n g _ h o u r s   I S   N U L L   O R   b b . o p e n i n g _ h o u r s   =   ' { } ' : : j s o n b   T H E N   T R U E  
-                                                 W H E N   N U L L I F ( t r i m ( C O A L E S C E ( l h e . y _ r a n g e ,   ' ' ) ) ,   ' ' )   I S   N U L L   A N D   N U L L I F ( t r i m ( C O A L E S C E ( l h e . t _ r a n g e ,   ' ' ) ) ,   ' ' )   I S   N U L L   T H E N   T R U E  
-                                                 W H E N   l h e . y _ r a n g e   ~   ' ^ [ 0 - 9 ] { 2 } : [ 0 - 9 ] { 2 } - [ 0 - 9 ] { 2 } : [ 0 - 9 ] { 2 } $ '  
-                                                           A N D   s p l i t _ p a r t ( l h e . y _ r a n g e ,   ' - ' ,   2 ) : : T I M E   <   s p l i t _ p a r t ( l h e . y _ r a n g e ,   ' - ' ,   1 ) : : T I M E  
-                                                           A N D   v _ c l o c k   <   s p l i t _ p a r t ( l h e . y _ r a n g e ,   ' - ' ,   2 ) : : T I M E  
-                                                 T H E N   T R U E  
-                                                 W H E N   N U L L I F ( t r i m ( C O A L E S C E ( l h e . t _ r a n g e ,   ' ' ) ) ,   ' ' )   I S   N U L L   T H E N   T R U E  
-                                                 W H E N   l o w e r ( t r i m ( l h e . t _ r a n g e ) )   =   ' c l o s e d '   T H E N   F A L S E  
-                                                 W H E N   l h e . t _ r a n g e   ~   ' ^ [ 0 - 9 ] { 2 } : [ 0 - 9 ] { 2 } - [ 0 - 9 ] { 2 } : [ 0 - 9 ] { 2 } $ '   T H E N  
-                                                         C A S E  
-                                                                 W H E N   s p l i t _ p a r t ( l h e . t _ r a n g e ,   ' - ' ,   2 ) : : T I M E   <   s p l i t _ p a r t ( l h e . t _ r a n g e ,   ' - ' ,   1 ) : : T I M E  
-                                                                 T H E N   v _ c l o c k   > =   s p l i t _ p a r t ( l h e . t _ r a n g e ,   ' - ' ,   1 ) : : T I M E  
-                                                                 E L S E   v _ c l o c k   > =   s p l i t _ p a r t ( l h e . t _ r a n g e ,   ' - ' ,   1 ) : : T I M E   A N D   v _ c l o c k   <   s p l i t _ p a r t ( l h e . t _ r a n g e ,   ' - ' ,   2 ) : : T I M E  
-                                                         E N D  
-                                                 E L S E   T R U E  
-                                         E N D  
-                                 )  
-                         )   A S   o p e n _ n o w ,  
-                         b b . o p e r a t i o n a l _ m o d e : : T E X T   A S   o p e r a t i o n a l _ m o d e ,  
-                         (  
-                                 b b . o p e r a t i o n a l _ m o d e   =   ' P A U S E D ' : : p u b l i c . b r a n c h _ o p e r a t i o n a l _ m o d e _ e n u m  
-                                 A N D   ( b b . p a u s e d _ u n t i l   I S   N U L L   O R   b b . p a u s e d _ u n t i l   >   v _ n o w )  
-                         )   A S   i s _ p a u s e d ,  
-                         (  
-                                 b b . o p e r a t i o n a l _ m o d e   =   ' B U S Y ' : : p u b l i c . b r a n c h _ o p e r a t i o n a l _ m o d e _ e n u m  
-                                 A N D   ( b b . b u s y _ u n t i l   I S   N U L L   O R   b b . b u s y _ u n t i l   >   v _ n o w )  
-                         )   A S   i s _ b u s y ,  
-                         b b . c a c h e d _ m i n _ p r i c e _ t z s   A S   m i n _ p r i c e _ t z s ,  
-                         C O A L E S C E ( r s . p u b _ r e v i e w s _ c o u n t ,   0 ) : : I N T E G E R   A S   r e v i e w s _ c o u n t ,  
-                         C A S E  
-                                 W H E N   C O A L E S C E ( r s . p u b _ r e v i e w s _ c o u n t ,   0 )   > =   3   T H E N   r s . p u b _ a v g _ r a t i n g : : N U M E R I C ( 3 , 1 )  
-                                 E L S E   N U L L  
-                         E N D   A S   r a t i n g ,  
-                         (  
-                                 b b . l a u n c h e d _ a t   I S   N O T   N U L L  
-                                 A N D   v _ n o w   > =   b b . l a u n c h e d _ a t  
-                                 A N D   v _ n o w   <   ( b b . l a u n c h e d _ a t   +   m a k e _ i n t e r v a l ( d a y s   = >   v _ f r e e _ d a y s ) )  
-                         )   A S   i s _ n e w ,  
-                         (  
-                                 b b . l a u n c h e d _ a t   I S   N O T   N U L L  
-                                 A N D   v _ n o w   > =   b b . l a u n c h e d _ a t  
-                                 A N D   v _ n o w   <   ( b b . l a u n c h e d _ a t   +   m a k e _ i n t e r v a l ( d a y s   = >   v _ f r e e _ d a y s ) )  
-                                 A N D   N O T   b b . h e a l t h _ b o o s t _ s u p p r e s s e d  
-                                 A N D   N O T   ( C O A L E S C E ( r s . p u b _ r e v i e w s _ c o u n t ,   0 )   > =   5   A N D   C O A L E S C E ( r s . p u b _ a v g _ r a t i n g ,   5 . 0 )   <   3 . 8 )  
-                                 A N D   C O A L E S C E ( m t . m i s s e d _ t o d a y ,   0 )   <   2  
-                         )   A S   b o o s t _ e l i g i b l e ,  
-                         b b . k i t c h e n _ v e r i f i e d ,  
-                         b b . h e a l t h _ l e v e l ,  
-                         C O A L E S C E ( l h . l a t e _ r e a d y _ r a t e _ p c t ,   1 0 . 0 )   A S   l a t e _ r e a d y _ r a t e _ p c t ,  
-                         b b . p i c k u p _ e n a b l e d ,  
-                         b b . d e l i v e r y _ e n a b l e d ,  
-                         b b . d i n e _ i n _ e n a b l e d  
-                 F R O M   b b o x _ b r a n c h e s   b b  
-                 L E F T   J O I N   s t r u c t u r e d _ h o u r s   s h   O N   s h . b r a n c h _ i d   =   b b . b r a n c h _ i d  
-                 L E F T   J O I N   l e g a c y _ h o u r s _ e v a l   l h e   O N   l h e . b r a n c h _ i d   =   b b . b r a n c h _ i d  
-                 L E F T   J O I N   p u b l i c . b r a n c h _ d e l i v e r y _ p r i c i n g   b d p   O N   b d p . b r a n c h _ i d   =   b b . b r a n c h _ i d  
-                 L E F T   J O I N   p r e p _ s t a t s   p s   O N   p s . b r a n c h _ i d   =   b b . b r a n c h _ i d  
-                 L E F T   J O I N   r e v i e w _ s t a t s   r s   O N   r s . r e s t a u r a n t _ i d   =   b b . r e s t a u r a n t _ i d  
-                 L E F T   J O I N   m i s s e d _ t o d a y _ s t a t s   m t   O N   m t . r e s t a u r a n t _ i d   =   b b . r e s t a u r a n t _ i d  
-                 L E F T   J O I N   l a t e s t _ h e a l t h   l h   O N   l h . r e s t a u r a n t _ i d   =   b b . r e s t a u r a n t _ i d  
-                 L E F T   J O I N   b r a n c h _ z o n e _ m a t c h   b z m   O N   b z m . b r a n c h _ i d   =   b b . b r a n c h _ i d  
-                 W H E R E   ( v _ m a x _ d i s t _ m   I S   N U L L   O R   ( b b . d i s t a n c e _ m   I S   N O T   N U L L   A N D   b b . d i s t a n c e _ m   < =   v _ m a x _ d i s t _ m ) )  
-                     A N D   ( v _ m a x _ p r i c e   I S   N U L L   O R   ( b b . c a c h e d _ m i n _ p r i c e _ t z s   I S   N O T   N U L L   A N D   b b . c a c h e d _ m i n _ p r i c e _ t z s   < =   v _ m a x _ p r i c e ) )  
-                     A N D   (  
-                             v _ c u i s i n e _ f i l t e r   I S   N U L L  
-                             O R   l o w e r ( C O A L E S C E ( b b . c u i s i n e ,   ' ' ) )   L I K E   ' % '   | |   v _ c u i s i n e _ f i l t e r   | |   ' % '  
-                             O R   l o w e r ( C O A L E S C E ( b b . s p e c i a l i s t _ c a t e g o r y ,   ' ' ) )   L I K E   ' % '   | |   v _ c u i s i n e _ f i l t e r   | |   ' % '  
-                             O R   E X I S T S   (  
-                                     S E L E C T   1   F R O M   u n n e s t ( C O A L E S C E ( b b . t a g s ,   ' { } ' : : t e x t [ ] ) )   t g  
-                                     W H E R E   l o w e r ( t g )   L I K E   ' % '   | |   v _ c u i s i n e _ f i l t e r   | |   ' % '  
-                             )  
-                             O R   E X I S T S   (  
-                                     S E L E C T   1  
-                                     F R O M   p u b l i c . m e n u _ i t e m s   m i  
-                                     W H E R E   m i . r e s t a u r a n t _ i d   =   b b . r e s t a u r a n t _ i d  
-                                         A N D   m i . i s _ a v a i l a b l e   =   T R U E  
-                                         A N D   m i . i s _ a r c h i v e d   =   F A L S E  
-                                         A N D   (  
-                                                 l o w e r ( m i . n a m e _ e n )   L I K E   ' % '   | |   v _ c u i s i n e _ f i l t e r   | |   ' % '  
-                                                 O R   l o w e r ( m i . n a m e _ s w )   L I K E   ' % '   | |   v _ c u i s i n e _ f i l t e r   | |   ' % '  
-                                         )  
-                             )  
-                     )  
-                     A N D   (  
-                             v _ q u e r y _ f i l t e r   I S   N U L L  
-                             O R   l o w e r ( b b . r e s t a u r a n t _ n a m e )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                             O R   l o w e r ( C O A L E S C E ( b b . c u i s i n e ,   ' ' ) )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                             O R   l o w e r ( C O A L E S C E ( b b . w a r d ,   ' ' ) )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                             O R   l o w e r ( C O A L E S C E ( b b . d i s t r i c t ,   ' ' ) )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                             O R   E X I S T S   (  
-                                     S E L E C T   1  
-                                     F R O M   p u b l i c . m e n u _ i t e m s   m i  
-                                     W H E R E   m i . r e s t a u r a n t _ i d   =   b b . r e s t a u r a n t _ i d  
-                                         A N D   m i . i s _ a v a i l a b l e   =   T R U E  
-                                         A N D   m i . i s _ a r c h i v e d   =   F A L S E  
-                                         A N D   (  
-                                                 l o w e r ( m i . n a m e _ e n )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                                                 O R   l o w e r ( m i . n a m e _ s w )   L I K E   ' % '   | |   v _ q u e r y _ f i l t e r   | |   ' % '  
-                                         )  
-                             )  
-                     )  
-         ) ,  
-         f i l t e r e d   A S   (  
-                 S E L E C T  
-                         e . * ,  
-                         C A S E   W H E N   v _ s e r v i c e   =   ' D E L I V E R Y '   A N D   N O T   e . c a n _ d e l i v e r   T H E N   ' F A R T H E R _ A W A Y '   E L S E   ' P R I M A R Y '   E N D   A S   r e s u l t _ g r o u p ,  
-                         C A S E   W H E N   v _ s e r v i c e   =   ' D E L I V E R Y '   A N D   N O T   e . c a n _ d e l i v e r   T H E N   1   E L S E   0   E N D   A S   g r o u p _ r a n k ,  
-                         (  
-                                 ( 6 0 . 0   /   ( 1 . 0   +   C O A L E S C E ( e . d i s t a n c e _ m ,   5 0 0 0 ) : : N U M E R I C   /   2 5 0 0 . 0 ) )  
-                                 +   (  
-                                         C A S E  
-                                                 W H E N   e . r e v i e w s _ c o u n t   > =   3   A N D   e . r a t i n g   I S   N O T   N U L L  
-                                                 T H E N   ( ( e . r a t i n g   -   1 . 0 )   /   4 . 0 )   *   1 8 . 0  
-                                                 E L S E   1 0 . 0  
-                                         E N D  
-                                 )  
-                                 +   ( ( ( 1 0 0 . 0   -   L E A S T ( 1 0 0 . 0 ,   G R E A T E S T ( 0 . 0 ,   e . l a t e _ r e a d y _ r a t e _ p c t ) ) )   /   1 0 0 . 0 )   *   7 . 0 )  
-                                 +   (  
-                                         C A S E   e . h e a l t h _ l e v e l  
-                                                 W H E N   ' G O O D '   T H E N   5 . 0  
-                                                 W H E N   ' I N S U F F I C I E N T _ D A T A '   T H E N   3 . 0  
-                                                 W H E N   ' W A T C H '   T H E N   1 . 0  
-                                                 E L S E   0 . 0  
-                                         E N D  
-                                 )  
-                                 +   ( C A S E   W H E N   e . k i t c h e n _ v e r i f i e d   T H E N   3 . 0   E L S E   0 . 0   E N D )  
-                         ) : : N U M E R I C   A S   b a s e _ s c o r e  
-                 F R O M   e v a l u a t e d   e  
-                 W H E R E   ( N O T   v _ o p e n _ n o w _ o n l y   O R   e . o p e n _ n o w   =   T R U E )  
-                     A N D   N O T   E X I S T S   ( S E L E C T   1   F R O M   p u b l i c . _ p a u s e d _ z o n e _ f o r _ p o i n t ( e . b r a n c h _ l a t ,   e . b r a n c h _ l n g ,   ' R E S T A U R A N T S _ I N _ A R E A ' ) )  
-         ) ,  
-         b a s e _ r a n k e d   A S   (  
-                 S E L E C T  
-                         f . * ,  
-                         R O W _ N U M B E R ( )   O V E R   (  
-                                 P A R T I T I O N   B Y   f . g r o u p _ r a n k ,   f . o p e n _ n o w  
-                                 O R D E R   B Y  
-                                         C A S E   W H E N   v _ s o r t   =   ' R E C O M M E N D E D '   T H E N   f . b a s e _ s c o r e   E N D   D E S C   N U L L S   L A S T ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' N E A R E S T '   T H E N   C O A L E S C E ( f . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   E N D   A S C ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' F A S T E S T '   T H E N   f . b a s e _ e t a _ m i n   E N D   A S C ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' C H E A P E S T '   T H E N   C O A L E S C E ( f . m i n _ p r i c e _ t z s ,   9 9 9 9 9 9 9 9 9 )   E N D   A S C ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' T O P _ R A T E D '   T H E N   ( C A S E   W H E N   f . r e v i e w s _ c o u n t   > =   3   T H E N   0   E L S E   1   E N D )   E N D   A S C ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' T O P _ R A T E D '   T H E N   C O A L E S C E ( f . r a t i n g ,   0 )   E N D   D E S C ,  
-                                         C A S E   W H E N   v _ s o r t   =   ' T O P _ R A T E D '   T H E N   f . r e v i e w s _ c o u n t   E N D   D E S C ,  
-                                         C O A L E S C E ( f . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C ,  
-                                         f . b r a n c h _ i d   A S C  
-                         )   A S   b a s e _ p o s ,  
-                         R O W _ N U M B E R ( )   O V E R   (  
-                                 P A R T I T I O N   B Y   f . g r o u p _ r a n k ,   f . o p e n _ n o w  
-                                 O R D E R   B Y  
-                                         ( f . b a s e _ s c o r e   +   C A S E   W H E N   f . b o o s t _ e l i g i b l e   T H E N   8 . 0   E L S E   0 . 0   E N D )   D E S C ,  
-                                         C O A L E S C E ( f . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C ,  
-                                         f . b r a n c h _ i d   A S C  
-                         )   A S   b o o s t e d _ p o s  
-                 F R O M   f i l t e r e d   f  
-         ) ,  
-         f i n a l _ o r d e r e d   A S   (  
-                 S E L E C T  
-                         b r . * ,  
-                         R O W _ N U M B E R ( )   O V E R   (  
-                                 O R D E R   B Y  
-                                         b r . g r o u p _ r a n k   A S C ,  
-                                         b r . o p e n _ n o w   D E S C ,  
-                                         C A S E  
-                                                 W H E N   v _ s o r t   =   ' R E C O M M E N D E D '   T H E N  
-                                                         C A S E  
-                                                                 W H E N   b r . b o o s t _ e l i g i b l e   A N D   b r . b a s e _ p o s   >   3   T H E N   G R E A T E S T ( 3 ,   b r . b o o s t e d _ p o s )  
-                                                                 E L S E   b r . b a s e _ p o s  
-                                                         E N D  
-                                                 E L S E   b r . b a s e _ p o s  
-                                         E N D   A S C ,  
-                                         b r . b a s e _ p o s   A S C ,  
-                                         b r . b r a n c h _ i d   A S C  
-                         ) : : I N T E G E R   A S   f i n a l _ r a n k  
-                 F R O M   b a s e _ r a n k e d   b r  
-         ) ,  
-         p a g e d   A S   (  
-                 S E L E C T  
-                         f o . * ,  
-                         ( C O U N T ( * )   O V E R   ( ) ) : : I N T E G E R   A S   t o t a l _ m a t c h e d  
-                 F R O M   f i n a l _ o r d e r e d   f o  
-                 O R D E R   B Y   f o . f i n a l _ r a n k   A S C  
-                 L I M I T   v _ l i m i t  
-                 O F F S E T   v _ o f f s e t  
-         )  
-         S E L E C T  
-                 p . b r a n c h _ i d ,  
-                 p . r e s t a u r a n t _ i d ,  
-                 p . r e s t a u r a n t _ n a m e ,  
-                 p . s l u g ,  
-                 p . c u i s i n e ,  
-                 p . c o v e r _ i m a g e _ u r l ,  
-                 p . c o v e r _ c a r d _ u r l ,  
-                 p . l o g o _ u r l ,  
-                 p . a r e a _ l a b e l ,  
-                 p . b r a n c h _ n a m e ,  
-                 p . b r a n c h _ l a t ,  
-                 p . b r a n c h _ l n g ,  
-                 p . d i s t a n c e _ m ,  
-                 p . c a n _ d e l i v e r ,  
-                 p . d e l i v e r y _ f e e _ f r o m _ t z s ,  
-                 p . b a s e _ e t a _ m i n   A S   e t a _ m i n ,  
-                 ( p . b a s e _ e t a _ m i n   +   1 0 ) : : I N T E G E R   A S   e t a _ m a x ,  
-                 p . o p e n _ n o w ,  
-                 - -   C o m p u t e   n e x t _ o p e n _ a t   s t r i c t l y   f o r   t h e   < =   v _ l i m i t   p a g e d   r o w s   w h e n   c l o s e d  
-                 C A S E  
-                         W H E N   N O T   p . o p e n _ n o w   T H E N   p u b l i c . g e t _ b r a n c h _ n e x t _ o p e n _ a t ( p . b r a n c h _ i d ,   v _ n o w ,   v _ s e r v i c e )  
-                         E L S E   N U L L  
-                 E N D   A S   n e x t _ o p e n _ a t ,  
-                 p . o p e r a t i o n a l _ m o d e ,  
-                 p . i s _ p a u s e d ,  
-                 p . i s _ b u s y ,  
-                 p . m i n _ p r i c e _ t z s ,  
-                 p . r a t i n g ,  
-                 p . r e v i e w s _ c o u n t ,  
-                 p . i s _ n e w ,  
-                 p . k i t c h e n _ v e r i f i e d ,  
-                 p . h e a l t h _ l e v e l ,  
-                 p . p i c k u p _ e n a b l e d ,  
-                 p . d e l i v e r y _ e n a b l e d ,  
-                 p . d i n e _ i n _ e n a b l e d ,  
-                 p . r e s u l t _ g r o u p ,  
-                 p . f i n a l _ r a n k   A S   r a n k _ p o s i t i o n ,  
-                 C A S E  
-                         W H E N   ( v _ o f f s e t   +   v _ l i m i t )   <   p . t o t a l _ m a t c h e d   T H E N   ( v _ o f f s e t   +   v _ l i m i t ) : : T E X T  
-                         E L S E   N U L L  
-                 E N D   A S   n e x t _ c u r s o r  
-         F R O M   p a g e d   p  
-         O R D E R   B Y   p . f i n a l _ r a n k   A S C ;  
- E N D ;  
- $ $ ;  
- 
-
-��- -   L a t e s t   d e f i n i t i o n   o f   g e t _ h o m e _ f e e d  
- - -   F i l e :   s u p a b a s e / m i g r a t i o n s / 2 0 2 6 1 2 1 2 0 0 0 0 0 6 _ p 1 _ 2 _ h o m e _ p o p u l a r _ d i s h _ s c a r c i t y _ t r u s t . s q l   ( l i n e s   9 - 2 7 0 )  
-  
- C R E A T E   O R   R E P L A C E   F U N C T I O N   p u b l i c . g e t _ h o m e _ f e e d (  
-         p _ l a t           D O U B L E   P R E C I S I O N   D E F A U L T   N U L L ,  
-         p _ l n g           D O U B L E   P R E C I S I O N   D E F A U L T   N U L L ,  
-         p _ s e r v i c e   T E X T   D E F A U L T   ' D E L I V E R Y '  
- )  
- R E T U R N S   J S O N B  
- L A N G U A G E   p l p g s q l  
- S T A B L E  
- S E C U R I T Y   D E F I N E R  
- S E T   s e a r c h _ p a t h   =   p u b l i c ,   p g _ t e m p  
- A S   $ $  
- D E C L A R E  
-         v _ n o w   T I M E S T A M P T Z   : =   c l o c k _ t i m e s t a m p ( ) ;  
-         v _ d a r _ d a y _ s t a r t   T I M E S T A M P T Z   : =   d a t e _ t r u n c ( ' d a y ' ,   v _ n o w   A T   T I M E   Z O N E   ' A f r i c a / D a r _ e s _ S a l a a m ' )   A T   T I M E   Z O N E   ' A f r i c a / D a r _ e s _ S a l a a m ' ;  
-         v _ d a r _ d a y _ e n d   T I M E S T A M P T Z   : =   v _ d a r _ d a y _ s t a r t   +   I N T E R V A L   ' 1   d a y ' ;  
-         v _ s e r v i c e   T E X T   : =   C A S E   u p p e r ( t r i m ( C O A L E S C E ( p _ s e r v i c e ,   ' D E L I V E R Y ' ) ) )  
-                 W H E N   ' P I C K U P '       T H E N   ' P I C K U P '  
-                 W H E N   ' T A K E A W A Y '   T H E N   ' P I C K U P '  
-                 E L S E   ' D E L I V E R Y '  
-         E N D ;  
-         v _ r e s t a u r a n t s   J S O N B   : =   ' [ ] ' : : j s o n b ;  
-         v _ f a r t h e r _ a w a y   J S O N B   : =   ' [ ] ' : : j s o n b ;  
-         v _ n e w _ n e a r _ y o u   J S O N B   : =   ' [ ] ' : : j s o n b ;  
-         v _ p o p u l a r _ d i s h e s   J S O N B   : =   ' [ ] ' : : j s o n b ;  
-         v _ n e x t _ c u r s o r   T E X T   : =   N U L L ;  
- B E G I N  
-         W I T H   f e e d _ p o o l   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T   *  
-                 F R O M   p u b l i c . g e t _ d i s c o v e r y _ f e e d ( p _ l a t ,   p _ l n g ,   v _ s e r v i c e ,   ' R E C O M M E N D E D ' ,   ' { } ' : : j s o n b ,   N U L L ,   5 0 )  
-         ) ,  
-         f e e d _ p a g e   A S   (  
-                 S E L E C T   *  
-                 F R O M   f e e d _ p o o l  
-                 W H E R E   r a n k _ p o s i t i o n   < =   2 0  
-         ) ,  
-         o p e n _ s e r v i c e a b l e _ p o o l   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T   *  
-                 F R O M   f e e d _ p o o l   f  
-                 W H E R E   f . o p e n _ n o w   =   T R U E  
-                     A N D   ( v _ s e r v i c e   =   ' P I C K U P '   O R   f . c a n _ d e l i v e r   =   T R U E )  
-         ) ,  
-         n e w _ d e d u p   A S   (  
-                 S E L E C T   D I S T I N C T   O N   ( o s p . r e s t a u r a n t _ i d )  
-                         o s p . *  
-                 F R O M   o p e n _ s e r v i c e a b l e _ p o o l   o s p  
-                 W H E R E   o s p . i s _ n e w   =   T R U E  
-                 O R D E R   B Y   o s p . r e s t a u r a n t _ i d ,   C O A L E S C E ( o s p . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C  
-         ) ,  
-         n e w _ t o p 8   A S   (  
-                 S E L E C T   *  
-                 F R O M   n e w _ d e d u p  
-                 O R D E R   B Y   C O A L E S C E ( d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C ,   b r a n c h _ i d   A S C  
-                 L I M I T   8  
-         ) ,  
-         d i s h _ o r d e r s _ 1 4 d   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         o i . m e n u _ i t e m _ i d ,  
-                         o . b r a n c h _ i d ,  
-                         S U M ( o i . q u a n t i t y ) : : I N T E G E R   A S   o r d e r s _ 1 4 d  
-                 F R O M   p u b l i c . o r d e r _ i t e m s   o i  
-                 J O I N   p u b l i c . o r d e r s   o   O N   o . i d   =   o i . o r d e r _ i d  
-                 W H E R E   o . b r a n c h _ i d   I N   ( S E L E C T   o s p . b r a n c h _ i d   F R O M   o p e n _ s e r v i c e a b l e _ p o o l   o s p )  
-                     A N D   o . s t a t u s   < >   ' C A N C E L L E D ' : : p u b l i c . o r d e r _ s t a t u s _ e n u m  
-                     A N D   o . c r e a t e d _ a t   > =   ( v _ n o w   -   I N T E R V A L   ' 1 4   d a y s ' )  
-                     A N D   o i . m e n u _ i t e m _ i d   I S   N O T   N U L L  
-                 G R O U P   B Y   o i . m e n u _ i t e m _ i d ,   o . b r a n c h _ i d  
-         ) ,  
-         d i s h _ s o l d _ t o d a y   A S   M A T E R I A L I Z E D   (  
-                 S E L E C T  
-                         o i . m e n u _ i t e m _ i d ,  
-                         o . b r a n c h _ i d ,  
-                         C O A L E S C E ( S U M ( o i . q u a n t i t y ) ,   0 ) : : I N T E G E R   A S   s o l d _ t o d a y  
-                 F R O M   p u b l i c . o r d e r _ i t e m s   o i  
-                 J O I N   p u b l i c . o r d e r s   o   O N   o . i d   =   o i . o r d e r _ i d  
-                 W H E R E   o . b r a n c h _ i d   I N   ( S E L E C T   o s p . b r a n c h _ i d   F R O M   o p e n _ s e r v i c e a b l e _ p o o l   o s p )  
-                     A N D   o . c r e a t e d _ a t   > =   v _ d a r _ d a y _ s t a r t  
-                     A N D   o . c r e a t e d _ a t   <   v _ d a r _ d a y _ e n d  
-                     A N D   o . s t a t u s   < >   ' C A N C E L L E D ' : : p u b l i c . o r d e r _ s t a t u s _ e n u m  
-                     A N D   (  
-                             o . p a y m e n t _ s t a t u s   =   ' S U C C E S S ' : : p u b l i c . p a y m e n t _ s t a t u s _ e n u m  
-                             O R   o . c r e a t e d _ a t   >   ( v _ n o w   -   I N T E R V A L   ' 1 5   m i n u t e s ' )  
-                     )  
-                     A N D   o i . m e n u _ i t e m _ i d   I S   N O T   N U L L  
-                 G R O U P   B Y   o i . m e n u _ i t e m _ i d ,   o . b r a n c h _ i d  
-         ) ,  
-         e l i g i b l e _ d i s h e s   A S   (  
-                 S E L E C T   D I S T I N C T   O N   ( m i . i d )  
-                         m i . i d   A S   m e n u _ i t e m _ i d ,  
-                         m i . n a m e _ e n ,  
-                         m i . n a m e _ s w ,  
-                         m i . d e s c r i p t i o n _ e n ,  
-                         m i . d e s c r i p t i o n _ s w ,  
-                         m i . p h o t o _ u r l ,  
-                         m i . p h o t o _ c a r d _ u r l ,  
-                         C O A L E S C E ( b m i . p r i c e _ t z s ,   m i . p r i c e _ t z s ) : : I N T E G E R   A S   p r i c e _ t z s ,  
-                         o s p . r e s t a u r a n t _ i d ,  
-                         o s p . r e s t a u r a n t _ n a m e ,  
-                         o s p . b r a n c h _ i d ,  
-                         o s p . a r e a _ l a b e l ,  
-                         o s p . c u i s i n e ,  
-                         o s p . d i s t a n c e _ m ,  
-                         o s p . e t a _ m i n ,  
-                         o s p . e t a _ m a x ,  
-                         o s p . d e l i v e r y _ f e e _ f r o m _ t z s ,  
-                         o s p . r a t i n g   A S   r e s t a u r a n t _ r a t i n g ,  
-                         o s p . r e v i e w s _ c o u n t   A S   r e s t a u r a n t _ r e v i e w s _ c o u n t ,  
-                         o s p . k i t c h e n _ v e r i f i e d ,  
-                         C O A L E S C E ( d 1 4 . o r d e r s _ 1 4 d ,   0 ) : : I N T E G E R   A S   o r d e r s _ 1 4 d ,  
-                         C A S E  
-                                 W H E N   b m i . d a i l y _ l i m i t   I S   N U L L   T H E N   N U L L : : I N T E G E R  
-                                 W H E N   G R E A T E S T ( b m i . d a i l y _ l i m i t   -   C O A L E S C E ( d s t . s o l d _ t o d a y ,   0 ) ,   0 )   < =   3  
-                                         T H E N   G R E A T E S T ( b m i . d a i l y _ l i m i t   -   C O A L E S C E ( d s t . s o l d _ t o d a y ,   0 ) ,   0 ) : : I N T E G E R  
-                                 E L S E   N U L L : : I N T E G E R  
-                         E N D   A S   r e m a i n i n g _ t o d a y ,  
-                         (  
-                                 b m i . d a i l y _ l i m i t   I S   N O T   N U L L  
-                                 A N D   G R E A T E S T ( b m i . d a i l y _ l i m i t   -   C O A L E S C E ( d s t . s o l d _ t o d a y ,   0 ) ,   0 )   =   0  
-                         )   A S   i s _ s o l d _ o u t _ t o d a y ,  
-                         N U L L I F (  
-                                 G R E A T E S T (  
-                                         C O A L E S C E ( r b . p r i c e s _ c o n f i r m e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z ) ,  
-                                         C O A L E S C E ( b m i . l a s t _ p r i c e _ v e r i f i e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z ) ,  
-                                         C O A L E S C E ( m i . l a s t _ p r i c e _ v e r i f i e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z )  
-                                 ) ,  
-                                 ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z  
-                         )   A S   p r i c e _ v e r i f i e d _ a t ,  
-                         (  
-                                 N U L L I F (  
-                                         G R E A T E S T (  
-                                                 C O A L E S C E ( r b . p r i c e s _ c o n f i r m e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z ) ,  
-                                                 C O A L E S C E ( b m i . l a s t _ p r i c e _ v e r i f i e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z ) ,  
-                                                 C O A L E S C E ( m i . l a s t _ p r i c e _ v e r i f i e d _ a t ,   ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z )  
-                                         ) ,  
-                                         ' 1 9 7 0 - 0 1 - 0 1 ' : : t i m e s t a m p t z  
-                                 )   > =   ( v _ n o w   -   I N T E R V A L   ' 1 4   d a y s ' )  
-                         )   A S   i s _ p r i c e _ v e r i f i e d ,  
-                         C A S E  
-                                 W H E N   C O A L E S C E ( d r a . v e r i f i e d _ r a t i n g _ c o u n t ,   0 )   > =   3   T H E N   R O U N D ( d r a . a v e r a g e _ r a t i n g ,   1 )  
-                                 E L S E   o s p . r a t i n g  
-                         E N D   A S   d i s h _ r a t i n g ,  
-                         (  
-                                 ( L E A S T ( 4 0 . 0 ,   L N ( 1 . 0   +   C O A L E S C E ( d 1 4 . o r d e r s _ 1 4 d ,   0 ) : : N U M E R I C )   *   1 4 . 0 ) )  
-                                 +   (  
-                                         C A S E  
-                                                 W H E N   C O A L E S C E ( d r a . v e r i f i e d _ r a t i n g _ c o u n t ,   0 )   > =   3   T H E N   ( d r a . a v e r a g e _ r a t i n g   /   5 . 0 )   *   2 5 . 0  
-                                                 W H E N   o s p . r a t i n g   I S   N O T   N U L L   T H E N   ( o s p . r a t i n g   /   5 . 0 )   *   2 2 . 0  
-                                                 E L S E   1 4 . 0  
-                                         E N D  
-                                 )  
-                                 +   ( 3 5 . 0   /   ( 1 . 0   +   C O A L E S C E ( o s p . d i s t a n c e _ m ,   4 0 0 0 ) : : N U M E R I C   /   2 5 0 0 . 0 ) )  
-                         ) : : N U M E R I C   A S   d i s h _ s c o r e  
-                 F R O M   o p e n _ s e r v i c e a b l e _ p o o l   o s p  
-                 J O I N   p u b l i c . r e s t a u r a n t _ b r a n c h e s   r b   O N   r b . i d   =   o s p . b r a n c h _ i d  
-                 J O I N   p u b l i c . m e n u _ i t e m s   m i   O N   m i . r e s t a u r a n t _ i d   =   o s p . r e s t a u r a n t _ i d  
-                 L E F T   J O I N   p u b l i c . b r a n c h _ m e n u _ i t e m s   b m i  
-                               O N   b m i . b r a n c h _ i d   =   o s p . b r a n c h _ i d  
-                             A N D   b m i . m e n u _ i t e m _ i d   =   m i . i d  
-                 L E F T   J O I N   d i s h _ o r d e r s _ 1 4 d   d 1 4  
-                               O N   d 1 4 . m e n u _ i t e m _ i d   =   m i . i d  
-                             A N D   d 1 4 . b r a n c h _ i d   =   o s p . b r a n c h _ i d  
-                 L E F T   J O I N   d i s h _ s o l d _ t o d a y   d s t  
-                               O N   d s t . m e n u _ i t e m _ i d   =   m i . i d  
-                             A N D   d s t . b r a n c h _ i d   =   o s p . b r a n c h _ i d  
-                 L E F T   J O I N   p u b l i c . d i s h _ r a t i n g _ a g g r e g a t e s   d r a  
-                               O N   d r a . m e n u _ i t e m _ i d   =   m i . i d  
-                 W H E R E   m i . i s _ a v a i l a b l e   =   T R U E  
-                     A N D   m i . i s _ a r c h i v e d   =   F A L S E  
-                     A N D   C O A L E S C E ( m i . s t o c k _ s t a t u s : : T E X T ,   ' I N _ S T O C K ' )   < >   ' O U T _ O F _ S T O C K '  
-                     A N D   ( m i . u n a v a i l a b l e _ u n t i l   I S   N U L L   O R   m i . u n a v a i l a b l e _ u n t i l   < =   v _ n o w )  
-                     A N D   C O A L E S C E ( b m i . i s _ a v a i l a b l e ,   T R U E )   =   T R U E  
-                     A N D   C O A L E S C E ( b m i . s t o c k _ s t a t u s ,   ' I N _ S T O C K ' )   < >   ' O U T _ O F _ S T O C K '  
-                     A N D   C O A L E S C E ( b m i . o p e r a t i o n a l _ s t a t u s : : T E X T ,   ' I N _ S T O C K ' )   < >   ' O U T _ O F _ S T O C K '  
-                     A N D   ( b m i . u n a v a i l a b l e _ u n t i l   I S   N U L L   O R   b m i . u n a v a i l a b l e _ u n t i l   < =   v _ n o w )  
-                     A N D   ( b m i . d a i l y _ l i m i t   I S   N U L L   O R   G R E A T E S T ( b m i . d a i l y _ l i m i t   -   C O A L E S C E ( d s t . s o l d _ t o d a y ,   0 ) ,   0 )   >   0 )  
-                     A N D   C O A L E S C E ( b m i . p r i c e _ t z s ,   m i . p r i c e _ t z s )   >   0  
-                 O R D E R   B Y   m i . i d ,   C O A L E S C E ( o s p . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C  
-         ) ,  
-         c a p p e d _ p e r _ r e s t a u r a n t   A S   (  
-                 S E L E C T  
-                         e d . * ,  
-                         R O W _ N U M B E R ( )   O V E R   (  
-                                 P A R T I T I O N   B Y   e d . r e s t a u r a n t _ i d  
-                                 O R D E R   B Y   e d . d i s h _ s c o r e   D E S C ,   e d . o r d e r s _ 1 4 d   D E S C ,   e d . m e n u _ i t e m _ i d   A S C  
-                         )   A S   p e r _ r e s t _ r a n k  
-                 F R O M   e l i g i b l e _ d i s h e s   e d  
-         ) ,  
-         t o p _ d i s h e s   A S   (  
-                 S E L E C T   *  
-                 F R O M   c a p p e d _ p e r _ r e s t a u r a n t  
-                 W H E R E   p e r _ r e s t _ r a n k   < =   2  
-                 O R D E R   B Y   d i s h _ s c o r e   D E S C ,   o r d e r s _ 1 4 d   D E S C ,   C O A L E S C E ( d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C ,   m e n u _ i t e m _ i d   A S C  
-                 L I M I T   1 0  
-         )  
-         S E L E C T  
-                 C O A L E S C E (  
-                         ( S E L E C T   j s o n b _ a g g ( r o w _ t o _ j s o n ( f p ) : : j s o n b   O R D E R   B Y   f p . r a n k _ p o s i t i o n )  
-                           F R O M   f e e d _ p a g e   f p  
-                           W H E R E   f p . r e s u l t _ g r o u p   =   ' P R I M A R Y ' ) ,  
-                         ' [ ] ' : : j s o n b  
-                 ) ,  
-                 C O A L E S C E (  
-                         ( S E L E C T   j s o n b _ a g g ( r o w _ t o _ j s o n ( f p ) : : j s o n b   O R D E R   B Y   f p . r a n k _ p o s i t i o n )  
-                           F R O M   f e e d _ p a g e   f p  
-                           W H E R E   f p . r e s u l t _ g r o u p   =   ' F A R T H E R _ A W A Y ' ) ,  
-                         ' [ ] ' : : j s o n b  
-                 ) ,  
-                 C O A L E S C E (  
-                         ( S E L E C T   j s o n b _ a g g ( r o w _ t o _ j s o n ( n t ) : : j s o n b   O R D E R   B Y   C O A L E S C E ( n t . d i s t a n c e _ m ,   9 9 9 9 9 9 9 9 9 )   A S C ,   n t . b r a n c h _ i d   A S C )  
-                           F R O M   n e w _ t o p 8   n t ) ,  
-                         ' [ ] ' : : j s o n b  
-                 ) ,  
-                 C O A L E S C E (  
-                         ( S E L E C T   j s o n b _ a g g (  
-                                 j s o n b _ b u i l d _ o b j e c t (  
-                                         ' m e n u _ i t e m _ i d ' ,   t d . m e n u _ i t e m _ i d ,  
-                                         ' n a m e _ e n ' ,   t d . n a m e _ e n ,  
-                                         ' n a m e _ s w ' ,   t d . n a m e _ s w ,  
-                                         ' d e s c r i p t i o n _ e n ' ,   t d . d e s c r i p t i o n _ e n ,  
-                                         ' d e s c r i p t i o n _ s w ' ,   t d . d e s c r i p t i o n _ s w ,  
-                                         ' p h o t o _ u r l ' ,   t d . p h o t o _ u r l ,  
-                                         ' p h o t o _ c a r d _ u r l ' ,   t d . p h o t o _ c a r d _ u r l ,  
-                                         ' p r i c e _ t z s ' ,   t d . p r i c e _ t z s ,  
-                                         ' r e s t a u r a n t _ i d ' ,   t d . r e s t a u r a n t _ i d ,  
-                                         ' r e s t a u r a n t _ n a m e ' ,   t d . r e s t a u r a n t _ n a m e ,  
-                                         ' b r a n c h _ i d ' ,   t d . b r a n c h _ i d ,  
-                                         ' a r e a _ l a b e l ' ,   t d . a r e a _ l a b e l ,  
-                                         ' c u i s i n e ' ,   t d . c u i s i n e ,  
-                                         ' d i s t a n c e _ m ' ,   t d . d i s t a n c e _ m ,  
-                                         ' e t a _ m i n ' ,   t d . e t a _ m i n ,  
-                                         ' e t a _ m a x ' ,   t d . e t a _ m a x ,  
-                                         ' d e l i v e r y _ f e e _ f r o m _ t z s ' ,   t d . d e l i v e r y _ f e e _ f r o m _ t z s ,  
-                                         ' r a t i n g ' ,   t d . d i s h _ r a t i n g ,  
-                                         ' r e s t a u r a n t _ r a t i n g ' ,   t d . r e s t a u r a n t _ r a t i n g ,  
-                                         ' r e s t a u r a n t _ r e v i e w s _ c o u n t ' ,   t d . r e s t a u r a n t _ r e v i e w s _ c o u n t ,  
-                                         ' k i t c h e n _ v e r i f i e d ' ,   t d . k i t c h e n _ v e r i f i e d ,  
-                                         ' o r d e r s _ 1 4 d ' ,   t d . o r d e r s _ 1 4 d ,  
-                                         ' r e m a i n i n g _ t o d a y ' ,   t d . r e m a i n i n g _ t o d a y ,  
-                                         ' i s _ s o l d _ o u t _ t o d a y ' ,   t d . i s _ s o l d _ o u t _ t o d a y ,  
-                                         ' p r i c e _ v e r i f i e d _ a t ' ,   t d . p r i c e _ v e r i f i e d _ a t ,  
-                                         ' i s _ p r i c e _ v e r i f i e d ' ,   t d . i s _ p r i c e _ v e r i f i e d  
-                                 )  
-                                 O R D E R   B Y   t d . d i s h _ s c o r e   D E S C ,   t d . o r d e r s _ 1 4 d   D E S C ,   t d . m e n u _ i t e m _ i d   A S C  
-                           )   F R O M   t o p _ d i s h e s   t d ) ,  
-                         ' [ ] ' : : j s o n b  
-                 ) ,  
-                 C A S E  
-                         W H E N   ( S E L E C T   C O U N T ( * )   F R O M   f e e d _ p o o l )   >   2 0   T H E N   ' 2 0 '  
-                         E L S E   N U L L  
-                 E N D  
-         I N T O   v _ r e s t a u r a n t s ,   v _ f a r t h e r _ a w a y ,   v _ n e w _ n e a r _ y o u ,   v _ p o p u l a r _ d i s h e s ,   v _ n e x t _ c u r s o r ;  
-  
-         R E T U R N   j s o n b _ b u i l d _ o b j e c t (  
-                 ' s e r v i c e ' ,   v _ s e r v i c e ,  
-                 ' n e w _ n e a r _ y o u ' ,   v _ n e w _ n e a r _ y o u ,  
-                 ' p o p u l a r _ d i s h e s ' ,   v _ p o p u l a r _ d i s h e s ,  
-                 ' r e s t a u r a n t s ' ,   v _ r e s t a u r a n t s ,  
-                 ' f a r t h e r _ a w a y ' ,   v _ f a r t h e r _ a w a y ,  
-                 ' n e x t _ c u r s o r ' ,   v _ n e x t _ c u r s o r ,  
-                 ' g e n e r a t e d _ a t ' ,   v _ n o w  
-         ) ;  
- E N D ;  
- $ $ ;  
- 
 CREATE OR REPLACE FUNCTION public.get_discovery_feed(
     p_lat     DOUBLE PRECISION DEFAULT NULL,
     p_lng     DOUBLE PRECISION DEFAULT NULL,
@@ -1770,10 +869,13 @@ END;
 $$;
 
 
+DROP FUNCTION IF EXISTS public.get_home_feed(DOUBLE PRECISION, DOUBLE PRECISION, TEXT);
+
 CREATE OR REPLACE FUNCTION public.get_home_feed(
     p_lat     DOUBLE PRECISION DEFAULT NULL,
     p_lng     DOUBLE PRECISION DEFAULT NULL,
-    p_service TEXT DEFAULT 'DELIVERY'
+    p_service TEXT DEFAULT 'DELIVERY',
+    p_now     TIMESTAMPTZ DEFAULT NULL
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -1796,7 +898,7 @@ DECLARE
     v_popular_dishes JSONB := '[]'::jsonb;
     v_next_cursor TEXT := NULL;
     v_viewer_id UUID := auth.uid();
-    v_local_clock TIME := (v_now AT TIME ZONE 'Africa/Dar_es_Salaam')::TIME;
+    v_local_clock TIME := (COALESCE(p_now, clock_timestamp()) AT TIME ZONE 'Africa/Dar_es_Salaam')::TIME;
     v_promotions_enabled BOOLEAN := TRUE;
     v_order_again JSONB := '[]'::jsonb;
     v_right_now_dishes JSONB := '[]'::jsonb;

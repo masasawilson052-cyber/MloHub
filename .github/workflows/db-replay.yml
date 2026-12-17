@@ -56,6 +56,9 @@ jobs:
             docker load -i /tmp/supabase-docker-cache.tar || true
           fi
 
+      - name: Check SQL migration & test encoding
+        run: node scripts/check-migration-encoding.mjs
+
       - name: Start local Supabase & replay all migrations from zero
         run: |
           supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime,storage-api
