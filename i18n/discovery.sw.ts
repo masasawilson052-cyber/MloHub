@@ -182,4 +182,8 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   inviteStatusQualified: 'Oda imekamilika (inathibitishwa saa 48)',
   inviteStatusRewarded: 'Zawadi imetolewa',
   inviteStatusRejected: 'Haikufuzu',
+  // P7-5 Kadi ya Stempu za Uaminifu
+  loyaltyStampProgress: 'Stempu {count} kati ya {target}',
+  loyaltyStampRewardHint: 'Kamilisha oda {target} upate punguzo la {pct}% kwenye oda yako ijayo.',
+  loyaltyStampRewardReady: 'Zawadi imefunguliwa! Punguzo la {pct}% litatumika moja kwa moja.',
 };

@@ -19,6 +19,7 @@ import { RestaurantErrorView } from '../../components/restaurant-page/Restaurant
 import { CategoryTabBar } from '../../components/restaurant-page/CategoryTabBar';
 import { RestaurantHeroCard } from '../../components/restaurant-page/RestaurantHeroCard';
 import { RestaurantInfoCard } from '../../components/restaurant-page/RestaurantInfoCard';
+import { RestaurantStampBanner } from '../../components/customer/RestaurantStampBanner';
 import { RestaurantMenuList } from '../../components/restaurant-page/RestaurantMenuList';
 import {
   RestaurantBottomCartBar,
@@ -292,6 +293,7 @@ export default function RestaurantDetailScreen() {
               onOpenReserve={page.reservationsEnabled ? () => setIsReserveModalOpen(true) : undefined}
             />
             <RestaurantInfoCard page={page} />
+            <RestaurantStampBanner restaurantId={page.restaurant.id} />
           </View>
 
           <View style={styles.stickyTabsWrap}>

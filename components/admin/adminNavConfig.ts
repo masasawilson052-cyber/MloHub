@@ -17,6 +17,7 @@ export type AdminTabId =
   | 'SETTLEMENTS'
   | 'ANALYTICS'
   | 'REFERRALS'
+  | 'OFFER_REPORT'
   | 'NOTIFICATIONS'
   | 'USERS'
   | 'ADMIN_USERS'
@@ -78,6 +79,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     items: [
       { id: 'ANALYTICS', labelEn: 'Search & Demand', labelSw: 'Takwimu za Utafutaji', icon: 'trending-up-outline', requiredPermission: 'ops.view' },
       { id: 'REFERRALS', labelEn: 'Referrals', labelSw: 'Rufaa za Wateja', icon: 'gift-outline', requiredPermission: 'support.view' },
+      { id: 'OFFER_REPORT', labelEn: 'Offer Report', labelSw: 'Ripoti ya Ofa', icon: 'pricetags-outline', requiredPermission: 'promotions.manage' },
       { id: 'NOTIFICATIONS', labelEn: 'Announcements', labelSw: 'Matangazo ya Jukwaa', icon: 'megaphone-outline', requiredPermission: 'ops.act' },
     ],
   },

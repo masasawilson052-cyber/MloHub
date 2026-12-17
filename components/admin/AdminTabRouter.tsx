@@ -23,6 +23,7 @@ import {
   ModerationQueueScreen,
   TrustSignalsScreen,
   AdminReferralsPanel,
+  AdminOfferReportPanel,
 } from './index';
 import { AdminPromotionsPanel } from './AdminPromotionsPanel';
 import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
@@ -177,6 +178,8 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
       return <PlatformAnalytics language={language} />;
     case 'REFERRALS':
       return <AdminReferralsPanel hasPermission={hasPermission} />;
+    case 'OFFER_REPORT':
+      return <AdminOfferReportPanel />;
     case 'HEALTH':
       return <SystemHealth language={language} />;
     case 'SETTINGS':

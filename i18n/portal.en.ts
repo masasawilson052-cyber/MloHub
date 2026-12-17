@@ -166,6 +166,15 @@ export const portalEn = {
   portalOffersMetricCostPerCust: 'Cost per new customer',
   portalOffersMetricRoi: 'Sales per TZS off',
   portalOffersEmpty: 'No offers yet. Pick a template above to launch your first offer.',
+  // P7-5 Loyalty Stamp Card
+  portalStampCardTitle: 'Loyalty Stamp Card',
+  portalStampCardSubtitle: 'Reward regulars with a percentage off every Nth completed paid order (1 stamp per day, 90-day expiry).',
+  portalStampTargetLabel: 'Orders needed (3–10)',
+  portalStampDiscountLabel: 'Discount % (1–50)',
+  portalStampHoldersLabel: 'Active card holders',
+  portalStampRedeemedLabel: 'Rewards redeemed',
+  portalStampSaveBtn: 'Save Stamp Card',
+  portalStampSavedToast: 'Loyalty stamp card saved.',
 } as const;
 
 export type PortalTranslationKey = keyof typeof portalEn;

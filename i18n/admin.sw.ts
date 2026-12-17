@@ -145,4 +145,17 @@ export const ADMIN_SW: AdminTranslations = {
   adminReferralsFilterAll: 'Zote',
   adminReferralsEmpty: 'Hakuna rufaa zinazolingana na kichujio hiki.',
   adminReferralsReasonLabel: 'Sababu ya kukataliwa',
+  // P7-5 Ripoti ya Ofa
+  adminOfferReportTitle: 'Ripoti ya Utendaji wa Ofa',
+  adminOfferReportSubtitle: 'Muhtasari wa kila wiki kwa ofa, mfadhili, mapato, na oda zisizo na ofa kwenye migahawa hiyo hiyo.',
+  adminOfferReportPausedBanner: 'Ofa zinazofadhiliwa na jukwaa zimesitishwa kutokana na hitilafu ya uhakiki.',
+  adminOfferReportPlatSpendToday: 'Matumizi ya Jukwaa Leo',
+  adminOfferReportDailyCap: 'Kikomo cha Siku',
+  adminOfferReportEmpty: 'Hakuna matumizi ya ofa yaliyorekodiwa katika kipindi hiki.',
+  adminOfferReportOrders: 'Oda',
+  adminOfferReportNew: 'Wapya',
+  adminOfferReportReturning: 'Wanaorudi',
+  adminOfferReportRestFunded: 'Mgahawa',
+  adminOfferReportPlatFunded: 'Jukwaa',
+  adminOfferReportWithoutOffer: 'Oda bila ofa (migahawa hiyo hiyo)',
 };

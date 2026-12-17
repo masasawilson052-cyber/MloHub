@@ -180,6 +180,10 @@ export const DISCOVERY_EN = {
   inviteStatusQualified: 'Order completed (verifying 48h)',
   inviteStatusRewarded: 'Rewarded',
   inviteStatusRejected: 'Not eligible',
+  // P7-5 Loyalty Stamp Card
+  loyaltyStampProgress: '{count} of {target} stamps',
+  loyaltyStampRewardHint: 'Complete {target} orders to save {pct}% on your next order.',
+  loyaltyStampRewardReady: 'Reward unlocked! {pct}% off applies automatically at checkout.',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;
