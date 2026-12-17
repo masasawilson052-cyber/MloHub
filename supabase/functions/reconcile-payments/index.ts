@@ -303,8 +303,11 @@ Deno.serve(async (req: Request) => {
 
 // ─── Per-payment reconciliation logic ─────────────────────────────────────────
 
+// deno-lint-ignore no-explicit-any
+type AdminClient = ReturnType<typeof createClient<any>>;
+
 async function reconcilePayment(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: AdminClient,
   payment: StalePayment,
   orphanThreshold: string
 ): Promise<ReconcileResult> {
@@ -343,7 +346,7 @@ async function reconcilePayment(
 
     if (gatewayStatus === 'PAID' || gatewayStatus === 'COMPLETED' || gatewayStatus === 'SUCCESS') {
       // Validate amount match (allow ±1 TZS rounding tolerance)
-      const gatewayAmount = Number(statusResponse.amount || 0);
+      const gatewayAmount = Number((statusResponse as { amount?: number }).amount ?? 0);
       if (gatewayAmount > 0 && Math.abs(gatewayAmount - payment.amount_tzs) > 1) {
         console.error(`[reconcile-payments] Amount mismatch for ${payment.id}: expected ${payment.amount_tzs}, got ${gatewayAmount}`);
         await adminClient

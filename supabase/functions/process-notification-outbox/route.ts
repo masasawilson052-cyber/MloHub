@@ -15,7 +15,7 @@ export function buildTargetUrl(urlTemplate: string, payload: Record<string, unkn
 }
 
 export async function getRouteFromSql(
-  admin: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> },
+  admin: { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> },
   cache: Map<string, NotificationRoute>,
   eventType: string,
 ): Promise<NotificationRoute> {

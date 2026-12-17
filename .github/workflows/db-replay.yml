@@ -11,12 +11,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  db-replay:
-    name: Clean DB Replay, SQL Tests & App Checks
+  sql:
+    name: SQL Replay & Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     env:
-      # Local default keys only — zero production or staging secrets
       EXPO_PUBLIC_APP_ENV: local
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
@@ -28,11 +27,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
@@ -100,104 +99,37 @@ jobs:
             END \$\$;
           "
 
-      - name: Run SQL test p0_1_safety.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p0_1_safety.sql
+      - name: Run all SQL tests automatically
+        run: bash scripts/run-sql-tests.sh
 
-      - name: Run SQL test p0_2_cron.sql
-        run: |
-          DB_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/p0_2_cron.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "
-            DO \$\$
-            DECLARE r RECORD;
-            BEGIN
-              IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'cron') THEN
-                FOR r IN SELECT jobid FROM cron.job LOOP
-                  PERFORM cron.unschedule(r.jobid);
-                END LOOP;
-              END IF;
-            END \$\$;
-          "
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup || true
 
-      - name: Run SQL test p40_core_rpc_guards.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p40_core_rpc_guards.sql
+  app:
+    name: App Typecheck, Lint & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Run SQL test p41_restaurant_balance_settlement_v2.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p41_restaurant_balance_settlement_v2.sql
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
 
-      - name: Run SQL test p42_cash_on_delivery.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p42_cash_on_delivery.sql
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
 
-      - name: Run SQL test p43_receipts_and_payment_ux.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p43_receipts_and_payment_ux.sql
+      - name: Typecheck
+        run: npm run typecheck
 
-      - name: Run SQL test p44_manual_payouts_and_reconciliation.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p44_manual_payouts_and_reconciliation.sql
-
-      - name: Run SQL test p45_invoicing_tax_accounting.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p45_invoicing_tax_accounting.sql
-
-      - name: Check SECURITY DEFINER guards (no current_user test)
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f scripts/check-definer-guards.sql
-
-      - name: Run SQL test p50_money_controls_and_support.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p50_money_controls_and_support.sql
-
-      - name: Verify P5-1 guard-only RPC diffs
-        run: node scripts/verify-guard-only-diff.mjs
-
-      - name: Run SQL test p51_admin_rbac_staff.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p51_admin_rbac_staff.sql
-
-      - name: Run SQL test p52_support_inbox.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p52_support_inbox.sql
-
-      - name: Run SQL test p53_operations_zones.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p53_operations_zones.sql
-
-      - name: Run SQL test p54_360_moderation_trust.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p54_360_moderation_trust.sql
-
-      - name: Run SQL test p55_scale_audit_staff_alerts.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p55_scale_audit_staff_alerts.sql
-
-      - name: Run SQL test p60_notifications_worker.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p60_notifications_worker.sql
-
-      - name: Run SQL test p61_device_registration_and_signout.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p61_device_registration_and_signout.sql
-
-      - name: Run SQL test p62_preferences_quiet_hours_consent.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p62_preferences_quiet_hours_consent.sql
-
-      - name: Run SQL test p63_server_time.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p63_server_time.sql
-
-      - name: Run SQL test p64_recipient_resolution.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p64_recipient_resolution.sql
-
-      - name: Run SQL test p65_reservations_table_fk.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p65_reservations_table_fk.sql
-
-      - name: Run SQL test p66_notif_health_and_retention.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p66_notif_health_and_retention.sql
-
-      - name: Run SQL test p70_order_cleanup_dead_code.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p70_order_cleanup_dead_code.sql
-
-      - name: Run SQL test p71_promotions_pricing_ledger.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p71_promotions_pricing_ledger.sql
-
-      - name: Run SQL test p72_restaurant_offers_campaigns.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p72_restaurant_offers_campaigns.sql
-
-      - name: Run SQL test p73_offers_and_smart_rails.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p73_offers_and_smart_rails.sql
-
-      - name: Run SQL test p74_referrals.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p74_referrals.sql
-      - name: Run SQL test p75_loyalty_reporting_guardrails.sql
-        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/p75_loyalty_reporting_guardrails.sql
+      - name: Lint (whole app + design + contracts)
+        run: npm run lint
 
       - name: Run unit & contract test suite
         env:
@@ -205,9 +137,54 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ''
         run: npm test
 
-      - name: Run lint & typecheck
-        run: npm run lint
+  web-build:
+    name: Web Build & Bundle Scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_APP_ENV: staging
+      EXPO_PUBLIC_SUPABASE_URL: https://kjyclojgzeepxksjyzuq.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: staging-placeholder-anon-key
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Stop local Supabase
-        if: always()
-        run: supabase stop --no-backup || true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Export web bundle
+        run: npx expo export --platform web --clear --output-dir dist-staging
+
+      - name: Ensure static route aliases & scan bundle
+        run: |
+          node scripts/ensure-static-route-aliases.cjs dist-staging
+          node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje
+
+  edge:
+    name: Edge Functions Check & Deno Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check all Edge Functions
+        run: |
+          for f in supabase/functions/*/index.ts; do
+            echo "Checking $f"
+            deno check --config supabase/functions/deno.json "$f"
+          done
+
+      - name: Run Edge shared unit tests
+        run: deno test supabase/functions/_shared

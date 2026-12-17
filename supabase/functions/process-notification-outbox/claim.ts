@@ -1,5 +1,5 @@
 export async function claimOutboxBatch(
-  admin: { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> },
+  admin: { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> },
   workerId: string,
   requestedBatchSize?: number,
 ) {
