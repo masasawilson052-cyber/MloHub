@@ -228,6 +228,20 @@ BEGIN
         );
         RESET ROLE;
 
+        -- Idempotent replay of order 1 must return the same order and must NOT spend budget again
+        SET LOCAL ROLE authenticated;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_1, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+        PERFORM public.create_order_secure(
+            p_branch_id => v_branch,
+            p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item, 'quantity', 1)),
+            p_fulfillment_type => 'Takeaway',
+            p_idempotency_key => 'p76_g2_ord1',
+            p_payment_method => 'M_PESA'::public.payment_method_enum,
+            p_promotion_code => 'P76BUDGET',
+            p_expected_total_tzs => v_exp_total
+        );
+        RESET ROLE;
+
         SELECT spent_tzs INTO v_spent FROM public.promotions WHERE code = 'P76BUDGET';
         IF (v_ord->>'discount_tzs')::INTEGER <> 0 OR v_spent <> 2000 THEN
             RAISE EXCEPTION 'Expected full price (disc=0) and spent_tzs=2000, got ord=%, spent=%', v_ord, v_spent;
