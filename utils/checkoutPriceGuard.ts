@@ -33,6 +33,14 @@ export function resolvePreviewDiscountTitle(
   return preview.promotionTitleEn || preview.promotionTitleSw || null;
 }
 
+export function normalizePreviewPaymentMethod(method?: string | null): string | null {
+  if (!method) return null;
+  const trimmed = method.trim().toUpperCase();
+  if (!trimmed) return null;
+  if (trimmed === 'MPESA') return 'M_PESA';
+  return trimmed;
+}
+
 export function buildPreviewOrderPricingParams(args: {
   branchId: string;
   items: { dishId: string; quantity: number; selectedModifiers?: any; rpcModifiersPayload?: any }[];
@@ -52,7 +60,7 @@ export function buildPreviewOrderPricingParams(args: {
     fulfillmentType: args.fulfillment,
     deliveryQuoteId: args.fulfillment === 'Delivery' ? (args.deliveryQuoteId ?? null) : null,
     deliveryZoneId: args.fulfillment === 'Delivery' ? (args.deliveryZoneId ?? null) : null,
-    paymentMethod: args.paymentMethod ?? null,
+    paymentMethod: normalizePreviewPaymentMethod(args.paymentMethod),
     promotionCode: args.appliedPromoCode?.trim() || null,
   };
 }

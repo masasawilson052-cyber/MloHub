@@ -243,6 +243,7 @@ export async function runP76CheckoutPriceGuardTests(): Promise<SuiteResult> {
     assert.equal(takeawayParams.fulfillmentType, 'Takeaway');
     assert.equal(takeawayParams.deliveryQuoteId, null);
     assert.equal(takeawayParams.deliveryZoneId, null);
+    assert.equal(takeawayParams.paymentMethod, 'M_PESA');
   });
 
   return h.summary();
