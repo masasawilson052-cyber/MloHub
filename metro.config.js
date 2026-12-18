@@ -6,11 +6,22 @@ const config = getSentryExpoConfig(__dirname);
 const appEnv = (process.env.EXPO_PUBLIC_APP_ENV || '').trim().toLowerCase();
 const isIsolatedBuild = appEnv === 'production' || appEnv === 'staging';
 
-if (isIsolatedBuild) {
-  const originalResolveRequest = config.resolver.resolveRequest;
+const baseResolveRequest = config.resolver.resolveRequest;
+const iconShimPath = path.resolve(__dirname, 'lib/icons/expoVectorIconsShim.js');
 
-  config.resolver.resolveRequest = (context, moduleName, platform) => {
-    const normalized = String(moduleName || '').replace(/\\/g, '/');
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const normalized = String(moduleName || '').replace(/\\/g, '/');
+  if (
+    normalized === '@expo/vector-icons' &&
+    context.originModulePath !== iconShimPath
+  ) {
+    return {
+      type: 'sourceFile',
+      filePath: iconShimPath,
+    };
+  }
+
+  if (isIsolatedBuild) {
 
     if (
       normalized.endsWith('/auth/demoFallbacks') ||
@@ -108,11 +119,15 @@ if (isIsolatedBuild) {
       };
     }
 
-    if (originalResolveRequest) {
-      return originalResolveRequest(context, moduleName, platform);
+    if (baseResolveRequest) {
+      return baseResolveRequest(context, moduleName, platform);
     }
     return context.resolveRequest(context, moduleName, platform);
-  };
-}
+  }
+  if (baseResolveRequest) {
+    return baseResolveRequest(context, moduleName, platform);
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 module.exports = config;

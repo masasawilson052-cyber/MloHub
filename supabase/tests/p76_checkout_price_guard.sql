@@ -73,7 +73,7 @@ BEGIN
             cash_enabled, opening_hours, portal_heartbeat_at
         ) VALUES (
             v_branch, v_rest, 'P76 Main', 'Sinza', 'Sinza', 'Kinondoni', '+255712760020', -6.7790, 39.2250,
-            TRUE, 'OPEN', TRUE, TRUE, TRUE, TRUE, '{"mon_fri":"00:00-23:59","sat_sun":"00:00-23:59"}'::jsonb, now()
+            TRUE, 'OPEN', TRUE, TRUE, TRUE, TRUE, '{"mon_fri":"00:00-24:00","sat_sun":"00:00-24:00"}'::jsonb, now()
         ) ON CONFLICT (id) DO UPDATE SET cash_enabled = TRUE;
 
         INSERT INTO public.restaurant_members (restaurant_id, user_id, role, is_active, permissions)

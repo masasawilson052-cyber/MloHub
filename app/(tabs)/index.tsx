@@ -239,18 +239,6 @@ export default function HomeScreen() {
             </View>
           ) : null}
 
-          <PlatformBanner />
-          <PwaInstallBanner mode="customer" />
-
-          {activeShowingCached && cachedLabel ? (
-            <Banner
-              variant="warning"
-              title={t('discoveryOfflineCachedBanner')}
-              message={cachedLabel}
-              style={styles.cachedBanner}
-            />
-          ) : null}
-
           <HomeSearchAndModeBar
             service={service}
             onChangeService={setService}
@@ -268,9 +256,19 @@ export default function HomeScreen() {
           />
 
           <CategoryGrid onSelectCategory={(cat) => navigateToExplore({ category: cat.id })} />
+          <PlatformBanner />
+          <PwaInstallBanner mode="customer" />
           <ActiveOrderBanner />
 
-          {!homeFeed.isLoading && newNearYou.length > 0 ? <NewNearYouRow restaurants={newNearYou} /> : null}
+          {activeShowingCached && cachedLabel ? (
+            <Banner
+              variant="warning"
+              title={t('discoveryOfflineCachedBanner')}
+              message={cachedLabel}
+              style={styles.cachedBanner}
+            />
+          ) : null}
+
           <HomeSmartRails data={homeFeed.data} isLoading={homeFeed.isLoading} />
 
           <PopularNearYouRow
@@ -279,6 +277,7 @@ export default function HomeScreen() {
             onSeeAll={() => navigateToExplore()}
             onSelectDish={(dish) => router.push(`/restaurant/${dish.restaurantId}` as any)}
           />
+          {!homeFeed.isLoading && newNearYou.length > 0 ? <NewNearYouRow restaurants={newNearYou} /> : null}
 
           <SectionHeader
             title={t('discoveryRestaurantsTitle')}
