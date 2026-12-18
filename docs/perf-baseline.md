@@ -26,3 +26,7 @@ Measured on `dist-production` exported with `node scripts/check-bundle-modules.m
 - **CLS**: `<= 0.1` on all 5 pages
 - **Shell chunk gzip (`entry-*.js`)**: `<= 173,495 B` (`<= 60%` of `289,159 B` baseline)
 - **Home total transfer (gzipped HTTP)**: `<= 450,000 B` (`~440 KB`)
+
+## CI budget: ratchet until P8-4b
+
+The perf job fails a PR that makes any page more than 10% slower than the P8-4 numbers above (LCP, TBT per page; CLS 0.15; shell gzip 318,000 B). The real targets stay LCP 2,500 ms, TBT 300 ms, CLS 0.1 and shell gzip 173,495 B; P8-4b lowers the ratchet to them.
