@@ -35,9 +35,9 @@ BEGIN
         roles = EXCLUDED.roles,
         status = 'ACTIVE';
 
-    INSERT INTO public.restaurants (id, owner_id, name, slug, cuisine, neighborhood, address, region_city, is_open, is_published, is_active, is_verified, verification_status, cash_approved_by_admin, settlement_engine_version)
-    VALUES (v_rest, v_owner, 'E2E Kitchen', 'e2e-kitchen', 'Tanzanian', 'Mikocheni', 'Plot 85', 'Dar es Salaam', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', TRUE, 'V2')
-    ON CONFLICT (id) DO UPDATE SET is_open = TRUE, is_published = TRUE, cash_approved_by_admin = TRUE, settlement_engine_version = 'V2';
+    INSERT INTO public.restaurants (id, owner_id, name, slug, cuisine, neighborhood, address, region_city, is_open, is_published, is_active, is_verified, verification_status, cash_approved_by_admin)
+    VALUES (v_rest, v_owner, 'E2E Kitchen', 'e2e-kitchen', 'Tanzanian', 'Mikocheni', 'Plot 85', 'Dar es Salaam', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', TRUE)
+    ON CONFLICT (id) DO UPDATE SET is_open = TRUE, is_published = TRUE, cash_approved_by_admin = TRUE;
 
     INSERT INTO public.restaurant_branches (
         id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
@@ -52,37 +52,46 @@ BEGIN
     VALUES (v_rest, v_owner, 'OWNER', 'ACTIVE', TRUE)
     ON CONFLICT DO NOTHING;
 
-    INSERT INTO public.menu_items (id, restaurant_id, name, name_en, name_sw, price_tzs, is_available)
+    INSERT INTO public.menu_items (id, restaurant_id, name_en, name_sw, price_tzs, is_available, is_archived)
     VALUES
-        ('item_e2e_1', v_rest, 'Chicken Pilau', 'Chicken Pilau', 'Pilau ya Kuku', 10000, TRUE),
-        ('item_e2e_2', v_rest, 'Mango Juice', 'Mango Juice', 'Juisi ya Embe', 5000, TRUE)
-    ON CONFLICT (id) DO UPDATE SET price_tzs = EXCLUDED.price_tzs, is_available = TRUE;
+        ('item_e2e_1', v_rest, 'Chicken Pilau', 'Pilau ya Kuku', 10000, TRUE, FALSE),
+        ('item_e2e_2', v_rest, 'Mango Juice', 'Juisi ya Embe', 5000, TRUE, FALSE)
+    ON CONFLICT (id) DO UPDATE SET price_tzs = EXCLUDED.price_tzs, is_available = TRUE, is_archived = FALSE;
 
-    INSERT INTO public.menu_modifier_groups (id, menu_item_id, name, name_en, name_sw, min_select, max_select, is_required, sort_order)
-    VALUES ('11111111-e2e1-e2e1-8500-000000000001', 'item_e2e_1', 'Spice Level', 'Spice Level', 'Pilipili', 0, 1, FALSE, 1)
+    INSERT INTO public.menu_modifier_groups (id, menu_item_id, name, min_selections, max_selections, is_required, sort_order)
+    VALUES ('11111111-e2e1-e2e1-8500-000000000001', 'item_e2e_1', 'Spice Level', 0, 1, FALSE, 1)
     ON CONFLICT (id) DO NOTHING;
 
-    INSERT INTO public.menu_modifier_options (id, group_id, name, name_en, name_sw, price_delta_tzs, is_available, sort_order)
-    VALUES ('11111111-e2e2-e2e2-8500-000000000001', '11111111-e2e1-e2e1-8500-000000000001', 'Extra Kachumbari', 'Extra Kachumbari', 'Kachumbari ya Ziada', 1000, TRUE, 1)
+    INSERT INTO public.menu_modifier_options (id, group_id, name, price_delta_tzs, is_available, sort_order)
+    VALUES ('11111111-e2e2-e2e2-8500-000000000001', '11111111-e2e1-e2e1-8500-000000000001', 'Extra Kachumbari', 1000, TRUE, 1)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.promotions (
-        id, code, title_en, title_sw, kind, discount_type, discount_value,
-        min_subtotal_tzs, max_discount_tzs, restaurant_id, restaurant_share_pct, platform_share_pct,
-        is_active, starts_at, ends_at
+        id, owner_type, restaurant_id, kind, audience,
+        min_subtotal_tzs, discount_fixed_tzs, max_discount_tzs,
+        restaurant_share_pct, platform_share_pct, status, code,
+        title_en, title_sw, starts_at, ends_at, created_by
     ) VALUES (
-        '33333333-e2e0-e2e0-8500-000000000001', 'E2E2000', 'Save TZS 2,000', 'Okoa TZS 2,000',
-        'SPEND_X_SAVE_Y', 'FIXED_TZS', 2000, 12000, 2000, v_rest, 100, 0,
-        TRUE, now() - INTERVAL '1 day', now() + INTERVAL '30 days'
-    ) ON CONFLICT (id) DO UPDATE SET is_active = TRUE;
+        '33333333-e2e0-e2e0-8500-000000000001', 'RESTAURANT', v_rest, 'SPEND_X_SAVE_Y', 'ALL',
+        12000, 2000, 2000, 100, 0, 'ACTIVE', 'E2E2000',
+        'Save TZS 2,000', 'Okoa TZS 2,000', now() - INTERVAL '1 day', now() + INTERVAL '30 days', v_owner
+    ) ON CONFLICT (id) DO UPDATE SET status = 'ACTIVE';
 
     INSERT INTO public.merchant_payout_destinations (
-        id, restaurant_id, destination_type, provider_code, account_number, account_name,
-        verification_status, verified_at, hold_until, is_default, is_active
+        id, restaurant_id, destination_type, provider, masked_account_identifier, account_name,
+        verification_status, verified_at, verified_by, created_by,
+        payout_name_confirmed_by_owner, name_verification_method, is_default,
+        changed_at, eligible_for_payout_at
     ) VALUES (
-        '44444444-e2e0-e2e0-8500-000000000001', v_rest, 'MOBILE_MONEY', 'MPESA', '+255712900003', 'E2E Kitchen',
-        'VERIFIED', now() - INTERVAL '5 days', now() - INTERVAL '3 days', TRUE, TRUE
+        '44444444-e2e0-e2e0-8500-000000000001', v_rest, 'MOBILE_MONEY', 'MPESA', '+255712***003', 'E2E Kitchen',
+        'VERIFIED', now() - INTERVAL '5 days', v_admin2, v_owner,
+        TRUE, 'ADMIN_CALL', TRUE,
+        now() - INTERVAL '5 days', now() - INTERVAL '3 days'
     ) ON CONFLICT (id) DO NOTHING;
+
+    UPDATE public.merchant_payout_destinations
+    SET eligible_for_payout_at = now() - INTERVAL '3 days'
+    WHERE id = '44444444-e2e0-e2e0-8500-000000000001';
 
     INSERT INTO public.platform_financial_settings (
         id, settlement_engine, min_payout_amount_tzs,
@@ -95,7 +104,7 @@ BEGIN
 
     INSERT INTO public.merchant_settlements (
         id, restaurant_id, period_start, period_end,
-        gross_sales_tzs, commission_tzs, commission_vat_tzs, refunds_deducted_tzs, adjustments_tzs,
+        gross_sales_tzs, platform_fees_tzs, refund_adjustments_tzs, dispute_adjustments_tzs, other_adjustments_tzs,
         net_payable_tzs, status, reference, approved_by, approved_at
     ) VALUES (
         '44444444-e2e1-e2e1-8500-000000000001', v_rest, now() - INTERVAL '7 days', now() - INTERVAL '1 day',
