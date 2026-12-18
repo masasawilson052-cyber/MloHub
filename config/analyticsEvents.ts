@@ -80,14 +80,14 @@ export const CLIENT_ANALYTICS_EVENTS: readonly AnalyticsEventCatalogEntry[] = [
   {
     eventName: 'order_submit',
     source: 'CLIENT',
-    allowedProps: ['restaurant_id', 'fulfillment_type', 'method_code', 'idempotency_key'],
+    allowedProps: ['restaurant_id', 'fulfillment_type', 'method_code', 'idempotency_key', 'flags'],
     descriptionEn: 'Customer submitted order placement',
     descriptionSw: 'Mteja ametuma oda',
   },
   {
     eventName: 'order_submit_failed',
     source: 'CLIENT',
-    allowedProps: ['error_code'],
+    allowedProps: ['error_code', 'flags'],
     descriptionEn: 'Order submission failed on client',
     descriptionSw: 'Utumaji wa oda umeshindikana',
   },

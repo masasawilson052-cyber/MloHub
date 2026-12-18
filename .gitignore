@@ -47,3 +47,5 @@ dist-*/
 ANTIGRAVITY_RECOVERY_STATUS*.txt
 docs/demo-accounts.local.md
 *.local.md
+
+.lighthouseci/

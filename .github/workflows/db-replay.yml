@@ -236,9 +236,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      EXPO_PUBLIC_APP_ENV: staging
-      EXPO_PUBLIC_SUPABASE_URL: https://kjyclojgzeepxksjyzuq.supabase.co
+      EXPO_PUBLIC_APP_ENV: local
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -254,15 +255,27 @@ jobs:
           npm ci --legacy-peer-deps
           npx playwright install chromium
 
+      - name: Setup Supabase CLI & start local stack
+        uses: supabase/setup-cli@v1
+        with:
+          version: '3.6.0'
+
+      - name: Start local Supabase & seed E2E fixture
+        run: |
+          supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime
+          supabase db reset --no-seed
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f tests/e2e/seed.sql
+
       - name: Export web bundle
         run: node scripts/check-bundle-modules.mjs dist-production --export
 
-      - name: Run Playwright E2E flows
+      - name: Run Playwright E2E flows & visual regression
         run: |
           node scripts/serve-dist.mjs dist-production &
           SERVER_PID=$!
           sleep 2
           E2E_BASE_URL=http://127.0.0.1:4173 node tests/e2e/runE2eFlows.mjs || (kill $SERVER_PID; exit 1)
+          BASE_URL=http://127.0.0.1:4173 node scripts/visual-regression.mjs || (kill $SERVER_PID; exit 1)
           kill $SERVER_PID
 
       - name: Upload Playwright trace on failure

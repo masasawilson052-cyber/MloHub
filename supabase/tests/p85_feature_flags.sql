@@ -1,5 +1,5 @@
 -- ============================================================================
--- P8-5 SQL Test Pack: Feature Flags, Bucketing, RBAC & Guardrail Auto-Pause
+-- P8-5 SQL Test Pack: Feature Flags, Bucketing, RBAC & Real Event Guardrail
 -- ============================================================================
 
 BEGIN;
@@ -19,6 +19,7 @@ DECLARE
     v_res1   JSONB;
     v_res2   JSONB;
     v_cnt    INTEGER;
+    v_i      INTEGER;
     v_refused BOOLEAN;
     v_rec    RECORD;
     v_failed INTEGER := 0;
@@ -104,48 +105,48 @@ BEGIN
         INSERT INTO _p85_results VALUES (2, 'Bucketing stable, 0% off, 100% on', FALSE, SQLERRM);
     END;
 
-    -- Group 3: Guardrail within threshold does NOT pause; worse cohort pauses and emits ADMIN_FLAG_PAUSED once
+    -- Group 3: Seeded hour of REAL analytics_events via track_events_secure (no p_metrics)
     BEGIN
+        -- 1. Healthy cohort: 20 flag-off submits (0 fails), 20 flag-on submits (0 fails) -> NOT paused
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        FOR v_i IN 1..20 LOOP
+            PERFORM public.track_events_secure(jsonb_build_array(
+                jsonb_build_object('event_name', 'order_submit', 'session_id', gen_random_uuid(), 'device_hash', 'dev_p85_ok_off', 'props', jsonb_build_object('flags', '[]'::jsonb)),
+                jsonb_build_object('event_name', 'order_submit', 'session_id', gen_random_uuid(), 'device_hash', 'dev_p85_ok_on',  'props', jsonb_build_object('flags', jsonb_build_array('flag_p85_ramp')))
+            ));
+        END LOOP;
+
         PERFORM set_config('request.jwt.claims', json_build_object('role', 'service_role')::TEXT, TRUE);
-
-        -- Within threshold (+0.5 pp error delta < 1.0 pp, +10% p95 < 20%)
-        PERFORM public.check_feature_flag_guardrails_job(
-            jsonb_build_object(
-                'flag_p85_ramp',
-                jsonb_build_object('order_fail_rate_on', 1.5, 'order_fail_rate_off', 1.0, 'p95_ms_on', 110, 'p95_ms_off', 100)
-            )
-        );
-        SELECT COUNT(*)::INTEGER INTO v_cnt
-        FROM public.feature_flags WHERE key = 'flag_p85_ramp' AND paused_at IS NOT NULL;
-        IF v_cnt <> 0 THEN RAISE EXCEPTION 'Flag within threshold should NOT be paused'; END IF;
-
-        -- Worse cohort (+3.0 pp error delta > 1.0 pp) -> pauses & emits ADMIN_FLAG_PAUSED once
-        PERFORM public.check_feature_flag_guardrails_job(
-            jsonb_build_object(
-                'flag_p85_ramp',
-                jsonb_build_object('order_fail_rate_on', 4.0, 'order_fail_rate_off', 1.0, 'p95_ms_on', 110, 'p95_ms_off', 100)
-            )
-        );
-        -- Run a second time -> still only 1 alert
-        PERFORM public.check_feature_flag_guardrails_job(
-            jsonb_build_object(
-                'flag_p85_ramp',
-                jsonb_build_object('order_fail_rate_on', 4.0, 'order_fail_rate_off', 1.0, 'p95_ms_on', 110, 'p95_ms_off', 100)
-            )
-        );
+        PERFORM public.check_feature_flag_guardrails_job();
 
         SELECT COUNT(*)::INTEGER INTO v_cnt
         FROM public.feature_flags WHERE key = 'flag_p85_ramp' AND paused_at IS NOT NULL;
-        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected flag_p85_ramp to be paused'; END IF;
+        IF v_cnt <> 0 THEN RAISE EXCEPTION 'Healthy cohort should NOT be paused'; END IF;
+
+        -- 2. Worse cohort: 5 flag-on sessions fail (order_submit_failed) -> > +1pp failure delta -> pauses & emits ADMIN_FLAG_PAUSED once
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        FOR v_i IN 1..5 LOOP
+            PERFORM public.track_events_secure(jsonb_build_array(
+                jsonb_build_object('event_name', 'order_submit_failed', 'session_id', gen_random_uuid(), 'device_hash', 'dev_p85_bad_on', 'props', jsonb_build_object('error_code', 'TIMEOUT', 'flags', jsonb_build_array('flag_p85_ramp')))
+            ));
+        END LOOP;
+
+        PERFORM set_config('request.jwt.claims', json_build_object('role', 'service_role')::TEXT, TRUE);
+        PERFORM public.check_feature_flag_guardrails_job();
+        PERFORM public.check_feature_flag_guardrails_job();
+
+        SELECT COUNT(*)::INTEGER INTO v_cnt
+        FROM public.feature_flags WHERE key = 'flag_p85_ramp' AND paused_at IS NOT NULL;
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected flag_p85_ramp to be paused on real worse cohort'; END IF;
 
         SELECT COUNT(*)::INTEGER INTO v_cnt
         FROM public.notifications
         WHERE user_id = v_ops AND dedupe_key LIKE 'flag_paused:flag_p85_ramp:%';
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 ADMIN_FLAG_PAUSED notification for ops staff, got %', v_cnt; END IF;
 
-        INSERT INTO _p85_results VALUES (3, 'Guardrail keeps healthy flag running, pauses worse cohort & emits ADMIN_FLAG_PAUSED once', TRUE, NULL);
+        INSERT INTO _p85_results VALUES (3, 'Real events guardrail: healthy not paused; worse cohort paused once + ADMIN_FLAG_PAUSED once', TRUE, NULL);
     EXCEPTION WHEN OTHERS THEN
-        INSERT INTO _p85_results VALUES (3, 'Guardrail keeps healthy flag running, pauses worse cohort & emits ADMIN_FLAG_PAUSED once', FALSE, SQLERRM);
+        INSERT INTO _p85_results VALUES (3, 'Real events guardrail: healthy not paused; worse cohort paused once + ADMIN_FLAG_PAUSED once', FALSE, SQLERRM);
     END;
 
     FOR v_rec IN SELECT * FROM _p85_results ORDER BY grp LOOP

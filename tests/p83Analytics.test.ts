@@ -42,7 +42,11 @@ export async function runP83AnalyticsTests(): Promise<SuiteResult> {
       path.join(process.cwd(), 'supabase/migrations/20261218000002_p8_3_ip_limit_and_order_platform.sql'),
       'utf8'
     );
-    const combinedSql = `${sql1}\n${sql2}`;
+    const sql3 = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/migrations/20261219000003_p8_5b_real_flag_guardrails.sql'),
+      'utf8'
+    );
+    const combinedSql = `${sql1}\n${sql2}\n${sql3}`;
 
     for (const entry of CLIENT_ANALYTICS_EVENTS) {
       const escapedName = entry.eventName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
