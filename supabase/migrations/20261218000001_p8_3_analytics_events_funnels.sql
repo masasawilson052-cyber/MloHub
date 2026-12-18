@@ -132,20 +132,23 @@ SECURITY DEFINER
 SET search_path = public, extensions, pg_temp
 AS $$
 DECLARE
-    v_pepper TEXT := 'mlohub_analytics_default_pepper';
+    v_pepper TEXT := NULL;
 BEGIN
     IF p_user_id IS NULL THEN
         RETURN NULL;
     END IF;
     BEGIN
-        SELECT COALESCE(decrypted_secret, v_pepper)
-        INTO v_pepper
+        SELECT decrypted_secret INTO v_pepper
         FROM vault.decrypted_secrets
         WHERE name = 'ANALYTICS_USER_PEPPER'
         LIMIT 1;
     EXCEPTION WHEN OTHERS THEN
-        v_pepper := 'mlohub_analytics_default_pepper';
+        v_pepper := NULL;
     END;
+    -- No secret in Vault -> no user hash (a pepper written in public source code protects nothing).
+    IF v_pepper IS NULL OR length(v_pepper) < 16 THEN
+        RETURN NULL;
+    END IF;
     RETURN encode(extensions.digest(p_user_id::TEXT || ':' || v_pepper, 'sha256'), 'hex');
 END;
 $$;
@@ -355,24 +358,29 @@ BEGIN
         END CASE;
     END IF;
 
+    -- Analytics is best-effort: it must never block an order insert or status change.
     IF v_event IS NOT NULL THEN
-        INSERT INTO public.analytics_events (
-            event_name, occurred_at, session_id, device_hash, user_hash,
-            app_variant, app_version, platform, lang, restaurant_id, order_id, props
-        ) VALUES (
-            v_event,
-            clock_timestamp(),
-            gen_random_uuid(),
-            'server',
-            public._analytics_hash_user_id(NEW.user_id),
-            'server',
-            'server',
-            'server',
-            'en',
-            NEW.restaurant_id,
-            NEW.id,
-            v_props
-        );
+        BEGIN
+            INSERT INTO public.analytics_events (
+                event_name, occurred_at, session_id, device_hash, user_hash,
+                app_variant, app_version, platform, lang, restaurant_id, order_id, props
+            ) VALUES (
+                v_event,
+                clock_timestamp(),
+                gen_random_uuid(),
+                'server',
+                public._analytics_hash_user_id(NEW.user_id),
+                'server',
+                'server',
+                'server',
+                'en',
+                NEW.restaurant_id,
+                NEW.id,
+                v_props
+            );
+        EXCEPTION WHEN OTHERS THEN
+            RAISE WARNING 'analytics % skipped for order %: %', v_event, NEW.id, SQLERRM;
+        END;
     END IF;
 
     RETURN NEW;
@@ -386,7 +394,7 @@ CREATE TRIGGER trg_orders_analytics_events
     EXECUTE FUNCTION public._trg_orders_analytics_events_fn();
 
 -- 6. Payment Confirmed in finalize_payment_capture_rpc (latest definition + 1 INSERT line)
-﻿-- Latest definition of finalize_payment_capture_rpc
+-- Latest definition of finalize_payment_capture_rpc
 
 CREATE OR REPLACE FUNCTION public.finalize_payment_capture_rpc(
     p_payment_id VARCHAR(80),
@@ -679,7 +687,14 @@ BEGIN
         updated_at = clock_timestamp()
     WHERE id = v_payment.id;
 
-    IF v_payment.order_id IS NOT NULL THEN INSERT INTO public.analytics_events (event_name, occurred_at, session_id, device_hash, user_hash, app_variant, app_version, platform, lang, restaurant_id, order_id, props) VALUES ('payment_confirmed', clock_timestamp(), gen_random_uuid(), 'server', public._analytics_hash_user_id(v_payment.user_id), 'server', 'server', 'server', 'en', v_payment.restaurant_id, v_payment.order_id, jsonb_build_object('payment_id', v_payment.id, 'amount_tzs', p_captured_amount_tzs)); END IF;
+    -- Analytics is best-effort: it must never fail a payment capture.
+    IF v_payment.order_id IS NOT NULL THEN
+        BEGIN
+            INSERT INTO public.analytics_events (event_name, occurred_at, session_id, device_hash, user_hash, app_variant, app_version, platform, lang, restaurant_id, order_id, props) VALUES ('payment_confirmed', clock_timestamp(), gen_random_uuid(), 'server', public._analytics_hash_user_id(v_payment.user_id), 'server', 'server', 'server', 'en', v_payment.restaurant_id, v_payment.order_id, jsonb_build_object('payment_id', v_payment.id, 'amount_tzs', p_captured_amount_tzs));
+        EXCEPTION WHEN OTHERS THEN
+            RAISE WARNING 'analytics payment_confirmed skipped: %', SQLERRM;
+        END;
+    END IF;
 
     BEGIN
         v_receipt_no := public._issue_payment_receipt_internal(v_payment.id, v_payment.order_id);
@@ -923,7 +938,7 @@ $$;
 
 REVOKE ALL ON FUNCTION public.purge_old_analytics_events_job() FROM PUBLIC, anon, authenticated;
 
-﻿-- Latest definition of mlohub_cron_job_definitions
+-- Latest definition of mlohub_cron_job_definitions
 
 CREATE OR REPLACE FUNCTION public.mlohub_cron_job_definitions()
 RETURNS TABLE (

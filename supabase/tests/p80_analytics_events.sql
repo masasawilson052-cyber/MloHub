@@ -65,9 +65,15 @@ BEGIN
         VALUES (v_rest, v_owner, 'P80 Kitchen', 'p80-kitchen', 'Tanzanian', 'Mikocheni', 'Plot 80', 'Dar es Salaam', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', TRUE)
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.restaurant_branches (id, restaurant_id, name, slug, neighborhood, address, city, phone, latitude, longitude, is_open, is_active)
-        VALUES (v_branch, v_rest, 'P80 Main', 'p80-main', 'Mikocheni', 'Plot 80', 'Dar es Salaam', '+255712800010', -6.7790, 39.2250, TRUE, TRUE)
-        ON CONFLICT (id) DO NOTHING;
+        -- Columns copied from the newest green fixture (p76, Rule H)
+        INSERT INTO public.restaurant_branches (
+            id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
+            is_active, operational_mode, delivery_enabled, pickup_enabled, dine_in_enabled,
+            cash_enabled, opening_hours, portal_heartbeat_at
+        ) VALUES (
+            v_branch, v_rest, 'P80 Main', 'Plot 80', 'Mikocheni', 'Kinondoni', '+255712800010', -6.7790, 39.2250,
+            TRUE, 'OPEN', TRUE, TRUE, TRUE, TRUE, '{"mon_fri":"00:00-23:59","sat_sun":"00:00-23:59"}'::jsonb, now()
+        ) ON CONFLICT (id) DO NOTHING;
     EXCEPTION WHEN OTHERS THEN
         RAISE EXCEPTION 'FIXTURE SETUP FAILED: %', SQLERRM;
     END;
@@ -228,13 +234,135 @@ BEGIN
             p_from => (NOW() AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE,
             p_to   => (NOW() AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE
         );
-        IF (v_res->'totals'->>'home_view')::INTEGER < 1 OR (v_res->'totals'->>'order_completed')::INTEGER < 1 THEN
-            RAISE EXCEPTION 'Expected non-zero funnel totals, got %', v_res;
+        -- Exact: every funnel total equals the raw distinct count for today (EAT)
+        FOR v_rec IN
+            SELECT k.stage, k.by_order,
+                   (SELECT CASE WHEN k.by_order THEN COUNT(DISTINCT e.order_id) ELSE COUNT(DISTINCT e.session_id) END
+                      FROM public.analytics_events e
+                     WHERE e.event_name = k.stage
+                       AND (e.occurred_at AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE = (NOW() AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE)::INTEGER AS raw_cnt
+              FROM (VALUES ('home_view', FALSE), ('order_submit', FALSE), ('order_created', TRUE), ('order_completed', TRUE)) AS k(stage, by_order)
+        LOOP
+            IF (v_res->'totals'->>v_rec.stage)::INTEGER IS DISTINCT FROM v_rec.raw_cnt OR v_rec.raw_cnt < 1 THEN
+                RAISE EXCEPTION 'Funnel % = % but raw count = %', v_rec.stage, v_res->'totals'->>v_rec.stage, v_rec.raw_cnt;
+            END IF;
+        END LOOP;
+
+        -- Platform attribution via order_submit idempotency_key -> orders.idempotency_key
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        PERFORM public.track_events_secure(
+            p_events => jsonb_build_array(
+                jsonb_build_object(
+                    'event_name', 'order_submit',
+                    'session_id', gen_random_uuid(),
+                    'device_hash', 'dev_p80_web_attr',
+                    'platform', 'web',
+                    'app_version', '8.3.1',
+                    'restaurant_id', v_rest,
+                    'props', jsonb_build_object('idempotency_key', 'idem_p80_web_1', 'restaurant_id', v_rest)
+                )
+            )
+        );
+        INSERT INTO public.orders (
+            id, user_id, restaurant_id, branch_id, order_number, status, payment_status,
+            dining_option, subtotal_tzs, service_fee_tzs, delivery_fee_tzs, total_tzs, idempotency_key
+        ) VALUES (
+            'ord_p80_web_1', v_cust, v_rest, v_branch, 'MLO-P80-WEB1', 'PENDING', 'PENDING',
+            'Takeaway', 10000, 0, 0, 10000, 'idem_p80_web_1'
+        );
+
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ops::TEXT, 'role', 'authenticated', 'aal', 'aal2')::TEXT, TRUE);
+        v_res := public.admin_get_funnel_daily_secure(
+            p_from => (NOW() AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE,
+            p_to   => (NOW() AT TIME ZONE 'Africa/Dar_es_Salaam')::DATE,
+            p_platform => 'web',
+            p_restaurant_id => v_rest
+        );
+        IF (v_res->'totals'->>'order_created')::INTEGER <> 1 THEN
+            RAISE EXCEPTION 'Expected order_created=1 under platform web, got %', v_res->'totals'->>'order_created';
         END IF;
 
-        INSERT INTO _p80_results VALUES (4, 'admin_get_funnel_daily_secure RBAC and exact counts', TRUE, NULL);
+        INSERT INTO _p80_results VALUES (4, 'admin_get_funnel_daily_secure RBAC, exact counts, and web order_submit platform attribution', TRUE, NULL);
     EXCEPTION WHEN OTHERS THEN
-        INSERT INTO _p80_results VALUES (4, 'admin_get_funnel_daily_secure RBAC and exact counts', FALSE, SQLERRM);
+        INSERT INTO _p80_results VALUES (4, 'admin_get_funnel_daily_secure RBAC, exact counts, and web order_submit platform attribution', FALSE, SQLERRM);
+    END;
+
+    -- ------------------------------------------------------------------------
+    -- Group 5: analytics failures never block orders; no Vault pepper -> no user hash
+    -- ------------------------------------------------------------------------
+    BEGIN
+        INSERT INTO public.orders (
+            id, user_id, restaurant_id, branch_id, order_number, status, payment_status,
+            dining_option, subtotal_tzs, service_fee_tzs, delivery_fee_tzs, total_tzs
+        ) VALUES (
+            'ord_p80_002', v_cust, v_rest, v_branch, 'MLO-P80-002', 'PENDING', 'PENDING',
+            'Takeaway', 10000, 0, 0, 10000
+        );
+        -- Break analytics on purpose: the catalogue row for order_cancelled disappears (FK insert fails)
+        DELETE FROM public.analytics_event_catalog WHERE event_name = 'order_cancelled';
+        UPDATE public.orders SET status = 'CANCELLED', cancellation_reason_code = 'CUSTOMER_REQUEST' WHERE id = 'ord_p80_002';
+        SELECT COUNT(*)::INTEGER INTO v_cnt FROM public.orders WHERE id = 'ord_p80_002' AND status = 'CANCELLED';
+        IF v_cnt <> 1 THEN RAISE EXCEPTION 'Order cancel was blocked by an analytics failure'; END IF;
+        SELECT COUNT(*)::INTEGER INTO v_cnt FROM public.analytics_events WHERE order_id = 'ord_p80_002' AND event_name = 'order_cancelled';
+        IF v_cnt <> 0 THEN RAISE EXCEPTION 'Expected no order_cancelled event after catalogue removal, got %', v_cnt; END IF;
+
+        -- No ANALYTICS_USER_PEPPER in Vault -> NULL hash, never a hash from a public default
+        DELETE FROM vault.secrets WHERE name = 'ANALYTICS_USER_PEPPER';
+        IF public._analytics_hash_user_id(v_cust) IS NOT NULL THEN
+            RAISE EXCEPTION 'Expected NULL user hash without a Vault pepper';
+        END IF;
+
+        INSERT INTO _p80_results VALUES (5, 'Analytics failure never blocks an order; no pepper -> no user hash', TRUE, NULL);
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO _p80_results VALUES (5, 'Analytics failure never blocks an order; no pepper -> no user hash', FALSE, SQLERRM);
+    END;
+
+    -- ------------------------------------------------------------------------
+    -- Group 6: IP hash rate limit (3000/hour, never stores raw IP)
+    -- ------------------------------------------------------------------------
+    DECLARE
+        v_ip_hash TEXT;
+    BEGIN
+        PERFORM set_config('request.headers', '{"cf-connecting-ip":"197.250.1.5"}'::TEXT, TRUE);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+
+        PERFORM public.track_events_secure(
+            p_events => jsonb_build_array(
+                jsonb_build_object('event_name', 'home_view', 'session_id', v_sess_1, 'device_hash', 'dev_p80_ip_1')
+            )
+        );
+
+        SELECT ip_hash INTO v_ip_hash
+        FROM public.analytics_events
+        WHERE device_hash = 'dev_p80_ip_1'
+        ORDER BY id DESC
+        LIMIT 1;
+
+        IF v_ip_hash IS NULL OR length(v_ip_hash) <> 64 OR v_ip_hash LIKE '%197.250.1.5%' THEN
+            RAISE EXCEPTION 'Expected 64-char sha256 ip_hash without raw IP, got %', COALESCE(v_ip_hash, '<NULL>');
+        END IF;
+
+        INSERT INTO public.analytics_events (event_name, occurred_at, received_at, session_id, device_hash, ip_hash, app_variant, app_version, platform, lang)
+        SELECT 'home_view', clock_timestamp(), clock_timestamp(), v_sess_1, 'dev_p80_ip_bulk', v_ip_hash, 'customer', '1.0.0', 'web', 'en'
+        FROM generate_series(1, 2999);
+
+        v_refused := FALSE;
+        BEGIN
+            PERFORM public.track_events_secure(
+                p_events => jsonb_build_array(
+                    jsonb_build_object('event_name', 'home_view', 'session_id', v_sess_1, 'device_hash', 'dev_p80_ip_2')
+                )
+            );
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM LIKE '%RATE_LIMIT_EXCEEDED%' THEN v_refused := TRUE; END IF;
+        END;
+        PERFORM set_config('request.headers', '', TRUE);
+        IF NOT v_refused THEN RAISE EXCEPTION 'Expected RATE_LIMIT_EXCEEDED on 3001st IP event'; END IF;
+
+        INSERT INTO _p80_results VALUES (6, '3001st IP event/hr rate limit and sha256 ip_hash (no raw IP)', TRUE, NULL);
+    EXCEPTION WHEN OTHERS THEN
+        PERFORM set_config('request.headers', '', TRUE);
+        INSERT INTO _p80_results VALUES (6, '3001st IP event/hr rate limit and sha256 ip_hash (no raw IP)', FALSE, SQLERRM);
     END;
 
     FOR v_rec IN SELECT * FROM _p80_results ORDER BY grp LOOP

@@ -80,7 +80,7 @@ export const CLIENT_ANALYTICS_EVENTS: readonly AnalyticsEventCatalogEntry[] = [
   {
     eventName: 'order_submit',
     source: 'CLIENT',
-    allowedProps: ['restaurant_id', 'fulfillment_type', 'method_code'],
+    allowedProps: ['restaurant_id', 'fulfillment_type', 'method_code', 'idempotency_key'],
     descriptionEn: 'Customer submitted order placement',
     descriptionSw: 'Mteja ametuma oda',
   },

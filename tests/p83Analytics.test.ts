@@ -34,18 +34,22 @@ export async function runP83AnalyticsTests(): Promise<SuiteResult> {
   const h = createTestHarness('P8-3 Analytics Queue, Consent & Catalog Parity');
 
   await h.testAsync('1. Key-parity: config/analyticsEvents.ts matches SQL seed catalog 1:1', async () => {
-    const sqlPath = path.join(
-      process.cwd(),
-      'supabase/migrations/20261218000001_p8_3_analytics_events_funnels.sql'
+    const sql1 = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/migrations/20261218000001_p8_3_analytics_events_funnels.sql'),
+      'utf8'
     );
-    const sql = fs.readFileSync(sqlPath, 'utf8');
+    const sql2 = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/migrations/20261218000002_p8_3_ip_limit_and_order_platform.sql'),
+      'utf8'
+    );
+    const combinedSql = `${sql1}\n${sql2}`;
 
     for (const entry of CLIENT_ANALYTICS_EVENTS) {
       const escapedName = entry.eventName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const hasRow = new RegExp(`\\('${escapedName}',\\s*'CLIENT'`).test(sql);
+      const hasRow = new RegExp(`\\('${escapedName}',\\s*'CLIENT'`).test(sql1);
       assert.equal(hasRow, true, `SQL seed missing CLIENT event ${entry.eventName}`);
       for (const prop of entry.allowedProps) {
-        const hasProp = sql.includes(`'${prop}'`);
+        const hasProp = combinedSql.includes(`'${prop}'`);
         assert.equal(hasProp, true, `SQL seed missing prop ${prop} for ${entry.eventName}`);
       }
     }

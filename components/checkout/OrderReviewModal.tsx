@@ -10,6 +10,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useFeeRules } from '../../hooks/useFeeRules';
 import { OrderService } from '../../services/OrderService';
 import { OrderRepository } from '../../repositories/orders.repository';
+import { analytics } from '../../services/analytics';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -353,6 +354,16 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     }
 
     setStep('PROCESSING');
+    analytics.track(
+      'order_submit',
+      {
+        restaurant_id: restaurantId || undefined,
+        fulfillment_type: fulfillment,
+        method_code: selectedMethod,
+        idempotency_key: orderIdempotencyKeyRef.current,
+      },
+      { restaurantId: restaurantId || null }
+    );
 
     try {
       const guardResult = await submitOrderWithPriceGuard({
