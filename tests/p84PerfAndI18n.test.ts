@@ -53,5 +53,12 @@ export async function runP84PerfAndI18nTests(): Promise<SuiteResult> {
     assert.equal(swSrc.includes('caches.delete'), true);
   });
 
+  await h.testAsync('5. Lazy client: storage getPublicUrl stays synchronous and returns a real URL', async () => {
+    const { supabase } = await import('../lib/supabase');
+    const { data } = supabase.storage.from('restaurant-media').getPublicUrl('/rest_1/logo.png');
+    assert.equal(typeof data.publicUrl, 'string');
+    assert.match(data.publicUrl, /\/storage\/v1\/object\/public\/restaurant-media\/rest_1\/logo\.png$/);
+  });
+
   return h.summary();
 }

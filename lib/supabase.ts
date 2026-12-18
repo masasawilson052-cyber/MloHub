@@ -199,9 +199,26 @@ const lazyFunctions = {
   },
 };
 
+/** Public object URL, built without loading the client (same shape as storage-js getPublicUrl). */
+export function buildStoragePublicUrl(bucketId: string, path: string): string {
+  const base = activeUrl.replace(/\/+$/, '');
+  const cleanPath = String(path).replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+  return `${base}/storage/v1/object/public/${bucketId}/${cleanPath}`;
+}
+
 const lazyStorage = {
-  from: (bucketId: string) =>
-    createChainProxy((client) => client.storage.from(bucketId)),
+  from: (bucketId: string) => {
+    const chain = createChainProxy((client) => client.storage.from(bucketId)) as object;
+    // getPublicUrl is synchronous in supabase-js; a deferred proxy would return undefined data.
+    return new Proxy(chain, {
+      get(target, prop) {
+        if (prop === 'getPublicUrl') {
+          return (path: string) => ({ data: { publicUrl: buildStoragePublicUrl(bucketId, path) } });
+        }
+        return Reflect.get(target, prop);
+      },
+    });
+  },
 };
 
 function createLazyChannel(name: string, opts?: unknown) {
