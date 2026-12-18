@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { UserRole, AdminPermission } from '../../db/types';
+import { UserRole, AdminPermission } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
 
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { StorageService } from '../../services/StorageService';
 import { translate } from '../../i18n/translate';
 

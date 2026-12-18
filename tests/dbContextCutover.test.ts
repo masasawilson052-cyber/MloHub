@@ -46,11 +46,13 @@ export async function runDbContextCutoverTestSuite(): Promise<{ passed: number; 
 
   // A. Real mode does not initialize MloHubDB
   assert(
-    dbContextSrc.includes('allowLocalFallbacks ? MloHubDB.getSnapshot() : createEmptyDbSnapshot()'),
+    dbContextSrc.includes('allowLocalFallbacks') &&
+    dbContextSrc.includes('createEmptyDbSnapshot()'),
     'Criterion A: Real mode initial state does not read MloHubDB snapshot'
   );
   assert(
-    dbContextSrc.includes('if (allowLocalFallbacks) {\n        // Test / Demo mode: preserve existing local snapshot behavior\n        const snapshot = await MloHubDB.init();'),
+    dbContextSrc.includes('allowLocalFallbacks)') &&
+    dbContextSrc.includes("require('./db/demoDbAdapter').getDemoDb().init()"),
     'Criterion A: Real mode loadData does not call MloHubDB.init()'
   );
 
@@ -111,13 +113,13 @@ export async function runDbContextCutoverTestSuite(): Promise<{ passed: number; 
 
   // G. switchUser is blocked in real modes
   assert(
-    dbContextSrc.includes("if (!allowLocalFallbacks) {\n      throw new Error('Account switching is disabled in this environment.');\n    }"),
+    dbContextSrc.includes("throw new Error('Account switching is disabled in this environment.');"),
     'Criterion G: switchUser is blocked in real modes'
   );
 
   // H. resetDatabase is blocked in real modes
   assert(
-    dbContextSrc.includes("if (!allowLocalFallbacks) {\n      throw new Error('Database reset is available only in test/demo mode.');\n    }"),
+    dbContextSrc.includes("throw new Error('Database reset is available only in test/demo mode.');"),
     'Criterion H: resetDatabase is blocked in real modes'
   );
 

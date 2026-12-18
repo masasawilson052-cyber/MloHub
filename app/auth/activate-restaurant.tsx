@@ -22,7 +22,6 @@ import { OtpInput } from '../../components/ui/OtpInput';
 import { normalizeTanzanianPhone } from '../../utils/phoneNormalization';
 import { runtimeConfig } from '../../lib/runtimeConfig';
 import { supabase } from '../../lib/supabase';
-import { CryptoEngine } from '../../db/auth/crypto';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -136,8 +135,9 @@ export default function ActivateRestaurantScreen() {
     setIsLoading(true);
     try {
       const norm = normalizeTanzanianPhone(phone);
-      if (runtimeConfig.allowLocalDataFallbacks) {
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
         const { DemoAuthAdapter } = require('../../services/demo/DemoAuthAdapter');
+        const { CryptoEngine } = require('../../db/auth/crypto');
         const db = DemoAuthAdapter.getSnapshot();
         let user = (db.users || []).find(
           (u: any) => normalizeTanzanianPhone(u.phone).e164 === norm.e164

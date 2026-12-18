@@ -1,9 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import {
-  PaymentMethodCode,
-  PaymentTransactionEntity,
-  PaymentType,
-} from '../../db/types';
+import { PaymentMethodCode, PaymentTransactionEntity, PaymentType } from '../../types/entities';
 
 export interface CreatePaymentRequest {
   orderId?: string;

@@ -4,7 +4,7 @@ import { View, Text, Image, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
-import { RestaurantEntity } from '../../../db/types';
+import { RestaurantEntity } from '../../../types/entities';
 import { RestaurantLaunchReadiness } from '../../../types/domain';
 import { RestaurantPayoutVerificationPanel } from '../RestaurantPayoutVerificationPanel';
 import { translate } from '../../../i18n/translate';

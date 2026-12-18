@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ScrollView } from 'react-native';
 import { Spacing } from '../../theme/spacing';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { Button } from '../ui/Button';
 import { BranchOperationsRepository } from '../../repositories/branchOperations.repository';
 import { BranchRepository } from '../../repositories/branches.repository';

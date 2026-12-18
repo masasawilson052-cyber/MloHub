@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { PaymentTransactionEntity } from '../../db/types';
+import { PaymentTransactionEntity } from '../../types/entities';
 import { PaymentQueuePanel } from './money-control/PaymentQueuePanel';
 import { DailyReconciliationPanel } from './money-control/DailyReconciliationPanel';
 import { PaymentsListPanel } from './payments/PaymentsListPanel';

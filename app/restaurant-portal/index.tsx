@@ -11,7 +11,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { RealtimeService } from '../../services/RealtimeService';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { MenuItem } from '../../types/domain';
 import { BranchOperationsRepository } from '../../repositories';
 import { PlatformAnnouncementBanner } from '../../components/announcements/PlatformAnnouncementBanner';

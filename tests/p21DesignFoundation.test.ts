@@ -87,7 +87,7 @@ export function runP21DesignFoundationSuite(): { passed: number; failed: number 
     'components/ui/Button.tsx',
     'components/ui/IconButton.tsx',
     'components/ui/Skeleton.tsx',
-    'app/dev/ui.tsx',
+    'tools/ui-gallery/UiGalleryScreen.tsx',
   ];
   for (const rel of files) {
     const abs = path.join(process.cwd(), rel);
@@ -99,7 +99,7 @@ export function runP21DesignFoundationSuite(): { passed: number; failed: number 
     }
   }
 
-  const gallerySrc = fs.readFileSync(path.join(process.cwd(), 'app/dev/ui.tsx'), 'utf8');
+  const gallerySrc = fs.readFileSync(path.join(process.cwd(), 'tools/ui-gallery/UiGalleryScreen.tsx'), 'utf8');
   assert(gallerySrc.includes('runtimeConfig.isProduction'), '/dev/ui is blocked in production builds');
 
   return { passed, failed };

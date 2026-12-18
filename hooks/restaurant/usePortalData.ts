@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import {
   Order,
   PortalRatingSummary,
@@ -87,7 +87,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
       const targetBranch = branchOverride !== undefined ? branchOverride : selectedBranchIdRef.current;
       try {
         setWorkspaceLoadError(null);
-        if (runtimeConfig.allowLocalDataFallbacks && !isSupabaseConfigured()) {
+        if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks && !isSupabaseConfigured()) {
           const { DemoAuthAdapter } = require('../../services/demo/DemoAuthAdapter');
           const dbRest = DemoAuthAdapter.resolveActiveRestaurant(activeRestaurant.id);
           if (dbRest) setActiveRestaurant(dbRest);

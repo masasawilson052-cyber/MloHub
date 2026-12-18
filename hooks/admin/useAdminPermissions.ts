@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AdminPermission, UserRole } from '../../db/types';
+import type { AdminPermission, UserRole } from '../../types/auth';
 import { AdminStaffRepository, MyAdminPermissionsState } from '../../repositories/adminStaff.repository';
 
 export function useAdminPermissions(enabled: boolean) {

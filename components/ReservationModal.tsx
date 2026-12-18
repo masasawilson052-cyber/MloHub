@@ -25,7 +25,7 @@ import { useToast } from '../context/ToastContext';
 import { ReservationRepository } from '../repositories/reservations.repository';
 import { BranchRepository } from '../repositories/branches.repository';
 import { PaymentCheckoutModal } from './PaymentCheckoutModal';
-import { PaymentTransactionEntity } from '../db/types';
+import { PaymentTransactionEntity } from '../types/entities';
 
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';

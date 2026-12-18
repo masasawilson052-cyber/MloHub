@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Share } from 'react-native';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { RealtimeEventEngine } from '../../lib/realtime/eventEngine';
 import { RestaurantRole } from '../../types/auth';
 import { ReservationStatus, BranchOperationalMode, RestaurantLaunchReadiness } from '../../types/domain';

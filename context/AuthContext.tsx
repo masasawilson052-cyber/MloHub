@@ -8,19 +8,9 @@ import { performSignOut } from '../utils/signOutCleanupLogic';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { authStorage } from '../lib/authStorage';
 import { normalizeTanzaniaPhone } from '../utils/phone';
-import {
-  UserEntity,
-  UserRole,
-  CustomerProfileEntity,
-  RestaurantEntity,
-  RestaurantMembershipEntity,
-  RegisterCustomerDTO,
-  RegisterRestaurantDTO,
-  LoginDTO,
-  AuthSessionResponse,
-} from '../db/types';
+import { UserEntity, UserRole, CustomerProfileEntity, RestaurantMembershipEntity, RegisterCustomerDTO, RegisterRestaurantDTO, LoginDTO } from '../types/auth';
+import { RestaurantEntity, AuthSessionResponse } from '../types/entities';
 import { AccountType, RestaurantRole, UserProfile, AuthenticatedUser } from '../types/auth';
-import { RealtimeEventEngine } from '../db/realtime/eventEngine';
 import { RealtimeService } from '../services/RealtimeService';
 import { OtpApi } from '../services/api/OtpApi';
 import { getPasswordResetRedirectUrl } from '../utils/authUrls';
@@ -306,18 +296,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       // Fallback to local DB memberships ONLY in TEST / DEMO mode
-      if (userMemberships.length === 0 && runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        userMemberships = DemoAuthAdapter.resolveMemberships(sbUser.id, parsedProfile.email);
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && userMemberships.length === 0 && runtimeConfig.allowLocalDataFallbacks) {
+        const { demoResolveMemberships } = require('./auth/demoFallbacks');
+        userMemberships = demoResolveMemberships(sbUser.id, parsedProfile.email);
       }
 
       // 3. Resolve active restaurant
       let activeRest: RestaurantEntity | null = null;
       let targetRestId = parsedProfile.activeRestaurantId || (userMemberships[0]?.restaurantId);
       if (targetRestId) {
-        if (runtimeConfig.allowLocalDataFallbacks) {
-          const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-          activeRest = DemoAuthAdapter.resolveActiveRestaurant(targetRestId);
+        if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+          const { demoResolveActiveRestaurant } = require('./auth/demoFallbacks');
+          activeRest = demoResolveActiveRestaurant(targetRestId);
         } else {
           try {
             const { data: restRow } = await supabase
@@ -407,7 +397,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setActiveRestaurant(null);
       setSelectedWorkspace('CUSTOMER');
       RealtimeService.bindAuthSession(null, null);
-      RealtimeEventEngine.broadcast('auth:session', { activeUserId: null });
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(null); }
       return;
     }
 
@@ -435,7 +425,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setActiveRestaurant(null);
         setSelectedWorkspace('CUSTOMER');
         RealtimeService.bindAuthSession(null, null);
-        RealtimeEventEngine.broadcast('auth:session', { activeUserId: null });
+        if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(null); }
         return;
       }
 
@@ -488,13 +478,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setAuthUser(authenticatedUser);
 
       // Sync activeUserId with local DB snapshot ONLY in test/demo mode
-      if (runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        const db = DemoAuthAdapter.getSnapshot();
-        db.activeUserId = authenticatedUser.id;
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+        const { demoSyncActiveUserId, demoBroadcastSession } = require('./auth/demoFallbacks');
+        demoSyncActiveUserId(authenticatedUser.id);
+        demoBroadcastSession(authenticatedUser.id);
       }
       RealtimeService.bindAuthSession(authenticatedUser.id, activeRest?.id);
-      RealtimeEventEngine.broadcast('auth:session', { activeUserId: authenticatedUser.id });
     } else if (currentSession?.user) {
       // Supabase Auth session exists but profile fetch failed:
       // Safe incomplete state derived from session metadata without faking a local profile
@@ -517,7 +506,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setAuthUser(safeIncompleteUser);
       setSelectedWorkspace('CUSTOMER');
       RealtimeService.bindAuthSession(sbUser.id, null);
-      RealtimeEventEngine.broadcast('auth:session', { activeUserId: sbUser.id });
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(sbUser.id); }
     }
   };
 
@@ -547,7 +536,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                     setProfile(savedCust.profile || null);
                     setSelectedWorkspace('CUSTOMER');
                     RealtimeService.bindAuthSession(savedCust.user.id, null);
-                    RealtimeEventEngine.broadcast('auth:session', { activeUserId: savedCust.user.id });
+                    if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(savedCust.user.id); }
                     restored = true;
                   }
                 }
@@ -607,12 +596,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Fallback bootstrap ONLY for test/demo mode
   const fallbackBootstrap = async () => {
-    if (!runtimeConfig.allowLocalDataFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !runtimeConfig.allowLocalDataFallbacks) {
       await applyAuthState(null);
       return;
     }
-    const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-    const res = await DemoAuthAdapter.fallbackBootstrap();
+    const { demoFallbackBootstrap } = require('./auth/demoFallbacks');
+    const res = await demoFallbackBootstrap();
     setProfile(res.profile);
     setMemberships(res.memberships);
     setActiveRestaurant(res.activeRest);
@@ -746,7 +735,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
 
         RealtimeService.bindAuthSession(targetUserId, null);
-        RealtimeEventEngine.broadcast('auth:session', { activeUserId: targetUserId });
+        if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(targetUserId); }
       }
 
       return data;
@@ -790,9 +779,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         },
         authSignOut: async () => {
           if (isSupabaseConfigured()) await supabase.auth.signOut();
-          if (runtimeConfig.allowLocalDataFallbacks) {
-            const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-            await DemoAuthAdapter.logout(session?.access_token || '');
+          if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+            const { demoLogout } = require('./auth/demoFallbacks');
+            await demoLogout(session?.access_token || '');
           }
         },
         applyAuthState: async () => {
@@ -874,13 +863,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     let emailToUse = dto.emailOrPhone.trim().toLowerCase();
 
     if (!isEmail) {
-      if (runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        const db = DemoAuthAdapter.getSnapshot();
-        const cleanInput = dto.emailOrPhone.replace(/[^0-9]/g, '');
-        const matched = db.users?.find((u: any) => u.phone.replace(/[^0-9]/g, '') === cleanInput);
-        if (matched?.email) {
-          emailToUse = matched.email.toLowerCase();
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+        const { demoLookupEmailByPhone } = require('./auth/demoFallbacks');
+        const matchedEmail = demoLookupEmailByPhone(dto.emailOrPhone);
+        if (matchedEmail) {
+          emailToUse = matchedEmail;
         } else {
           throw new Error('Account with this phone number was not found.');
         }
@@ -993,7 +980,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               setProfile(savedCust.profile || null);
               setSelectedWorkspace('CUSTOMER');
               RealtimeService.bindAuthSession(savedCust.user.id, null);
-              RealtimeEventEngine.broadcast('auth:session', { activeUserId: savedCust.user.id });
+              if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')) { require('./auth/demoFallbacks').demoBroadcastSession(savedCust.user.id); }
               return {
                 user: savedCust.user as any,
                 customerProfile: savedCust.profile,
@@ -1013,14 +1000,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     // Fail closed in real modes
-    if (!runtimeConfig.allowLocalDataFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !runtimeConfig.allowLocalDataFallbacks) {
       if (cloudAuthError) throw cloudAuthError;
       throw new Error('Authentication failed and local fallbacks are disabled in this environment.');
     }
 
     // Local DB fallback for seeded platform accounts (TEST/DEMO mode ONLY)
-    const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-    const demoRes = await DemoAuthAdapter.login(dto);
+    const { demoLogin } = require('./auth/demoFallbacks');
+    const demoRes = await demoLogin(dto);
     await fallbackBootstrap();
     return demoRes;
   };
@@ -1119,12 +1106,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     // Local DB fallback ONLY in TEST / DEMO mode
-    if (!runtimeConfig.allowLocalDataFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !runtimeConfig.allowLocalDataFallbacks) {
       throw new Error('Customer registration requires an active Supabase connection in this environment.');
     }
 
-    const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-    const res = await DemoAuthAdapter.registerCustomer(dto);
+    const { demoRegisterCustomer } = require('./auth/demoFallbacks');
+    const res = await demoRegisterCustomer(dto);
     await fallbackBootstrap();
     return res;
   };
@@ -1187,9 +1174,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   ): Promise<AuthSessionResponse> => {
     setSelectedWorkspace(targetWorkspace);
     if (restaurantId) {
-      if (runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        const rest = DemoAuthAdapter.resolveActiveRestaurant(restaurantId);
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+        const { demoResolveActiveRestaurant } = require('./auth/demoFallbacks');
+        const rest = demoResolveActiveRestaurant(restaurantId);
         setActiveRestaurant(rest);
       } else {
         try {
@@ -1235,12 +1222,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const switchUser = async (userId: string): Promise<AuthSessionResponse> => {
-    if (!runtimeConfig.allowLocalDataFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !runtimeConfig.allowLocalDataFallbacks) {
       throw new Error('Account switching is disabled in this environment. Please log in with credentials.');
     }
     if (authUser?.id !== userId) {
-      const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-      const res = await DemoAuthAdapter.switchUser(userId);
+      const { demoSwitchUser } = require('./auth/demoFallbacks');
+      const res = await demoSwitchUser(userId);
       await fallbackBootstrap();
       return {
         user: res.user as any,
@@ -1282,9 +1269,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   if (memberships.length > 0) {
     memberships.forEach((m) => {
       let restName = 'Restaurant Kitchen';
-      if (runtimeConfig.allowLocalDataFallbacks) {
-        const { DemoAuthAdapter } = require('../services/demo/DemoAuthAdapter');
-        const rest = DemoAuthAdapter.resolveActiveRestaurant(m.restaurantId);
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks) {
+        const { demoResolveActiveRestaurant } = require('./auth/demoFallbacks');
+        const rest = demoResolveActiveRestaurant(m.restaurantId);
         if (rest?.name) restName = rest.name;
       } else if (activeRestaurant && activeRestaurant.id === m.restaurantId) {
         restName = activeRestaurant.name;

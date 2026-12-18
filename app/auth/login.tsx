@@ -16,8 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii, Shadows, Typography } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { UserRole, hasAdminAccess } from '../../db/types';
-import DemoAccountsQuickFill from '../../demo/DemoAccountsQuickFill';
+import { UserRole, hasAdminAccess } from '../../types/auth';
 import { ApplicationRepository } from '../../repositories/applications.repository';
 import { getAppPlatformVariant } from '../../lib/appVariant';
 import { authStorage } from '../../lib/authStorage';
@@ -293,14 +292,21 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
 
-        <DemoAccountsQuickFill
-          colors={colors}
-          onSelectAccount={(email: string, pwd: string) => {
-            setForceEmailMode(true);
-            setEmailOrPhone(email);
-            setPassword(pwd);
-          }}
-        />
+        {(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')
+          ? (() => {
+              const DemoAccountsQuickFill = require('../../demo/DemoAccountsQuickFill').default;
+              return (
+                <DemoAccountsQuickFill
+                  colors={colors}
+                  onSelectAccount={(email: string, pwd: string) => {
+                    setForceEmailMode(true);
+                    setEmailOrPhone(email);
+                    setPassword(pwd);
+                  }}
+                />
+              );
+            })()
+          : null}
       </ScrollView>
 
       <LinkPhoneModal

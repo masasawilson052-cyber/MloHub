@@ -240,11 +240,13 @@ export async function runStage3OnboardingTestSuite(): Promise<{ passed: number; 
     'types/domain.ts defines isPublished and isActive on Restaurant'
   );
 
-  // DB types include isPublished and isActive
+  // Entity types (re-exported by db/types.ts) include isPublished and isActive
+  const entityTypesSrc = fs.readFileSync(path.join(process.cwd(), 'types/entities.ts'), 'utf8');
   assert(
-    sources.dbTypes.includes('isPublished?: boolean') &&
-    sources.dbTypes.includes('isActive?: boolean'),
-    'db/types.ts defines isPublished and isActive on RestaurantEntity'
+    entityTypesSrc.includes('isPublished?: boolean') &&
+    entityTypesSrc.includes('isActive?: boolean') &&
+    sources.dbTypes.includes("from '../types/entities'"),
+    'types/entities.ts (re-exported by db/types.ts) defines isPublished and isActive on RestaurantEntity'
   );
 
   // AuthContext maps isPublished and isActive

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { AdminPermission } from '../../db/types';
+import { AdminPermission } from '../../types/auth';
 
 export type AdminTabId =
   | 'OPERATIONS'

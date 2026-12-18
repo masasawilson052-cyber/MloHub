@@ -1,7 +1,7 @@
 import React from 'react';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
-import { UserRole, hasAdminAccess } from '../db/types';
+import { UserRole, hasAdminAccess } from '../types/auth';
 import { getAppPlatformVariant } from '../lib/appVariant';
 import AuthLandingScreen from './auth/index';
 

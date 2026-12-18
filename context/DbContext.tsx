@@ -2,8 +2,9 @@ import React, { createContext, useContext, useState, useEffect, useCallback, Rea
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { formatTzs } from '../utils/format';
-import {
-  MloHubDB,
+import { UserRole } from '../types/auth';
+import type { UserEntity } from '../types/auth';
+import type {
   MloHubDatabaseSchema,
   RestaurantEntity,
   ReservationEntity,
@@ -11,9 +12,7 @@ import {
   NotificationEntity,
   PaymentTransactionEntity,
   ReviewEntity,
-  UserEntity,
-  UserRole,
-} from '../db';
+} from '../types/entities';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { RestaurantRepository } from '../repositories/restaurants.repository';
@@ -23,11 +22,10 @@ import { CustomMealRepository } from '../repositories/customMeals.repository';
 import { NotificationRepository } from '../repositories/notifications.repository';
 import { ReviewRepository } from '../repositories/reviews.repository';
 import { FavoritesRepository } from '../repositories/favorites.repository';
-import { RealtimeEventEngine } from '../db/realtime/eventEngine';
 import { RealtimeService } from '../services/RealtimeService';
 import { Restaurant, Reservation, Order, CustomMealRequest, Notification } from '../types/domain';
 
-const allowLocalFallbacks = runtimeConfig.allowLocalDataFallbacks;
+const allowLocalFallbacks = (process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && runtimeConfig.allowLocalDataFallbacks;
 
 const ONBOARDING_PREF_KEY = '@mlohub_onboarding_completed';
 
@@ -252,7 +250,9 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // In test/demo mode initialize with local snapshot; in real mode initialize with clean empty snapshot
   const [dbState, setDbState] = useState<MloHubDatabaseSchema>(() =>
-    allowLocalFallbacks ? MloHubDB.getSnapshot() : createEmptyDbSnapshot()
+    (process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && allowLocalFallbacks
+      ? require('./db/demoDbAdapter').getDemoDb().getSnapshot()
+      : createEmptyDbSnapshot()
   );
 
   const [cloudRestaurants, setCloudRestaurants] = useState<RestaurantEntity[]>([]);
@@ -273,9 +273,9 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     setLoading(true);
     setError(null);
     try {
-      if (allowLocalFallbacks) {
+      if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && allowLocalFallbacks) {
         // Test / Demo mode: preserve existing local snapshot behavior
-        const snapshot = await MloHubDB.init();
+        const snapshot = await require('./db/demoDbAdapter').getDemoDb().init();
         setDbState({ ...snapshot });
         setOnboardingPrefLoaded(true);
 
@@ -431,29 +431,16 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   useEffect(() => {
     loadData();
 
-    // Realtime listeners to keep state synchronized across tabs & flows
-    const unsubOrders = RealtimeEventEngine.subscribe('orders:*', () => {
-      refreshState();
-    });
-    const unsubNotif = RealtimeEventEngine.subscribe('notifications:*', () => {
-      refreshState();
-    });
-    const unsubRestaurants = RealtimeEventEngine.subscribe('restaurants:*', () => {
-      refreshState();
-    });
-    const unsubAuth = RealtimeEventEngine.subscribe('auth:*', () => {
-      refreshState();
-    });
+    const unsubDemo = (process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test')
+      ? require('./db/demoDbAdapter').subscribeDemoRealtimeEvents(refreshState)
+      : () => {};
 
     const unsubResync = RealtimeService.registerResyncCallback('db_context', () => {
       refreshState();
     });
 
     return () => {
-      unsubOrders();
-      unsubNotif();
-      unsubRestaurants();
-      unsubAuth();
+      unsubDemo();
       unsubResync();
     };
   }, [loadData]);
@@ -463,8 +450,8 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   const setOnboardingCompleted = async (completed: boolean = true): Promise<void> => {
-    if (allowLocalFallbacks) {
-      await MloHubDB.setOnboardingCompleted(completed);
+    if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && allowLocalFallbacks) {
+      await require('./db/demoDbAdapter').getDemoDb().setOnboardingCompleted(completed);
       refreshState();
       return;
     }
@@ -524,23 +511,26 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     }
 
     // Test/demo fallback:
-    const updated = await MloHubDB.user.update(data);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB profile fallback is disabled outside test/demo mode.');
+    }
+    const updated = await require('./db/demoDbAdapter').getDemoDb().user.update(data);
     refreshState();
     return updated;
   };
 
   const switchUser = async (userId: string): Promise<UserEntity> => {
-    if (!allowLocalFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
       throw new Error('Account switching is disabled in this environment.');
     }
-    const switched = await MloHubDB.user.switch(userId);
+    const switched = await require('./db/demoDbAdapter').getDemoDb().user.switch(userId);
     refreshState();
     return switched;
   };
 
   const toggleFavorite = async (restaurantId: string): Promise<boolean> => {
-    if (allowLocalFallbacks) {
-      const isFav = await MloHubDB.restaurants.toggleFavorite(restaurantId);
+    if ((process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && allowLocalFallbacks) {
+      const isFav = await require('./db/demoDbAdapter').getDemoDb().restaurants.toggleFavorite(restaurantId);
       refreshState();
       return isFav;
     }
@@ -581,7 +571,10 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       );
     }
 
-    const res = await MloHubDB.reservations.create(data);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB reservation creation is disabled.');
+    }
+    const res = await require('./db/demoDbAdapter').getDemoDb().reservations.create(data);
     refreshState();
     return res;
   };
@@ -595,7 +588,10 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       return success;
     }
 
-    const res = await MloHubDB.reservations.cancel(id);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB reservation cancellation is disabled.');
+    }
+    const res = await require('./db/demoDbAdapter').getDemoDb().reservations.cancel(id);
     refreshState();
     return res;
   };
@@ -622,7 +618,10 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       return entity;
     }
 
-    const ord = await MloHubDB.customOrders.create(data);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB custom order creation is disabled.');
+    }
+    const ord = await require('./db/demoDbAdapter').getDemoDb().customOrders.create(data);
     refreshState();
     return ord;
   };
@@ -645,7 +644,10 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       return entity;
     }
 
-    const ord = await MloHubDB.customOrders.update(id, data);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB custom order update is disabled.');
+    }
+    const ord = await require('./db/demoDbAdapter').getDemoDb().customOrders.update(id, data);
     refreshState();
     return ord;
   };
@@ -659,7 +661,10 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       return success;
     }
 
-    const res = await MloHubDB.customOrders.delete(id);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB custom order deletion is disabled.');
+    }
+    const res = await require('./db/demoDbAdapter').getDemoDb().customOrders.delete(id);
     refreshState();
     return res;
   };
@@ -689,21 +694,24 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       };
     }
 
-    const rev = await MloHubDB.reviews.create(data);
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
+      throw new Error('Local DB review creation is disabled.');
+    }
+    const rev = await require('./db/demoDbAdapter').getDemoDb().reviews.create(data);
     refreshState();
     return rev;
   };
 
   const resetDatabase = async (): Promise<void> => {
-    if (!allowLocalFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
       throw new Error('Database reset is available only in test/demo mode.');
     }
-    await MloHubDB.reset();
+    await require('./db/demoDbAdapter').getDemoDb().reset();
     refreshState();
   };
 
   const exportDatabaseSnapshot = (): string => {
-    if (!allowLocalFallbacks) {
+    if (!(process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') || !allowLocalFallbacks) {
       return JSON.stringify(
         {
           environment: runtimeConfig.mode,
@@ -719,12 +727,12 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         2
       );
     }
-    return JSON.stringify(MloHubDB.getSnapshot(), null, 2);
+    return JSON.stringify(require('./db/demoDbAdapter').getDemoDb().getSnapshot(), null, 2);
   };
 
-  const activeUser = allowLocalFallbacks
+  const activeUser = (process.env.EXPO_PUBLIC_APP_ENV === 'demo' || process.env.EXPO_PUBLIC_APP_ENV === 'test') && allowLocalFallbacks
     ? (dbState.activeUserId
-        ? dbState.users.find((u) => u.id === dbState.activeUserId) || MloHubDB.user.get()
+        ? dbState.users.find((u) => u.id === dbState.activeUserId) || require('./db/demoDbAdapter').getDemoDb().user.get()
         : undefined)
     : cloudUser;
 

@@ -1,4 +1,4 @@
-import { UserRole } from '../db/types';
+import { UserRole } from '../types/auth';
 
 // ============================================================================
 // 1. RESTAURANT & MULTI-BRANCH DOMAIN MODELS

@@ -1,7 +1,7 @@
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
-import { UserEntity, UserRole } from '../../db/types';
+import { UserEntity, UserRole } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';

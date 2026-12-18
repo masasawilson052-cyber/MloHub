@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { isPartnerOnlyApp } from '../../lib/appVariant';
-import { UserRole } from '../../db/types';
+import { UserRole } from '../../types/auth';
 import { ApplicationRepository } from '../../repositories/applications.repository';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';

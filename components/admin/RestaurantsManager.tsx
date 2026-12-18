@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { RestaurantDetailAdmin } from './RestaurantDetailAdmin';
 import { Restaurant360Modal } from './three60/Restaurant360Modal';
 import { NewRestaurantsCohortPanel } from './NewRestaurantsCohortPanel';

@@ -1,7 +1,7 @@
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { PlatformSettingsRepository } from '../../repositories/platformSettings.repository';
 import { serverNow } from '../../utils/eatTime';
 import { useTheme } from '../../context/ThemeContext';

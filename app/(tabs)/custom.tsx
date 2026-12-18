@@ -16,7 +16,7 @@ import { RealtimeService } from '../../services/RealtimeService';
 import { CustomMealRepository } from '../../repositories/customMeals.repository';
 import { CustomerAddressesRepository } from '../../repositories/customerAddresses.repository';
 import { PaymentCheckoutModal } from '../../components/PaymentCheckoutModal';
-import { PaymentTransactionEntity } from '../../db/types';
+import { PaymentTransactionEntity } from '../../types/entities';
 import { CustomMealRequest, RestaurantQuote, CustomerSavedAddress } from '../../types/domain';
 import {
   CustomMealDraft, CustomMealFormErrors, initialDraft,

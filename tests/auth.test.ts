@@ -881,13 +881,13 @@ export async function runAuthTestSuite() {
     `Pack 3H Isolation: AuthContext has 0 direct MloHubDB operations (delegates to DemoAuthAdapter)`
   );
   assert(
-    authContextSrc.includes('DemoAuthAdapter'),
-    'AuthContext routes local fallbacks through DemoAuthAdapter'
+    authContextSrc.includes('./auth/demoFallbacks'),
+    'AuthContext routes local fallbacks through ./auth/demoFallbacks'
   );
 
   // Ensure fallbackBootstrap itself has fail-closed boundary
   assert(
-    authContextSrc.includes('if (!runtimeConfig.allowLocalDataFallbacks)') &&
+    authContextSrc.includes("!runtimeConfig.allowLocalDataFallbacks") &&
     authContextSrc.includes('await applyAuthState(null)'),
     'fallbackBootstrap fails closed (sets null state) when allowLocalDataFallbacks is false'
   );

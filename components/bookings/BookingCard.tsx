@@ -8,7 +8,7 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { ReservationEntity } from '../../db/types';
+import { ReservationEntity } from '../../types/entities';
 import { formatTzs } from '../../utils/formatters';
 import { translate } from '../../i18n/translate';
 

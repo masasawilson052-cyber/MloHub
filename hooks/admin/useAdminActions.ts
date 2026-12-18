@@ -1,4 +1,5 @@
-import { UserRole, RestaurantEntity, UserEntity } from '../../db/types';
+import { UserRole, UserEntity } from '../../types/auth';
+import { RestaurantEntity } from '../../types/entities';
 import {
   ApplicationRepository,
   RestaurantRepository,

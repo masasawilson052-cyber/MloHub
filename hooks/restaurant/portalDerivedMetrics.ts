@@ -1,5 +1,5 @@
 import { formatDateOnly } from '../../utils/format';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import {
   Order,
   MenuItem,
