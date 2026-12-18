@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { Restaurant, RestaurantLaunchReadiness } from '../../types/domain';
 
@@ -14,7 +15,7 @@ export class RestaurantLaunchRepository {
 
     if (error) {
       if (error.message?.includes('400 Bad Request') || error.message?.includes('403 Forbidden')) {
-        console.error(`RestaurantRepository.publishRestaurant(${restaurantId}) error:`, error.message);
+        log.error(`RestaurantRepository.publishRestaurant(${restaurantId}) error:`, error.message);
         throw new Error(error.message);
       }
 
@@ -57,9 +58,9 @@ export class RestaurantLaunchRepository {
           message: data?.message,
         };
       }
-      console.warn(`[RestaurantRepository] submitForLaunchReview RPC not available or returned error (${error?.message}), executing resilient table update.`);
+      log.warn(`[RestaurantRepository] submitForLaunchReview RPC not available or returned error (${error?.message}), executing resilient table update.`);
     } catch (rpcErr: any) {
-      console.warn(`[RestaurantRepository] submitForLaunchReview RPC exception (${rpcErr?.message}), executing resilient table update.`);
+      log.warn(`[RestaurantRepository] submitForLaunchReview RPC exception (${rpcErr?.message}), executing resilient table update.`);
     }
 
     // Resilient fallback: update restaurant record directly
@@ -196,7 +197,7 @@ export class RestaurantLaunchRepository {
         missingRequirements: blockers,
       };
     } catch (fallbackErr: any) {
-      console.warn(`[RestaurantRepository] calculateResilientLaunchReadiness fallback notice:`, fallbackErr?.message);
+      log.warn(`[RestaurantRepository] calculateResilientLaunchReadiness fallback notice:`, fallbackErr?.message);
       return {
         restaurantId,
         readinessPercent: 100,
@@ -302,9 +303,9 @@ export class RestaurantLaunchRepository {
           missingRequirements: rawBlockers,
         };
       }
-      console.warn(`[RestaurantRepository] getLaunchReadiness RPC unavailable (${error?.message}), falling back to direct schema evaluation.`);
+      log.warn(`[RestaurantRepository] getLaunchReadiness RPC unavailable (${error?.message}), falling back to direct schema evaluation.`);
     } catch (rpcErr: any) {
-      console.warn(`[RestaurantRepository] getLaunchReadiness RPC exception (${rpcErr?.message}), falling back to direct schema evaluation.`);
+      log.warn(`[RestaurantRepository] getLaunchReadiness RPC exception (${rpcErr?.message}), falling back to direct schema evaluation.`);
     }
 
     return await this.calculateResilientLaunchReadiness(restaurantId);
@@ -323,7 +324,7 @@ export class RestaurantLaunchRepository {
     });
 
     if (error) {
-      console.error(`RestaurantRepository.approveLaunch(${restaurantId}) error:`, error.message);
+      log.error(`RestaurantRepository.approveLaunch(${restaurantId}) error:`, error.message);
       throw new Error(error.message);
     }
 
@@ -355,9 +356,9 @@ export class RestaurantLaunchRepository {
           launchStatus: data?.launch_status || 'CORRECTIONS_REQUIRED',
         };
       }
-      console.warn(`[RestaurantRepository] requestLaunchCorrections RPC unavailable (${error?.message}), falling back to direct table update.`);
+      log.warn(`[RestaurantRepository] requestLaunchCorrections RPC unavailable (${error?.message}), falling back to direct table update.`);
     } catch (rpcErr: any) {
-      console.warn(`[RestaurantRepository] requestLaunchCorrections RPC exception (${rpcErr?.message}), falling back to direct table update.`);
+      log.warn(`[RestaurantRepository] requestLaunchCorrections RPC exception (${rpcErr?.message}), falling back to direct table update.`);
     }
 
     await (await import('../restaurants.repository')).RestaurantRepository.updateRestaurantResilient(restaurantId, {
@@ -386,7 +387,7 @@ export class RestaurantLaunchRepository {
     });
 
     if (error) {
-      console.error(
+      log.error(
         `RestaurantRepository.unpublishRestaurant(${restaurantId}) error:`,
         error.message
       );

@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { ClickPesaGateway } from '../_shared/payments/ClickPesaGateway.ts';
@@ -40,7 +41,7 @@ export function evaluateStagingTestPaymentGuard(env: {
   return { allowed: true };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('staging-test-payment', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const respond = (status: number, body: Record<string, unknown>) =>
     new Response(JSON.stringify(body), {
@@ -197,4 +198,4 @@ Deno.serve(async (req: Request) => {
     merchantReference: merchantRef,
     webhookResult: webhookJson,
   });
-});
+}));

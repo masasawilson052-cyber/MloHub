@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
@@ -153,7 +154,7 @@ export class PayoutsRepository {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('[PayoutsRepository.listDestinations] Error:', error.message);
+        log.error('[PayoutsRepository.listDestinations] Error:', error.message);
         if (runtimeConfig.allowLocalDataFallbacks) {
           return this.fallbackDestinations.get(restaurantId) || [];
         }
@@ -253,7 +254,7 @@ export class PayoutsRepository {
         if (this.fallbackSummary.has(restaurantId)) {
           return this.fallbackSummary.get(restaurantId)!;
         }
-        console.warn(`[PayoutsRepository.getFinancialSummary] RPC note:`, error.message);
+        log.warn(`[PayoutsRepository.getFinancialSummary] RPC note:`, error.message);
         return defaultFallback;
       }
 
@@ -298,7 +299,7 @@ export class PayoutsRepository {
     });
 
     if (error) {
-      console.error('[PayoutsRepository.executePayout] Error:', error.message);
+      log.error('[PayoutsRepository.executePayout] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -319,7 +320,7 @@ export class PayoutsRepository {
       .order('requested_at', { ascending: false });
 
     if (error) {
-      console.error(`[PayoutsRepository.listPayoutsByRestaurant] Error:`, error.message);
+      log.error(`[PayoutsRepository.listPayoutsByRestaurant] Error:`, error.message);
       return [];
     }
 
@@ -350,7 +351,7 @@ export class PayoutsRepository {
       .limit(limit);
 
     if (error) {
-      console.error('[PayoutsRepository.listAll] Error:', error.message);
+      log.error('[PayoutsRepository.listAll] Error:', error.message);
       return [];
     }
 
@@ -397,7 +398,7 @@ export class PayoutsRepository {
     });
 
     if (error) {
-      console.error('[PayoutsRepository.retryPayout] Error:', error.message);
+      log.error('[PayoutsRepository.retryPayout] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -443,7 +444,7 @@ export class PayoutsRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[PayoutsRepository.listAdminPage] Error:', error.message);
+      log.error('[PayoutsRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load merchant payouts: ${error.message}`);
     }
 

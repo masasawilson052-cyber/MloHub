@@ -1,5 +1,15 @@
 import '../lib/alertPolyfill';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments, useNavigationContainerRef, usePathname } from 'expo-router';
+import {
+  initMonitoring,
+  registerNavigationContainer,
+  setMonitoringTags,
+  setMonitoringUser,
+  wrapRootComponent,
+} from '../lib/monitoring';
+import { createRouteErrorBoundary } from '../components/errors/AppErrorBoundary';
+import { useLanguage } from '../context/LanguageContext';
+import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { MLOHUB_FONT_ASSETS } from '../lib/loadFonts';
@@ -38,9 +48,17 @@ if (Platform.OS !== 'web') {
   });
 }
 
+initMonitoring({ app_variant: getAppPlatformVariant() });
+
+export const ErrorBoundary = createRouteErrorBoundary('root');
+
 function RootNavigationLayout() {
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
+  const navRef = useNavigationContainerRef();
+  const { language } = useLanguage();
+  const { isOnline } = useNetworkStatus();
   const { isReady, hasCompletedOnboarding } = useMloHubDB();
   const { isAuthLoading, isAuthenticated, currentRole, activeWorkspace, user } = useAuth();
   const { isDark, resolvedMode, isThemeHydrated, colors } = useTheme();
@@ -86,8 +104,24 @@ function RootNavigationLayout() {
   }, []);
 
   useEffect(() => {
+    if (navRef) registerNavigationContainer(navRef);
+  }, [navRef]);
+
+  useEffect(() => {
+    setMonitoringTags({
+      app_variant: getAppPlatformVariant(),
+      route: pathname || '/',
+      language,
+      network_type: isOnline ? 'online' : 'offline',
+    });
+  }, [pathname, language, isOnline]);
+
+  useEffect(() => {
     if (isAuthenticated && user?.id) {
+      void setMonitoringUser(user.id);
       void PushNotificationService.registerIfGrantedOnStartOrSignIn();
+    } else {
+      void setMonitoringUser(null);
     }
   }, [isAuthenticated, user?.id]);
 
@@ -252,7 +286,7 @@ function RootNavigationLayout() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <SafeAreaProvider>
       {Platform.OS === 'web' && (
@@ -310,3 +344,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRootComponent(RootLayout);

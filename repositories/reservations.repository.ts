@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   Reservation,
@@ -66,7 +67,7 @@ export class ReservationRepository {
     });
 
     if (error) {
-      console.error('ReservationRepository.getAvailability error:', error.message);
+      log.error('ReservationRepository.getAvailability error:', error.message);
       throw new Error(`Failed to check reservation availability: ${error.message}`);
     }
 
@@ -119,7 +120,7 @@ export class ReservationRepository {
     });
 
     if (error) {
-      console.error('ReservationRepository.createSecure error:', error.message);
+      log.error('ReservationRepository.createSecure error:', error.message);
       throw new Error(`Reservation failed: ${error.message}`);
     }
 
@@ -165,7 +166,7 @@ export class ReservationRepository {
     });
 
     if (error) {
-      console.error('ReservationRepository.restaurantDecide error:', error.message);
+      log.error('ReservationRepository.restaurantDecide error:', error.message);
       throw new Error(`Failed to decide reservation: ${error.message}`);
     }
 
@@ -199,7 +200,7 @@ export class ReservationRepository {
     });
 
     if (error) {
-      console.error('ReservationRepository.transitionAttendance error:', error.message);
+      log.error('ReservationRepository.transitionAttendance error:', error.message);
       throw new Error(`Failed to transition attendance: ${error.message}`);
     }
 
@@ -232,7 +233,7 @@ export class ReservationRepository {
     });
 
     if (error) {
-      console.error('ReservationRepository.cancelSecure error:', error.message);
+      log.error('ReservationRepository.cancelSecure error:', error.message);
       throw new Error(`Failed to cancel reservation: ${error.message}`);
     }
 
@@ -254,7 +255,7 @@ export class ReservationRepository {
       .order('scheduled_at', { ascending: false, nullsFirst: false });
 
     if (error) {
-      console.error(`ReservationRepository.listByCustomer error:`, error.message);
+      log.error(`ReservationRepository.listByCustomer error:`, error.message);
       throw new Error(`Failed to list customer reservations: ${error.message}`);
     }
 
@@ -271,7 +272,7 @@ export class ReservationRepository {
       .order('scheduled_at', { ascending: false, nullsFirst: false });
 
     if (error) {
-      console.error(`ReservationRepository.listByRestaurant error:`, error.message);
+      log.error(`ReservationRepository.listByRestaurant error:`, error.message);
       throw new Error(`Failed to list restaurant reservations: ${error.message}`);
     }
 
@@ -288,7 +289,7 @@ export class ReservationRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`ReservationRepository.getById error:`, error.message);
+      log.error(`ReservationRepository.getById error:`, error.message);
       throw new Error(`Failed to fetch reservation: ${error.message}`);
     }
 

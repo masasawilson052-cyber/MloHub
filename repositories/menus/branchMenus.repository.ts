@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import {
   MenuCategory,
@@ -29,7 +30,7 @@ export class BranchMenuRepository {
       .eq('branch_id', branchId);
 
     if (error) {
-      console.error(`MenuRepository.listBranchPrices error:`, error.message);
+      log.error(`MenuRepository.listBranchPrices error:`, error.message);
       throw new Error(`Failed to list branch prices: ${error.message}`);
     }
 
@@ -70,7 +71,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.error(`MenuRepository.updateItemBasePriceSecure(${menuItemId}) error:`, error.message);
+      log.error(`MenuRepository.updateItemBasePriceSecure(${menuItemId}) error:`, error.message);
       throw new Error(error.message);
     }
 
@@ -115,7 +116,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.error(`MenuRepository.setItemOperationalAvailability error:`, error.message);
+      log.error(`MenuRepository.setItemOperationalAvailability error:`, error.message);
       throw new Error(`Failed to update item availability: ${error.message}`);
     }
 
@@ -149,7 +150,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.error(`MenuRepository.bulkSetItemsOperationalAvailability error:`, error.message);
+      log.error(`MenuRepository.bulkSetItemsOperationalAvailability error:`, error.message);
       throw new Error(`Failed to bulk update items availability: ${error.message}`);
     }
 
@@ -172,7 +173,7 @@ export class BranchMenuRepository {
       .eq('branch_id', branchId);
 
     if (error) {
-      console.error(`MenuRepository.getBranchMenuItems(${branchId}) error:`, error.message);
+      log.error(`MenuRepository.getBranchMenuItems(${branchId}) error:`, error.message);
       throw new Error(`Failed to load branch menu items: ${error.message}`);
     }
 
@@ -220,7 +221,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.error('BranchMenuRepository.updateBranchItemPriceSecure error:', error.message);
+      log.error('BranchMenuRepository.updateBranchItemPriceSecure error:', error.message);
       throw new Error(`Failed to update item price: ${error.message}`);
     }
 
@@ -257,7 +258,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.error('MenuRepository.setBranchItemsDailyLimits error:', error.message);
+      log.error('MenuRepository.setBranchItemsDailyLimits error:', error.message);
       throw new Error(`Failed to save daily portion limits: ${error.message}`);
     }
 
@@ -281,7 +282,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.warn(`MenuRepository.getTodayItemAvailabilityPublic(${branchId}) warning:`, error.message);
+      log.warn(`MenuRepository.getTodayItemAvailabilityPublic(${branchId}) warning:`, error.message);
       return [];
     }
 
@@ -308,7 +309,7 @@ export class BranchMenuRepository {
     });
 
     if (error) {
-      console.warn(`MenuRepository.getTodayItemAvailability(${branchId}) warning:`, error.message);
+      log.warn(`MenuRepository.getTodayItemAvailability(${branchId}) warning:`, error.message);
       return [];
     }
 

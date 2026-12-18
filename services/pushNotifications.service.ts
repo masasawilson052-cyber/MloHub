@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { Platform, Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
@@ -118,7 +119,7 @@ export const PushNotificationService = {
       p_locale: getActiveLanguage(),
     });
     if (error) {
-      console.warn('[Push] register_device_secure error:', error.message);
+      log.warn('[Push] register_device_secure error:', error.message);
     }
   },
 
@@ -134,7 +135,7 @@ export const PushNotificationService = {
       if (token) await this.registerTokenWithBackend(token);
       return token || null;
     } catch (err) {
-      console.warn('[Push] Auto-registration skipped:', err);
+      log.warn('[Push] Auto-registration skipped:', err);
       return null;
     }
   },
@@ -155,7 +156,7 @@ export const PushNotificationService = {
       if (token) await this.registerTokenWithBackend(token);
       return token || null;
     } catch (err) {
-      console.error('[Push] Error during push registration:', err);
+      log.error('[Push] Error during push registration:', err);
       return null;
     }
   },
@@ -226,7 +227,7 @@ export const PushNotificationService = {
         ],
       );
     } catch (err) {
-      console.warn('[Push] Restaurant shift push prompt error:', err);
+      log.warn('[Push] Restaurant shift push prompt error:', err);
     }
   },
 
@@ -249,7 +250,7 @@ export const PushNotificationService = {
         ],
       );
     } catch (err) {
-      console.warn('[Push] Pre-permission dialog error:', err);
+      log.warn('[Push] Pre-permission dialog error:', err);
     }
   },
 };

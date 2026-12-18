@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { PublicFeeRules, DEFAULT_FEE_RULES } from '../config/platformFees';
@@ -27,7 +28,7 @@ export async function fetchPublicFeeRules(forceRefresh: boolean = false): Promis
     try {
       const { data, error } = await supabase.rpc('get_public_fee_rules');
       if (error || !data) {
-        console.warn('Failed to load get_public_fee_rules, using DEFAULT_FEE_RULES:', error?.message);
+        log.warn('Failed to load get_public_fee_rules, using DEFAULT_FEE_RULES:', error?.message);
         cachedFeeRules = DEFAULT_FEE_RULES;
         return DEFAULT_FEE_RULES;
       }
@@ -44,7 +45,7 @@ export async function fetchPublicFeeRules(forceRefresh: boolean = false): Promis
       cachedFeeRules = rules;
       return rules;
     } catch (err: any) {
-      console.warn('Exception in fetchPublicFeeRules, using DEFAULT_FEE_RULES:', err?.message);
+      log.warn('Exception in fetchPublicFeeRules, using DEFAULT_FEE_RULES:', err?.message);
       cachedFeeRules = DEFAULT_FEE_RULES;
       return DEFAULT_FEE_RULES;
     } finally {

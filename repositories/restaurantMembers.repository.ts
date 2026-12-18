@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RestaurantRole } from '../types/auth';
 import { StaffMember } from '../components/restaurant/StaffManager';
@@ -38,7 +39,7 @@ export class RestaurantMemberRepository {
       .order('created_at', { ascending: true });
 
     if (error) {
-      console.error(`RestaurantMemberRepository.listByRestaurant(${restaurantId}) error:`, error.message);
+      log.error(`RestaurantMemberRepository.listByRestaurant(${restaurantId}) error:`, error.message);
       throw new Error(`Failed to list restaurant staff: ${error.message}`);
     }
 
@@ -75,7 +76,7 @@ export class RestaurantMemberRepository {
       .eq('restaurant_id', restaurantId);
 
     if (error) {
-      console.error(`RestaurantMemberRepository.updateRole(${membershipId}) error:`, error.message);
+      log.error(`RestaurantMemberRepository.updateRole(${membershipId}) error:`, error.message);
       throw new Error(`Failed to update staff role: ${error.message}`);
     }
   }
@@ -98,7 +99,7 @@ export class RestaurantMemberRepository {
       .eq('restaurant_id', restaurantId);
 
     if (error) {
-      console.error(`RestaurantMemberRepository.deactivateMember(${membershipId}) error:`, error.message);
+      log.error(`RestaurantMemberRepository.deactivateMember(${membershipId}) error:`, error.message);
       throw new Error(`Failed to deactivate staff member: ${error.message}`);
     }
   }
@@ -126,7 +127,7 @@ export class RestaurantMemberRepository {
     });
 
     if (error) {
-      console.error(`RestaurantMemberRepository.inviteMember error:`, error.message);
+      log.error(`RestaurantMemberRepository.inviteMember error:`, error.message);
       throw new Error(`Failed to send staff invitation: ${error.message}`);
     }
 

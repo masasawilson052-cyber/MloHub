@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useCallback } from 'react';
 import { Share } from 'react-native';
 import { RestaurantEntity } from '../../types/entities';
@@ -173,7 +174,7 @@ export function usePortalOrgActions({
         await RestaurantRepository.update(activeRestaurant.id, updates as any);
         if (updates.phone && selectedBranchId) {
           await BranchRepository.update(selectedBranchId, { phone: updates.phone } as any).catch((err) => {
-            console.warn('[RestaurantPortal] Branch phone update notice:', err);
+            log.warn('[RestaurantPortal] Branch phone update notice:', err);
           });
         }
         await loadRestaurantWorkspace();

@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
@@ -52,7 +53,7 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
         await logout();
         router.replace('/auth');
       } catch (err) {
-        console.error('[CustomerDesktopNav] Logout error:', err);
+        log.error('[CustomerDesktopNav] Logout error:', err);
       }
     }
   };

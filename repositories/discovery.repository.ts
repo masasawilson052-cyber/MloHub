@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 /**
  * ============================================================================
  * MLOHUB DISCOVERY REPOSITORY
@@ -187,13 +188,13 @@ export class DiscoveryRepository {
             .map(this.mapRpcRowToResult);
         }
         if (error) {
-          console.warn('DiscoveryRepository: Supabase RPC returned error:', error.message);
+          log.warn('DiscoveryRepository: Supabase RPC returned error:', error.message);
           if (!runtimeConfig.allowLocalDataFallbacks) {
             throw error;
           }
         }
       } catch (err) {
-        console.warn('DiscoveryRepository: Supabase RPC exception:', err);
+        log.warn('DiscoveryRepository: Supabase RPC exception:', err);
         if (!runtimeConfig.allowLocalDataFallbacks) {
           throw err;
         }
@@ -333,7 +334,7 @@ export class DiscoveryRepository {
           };
         }
       } catch (err) {
-        console.warn('DiscoveryRepository: search_marketplace exception:', err);
+        log.warn('DiscoveryRepository: search_marketplace exception:', err);
       }
     }
     return { restaurants: [], dishes: [], cuisines: [], query };

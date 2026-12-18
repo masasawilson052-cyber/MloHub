@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { runtimeConfig } from '../lib/runtimeConfig';
+import { scrubPii } from '../utils/scrubPii';
 
 const DEVICE_HASH_KEY = 'mlohub_anon_device_hash';
 
@@ -16,15 +17,6 @@ function getAnonymousDeviceHash(): string {
     }
   } catch {}
   return `dev_${Platform.OS}_${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function scrubPii(input: string, maxLen: number): string {
-  return String(input || '')
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
-    .replace(/\+?[0-9]{9,15}/g, '[phone]')
-    .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[token]')
-    .trim()
-    .slice(0, maxLen);
 }
 
 let lastSentAt = 0;

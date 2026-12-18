@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { BranchEditorModal } from './branches/BranchEditorModal';
 import { createStyles } from './branches/branchManagerStyles';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
@@ -175,7 +176,7 @@ export const BranchManager: React.FC<BranchManagerProps> = ({
       setIsModalOpen(false);
       await onBranchUpdated();
     } catch (err: any) {
-      console.error('[BranchManager] Save error:', err);
+      log.error('[BranchManager] Save error:', err);
       setErrorMsg(err?.message || (translate("restaurant.branchManager.failedToSaveBranch", language)));
     } finally {
       setIsSaving(false);

@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   ReconciliationRun,
@@ -58,7 +59,7 @@ export class ReconciliationRepository {
       .single();
 
     if (error || !data) {
-      console.error('[ReconciliationRepository.createRun] Error:', error?.message);
+      log.error('[ReconciliationRepository.createRun] Error:', error?.message);
       return { success: false, error: error?.message || 'Failed to create run' };
     }
 
@@ -102,7 +103,7 @@ export class ReconciliationRepository {
       .select();
 
     if (error) {
-      console.error('[ReconciliationRepository.addReconciliationItems] Error:', error.message);
+      log.error('[ReconciliationRepository.addReconciliationItems] Error:', error.message);
       return { success: false, count: 0, error: error.message };
     }
 
@@ -127,7 +128,7 @@ export class ReconciliationRepository {
       .eq('id', runId);
 
     if (error) {
-      console.error('[ReconciliationRepository.completeRun] Error:', error.message);
+      log.error('[ReconciliationRepository.completeRun] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -144,7 +145,7 @@ export class ReconciliationRepository {
       .limit(limit);
 
     if (error) {
-      console.error('[ReconciliationRepository.listRuns] Error:', error.message);
+      log.error('[ReconciliationRepository.listRuns] Error:', error.message);
       return [];
     }
 
@@ -171,7 +172,7 @@ export class ReconciliationRepository {
       .eq('run_id', runId);
 
     if (itemsError) {
-      console.error('[ReconciliationRepository.getRunDetails] Error:', itemsError.message);
+      log.error('[ReconciliationRepository.getRunDetails] Error:', itemsError.message);
       return null;
     }
 

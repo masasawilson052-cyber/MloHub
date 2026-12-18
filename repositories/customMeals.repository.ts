@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   CustomMealRequest,
@@ -172,7 +173,7 @@ export class CustomMealRepository {
     });
 
     if (error) {
-      console.error('CustomMealRepository.createStructuredRequest error:', error.message);
+      log.error('CustomMealRepository.createStructuredRequest error:', error.message);
       throw new Error(`Failed to create structured custom meal request: ${error.message}`);
     }
 
@@ -210,7 +211,7 @@ export class CustomMealRepository {
                 });
               }
             } catch (invUpsertErr) {
-              console.warn('[CustomMealRepository] Invitation upsert error:', invUpsertErr);
+              log.warn('[CustomMealRepository] Invitation upsert error:', invUpsertErr);
             }
 
             const userMap = new Map<string, string>();
@@ -257,7 +258,7 @@ export class CustomMealRepository {
                   payload: { requestId: reqId, title: params.title },
                 });
               } catch (notifErr) {
-                console.warn('[CustomMealRepository] Notification send error for user', userId, notifErr);
+                log.warn('[CustomMealRepository] Notification send error for user', userId, notifErr);
               }
             }
 
@@ -267,7 +268,7 @@ export class CustomMealRepository {
             });
           }
         } catch (inviteErr) {
-          console.warn('[CustomMealRepository] Invitation and notification dispatch warning:', inviteErr);
+          log.warn('[CustomMealRepository] Invitation and notification dispatch warning:', inviteErr);
         }
       })();
     }
@@ -289,7 +290,7 @@ export class CustomMealRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`CustomMealRepository.listRequestsForCustomer error:`, error.message);
+      log.error(`CustomMealRepository.listRequestsForCustomer error:`, error.message);
       throw new Error(`Failed to list customer requests: ${error.message}`);
     }
 
@@ -308,7 +309,7 @@ export class CustomMealRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`CustomMealRepository.getRequestById(${id}) error:`, error.message);
+      log.error(`CustomMealRepository.getRequestById(${id}) error:`, error.message);
       throw new Error(`Failed to fetch custom meal request: ${error.message}`);
     }
 
@@ -330,7 +331,7 @@ export class CustomMealRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`CustomMealRepository.listQuotesForRequest(${requestId}) error:`, error.message);
+      log.error(`CustomMealRepository.listQuotesForRequest(${requestId}) error:`, error.message);
       return [];
     }
 
@@ -371,7 +372,7 @@ export class CustomMealRepository {
 
     const { data, error } = await query;
     if (error) {
-      console.error('CustomMealRepository.listInvitedRequestsForRestaurant error:', error.message);
+      log.error('CustomMealRepository.listInvitedRequestsForRestaurant error:', error.message);
       throw new Error(`Failed to list invitations: ${error.message}`);
     }
 
@@ -438,7 +439,7 @@ export class CustomMealRepository {
     });
 
     if (error) {
-      console.error('CustomMealRepository.submitStructuredQuote error:', error.message);
+      log.error('CustomMealRepository.submitStructuredQuote error:', error.message);
       throw new Error(`Failed to submit structured quote: ${error.message}`);
     }
 
@@ -460,7 +461,7 @@ export class CustomMealRepository {
           });
         }
       } catch (quoteNotifErr) {
-        console.warn('[CustomMealRepository] Failed to notify customer of quote:', quoteNotifErr);
+        log.warn('[CustomMealRepository] Failed to notify customer of quote:', quoteNotifErr);
       }
     })();
 
@@ -487,7 +488,7 @@ export class CustomMealRepository {
       .eq('restaurant_id', restaurantId);
 
     if (error) {
-      console.error('CustomMealRepository.declineInvitation error:', error.message);
+      log.error('CustomMealRepository.declineInvitation error:', error.message);
       throw new Error(`Failed to decline invitation: ${error.message}`);
     }
 
@@ -505,7 +506,7 @@ export class CustomMealRepository {
     });
 
     if (error) {
-      console.error('CustomMealRepository.lockQuoteSelection error:', error.message);
+      log.error('CustomMealRepository.lockQuoteSelection error:', error.message);
       throw new Error(`Failed to lock quote selection: ${error.message}`);
     }
 
@@ -523,7 +524,7 @@ export class CustomMealRepository {
     });
 
     if (error) {
-      console.error('CustomMealRepository.convertCustomMealToOrder error:', error.message);
+      log.error('CustomMealRepository.convertCustomMealToOrder error:', error.message);
       throw new Error(`Failed to convert custom meal to canonical order: ${error.message}`);
     }
 
@@ -544,7 +545,7 @@ export class CustomMealRepository {
       .order('created_at', { ascending: true });
 
     if (error) {
-      console.error('CustomMealRepository.listMessages error:', error.message);
+      log.error('CustomMealRepository.listMessages error:', error.message);
       return [];
     }
 
@@ -590,7 +591,7 @@ export class CustomMealRepository {
       .single();
 
     if (error) {
-      console.error('CustomMealRepository.sendMessage error:', error.message);
+      log.error('CustomMealRepository.sendMessage error:', error.message);
       throw new Error(`Failed to send message: ${error.message}`);
     }
 
@@ -652,7 +653,7 @@ export class CustomMealRepository {
     try {
       saved = await this.getRequestById(finalId);
     } catch (loadErr) {
-      console.warn('[CustomMealRepository.createRequest] getRequestById read warning:', loadErr);
+      log.warn('[CustomMealRepository.createRequest] getRequestById read warning:', loadErr);
     }
     if (!saved) {
       return {
@@ -685,7 +686,7 @@ export class CustomMealRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('CustomMealRepository.listOpenRequests error:', error.message);
+      log.error('CustomMealRepository.listOpenRequests error:', error.message);
       throw new Error(`Failed to list open custom meal requests: ${error.message}`);
     }
 
@@ -719,7 +720,7 @@ export class CustomMealRepository {
       .single();
 
     if (error) {
-      console.error('CustomMealRepository.submitQuote error:', error.message);
+      log.error('CustomMealRepository.submitQuote error:', error.message);
       throw new Error(`Failed to submit quote: ${error.message}`);
     }
 
@@ -770,7 +771,7 @@ export class CustomMealRepository {
       .single();
 
     if (error) {
-      console.error(`CustomMealRepository.updateRequest(${id}) error:`, error.message);
+      log.error(`CustomMealRepository.updateRequest(${id}) error:`, error.message);
       throw new Error(`Failed to update custom meal request: ${error.message}`);
     }
 
@@ -793,7 +794,7 @@ export class CustomMealRepository {
       .eq('id', id);
 
     if (error) {
-      console.error(`CustomMealRepository.cancelRequest(${id}) error:`, error.message);
+      log.error(`CustomMealRepository.cancelRequest(${id}) error:`, error.message);
       throw new Error(`Failed to cancel custom meal request: ${error.message}`);
     }
 
@@ -811,7 +812,7 @@ export class CustomMealRepository {
       .eq('id', id);
 
     if (error) {
-      console.error(`CustomMealRepository.deleteRequest(${id}) error:`, error.message);
+      log.error(`CustomMealRepository.deleteRequest(${id}) error:`, error.message);
       throw new Error(`Failed to delete custom meal request: ${error.message}`);
     }
 

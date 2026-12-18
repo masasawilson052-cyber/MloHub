@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
@@ -68,7 +69,7 @@ export const SavedAddressesModal: React.FC<SavedAddressesModalProps> = ({
         setAreaName(areas[0].name);
       }
     } catch (err: any) {
-      console.warn('Failed to load saved addresses:', err.message);
+      log.warn('Failed to load saved addresses:', err.message);
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { Restaurant, RestaurantLaunchReadiness } from '../../types/domain';
 
@@ -125,7 +126,7 @@ export class RestaurantQueriesRepository {
 
     // Graceful backward-compatibility fallback if database hasn't executed migration yet
     if (error && (error.code === '42703' || String(error.message).includes('launch_status') || String(error.message).includes('archived_at'))) {
-      console.warn('[RestaurantRepository] Schema column notice, falling back to core columns query:', error.message);
+      log.warn('[RestaurantRepository] Schema column notice, falling back to core columns query:', error.message);
       let fallbackQuery = supabase.from('restaurants').select('*');
       if (filters?.customerVisibleOnly) {
         fallbackQuery = fallbackQuery
@@ -164,7 +165,7 @@ export class RestaurantQueriesRepository {
     }
 
     if (error) {
-      console.error('RestaurantRepository.list error:', error.message);
+      log.error('RestaurantRepository.list error:', error.message);
       throw new Error(`Failed to load restaurants: ${error.message}`);
     }
 
@@ -239,7 +240,7 @@ export class RestaurantQueriesRepository {
       }
 
       if (error) {
-        console.warn('RestaurantRepository.listBookable query notice:', error.message);
+        log.warn('RestaurantRepository.listBookable query notice:', error.message);
         return [];
       }
 
@@ -252,7 +253,7 @@ export class RestaurantQueriesRepository {
 
       return Array.from(uniqueMap.values()).map(this.mapRowToRestaurant).filter(isCustomerVisibleRestaurant);
     } catch (err: any) {
-      console.warn('RestaurantRepository.listBookable error:', err.message);
+      log.warn('RestaurantRepository.listBookable error:', err.message);
       return [];
     }
   }

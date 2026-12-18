@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { useState, useEffect, useMemo } from 'react';
 import { CustomerAddressesRepository } from '../repositories/customerAddresses.repository';
 import { CustomerSavedAddress } from '../types/domain';
@@ -45,7 +46,7 @@ export function useCustomerAddressSync({
             );
           }
         })
-        .catch((err) => console.warn('useCustomerAddressSync: Failed to load saved addresses', err));
+        .catch((err) => log.warn('useCustomerAddressSync: Failed to load saved addresses', err));
     }
     return () => {
       isMounted = false;

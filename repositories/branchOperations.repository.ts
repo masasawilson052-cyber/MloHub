@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   BranchOperationalMode,
@@ -30,7 +31,7 @@ export class BranchOperationsRepository {
     });
 
     if (error) {
-      console.error(`BranchOperationsRepository.getBranchOperationalStatus error:`, error.message);
+      log.error(`BranchOperationsRepository.getBranchOperationalStatus error:`, error.message);
       throw new Error(`Failed to check branch operational status: ${error.message}`);
     }
 
@@ -80,7 +81,7 @@ export class BranchOperationsRepository {
     });
 
     if (error) {
-      console.error(`BranchOperationsRepository.setBranchOperationalMode error:`, error.message);
+      log.error(`BranchOperationsRepository.setBranchOperationalMode error:`, error.message);
       throw new Error(`Failed to update operational mode: ${error.message}`);
     }
 
@@ -106,7 +107,7 @@ export class BranchOperationsRepository {
       .order('day_of_week', { ascending: true });
 
     if (error) {
-      console.error(`BranchOperationsRepository.getOperatingHours error:`, error.message);
+      log.error(`BranchOperationsRepository.getOperatingHours error:`, error.message);
       throw new Error(`Failed to load operating hours: ${error.message}`);
     }
 
@@ -156,7 +157,7 @@ export class BranchOperationsRepository {
       .select();
 
     if (error) {
-      console.error(`BranchOperationsRepository.upsertOperatingHours error:`, error.message);
+      log.error(`BranchOperationsRepository.upsertOperatingHours error:`, error.message);
       throw new Error(`Failed to save operating hours: ${error.message}`);
     }
 
@@ -194,7 +195,7 @@ export class BranchOperationsRepository {
     const { data, error } = await query.order('override_date', { ascending: true });
 
     if (error) {
-      console.error(`BranchOperationsRepository.getScheduleOverrides error:`, error.message);
+      log.error(`BranchOperationsRepository.getScheduleOverrides error:`, error.message);
       throw new Error(`Failed to load schedule overrides: ${error.message}`);
     }
 
@@ -252,7 +253,7 @@ export class BranchOperationsRepository {
       .single();
 
     if (error) {
-      console.error(`BranchOperationsRepository.upsertScheduleOverride error:`, error.message);
+      log.error(`BranchOperationsRepository.upsertScheduleOverride error:`, error.message);
       throw new Error(`Failed to save schedule override: ${error.message}`);
     }
 
@@ -284,7 +285,7 @@ export class BranchOperationsRepository {
       .eq('id', overrideId);
 
     if (error) {
-      console.error(`BranchOperationsRepository.deleteScheduleOverride error:`, error.message);
+      log.error(`BranchOperationsRepository.deleteScheduleOverride error:`, error.message);
       throw new Error(`Failed to delete override: ${error.message}`);
     }
 
@@ -305,7 +306,7 @@ export class BranchOperationsRepository {
       .order('fee_tzs', { ascending: true });
 
     if (error) {
-      console.error(`BranchOperationsRepository.getDeliveryZones error:`, error.message);
+      log.error(`BranchOperationsRepository.getDeliveryZones error:`, error.message);
       throw new Error(`Failed to load delivery zones: ${error.message}`);
     }
 
@@ -413,7 +414,7 @@ export class BranchOperationsRepository {
       .single();
 
     if (error) {
-      console.error(`BranchOperationsRepository.upsertDeliveryZone error:`, error.message);
+      log.error(`BranchOperationsRepository.upsertDeliveryZone error:`, error.message);
       throw new Error(`Failed to save delivery zone: ${error.message}`);
     }
 
@@ -453,7 +454,7 @@ export class BranchOperationsRepository {
       .limit(limit);
 
     if (error) {
-      console.error(`BranchOperationsRepository.getAuditLogs error:`, error.message);
+      log.error(`BranchOperationsRepository.getAuditLogs error:`, error.message);
       throw new Error(`Failed to load audit logs: ${error.message}`);
     }
 

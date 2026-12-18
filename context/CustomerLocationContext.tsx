@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -52,7 +53,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
     try {
       await AsyncStorage.setItem(ACTIVE_LOCATION_STORAGE_KEY, JSON.stringify(loc));
     } catch (err: any) {
-      console.warn('[CustomerLocationContext] Failed to persist location:', err?.message);
+      log.warn('[CustomerLocationContext] Failed to persist location:', err?.message);
     }
   }, []);
 
@@ -69,7 +70,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
           }
         }
       } catch (err: any) {
-        console.warn('[CustomerLocationContext] Error loading cached location:', err?.message);
+        log.warn('[CustomerLocationContext] Error loading cached location:', err?.message);
       }
     })();
     return () => {
@@ -105,7 +106,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
         });
       }
     } catch (err: any) {
-      console.warn('[CustomerLocationContext] Could not load saved address:', err.message);
+      log.warn('[CustomerLocationContext] Could not load saved address:', err.message);
     }
   }, [isAuthenticated, user?.id, saveLocationToStorage]);
 
@@ -173,7 +174,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
           detectedStreet = [geoResult.streetNumber, geoResult.street].filter(Boolean).join(' ') || geoResult.name || undefined;
         }
       } catch (geoErr: any) {
-        console.warn('[CustomerLocationContext] Reverse geocode notice:', geoErr?.message);
+        log.warn('[CustomerLocationContext] Reverse geocode notice:', geoErr?.message);
       }
 
       // Query dynamic service areas from Supabase if available
@@ -212,7 +213,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
       setIsLocationModalOpen(false);
       return true;
     } catch (err: any) {
-      console.warn('[CustomerLocationContext] Device location error:', err.message);
+      log.warn('[CustomerLocationContext] Device location error:', err.message);
       setLocationError(err.message || 'Could not determine device location');
       setIsLoadingLocation(false);
       return false;

@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { buildNotificationHealthCheck } from './notificationHealth.ts';
@@ -14,7 +15,7 @@ interface SubsystemHealth {
   details?: Record<string, any>;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('admin-system-health', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -396,4 +397,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     }
   );
-});
+}));

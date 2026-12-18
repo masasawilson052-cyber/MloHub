@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   NotificationPreference,
@@ -47,7 +48,7 @@ export class NotificationPreferencesRepository {
       .eq('user_id', userId);
 
     if (error) {
-      console.error(`NotificationPreferencesRepository.getPreferences(${userId}) error:`, error.message);
+      log.error(`NotificationPreferencesRepository.getPreferences(${userId}) error:`, error.message);
       return [];
     }
 
@@ -74,7 +75,7 @@ export class NotificationPreferencesRepository {
     });
 
     if (error) {
-      console.error('NotificationPreferencesRepository.updatePreference error:', error.message);
+      log.error('NotificationPreferencesRepository.updatePreference error:', error.message);
       throw new Error(`Failed to update notification preference: ${error.message}`);
     }
   }
@@ -90,7 +91,7 @@ export class NotificationPreferencesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`NotificationPreferencesRepository.getMarketingConsent error:`, error.message);
+      log.error(`NotificationPreferencesRepository.getMarketingConsent error:`, error.message);
       return null;
     }
 
@@ -115,7 +116,7 @@ export class NotificationPreferencesRepository {
     });
 
     if (error) {
-      console.error('NotificationPreferencesRepository.updateMarketingConsent error:', error.message);
+      log.error('NotificationPreferencesRepository.updateMarketingConsent error:', error.message);
       throw new Error(`Failed to update marketing consent: ${error.message}`);
     }
   }
@@ -140,7 +141,7 @@ export class NotificationPreferencesRepository {
     });
 
     if (error) {
-      console.error('NotificationPreferencesRepository.checkReachability error:', error.message);
+      log.error('NotificationPreferencesRepository.checkReachability error:', error.message);
       return { reachable: true, status: 'QUEUED', reason: 'FALLBACK_ALLOWED' };
     }
 

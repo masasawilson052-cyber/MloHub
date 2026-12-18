@@ -1,3 +1,4 @@
+import { log } from '../../../lib/log';
 import { Platform } from 'react-native';
 import { Order } from '../../../types/domain';
 import { authStorage } from '../../../lib/authStorage';
@@ -63,7 +64,7 @@ export async function printKitchenTicket(
       return true;
     }
   } catch (err) {
-    console.warn('[KitchenTicketPrinter] Print error:', err);
+    log.warn('[KitchenTicketPrinter] Print error:', err);
   }
   return false;
 }

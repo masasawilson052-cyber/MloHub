@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { formatTzs } from '../utils/formatters';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamilies } from '../theme/fonts';
@@ -95,7 +96,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
           setSelectedBranchId(brList[0].id);
         }
       })
-      .catch((err) => console.error('Failed to load branches', err));
+      .catch((err) => log.error('Failed to load branches', err));
   }, [restaurant?.id, visible]);
 
   // Query server availability whenever branch, date, or guests change
@@ -118,7 +119,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         if (firstAvail) setSelectedSlot(firstAvail);
       })
       .catch((err) => {
-        console.error('Availability check error', err);
+        log.error('Availability check error', err);
         setAvailableSlots([]);
       })
       .finally(() => setLoadingSlots(false));
@@ -173,7 +174,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         setConfirmed(true);
       }
     } catch (e: any) {
-      console.error('Reservation creation error', e);
+      log.error('Reservation creation error', e);
       showToast(e?.message || (translate("customer.reservation.failedToCreateReservation", language)), 'error');
     } finally {
       setSubmitting(false);

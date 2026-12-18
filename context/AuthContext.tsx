@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import * as Linking from 'expo-linking';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Alert } from 'react-native';
@@ -162,7 +163,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .maybeSingle();
 
       if (profileErr) {
-        console.warn('[AuthContext] Error fetching profile:', profileErr.message);
+        log.warn('[AuthContext] Error fetching profile:', profileErr.message);
       }
 
       const userEmail = sbUser.email || profileRow?.email || '';
@@ -235,7 +236,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             updated_at: new Date().toISOString(),
           }, { onConflict: 'id' });
         } catch (healErr) {
-          console.warn('[AuthContext] Self-heal profile upsert error:', healErr);
+          log.warn('[AuthContext] Self-heal profile upsert error:', healErr);
         }
       } else if (profileRow && !profileRow.phone && userPhone && isSupabaseConfigured()) {
         try {
@@ -279,7 +280,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         .eq('user_id', sbUser.id);
 
       if (memberErr) {
-        console.warn('[AuthContext] Error fetching restaurant_members:', memberErr.message);
+        log.warn('[AuthContext] Error fetching restaurant_members:', memberErr.message);
       }
 
       if (memberRows && memberRows.length > 0) {
@@ -319,7 +320,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               activeRest = mapRestaurantRowToEntity(restRow);
             }
           } catch (e) {
-            console.warn('[AuthContext] Error loading active restaurant:', e);
+            log.warn('[AuthContext] Error loading active restaurant:', e);
           }
         }
       }
@@ -351,7 +352,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             parsedProfile.activeRestaurantId = ownedRest.id;
           }
         } catch (restErr) {
-          console.warn('[AuthContext] Error looking up owned restaurant:', restErr);
+          log.warn('[AuthContext] Error looking up owned restaurant:', restErr);
         }
       }
 
@@ -379,7 +380,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       return { profile: parsedProfile, memberships: userMemberships, activeRest };
     } catch (e) {
-      console.warn('[AuthContext] Error fetching profile/memberships:', e);
+      log.warn('[AuthContext] Error fetching profile/memberships:', e);
       // Fail closed: do NOT substitute a fake local profile in real modes
       return { profile: null, memberships: [], activeRest: null };
     }
@@ -520,7 +521,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (isSupabaseConfigured()) {
           const { data: { session: initialSession }, error } = await supabase.auth.getSession();
           if (error) {
-            console.warn('[AuthContext] Session retrieval error:', error.message || error);
+            log.warn('[AuthContext] Session retrieval error:', error.message || error);
           }
           if (isMounted) {
             if (initialSession) {
@@ -541,7 +542,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                   }
                 }
               } catch (resErr) {
-                console.warn('[AuthContext] Error restoring persisted customer session:', resErr);
+                log.warn('[AuthContext] Error restoring persisted customer session:', resErr);
               }
 
               if (!restored) {
@@ -562,7 +563,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           }
         }
       } catch (err) {
-        console.warn('[AuthContext] Initialization failure:', err);
+        log.warn('[AuthContext] Initialization failure:', err);
         if (isMounted) {
           await applyAuthState(null);
         }
@@ -660,7 +661,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
               updated_at: new Date().toISOString(),
             }, { onConflict: 'id' });
         } catch (profileErr) {
-          console.warn('[AuthContext] Initial profile upsert warning:', profileErr);
+          log.warn('[AuthContext] Initial profile upsert warning:', profileErr);
         }
       }
 
@@ -677,7 +678,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             data.session = signInData.session;
           }
         } catch (autoSignErr) {
-          console.warn('[AuthContext] Immediate auto sign-in notice:', autoSignErr);
+          log.warn('[AuthContext] Immediate auto sign-in notice:', autoSignErr);
         }
       }
 
@@ -731,7 +732,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             })
           );
         } catch (storageErr) {
-          console.warn('[AuthContext] Storage persistence notice:', storageErr);
+          log.warn('[AuthContext] Storage persistence notice:', storageErr);
         }
 
         RealtimeService.bindAuthSession(targetUserId, null);
@@ -789,7 +790,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         },
       });
     } catch (err) {
-      console.warn('[AuthContext] SignOut error:', err);
+      log.warn('[AuthContext] SignOut error:', err);
     } finally {
       setLoading(false);
     }
@@ -995,7 +996,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (!runtimeConfig.allowLocalDataFallbacks) {
           throw cloudAuthError;
         }
-        console.warn('[AuthContext] [TEST/DEMO ONLY] Supabase sign-in error, evaluating test fixtures:', supaErr?.message || supaErr);
+        log.warn('[AuthContext] [TEST/DEMO ONLY] Supabase sign-in error, evaluating test fixtures:', supaErr?.message || supaErr);
       }
     }
 
@@ -1189,7 +1190,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             setActiveRestaurant(mapRestaurantRowToEntity(restRow));
           }
         } catch (e) {
-          console.warn('[AuthContext] Failed to load restaurant in switchWorkspace:', e);
+          log.warn('[AuthContext] Failed to load restaurant in switchWorkspace:', e);
         }
       }
     }

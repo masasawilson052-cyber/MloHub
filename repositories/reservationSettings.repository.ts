@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ReservationSettings } from '../types/domain';
 
@@ -43,7 +44,7 @@ export class ReservationSettingsRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReservationSettingsRepository.getByBranch error:', error.message);
+      log.error('ReservationSettingsRepository.getByBranch error:', error.message);
       throw new Error(`Failed to load reservation settings: ${error.message}`);
     }
 
@@ -89,7 +90,7 @@ export class ReservationSettingsRepository {
       .single();
 
     if (error) {
-      console.error('ReservationSettingsRepository.upsert error:', error.message);
+      log.error('ReservationSettingsRepository.upsert error:', error.message);
       throw new Error(`Failed to save reservation settings: ${error.message}`);
     }
 

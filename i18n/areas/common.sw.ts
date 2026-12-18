@@ -102,4 +102,12 @@ export const COMMON_SW: Record<string, string> = {
   "compare.inStock": "Inapatikana",
   "compare.soldOut": "Imeisha",
   "compare.inOrder": "Kwenye oda ({count})",
+  "common.errorBoundary.title": "Kuna hitilafu imetokea",
+  "common.errorBoundary.subtitle": "Tumerekodi tatizo hili na tunalishughulikia.",
+  "common.errorBoundary.tryAgain": "Jaribu tena",
+  "common.errorBoundary.goHome": "Rudi nyumbani",
+  "common.errorBoundary.supportHelp": "Unahitaji msaada? Tumia sehemu ya Msaada ndani ya app au wasiliana na huduma kwa wateja:",
+  "common.errorBoundary.inAppHelpOnly": "Unahitaji msaada? Tafadhali tumia sehemu ya Msaada ndani ya app.",
+  "admin.health.sendTestError": "Tuma hitilafu ya majaribio",
+  "admin.health.testErrorSent": "Hitilafu ya majaribio imetumwa kwa Sentry.",
 };

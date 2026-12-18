@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useState, useEffect, useCallback } from 'react';
 import { resolvePortalAccess } from '../../lib/portalAccess';
 import { VerificationDocumentType, RestaurantVerificationDocument } from '../../types/domain';
@@ -117,7 +118,7 @@ export function usePortalAccess({
           myApps.find((a) => a.status === 'REJECTED');
         if (matched) setUserApp(matched);
       } catch (e) {
-        console.warn('[RestaurantPortal] Application check warning:', e);
+        log.warn('[RestaurantPortal] Application check warning:', e);
       } finally {
         if (isMounted) setCheckingApp(false);
       }

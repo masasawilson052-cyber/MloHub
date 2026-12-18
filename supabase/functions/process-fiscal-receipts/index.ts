@@ -1,7 +1,8 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createFiscalReceiptProvider } from '../_shared/fiscal/FiscalReceiptProvider.ts';
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('process-fiscal-receipts', async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'METHOD_NOT_ALLOWED' }), { status: 405 });
   }
@@ -103,4 +104,4 @@ Deno.serve(async (req: Request) => {
     JSON.stringify({ success: true, confirmed, failed, provider: provider.name }),
     { headers: { 'Content-Type': 'application/json' } }
   );
-});
+}));

@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 
@@ -166,7 +167,7 @@ async function callDescribeDish(params: {
   };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('menu-from-photo', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const reply = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -330,4 +331,4 @@ Deno.serve(async (req: Request) => {
       message: err?.message || 'Failed to process menu import request.',
     });
   }
-});
+}));

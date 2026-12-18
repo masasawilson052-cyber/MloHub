@@ -69,3 +69,7 @@ next dedicated refactor. `scripts/check-file-size.ts` reads this table directly 
 > **Rule**: No new file and no refactored file anywhere in `app/`, `components/`, `hooks/`,
 > `repositories/`, `services/`, or `utils/` may exceed 400 lines. Whenever one of the legacy files
 > above is refactored, split it below 400 lines and remove it from this table.
+
+## ClientErrorLogger Retirement (P8-2)
+- `services/clientErrorLogger.ts` (`log_client_error_secure`) runs in parallel with Sentry (`lib/monitoring.ts`) for 14 days from `2026-12-18`.
+- **Switch-off date:** `2027-01-01` (remove `ClientErrorLogger` client calls after 14 days of verified Sentry coverage; keep `client_errors` table until Phase 10).

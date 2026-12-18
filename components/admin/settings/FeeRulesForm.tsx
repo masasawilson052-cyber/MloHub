@@ -1,3 +1,4 @@
+import { log } from '../../../lib/log';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
@@ -70,7 +71,7 @@ export const FeeRulesForm: React.FC<FeeRulesFormProps> = ({ onSaved }) => {
       setCommDineInInput((data.commissionBpsDineIn / 100).toFixed(2));
       setFreeDaysInput(data.newRestaurantFreeDays.toString());
     } catch (err: any) {
-      console.warn('FeeRulesForm: failed to load settings:', err);
+      log.warn('FeeRulesForm: failed to load settings:', err);
     } finally {
       setLoading(false);
     }

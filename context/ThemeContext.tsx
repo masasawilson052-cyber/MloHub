@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -179,7 +180,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       await AsyncStorage.setItem(THEME_STORAGE_KEY, newMode);
       await AsyncStorage.removeItem(LEGACY_ADMIN_THEME_KEY);
     } catch (e) {
-      console.warn('Failed to persist theme preference:', e);
+      log.warn('Failed to persist theme preference:', e);
     }
   }, []);
 

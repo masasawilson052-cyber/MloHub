@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RestaurantTable, AreaPreference } from '../types/domain';
 
@@ -28,7 +29,7 @@ export class RestaurantTablesRepository {
       .order('capacity', { ascending: true });
 
     if (error) {
-      console.error('RestaurantTablesRepository.listByBranch error:', error.message);
+      log.error('RestaurantTablesRepository.listByBranch error:', error.message);
       throw new Error(`Failed to list tables: ${error.message}`);
     }
 
@@ -63,7 +64,7 @@ export class RestaurantTablesRepository {
       .single();
 
     if (error) {
-      console.error('RestaurantTablesRepository.create error:', error.message);
+      log.error('RestaurantTablesRepository.create error:', error.message);
       throw new Error(`Failed to create table: ${error.message}`);
     }
 

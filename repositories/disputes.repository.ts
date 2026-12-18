@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   FinancialDispute,
@@ -61,7 +62,7 @@ export class DisputesRepository {
     });
 
     if (error) {
-      console.error('[DisputesRepository.openDispute] Error:', error.message);
+      log.error('[DisputesRepository.openDispute] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -87,7 +88,7 @@ export class DisputesRepository {
     });
 
     if (error) {
-      console.error('[DisputesRepository.resolveDispute] Error:', error.message);
+      log.error('[DisputesRepository.resolveDispute] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -104,7 +105,7 @@ export class DisputesRepository {
       .order('opened_at', { ascending: false });
 
     if (error) {
-      console.error(`[DisputesRepository.listByRestaurant] Error:`, error.message);
+      log.error(`[DisputesRepository.listByRestaurant] Error:`, error.message);
       return [];
     }
 
@@ -121,7 +122,7 @@ export class DisputesRepository {
       .order('opened_at', { ascending: false });
 
     if (error) {
-      console.error(`[DisputesRepository.listByCustomer] Error:`, error.message);
+      log.error(`[DisputesRepository.listByCustomer] Error:`, error.message);
       return [];
     }
 
@@ -164,7 +165,7 @@ export class DisputesRepository {
       .single();
 
     if (error || !data) {
-      console.error('[DisputesRepository.addEvidence] Error:', error?.message);
+      log.error('[DisputesRepository.addEvidence] Error:', error?.message);
       return { success: false, error: error?.message || 'Failed to add evidence' };
     }
 
@@ -181,7 +182,7 @@ export class DisputesRepository {
       .limit(limit);
 
     if (error) {
-      console.error('[DisputesRepository.listAll] Error:', error.message);
+      log.error('[DisputesRepository.listAll] Error:', error.message);
       return [];
     }
 
@@ -224,7 +225,7 @@ export class DisputesRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[DisputesRepository.listAdminPage] Error:', error.message);
+      log.error('[DisputesRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load disputes: ${error.message}`);
     }
 

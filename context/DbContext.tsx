@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -297,7 +298,7 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
               setCloudNotifications(notifications.map(mapDomainNotificationToEntity));
             }
           } catch (subErr) {
-            console.warn('DbContext [test/demo]: Notice loading user-specific data from Supabase:', subErr);
+            log.warn('DbContext [test/demo]: Notice loading user-specific data from Supabase:', subErr);
           }
         }
       } else {
@@ -341,7 +342,7 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
           authErr.name !== 'AuthSessionMissingError' &&
           !String(authErr.message || '').toLowerCase().includes('auth session missing')
         ) {
-          console.warn('[DbContext] Supabase auth.getUser notice:', authErr.message);
+          log.warn('[DbContext] Supabase auth.getUser notice:', authErr.message);
         }
 
         if (authUser?.id) {
@@ -377,30 +378,30 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
               setCloudUser(undefined);
             }
           } catch (profileErr) {
-            console.warn('[DbContext] Notice deriving profile from Supabase:', profileErr);
+            log.warn('[DbContext] Notice deriving profile from Supabase:', profileErr);
             setCloudUser(undefined);
           }
 
           // Fetch authenticated user's reservations, orders, notifications, and favorites (Phase 23)
           const [reservations, standardOrders, customOrders, notifications, favorites] = await Promise.all([
             ReservationRepository.listByCustomer(authUser.id).catch((err) => {
-              console.warn('[DbContext] Error loading reservations:', err.message);
+              log.warn('[DbContext] Error loading reservations:', err.message);
               return [];
             }),
             OrderRepository.listByCustomer(authUser.id).catch((err) => {
-              console.warn('[DbContext] Error loading standard orders:', err.message);
+              log.warn('[DbContext] Error loading standard orders:', err.message);
               return [];
             }),
             CustomMealRepository.listRequestsForCustomer(authUser.id).catch((err) => {
-              console.warn('[DbContext] Error loading custom meals:', err.message);
+              log.warn('[DbContext] Error loading custom meals:', err.message);
               return [];
             }),
             NotificationRepository.listForUser(authUser.id).catch((err) => {
-              console.warn('[DbContext] Error loading notifications:', err.message);
+              log.warn('[DbContext] Error loading notifications:', err.message);
               return [];
             }),
             FavoritesRepository.listFavorites(authUser.id).catch((err) => {
-              console.warn('[DbContext] Error loading favorites:', err.message);
+              log.warn('[DbContext] Error loading favorites:', err.message);
               return [];
             }),
           ]);
@@ -420,7 +421,7 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         }
       }
     } catch (err: any) {
-      console.error('DbContext loadData error:', err);
+      log.error('DbContext loadData error:', err);
       setError(err?.message || 'Failed to initialize database connection');
     } finally {
       setIsReady(true);

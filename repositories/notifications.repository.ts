@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Notification } from '../types/domain';
 
@@ -43,7 +44,7 @@ export class NotificationRepository {
     const { data, error } = await query.order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`NotificationRepository.listForUser(${userId}) error:`, error.message);
+      log.error(`NotificationRepository.listForUser(${userId}) error:`, error.message);
       throw new Error(`Failed to load notifications: ${error.message}`);
     }
 
@@ -63,7 +64,7 @@ export class NotificationRepository {
       .limit(limit);
 
     if (error) {
-      console.error(`NotificationRepository.listUnread(${userId}) error:`, error.message);
+      log.error(`NotificationRepository.listUnread(${userId}) error:`, error.message);
       return [];
     }
 
@@ -80,7 +81,7 @@ export class NotificationRepository {
       .limit(limit);
 
     if (error) {
-      console.error('NotificationRepository.listAll error:', error.message);
+      log.error('NotificationRepository.listAll error:', error.message);
       return [];
     }
 
@@ -102,7 +103,7 @@ export class NotificationRepository {
         .eq('id', id);
 
       if (error) {
-        console.error(`NotificationRepository.markAsRead(${id}) error:`, error.message);
+        log.error(`NotificationRepository.markAsRead(${id}) error:`, error.message);
       }
     }
   }
@@ -120,7 +121,7 @@ export class NotificationRepository {
         .eq('is_read', false);
 
       if (error) {
-        console.error(`NotificationRepository.markAllAsRead(${userId}) error:`, error.message);
+        log.error(`NotificationRepository.markAllAsRead(${userId}) error:`, error.message);
       }
     }
   }
@@ -139,7 +140,7 @@ export class NotificationRepository {
         .eq('id', id);
 
       if (error) {
-        console.error(`NotificationRepository.archiveNotification(${id}) error:`, error.message);
+        log.error(`NotificationRepository.archiveNotification(${id}) error:`, error.message);
       }
     }
   }
@@ -179,7 +180,7 @@ export class NotificationRepository {
       .single();
 
     if (error) {
-      console.error('NotificationRepository.createNotification error:', error.message);
+      log.error('NotificationRepository.createNotification error:', error.message);
       throw new Error(`Failed to create notification: ${error.message}`);
     }
 

@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
@@ -31,7 +32,7 @@ function dbPaymentMethod(method: PaymentMethodCode): string {
   }
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('create-payment', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const response = (status: number, body: Record<string, unknown>) =>
     new Response(JSON.stringify(body), {
@@ -880,4 +881,4 @@ Deno.serve(async (req: Request) => {
       error: 'INTERNAL_SERVER_ERROR',
     });
   }
-});
+}));

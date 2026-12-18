@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { UserEntity, UserRole, WorkspaceType } from '../db/types';
 import { formatMonthYear } from '../utils/format';
@@ -51,7 +52,7 @@ export class ProfileAdminRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('ProfileAdminRepository.listAll error:', error.message);
+      log.error('ProfileAdminRepository.listAll error:', error.message);
       throw new Error(`Failed to load platform profiles: ${error.message}`);
     }
 
@@ -68,7 +69,7 @@ export class ProfileAdminRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`ProfileAdminRepository.getById(${userId}) error:`, error.message);
+      log.error(`ProfileAdminRepository.getById(${userId}) error:`, error.message);
       throw new Error(`Failed to load user profile: ${error.message}`);
     }
 
@@ -92,7 +93,7 @@ export class ProfileAdminRepository {
     });
 
     if (error) {
-      console.error(`ProfileAdminRepository.changeRole(${targetUserId}) error:`, error.message);
+      log.error(`ProfileAdminRepository.changeRole(${targetUserId}) error:`, error.message);
       throw new Error(`Failed to change user role: ${error.message}`);
     }
   }

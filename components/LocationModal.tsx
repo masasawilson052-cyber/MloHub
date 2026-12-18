@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React, { useState, useEffect } from 'react';
@@ -87,7 +88,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
           if (isMounted) setSavedAddresses(addrList);
         }
       } catch (err: any) {
-        console.warn('[LocationModal] Error loading location metadata:', err.message);
+        log.warn('[LocationModal] Error loading location metadata:', err.message);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -106,7 +107,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       const areaList = await CustomerAddressesRepository.listServiceAreas(city.id);
       setAreas(areaList);
     } catch (err: any) {
-      console.warn('[LocationModal] Error fetching areas for city:', err.message);
+      log.warn('[LocationModal] Error fetching areas for city:', err.message);
     }
   };
 

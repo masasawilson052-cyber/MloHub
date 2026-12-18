@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import { formatDateTime } from '../../utils/format';
@@ -104,7 +105,7 @@ export const AuditLogViewer: React.FC<AuditLogViewerProps> = ({
       setTotalCount(Number(res.total || 0));
       setHasNext(page * pageSize < Number(res.total || 0));
     } catch (err: any) {
-      console.warn('[AuditLogViewer] Failed to load server audit page:', err?.message);
+      log.warn('[AuditLogViewer] Failed to load server audit page:', err?.message);
       if (initialLogsFallback.length > 0) {
         // Fallback for offline test harness
         const mapped = initialLogsFallback.map((l) => ({

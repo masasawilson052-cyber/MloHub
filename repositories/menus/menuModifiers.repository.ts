@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import {
   MenuCategory,
@@ -39,10 +40,10 @@ export class MenuModifiersRepository {
           String(res.error.message).includes('permission denied') ||
           String(res.error.message).includes('row-level security');
         if (isUnavailable) {
-          console.warn(`[MenuRepository] menu_modifier_groups table not found in database (${res.error.message}); treating item as having no modifiers.`);
+          log.warn(`[MenuRepository] menu_modifier_groups table not found in database (${res.error.message}); treating item as having no modifiers.`);
           return [];
         }
-        console.warn(`[MenuModifiersRepository.getModifiersForItem] groups error (${res.error.message}); defaulting to no modifiers: MODIFIER_LOOKUP_FAILED`);
+        log.warn(`[MenuModifiersRepository.getModifiersForItem] groups error (${res.error.message}); defaulting to no modifiers: MODIFIER_LOOKUP_FAILED`);
         return [];
       }
       groups = res.data;
@@ -50,7 +51,7 @@ export class MenuModifiersRepository {
       if (MenuModifiersRepository.fallbackModifiers.has(menuItemId)) {
         return MenuModifiersRepository.fallbackModifiers.get(menuItemId) || [];
       }
-      console.warn('[MenuRepository] Exception during getModifiersForItem, defaulting to empty modifiers: MODIFIER_LOOKUP_FAILED', e);
+      log.warn('[MenuRepository] Exception during getModifiersForItem, defaulting to empty modifiers: MODIFIER_LOOKUP_FAILED', e);
       return [];
     }
 
@@ -74,9 +75,9 @@ export class MenuModifiersRepository {
         String(optionsError.message).includes('permission denied') ||
         String(optionsError.message).includes('row-level security');
       if (isUnavailable) {
-        console.warn(`[MenuRepository] menu_modifier_options table not found in database; returning modifier groups without sub-options.`);
+        log.warn(`[MenuRepository] menu_modifier_options table not found in database; returning modifier groups without sub-options.`);
       } else {
-        console.warn(`[MenuModifiersRepository.getModifiersForItem] options error (${optionsError.message}); returning groups without options: MODIFIER_LOOKUP_FAILED`);
+        log.warn(`[MenuModifiersRepository.getModifiersForItem] options error (${optionsError.message}); returning groups without options: MODIFIER_LOOKUP_FAILED`);
       }
       return groups.map((g: any) => ({
         id: g.id,
@@ -260,7 +261,7 @@ export class MenuModifiersRepository {
         if (error.message?.includes('fetch failed') || error.message?.includes('ECONNREFUSED')) {
           return fallbackList;
         }
-        console.error(`MenuRepository.replaceModifiersForItem(${menuItemId}) RPC error:`, error.message);
+        log.error(`MenuRepository.replaceModifiersForItem(${menuItemId}) RPC error:`, error.message);
         throw new Error(`MODIFIER_SAVE_FAILED: ${error.message}`);
       }
 

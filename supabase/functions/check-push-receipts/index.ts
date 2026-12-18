@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { buildExpoHeaders } from '../process-notification-outbox/channels/pushLogic.ts';
 import { chunkReceiptIds, ExpoReceiptItem, mapReceiptOutcome } from './receiptLogic.ts';
@@ -6,7 +7,7 @@ const jsonHeaders = { 'Content-Type': 'application/json' };
 const response = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: jsonHeaders });
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('check-push-receipts', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (req.method !== 'POST') return response(405, { success: false, error: 'METHOD_NOT_ALLOWED' });
 
@@ -97,4 +98,4 @@ Deno.serve(async (req: Request) => {
     delivered,
     failedPermanent,
   });
-});
+}));

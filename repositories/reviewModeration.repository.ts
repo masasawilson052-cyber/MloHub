@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   ReviewReport,
@@ -23,7 +24,7 @@ export class ReviewModerationRepository {
     });
 
     if (error) {
-      console.error('ReviewModerationRepository.voteHelpful error:', error.message);
+      log.error('ReviewModerationRepository.voteHelpful error:', error.message);
       throw new Error(`Failed to vote helpfulness: ${error.message}`);
     }
 
@@ -49,7 +50,7 @@ export class ReviewModerationRepository {
     });
 
     if (error) {
-      console.error('ReviewModerationRepository.reportReview error:', error.message);
+      log.error('ReviewModerationRepository.reportReview error:', error.message);
       throw new Error(`Failed to report review: ${error.message}`);
     }
 
@@ -75,7 +76,7 @@ export class ReviewModerationRepository {
     });
 
     if (error) {
-      console.error('ReviewModerationRepository.moderateReview error:', error.message);
+      log.error('ReviewModerationRepository.moderateReview error:', error.message);
       throw new Error(`Failed to moderate review: ${error.message}`);
     }
 
@@ -95,7 +96,7 @@ export class ReviewModerationRepository {
       .order('opened_at', { ascending: false });
 
     if (error) {
-      console.error('ReviewModerationRepository.listModerationCases error:', error.message);
+      log.error('ReviewModerationRepository.listModerationCases error:', error.message);
       throw new Error(`Failed to list moderation cases: ${error.message}`);
     }
 
@@ -126,7 +127,7 @@ export class ReviewModerationRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('ReviewModerationRepository.listReportsForReview error:', error.message);
+      log.error('ReviewModerationRepository.listReportsForReview error:', error.message);
       throw new Error(`Failed to list review reports: ${error.message}`);
     }
 
@@ -156,7 +157,7 @@ export class ReviewModerationRepository {
       .order('created_at', { ascending: true });
 
     if (error) {
-      console.error('ReviewModerationRepository.listCaseEvents error:', error.message);
+      log.error('ReviewModerationRepository.listCaseEvents error:', error.message);
       throw new Error(`Failed to load moderation events: ${error.message}`);
     }
 
@@ -186,7 +187,7 @@ export class ReviewModerationRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('ReviewModerationRepository.listIntegrityFlags error:', error.message);
+      log.error('ReviewModerationRepository.listIntegrityFlags error:', error.message);
       throw new Error(`Failed to list integrity flags: ${error.message}`);
     }
 

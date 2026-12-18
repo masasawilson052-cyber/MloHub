@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { isCustomerVisibleRestaurant } from '../repositories/restaurants.repository';
 import { RestaurantRepository, BranchRepository, MenuRepository } from '../repositories';
 import { Restaurant, RestaurantBranch, MenuItem } from '../types/domain';
@@ -37,7 +38,7 @@ export class RestaurantService {
 
         return list;
       } catch (err) {
-        console.warn('RestaurantService: Supabase query failed:', err);
+        log.warn('RestaurantService: Supabase query failed:', err);
         if (!runtimeConfig.allowLocalDataFallbacks) {
           throw err;
         }

@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
@@ -56,7 +57,7 @@ export const SavedFavoritesModal: React.FC<SavedFavoritesModalProps> = ({
       const matched = all.filter((r: Restaurant) => favIds.includes(r.id));
       setFavoriteRestaurants(matched);
     } catch (err: any) {
-      console.warn('Failed to load favorites:', err.message);
+      log.warn('Failed to load favorites:', err.message);
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import {
@@ -8,7 +9,7 @@ import {
 } from '../_shared/delivery/GoogleRoutesClient.ts';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('quote-delivery', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const jsonHeaders = {
     ...corsHeaders,
@@ -318,4 +319,4 @@ Deno.serve(async (req: Request) => {
       { status: isProviderErr ? 503 : 500, headers: jsonHeaders }
     );
   }
-});
+}));

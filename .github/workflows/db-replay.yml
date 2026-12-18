@@ -167,6 +167,18 @@ jobs:
           node scripts/check-bundle-modules.mjs dist-staging
           node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje
 
+      - name: Upload web source maps to Sentry (when SENTRY_AUTH_TOKEN is set)
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+        run: |
+          if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+            echo "SENTRY_AUTH_TOKEN not set; skipping Sentry source map upload."
+            exit 0
+          fi
+          npx --yes @sentry/cli sourcemaps upload --release "${GITHUB_SHA}" dist-staging/_expo/static/js/web
+
   edge:
     name: Edge Functions Check & Deno Tests
     runs-on: ubuntu-latest

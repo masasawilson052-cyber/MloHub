@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useAuth } from '../context/AuthContext';
@@ -103,7 +104,7 @@ async function fetchOrdersInternal(isBackground = false) {
     managePolling();
   } catch (err: any) {
     const message = err?.message || 'Could not load your orders.';
-    console.warn('[useActiveOrders] Failed to load orders:', message);
+    log.warn('[useActiveOrders] Failed to load orders:', message);
     sharedState.error = message;
   } finally {
     sharedState.isLoading = false;
@@ -132,7 +133,7 @@ async function loadMorePastOrdersInternal() {
     sharedState.pastOrders = mergeUniqueOrders(sharedState.pastOrders, page.orders);
     sharedState.hasMorePastOrders = page.hasMore;
   } catch (err: any) {
-    console.warn('[useActiveOrders] Failed to load more past orders:', err?.message || err);
+    log.warn('[useActiveOrders] Failed to load more past orders:', err?.message || err);
     throw err;
   } finally {
     sharedState.isLoadingMorePast = false;

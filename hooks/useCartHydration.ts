@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { useEffect, useRef } from 'react';
 import { CartItem } from '../services/cart/cartCore';
 import { MenuRepository } from '../repositories/menus.repository';
@@ -35,7 +36,7 @@ export function useCartHydration({ onHydrated, onNotice }: UseCartHydrationProps
         try {
           liveDishes = await MenuRepository.listItems(stored.restaurantId);
         } catch (mErr) {
-          console.warn('[CartContext] Could not fetch live menu for re-check, retaining cart as stored:', mErr);
+          log.warn('[CartContext] Could not fetch live menu for re-check, retaining cart as stored:', mErr);
         }
 
         let hasUpdates = false;
@@ -92,7 +93,7 @@ export function useCartHydration({ onHydrated, onNotice }: UseCartHydrationProps
           onNoticeRef.current('Some items in your cart were updated to match current menu availability and prices.');
         }
       } catch (err) {
-        console.warn('[CartContext] Failed to hydrate stored cart:', err);
+        log.warn('[CartContext] Failed to hydrate stored cart:', err);
       }
     })();
 

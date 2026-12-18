@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useState, useMemo, useEffect } from 'react';
 import { Restaurant } from '../../types/domain';
 import { MenuRepository } from '../../repositories';
@@ -35,7 +36,7 @@ export function useRestaurantPageData(
         setIsDirectLoading(false);
       })
       .catch((err) => {
-        console.warn('useRestaurantPageData: direct fetch failed:', err);
+        log.warn('useRestaurantPageData: direct fetch failed:', err);
         setIsDirectLoading(false);
       });
   };
@@ -84,7 +85,7 @@ export function useRestaurantPageData(
             setSelectedBranch(resolvedList[0]);
           }
         })
-        .catch((err) => console.warn('useRestaurantPageData: branch list failed:', err));
+        .catch((err) => log.warn('useRestaurantPageData: branch list failed:', err));
     }
   }, [id]);
 

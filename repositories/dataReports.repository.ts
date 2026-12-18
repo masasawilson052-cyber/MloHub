@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { DataReport, DataReportStatus, DataReportType } from '../types/domain';
@@ -89,7 +90,7 @@ export class DataReportsRepository {
 
       const { data, error } = await query.order('created_at', { ascending: false });
       if (error) {
-        console.error('DataReportsRepository.listAll error:', error.message);
+        log.error('DataReportsRepository.listAll error:', error.message);
         throw new Error(`Failed to fetch data reports: ${error.message}`);
       }
       return (data || []).map(this.mapRowToReport);
@@ -115,7 +116,7 @@ export class DataReportsRepository {
         .eq('id', id)
         .maybeSingle();
       if (error) {
-        console.error('DataReportsRepository.getById error:', error.message);
+        log.error('DataReportsRepository.getById error:', error.message);
         throw new Error(`Failed to fetch data report: ${error.message}`);
       }
       return data ? this.mapRowToReport(data) : null;
@@ -153,7 +154,7 @@ export class DataReportsRepository {
         .single();
 
       if (error) {
-        console.error('DataReportsRepository.submit error:', error.message);
+        log.error('DataReportsRepository.submit error:', error.message);
         throw new Error(`Failed to submit data report: ${error.message}`);
       }
       return this.mapRowToReport(data);
@@ -183,7 +184,7 @@ export class DataReportsRepository {
       });
 
       if (error) {
-        console.error('DataReportsRepository.resolveReport error:', error.message);
+        log.error('DataReportsRepository.resolveReport error:', error.message);
         throw new Error(`Failed to resolve data report: ${error.message}`);
       }
 

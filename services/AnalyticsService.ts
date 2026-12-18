@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 /**
  * ============================================================================
  * MLOHUB DISCOVERY ANALYTICS SERVICE
@@ -75,7 +76,7 @@ export class AnalyticsService {
 
     if (typeof __DEV__ !== 'undefined' && __DEV__) {
       // In development, trace subtle breadcrumbs
-      // console.log(`[Analytics] ${type}:`, payload.query || payload.dishName || payload.filterName || '');
+      // log.info(`[Analytics] ${type}:`, payload.query || payload.dishName || payload.filterName || '');
     }
   }
 

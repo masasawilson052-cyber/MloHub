@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Modal, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -98,7 +99,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
         if (isMounted) setModifierGroups(mods);
       })
       .catch((err) => {
-        console.warn('[MenuItemEditor] Failed to load modifiers:', err);
+        log.warn('[MenuItemEditor] Failed to load modifiers:', err);
       });
     return () => {
       isMounted = false;
@@ -224,7 +225,7 @@ export const MenuItemEditor: React.FC<MenuItemEditorProps> = ({
 
       if (modifierGroups.length > 0 || item?.id) {
         await MenuRepository.replaceModifiersForItem(targetItemId, modifierGroups).catch((e) => {
-          console.warn('[MenuItemEditor] Failed to persist modifiers:', e);
+          log.warn('[MenuItemEditor] Failed to persist modifiers:', e);
         });
       }
       if ((pendingImage || isPhotoRemoved) && oldPhotoUrl) {
