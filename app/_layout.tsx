@@ -38,6 +38,7 @@ import { getAppPlatformVariant } from '../lib/appVariant';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
+import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
 import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
@@ -69,6 +70,8 @@ function RootNavigationLayout() {
   useEffect(() => {
     PwaService.init();
     ClientErrorLogger.initGlobalHandlers();
+    const stopAnalytics = initAnalyticsLifecycle();
+    analytics.track('app_open');
     void hydrateSwahiliTimePreference();
     void PushNotificationService.setupNotificationChannels();
     const cleanup = PushNotificationService.initNotificationListeners();
@@ -97,6 +100,7 @@ function RootNavigationLayout() {
     const linkSub = Linking.addEventListener('url', (ev) => captureRefUrl(ev.url));
 
     return () => {
+      stopAnalytics();
       cleanup?.();
       appStateSub.remove();
       linkSub.remove();
@@ -113,6 +117,11 @@ function RootNavigationLayout() {
       route: pathname || '/',
       language,
       network_type: isOnline ? 'online' : 'offline',
+    });
+    setAnalyticsContext({
+      route: pathname || '/',
+      lang: language,
+      network: isOnline ? 'online' : 'offline',
     });
   }, [pathname, language, isOnline]);
 

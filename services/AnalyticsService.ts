@@ -1,4 +1,5 @@
 import { log } from '../lib/log';
+import { analytics } from './analytics';
 /**
  * ============================================================================
  * MLOHUB DISCOVERY ANALYTICS SERVICE
@@ -72,6 +73,33 @@ export class AnalyticsService {
     this.eventsQueue.push(event);
     if (this.eventsQueue.length > this.maxQueueSize) {
       this.eventsQueue.shift();
+    }
+
+    const map: Record<DiscoveryEventType, string> = {
+      SEARCH_STARTED: 'search',
+      SEARCH_COMPLETED: 'search',
+      SEARCH_NO_RESULTS: 'search_no_results',
+      FILTER_APPLIED: 'search',
+      SORT_CHANGED: 'search',
+      DISH_IMPRESSION: 'dish_view',
+      DISH_CLICKED: 'dish_view',
+      RESTAURANT_OPENED: 'restaurant_view',
+      DIRECTIONS_CLICKED: 'restaurant_view',
+      CALL_CLICKED: 'restaurant_view',
+      ORDER_STARTED: 'checkout_start',
+    };
+    const mapped = map[type];
+    if (mapped) {
+      analytics.track(
+        mapped,
+        {
+          query: payload.query,
+          result_count: payload.resultCount,
+          restaurant_id: payload.restaurantId,
+          menu_item_id: payload.menuItemId,
+        },
+        { restaurantId: payload.restaurantId ?? null }
+      );
     }
 
     if (typeof __DEV__ !== 'undefined' && __DEV__) {
