@@ -35,13 +35,13 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 13452
+                "maxNumericValue": 12414
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 3099
+                "maxNumericValue": 2285
               }
             ],
             "cumulative-layout-shift": [
@@ -104,13 +104,13 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 12969
+                "maxNumericValue": 11509
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 2405
+                "maxNumericValue": 2113
               }
             ],
             "cumulative-layout-shift": [
@@ -127,13 +127,13 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 12681
+                "maxNumericValue": 11097
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 4046
+                "maxNumericValue": 2226
               }
             ],
             "cumulative-layout-shift": [

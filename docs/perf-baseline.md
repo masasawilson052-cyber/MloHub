@@ -30,3 +30,11 @@ Measured on `dist-production` exported with `node scripts/check-bundle-modules.m
 ## CI budget: ratchet until P8-4b
 
 The perf job fails a PR that makes any page more than 10% slower than the P8-4 numbers above (LCP, TBT per page; CLS 0.15; shell gzip 318,000 B). The real targets stay LCP 2,500 ms, TBT 300 ms, CLS 0.1 and shell gzip 173,495 B; P8-4b lowers the ratchet to them.
+
+## P8-4b Progress (Icons shim + Lazy Supabase + Above-the-fold CLS)
+
+- `__common-*.js` raw: `4,171 KB` -> `3,883 KB` (P8-4) -> `3,182 KB` (P8-4b)
+- `totalGzip`: `1,795,699 B` -> `1,688,192 B`
+- Home `/`: LCP `12,229 ms` -> `11,285 ms`, TBT `2,817 ms` -> `2,077 ms`, JS transfer `1,309 KB` -> `1,184 KB`
+- `/orders`: LCP `11,790 ms` -> `10,463 ms`, TBT `2,186 ms` -> `1,921 ms`
+- `/restaurant-portal`: LCP `11,528 ms` -> `10,088 ms`, TBT `3,678 ms` -> `2,024 ms`
