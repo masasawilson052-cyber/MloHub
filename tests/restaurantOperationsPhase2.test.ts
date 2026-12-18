@@ -186,7 +186,7 @@ export async function runRestaurantOperationsPhase2Tests(): Promise<{ passed: nu
   // --------------------------------------------------------------------------
   console.log('\n--- Scenario 4: Unpaid Orders Cannot Be Accepted ---');
 
-  const { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } = require('../i18n/translate');
+  const { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } = require('../i18n/allAreas');
   const areaEnAll = Object.values(AREA_TRANSLATIONS_EN).join('\n');
   const areaSwAll = Object.values(AREA_TRANSLATIONS_SW).join('\n');
 

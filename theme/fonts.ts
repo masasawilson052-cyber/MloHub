@@ -10,8 +10,8 @@ export const FontFamilies = {
     ? `"PlusJakartaSans_400Regular", "Plus Jakarta Sans", ${WEB_FALLBACK}`
     : 'PlusJakartaSans_400Regular',
   medium: IS_WEB
-    ? `"PlusJakartaSans_500Medium", "Plus Jakarta Sans", ${WEB_FALLBACK}`
-    : 'PlusJakartaSans_500Medium',
+    ? `"PlusJakartaSans_600SemiBold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_600SemiBold',
   semiBold: IS_WEB
     ? `"PlusJakartaSans_600SemiBold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
     : 'PlusJakartaSans_600SemiBold',

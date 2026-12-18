@@ -118,8 +118,9 @@ export async function runOrderTrackingTestSuite(): Promise<void> {
   // ---------------------------------------------------------------------------
   console.log('--- Scenario 4: Swahili Time Grammar & Bilingual Consistency ---');
 
-  const langContextPath = path.resolve(__dirname, '..', 'context', 'LanguageContext.tsx');
-  const langContent = fs.readFileSync(langContextPath, 'utf8');
+  const baseEnPath = path.resolve(__dirname, '..', 'i18n', 'base.en.ts');
+  const baseSwPath = path.resolve(__dirname, '..', 'i18n', 'base.sw.ts');
+  const langContent = fs.readFileSync(baseEnPath, 'utf8') + '\n' + fs.readFileSync(baseSwPath, 'utf8');
 
   // Swahili time check: Swahili time counts from 6am, so 24-hr digits must NOT have "saa" prefixed
   assert(langContent.includes("trackingArrivesBy: 'Itafika kabla ya',"), 'Swahili arrival prefix omits "saa" before 24-hour digits');

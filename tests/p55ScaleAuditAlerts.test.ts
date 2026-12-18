@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/allAreas';
 import { escapeCsvCell, buildAuditLogsCsv } from '../utils/auditCsv';
 
 export function runP55ScaleAuditAlertsSuite(): { passed: number; failed: number } {

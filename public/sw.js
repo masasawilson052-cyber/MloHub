@@ -1,4 +1,5 @@
-const CACHE_NAME = 'mlohub-shell-v1';
+const BUILD_ID = '__MLOHUB_BUILD_ID__';
+const CACHE_NAME = `mlohub-shell-${BUILD_ID}`;
 const APP_SHELL = [
   '/',
   '/offline.html',

@@ -8,7 +8,7 @@ import {
   notifyActiveOrderRefresh,
 } from '../utils/activeOrderScreen';
 import { executeSignOutCleanup, performSignOut } from '../utils/signOutCleanupLogic';
-import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/allAreas';
 
 export async function runP61PushChannelsAndRoutingSuite(): Promise<{ passed: number; failed: number }> {
   let passed = 0;

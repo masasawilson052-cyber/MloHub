@@ -33,11 +33,30 @@ type SentryLike = {
 let initialized = false;
 let enabled = false;
 let cachedNavIntegration: { registerNavigationContainer?: (ref: unknown) => void } | null = null;
+let cachedSentrySdk: SentryLike | null = null;
+
+function isBrowserWeb(): boolean {
+  return typeof window !== 'undefined' && typeof document !== 'undefined';
+}
 
 function getSentrySdk(): SentryLike | null {
+  if (cachedSentrySdk) return cachedSentrySdk;
+  if (isBrowserWeb()) return null;
   try {
     // Lazy require avoids crashing Node/tsx unit-test runs that do not load react-native.
-    return require('@sentry/react-native') as SentryLike;
+    cachedSentrySdk = require('@sentry/react-native') as SentryLike;
+    return cachedSentrySdk;
+  } catch {
+    return null;
+  }
+}
+
+async function loadSentrySdkAsync(): Promise<SentryLike | null> {
+  if (cachedSentrySdk) return cachedSentrySdk;
+  try {
+    const mod = await import('@sentry/react-native');
+    cachedSentrySdk = mod as unknown as SentryLike;
+    return cachedSentrySdk;
   } catch {
     return null;
   }
@@ -90,35 +109,46 @@ export function initMonitoring(initialTags?: MonitoringTags): boolean {
     return false;
   }
 
-  const sdk = getSentrySdk();
-  if (!sdk || typeof sdk.init !== 'function') {
-    enabled = false;
-    return false;
-  }
-
-  const opts = createMonitoringOptions(dsn);
-  const integrations: unknown[] = [];
-  if (typeof sdk.reactNavigationIntegration === 'function') {
-    cachedNavIntegration = sdk.reactNavigationIntegration({
-      enableTimeToInitialDisplay: true,
+  const setupWithSdk = (sdk: SentryLike | null): boolean => {
+    if (!sdk || typeof sdk.init !== 'function') {
+      enabled = false;
+      return false;
+    }
+    const opts = createMonitoringOptions(dsn);
+    const integrations: unknown[] = [];
+    if (typeof sdk.reactNavigationIntegration === 'function') {
+      cachedNavIntegration = sdk.reactNavigationIntegration({
+        enableTimeToInitialDisplay: true,
+      });
+      integrations.push(cachedNavIntegration);
+    }
+    sdk.init({
+      ...opts,
+      integrations,
     });
-    integrations.push(cachedNavIntegration);
+    sdk.setTags({
+      app_variant: initialTags?.app_variant || getDefaultAppVariant(),
+      route: initialTags?.route || '/',
+      language: initialTags?.language || 'en',
+      network_type: initialTags?.network_type || 'unknown',
+    });
+    enabled = true;
+    return true;
+  };
+
+  if (isBrowserWeb()) {
+    // Defer heavy Sentry web SDK (replay/feedback) until after initial paint
+    const schedule =
+      typeof (window as unknown as { requestIdleCallback?: (_fn: () => void) => void }).requestIdleCallback === 'function'
+        ? (fn: () => void) => (window as unknown as { requestIdleCallback: (_f: () => void) => void }).requestIdleCallback(fn)
+        : (fn: () => void) => setTimeout(fn, 1500);
+    schedule(() => {
+      void loadSentrySdkAsync().then(setupWithSdk);
+    });
+    return true;
   }
 
-  sdk.init({
-    ...opts,
-    integrations,
-  });
-
-  sdk.setTags({
-    app_variant: initialTags?.app_variant || getDefaultAppVariant(),
-    route: initialTags?.route || '/',
-    language: initialTags?.language || 'en',
-    network_type: initialTags?.network_type || 'unknown',
-  });
-
-  enabled = true;
-  return true;
+  return setupWithSdk(getSentrySdk());
 }
 
 export function isMonitoringEnabled(): boolean {
@@ -135,6 +165,7 @@ export function registerNavigationContainer(ref: unknown): void {
 }
 
 export function wrapRootComponent<T>(component: T): T {
+  if (isBrowserWeb()) return component;
   const dsn = (process.env.EXPO_PUBLIC_SENTRY_DSN || '').trim();
   if (!dsn) return component;
   const sdk = getSentrySdk();

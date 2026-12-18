@@ -21,24 +21,19 @@ import * as Linking from 'expo-linking';
 import { extractReferralCodeFromUrl } from '../utils/referralDeepLink';
 import { savePendingReferralCode } from '../utils/referralPendingCode';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { DbProvider, useMloHubDB } from '../context/DbContext';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
-import { NotificationProvider } from '../context/NotificationContext';
-import { CartProvider } from '../context/CartContext';
-import { CartInteractionProvider } from '../context/CartInteractionContext';
 import { ToastProvider } from '../context/ToastContext';
 import { ConnectionNotice } from '../components/ConnectionNotice';
 import { EnvironmentBanner } from '../components/common/EnvironmentBanner';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
-import { AdminPreviewProvider } from '../context/AdminPreviewContext';
-import { CustomerLocationProvider } from '../context/CustomerLocationContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
 import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
+import { initWebVitals } from '../lib/webVitals';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
 import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
@@ -60,17 +55,18 @@ function RootNavigationLayout() {
   const navRef = useNavigationContainerRef();
   const { language } = useLanguage();
   const { isOnline } = useNetworkStatus();
-  const { isReady, hasCompletedOnboarding } = useMloHubDB();
+  const isReady = true;
   const { isAuthLoading, isAuthenticated, currentRole, activeWorkspace, user } = useAuth();
   const { isDark, resolvedMode, isThemeHydrated, colors } = useTheme();
-  const [fontsLoaded, fontError] = useFonts(MLOHUB_FONT_ASSETS);
-  const fontsReady = fontsLoaded || Boolean(fontError);
+  const [fontsLoaded, fontError] = useFonts(Platform.OS === 'web' ? {} : MLOHUB_FONT_ASSETS);
+  const _fontsReady = fontsLoaded || Boolean(fontError);
   const [splashFallbackReady, setSplashFallbackReady] = useState(Platform.OS === 'web');
 
   useEffect(() => {
     PwaService.init();
     ClientErrorLogger.initGlobalHandlers();
     const stopAnalytics = initAnalyticsLifecycle();
+    initWebVitals();
     analytics.track('app_open');
     void hydrateSwahiliTimePreference();
     void PushNotificationService.setupNotificationChannels();
@@ -136,7 +132,7 @@ function RootNavigationLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
-    if (isThemeHydrated && fontsReady) {
+    if (isThemeHydrated) {
       setSplashFallbackReady(true);
       SplashScreen.hideAsync().catch(() => {});
       return;
@@ -146,7 +142,7 @@ function RootNavigationLayout() {
       SplashScreen.hideAsync().catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
-  }, [isThemeHydrated, fontsReady]);
+  }, [isThemeHydrated]);
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -230,7 +226,7 @@ function RootNavigationLayout() {
         return;
       }
     }
-  }, [isReady, isAuthLoading, isThemeHydrated, splashFallbackReady, hasCompletedOnboarding, isAuthenticated, currentRole, activeWorkspace, user, segments]);
+  }, [isReady, isAuthLoading, isThemeHydrated, splashFallbackReady, isAuthenticated, currentRole, activeWorkspace, user, segments]);
 
   if (Platform.OS !== 'web' && !isThemeHydrated && !splashFallbackReady) {
     return null;
@@ -329,26 +325,14 @@ function RootLayout() {
         />
       )}
       <ThemeProvider>
-        <DbProvider>
-          <AuthProvider>
-            <AdminPreviewProvider>
-              <LanguageProvider>
-                <NotificationProvider>
-                  <CustomerLocationProvider>
-                    <CartProvider>
-                      <CartInteractionProvider>
-                        <ToastProvider>
-                          <EnvironmentBanner />
-                          <RootNavigationLayout />
-                        </ToastProvider>
-                      </CartInteractionProvider>
-                    </CartProvider>
-                  </CustomerLocationProvider>
-                </NotificationProvider>
-              </LanguageProvider>
-            </AdminPreviewProvider>
-          </AuthProvider>
-        </DbProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <ToastProvider>
+              <EnvironmentBanner />
+              <RootNavigationLayout />
+            </ToastProvider>
+          </LanguageProvider>
+        </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -104,6 +104,8 @@ import { runP63EatTimeAndClockSuite } from './p63EatTimeAndClock.test';
 import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
+import { runP84PerfAndI18nTests } from './p84PerfAndI18n.test';
+import { ensureLanguageLoaded } from '../i18n/loader';
 
 
 let passed = 0;
@@ -145,6 +147,10 @@ async function runMasterTestSuite() {
   console.log('================================================================\n');
 
   await MloHubDB.init();
+  await Promise.all([
+    ensureLanguageLoaded('en', ['customer', 'portal', 'admin', 'signup']),
+    ensureLanguageLoaded('sw', ['customer', 'portal', 'admin', 'signup']),
+  ]);
 
   // ---------------------------------------------------------------------------
   // SCENARIO 1: No Automatic Login on Fresh App Launch
@@ -1066,6 +1072,11 @@ async function runMasterTestSuite() {
   const p83Res = await runP83AnalyticsTests();
   passed += p83Res.passed;
   failed += p83Res.failed;
+
+  // Prompt P8-4: Perf, Shell Diet & Area Dictionary Loader
+  const p84Res = await runP84PerfAndI18nTests();
+  passed += p84Res.passed;
+  failed += p84Res.failed;
 
   const demoPassed =
     demoInlinePassed +

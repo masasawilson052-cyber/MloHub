@@ -20,10 +20,11 @@ import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+import { CustomerProviders } from '../../components/providers/CustomerProviders';
 
 export const ErrorBoundary = createRouteErrorBoundary('tabs');
 
-export default function TabLayout() {
+function TabLayoutInner() {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -128,6 +129,14 @@ export default function TabLayout() {
         <CompletedOrderRatingHost />
       </View>
     </View>
+  );
+}
+
+export default function TabLayout() {
+  return (
+    <CustomerProviders>
+      <TabLayoutInner />
+    </CustomerProviders>
   );
 }
 

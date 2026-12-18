@@ -20,7 +20,7 @@ import {
   getEnabledPaymentMethodCodes,
   isPaymentMethodEnabled,
 } from '../supabase/functions/_shared/payments/enabledMethods';
-import { TRANSLATIONS } from '../context/LanguageContext';
+import { ALL_TRANSLATIONS as TRANSLATIONS } from '../i18n/allAreas';
 
 export async function runPaymentJourneyTestSuite(): Promise<void> {
   console.log('\n================================================================');

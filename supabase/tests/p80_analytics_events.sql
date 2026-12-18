@@ -318,11 +318,15 @@ BEGIN
     END;
 
     -- ------------------------------------------------------------------------
-    -- Group 6: IP hash rate limit (3000/hour, never stores raw IP)
+    -- Group 6: Salted IP hash rate limit (3000/hour with Vault pepper; NULL + skip without pepper)
     -- ------------------------------------------------------------------------
     DECLARE
-        v_ip_hash TEXT;
+        v_ip_hash  TEXT;
+        v_expected TEXT;
     BEGIN
+        DELETE FROM vault.secrets WHERE name = 'ANALYTICS_USER_PEPPER';
+        PERFORM vault.create_secret('test_pepper_32_chars_long_p80_ip_hash', 'ANALYTICS_USER_PEPPER', 'p80 test');
+
         PERFORM set_config('request.headers', '{"cf-connecting-ip":"197.250.1.5"}'::TEXT, TRUE);
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
 
@@ -338,8 +342,9 @@ BEGIN
         ORDER BY id DESC
         LIMIT 1;
 
-        IF v_ip_hash IS NULL OR length(v_ip_hash) <> 64 OR v_ip_hash LIKE '%197.250.1.5%' THEN
-            RAISE EXCEPTION 'Expected 64-char sha256 ip_hash without raw IP, got %', COALESCE(v_ip_hash, '<NULL>');
+        v_expected := encode(extensions.digest('197.250.1.5:test_pepper_32_chars_long_p80_ip_hash', 'sha256'), 'hex');
+        IF v_ip_hash IS DISTINCT FROM v_expected THEN
+            RAISE EXCEPTION 'Expected salted ip_hash %, got %', v_expected, COALESCE(v_ip_hash, '<NULL>');
         END IF;
 
         INSERT INTO public.analytics_events (event_name, occurred_at, received_at, session_id, device_hash, ip_hash, app_variant, app_version, platform, lang)
@@ -356,13 +361,29 @@ BEGIN
         EXCEPTION WHEN OTHERS THEN
             IF SQLERRM LIKE '%RATE_LIMIT_EXCEEDED%' THEN v_refused := TRUE; END IF;
         END;
-        PERFORM set_config('request.headers', '', TRUE);
         IF NOT v_refused THEN RAISE EXCEPTION 'Expected RATE_LIMIT_EXCEEDED on 3001st IP event'; END IF;
 
-        INSERT INTO _p80_results VALUES (6, '3001st IP event/hr rate limit and sha256 ip_hash (no raw IP)', TRUE, NULL);
+        -- Without Vault pepper: ip_hash is NULL and IP limit is skipped
+        DELETE FROM vault.secrets WHERE name = 'ANALYTICS_USER_PEPPER';
+        PERFORM public.track_events_secure(
+            p_events => jsonb_build_array(
+                jsonb_build_object('event_name', 'home_view', 'session_id', v_sess_1, 'device_hash', 'dev_p80_ip_nopepper')
+            )
+        );
+        SELECT ip_hash INTO v_ip_hash
+        FROM public.analytics_events
+        WHERE device_hash = 'dev_p80_ip_nopepper'
+        ORDER BY id DESC
+        LIMIT 1;
+        IF v_ip_hash IS NOT NULL THEN
+            RAISE EXCEPTION 'Expected NULL ip_hash when ANALYTICS_USER_PEPPER is absent, got %', v_ip_hash;
+        END IF;
+
+        PERFORM set_config('request.headers', '', TRUE);
+        INSERT INTO _p80_results VALUES (6, 'Salted IP hash rate limit (3001st blocked with pepper; NULL + skip without pepper)', TRUE, NULL);
     EXCEPTION WHEN OTHERS THEN
         PERFORM set_config('request.headers', '', TRUE);
-        INSERT INTO _p80_results VALUES (6, '3001st IP event/hr rate limit and sha256 ip_hash (no raw IP)', FALSE, SQLERRM);
+        INSERT INTO _p80_results VALUES (6, 'Salted IP hash rate limit (3001st blocked with pepper; NULL + skip without pepper)', FALSE, SQLERRM);
     END;
 
     FOR v_rec IN SELECT * FROM _p80_results ORDER BY grp LOOP

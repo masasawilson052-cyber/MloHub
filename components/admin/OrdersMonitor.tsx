@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  FlatList,
   TextInput,
   ActivityIndicator,
 } from 'react-native';
@@ -155,51 +156,56 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
       )}
 
       {/* Results List (NO customer phone or address until opened & audited) */}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 8 }}>
-        {loading ? (
-          <ActivityIndicator color={colors.primary} style={{ marginVertical: 32 }} />
-        ) : rows.length === 0 ? (
-          <View style={{ backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
-            <Ionicons name="receipt-outline" size={32} color={colors.textMuted} />
-            <Text style={{ marginTop: 8, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
-              {translate("admin.ordersMonitor.noMatchingOrdersFound", isSw ? 'sw' : 'en')}
-            </Text>
-          </View>
-        ) : (
-          <>
-            {rows.map((ord) => {
-              const tone = badgeTone(ord.status);
-              return (
-                <TouchableOpacity
-                  key={ord.id}
-                  style={{ backgroundColor: colors.card, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 4 }}
-                  onPress={() => setInspectOrderId(ord.id)}
-                  activeOpacity={0.85}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
-                      #{ord.orderNumber}
-                    </Text>
-                    <View style={{ backgroundColor: tone.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
-                      <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: tone.fg }}>{ord.status}</Text>
-                    </View>
-                  </View>
-                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textSecondary }}>
-                    {ord.restaurantName} {ord.branchName ? `• ${ord.branchName}` : ''}
+      {loading ? (
+        <ActivityIndicator color={colors.primary} style={{ marginVertical: 32 }} />
+      ) : rows.length === 0 ? (
+        <View style={{ marginHorizontal: 16, backgroundColor: colors.card, borderRadius: Radii.md, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border }}>
+          <Ionicons name="receipt-outline" size={32} color={colors.textMuted} />
+          <Text style={{ marginTop: 8, fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
+            {translate("admin.ordersMonitor.noMatchingOrdersFound", isSw ? 'sw' : 'en')}
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={rows}
+          keyExtractor={(ord) => ord.id}
+          windowSize={10}
+          initialNumToRender={15}
+          maxToRenderPerBatch={15}
+          removeClippedSubviews
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 8 }}
+          renderItem={({ item: ord }) => {
+            const tone = badgeTone(ord.status);
+            return (
+              <TouchableOpacity
+                style={{ backgroundColor: colors.card, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 4 }}
+                onPress={() => setInspectOrderId(ord.id)}
+                activeOpacity={0.85}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
+                    #{ord.orderNumber}
                   </Text>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-                    <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
-                      {ord.diningOption} • {ord.paymentStatus} • {formatDateTime(ord.createdAt, 'en')}
-                    </Text>
-                    <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
-                      {formatTzs(ord.totalTzs)}
-                    </Text>
+                  <View style={{ backgroundColor: tone.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radii.full }}>
+                    <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: tone.fg }}>{ord.status}</Text>
                   </View>
-                </TouchableOpacity>
-              );
-            })}
-
-            {hasMore && (
+                </View>
+                <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textSecondary }}>
+                  {ord.restaurantName} {ord.branchName ? `• ${ord.branchName}` : ''}
+                </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                  <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textMuted }}>
+                    {ord.diningOption} • {ord.paymentStatus} • {formatDateTime(ord.createdAt, 'en')}
+                  </Text>
+                  <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.primary }}>
+                    {formatTzs(ord.totalTzs)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          }}
+          ListFooterComponent={
+            hasMore ? (
               <TouchableOpacity
                 style={{ marginTop: 8, paddingVertical: 11, borderRadius: Radii.md, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primarySoft, alignItems: 'center' }}
                 onPress={() => void loadPage(nextCursor, true)}
@@ -213,10 +219,10 @@ export const OrdersMonitor: React.FC<OrdersMonitorProps> = ({ language = 'en' })
                   </Text>
                 )}
               </TouchableOpacity>
-            )}
-          </>
-        )}
-      </ScrollView>
+            ) : null
+          }
+        />
+      )}
 
       <OrderPiiDetailModal
         orderId={inspectOrderId}
