@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BASE_URL, IDS, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
+import { BASE_URL, IDS, captureSandboxPayment, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
 
 export async function runFlowA(browser) {
   await runWithTraceRetry(browser, 'Flow A: 2 dishes + modifier + Spend X save Y + mobile money + kitchen -> COMPLETED + SW 360px', async (context) => {
@@ -19,7 +19,7 @@ export async function runFlowA(browser) {
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Delivery',
+      p_fulfillment_type: 'Delivery',
       p_payment_method: 'M_PESA',
       p_promotion_code: 'E2E2000',
     }, custAuth.access_token);
@@ -31,7 +31,7 @@ export async function runFlowA(browser) {
     const created = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Delivery',
+      p_fulfillment_type: 'Delivery',
       p_delivery_address: 'Mikocheni B, Plot 85',
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -46,15 +46,7 @@ export async function runFlowA(browser) {
     const orderNum = created.data.order_number;
 
     // 3. Sandbox payment webhook capture
-    const payRef = `GW-E2E-A-${Date.now()}`;
-    await rpcCall('confirm_payment_webhook_rpc', {
-      p_order_id: orderId,
-      p_provider_reference: payRef,
-      p_provider_transaction_id: `TX-${payRef}`,
-      p_amount_tzs: expectedTotal,
-      p_status: 'SUCCESS',
-      p_raw_payload: { sandbox: true },
-    });
+    await captureSandboxPayment(orderId, IDS.cust1, expectedTotal);
 
     // 4. Verify kitchen workspace sees exact items, modifiers and server total
     const ws = await rpcCall('get_portal_workspace', { p_restaurant_id: IDS.rest }, ownerAuth.access_token);

@@ -11,7 +11,7 @@ export async function runFlowB(browser) {
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_payment_method: 'CASH',
     }, custAuth.access_token);
     assert.equal(preview.ok, true, `Cash preview failed: ${preview.raw}`);
@@ -19,7 +19,7 @@ export async function runFlowB(browser) {
     const created = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_delivery_address: null,
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -32,13 +32,13 @@ export async function runFlowB(browser) {
     const orderId = created.data.order_id;
 
     for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED']) {
-      const tr = await rpcCall('transition_restaurant_order', { p_order_id: orderId, p_new_status: s }, ownerAuth.access_token);
+      const tr = await rpcCall('transition_restaurant_order', { p_order_id: orderId, p_next_status: s }, ownerAuth.access_token);
       assert.equal(tr.ok, true, `Transition ${s} failed: ${tr.raw}`);
     }
 
     const cash = await rpcCall('confirm_cash_received_secure', {
       p_order_id: orderId,
-      p_collected_tzs: preview.data.total_tzs,
+      p_amount_tzs: preview.data.total_tzs,
     }, ownerAuth.access_token);
     assert.equal(cash.ok, true, `confirm_cash_received_secure failed: ${cash.raw}`);
 

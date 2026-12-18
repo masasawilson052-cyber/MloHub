@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BASE_URL, IDS, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
+import { BASE_URL, IDS, captureSandboxPayment, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
 
 export async function runFlowC(browser) {
   await runWithTraceRetry(browser, 'Flow C: Restaurant declines paid order -> cancellation + refund request', async (context) => {
@@ -11,7 +11,7 @@ export async function runFlowC(browser) {
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_payment_method: 'M_PESA',
     }, custAuth.access_token);
     assert.equal(preview.ok, true);
@@ -19,7 +19,7 @@ export async function runFlowC(browser) {
     const created = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_delivery_address: null,
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -32,20 +32,12 @@ export async function runFlowC(browser) {
     const orderId = created.data.order_id;
     const orderNum = created.data.order_number;
 
-    const payRef = `GW-E2E-C-${Date.now()}`;
-    await rpcCall('confirm_payment_webhook_rpc', {
-      p_order_id: orderId,
-      p_provider_reference: payRef,
-      p_provider_transaction_id: `TX-${payRef}`,
-      p_amount_tzs: preview.data.total_tzs,
-      p_status: 'SUCCESS',
-      p_raw_payload: { sandbox: true },
-    });
+    await captureSandboxPayment(orderId, IDS.cust1, preview.data.total_tzs);
 
     const declined = await rpcCall('transition_restaurant_order', {
       p_order_id: orderId,
-      p_new_status: 'CANCELLED',
-      p_reason: 'Out of stock',
+      p_next_status: 'CANCELLED',
+      p_cancellation_reason: 'Out of stock',
     }, ownerAuth.access_token);
     assert.equal(declined.ok, true, `Restaurant decline failed: ${declined.raw}`);
 

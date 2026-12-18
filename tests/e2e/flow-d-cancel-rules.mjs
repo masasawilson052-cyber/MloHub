@@ -11,7 +11,7 @@ export async function runFlowD(browser) {
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_payment_method: 'CASH',
     }, custAuth.access_token);
     assert.equal(preview.ok, true);
@@ -20,7 +20,7 @@ export async function runFlowD(browser) {
     const o1 = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_delivery_address: null,
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -31,9 +31,9 @@ export async function runFlowD(browser) {
     }, custAuth.access_token);
     assert.equal(o1.ok, true);
 
-    const c1 = await rpcCall('customer_cancel_order_secure', {
+    const c1 = await rpcCall('cancel_customer_order_secure', {
       p_order_id: o1.data.order_id,
-      p_reason_code: 'CHANGED_MIND',
+      p_cancellation_reason: 'Changed mind',
     }, custAuth.access_token);
     assert.equal(c1.ok, true, `Cancel before acceptance failed: ${c1.raw}`);
 
@@ -44,7 +44,7 @@ export async function runFlowD(browser) {
     const o2 = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_delivery_address: null,
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -57,13 +57,13 @@ export async function runFlowD(browser) {
 
     const acc = await rpcCall('transition_restaurant_order', {
       p_order_id: o2.data.order_id,
-      p_new_status: 'ACCEPTED',
+      p_next_status: 'ACCEPTED',
     }, ownerAuth.access_token);
     assert.equal(acc.ok, true);
 
-    const c2 = await rpcCall('customer_cancel_order_secure', {
+    const c2 = await rpcCall('cancel_customer_order_secure', {
       p_order_id: o2.data.order_id,
-      p_reason_code: 'CHANGED_MIND',
+      p_cancellation_reason: 'Changed mind',
     }, custAuth.access_token);
     assert.equal(c2.ok, false, 'Expected customer cancel after acceptance to be refused');
 

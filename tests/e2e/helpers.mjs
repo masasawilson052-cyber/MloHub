@@ -92,6 +92,45 @@ export async function restPatch(tableAndQuery, body) {
   if (!res.ok) throw new Error(`REST patch ${tableAndQuery} failed: ${res.status} ${await res.text()}`);
 }
 
+export async function captureSandboxPayment(orderId, userId, amountTzs) {
+  const payId = `pay_e2e_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const merchRef = `REF-${payId}`;
+  const ins = await fetch(`${SUPABASE_URL}/rest/v1/payments`, {
+    method: 'POST',
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      id: payId,
+      order_id: orderId,
+      user_id: userId,
+      restaurant_id: IDS.rest,
+      amount_tzs: amountTzs,
+      platform_commission_tzs: 0,
+      net_restaurant_payout_tzs: 0,
+      payment_method: 'M_PESA',
+      method_code: 'MPESA',
+      payment_type: 'ORDER_FULL',
+      phone_number: '+255712900001',
+      merchant_reference: merchRef,
+      status: 'PENDING',
+    }),
+  });
+  if (!ins.ok) throw new Error(`Insert payment failed: ${ins.status} ${await ins.text()}`);
+  const hook = await rpcCall('confirm_payment_webhook_rpc', {
+    p_merchant_reference: merchRef,
+    p_gateway_reference: `GW-${payId}`,
+    p_provider: 'MPESA',
+    p_collected_amount: amountTzs,
+    p_event_id: `evt_${payId}`,
+    p_raw_payload: { sandbox: true },
+  });
+  if (!hook.ok) throw new Error(`confirm_payment_webhook_rpc failed: ${hook.raw}`);
+  return hook;
+}
+
 export async function runWithTraceRetry(browser, name, fn) {
   let lastErr;
   for (let attempt = 1; attempt <= 2; attempt += 1) {

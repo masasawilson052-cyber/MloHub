@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BASE_URL, IDS, restPatch, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
+import { BASE_URL, IDS, captureSandboxPayment, restPatch, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
 
 export async function runFlowE(browser) {
   await runWithTraceRetry(browser, 'Flow E: Referral code applies at checkout + reward granted once after completion', async (context) => {
@@ -9,9 +9,9 @@ export async function runFlowE(browser) {
     const page = await context.newPage();
 
     // 1. Customer 1 gets referral code
-    const codeRes = await rpcCall('get_my_referral_code_secure', {}, cust1Auth.access_token);
-    assert.equal(codeRes.ok, true, `get_my_referral_code_secure failed: ${codeRes.raw}`);
-    const refCode = codeRes.data.code;
+    const codeRes = await rpcCall('get_or_create_my_referral_code_secure', {}, cust1Auth.access_token);
+    assert.equal(codeRes.ok, true, `get_or_create_my_referral_code_secure failed: ${codeRes.raw}`);
+    const refCode = typeof codeRes.data === 'string' ? codeRes.data : codeRes.data?.code;
     assert.ok(refCode && refCode.length >= 6);
 
     // 2. Customer 2 applies referral code (gets voucher)
@@ -23,7 +23,7 @@ export async function runFlowE(browser) {
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_payment_method: 'M_PESA',
     }, cust2Auth.access_token);
     assert.equal(preview.ok, true);
@@ -31,7 +31,7 @@ export async function runFlowE(browser) {
     const created = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
-      p_dining_option: 'Takeaway',
+      p_fulfillment_type: 'Takeaway',
       p_delivery_address: null,
       p_special_instructions: null,
       p_delivery_quote_id: null,
@@ -42,18 +42,10 @@ export async function runFlowE(browser) {
     }, cust2Auth.access_token);
     assert.equal(created.ok, true);
 
-    const payRef = `GW-E2E-E-${Date.now()}`;
-    await rpcCall('confirm_payment_webhook_rpc', {
-      p_order_id: created.data.order_id,
-      p_provider_reference: payRef,
-      p_provider_transaction_id: `TX-${payRef}`,
-      p_amount_tzs: preview.data.total_tzs,
-      p_status: 'SUCCESS',
-      p_raw_payload: { sandbox: true },
-    });
+    await captureSandboxPayment(created.data.order_id, IDS.cust2, preview.data.total_tzs);
 
     for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED']) {
-      await rpcCall('transition_restaurant_order', { p_order_id: created.data.order_id, p_new_status: s }, ownerAuth.access_token);
+      await rpcCall('transition_restaurant_order', { p_order_id: created.data.order_id, p_next_status: s }, ownerAuth.access_token);
     }
 
     // Backdate completed_at > 48h so referral reward becomes eligible
