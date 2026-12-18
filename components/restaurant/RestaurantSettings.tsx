@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import React, { useState, useEffect, useMemo } from 'react';
 import { ScrollView } from 'react-native';
 import { Spacing } from '../../theme/spacing';
@@ -90,7 +91,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       .then((st) => {
         if (st?.mode) setOperatingStatus(st.mode as OperatingOverride);
       })
-      .catch((e) => console.warn('[RestaurantSettings] getBranchOperationalStatus error:', e));
+      .catch((e) => log.warn('[RestaurantSettings] getBranchOperationalStatus error:', e));
 
     BranchOperationsRepository.getOperatingHours(activeBranchId)
       .then((hours) => {
@@ -115,7 +116,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
         }
       })
       .catch((e) => {
-        console.warn('[RestaurantSettings] getOperatingHours error:', e);
+        log.warn('[RestaurantSettings] getOperatingHours error:', e);
         setHasConfiguredHours(false);
         setSchedule([]);
       });
@@ -144,7 +145,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       if (s.isOpen) hoursObj[s.day.toLowerCase()] = `${s.openTime}-${s.closeTime}`;
     });
     await BranchRepository.update(branchId, { openingHours: hoursObj }).catch((e) =>
-      console.warn('[RestaurantSettings] BranchRepository.update hours error:', e)
+      log.warn('[RestaurantSettings] BranchRepository.update hours error:', e)
     );
   };
 
@@ -169,7 +170,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       if (activeBranchId) {
         if (phone) {
           await BranchRepository.update(activeBranchId, { phone } as any).catch((e) =>
-            console.warn('[RestaurantSettings] Branch phone sync notice:', e)
+            log.warn('[RestaurantSettings] Branch phone sync notice:', e)
           );
         }
         await persistBranchHours(activeBranchId, schedule);
@@ -215,7 +216,7 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       await onSaveProfile({ name, phone, neighborhood });
       if (activeBranchId && phone) {
         await BranchRepository.update(activeBranchId, { phone } as any).catch((e) =>
-          console.warn('[RestaurantSettings] Branch phone sync notice:', e)
+          log.warn('[RestaurantSettings] Branch phone sync notice:', e)
         );
       }
       if (onBranchUpdated) await onBranchUpdated();

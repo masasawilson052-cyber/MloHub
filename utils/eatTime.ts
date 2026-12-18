@@ -3,6 +3,9 @@
  * and optional Swahili clock formatting (Prompt P6-3).
  */
 
+import { captureMonitoringMessage } from '../lib/monitoring';
+import { log } from '../lib/log';
+
 export const EAT_TIMEZONE = 'Africa/Dar_es_Salaam';
 export const EAT_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -10,6 +13,7 @@ const CLOCK_SKEW_WARN_MS = 2 * 60 * 1000;
 
 let serverClockOffsetMs = 0;
 let swahiliTimeEnabled = false;
+let clockSkewReportedThisSession = false;
 
 export function setServerClockOffsetMs(offsetMs: number): void {
   serverClockOffsetMs = Number.isFinite(offsetMs) ? Math.round(offsetMs) : 0;
@@ -36,7 +40,14 @@ export async function syncServerClock(fetchServerIso: () => Promise<string | nul
   setServerClockOffsetMs(offset);
 
   if (Math.abs(offset) > CLOCK_SKEW_WARN_MS) {
-    console.warn(`[ServerClock] Device clock skew detected: ${Math.round(offset / 1000)}s`);
+    const offsetSec = Math.round(offset / 1000);
+    log.warn(`[ServerClock] Device clock skew detected: ${offsetSec}s`);
+    if (!clockSkewReportedThisSession) {
+      clockSkewReportedThisSession = true;
+      captureMonitoringMessage('Server clock skew exceeds 2 minutes', 'warning', {
+        offsetSeconds: offsetSec,
+      });
+    }
   }
   return offset;
 }

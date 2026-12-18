@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   NotificationEventOutbox,
@@ -54,7 +55,7 @@ export class NotificationOutboxRepository {
     });
 
     if (error) {
-      console.error('NotificationOutboxRepository.emitEvent error:', error.message);
+      log.error('NotificationOutboxRepository.emitEvent error:', error.message);
       throw new Error(`Failed to emit notification event: ${error.message}`);
     }
 
@@ -71,7 +72,7 @@ export class NotificationOutboxRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`NotificationOutboxRepository.getEventById(${id}) error:`, error.message);
+      log.error(`NotificationOutboxRepository.getEventById(${id}) error:`, error.message);
       return null;
     }
 
@@ -95,7 +96,7 @@ export class NotificationOutboxRepository {
     });
 
     if (error) {
-      console.error('NotificationOutboxRepository.claimEvents error:', error.message);
+      log.error('NotificationOutboxRepository.claimEvents error:', error.message);
       return [];
     }
 
@@ -113,7 +114,7 @@ export class NotificationOutboxRepository {
       .limit(limit);
 
     if (error) {
-      console.error('NotificationOutboxRepository.listPendingEvents error:', error.message);
+      log.error('NotificationOutboxRepository.listPendingEvents error:', error.message);
       return [];
     }
 
@@ -142,7 +143,7 @@ export class NotificationOutboxRepository {
       .eq('id', id);
 
     if (dbError) {
-      console.error(`NotificationOutboxRepository.updateEventStatus(${id}) error:`, dbError.message);
+      log.error(`NotificationOutboxRepository.updateEventStatus(${id}) error:`, dbError.message);
     }
   }
 
@@ -157,7 +158,7 @@ export class NotificationOutboxRepository {
       .limit(limit);
 
     if (error) {
-      console.error('NotificationOutboxRepository.listDeliveryHealthEvents error:', error.message);
+      log.error('NotificationOutboxRepository.listDeliveryHealthEvents error:', error.message);
       return [];
     }
 

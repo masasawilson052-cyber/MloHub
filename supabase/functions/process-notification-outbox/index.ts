@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { normalizePhone } from '../_shared/sms.ts';
 import { isWebPushConfigured } from '../_shared/webPush.ts';
@@ -23,7 +24,7 @@ const jsonHeaders = { 'Content-Type': 'application/json' };
 const response = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: jsonHeaders });
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('process-notification-outbox', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (req.method !== 'POST') return response(405, { success: false, error: 'METHOD_NOT_ALLOWED' });
 
@@ -375,4 +376,4 @@ Deno.serve(async (req: Request) => {
   }
 
   return response(200, { success: true, workerId, claimed: totalClaimed, processed, failed, ignoredSmsSent, queuedPushSent });
-});
+}));

@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase } from '../lib/supabase';
 
 // Lazy load Platform to allow isomorphic execution in Node.js test runners
@@ -458,7 +459,7 @@ export class StorageService {
       );
       cardUrl = cardUpload.publicUrl;
     } catch (cardErr) {
-      console.warn('[StorageService] Failed to generate card thumbnail for restaurant cover:', cardErr);
+      log.warn('[StorageService] Failed to generate card thumbnail for restaurant cover:', cardErr);
     }
 
     return {
@@ -545,7 +546,7 @@ export class StorageService {
       );
       cardUrl = cardUpload.publicUrl;
     } catch (cardErr) {
-      console.warn('[StorageService] Failed to generate card thumbnail for menu photo:', cardErr);
+      log.warn('[StorageService] Failed to generate card thumbnail for menu photo:', cardErr);
     }
 
     return {
@@ -603,7 +604,7 @@ export class StorageService {
 
     const { error } = await supabase.storage.from(MEDIA_BUCKET).remove(pathsToDelete);
     if (error) {
-      console.warn(`[StorageService] Failed to delete media at ${storagePath}:`, error);
+      log.warn(`[StorageService] Failed to delete media at ${storagePath}:`, error);
       return false;
     }
 
@@ -673,7 +674,7 @@ export class StorageService {
     try {
       await StorageService.deleteMedia(storagePathOrUrl);
     } catch (err) {
-      console.warn(`[StorageService] Failed to clean up orphan object:`, err);
+      log.warn(`[StorageService] Failed to clean up orphan object:`, err);
     }
   }
 }

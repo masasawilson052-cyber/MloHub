@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { CustomerFavoriteRestaurant } from '../types/domain';
 
@@ -11,7 +12,7 @@ export class FavoritesRepository {
       .eq('customer_id', customerId);
 
     if (error) {
-      console.error('FavoritesRepository.listFavorites error:', error.message);
+      log.error('FavoritesRepository.listFavorites error:', error.message);
       return [];
     }
 
@@ -29,7 +30,7 @@ export class FavoritesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('FavoritesRepository.isFavorite error:', error.message);
+      log.error('FavoritesRepository.isFavorite error:', error.message);
       return false;
     }
 
@@ -47,7 +48,7 @@ export class FavoritesRepository {
       });
 
     if (error && error.code !== '23505') { // Ignore unique conflict
-      console.error('FavoritesRepository.addFavorite error:', error.message);
+      log.error('FavoritesRepository.addFavorite error:', error.message);
       throw new Error(`Failed to add favorite: ${error.message}`);
     }
 
@@ -64,7 +65,7 @@ export class FavoritesRepository {
       .eq('restaurant_id', restaurantId);
 
     if (error) {
-      console.error('FavoritesRepository.removeFavorite error:', error.message);
+      log.error('FavoritesRepository.removeFavorite error:', error.message);
       throw new Error(`Failed to remove favorite: ${error.message}`);
     }
 

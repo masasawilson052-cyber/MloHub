@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 
@@ -14,7 +15,7 @@ function maskIdentifier(
   return '****' + clean.slice(-4);
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('create-payout-destination', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const reply = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -238,4 +239,4 @@ Deno.serve(async (req: Request) => {
       message: 'Payout destination was not saved.',
     });
   }
-});
+}));

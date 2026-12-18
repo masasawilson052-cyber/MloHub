@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { NotificationTemplate, NotificationChannel } from '../types/domain';
 
@@ -34,7 +35,7 @@ export class NotificationTemplatesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`NotificationTemplatesRepository.getTemplate error:`, error.message);
+      log.error(`NotificationTemplatesRepository.getTemplate error:`, error.message);
       return null;
     }
 

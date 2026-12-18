@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export interface PlatformAnnouncement {
@@ -104,7 +105,7 @@ export class PlatformAnnouncementsRepository {
         .filter((a: any) => !dismissedSet.has(a.id))
         .map(this.mapRowToModel);
     } catch (e) {
-      console.error('PlatformAnnouncementsRepository.listActiveForAudience error:', e);
+      log.error('PlatformAnnouncementsRepository.listActiveForAudience error:', e);
       return [];
     }
   }
@@ -126,7 +127,7 @@ export class PlatformAnnouncementsRepository {
         dismissed_at: new Date().toISOString(),
       });
     } catch (e) {
-      console.warn('Failed to record announcement dismiss receipt:', e);
+      log.warn('Failed to record announcement dismiss receipt:', e);
     }
   }
 
@@ -147,7 +148,7 @@ export class PlatformAnnouncementsRepository {
         read_at: new Date().toISOString(),
       });
     } catch (e) {
-      console.warn('Failed to record announcement read receipt:', e);
+      log.warn('Failed to record announcement read receipt:', e);
     }
   }
 
@@ -184,7 +185,7 @@ export class PlatformAnnouncementsRepository {
     });
 
     if (error) {
-      console.error('PlatformAnnouncementsRepository.publish error:', error.message);
+      log.error('PlatformAnnouncementsRepository.publish error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -208,7 +209,7 @@ export class PlatformAnnouncementsRepository {
     });
 
     if (error) {
-      console.error('PlatformAnnouncementsRepository.deactivate error:', error.message);
+      log.error('PlatformAnnouncementsRepository.deactivate error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -223,7 +224,7 @@ export class PlatformAnnouncementsRepository {
 
     const { data, error } = await supabase.rpc('get_admin_announcements_history');
     if (error) {
-      console.error('PlatformAnnouncementsRepository.listAdminHistory error:', error.message);
+      log.error('PlatformAnnouncementsRepository.listAdminHistory error:', error.message);
       return [];
     }
 

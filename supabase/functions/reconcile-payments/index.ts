@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
 
@@ -105,7 +106,7 @@ async function authorizeRequest(
 
 // ─── Main handler ─────────────────────────────────────────────────────────────
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('reconcile-payments', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
   }
@@ -299,7 +300,7 @@ Deno.serve(async (req: Request) => {
       { status: 500, headers: jsonHeaders }
     );
   }
-});
+}));
 
 // ─── Per-payment reconciliation logic ─────────────────────────────────────────
 

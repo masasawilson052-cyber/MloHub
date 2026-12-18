@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   FinancialLedgerEntry,
@@ -52,7 +53,7 @@ export class FinancialLedgerRepository {
       .limit(limit);
 
     if (error) {
-      console.error(`[FinancialLedgerRepository.getRestaurantLedgerEntries] Error:`, error.message);
+      log.error(`[FinancialLedgerRepository.getRestaurantLedgerEntries] Error:`, error.message);
       return [];
     }
 
@@ -90,7 +91,7 @@ export class FinancialLedgerRepository {
       .eq('restaurant_id', restaurantId);
 
     if (error) {
-      console.error(`[FinancialLedgerRepository.getRestaurantSummary] Error:`, error.message);
+      log.error(`[FinancialLedgerRepository.getRestaurantSummary] Error:`, error.message);
       return {
         restaurantId,
         grossFoodSales: 0,
@@ -306,7 +307,7 @@ export class FinancialLedgerRepository {
 
     if (error || !data) {
       if (error && !String(error.message).includes('403')) {
-        console.warn('[FinancialLedgerRepository.getDailyPerformance] Warning:', error.message);
+        log.warn('[FinancialLedgerRepository.getDailyPerformance] Warning:', error.message);
       }
       return null;
     }
@@ -357,7 +358,7 @@ export class FinancialLedgerRepository {
 
     if (error || !data) {
       if (error && !String(error.message).includes('403')) {
-        console.warn('[FinancialLedgerRepository.getEarningsRows] Warning:', error.message);
+        log.warn('[FinancialLedgerRepository.getEarningsRows] Warning:', error.message);
       }
       return [];
     }

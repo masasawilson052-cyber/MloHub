@@ -1,3 +1,4 @@
+import { log as appLog } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { AuditLog } from '../types/domain';
 import { AdminPage, AdminPageQuery } from '../types/admin';
@@ -46,7 +47,7 @@ export class AuditLogRepository {
 
     const { error } = await supabase.from('audit_logs').insert(row);
     if (error) {
-      console.error('AuditLogRepository.logAction error:', error.message);
+      appLog.error('AuditLogRepository.logAction error:', error.message);
     }
   }
 
@@ -60,7 +61,7 @@ export class AuditLogRepository {
       .limit(limit);
 
     if (error) {
-      console.error('AuditLogRepository.listRecent error:', error.message);
+      appLog.error('AuditLogRepository.listRecent error:', error.message);
       throw new Error(`Failed to load audit logs: ${error.message}`);
     }
 
@@ -104,7 +105,7 @@ export class AuditLogRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[AuditLogRepository.listAdminPage] Error:', error.message);
+      appLog.error('[AuditLogRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load audit logs: ${error.message}`);
     }
 

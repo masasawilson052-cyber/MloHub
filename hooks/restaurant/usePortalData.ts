@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { RestaurantEntity } from '../../types/entities';
 import {
@@ -153,7 +154,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         );
         setHasConfiguredHoursState(hoursConfigured);
       } catch (err: any) {
-        console.warn('[RestaurantPortal] Error loading workspace:', err);
+        log.warn('[RestaurantPortal] Error loading workspace:', err);
         setWorkspaceLoadError(err?.message || 'Unable to sync workspace data. Tap Retry to reload.');
       } finally {
         setIsWorkspaceLoading(false);
@@ -233,7 +234,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         lazy.setFinancialSummary(updatedSummary);
         lazy.setServerEarningsRows(updatedRows || []);
       } catch (e) {
-        console.warn('[RestaurantPortal] Financial date filter warning:', e);
+        log.warn('[RestaurantPortal] Financial date filter warning:', e);
       }
     },
     [activeRestaurant.id, lazy]
@@ -361,7 +362,7 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
       try {
         await PortalWorkspaceRepository.setPortalSimpleMode(activeRestaurant.id, enabled);
       } catch (err) {
-        console.warn('[RestaurantPortal] Failed to persist portal simple mode:', err);
+        log.warn('[RestaurantPortal] Failed to persist portal simple mode:', err);
       }
     },
   };

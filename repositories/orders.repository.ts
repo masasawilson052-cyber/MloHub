@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { Order, OrderItem, OrderStatus, PaymentStatus, OrderOperationalEvent } from '../types/domain';
@@ -234,7 +235,7 @@ export class OrderRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`OrderRepository.getOrderById(${id}) error:`, error.message);
+      log.error(`OrderRepository.getOrderById(${id}) error:`, error.message);
       throw new Error(`Failed to find order: ${error.message}`);
     }
 
@@ -271,7 +272,7 @@ export class OrderRepository {
       .order('id', { ascending: false });
 
     if (error) {
-      console.error(`OrderRepository.listOrdersForCustomer error:`, error.message);
+      log.error(`OrderRepository.listOrdersForCustomer error:`, error.message);
       throw new Error(`Failed to list customer orders: ${error.message}`);
     }
 
@@ -290,7 +291,7 @@ export class OrderRepository {
       .order('id', { ascending: false });
 
     if (error) {
-      console.error(`OrderRepository.listActiveOrdersForCustomer error:`, error.message);
+      log.error(`OrderRepository.listActiveOrdersForCustomer error:`, error.message);
       throw new Error(`Failed to list active orders: ${error.message}`);
     }
 
@@ -320,7 +321,7 @@ export class OrderRepository {
       .range(offset, offset + limit); // requests limit + 1 rows for lookahead
 
     if (error) {
-      console.error(`OrderRepository.listPastOrdersForCustomerPage error:`, error.message);
+      log.error(`OrderRepository.listPastOrdersForCustomerPage error:`, error.message);
       throw new Error(`Failed to list past orders: ${error.message}`);
     }
 
@@ -354,7 +355,7 @@ export class OrderRepository {
 
     const { data, error } = await query.order('created_at', { ascending: false });
     if (error) {
-      console.error(`OrderRepository.listOrdersForRestaurant error:`, error.message);
+      log.error(`OrderRepository.listOrdersForRestaurant error:`, error.message);
       throw new Error(`Failed to list restaurant orders: ${error.message}`);
     }
 
@@ -373,7 +374,7 @@ export class OrderRepository {
       .limit(options?.limit || 100);
 
     if (error) {
-      console.error('OrderRepository.listAll error:', error.message);
+      log.error('OrderRepository.listAll error:', error.message);
       return [];
     }
 
@@ -418,7 +419,7 @@ export class OrderRepository {
     });
 
     if (rpcError) {
-      console.error(`OrderRepository.transitionRestaurantOrder(${orderId}) error:`, rpcError.message);
+      log.error(`OrderRepository.transitionRestaurantOrder(${orderId}) error:`, rpcError.message);
       throw new Error(`Failed to transition order status: ${rpcError.message}`);
     }
 
@@ -474,7 +475,7 @@ export class OrderRepository {
             messageSw: msgSw,
           });
         } catch (notifErr) {
-          console.warn('[OrderRepository] Failed to send customer transition notification:', notifErr);
+          log.warn('[OrderRepository] Failed to send customer transition notification:', notifErr);
         }
       })();
     }
@@ -514,7 +515,7 @@ export class OrderRepository {
     });
 
     if (error) {
-      console.error(`OrderRepository.cancelCustomerOrder(${orderId}) error:`, error.message);
+      log.error(`OrderRepository.cancelCustomerOrder(${orderId}) error:`, error.message);
       throw new Error(error.message);
     }
 
@@ -548,7 +549,7 @@ export class OrderRepository {
     });
 
     if (error) {
-      console.error(`OrderRepository.recordOperationalEvent error:`, error.message);
+      log.error(`OrderRepository.recordOperationalEvent error:`, error.message);
       throw new Error(`Failed to record operational event: ${error.message}`);
     }
 
@@ -572,7 +573,7 @@ export class OrderRepository {
       .order('created_at', { ascending: true });
 
     if (error) {
-      console.error(`OrderRepository.getOperationalEvents(${orderId}) error:`, error.message);
+      log.error(`OrderRepository.getOperationalEvents(${orderId}) error:`, error.message);
       throw new Error(`Failed to load order operational events: ${error.message}`);
     }
 

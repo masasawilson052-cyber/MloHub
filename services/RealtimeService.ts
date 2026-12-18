@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from './supabase';
 import {
   RealtimeConnectionState,
@@ -97,7 +98,7 @@ export class RealtimeServiceImpl {
       try {
         cb(status);
       } catch (err) {
-        console.error('[RealtimeService] Error notifying status listener:', err);
+        log.error('[RealtimeService] Error notifying status listener:', err);
       }
     });
   }
@@ -229,7 +230,7 @@ export class RealtimeServiceImpl {
         const res = cb();
         if (res instanceof Promise) promises.push(res);
       } catch (e) {
-        console.error('[RealtimeService] Resync callback error:', e);
+        log.error('[RealtimeService] Resync callback error:', e);
       }
     });
     if (promises.length > 0) {
@@ -334,7 +335,7 @@ export class RealtimeServiceImpl {
         try {
           handler(eventData);
         } catch (err) {
-          console.error(`[RealtimeService] Listener error on topic ${topic}:`, err);
+          log.error(`[RealtimeService] Listener error on topic ${topic}:`, err);
         }
       });
     }
@@ -350,7 +351,7 @@ export class RealtimeServiceImpl {
             try {
               handler(eventData);
             } catch (err) {
-              console.error(`[RealtimeService] Wildcard listener error on ${key}:`, err);
+              log.error(`[RealtimeService] Wildcard listener error on ${key}:`, err);
             }
           });
         }

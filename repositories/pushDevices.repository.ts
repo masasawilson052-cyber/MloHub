@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { PushDevice, PushDeviceToken } from '../types/domain';
 
@@ -56,7 +57,7 @@ export class PushDevicesRepository {
     });
 
     if (error) {
-      console.error('PushDevicesRepository.registerDeviceToken error:', error.message);
+      log.error('PushDevicesRepository.registerDeviceToken error:', error.message);
       throw new Error(`Failed to register push device token: ${error.message}`);
     }
 
@@ -76,7 +77,7 @@ export class PushDevicesRepository {
     });
 
     if (error) {
-      console.error('PushDevicesRepository.deactivateToken error:', error.message);
+      log.error('PushDevicesRepository.deactivateToken error:', error.message);
       throw new Error(`Failed to deactivate push token: ${error.message}`);
     }
   }
@@ -91,7 +92,7 @@ export class PushDevicesRepository {
       .eq('is_valid', true);
 
     if (error) {
-      console.error(`PushDevicesRepository.getActiveTokensForUser(${userId}) error:`, error.message);
+      log.error(`PushDevicesRepository.getActiveTokensForUser(${userId}) error:`, error.message);
       return [];
     }
 
@@ -107,7 +108,7 @@ export class PushDevicesRepository {
       .eq('user_id', userId);
 
     if (error) {
-      console.error(`PushDevicesRepository.listDevicesForUser(${userId}) error:`, error.message);
+      log.error(`PushDevicesRepository.listDevicesForUser(${userId}) error:`, error.message);
       return [];
     }
 

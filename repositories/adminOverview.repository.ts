@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { AdminOverviewMetrics } from '../types/admin';
 
@@ -12,7 +13,7 @@ export class AdminOverviewRepository {
     const { data, error } = await supabase.rpc('get_admin_overview_metrics');
 
     if (error) {
-      console.error('[AdminOverviewRepository.getMetrics] RPC error:', error.message);
+      log.error('[AdminOverviewRepository.getMetrics] RPC error:', error.message);
       throw new Error(`Unable to load platform overview metrics: ${error.message}`);
     }
 

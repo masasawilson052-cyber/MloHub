@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { SmsGateway, SmsSendResult, SmsGatewayHealth } from './SmsGateway';
 import { normalizeTanzanianPhone } from '../../utils/phoneNormalization';
 
@@ -61,7 +62,7 @@ export class SandboxSmsGateway implements SmsGateway {
 
     if (process.env.NODE_ENV !== 'production') {
       // In development/test, log masked delivery
-      console.log(`[SANDBOX SMS GATEWAY] [${record.timestamp}] Dispatched to ${norm.masked} (${norm.carrier}) | ID: ${messageId}`);
+      log.info(`[SANDBOX SMS GATEWAY] [${record.timestamp}] Dispatched to ${norm.masked} (${norm.carrier}) | ID: ${messageId}`);
     }
 
     return {
@@ -96,7 +97,7 @@ export class SandboxSmsGateway implements SmsGateway {
     this.sentHistory.push(record);
 
     if (process.env.NODE_ENV !== 'production') {
-      console.log(`[SANDBOX SMS NOTIFICATION] Dispatched to ${norm.masked} (${norm.carrier}) | ID: ${messageId}`);
+      log.info(`[SANDBOX SMS NOTIFICATION] Dispatched to ${norm.masked} (${norm.carrier}) | ID: ${messageId}`);
     }
 
     return {

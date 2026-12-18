@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { CustomerSavedAddress, ServiceCity, ServiceArea } from '../types/domain';
 
@@ -30,7 +31,7 @@ export class CustomerAddressesRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('CustomerAddressesRepository.list error:', error.message);
+      log.error('CustomerAddressesRepository.list error:', error.message);
       throw new Error(`Failed to load addresses: ${error.message}`);
     }
 
@@ -69,7 +70,7 @@ export class CustomerAddressesRepository {
       .single();
 
     if (error) {
-      console.error('CustomerAddressesRepository.create error:', error.message);
+      log.error('CustomerAddressesRepository.create error:', error.message);
       throw new Error(`Failed to save address: ${error.message}`);
     }
 
@@ -113,7 +114,7 @@ export class CustomerAddressesRepository {
       .single();
 
     if (error) {
-      console.error('CustomerAddressesRepository.update error:', error.message);
+      log.error('CustomerAddressesRepository.update error:', error.message);
       throw new Error(`Failed to update address: ${error.message}`);
     }
 
@@ -130,7 +131,7 @@ export class CustomerAddressesRepository {
       .eq('customer_id', customerId);
 
     if (error) {
-      console.error('CustomerAddressesRepository.delete error:', error.message);
+      log.error('CustomerAddressesRepository.delete error:', error.message);
       throw new Error(`Failed to delete address: ${error.message}`);
     }
 
@@ -153,7 +154,7 @@ export class CustomerAddressesRepository {
       .eq('customer_id', customerId);
 
     if (error) {
-      console.error('CustomerAddressesRepository.setDefault error:', error.message);
+      log.error('CustomerAddressesRepository.setDefault error:', error.message);
       throw new Error(`Failed to set default address: ${error.message}`);
     }
 
@@ -170,7 +171,7 @@ export class CustomerAddressesRepository {
       .order('name');
 
     if (error) {
-      console.error('CustomerAddressesRepository.listServiceCities error:', error.message);
+      log.error('CustomerAddressesRepository.listServiceCities error:', error.message);
       return [];
     }
 
@@ -199,7 +200,7 @@ export class CustomerAddressesRepository {
 
     const { data, error } = await query;
     if (error) {
-      console.error('CustomerAddressesRepository.listServiceAreas error:', error.message);
+      log.error('CustomerAddressesRepository.listServiceAreas error:', error.message);
       return [];
     }
 

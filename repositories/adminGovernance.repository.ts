@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export interface AdminAttentionSummary {
@@ -38,7 +39,7 @@ export class AdminGovernanceRepository {
     try {
       const { data, error } = await supabase.rpc('get_admin_attention_summary');
       if (error) {
-        console.error('Error in get_admin_attention_summary RPC:', error.message);
+        log.error('Error in get_admin_attention_summary RPC:', error.message);
         return fallback;
       }
 
@@ -57,7 +58,7 @@ export class AdminGovernanceRepository {
         generatedAt: data.generatedAt || new Date().toISOString(),
       };
     } catch (e: any) {
-      console.error('Exception calling get_admin_attention_summary:', e?.message);
+      log.error('Exception calling get_admin_attention_summary:', e?.message);
       return fallback;
     }
   }

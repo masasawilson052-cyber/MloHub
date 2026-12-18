@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, {
   createContext,
   useCallback,
@@ -318,7 +319,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
               );
             }
           } catch (lookupErr: any) {
-            console.warn('[CartInteractionContext] Modifiers lookup unavailable; proceeding with direct add fallback:', lookupErr);
+            log.warn('[CartInteractionContext] Modifiers lookup unavailable; proceeding with direct add fallback:', lookupErr);
             modifierGroups = [];
             if ((item as any)?.__forceFailModifierLookup) {
               return 'FAILED';

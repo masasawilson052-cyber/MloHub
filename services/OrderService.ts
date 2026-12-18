@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { OrderRepository } from '../repositories/orders.repository';
 import { CustomMealRepository } from '../repositories/customMeals.repository';
 import { NotificationRepository } from '../repositories/notifications.repository';
@@ -190,10 +191,10 @@ export class OrderService {
             });
           }
         } catch (rNotifErr) {
-          console.warn('Failed to notify restaurant owner in OrderService:', rNotifErr);
+          log.warn('Failed to notify restaurant owner in OrderService:', rNotifErr);
         }
       } catch (err) {
-        console.warn('Failed to send notification in OrderService:', err);
+        log.warn('Failed to send notification in OrderService:', err);
       }
 
       RealtimeEventEngine.publish(`orders:customer:${dto.userId}`, {
@@ -314,7 +315,7 @@ export class OrderService {
           messageSw: `Ombi lako la ${dto.dishName} limetumwa kwa jikoni zilizoidhinishwa.`,
         });
       } catch (err) {
-        console.warn('Failed to send notification:', err);
+        log.warn('Failed to send notification:', err);
       }
 
       RealtimeEventEngine.publish(`orders:customer:${dto.userId}`, {

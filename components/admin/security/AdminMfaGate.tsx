@@ -1,3 +1,4 @@
+import { log } from '../../../lib/log';
 import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { Typography } from '../../../theme/typography';
 /**
@@ -38,7 +39,7 @@ export const AdminMfaGate: React.FC<AdminMfaGateProps> = ({ children }) => {
     // In demo or test mode where Supabase Auth MFA is disabled
     try {
       if (!supabase.auth?.mfa) {
-        console.error('Admin MFA API unavailable');
+        log.error('Admin MFA API unavailable');
         await logout();
         return;
       }
@@ -64,7 +65,7 @@ export const AdminMfaGate: React.FC<AdminMfaGateProps> = ({ children }) => {
         setState('NEED_SETUP');
       }
     } catch (err) {
-      console.warn('Admin MFA AAL check failed, requiring challenge or fallback:', err);
+      log.warn('Admin MFA AAL check failed, requiring challenge or fallback:', err);
       // Fail closed: if error checking, force need setup or logout
       setState('NEED_SETUP');
     }

@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Payment, PaymentStatus } from '../types/domain';
 import { PaymentGatewayProvider } from '../db/types';
@@ -93,7 +94,7 @@ export class PaymentRepository {
       .single();
 
     if (error) {
-      console.error('PaymentRepository.createRecord error:', error.message);
+      log.error('PaymentRepository.createRecord error:', error.message);
       throw new Error(`Failed to create payment record: ${error.message}`);
     }
 
@@ -110,7 +111,7 @@ export class PaymentRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`PaymentRepository.listByRestaurant(${restaurantId}) error:`, error.message);
+      log.error(`PaymentRepository.listByRestaurant(${restaurantId}) error:`, error.message);
       return [];
     }
 
@@ -127,7 +128,7 @@ export class PaymentRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`PaymentRepository.listByCustomer(${customerId}) error:`, error.message);
+      log.error(`PaymentRepository.listByCustomer(${customerId}) error:`, error.message);
       return [];
     }
 
@@ -155,7 +156,7 @@ export class PaymentRepository {
       .limit(filter?.limit || 100);
 
     if (error) {
-      console.error('PaymentRepository.listAll error:', error.message);
+      log.error('PaymentRepository.listAll error:', error.message);
       return [];
     }
 
@@ -172,7 +173,7 @@ export class PaymentRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`PaymentRepository.getById(${id}) error:`, error.message);
+      log.error(`PaymentRepository.getById(${id}) error:`, error.message);
       throw new Error(`Failed to load payment: ${error.message}`);
     }
 
@@ -189,7 +190,7 @@ export class PaymentRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`PaymentRepository.getByOrderId(${orderId}) error:`, error.message);
+      log.error(`PaymentRepository.getByOrderId(${orderId}) error:`, error.message);
       return [];
     }
 
@@ -223,7 +224,7 @@ export class PaymentRepository {
       .single();
 
     if (error) {
-      console.error(`PaymentRepository.updateStatus(${id}) error:`, error.message);
+      log.error(`PaymentRepository.updateStatus(${id}) error:`, error.message);
       throw new Error(`Failed to update payment status: ${error.message}`);
     }
 
@@ -275,7 +276,7 @@ export class PaymentRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[PaymentRepository.listAdminPage] Error:', error.message);
+      log.error('[PaymentRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load payments: ${error.message}`);
     }
 

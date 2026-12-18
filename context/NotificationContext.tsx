@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -334,7 +335,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           const list = await NotificationRepository.listForUser(user.id);
           setNotifications((list || []).map(mapDomainNotificationToContext));
         } catch (e: any) {
-          console.warn('[NotificationContext] Failed to load canonical notifications:', e);
+          log.warn('[NotificationContext] Failed to load canonical notifications:', e);
           setError(e?.message || 'Failed to load notifications.');
         } finally {
           setIsLoading(false);
@@ -377,7 +378,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           return updated;
         });
       } catch (e) {
-        console.warn('[NotificationContext] Failed to load canonical notification preferences:', e);
+        log.warn('[NotificationContext] Failed to load canonical notification preferences:', e);
       }
     }
   }, [user?.id]);
@@ -407,7 +408,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
       );
     } catch (e) {
-      console.warn('[NotificationContext] markAsRead error:', e);
+      log.warn('[NotificationContext] markAsRead error:', e);
     }
   };
 
@@ -421,7 +422,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         await NotificationRepository.markAllAsRead(user.id);
         setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       } catch (e) {
-        console.warn('[NotificationContext] markAllAsRead error:', e);
+        log.warn('[NotificationContext] markAllAsRead error:', e);
       }
     }
   };
@@ -435,7 +436,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
       await NotificationRepository.archiveNotification(id);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
     } catch (e) {
-      console.warn('[NotificationContext] deleteNotification error:', e);
+      log.warn('[NotificationContext] deleteNotification error:', e);
     }
   };
 
@@ -450,7 +451,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     );
     const failures = results.filter((r) => r.status === 'rejected');
     if (failures.length > 0) {
-      console.warn(`[NotificationContext] clearAll: ${failures.length} archive operations failed.`);
+      log.warn(`[NotificationContext] clearAll: ${failures.length} archive operations failed.`);
     }
     await refreshNotifications();
   };
@@ -557,7 +558,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           quietHoursEnd: prevPreferences.quietHoursEnd,
         });
       } catch (err) {
-        console.warn('[NotificationContext] Failed to persist preference to database, reverting:', err);
+        log.warn('[NotificationContext] Failed to persist preference to database, reverting:', err);
         setPreferences(prevPreferences);
         throw err;
       }

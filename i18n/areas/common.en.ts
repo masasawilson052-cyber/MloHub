@@ -102,4 +102,12 @@ export const COMMON_EN: Record<string, string> = {
   "compare.inStock": "In stock",
   "compare.soldOut": "Sold out",
   "compare.inOrder": "In order ({count})",
+  "common.errorBoundary.title": "Something went wrong",
+  "common.errorBoundary.subtitle": "We have logged this issue and are looking into it.",
+  "common.errorBoundary.tryAgain": "Try again",
+  "common.errorBoundary.goHome": "Go home",
+  "common.errorBoundary.supportHelp": "Need help? Use the in-app Help section or contact support:",
+  "common.errorBoundary.inAppHelpOnly": "Need help? Please use the in-app Help section.",
+  "admin.health.sendTestError": "Send test error",
+  "admin.health.testErrorSent": "Test error sent to Sentry.",
 };

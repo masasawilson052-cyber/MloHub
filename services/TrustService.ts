@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 /**
  * Stage 11: Trust & Data Quality Service
  * Authoritative deterministic calculations for multi-dimensional trust,
@@ -483,7 +484,7 @@ class TrustServiceClass {
         }
       );
     } catch (err) {
-      console.warn('[TrustService] Realtime dispatch warning:', err);
+      log.warn('[TrustService] Realtime dispatch warning:', err);
     }
 
     return { success: true, report };
@@ -531,7 +532,7 @@ class TrustServiceClass {
         }
       );
     } catch (err) {
-      console.warn('[TrustService] Realtime dispatch warning:', err);
+      log.warn('[TrustService] Realtime dispatch warning:', err);
     }
 
     return { success: true, report };

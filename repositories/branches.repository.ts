@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RestaurantBranch } from '../types/domain';
 
@@ -42,7 +43,7 @@ export class BranchRepository {
       .order('name');
 
     if (error) {
-      console.error(`BranchRepository.listByRestaurant(${restaurantId}) error:`, error.message);
+      log.error(`BranchRepository.listByRestaurant(${restaurantId}) error:`, error.message);
       throw new Error(`Failed to list branches: ${error.message}`);
     }
 
@@ -59,7 +60,7 @@ export class BranchRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`BranchRepository.getById(${branchId}) error:`, error.message);
+      log.error(`BranchRepository.getById(${branchId}) error:`, error.message);
       throw new Error(`Failed to find branch: ${error.message}`);
     }
 
@@ -93,7 +94,7 @@ export class BranchRepository {
       .single();
 
     if (error) {
-      console.error('BranchRepository.create error:', error.message);
+      log.error('BranchRepository.create error:', error.message);
       throw new Error(`Failed to create branch: ${error.message}`);
     }
 
@@ -127,7 +128,7 @@ export class BranchRepository {
       .single();
 
     if (error) {
-      console.error(`BranchRepository.update(${branchId}) error:`, error.message);
+      log.error(`BranchRepository.update(${branchId}) error:`, error.message);
       throw new Error(`Failed to update branch: ${error.message}`);
     }
 
@@ -149,7 +150,7 @@ export class BranchRepository {
     });
 
     if (error) {
-      console.error(`BranchRepository.confirmBranchPrices(${branchId}) error:`, error.message);
+      log.error(`BranchRepository.confirmBranchPrices(${branchId}) error:`, error.message);
       throw new Error(`Failed to confirm branch prices: ${error.message}`);
     }
 
@@ -175,7 +176,7 @@ export class BranchRepository {
     });
 
     if (error || !data) {
-      console.warn(`BranchRepository.getNextOpeningTime(${branchId}) fallback:`, error?.message);
+      log.warn(`BranchRepository.getNextOpeningTime(${branchId}) fallback:`, error?.message);
       const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
       return tomorrow.toISOString();
     }
@@ -195,7 +196,7 @@ export class BranchRepository {
       .eq('is_active', true);
 
     if (error) {
-      console.warn('BranchRepository.getLatestPricesConfirmedByRestaurant error:', error.message);
+      log.warn('BranchRepository.getLatestPricesConfirmedByRestaurant error:', error.message);
       return {};
     }
 

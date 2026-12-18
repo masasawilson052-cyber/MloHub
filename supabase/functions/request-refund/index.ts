@@ -1,7 +1,8 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('request-refund', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const reply = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -114,4 +115,4 @@ Deno.serve(async (req: Request) => {
       message: err?.message || 'Unexpected server error',
     });
   }
-});
+}));

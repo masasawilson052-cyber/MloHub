@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   MenuCategory,
@@ -67,7 +68,7 @@ export class MenuRepository {
       .order('display_order', { ascending: true });
 
     if (error) {
-      console.error(`MenuRepository.listCategories(${restaurantId}) error:`, error.message);
+      log.error(`MenuRepository.listCategories(${restaurantId}) error:`, error.message);
       throw new Error(`Failed to load menu categories: ${error.message}`);
     }
 
@@ -104,7 +105,7 @@ export class MenuRepository {
       .single();
 
     if (error) {
-      console.error('MenuRepository.createCategory error:', error.message);
+      log.error('MenuRepository.createCategory error:', error.message);
       throw new Error(`Failed to create category: ${error.message}`);
     }
 
@@ -122,7 +123,7 @@ export class MenuRepository {
       .eq('id', id);
 
     if (error) {
-      console.error(`MenuRepository.archiveCategory(${id}) error:`, error.message);
+      log.error(`MenuRepository.archiveCategory(${id}) error:`, error.message);
       throw new Error(`Failed to archive category: ${error.message}`);
     }
   }
@@ -142,7 +143,7 @@ export class MenuRepository {
 
     const { data, error } = await query.order('created_at', { ascending: true });
     if (error) {
-      console.error(`MenuRepository.listItems(${restaurantId}) error:`, error.message);
+      log.error(`MenuRepository.listItems(${restaurantId}) error:`, error.message);
       throw new Error(`Failed to load menu items: ${error.message}`);
     }
 
@@ -175,7 +176,7 @@ export class MenuRepository {
 
     const { data, error } = await query.order('price_tzs', { ascending: true });
     if (error) {
-      console.error('MenuRepository.searchItems error:', error.message);
+      log.error('MenuRepository.searchItems error:', error.message);
       throw new Error(`Failed to search menu items: ${error.message}`);
     }
 
@@ -192,7 +193,7 @@ export class MenuRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`MenuRepository.getItemById(${id}) error:`, error.message);
+      log.error(`MenuRepository.getItemById(${id}) error:`, error.message);
       throw new Error(`Failed to load menu item: ${error.message}`);
     }
 
@@ -242,7 +243,7 @@ export class MenuRepository {
       .single();
 
     if (error) {
-      console.error('MenuRepository.createItem error:', error.message);
+      log.error('MenuRepository.createItem error:', error.message);
       throw new Error(`Failed to create menu item: ${error.message}`);
     }
 
@@ -308,7 +309,7 @@ export class MenuRepository {
       .single();
 
     if (error) {
-      console.error(`MenuRepository.updateItem(${id}) error:`, error.message);
+      log.error(`MenuRepository.updateItem(${id}) error:`, error.message);
       throw new Error(`Failed to update menu item: ${error.message}`);
     }
 
@@ -330,7 +331,7 @@ export class MenuRepository {
       .eq('id', id);
 
     if (error) {
-      console.error(`MenuRepository.archiveItem(${id}) error:`, error.message);
+      log.error(`MenuRepository.archiveItem(${id}) error:`, error.message);
       throw new Error(`Failed to archive menu item: ${error.message}`);
     }
   }
@@ -351,7 +352,7 @@ export class MenuRepository {
       .select()
       .single();
     if (error) {
-      console.error(`MenuRepository.setAvailability(${id}) error:`, error.message);
+      log.error(`MenuRepository.setAvailability(${id}) error:`, error.message);
       throw new Error(`Failed to update availability: ${error.message}`);
     }
     return this.mapRowToItem(data);
@@ -370,7 +371,7 @@ export class MenuRepository {
       })
       .in('id', ids);
     if (error) {
-      console.error(`MenuRepository.bulkSetAvailability error:`, error.message);
+      log.error(`MenuRepository.bulkSetAvailability error:`, error.message);
       throw new Error(`Failed to update items availability: ${error.message}`);
     }
   }

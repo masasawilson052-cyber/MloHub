@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   NotificationDelivery,
@@ -134,7 +135,7 @@ export class NotificationDeliveriesRepository {
       .single();
 
     if (error) {
-      console.error('NotificationDeliveriesRepository.createDelivery error:', error.message);
+      log.error('NotificationDeliveriesRepository.createDelivery error:', error.message);
       throw new Error(`Failed to create delivery: ${error.message}`);
     }
 
@@ -169,7 +170,7 @@ export class NotificationDeliveriesRepository {
     });
 
     if (error) {
-      console.error('NotificationDeliveriesRepository.recordAttempt error:', error.message);
+      log.error('NotificationDeliveriesRepository.recordAttempt error:', error.message);
       throw new Error(`Failed to record delivery attempt: ${error.message}`);
     }
   }
@@ -192,7 +193,7 @@ export class NotificationDeliveriesRepository {
     });
 
     if (error) {
-      console.error('NotificationDeliveriesRepository.claimDeliveries error:', error.message);
+      log.error('NotificationDeliveriesRepository.claimDeliveries error:', error.message);
       return [];
     }
 
@@ -209,7 +210,7 @@ export class NotificationDeliveriesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`NotificationDeliveriesRepository.getDelivery(${id}) error:`, error.message);
+      log.error(`NotificationDeliveriesRepository.getDelivery(${id}) error:`, error.message);
       return null;
     }
 
@@ -226,7 +227,7 @@ export class NotificationDeliveriesRepository {
       .order('attempt_number', { ascending: true });
 
     if (error) {
-      console.error(`NotificationDeliveriesRepository.getAttemptsForDelivery(${deliveryId}) error:`, error.message);
+      log.error(`NotificationDeliveriesRepository.getAttemptsForDelivery(${deliveryId}) error:`, error.message);
       return [];
     }
 

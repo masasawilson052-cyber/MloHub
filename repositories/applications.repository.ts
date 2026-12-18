@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   RestaurantApplication,
@@ -89,7 +90,7 @@ export class ApplicationRepository {
 
     const { data, error } = await query.order('created_at', { ascending: false });
     if (error) {
-      console.error('ApplicationRepository.listAll error:', error.message);
+      log.error('ApplicationRepository.listAll error:', error.message);
       throw new Error(`Failed to list applications: ${error.message}`);
     }
 
@@ -118,7 +119,7 @@ export class ApplicationRepository {
 
     const { data, error } = await query.order('updated_at', { ascending: false });
     if (error) {
-      console.error('ApplicationRepository.listMine error:', error.message);
+      log.error('ApplicationRepository.listMine error:', error.message);
       return [];
     }
 
@@ -150,7 +151,7 @@ export class ApplicationRepository {
           }
         }
       } catch (e) {
-        console.warn('[ApplicationRepository] listMine restaurant lookup warning:', e);
+        log.warn('[ApplicationRepository] listMine restaurant lookup warning:', e);
       }
     }
 
@@ -167,7 +168,7 @@ export class ApplicationRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`ApplicationRepository.getById(${id}) error:`, error.message);
+      log.error(`ApplicationRepository.getById(${id}) error:`, error.message);
       throw new Error(`Failed to find application: ${error.message}`);
     }
 
@@ -273,7 +274,7 @@ export class ApplicationRepository {
       .single();
 
     if (error) {
-      console.error('ApplicationRepository.submit error:', error.message);
+      log.error('ApplicationRepository.submit error:', error.message);
       throw new Error(`Failed to submit application: ${error.message}`);
     }
 
@@ -297,7 +298,7 @@ export class ApplicationRepository {
       });
 
       if (rpcError) {
-        console.error('approve_restaurant_application RPC error:', rpcError.message);
+        log.error('approve_restaurant_application RPC error:', rpcError.message);
         throw new Error(rpcError.message);
       }
 
@@ -316,7 +317,7 @@ export class ApplicationRepository {
       });
 
       if (rpcError) {
-        console.error('reject_restaurant_application RPC error:', rpcError.message);
+        log.error('reject_restaurant_application RPC error:', rpcError.message);
         throw new Error(rpcError.message);
       }
 
@@ -334,7 +335,7 @@ export class ApplicationRepository {
       });
 
       if (rpcError) {
-        console.error('request_restaurant_application_changes RPC error:', rpcError.message);
+        log.error('request_restaurant_application_changes RPC error:', rpcError.message);
         throw new Error(rpcError.message);
       }
 

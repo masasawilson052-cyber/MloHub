@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
 
@@ -15,7 +16,7 @@ function response(
   });
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('payment-webhook', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
   }
@@ -126,4 +127,4 @@ Deno.serve(async (req: Request) => {
       error: 'WEBHOOK_PROCESSING_FAILED',
     });
   }
-});
+}));

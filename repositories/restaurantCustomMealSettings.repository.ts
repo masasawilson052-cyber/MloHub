@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RestaurantCustomMealSettings, CustomMealFulfillmentMode } from '../types/domain';
 
@@ -32,7 +33,7 @@ export class RestaurantCustomMealSettingsRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`RestaurantCustomMealSettingsRepository.getSettings(${restaurantId}) error:`, error.message);
+      log.error(`RestaurantCustomMealSettingsRepository.getSettings(${restaurantId}) error:`, error.message);
       return null;
     }
 
@@ -70,7 +71,7 @@ export class RestaurantCustomMealSettingsRepository {
       .single();
 
     if (error) {
-      console.error('RestaurantCustomMealSettingsRepository.upsertSettings error:', error.message);
+      log.error('RestaurantCustomMealSettingsRepository.upsertSettings error:', error.message);
       throw new Error(`Failed to save custom meal settings: ${error.message}`);
     }
 
@@ -92,7 +93,7 @@ export class RestaurantCustomMealSettingsRepository {
       });
 
     if (error) {
-      console.error('RestaurantCustomMealSettingsRepository.toggleAccepting error:', error.message);
+      log.error('RestaurantCustomMealSettingsRepository.toggleAccepting error:', error.message);
       throw new Error(`Failed to toggle custom meal acceptance: ${error.message}`);
     }
 

@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -236,7 +237,7 @@ export const MenuItemCustomizationModal: React.FC<MenuItemCustomizationModalProp
         setModifierLoadError(null);
       } catch (err: any) {
         if (!isMounted) return;
-        console.warn('Exception loading modifiers:', err);
+        log.warn('Exception loading modifiers:', err);
         setModifierGroups([]);
         setModifierLoadError(
           translate("customer.menuItemCustomization.unableToLoadMeal", language)

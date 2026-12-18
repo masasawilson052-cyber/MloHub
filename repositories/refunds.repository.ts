@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { RefundRequest, RefundStatus, RefundResponsibility } from '../types/domain';
 import { AdminPage, AdminPageQuery } from '../types/admin';
@@ -52,7 +53,7 @@ export class RefundsRepository {
     });
 
     if (error) {
-      console.error('[RefundsRepository.requestRefund] Error:', error.message);
+      log.error('[RefundsRepository.requestRefund] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -78,7 +79,7 @@ export class RefundsRepository {
     });
 
     if (error) {
-      console.error('[RefundsRepository.approveRefund] Error:', error.message);
+      log.error('[RefundsRepository.approveRefund] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -95,7 +96,7 @@ export class RefundsRepository {
       .order('requested_at', { ascending: false });
 
     if (error) {
-      console.error(`[RefundsRepository.listByCustomer] Error:`, error.message);
+      log.error(`[RefundsRepository.listByCustomer] Error:`, error.message);
       return [];
     }
 
@@ -112,7 +113,7 @@ export class RefundsRepository {
       .order('requested_at', { ascending: false });
 
     if (error) {
-      console.error(`[RefundsRepository.listByRestaurant] Error:`, error.message);
+      log.error(`[RefundsRepository.listByRestaurant] Error:`, error.message);
       return [];
     }
 
@@ -129,7 +130,7 @@ export class RefundsRepository {
       .limit(limit);
 
     if (error) {
-      console.error(`[RefundsRepository.listAll] Error:`, error.message);
+      log.error(`[RefundsRepository.listAll] Error:`, error.message);
       return [];
     }
 
@@ -172,7 +173,7 @@ export class RefundsRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[RefundsRepository.listAdminPage] Error:', error.message);
+      log.error('[RefundsRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load refund requests: ${error.message}`);
     }
 

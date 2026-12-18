@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   Review,
@@ -76,7 +77,7 @@ export class ReviewRepository {
     });
 
     if (error) {
-      console.error('ReviewRepository.getEligibility error:', error.message);
+      log.error('ReviewRepository.getEligibility error:', error.message);
       throw new Error(`Failed to check review eligibility: ${error.message}`);
     }
 
@@ -115,7 +116,7 @@ export class ReviewRepository {
     });
 
     if (error) {
-      console.error('ReviewRepository.submitVerifiedReview error:', error.message);
+      log.error('ReviewRepository.submitVerifiedReview error:', error.message);
       throw new Error(`Failed to submit verified review: ${error.message}`);
     }
 
@@ -140,7 +141,7 @@ export class ReviewRepository {
     });
 
     if (error) {
-      console.error('ReviewRepository.editReview error:', error.message);
+      log.error('ReviewRepository.editReview error:', error.message);
       throw new Error(`Failed to edit review: ${error.message}`);
     }
 
@@ -160,7 +161,7 @@ export class ReviewRepository {
     });
 
     if (error) {
-      console.error('ReviewRepository.deleteReview error:', error.message);
+      log.error('ReviewRepository.deleteReview error:', error.message);
       throw new Error(`Failed to delete review: ${error.message}`);
     }
 
@@ -229,7 +230,7 @@ export class ReviewRepository {
     const { data, error } = await query;
 
     if (error) {
-      console.error(`ReviewRepository.listForRestaurant error:`, error.message);
+      log.error(`ReviewRepository.listForRestaurant error:`, error.message);
       throw new Error(`Failed to load reviews: ${error.message}`);
     }
 
@@ -258,7 +259,7 @@ export class ReviewRepository {
       .limit(limit);
 
     if (error) {
-      console.error('ReviewRepository.listForDish error:', error.message);
+      log.error('ReviewRepository.listForDish error:', error.message);
       throw new Error(`Failed to load dish reviews: ${error.message}`);
     }
 
@@ -295,7 +296,7 @@ export class ReviewRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReviewRepository.getById error:', error.message);
+      log.error('ReviewRepository.getById error:', error.message);
       throw new Error(`Failed to load review: ${error.message}`);
     }
 
@@ -334,7 +335,7 @@ export class ReviewRepository {
       .single();
 
     if (error) {
-      console.error('ReviewRepository.create error:', error.message);
+      log.error('ReviewRepository.create error:', error.message);
       throw new Error(`Failed to submit review: ${error.message}`);
     }
 

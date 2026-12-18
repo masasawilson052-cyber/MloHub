@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import {
   MenuItem,
   MenuModifierGroup,
@@ -620,7 +621,7 @@ export async function prepareReorderItemWithCurrentMenu(params: {
   try {
     modifierGroups = await getModifiers(menuItemId);
   } catch (lookupErr: any) {
-    console.warn(
+    log.warn(
       '[cartCore.prepareReorderItemWithCurrentMenu] Modifiers lookup unavailable; proceeding with direct add fallback:',
       lookupErr
     );

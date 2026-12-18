@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
@@ -109,7 +110,7 @@ function jsonError(status: number, message: string): Response {
 }
 
 // @ts-ignore
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('send-sms-hook', async (req: Request) => {
   if (req.method !== 'POST') {
     return jsonError(405, 'Method not allowed');
   }
@@ -235,4 +236,4 @@ Deno.serve(async (req: Request) => {
     console.error(`[send-sms-hook] Dispatch error for ${norm.masked}:`, err?.message || 'unknown');
     return jsonError(502, 'Failed to send verification SMS');
   }
-});
+}));

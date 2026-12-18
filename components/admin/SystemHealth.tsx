@@ -22,6 +22,10 @@ import { OutboxPaymentsHealthCard } from './health/OutboxPaymentsHealthCard';
 import { ClientErrorsHealthCard } from './health/ClientErrorsHealthCard';
 import { formatBuildStampLine, getBuildInfo } from '../../lib/buildInfo';
 import { translate } from '../../i18n/translate';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { UserRole } from '../../types/auth';
+import { captureMonitoringException } from '../../lib/monitoring';
 
 interface SystemHealthProps {
   language?: 'en' | 'sw';
@@ -30,6 +34,13 @@ interface SystemHealthProps {
 export const SystemHealth: React.FC<SystemHealthProps> = () => {
   const { colors } = useTheme();
   const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const { showToast } = useToast();
+  const appEnv = (process.env.EXPO_PUBLIC_APP_ENV || '').trim().toLowerCase();
+  const isSuperAdmin =
+    user?.role === UserRole.SUPER_ADMIN ||
+    (Array.isArray(user?.roles) && user.roles.includes(UserRole.SUPER_ADMIN));
+  const showTestErrorButton = isSuperAdmin && appEnv !== 'production';
   const buildStamp = formatBuildStampLine(getBuildInfo(), language === 'sw' ? 'sw' : 'en');
   const [report, setReport] = useState<PlatformHealthReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,18 +83,37 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
             {`${t('adminHealthBuildLabel')}: ${buildStamp}`}
           </Text>
         </View>
-        <TouchableOpacity
-          disabled={loading}
-          style={[styles.refreshBtn, { backgroundColor: colors.primary }]}
-          onPress={runProbe}
-        >
-          {loading ? (
-            <ActivityIndicator size="small" color={colors.onPrimary} />
-          ) : (
-            <Ionicons name="refresh" size={16} color={colors.onPrimary} />
-          )}
-          <Text style={styles.refreshText}>{t('adminHealthRunCheck')}</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          {showTestErrorButton ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[styles.refreshBtn, { backgroundColor: colors.danger }]}
+              onPress={() => {
+                captureMonitoringException(new Error('P8-2 staging Sentry test error'), {
+                  source: 'admin_system_health_test_button',
+                });
+                showToast(translate('admin.health.testErrorSent', language === 'sw' ? 'sw' : 'en'), 'info');
+              }}
+            >
+              <Ionicons name="bug-outline" size={16} color={colors.onPrimary} />
+              <Text style={styles.refreshText}>
+                {translate('admin.health.sendTestError', language === 'sw' ? 'sw' : 'en')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity
+            disabled={loading}
+            style={[styles.refreshBtn, { backgroundColor: colors.primary }]}
+            onPress={runProbe}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color={colors.onPrimary} />
+            ) : (
+              <Ionicons name="refresh" size={16} color={colors.onPrimary} />
+            )}
+            <Text style={styles.refreshText}>{t('adminHealthRunCheck')}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {loading && !report ? (

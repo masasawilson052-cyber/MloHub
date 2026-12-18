@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   RestaurantRatingAggregate,
@@ -19,7 +20,7 @@ export class ReviewAggregatesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReviewAggregatesRepository.getRestaurantSummary error:', error.message);
+      log.error('ReviewAggregatesRepository.getRestaurantSummary error:', error.message);
       throw new Error(`Failed to load restaurant rating aggregate: ${error.message}`);
     }
 
@@ -54,7 +55,7 @@ export class ReviewAggregatesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReviewAggregatesRepository.getBranchSummary error:', error.message);
+      log.error('ReviewAggregatesRepository.getBranchSummary error:', error.message);
       throw new Error(`Failed to load branch rating aggregate: ${error.message}`);
     }
 
@@ -90,7 +91,7 @@ export class ReviewAggregatesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReviewAggregatesRepository.getDishSummary error:', error.message);
+      log.error('ReviewAggregatesRepository.getDishSummary error:', error.message);
       throw new Error(`Failed to load dish rating aggregate: ${error.message}`);
     }
 

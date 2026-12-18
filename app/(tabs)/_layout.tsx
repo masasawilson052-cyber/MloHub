@@ -19,6 +19,9 @@ import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('tabs');
 
 export default function TabLayout() {
   const { t, language } = useLanguage();

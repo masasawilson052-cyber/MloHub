@@ -54,9 +54,12 @@
       [
         "expo-notifications",
         {
-          "sounds": ["./assets/sounds/new-order-chime.wav"]
+          "sounds": [
+            "./assets/sounds/new-order-chime.wav"
+          ]
         }
-      ]
+      ],
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true

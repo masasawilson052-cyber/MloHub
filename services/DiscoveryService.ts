@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 /**
  * ============================================================================
  * MLOHUB DISCOVERY SERVICE
@@ -71,7 +72,7 @@ export class DiscoveryService {
         await SupplyGapService.persistSearchEvent(event);
       } catch (err) {
         // Telemetry failure should never break user search
-        console.warn('[DiscoveryService] Telemetry recording error:', err);
+        log.warn('[DiscoveryService] Telemetry recording error:', err);
       }
     }
 
@@ -230,7 +231,7 @@ export class DiscoveryService {
         return suggestions;
       }
     } catch (err) {
-      console.warn('[DiscoveryService] getLiveAutocompleteSuggestions error:', err);
+      log.warn('[DiscoveryService] getLiveAutocompleteSuggestions error:', err);
     }
 
     return this.getAutocompleteSuggestions(trimmed);

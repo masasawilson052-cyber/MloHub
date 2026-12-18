@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from './AuthContext';
@@ -27,7 +28,7 @@ export const AdminPreviewProvider: React.FC<{ children: React.ReactNode }> = ({ 
     try {
       await switchWorkspace('CUSTOMER');
     } catch (e) {
-      console.warn('Workspace switch to CUSTOMER failed during admin preview entry:', e);
+      log.warn('Workspace switch to CUSTOMER failed during admin preview entry:', e);
     }
     router.replace('/(tabs)');
   }, [switchWorkspace, router]);
@@ -37,7 +38,7 @@ export const AdminPreviewProvider: React.FC<{ children: React.ReactNode }> = ({ 
     try {
       await switchWorkspace('MLOHUB_ADMIN');
     } catch (e) {
-      console.warn('Workspace switch to MLOHUB_ADMIN failed during admin preview exit:', e);
+      log.warn('Workspace switch to MLOHUB_ADMIN failed during admin preview exit:', e);
     }
     router.replace('/admin');
   }, [switchWorkspace, router]);

@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
@@ -52,7 +53,7 @@ export default function NotificationSettingsScreen() {
       setSavedToast(true);
       setTimeout(() => setSavedToast(false), 2500);
     } catch (err) {
-      console.warn('[NotificationSettings] handleToggle error:', err);
+      log.warn('[NotificationSettings] handleToggle error:', err);
     }
   };
 

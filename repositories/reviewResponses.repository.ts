@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ReviewResponse, ReviewResponseVersion } from '../types/domain';
 
@@ -16,7 +17,7 @@ export class ReviewResponsesRepository {
     });
 
     if (error) {
-      console.error('ReviewResponsesRepository.respond error:', error.message);
+      log.error('ReviewResponsesRepository.respond error:', error.message);
       throw new Error(`Failed to submit merchant response: ${error.message}`);
     }
 
@@ -37,7 +38,7 @@ export class ReviewResponsesRepository {
     });
 
     if (error) {
-      console.error('ReviewResponsesRepository.editResponse error:', error.message);
+      log.error('ReviewResponsesRepository.editResponse error:', error.message);
       throw new Error(`Failed to edit merchant response: ${error.message}`);
     }
 
@@ -57,7 +58,7 @@ export class ReviewResponsesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('ReviewResponsesRepository.getByReviewId error:', error.message);
+      log.error('ReviewResponsesRepository.getByReviewId error:', error.message);
       throw new Error(`Failed to load review response: ${error.message}`);
     }
 
@@ -88,7 +89,7 @@ export class ReviewResponsesRepository {
       .order('version_number', { ascending: false });
 
     if (error) {
-      console.error('ReviewResponsesRepository.getVersions error:', error.message);
+      log.error('ReviewResponsesRepository.getVersions error:', error.message);
       throw new Error(`Failed to load response versions: ${error.message}`);
     }
 

@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { AdminActionInboxItem } from '../types/admin';
 
@@ -14,7 +15,7 @@ export class AdminActionInboxRepository {
     });
 
     if (error) {
-      console.error('[AdminActionInboxRepository.list] RPC error:', error.message);
+      log.error('[AdminActionInboxRepository.list] RPC error:', error.message);
       throw new Error(`Unable to load administrator action inbox: ${error.message}`);
     }
 

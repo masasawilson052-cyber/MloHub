@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 // @ts-ignore
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
@@ -51,7 +52,7 @@ function timingSafeCompare(a: string, b: string): boolean {
 }
 
 // @ts-ignore
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('verify-otp', async (req: Request) => {
   const headers = corsHeadersFor(req);
 
   if (req.method === 'OPTIONS') {
@@ -324,4 +325,4 @@ Deno.serve(async (req: Request) => {
       { status: 500, headers: { ...headers, 'Content-Type': 'application/json' } }
     );
   }
-});
+}));

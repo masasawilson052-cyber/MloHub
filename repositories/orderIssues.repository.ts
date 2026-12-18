@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export type OrderIssueType =
@@ -68,7 +69,7 @@ export class OrderIssuesRepository {
     });
 
     if (error) {
-      console.error('OrderIssuesRepository.createIssue error:', error.message);
+      log.error('OrderIssuesRepository.createIssue error:', error.message);
       throw new Error(error.message);
     }
 
@@ -92,7 +93,7 @@ export class OrderIssuesRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('OrderIssuesRepository.getIssueForOrder error:', error.message);
+      log.error('OrderIssuesRepository.getIssueForOrder error:', error.message);
       return null;
     }
 
@@ -113,7 +114,7 @@ export class OrderIssuesRepository {
     });
 
     if (error) {
-      console.error('OrderIssuesRepository.respondIssue error:', error.message);
+      log.error('OrderIssuesRepository.respondIssue error:', error.message);
       throw new Error(error.message);
     }
 
@@ -133,7 +134,7 @@ export class OrderIssuesRepository {
     });
 
     if (error) {
-      console.error('OrderIssuesRepository.requestReview error:', error.message);
+      log.error('OrderIssuesRepository.requestReview error:', error.message);
       throw new Error(error.message);
     }
 
@@ -152,7 +153,7 @@ export class OrderIssuesRepository {
       .createSignedUrl(photoPath, 3600);
 
     if (error) {
-      console.error('OrderIssuesRepository.getPhotoSignedUrl error:', error.message);
+      log.error('OrderIssuesRepository.getPhotoSignedUrl error:', error.message);
       return null;
     }
 

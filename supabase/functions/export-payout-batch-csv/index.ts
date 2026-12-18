@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 
@@ -28,7 +29,7 @@ function safeCsvCell(value: unknown): string {
   return str;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('export-payout-batch-csv', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const replyJson = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -145,4 +146,4 @@ Deno.serve(async (req: Request) => {
     const msg = err instanceof Error ? err.message : 'Internal server error';
     return replyJson(500, { success: false, error: 'INTERNAL_ERROR', message: msg });
   }
-});
+}));

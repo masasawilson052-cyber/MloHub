@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useState, useEffect } from 'react';
@@ -149,7 +150,7 @@ export default function ProfileScreen() {
             })
             .eq('id', user.id);
         } catch (dbErr) {
-          console.warn('[Profile] Supabase profile update notice:', dbErr);
+          log.warn('[Profile] Supabase profile update notice:', dbErr);
         }
       }
 
@@ -216,7 +217,7 @@ export default function ProfileScreen() {
       setIsLogoutConfirmOpen(false);
       router.replace('/auth');
     } catch (err: any) {
-      console.error('[Profile] Sign out error:', err);
+      log.error('[Profile] Sign out error:', err);
       showToast(
         err?.message || (translate("customer.profile.failedToSignOut", language)),
         'error'

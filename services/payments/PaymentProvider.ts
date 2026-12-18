@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 /**
  * MloHub Payment Provider Interface & Tanzanian Gateway Adapters
  * Supports: ClickPesa Tanzania, Selcom, and Sandbox Provider
@@ -61,7 +62,7 @@ export class ClickPesaPaymentProvider implements PaymentProvider {
 
   async initiatePush(req: PaymentPushRequest): Promise<PaymentPushResponse> {
     if (!this.clientId || !this.apiKey) {
-      console.warn('[ClickPesa] Production credentials not found in .env. Falling back to sandbox adapter.');
+      log.warn('[ClickPesa] Production credentials not found in .env. Falling back to sandbox adapter.');
       return new SandboxPaymentProvider().initiatePush(req);
     }
 

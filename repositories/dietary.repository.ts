@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { CustomerDietaryPreference } from '../types/domain';
 
@@ -12,7 +13,7 @@ export class DietaryRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('DietaryRepository.getByCustomer error:', error.message);
+      log.error('DietaryRepository.getByCustomer error:', error.message);
       return null;
     }
 
@@ -55,7 +56,7 @@ export class DietaryRepository {
       .single();
 
     if (error) {
-      console.error('DietaryRepository.save error:', error.message);
+      log.error('DietaryRepository.save error:', error.message);
       throw new Error(`Failed to save dietary preferences: ${error.message}`);
     }
 

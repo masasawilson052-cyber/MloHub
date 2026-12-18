@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
@@ -36,7 +37,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
           }
         }
       } catch (e) {
-        console.warn('Failed to load active platform announcements:', e);
+        log.warn('Failed to load active platform announcements:', e);
       }
     };
 
@@ -65,7 +66,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
       try {
         await Linking.openURL(active.ctaUrl);
       } catch (e) {
-        console.warn('Could not open announcement URL:', active.ctaUrl);
+        log.warn('Could not open announcement URL:', active.ctaUrl);
       }
     }
   };

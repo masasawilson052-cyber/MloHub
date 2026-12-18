@@ -1,3 +1,4 @@
+import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { pickLocalized } from '../../i18n/translate';
 import { Typography } from '../../theme/typography';
@@ -135,7 +136,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
       onClose();
       if (onPaymentSuccess) onPaymentSuccess();
     } catch (err: any) {
-      console.error('Payment retry error:', err);
+      log.error('Payment retry error:', err);
       setErrorMessage(err.message || 'Payment initiation failed. Please try again.');
     } finally {
       setIsSubmitting(false);

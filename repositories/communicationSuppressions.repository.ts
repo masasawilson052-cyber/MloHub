@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { CommunicationSuppression, NotificationChannel } from '../types/domain';
 
@@ -24,7 +25,7 @@ export class CommunicationSuppressionsRepository {
       .maybeSingle();
 
     if (error) {
-      console.error('CommunicationSuppressionsRepository.isSuppressed error:', error.message);
+      log.error('CommunicationSuppressionsRepository.isSuppressed error:', error.message);
       return false;
     }
 
@@ -47,7 +48,7 @@ export class CommunicationSuppressionsRepository {
     });
 
     if (error) {
-      console.error('CommunicationSuppressionsRepository.addSuppression error:', error.message);
+      log.error('CommunicationSuppressionsRepository.addSuppression error:', error.message);
       throw new Error(`Failed to record suppression: ${error.message}`);
     }
   }
@@ -63,7 +64,7 @@ export class CommunicationSuppressionsRepository {
     const { data, error } = await query.order('created_at', { ascending: false });
 
     if (error) {
-      console.error('CommunicationSuppressionsRepository.listSuppressions error:', error.message);
+      log.error('CommunicationSuppressionsRepository.listSuppressions error:', error.message);
       return [];
     }
 

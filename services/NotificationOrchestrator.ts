@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 /**
  * MloHub Centralized Notification Orchestrator (Stage 8)
  * Dispatches notifications across SMS, In-App, and Push channels
@@ -98,7 +99,7 @@ export class NotificationOrchestrator {
           message: payload.body,
         });
       } catch (err) {
-        console.warn('[NotificationOrchestrator] In-app notification creation failed:', err);
+        log.warn('[NotificationOrchestrator] In-app notification creation failed:', err);
       }
     }
 
@@ -115,7 +116,7 @@ export class NotificationOrchestrator {
         result.smsMessageId = smsRes.messageId;
       } catch (err: any) {
         result.error = err?.message;
-        console.warn('[NotificationOrchestrator] SMS notification delivery failed:', err);
+        log.warn('[NotificationOrchestrator] SMS notification delivery failed:', err);
       }
     }
 

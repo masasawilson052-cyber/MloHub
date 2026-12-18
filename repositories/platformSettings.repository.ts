@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { FINANCIAL_CONFIG, DEFAULT_FEE_RULES } from '../config/platformFees';
 
@@ -60,7 +61,7 @@ export class PlatformSettingsRepository {
           errMsg.includes('Could not find the function') ||
           errMsg.includes('schema cache');
         if (error && !isSchemaCacheMiss) {
-          console.warn('Could not read platform financial settings from DB, using fallback defaults:', error.message);
+          log.warn('Could not read platform financial settings from DB, using fallback defaults:', error.message);
         }
         return {
           currency: FINANCIAL_CONFIG.CURRENCY,
@@ -81,7 +82,7 @@ export class PlatformSettingsRepository {
         defaultCommissionRate: bps / 10000,
       };
     } catch (e: any) {
-      console.warn('Exception reading platform financial settings:', e?.message);
+      log.warn('Exception reading platform financial settings:', e?.message);
       return {
         currency: FINANCIAL_CONFIG.CURRENCY,
         customerServiceFeeTzs: 0,
@@ -122,7 +123,7 @@ export class PlatformSettingsRepository {
         .maybeSingle();
 
       if (error || !data) {
-        console.warn('Could not read platform_financial_settings via direct select:', error?.message);
+        log.warn('Could not read platform_financial_settings via direct select:', error?.message);
         return fallback;
       }
 
@@ -139,7 +140,7 @@ export class PlatformSettingsRepository {
         currency: String(data.currency || 'TZS'),
       };
     } catch (err: any) {
-      console.warn('Exception reading platform_financial_settings:', err?.message);
+      log.warn('Exception reading platform_financial_settings:', err?.message);
       return fallback;
     }
   }
@@ -177,7 +178,7 @@ export class PlatformSettingsRepository {
     });
 
     if (error) {
-      console.error('update_platform_fee_rules_secure error:', error.message);
+      log.error('update_platform_fee_rules_secure error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -189,7 +190,7 @@ export class PlatformSettingsRepository {
         p_change_reason: input.reason.trim(),
       });
       if (minError) {
-        console.warn('update_platform_financial_settings_secure note:', minError.message);
+        log.warn('update_platform_financial_settings_secure note:', minError.message);
       }
     }
 
@@ -219,7 +220,7 @@ export class PlatformSettingsRepository {
     });
 
     if (error) {
-      console.error('PlatformSettingsRepository.updateFinancialSettings error:', error.message);
+      log.error('PlatformSettingsRepository.updateFinancialSettings error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -298,7 +299,7 @@ export class PlatformSettingsRepository {
     });
 
     if (error) {
-      console.error('PlatformSettingsRepository.updateOperationalSettings error:', error.message);
+      log.error('PlatformSettingsRepository.updateOperationalSettings error:', error.message);
       return { success: false, error: error.message };
     }
 

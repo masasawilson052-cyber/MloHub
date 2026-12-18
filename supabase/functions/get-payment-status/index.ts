@@ -1,8 +1,9 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('get-payment-status', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const jsonHeaders = {
     ...corsHeaders,
@@ -232,4 +233,4 @@ Deno.serve(async (req: Request) => {
       }
     );
   }
-});
+}));

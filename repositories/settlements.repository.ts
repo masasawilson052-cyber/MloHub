@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MerchantSettlement, MerchantSettlementItem } from '../types/domain';
 import { AdminPage, AdminPageQuery } from '../types/admin';
@@ -58,7 +59,7 @@ export class SettlementsRepository {
     });
 
     if (error) {
-      console.error('[SettlementsRepository.calculateSettlement] Error:', error.message);
+      log.error('[SettlementsRepository.calculateSettlement] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -80,7 +81,7 @@ export class SettlementsRepository {
     });
 
     if (error) {
-      console.error('[SettlementsRepository.approveSettlement] Error:', error.message);
+      log.error('[SettlementsRepository.approveSettlement] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -114,7 +115,7 @@ export class SettlementsRepository {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error(`[SettlementsRepository.listByRestaurant] Error:`, error.message);
+      log.error(`[SettlementsRepository.listByRestaurant] Error:`, error.message);
       return [];
     }
 
@@ -141,7 +142,7 @@ export class SettlementsRepository {
       .eq('settlement_id', settlementId);
 
     if (itemsError) {
-      console.error(`[SettlementsRepository.getSettlementWithItems] Error:`, itemsError.message);
+      log.error(`[SettlementsRepository.getSettlementWithItems] Error:`, itemsError.message);
       return null;
     }
 
@@ -161,7 +162,7 @@ export class SettlementsRepository {
       .limit(limit);
 
     if (error) {
-      console.error('[SettlementsRepository.listAll] Error:', error.message);
+      log.error('[SettlementsRepository.listAll] Error:', error.message);
       return [];
     }
 
@@ -184,7 +185,7 @@ export class SettlementsRepository {
     });
 
     if (error) {
-      console.error('[SettlementsRepository.setHold] Error:', error.message);
+      log.error('[SettlementsRepository.setHold] Error:', error.message);
       return { success: false, error: error.message };
     }
 
@@ -230,7 +231,7 @@ export class SettlementsRepository {
       .range(from, to);
 
     if (error) {
-      console.error('[SettlementsRepository.listAdminPage] Error:', error.message);
+      log.error('[SettlementsRepository.listAdminPage] Error:', error.message);
       throw new Error(`Unable to load settlements: ${error.message}`);
     }
 

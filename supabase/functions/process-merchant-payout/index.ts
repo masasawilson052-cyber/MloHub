@@ -1,3 +1,4 @@
+import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { getPayoutGateway, PayoutGateway } from '../_shared/payouts/PayoutGateway.ts';
@@ -15,7 +16,7 @@ function isAuthorized(req: Request, serviceRoleKey: string): boolean {
   return false;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withObserve('process-merchant-payout', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
   const reply = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -199,4 +200,4 @@ Deno.serve(async (req: Request) => {
       message: err?.message || 'Unexpected server error',
     });
   }
-});
+}));

@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Restaurant, RestaurantLaunchReadiness } from '../types/domain';
 
@@ -27,13 +28,13 @@ export class RestaurantRepository {
         msg.match(/column "?([^"'\s]+)"? of relation "restaurants" does not exist/i);
 
       if (match && match[1] && match[1] in currentPayload) {
-        console.warn(`[RestaurantRepository] Column '${match[1]}' not in schema cache, retrying without it.`);
+        log.warn(`[RestaurantRepository] Column '${match[1]}' not in schema cache, retrying without it.`);
         delete currentPayload[match[1]];
         continue;
       }
 
       // If specific column error couldn't be parsed, immediately fall back to universal core columns
-      console.warn('[RestaurantRepository] General schema fallback on restaurants table:', msg);
+      log.warn('[RestaurantRepository] General schema fallback on restaurants table:', msg);
       const isSuspendingOrArchiving =
         payload.verification_status === 'SUSPENDED' ||
         payload.launch_status === 'SUSPENDED' ||
@@ -128,7 +129,7 @@ export class RestaurantRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`RestaurantRepository.getById(${id}) error:`, error.message);
+      log.error(`RestaurantRepository.getById(${id}) error:`, error.message);
       throw new Error(`Failed to find restaurant: ${error.message}`);
     }
 
@@ -148,7 +149,7 @@ export class RestaurantRepository {
       .maybeSingle();
 
     if (error) {
-      console.error(`RestaurantRepository.getBySlug(${slug}) error:`, error.message);
+      log.error(`RestaurantRepository.getBySlug(${slug}) error:`, error.message);
       throw new Error(`Failed to find restaurant: ${error.message}`);
     }
 
@@ -216,7 +217,7 @@ export class RestaurantRepository {
       .single();
 
     if (error) {
-      console.error('RestaurantRepository.create error:', error.message);
+      log.error('RestaurantRepository.create error:', error.message);
       throw new Error(`Failed to create restaurant: ${error.message}`);
     }
 
@@ -276,7 +277,7 @@ export class RestaurantRepository {
           },
         });
       } catch (auditErr) {
-        console.warn('[RestaurantRepository] Sensitive field audit logging notice:', auditErr);
+        log.warn('[RestaurantRepository] Sensitive field audit logging notice:', auditErr);
       }
     }
 
@@ -288,7 +289,7 @@ export class RestaurantRepository {
       .single();
 
     if (error) {
-      console.error(`RestaurantRepository.update(${id}) error:`, error.message);
+      log.error(`RestaurantRepository.update(${id}) error:`, error.message);
       throw new Error(`Failed to update restaurant: ${error.message}`);
     }
 

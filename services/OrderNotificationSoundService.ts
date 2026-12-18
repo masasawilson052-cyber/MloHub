@@ -1,3 +1,4 @@
+import { log } from '../lib/log';
 import { authStorage } from '../lib/authStorage';
 
 const SOUND_SETTING_KEY = 'mlohub_restaurant_new_order_sound_enabled';
@@ -26,7 +27,7 @@ export class OrderNotificationSoundService {
     try {
       await authStorage.setItem(SOUND_SETTING_KEY, enabled ? 'true' : 'false');
     } catch (e) {
-      console.warn('[OrderNotificationSoundService] Failed to persist sound setting:', e);
+      log.warn('[OrderNotificationSoundService] Failed to persist sound setting:', e);
     }
   }
 
