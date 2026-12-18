@@ -267,7 +267,9 @@ jobs:
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f tests/e2e/seed.sql
 
       - name: Export web bundle
-        run: node scripts/check-bundle-modules.mjs dist-production --export
+        run: |
+          npx expo export --platform web --clear --output-dir dist-production
+          node scripts/ensure-static-route-aliases.cjs dist-production
 
       - name: Run Playwright E2E flows & visual regression
         run: |
