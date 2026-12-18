@@ -7,13 +7,14 @@ import { useLanguage } from '../../context/LanguageContext';
 import { FeeRulesForm } from './settings/FeeRulesForm';
 import { PlatformSwitchesPanel } from './settings/PlatformSwitchesPanel';
 import { OperationalPolicyForm } from './settings/OperationalPolicyForm';
-import { translate } from '../../i18n/translate';
+import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
+import { translate, pickLocalized } from '../../i18n/translate';
 
 interface AdminSettingsProps {
   language?: 'en' | 'sw';
 }
 
-type SettingsTab = 'SWITCHES' | 'FINANCE' | 'POLICY';
+type SettingsTab = 'SWITCHES' | 'FINANCE' | 'POLICY' | 'FLAGS';
 
 export const AdminSettings: React.FC<AdminSettingsProps> = () => {
   const { colors } = useTheme();
@@ -25,6 +26,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = () => {
     { key: 'SWITCHES', label: t('adminSwitchesTitle'), icon: 'flash-outline' },
     { key: 'FINANCE', label: translate("admin.adminSettings.feeRules", isSw ? 'sw' : 'en'), icon: 'cash-outline' },
     { key: 'POLICY', label: translate("admin.adminSettings.policySupport", isSw ? 'sw' : 'en'), icon: 'shield-checkmark-outline' },
+    { key: 'FLAGS', label: pickLocalized(language, 'Feature Flags', 'Bendera'), icon: 'flag-outline' },
   ];
 
   return (
@@ -69,6 +71,7 @@ export const AdminSettings: React.FC<AdminSettingsProps> = () => {
       {activeTab === 'SWITCHES' && <PlatformSwitchesPanel />}
       {activeTab === 'FINANCE' && <FeeRulesForm language={language} />}
       {activeTab === 'POLICY' && <OperationalPolicyForm />}
+      {activeTab === 'FLAGS' && <AdminFeatureFlagsPanel />}
     </ScrollView>
   );
 };
