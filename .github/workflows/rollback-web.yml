@@ -1,0 +1,57 @@
+name: rollback-web
+
+on:
+  workflow_dispatch:
+    inputs:
+      alias:
+        description: 'EAS Hosting alias to roll back (staging or production)'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      deployment_id:
+        description: 'Target EAS deployment ID (optional; defaults to previous deployment)'
+        required: false
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback EAS Hosting Alias
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.alias }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Reassign EAS Hosting alias to previous deployment
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ALIAS: ${{ github.event.inputs.alias }}
+          TARGET_ID: ${{ github.event.inputs.deployment_id }}
+        run: |
+          if [ -z "${EXPO_TOKEN:-}" ]; then
+            echo "EXPO_TOKEN secret is required"
+            exit 1
+          fi
+          if [ -z "$TARGET_ID" ]; then
+            TARGET_ID=$(npx --yes eas-cli@latest hosting:deployments:list --json --non-interactive | node -e "
+              const d = JSON.parse(require('fs').readFileSync(0,'utf8'));
+              const list = Array.isArray(d) ? d : (d.deployments || []);
+              if (list.length < 2) process.exit(1);
+              console.log(list[1].id || list[1].deploymentId || '');
+            ")
+          fi
+          if [ -z "$TARGET_ID" ]; then
+            echo "Could not resolve previous deployment ID"
+            exit 1
+          fi
+          npx --yes eas-cli@latest hosting:deployments:assign --deployment-id "$TARGET_ID" --alias "$ALIAS" --non-interactive
+          curl -fsSL -o /dev/null -w "HTTP %{http_code}\n" "https://mlohub--${ALIAS}.expo.app/"

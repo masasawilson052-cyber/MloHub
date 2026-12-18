@@ -1,0 +1,109 @@
+name: deploy-staging
+
+on:
+  workflow_run:
+    workflows: ['db-replay']
+    types: [completed]
+    branches: ['main']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Staging (kjyclojgzeepxksjyzuq)
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      STAGING_REF: kjyclojgzeepxksjyzuq
+      EXPO_PUBLIC_APP_ENV: staging
+      EXPO_PUBLIC_SUPABASE_URL: https://kjyclojgzeepxksjyzuq.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY_STAGING }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Guard against production project ref in workflows or env
+        run: |
+          if grep -rn "rrebkpeumvqffuwtqvje" .github/workflows/; then
+            echo "ERROR: production project ref found in .github/workflows/"
+            exit 1
+          fi
+          if env | grep -q "rrebkpeumvqffuwtqvje"; then
+            echo "ERROR: production project ref found in job env"
+            exit 1
+          fi
+
+      - name: Setup Node.js & Deno
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: '3.6.0'
+
+      - name: Link staging & preview migrations (dry-run) then apply
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
+        run: |
+          supabase link --project-ref "$STAGING_REF"
+          supabase db push --dry-run
+          supabase db push
+
+      - name: Deploy Edge Functions to staging
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          for dir in supabase/functions/*/; do
+            fn=$(basename "$dir")
+            [ "$fn" = "_shared" ] && continue
+            echo "Deploying $fn..."
+            supabase functions deploy "$fn" --project-ref "$STAGING_REF" --use-api
+          done
+
+      - name: Build staging web export & scan bundle
+        run: |
+          npx expo export --platform web --clear --output-dir dist-staging --source-maps
+          node scripts/ensure-static-route-aliases.cjs dist-staging
+          node scripts/check-bundle-modules.mjs dist-staging
+          node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje
+
+      - name: Deploy web export to EAS Hosting (staging alias)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest deploy --alias staging --non-interactive
+
+      - name: Staging smoke checks
+        env:
+          ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY_STAGING }}
+        run: |
+          curl -fsSL -o /dev/null -w "Home HTTP %{http_code}\n" "https://mlohub--staging.expo.app/"
+          curl -fsSL -X POST "https://kjyclojgzeepxksjyzuq.supabase.co/rest/v1/rpc/get_server_time" \
+            -H "apikey: $ANON_KEY" -H "Content-Type: application/json" -d '{}'
+          curl -fsSL -o /dev/null -w "Edge health HTTP %{http_code}\n" "https://kjyclojgzeepxksjyzuq.supabase.co/functions/v1/admin-system-health"
+
+      - name: Create Sentry release
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+        run: |
+          if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+            echo "SENTRY_AUTH_TOKEN not set; skipping Sentry release."
+            exit 0
+          fi
+          npx --yes @sentry/cli releases new "${GITHUB_SHA}"
+          npx --yes @sentry/cli sourcemaps upload --release "${GITHUB_SHA}" dist-staging/_expo/static/js/web
+          npx --yes @sentry/cli releases finalize "${GITHUB_SHA}"
