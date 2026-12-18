@@ -4,7 +4,7 @@ import { View, Text, Modal, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { useTheme } from '../../../context/ThemeContext';
-import { RestaurantEntity } from '../../../db/types';
+import { RestaurantEntity } from '../../../types/entities';
 import { MenuItem, RestaurantLaunchReadiness } from '../../../types/domain';
 import { Step1BrandingPhotos } from './Step1BrandingPhotos';
 import { Step2OpeningHours } from './Step2OpeningHours';

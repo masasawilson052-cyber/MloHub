@@ -15,7 +15,7 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { formatDateOnly } from '../../utils/format';
-import { AdminPermission } from '../../db/types';
+import { AdminPermission } from '../../types/auth';
 import {
   ReferralsRepository,
   AdminReferralRow,

@@ -2,7 +2,7 @@ import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { UserRole } from '../../db/types';
+import { UserRole } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAdminPreview } from '../../context/AdminPreviewContext';

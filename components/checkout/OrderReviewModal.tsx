@@ -13,7 +13,7 @@ import { OrderRepository } from '../../repositories/orders.repository';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
-import { PaymentMethodCode, PaymentTransactionEntity } from '../../db/types';
+import { PaymentMethodCode, PaymentTransactionEntity } from '../../types/entities';
 import { Order } from '../../types/domain';
 import type { ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
 import {

@@ -4,7 +4,7 @@ import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
-import { PaymentMethodCode } from '../../db/types';
+import { PaymentMethodCode } from '../../types/entities';
 import { MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { PaymentProviderLogo } from '../payments/PaymentProviderLogo';
 import { createOrderReviewStyles } from './orderReviewStyles';

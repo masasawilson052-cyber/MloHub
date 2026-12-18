@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { AppState } from 'react-native';
 import { PaymentApi, PaymentInitiationResult } from '../../services/api/PaymentApi';
-import {
-  PaymentMethodCode,
-  PaymentType,
-  PaymentTransactionEntity,
-} from '../../db/types';
+import { PaymentMethodCode, PaymentType, PaymentTransactionEntity } from '../../types/entities';
 import {
   MOBILE_MONEY_METHODS,
   MobileMoneyMethodConfig,

@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { Radii } from '../../../constants/theme';
 import { ThemeColors } from '../../../theme/palettes';
-import { RestaurantEntity } from '../../../db/types';
+import { RestaurantEntity } from '../../../types/entities';
 import { StorageService } from '../../../services/StorageService';
 import { translate } from '../../../i18n/translate';
 

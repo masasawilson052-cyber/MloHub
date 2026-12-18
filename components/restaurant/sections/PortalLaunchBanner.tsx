@@ -2,7 +2,7 @@ import { Typography } from '../../../theme/typography';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { RestaurantEntity } from '../../../db/types';
+import { RestaurantEntity } from '../../../types/entities';
 import { RestaurantLaunchReadiness } from '../../../types/domain';
 import { ThemeColors } from '../../../theme/palettes';
 import { PortalStyles } from './portalStyles';

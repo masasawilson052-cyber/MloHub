@@ -21,7 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
 import { ScreenState } from '../../components/ui/ScreenState';
-import { hasAdminAccess } from '../../db/types';
+import { hasAdminAccess } from '../../types/auth';
 
 import { ProfileHeader } from '../../components/profile/ProfileHeader';
 import { AccountSettingsModal } from '../../components/profile/AccountSettingsModal';

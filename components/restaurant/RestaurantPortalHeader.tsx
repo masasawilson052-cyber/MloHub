@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { useLanguage } from '../../context/LanguageContext';

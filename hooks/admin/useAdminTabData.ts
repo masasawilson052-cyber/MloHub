@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  UserRole,
-  RestaurantEntity,
-  UserEntity,
-  AuditLogEntity,
-} from '../../db/types';
+import { UserRole, UserEntity } from '../../types/auth';
+import { RestaurantEntity, AuditLogEntity } from '../../types/entities';
 import {
   RestaurantRepository,
   AdminActionInboxRepository,

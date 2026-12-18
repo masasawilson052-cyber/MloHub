@@ -159,11 +159,12 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Export web bundle
-        run: npx expo export --platform web --clear --output-dir dist-staging
+        run: npx expo export --platform web --clear --output-dir dist-staging --source-maps
 
       - name: Ensure static route aliases & scan bundle
         run: |
           node scripts/ensure-static-route-aliases.cjs dist-staging
+          node scripts/check-bundle-modules.mjs dist-staging
           node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje
 
   edge:

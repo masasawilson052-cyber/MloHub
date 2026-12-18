@@ -97,6 +97,15 @@ if (run.status === 0) {
       }
     }
 
+    // Run comprehensive bundle module map check + write bundle-report.json
+    const modCheck = cp.spawnSync(process.execPath, [path.join(root, 'scripts/check-bundle-modules.mjs'), 'dist-production'], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    if (modCheck.status !== 0) {
+      process.exit(modCheck.status ?? 1);
+    }
+
     // Remove .js.map files before mirroring/deploying so source maps are not served publicly
     for (const mapFile of mapFiles) {
       fs.unlinkSync(path.join(jsDir, mapFile));

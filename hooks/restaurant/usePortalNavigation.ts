@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useLocalSearchParams } from 'expo-router';
-import { RestaurantEntity } from '../../db/types';
+import { RestaurantEntity } from '../../types/entities';
 import { RestaurantRole } from '../../types/auth';
 import { RestaurantTab } from '../../components/restaurant';
 import { runtimeConfig } from '../../lib/runtimeConfig';

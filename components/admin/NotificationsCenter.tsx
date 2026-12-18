@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { NotificationEntity } from '../../db/types';
+import { NotificationEntity } from '../../types/entities';
 import { AnnouncementsTab } from './notifications/AnnouncementsTab';
 import { DeliveryHealthTab } from './notifications/DeliveryHealthTab';
 import { translate } from '../../i18n/translate';

@@ -17,7 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
-import { UserRole, hasAdminAccess } from '../../db/types';
+import { UserRole, hasAdminAccess } from '../../types/auth';
 import { isAdminOnlyApp } from '../../lib/appVariant';
 import {
   AdminHeader,

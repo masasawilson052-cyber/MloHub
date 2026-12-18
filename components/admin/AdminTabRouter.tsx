@@ -26,7 +26,8 @@ import {
   AdminOfferReportPanel,
 } from './index';
 import { AdminPromotionsPanel } from './AdminPromotionsPanel';
-import { UserEntity, RestaurantEntity, AuditLogEntity, AdminPermission } from '../../db/types';
+import { UserEntity, AdminPermission } from '../../types/auth';
+import { RestaurantEntity, AuditLogEntity } from '../../types/entities';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
 import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';

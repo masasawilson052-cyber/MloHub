@@ -12,6 +12,13 @@ if (isIsolatedBuild) {
   config.resolver.resolveRequest = (context, moduleName, platform) => {
     const normalized = String(moduleName || '').replace(/\\/g, '/');
 
+    if (
+      normalized.endsWith('/auth/demoFallbacks') ||
+      normalized.endsWith('/db/demoDbAdapter')
+    ) {
+      return { type: 'empty' };
+    }
+
     // 1. Stub services/demo/* adapters
     if (
       normalized.includes('services/demo') ||

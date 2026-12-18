@@ -16,7 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { AuditLog } from '../../types/domain';
-import { AuditLogEntity } from '../../db/types';
+import { AuditLogEntity } from '../../types/entities';
 import {
   fetchAuditLogsPage,
   logAuditCsvExport,

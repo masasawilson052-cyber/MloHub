@@ -5,7 +5,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useToast } from '../../../context/ToastContext';
 import { ConfirmSheet } from '../../ui/ConfirmSheet';
-import { RestaurantEntity } from '../../../db/types';
+import { RestaurantEntity } from '../../../types/entities';
 import { translate } from '../../../i18n/translate';
 
 interface RestaurantActionPanelProps {

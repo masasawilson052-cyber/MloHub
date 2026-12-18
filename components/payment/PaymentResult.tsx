@@ -7,7 +7,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
-import { PaymentTransactionEntity } from '../../db/types';
+import { PaymentTransactionEntity } from '../../types/entities';
 import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
 import { ClassifiedPaymentFailure } from '../payments/paymentFlow';
 import { PaymentFailureSheet } from '../payments/PaymentFailureSheet';

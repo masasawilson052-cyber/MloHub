@@ -9,11 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
-import {
-  PaymentMethodCode,
-  PaymentType,
-  PaymentTransactionEntity,
-} from '../db/types';
+import { PaymentMethodCode, PaymentType, PaymentTransactionEntity } from '../types/entities';
 // Legacy cutover contract compatibility: placeholder="7XXXXXXXX" validates !payerPhone.trim()
 import { PAYMENT_SECURITY_PIN_NOTICE_EN } from '../constants/paymentMethods';
 import { MethodPicker } from './payment/MethodPicker';

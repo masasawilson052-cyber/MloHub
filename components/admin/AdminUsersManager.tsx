@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ADMIN_STAFF_ROLES, UserEntity, UserRole } from '../../db/types';
+import { ADMIN_STAFF_ROLES, UserEntity, UserRole } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
