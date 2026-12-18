@@ -11,6 +11,7 @@ import {
   TextInput,
   Platform,
   ActivityIndicator,
+  Switch,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -23,6 +24,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { Button } from '../ui/Button';
 import { translate } from '../../i18n/translate';
+import { analytics } from '../../services/analytics';
 
 interface PrivacySecurityModalProps {
   visible: boolean;
@@ -45,6 +47,12 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
   const [showDeleteBox, setShowDeleteBox] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [shareUsage, setShareUsage] = useState(true);
+
+  React.useEffect(() => {
+    if (!visible) return;
+    void analytics.getConsent().then(setShareUsage);
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -121,6 +129,35 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
           </View>
 
           <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingVertical: Spacing.sm,
+                marginBottom: Spacing.sm,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.border,
+                gap: Spacing.sm,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={{ ...Typography.label, color: colors.textPrimary }}>
+                  {translate('privacy.shareUsageTitle', isSw ? 'sw' : 'en')}
+                </Text>
+                <Text style={{ ...Typography.caption, color: colors.textSecondary, marginTop: 2 }}>
+                  {translate('privacy.shareUsageDesc', isSw ? 'sw' : 'en')}
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel={translate('privacy.shareUsageTitle', isSw ? 'sw' : 'en')}
+                value={shareUsage}
+                onValueChange={(val) => {
+                  setShareUsage(val);
+                  void analytics.setConsent(val);
+                }}
+              />
+            </View>
             <View style={styles.linksRow}>
               <TouchableOpacity
                 style={styles.linkBtn}

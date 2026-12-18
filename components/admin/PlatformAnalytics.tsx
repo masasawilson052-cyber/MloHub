@@ -13,6 +13,8 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 import { formatNumber } from '../../utils/format';
+import { AdminFunnelPanel } from './AdminFunnelPanel';
+import { TouchableOpacity } from 'react-native';
 
 interface SearchQueryRow {
   query: string;
@@ -42,6 +44,7 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
   const [topSearches, setTopSearches] = useState<SearchQueryRow[]>([]);
   const [supplyGaps, setSupplyGaps] = useState<ZeroResultRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [activeSubTab, setActiveSubTab] = useState<'SEARCH' | 'FUNNEL'>('FUNNEL');
 
   useEffect(() => {
     let cancelled = false;
@@ -172,8 +175,74 @@ export const PlatformAnalytics: React.FC<PlatformAnalyticsProps> = ({
   }, []);
 
 
+  if (activeSubTab === 'FUNNEL') {
+    return (
+      <View style={styles.container}>
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: Spacing.lg, paddingTop: Spacing.md }}>
+          <TouchableOpacity
+            onPress={() => setActiveSubTab('FUNNEL')}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: Radii.pill,
+              backgroundColor: colors.primary,
+            }}
+          >
+            <Text style={{ color: colors.onPrimary, fontWeight: '700' }}>
+              {translate('admin.funnel.title', language)}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setActiveSubTab('SEARCH')}
+            style={{
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: Radii.pill,
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <Text style={{ color: colors.textPrimary, fontWeight: '600' }}>
+              {translate('admin.platformAnalytics.foodDiscoverySearchDemand', language)}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <AdminFunnelPanel language={language} />
+      </View>
+    );
+  }
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: Spacing.md }}>
+        <TouchableOpacity
+          onPress={() => setActiveSubTab('FUNNEL')}
+          style={{
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            borderRadius: Radii.pill,
+            borderWidth: 1,
+            borderColor: colors.border,
+          }}
+        >
+          <Text style={{ color: colors.textPrimary, fontWeight: '600' }}>
+            {translate('admin.funnel.title', language)}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setActiveSubTab('SEARCH')}
+          style={{
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            borderRadius: Radii.pill,
+            backgroundColor: colors.primary,
+          }}
+        >
+          <Text style={{ color: colors.onPrimary, fontWeight: '700' }}>
+            {translate('admin.platformAnalytics.foodDiscoverySearchDemand', language)}
+          </Text>
+        </TouchableOpacity>
+      </View>
       {/* Header */}
       <View style={styles.headerArea}>
         <Text style={styles.title}>

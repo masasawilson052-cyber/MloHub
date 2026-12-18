@@ -27,6 +27,13 @@ for (const dir of DIRS) {
       errors.push(`${filePath}: invalid UTF-8 byte sequence`);
       continue;
     }
+    // A BOM at byte 0 is stripped by the Supabase CLI (and exists in an old migration); anywhere else Postgres rejects it.
+    const bomAt = buf.indexOf(Buffer.from([0xef, 0xbb, 0xbf]), 1);
+    if (bomAt !== -1) {
+      const line = buf.subarray(0, bomAt).toString('utf8').split('\n').length;
+      errors.push(`${filePath}: UTF-8 BOM (U+FEFF) at line ${line} (Postgres rejects it; usually pasted from a PowerShell-written file)`);
+      continue;
+    }
     if (CHECK_CRLF && buf.includes(Buffer.from('\r\n'))) {
       errors.push(`${filePath}: CRLF line endings detected (use LF)`);
     }

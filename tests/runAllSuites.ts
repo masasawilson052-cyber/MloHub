@@ -38,6 +38,7 @@ import { runP72OffersPortalTests } from './p72OffersPortal.test';
 import { runP74ReferralsTests } from './p74Referrals.test';
 import { runP76CheckoutPriceGuardTests } from './p76CheckoutPriceGuard.test';
 import { runP82MonitoringTests } from './p82Monitoring.test';
+import { runP83AnalyticsTests } from './p83Analytics.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1060,6 +1061,11 @@ async function runMasterTestSuite() {
   const p82Res = await runP82MonitoringTests();
   passed += p82Res.passed;
   failed += p82Res.failed;
+
+  // Prompt P8-3: Analytics Queue, Consent & Catalog Parity
+  const p83Res = await runP83AnalyticsTests();
+  passed += p83Res.passed;
+  failed += p83Res.failed;
 
   const demoPassed =
     demoInlinePassed +
