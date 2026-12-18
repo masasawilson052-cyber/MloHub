@@ -33,6 +33,14 @@ interface FunnelTotals {
   order_completed: number;
 }
 
+interface WebVitalDayRow {
+  day_eat: string;
+  lcp_p75_ms: number | null;
+  inp_p75_ms: number | null;
+  cls_p75: number | null;
+  samples: number;
+}
+
 const STAGES: Array<{ key: keyof FunnelTotals; labels: { en: string; sw: string } }> = [
   { key: 'home_view', labels: { en: 'Home View', sw: 'Kutazama Mwanzo' } },
   { key: 'restaurant_view', labels: { en: 'Restaurant View', sw: 'Kutazama Mgahawa' } },
@@ -55,6 +63,7 @@ export const AdminFunnelPanel: React.FC<{ language?: 'en' | 'sw' }> = ({ languag
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [totals, setTotals] = useState<FunnelTotals | null>(null);
+  const [webVitals, setWebVitals] = useState<WebVitalDayRow[]>([]);
 
   const loadFunnel = useCallback(async () => {
     if (!isSupabaseConfigured()) {
@@ -67,14 +76,23 @@ export const AdminFunnelPanel: React.FC<{ language?: 'en' | 'sw' }> = ({ languag
     try {
       const toDate = new Date();
       const fromDate = new Date(toDate.getTime() - (days - 1) * 86400 * 1000);
-      const { data, error: rpcErr } = await supabase.rpc('admin_get_funnel_daily_secure', {
-        p_from: fromDate.toISOString().slice(0, 10),
-        p_to: toDate.toISOString().slice(0, 10),
-        p_platform: platformFilter === 'ALL' ? null : platformFilter,
-        p_restaurant_id: restaurantFilter.trim() || null,
-      });
+      const fromStr = fromDate.toISOString().slice(0, 10);
+      const toStr = toDate.toISOString().slice(0, 10);
+      const [{ data, error: rpcErr }, { data: vitalsData }] = await Promise.all([
+        supabase.rpc('admin_get_funnel_daily_secure', {
+          p_from: fromStr,
+          p_to: toStr,
+          p_platform: platformFilter === 'ALL' ? null : platformFilter,
+          p_restaurant_id: restaurantFilter.trim() || null,
+        }),
+        supabase.rpc('admin_get_web_vitals_daily_secure', {
+          p_from: fromStr,
+          p_to: toStr,
+        }),
+      ]);
       if (rpcErr) throw rpcErr;
       setTotals((data?.totals || null) as FunnelTotals | null);
+      setWebVitals(Array.isArray(vitalsData) ? (vitalsData as WebVitalDayRow[]) : []);
     } catch (e: any) {
       setError(e?.message || 'Failed to load funnel');
     } finally {
@@ -204,6 +222,22 @@ export const AdminFunnelPanel: React.FC<{ language?: 'en' | 'sw' }> = ({ languag
               </View>
             );
           })}
+        </View>
+      ) : null}
+
+      {webVitals.length > 0 ? (
+        <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <Text style={[styles.stageLabel, { color: colors.textPrimary }]}>
+            {translate('analytics.webVitalsTitle')}
+          </Text>
+          {webVitals.slice(0, 14).map((row) => (
+            <View key={row.day_eat} style={styles.stageHeader}>
+              <Text style={[styles.stageValue, { color: colors.textPrimary }]}>{row.day_eat}</Text>
+              <Text style={[styles.stageValue, { color: colors.textSecondary }]}>
+                {`LCP p75: ${row.lcp_p75_ms ?? '-'} ms · INP p75: ${row.inp_p75_ms ?? '-'} ms · CLS p75: ${row.cls_p75 ?? '-'} (${row.samples})`}
+              </Text>
+            </View>
+          ))}
         </View>
       ) : null}
     </ScrollView>

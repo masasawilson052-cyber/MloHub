@@ -1,6 +1,6 @@
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'react-native';
 import { UserEntity, UserRole } from '../../types/auth';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -50,55 +50,64 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.appBackground }}
-      contentContainerStyle={styles.content}
-    >
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{t('adminTabUsers')}</Text>
-      <TextInput
-        style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        placeholder={translate("admin.usersManager.searchUserByName", isSw ? 'sw' : 'en')}
-        placeholderTextColor={colors.inputPlaceholder}
-      />
-      <View style={styles.chipRow}>
-        {(['ALL', UserRole.CUSTOMER, UserRole.RESTAURANT_OWNER] as const).map((r) => (
-          <TouchableOpacity
-            key={r}
-            style={[styles.chip, { backgroundColor: roleFilter === r ? colors.primary : colors.card, borderColor: colors.border }]}
-            onPress={() => setRoleFilter(r)}
-          >
-            <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: roleFilter === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {filtered.map((u) => {
-        const isSuspended = (u as any).status === 'SUSPENDED' || Boolean((u as any).isSuspended);
-        return (
-          <View key={u.id} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={styles.rowTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{u.fullName || u.email}</Text>
-                <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
-              </View>
-              <TouchableOpacity onPress={() => setThree60UserId(u.id)}>
-                <Text style={{ color: colors.primary, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
-                  {t('admin.three60.customer.viewBtn')}
-                </Text>
-              </TouchableOpacity>
-              {onToggleSuspendUser && (
-                <TouchableOpacity onPress={() => setConfirmUser({ user: u, suspend: !isSuspended })}>
-                  <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
-                    {isSuspended ? (translate("admin.usersManager.reactivate", isSw ? 'sw' : 'en')) : (translate("admin.restaurantAction.suspend", isSw ? 'sw' : 'en'))}
-                  </Text>
+    <View style={{ flex: 1, backgroundColor: colors.appBackground }}>
+      <FlatList
+        data={filtered}
+        keyExtractor={(u) => u.id}
+        windowSize={10}
+        initialNumToRender={15}
+        maxToRenderPerBatch={15}
+        removeClippedSubviews
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <View style={{ gap: 12 }}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>{t('adminTabUsers')}</Text>
+            <TextInput
+              style={[styles.input, { backgroundColor: colors.card, borderColor: colors.border, color: colors.textPrimary }]}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={translate("admin.usersManager.searchUserByName", isSw ? 'sw' : 'en')}
+              placeholderTextColor={colors.inputPlaceholder}
+            />
+            <View style={styles.chipRow}>
+              {(['ALL', UserRole.CUSTOMER, UserRole.RESTAURANT_OWNER] as const).map((r) => (
+                <TouchableOpacity
+                  key={r}
+                  style={[styles.chip, { backgroundColor: roleFilter === r ? colors.primary : colors.card, borderColor: colors.border }]}
+                  onPress={() => setRoleFilter(r)}
+                >
+                  <Text style={{ fontSize: Typography.caption.fontSize, fontWeight: '800', color: roleFilter === r ? colors.onPrimary : colors.textPrimary }}>{r}</Text>
                 </TouchableOpacity>
-              )}
+              ))}
             </View>
           </View>
-        );
-      })}
+        }
+        renderItem={({ item: u }) => {
+          const isSuspended = (u as any).status === 'SUSPENDED' || Boolean((u as any).isSuspended);
+          return (
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.rowTop}>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '800', color: colors.textPrimary }}>{u.fullName || u.email}</Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: Typography.caption.fontSize }}>{u.email} • {u.role}</Text>
+                </View>
+                <TouchableOpacity onPress={() => setThree60UserId(u.id)}>
+                  <Text style={{ color: colors.primary, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
+                    {t('admin.three60.customer.viewBtn')}
+                  </Text>
+                </TouchableOpacity>
+                {onToggleSuspendUser && (
+                  <TouchableOpacity onPress={() => setConfirmUser({ user: u, suspend: !isSuspended })}>
+                    <Text style={{ color: isSuspended ? colors.success : colors.danger, fontSize: Typography.bodySmall.fontSize, fontWeight: '800' }}>
+                      {isSuspended ? (translate("admin.usersManager.reactivate", isSw ? 'sw' : 'en')) : (translate("admin.restaurantAction.suspend", isSw ? 'sw' : 'en'))}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          );
+        }}
+      />
 
       <ConfirmSheet
         visible={Boolean(confirmUser)}
@@ -115,7 +124,7 @@ export const UsersManager: React.FC<UsersManagerProps> = ({ users, onToggleSuspe
         userId={three60UserId}
         onClose={() => setThree60UserId(null)}
       />
-    </ScrollView>
+    </View>
   );
 };
 

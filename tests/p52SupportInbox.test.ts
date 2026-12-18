@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/translate';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/allAreas';
 import { ADMIN_NAV_ITEMS } from '../components/admin/adminNavConfig';
 
 export function runP52SupportInboxSuite(): { passed: number; failed: number } {

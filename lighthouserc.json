@@ -1,0 +1,150 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node scripts/serve-dist.mjs dist-production",
+      "startServerReadyPattern": "Serving",
+      "numberOfRuns": 3,
+      "url": [
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/restaurant/1",
+        "http://127.0.0.1:4173/?cart=1",
+        "http://127.0.0.1:4173/orders",
+        "http://127.0.0.1:4173/restaurant-portal"
+      ],
+      "settings": {
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "cpuSlowdownMultiplier": 4
+        },
+        "formFactor": "mobile",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 360,
+          "height": 800,
+          "deviceScaleFactor": 2
+        }
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "http://127\\.0\\.0\\.1:4173/$",
+          "assertions": {
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 13452
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 3099
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.15
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "http://127\\.0\\.0\\.1:4173/restaurant/1$",
+          "assertions": {
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 10502
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 1693
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.15
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "http://127\\.0\\.0\\.1:4173/\\?cart=1$",
+          "assertions": {
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 13312
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 3216
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.15
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "http://127\\.0\\.0\\.1:4173/orders$",
+          "assertions": {
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 12969
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 2405
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.15
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "http://127\\.0\\.0\\.1:4173/restaurant-portal$",
+          "assertions": {
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 12681
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 4046
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.15
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

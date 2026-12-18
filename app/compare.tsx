@@ -19,6 +19,7 @@ import { formatTzs, formatDistance, formatFreshnessBadge } from '../utils/format
 import { useCart } from '../context/CartContext';
 import { useCartInteraction } from '../hooks/useCartInteraction';
 import { CustomerCartHost } from '../components/cart/CustomerCartHost';
+import { CustomerProviders } from '../components/providers/CustomerProviders';
 import { FreshnessBadge } from '../components/ui/FreshnessBadge';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -27,7 +28,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 
 import { translate } from '../i18n/translate';
-export default function CompareScreen() {
+function CompareScreenInner() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
@@ -276,6 +277,14 @@ export default function CompareScreen() {
       {/* Unified Customer Cart Host */}
       <CustomerCartHost showWhenEmpty={true} />
     </SafeAreaView>
+  );
+}
+
+export default function CompareScreen() {
+  return (
+    <CustomerProviders>
+      <CompareScreenInner />
+    </CustomerProviders>
   );
 }
 

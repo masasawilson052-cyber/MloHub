@@ -8,6 +8,7 @@ import {
   sanitizeSentryEvent,
 } from '../lib/monitoring';
 import { translate } from '../i18n/translate';
+import { loadAreaDictionary } from '../i18n/loader';
 
 export async function runP82MonitoringTests(): Promise<SuiteResult> {
   const h = createTestHarness('P8-2 Monitoring, PII Scrub & ErrorBoundary');
@@ -76,7 +77,8 @@ export async function runP82MonitoringTests(): Promise<SuiteResult> {
     assert.equal(getTracesSampleRate('production'), 0.1);
   });
 
-  h.test('4. Swahili ErrorBoundary translations and retry state recovery', () => {
+  await h.testAsync('4. Swahili ErrorBoundary translations and retry state recovery', async () => {
+    await loadAreaDictionary('customer', 'sw');
     assert.equal(translate('common.errorBoundary.title', 'sw'), 'Kuna hitilafu imetokea');
     assert.equal(translate('common.errorBoundary.tryAgain', 'sw'), 'Jaribu tena');
     assert.equal(translate('common.errorBoundary.goHome', 'sw'), 'Rudi nyumbani');

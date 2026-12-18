@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { Colors } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 export default function AuthLayout() {
   const { colors } = useTheme();
+  const { loadArea } = useLanguage();
+  useEffect(() => {
+    void loadArea('signup');
+  }, [loadArea]);
   return (
     <Stack
       screenOptions={{

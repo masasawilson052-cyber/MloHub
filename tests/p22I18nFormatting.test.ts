@@ -1,7 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
-import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW, translate } from '../i18n/translate';
+import { AREA_TRANSLATIONS_EN, AREA_TRANSLATIONS_SW } from '../i18n/allAreas';
+import { translate } from '../i18n/translate';
 import { portalEn } from '../i18n/portal.en';
 import { portalSw } from '../i18n/portal.sw';
 import { SIGNUP_EN } from '../i18n/signup.en';
@@ -157,13 +158,12 @@ export function runP22I18nFormattingSuite(): { passed: number; failed: number } 
   assert(formatCount(1, 'order', 'en') === '1 order', 'formatCount(1, "order", "en") === "1 order"');
   assert(formatCount(3, 'order', 'en') === '3 orders', 'formatCount(3, "order", "en") === "3 orders"');
 
-  // 7. LanguageContext persists to profiles.language and loads area dictionaries
+  // 7. LanguageContext persists to profiles.language and loads area dictionaries via loader
   const langCtxSrc = fs.readFileSync(path.join(root, 'context', 'LanguageContext.tsx'), 'utf8');
   assert(
-    langCtxSrc.includes('AREA_TRANSLATIONS_EN') &&
-      langCtxSrc.includes('AREA_TRANSLATIONS_SW') &&
+    langCtxSrc.includes('i18n/loader') &&
       langCtxSrc.includes(".from('profiles').update({ language: lang })"),
-    'LanguageContext loads area dictionaries and persists language to profiles.language'
+    'LanguageContext loads area dictionaries via i18n/loader and persists language to profiles.language'
   );
 
   // 8. Zero remaining inline language ternaries guard script passes
