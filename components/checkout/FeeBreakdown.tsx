@@ -26,6 +26,7 @@ export interface FeeBreakdownProps {
   deliveryFeeTzs?: number | null;
   serviceFeeTzs?: number | null;
   discountTzs?: number | null;
+  discountTitle?: string | null;
   totalTzs: number;
   fulfillmentType?: string;
   hideDeliveryFee?: boolean;
@@ -45,6 +46,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
   deliveryFeeTzs,
   serviceFeeTzs,
   discountTzs,
+  discountTitle,
   totalTzs,
   fulfillmentType = 'Delivery',
   hideDeliveryFee = false,
@@ -171,7 +173,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
       {effectiveDiscount > 0 && (
         <View style={[styles.row, compact && styles.compactRow]}>
           <Text style={[styles.label, { color: colors.success }]}>
-            {t('feeBreakdownDiscount')}
+            {discountTitle ? `${t('feeBreakdownDiscount')} (${discountTitle})` : t('feeBreakdownDiscount')}
           </Text>
           <Text style={[styles.value, { color: colors.success, fontWeight: '700' }]}>
             -{formatTzs(effectiveDiscount)}

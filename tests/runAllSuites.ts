@@ -36,6 +36,7 @@ import { runCustomerCutoverTestSuite } from './customerCutover.test';
 import { runP73OffersAndRailsTests } from './p73OffersAndRails.test';
 import { runP72OffersPortalTests } from './p72OffersPortal.test';
 import { runP74ReferralsTests } from './p74Referrals.test';
+import { runP76CheckoutPriceGuardTests } from './p76CheckoutPriceGuard.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1048,6 +1049,11 @@ async function runMasterTestSuite() {
   const p74Res = runP74ReferralsTests();
   passed += p74Res.passed;
   failed += p74Res.failed;
+
+  // Prompt P7-6: Checkout Price Guard & Server Preview
+  const p76Res = await runP76CheckoutPriceGuardTests();
+  passed += p76Res.passed;
+  failed += p76Res.failed;
 
   const demoPassed =
     demoInlinePassed +

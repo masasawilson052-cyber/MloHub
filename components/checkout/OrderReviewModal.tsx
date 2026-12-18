@@ -15,6 +15,13 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { PaymentMethodCode, PaymentTransactionEntity } from '../../db/types';
 import { Order } from '../../types/domain';
+import type { ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
+import {
+  buildPreviewOrderPricingParams,
+  canPlaceCheckoutOrder,
+  resolvePreviewDiscountTitle,
+  submitOrderWithPriceGuard,
+} from '../../utils/checkoutPriceGuard';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { PaymentCheckoutModal } from '../PaymentCheckoutModal';
 import { generatePaymentAttemptId } from '../payments/paymentFlow';
@@ -70,10 +77,16 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     getOrderQuote,
     totalItems,
     deliveryPricingMode,
+    appliedPromoCode,
+    selectedFulfillment,
+    setSelectedFulfillment,
   } = useCart();
 
   const [step, setStep] = useState<CheckoutStep>('REVIEW');
-  const [fulfillment, setFulfillment] = useState<FulfillmentType>('Delivery');
+  const [fulfillment, setFulfillment] = useState<FulfillmentType>(selectedFulfillment);
+  useEffect(() => {
+    setSelectedFulfillment(fulfillment);
+  }, [fulfillment, setSelectedFulfillment]);
   const { location: customerLocation, openLocationSelector } = useCustomerLocation();
 
   const {
@@ -97,6 +110,9 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   const [confirmedOrderId, setConfirmedOrderId] = useState<string>('');
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState<string>('');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [serverPreview, setServerPreview] = useState<ServerOrderPricingPreview | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [showSignInPanel, setShowSignInPanel] = useState(false);
   const [showLinkPhoneModal, setShowLinkPhoneModal] = useState(false);
   const { phoneLoginEnabled } = usePhoneLoginSwitch();
@@ -178,15 +194,81 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     return getOrderQuote(fulfillment, fee);
   }, [getOrderQuote, fulfillment, deliveryQuote, selectedDeliveryZone]);
 
+  const previewParams = useMemo(() => {
+    if (!effectiveBranchId || items.length === 0) return null;
+    return buildPreviewOrderPricingParams({
+      branchId: effectiveBranchId,
+      items,
+      fulfillment,
+      deliveryQuoteId: deliveryQuote?.id ?? null,
+      deliveryZoneId: selectedDeliveryZone?.id ?? null,
+      paymentMethod: selectedMethod,
+      appliedPromoCode,
+    });
+  }, [
+    effectiveBranchId,
+    items,
+    fulfillment,
+    deliveryQuote?.id,
+    selectedDeliveryZone?.id,
+    selectedMethod,
+    appliedPromoCode,
+  ]);
+
+  useEffect(() => {
+    let active = true;
+    if (!visible || !previewParams) {
+      setServerPreview(null);
+      setPreviewError(null);
+      setIsPreviewLoading(false);
+      return;
+    }
+    setIsPreviewLoading(true);
+    setPreviewError(null);
+    OrderRepository.previewOrderPricing(previewParams)
+      .then((res) => {
+        if (!active) return;
+        if (!res) {
+          setServerPreview(null);
+          setPreviewError(t('orderFailed'));
+          return;
+        }
+        setServerPreview(res);
+        setPreviewError(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setServerPreview(null);
+        setPreviewError(t('orderFailed'));
+      })
+      .finally(() => {
+        if (active) setIsPreviewLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [visible, previewParams, t]);
+
+  const displaySubtotal = serverPreview?.subtotalTzs ?? currentQuote.subtotalTzs;
+  const displayServiceFee = serverPreview?.serviceFeeTzs ?? currentQuote.serviceFeeTzs;
+  const displayDeliveryFee = serverPreview
+    ? serverPreview.deliveryFeeTzs
+    : fulfillment === 'Delivery'
+    ? (deliveryQuote || selectedDeliveryZone ? currentQuote.deliveryFeeTzs : undefined)
+    : 0;
+  const displayDiscount = serverPreview?.discountTzs ?? 0;
+  const displayTotal = serverPreview?.totalTzs ?? currentQuote.totalTzs;
+  const discountTitle = resolvePreviewDiscountTitle(serverPreview, language);
+
   // Delivery shortfall calculation using config/platformFees.ts
   const deliveryShortfall = useMemo(() => {
     if (fulfillment !== 'Delivery') return 0;
     return deliveryMinimumShortfall(
-      currentQuote.subtotalTzs,
+      displaySubtotal,
       feeRules,
       selectedDeliveryZone?.minimumOrderTzs
     );
-  }, [fulfillment, currentQuote.subtotalTzs, feeRules, selectedDeliveryZone]);
+  }, [fulfillment, displaySubtotal, feeRules, selectedDeliveryZone]);
 
   const isDeliveryUnderMinimum = fulfillment === 'Delivery' && deliveryShortfall > 0;
 
@@ -252,6 +334,11 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
       return;
     }
 
+    if (!serverPreview || !previewParams || isPreviewLoading || previewError) {
+      setCheckoutError(previewError || t('orderFailed'));
+      return;
+    }
+
     // Double-tap protection: check in-flight submission ref
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
@@ -268,37 +355,59 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     setStep('PROCESSING');
 
     try {
-      const order = await OrderService.submitStandardMenuOrder({
-        userId: user.id,
-        customerName: user.fullName,
-        customerPhone: payerPhone.trim(),
-        restaurantId: restaurantId || '',
-        branchId: effectiveBranchId,
-        items: items.map((it) => ({
-          menuItemId: it.dishId,
-          name: it.dishName,
-          unitPriceTzs: it.priceTzs,
-          quantity: it.quantity,
-          totalPriceTzs: it.priceTzs * it.quantity,
-          selected_modifiers: it.rpcModifiersPayload || null,
-          selectedModifiers: it.selectedModifiers || null,
-          special_instructions: it.notes || undefined,
-        })),
-        diningOption: fulfillment,
-        deliveryAddress: fulfillment === 'Delivery' ? deliveryAddress.trim() : undefined,
-        deliveryQuoteId: fulfillment === 'Delivery' ? deliveryQuote?.id : undefined,
-        deliveryZoneId: fulfillment === 'Delivery' ? selectedDeliveryZone?.id : undefined,
-        specialInstructions: items.map((it) => it.notes).filter(Boolean).join('; ') || undefined,
-        idempotencyKey: orderIdempotencyKeyRef.current,
-        expectedTotalTzs: currentQuote.totalTzs,
+      const guardResult = await submitOrderWithPriceGuard({
+        dto: {
+          userId: user.id,
+          customerName: user.fullName,
+          customerPhone: payerPhone.trim(),
+          restaurantId: restaurantId || '',
+          branchId: effectiveBranchId,
+          items: items.map((it) => ({
+            menuItemId: it.dishId,
+            name: it.dishName,
+            unitPriceTzs: it.priceTzs,
+            quantity: it.quantity,
+            totalPriceTzs: it.priceTzs * it.quantity,
+            selected_modifiers: it.rpcModifiersPayload || null,
+            selectedModifiers: it.selectedModifiers || null,
+            special_instructions: it.notes || undefined,
+          })),
+          diningOption: fulfillment,
+          deliveryAddress: fulfillment === 'Delivery' ? deliveryAddress.trim() : undefined,
+          deliveryQuoteId: fulfillment === 'Delivery' ? deliveryQuote?.id : undefined,
+          deliveryZoneId: fulfillment === 'Delivery' ? selectedDeliveryZone?.id : undefined,
+          specialInstructions: items.map((it) => it.notes).filter(Boolean).join('; ') || undefined,
+          idempotencyKey: orderIdempotencyKeyRef.current,
+          expectedTotalTzs: serverPreview.totalTzs,
+          promotionCode: appliedPromoCode,
+        },
+        previewParams,
+        submitOrder: (dto) => OrderService.submitStandardMenuOrder(dto),
+        previewOrderPricing: (params) => OrderRepository.previewOrderPricing(params),
       });
 
-      setCreatedOrder(order);
-      setConfirmedOrderId(order.id);
-      setConfirmedOrderNumber(order.orderNumber || order.id);
-      setStep('REVIEW');
-      setShowPaymentModal(true);
-    } catch (err: any) {
+      if (guardResult.ok && guardResult.order) {
+        const order = guardResult.order;
+        setCreatedOrder(order);
+        setConfirmedOrderId(order.id);
+        setConfirmedOrderNumber(order.orderNumber || order.id);
+        setStep('REVIEW');
+        setShowPaymentModal(true);
+        return;
+      }
+
+      if (guardResult.priceChangedNewTotal !== undefined) {
+        if (guardResult.refreshedPreview) {
+          setServerPreview(guardResult.refreshedPreview);
+        }
+        setStep('REVIEW');
+        setCheckoutError(
+          t('checkoutPriceChanged').replace('{total}', formatTzs(guardResult.priceChangedNewTotal))
+        );
+        return;
+      }
+
+      const err = guardResult.error;
       // After a network timeout, check if the server actually created the order before allowing retry
       if (user?.id && orderIdempotencyKeyRef.current) {
         const recovered = await OrderRepository.findOrderByIdempotencyKey(
@@ -314,17 +423,9 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
           return;
         }
       }
-      console.error('Failed to submit standard menu order:', err);
       setStep('REVIEW');
-      const errMsg = String(err?.message || '');
-      const priceMatch = errMsg.match(/PRICE_CHANGED:(\d+)/);
-      if (priceMatch) {
-        const newTotal = Number(priceMatch[1]);
-        setCheckoutError(t('checkoutPriceChanged').replace('{total}', formatTzs(newTotal)));
-      } else {
-        const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
-        setCheckoutError(friendly || t('orderFailed'));
-      }
+      const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
+      setCheckoutError(friendly || t('orderFailed'));
     } finally {
       setIsSubmitting(false);
       isSubmittingRef.current = false;
@@ -427,7 +528,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
                     <DeliveryMinimumNudge
                       colors={colors}
                       language={language}
-                      subtotalTzs={currentQuote.subtotalTzs}
+                      subtotalTzs={displaySubtotal}
                       feeRules={feeRules}
                       zoneMinimumTzs={selectedDeliveryZone?.minimumOrderTzs}
                       takeawayAvailable={true}
@@ -485,15 +586,22 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
 
               {/* Bill Breakdown */}
               <View style={styles.billCard}>
+                {isPreviewLoading && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                    <ActivityIndicator size="small" color={colors.primary} style={{ marginRight: 8 }} />
+                  </View>
+                )}
+                {previewError ? (
+                  <CheckoutErrorBanner colors={colors} message={previewError} variant="warning" />
+                ) : null}
                 <FeeBreakdown
-                  subtotalTzs={currentQuote.subtotalTzs}
-                  deliveryFeeTzs={
-                    fulfillment === 'Delivery'
-                      ? (deliveryQuote || selectedDeliveryZone ? currentQuote.deliveryFeeTzs : undefined)
-                      : 0
-                  }
-                  serviceFeeTzs={currentQuote.serviceFeeTzs}
-                  totalTzs={currentQuote.totalTzs}
+                  subtotalTzs={displaySubtotal}
+                  deliveryFeeTzs={displayDeliveryFee}
+                  serviceFeeTzs={displayServiceFee}
+                  discountTzs={displayDiscount}
+                  discountTitle={discountTitle}
+                  totalTzs={displayTotal}
+                  fulfillmentType={fulfillment}
                   showDisclaimer={true}
                   disclaimerText={t('checkoutPricingDisclaimer')}
                 />
@@ -518,10 +626,10 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
               items={items.map((it) => ({
                 dishName: it.dishName, quantity: it.quantity, priceTzs: it.priceTzs, selectedModifiers: it.selectedModifiers,
               }))}
-              foodSubtotalTzs={createdOrder?.subtotalTzs ?? currentQuote.subtotalTzs}
-              deliveryFeeTzs={createdOrder?.deliveryFeeTzs ?? currentQuote.deliveryFeeTzs}
-              serviceFeeTzs={createdOrder?.serviceFeeTzs ?? currentQuote.serviceFeeTzs}
-              totalPaidTzs={createdOrder?.totalTzs ?? currentQuote.totalTzs}
+              foodSubtotalTzs={createdOrder?.subtotalTzs ?? displaySubtotal}
+              deliveryFeeTzs={createdOrder?.deliveryFeeTzs ?? (displayDeliveryFee ?? 0)}
+              serviceFeeTzs={createdOrder?.serviceFeeTzs ?? displayServiceFee}
+              totalPaidTzs={createdOrder?.totalTzs ?? displayTotal}
               fulfillmentType={fulfillment}
               estimatedPrepMinutes={createdOrder?.estimatedPrepMinutes ?? null}
               estimatedDeliveryMinutes={deliveryQuote?.durationSeconds ? Math.ceil(deliveryQuote.durationSeconds / 60) : selectedDeliveryZone?.estimatedDeliveryMinutes ?? null}
@@ -546,7 +654,14 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
                 variant="primary"
                 size="lg"
                 fullWidth={true}
-                disabled={!isOnline || isSubmitting || isDeliveryUnderMinimum}
+                disabled={!canPlaceCheckoutOrder({
+                  isOnline,
+                  isSubmitting,
+                  isDeliveryUnderMinimum,
+                  isPreviewLoading,
+                  previewError,
+                  serverPreview,
+                })}
               />
             </View>
           )}
