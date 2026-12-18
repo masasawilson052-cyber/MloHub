@@ -56,6 +56,10 @@ export interface CartContextType {
   estimatedTotalBillTzs: number;
   cartUpdatedNotice: string | null;
   clearCartUpdatedNotice: () => void;
+  appliedPromoCode: string | null;
+  setAppliedPromoCode: (_code: string | null) => void;
+  selectedFulfillment: 'Delivery' | 'Dine-In' | 'Takeaway';
+  setSelectedFulfillment: (_fulfillment: 'Delivery' | 'Dine-In' | 'Takeaway') => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -68,6 +72,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [branchName, setBranchName] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartUpdatedNotice, setCartUpdatedNotice] = useState<string | null>(null);
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [selectedFulfillment, setSelectedFulfillment] = useState<'Delivery' | 'Dine-In' | 'Takeaway'>('Delivery');
 
   const { feeRules } = useFeeRules();
   const minimumOrderValueTzs = feeRules.minimumOrderValueTzs;
@@ -97,6 +103,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setRestaurantName(null);
       setBranchId(null);
       setBranchName(null);
+      setAppliedPromoCode(null);
       clearCartStorage();
     }
     prevUserIdRef.current = user?.id || null;
@@ -133,6 +140,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setRestaurantName(null);
       setBranchId(null);
       setBranchName(null);
+      setAppliedPromoCode(null);
       clearCartStorage();
     } else {
       const restId = items[0].restaurantId;
@@ -318,6 +326,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setRestaurantName(null);
     setBranchId(null);
     setBranchName(null);
+    setAppliedPromoCode(null);
   }, []);
 
   const getOrderQuote = useCallback(
@@ -373,6 +382,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         estimatedTotalBillTzs,
         cartUpdatedNotice,
         clearCartUpdatedNotice,
+        appliedPromoCode,
+        setAppliedPromoCode,
+        selectedFulfillment,
+        setSelectedFulfillment,
       }}
     >
       {children}

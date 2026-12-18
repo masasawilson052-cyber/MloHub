@@ -152,6 +152,7 @@ export class OrderRepository {
         p_special_instructions: order.specialInstructions?.trim() || null,
         p_idempotency_key: (order as any).idempotencyKey || null,
         p_promotion_code: (order as any).promotionCode?.trim() || null,
+        p_expected_total_tzs: (order as any).expectedTotalTzs ?? null,
       };
 
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_order_secure', rpcPayload);

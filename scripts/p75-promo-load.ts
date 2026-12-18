@@ -266,9 +266,21 @@ async function main() {
     if (pBErr || !pBData) throw new Error('Promo B insert failed: ' + pBErr?.message);
     promoBId = pBData.id;
 
-    // Fire 60 create_order_secure calls concurrently with Promotion A
+    // Preview Promo A expected total
+    const { data: previewA } = await customers[0].client.rpc('preview_order_pricing_secure', {
+      p_branch_id: branchId,
+      p_items: [{ menu_item_id: itemId, quantity: 1 }],
+      p_fulfillment_type: 'Takeaway',
+      p_payment_method: 'M_PESA',
+      p_promotion_code: promoACode,
+    });
+    const expectedTotalA = Number(previewA?.total_tzs ?? 9300);
+
+    // Fire 60 create_order_secure calls concurrently with Promotion A + p_expected_total_tzs
     console.log('Firing 60 concurrent create_order_secure calls with Promotion A...');
     const latencies: number[] = [];
+    const latenciesNoPromo: number[] = [];
+    let ordersOverExpected = 0;
     const promoAResults = await Promise.all(
       customers.map(async (c, i) => {
         const t0 = Date.now();
@@ -279,12 +291,33 @@ async function main() {
           p_idempotency_key: `p75_loadA_${runTag}_${i}`,
           p_payment_method: 'M_PESA',
           p_promotion_code: promoACode,
+          p_expected_total_tzs: expectedTotalA,
         });
         latencies.push(Date.now() - t0);
         if (error) return { ok: false, error: error.message, customer: c };
         const orderId = String(data.order_id);
+        if (Number(data.total_tzs) > expectedTotalA) ordersOverExpected += 1;
         createdOrderIds.push(orderId);
         return { ok: true, data, customer: c };
+      })
+    );
+
+    // Fire 60 concurrent create_order_secure calls with NO promotion (baseline comparison)
+    console.log('Firing 60 concurrent create_order_secure calls with NO promotion...');
+    await Promise.all(
+      customers.map(async (c, i) => {
+        const t0 = Date.now();
+        const { data, error } = await c.client.rpc('create_order_secure', {
+          p_branch_id: branchId,
+          p_items: [{ menu_item_id: itemId, quantity: 1 }],
+          p_fulfillment_type: 'Takeaway',
+          p_idempotency_key: `p75_loadNoPromo_${runTag}_${i}`,
+          p_payment_method: 'M_PESA',
+        });
+        latenciesNoPromo.push(Date.now() - t0);
+        if (!error && data?.order_id) {
+          createdOrderIds.push(String(data.order_id));
+        }
       })
     );
 
@@ -391,18 +424,22 @@ async function main() {
     const platSpendB = redB.reduce((s, r) => s + Number(r.platform_funded_tzs || 0), 0);
 
     latencies.sort((a, b) => a - b);
+    latenciesNoPromo.sort((a, b) => a - b);
     const p95Ms = latencies[Math.floor(latencies.length * 0.95)] || 0;
+    const p95NoPromoMs = latenciesNoPromo[Math.floor(latenciesNoPromo.length * 0.95)] || 0;
 
     console.log('\n=== P7-5 STAGING REAL-ORDER LOAD TEST REPORT ===');
     console.log(JSON.stringify({
       ordersCreated: allCreated.length,
+      ordersOverExpectedTotal: ordersOverExpected,
       promoARedemptions: redA.length,
       promoATotalDiscountTzs: redA.reduce((s, r) => s + Number(r.discount_tzs || 0), 0),
       promoAPlatformSpendTzs: platSpendA,
       promoABudgetTzs: 20000,
       promoBRedemptions: redB.length,
       promoBOtherCustomerWarning: (otherUserRes as any)?.data?.promotion_warning || (otherUserRes as any)?.error || null,
-      p95CreateOrderMs: p95Ms,
+      p95CreateOrderPromoAMs: p95Ms,
+      p95CreateOrderNoPromoMs: p95NoPromoMs,
       reconciliationTodayEat: reconData,
       duplicateRedemptionOrders: duplicateOrders,
       platformPromotionsVsBudget: [

@@ -186,4 +186,7 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   loyaltyStampProgress: 'Stempu {count} kati ya {target}',
   loyaltyStampRewardHint: 'Kamilisha oda {target} upate punguzo la {pct}% kwenye oda yako ijayo.',
   loyaltyStampRewardReady: 'Zawadi imefunguliwa! Punguzo la {pct}% litatumika moja kwa moja.',
+
+  // P7-6 Ulinzi wa Bei ya Malipo
+  checkoutPriceChanged: 'Ofa hii imeisha muda huu. Jumla mpya: {total}',
 };

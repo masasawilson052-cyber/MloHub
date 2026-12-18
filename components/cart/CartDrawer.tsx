@@ -23,6 +23,7 @@ import { FeeBreakdown } from '../checkout/FeeBreakdown';
 import { CartOfferBanner } from './CartOfferBanner';
 import { OrderRepository } from '../../repositories/orders.repository';
 import { formatCartOfferProgress, ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
+import { resolvePreviewDiscountTitle } from '../../utils/checkoutPriceGuard';
 import { CheckoutErrorBanner } from '../checkout/CheckoutErrorBanner';
 import { useBranchAvailabilityCheck } from '../../hooks/useBranchAvailabilityCheck';
 
@@ -60,10 +61,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     estimatedTotalBillTzs,
     cartUpdatedNotice,
     clearCartUpdatedNotice,
+    appliedPromoCode,
+    setAppliedPromoCode,
+    selectedFulfillment,
   } = useCart();
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [promoCode, setPromoCode] = useState('');
-  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [promoCode, setPromoCode] = useState(appliedPromoCode ?? '');
   const [pricingPreview, setPricingPreview] = useState<ServerOrderPricingPreview | null>(null);
   const effectiveBranchId = branchId || (items.length > 0 ? items[0].branchId : null);
 
@@ -80,7 +83,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         quantity: i.quantity,
         selectedModifiers: (i as any).selectedModifiers || null,
       })),
-      fulfillmentType: 'Takeaway',
+      fulfillmentType: selectedFulfillment,
       promotionCode: appliedPromoCode,
     })
       .then((res) => {
@@ -92,7 +95,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => {
       active = false;
     };
-  }, [visible, effectiveBranchId, items, appliedPromoCode]);
+  }, [visible, effectiveBranchId, items, appliedPromoCode, selectedFulfillment]);
 
   const offerBanner = formatCartOfferProgress(pricingPreview, language === 'sw' ? 'sw' : 'en');
   const branchAvailability = useBranchAvailabilityCheck({
@@ -281,16 +284,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <FeeBreakdown
                   foodSubtotalTzs={pricingPreview?.subtotalTzs ?? subtotalTzs}
-                  deliveryFeePending={true}
-                  deliveryFromFeeTzs={lowestDeliveryFeeTzs}
+                  deliveryFeePending={selectedFulfillment === 'Delivery'}
+                  deliveryFromFeeTzs={selectedFulfillment === 'Delivery' ? lowestDeliveryFeeTzs : undefined}
                   serviceFeeTzs={pricingPreview?.serviceFeeTzs ?? serviceFeeTzs}
                   discountTzs={pricingPreview?.discountTzs ?? 0}
+                  discountTitle={resolvePreviewDiscountTitle(pricingPreview, language)}
                   totalTzs={
                     pricingPreview
-                      ? Math.max(0, pricingPreview.subtotalTzs + pricingPreview.serviceFeeTzs - pricingPreview.discountTzs + (lowestDeliveryFeeTzs ?? 0))
+                      ? Math.max(
+                          0,
+                          pricingPreview.subtotalTzs +
+                            pricingPreview.serviceFeeTzs -
+                            pricingPreview.discountTzs +
+                            (selectedFulfillment === 'Delivery' ? (lowestDeliveryFeeTzs ?? 0) : 0)
+                        )
                       : estimatedTotalBillTzs
                   }
-                  fulfillmentType="Delivery"
+                  fulfillmentType={selectedFulfillment}
                   compact={true}
                   containerStyle={{ marginBottom: Spacing.sm }}
                 />

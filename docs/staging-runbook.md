@@ -77,3 +77,7 @@ After deploy, confirm in Admin → **System Health**:
 - `Scheduled jobs: 10 of 10`
 - `pg_cron`, `pg_net`, `Vault: PROJECT_URL`, `Vault: NOTIFICATION_WORKER_SECRET` all **OK**
 - Outbox last HTTP status is **HTTP 200** (HTTP 401 means `NOTIFICATION_WORKER_SECRET` in Vault differs from the Edge Function secret).
+
+## Incident Note: 2026-12-17 Load-Test Promo Ledger Leftover (TZS 7,000)
+
+During the initial P7-5 staging load test run (`2026-12-17`), 7 orders were captured into immutable `financial_ledger_entries` (`7,000 TZS` total promo entries) before the test script aborted and deleted the corresponding `promotion_redemptions` / `promotions` rows. Because `financial_ledger_entries` is append-only (immutable) and `run_daily_promo_reconciliation_job()` reconciles `2026-12-17` again on `2026-12-18` at `06:15 EAT`, that run may set `platform_promotions_paused = TRUE`. After `06:15 EAT` on `2026-12-18`, unpause `platform_financial_settings.platform_promotions_paused = FALSE` with reason `"staging load-test leftovers on 2026-12-17"`.
