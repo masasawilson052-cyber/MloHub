@@ -50,6 +50,10 @@ const PORT = 9266;
 const userDataDir = path.join(ROOT, '.tmp-visual-chrome');
 try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
 
+// GitHub's Ubuntu runners block Chrome's sandbox (unprivileged user namespaces), so Chrome exits at once
+// and CDP never answers. Disable the sandbox on Linux CI only; it stays on for local Windows runs.
+const linuxCi = process.platform === 'linux' && !!process.env.CI;
+let chromeStderr = '';
 const chrome = spawn(chromePath, [
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${userDataDir}`,
@@ -58,12 +62,14 @@ const chrome = spawn(chromePath, [
   '--no-first-run',
   '--no-default-browser-check',
   '--window-size=1280,900',
+  ...(linuxCi ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   'about:blank',
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+chrome.stderr.on('data', (d) => { chromeStderr = (chromeStderr + d.toString()).slice(-4000); });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function getWs() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 80; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
@@ -71,7 +77,7 @@ async function getWs() {
     } catch {}
     await sleep(250);
   }
-  throw new Error('CDP did not start');
+  throw new Error(`CDP did not start (chrome: ${chromePath}). Chrome stderr:\n${chromeStderr || '(empty)'}`);
 }
 
 class CDP {
