@@ -11,6 +11,7 @@ import { useFeeRules } from '../../hooks/useFeeRules';
 import { OrderService } from '../../services/OrderService';
 import { OrderRepository } from '../../repositories/orders.repository';
 import { analytics } from '../../services/analytics';
+import { getActiveFeatureFlags } from '../../lib/featureFlags';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -361,6 +362,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
         fulfillment_type: fulfillment,
         method_code: selectedMethod,
         idempotency_key: orderIdempotencyKeyRef.current,
+        flags: getActiveFeatureFlags(),
       },
       { restaurantId: restaurantId || null }
     );
@@ -435,6 +437,14 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
         }
       }
       setStep('REVIEW');
+      analytics.track(
+        'order_submit_failed',
+        {
+          error_code: (err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : 'ORDER_SUBMIT_FAILED'),
+          flags: getActiveFeatureFlags(),
+        },
+        { restaurantId: restaurantId || null }
+      );
       const friendly = translateCheckoutError(err, restaurantName || undefined, checkoutLang);
       setCheckoutError(friendly || t('orderFailed'));
     } finally {

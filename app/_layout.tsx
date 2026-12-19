@@ -34,6 +34,7 @@ import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
 import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
 import { initWebVitals } from '../lib/webVitals';
+import { refreshFeatureFlags } from '../lib/featureFlags';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
 import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
@@ -67,6 +68,7 @@ function RootNavigationLayout() {
     ClientErrorLogger.initGlobalHandlers();
     const stopAnalytics = initAnalyticsLifecycle();
     initWebVitals();
+    void refreshFeatureFlags();
     analytics.track('app_open');
     void hydrateSwahiliTimePreference();
     void PushNotificationService.setupNotificationChannels();
