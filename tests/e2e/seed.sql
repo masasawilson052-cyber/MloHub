@@ -19,6 +19,27 @@ BEGIN
         (v_admin2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin2@e2e.test', v_pw, now(), now(), now(), '{"provider":"email","providers":["email"]}'::jsonb, '{"full_name":"E2E Admin 2","phone":"+255712900005"}'::jsonb)
     ON CONFLICT (id) DO UPDATE SET encrypted_password = EXCLUDED.encrypted_password, email_confirmed_at = now();
 
+    -- GoTrue scans these token columns as strings: NULL gives "Database error querying schema" on sign-in.
+    -- Set every one that exists in this auth schema version to ''.
+    DECLARE v_col TEXT;
+    BEGIN
+        FOR v_col IN
+            SELECT column_name FROM information_schema.columns
+             WHERE table_schema = 'auth' AND table_name = 'users'
+               AND column_name IN ('confirmation_token', 'recovery_token', 'email_change', 'email_change_token_new',
+                                   'email_change_token_current', 'phone_change', 'phone_change_token', 'reauthentication_token')
+        LOOP
+            EXECUTE format('UPDATE auth.users SET %I = '''' WHERE email LIKE ''%%@e2e.test'' AND %I IS NULL', v_col, v_col);
+        END LOOP;
+    END;
+
+    -- Email sign-in also needs an identity row per user.
+    INSERT INTO auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    SELECT u.id::text, u.id, jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), 'email', now(), now(), now()
+      FROM auth.users u
+     WHERE u.email LIKE '%@e2e.test'
+    ON CONFLICT DO NOTHING;
+
     INSERT INTO public.profiles (id, email, full_name, phone, is_phone_verified, role, roles, status)
     VALUES
         (v_cust1,  'cust1@e2e.test',  'E2E Cust 1',  '+255712900001', TRUE, 'CUSTOMER',         ARRAY['CUSTOMER'::public.user_role_enum],         'ACTIVE'),
