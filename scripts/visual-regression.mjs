@@ -226,7 +226,9 @@ try {
 } finally {
   chrome.kill();
   try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
-  try { fs.rmSync(CURRENT_DIR, { recursive: true, force: true }); } catch {}
+  if (!process.env.VISUAL_KEEP_CURRENT) {
+    try { fs.rmSync(CURRENT_DIR, { recursive: true, force: true }); } catch {}
+  }
 }
 
 console.log(`\nVisual regression (${MODE}): ${passed}/${VISUAL_SCREENS.length} passed, ${failed} failed.`);

@@ -271,14 +271,37 @@ jobs:
           npx expo export --platform web --clear --output-dir dist-production
           node scripts/ensure-static-route-aliases.cjs dist-production
 
-      - name: Run Playwright E2E flows & visual regression
+      - name: Run Playwright E2E flows
         run: |
           node scripts/serve-dist.mjs dist-production &
           SERVER_PID=$!
           sleep 2
           E2E_BASE_URL=http://127.0.0.1:4173 node tests/e2e/runE2eFlows.mjs || (kill $SERVER_PID; exit 1)
-          BASE_URL=http://127.0.0.1:4173 node scripts/visual-regression.mjs || (kill $SERVER_PID; exit 1)
           kill $SERVER_PID
+
+      # Non-blocking until the baselines are re-captured on Linux (the committed ones came from Windows,
+      # where fonts render differently). Download the "visual-linux-screens" artifact, commit its PNGs
+      # into tests/visual-baselines/, then remove continue-on-error.
+      - name: Visual regression (non-blocking until Linux baselines)
+        continue-on-error: true
+        env:
+          VISUAL_KEEP_CURRENT: '1'
+        run: |
+          node scripts/serve-dist.mjs dist-production &
+          SERVER_PID=$!
+          sleep 2
+          BASE_URL=http://127.0.0.1:4173 node scripts/visual-regression.mjs; STATUS=$?
+          kill $SERVER_PID
+          exit $STATUS
+
+      - name: Upload Linux screenshots for new baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-linux-screens
+          path: .tmp-visual-current/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Upload Playwright trace on failure
         if: failure()
