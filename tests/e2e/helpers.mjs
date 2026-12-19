@@ -21,6 +21,7 @@ export const IDS = {
   modOption: '11111111-e2e2-e2e2-8500-000000000001',
   payoutDest: '44444444-e2e0-e2e0-8500-000000000001',
   settlement: '44444444-e2e1-e2e1-8500-000000000001',
+  deliveryQuote: '55555555-e2e0-e2e0-8500-000000000001',
 };
 
 export function mintAal2Token(userId, email) {

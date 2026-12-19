@@ -17,16 +17,20 @@ export async function runFlowE(browser) {
     // 2. Customer 2 applies referral code (gets voucher)
     const appRes = await rpcCall('apply_referral_code_secure', { p_code: refCode }, cust2Auth.access_token);
     assert.equal(appRes.ok, true, `apply_referral_code_secure failed: ${appRes.raw}`);
+    const voucherCode = appRes.data?.voucher_code;
+    assert.ok(voucherCode, `Expected voucher_code from apply_referral_code_secure: ${appRes.raw}`);
 
-    // 3. Customer 2 completes a paid order
+    // 3. Customer 2 completes a paid order using the referral voucher
     const items = [{ menu_item_id: IDS.item1, quantity: 1 }];
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
       p_fulfillment_type: 'Takeaway',
       p_payment_method: 'M_PESA',
+      p_promotion_code: voucherCode,
     }, cust2Auth.access_token);
-    assert.equal(preview.ok, true);
+    assert.equal(preview.ok, true, `Referral preview failed: ${preview.raw}`);
+    assert.ok(preview.data.discount_tzs >= 2000, `Expected referral discount >= 2000, got ${preview.data.discount_tzs}`);
 
     const created = await rpcCall('create_order_secure', {
       p_branch_id: IDS.branch,
@@ -38,6 +42,7 @@ export async function runFlowE(browser) {
       p_delivery_zone_id: null,
       p_idempotency_key: `e2e_flow_e_${Date.now()}`,
       p_payment_method: 'M_PESA',
+      p_promotion_code: voucherCode,
       p_expected_total_tzs: preview.data.total_tzs,
     }, cust2Auth.access_token);
     assert.equal(created.ok, true);
@@ -45,7 +50,11 @@ export async function runFlowE(browser) {
     await captureSandboxPayment(created.data.order_id, IDS.cust2, preview.data.total_tzs);
 
     for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED']) {
-      await rpcCall('transition_restaurant_order', { p_order_id: created.data.order_id, p_next_status: s }, ownerAuth.access_token);
+      if (s === 'READY') {
+        await restPatch(`orders?id=eq.${created.data.order_id}`, { accepted_at: new Date(Date.now() - 5 * 60 * 1000).toISOString() });
+      }
+      const tr = await rpcCall('transition_restaurant_order', { p_order_id: created.data.order_id, p_next_status: s }, ownerAuth.access_token);
+      assert.equal(tr.ok, true, `Transition ${s} failed: ${tr.raw}`);
     }
 
     // Backdate completed_at > 48h so referral reward becomes eligible

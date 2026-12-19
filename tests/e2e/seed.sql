@@ -35,9 +35,9 @@ BEGIN
         roles = EXCLUDED.roles,
         status = 'ACTIVE';
 
-    INSERT INTO public.restaurants (id, owner_id, name, slug, cuisine, neighborhood, address, region_city, is_open, is_published, is_active, is_verified, verification_status, cash_approved_by_admin)
-    VALUES (v_rest, v_owner, 'E2E Kitchen', 'e2e-kitchen', 'Tanzanian', 'Mikocheni', 'Plot 85', 'Dar es Salaam', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', TRUE)
-    ON CONFLICT (id) DO UPDATE SET is_open = TRUE, is_published = TRUE, cash_approved_by_admin = TRUE;
+    INSERT INTO public.restaurants (id, owner_id, name, slug, cuisine, neighborhood, address, region_city, is_open, is_published, is_active, is_verified, verification_status, cash_approved_by_admin, launched_at)
+    VALUES (v_rest, v_owner, 'E2E Kitchen', 'e2e-kitchen', 'Tanzanian', 'Mikocheni', 'Plot 85', 'Dar es Salaam', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', TRUE, now() - INTERVAL '60 days')
+    ON CONFLICT (id) DO UPDATE SET is_open = TRUE, is_published = TRUE, cash_approved_by_admin = TRUE, launched_at = now() - INTERVAL '60 days';
 
     INSERT INTO public.restaurant_branches (
         id, restaurant_id, name, address, ward, district, phone, latitude, longitude,
@@ -98,9 +98,14 @@ BEGIN
         payout_mode, selcom_payout_contract_verified, payouts_paused_for_reconciliation
     ) VALUES (TRUE, 'V2', 5000, 'MANUAL', FALSE, FALSE)
     ON CONFLICT (id) DO UPDATE SET
+        settlement_engine = 'V2',
         min_payout_amount_tzs = 5000,
         payout_mode = 'MANUAL',
         payouts_paused_for_reconciliation = FALSE;
+
+    UPDATE public.platform_operational_settings
+    SET cash_enabled = TRUE, cash_service_fee_enabled = TRUE, cash_max_order_tzs = 50000, cash_max_owed_tzs = 100000
+    WHERE id = TRUE;
 
     INSERT INTO public.merchant_settlements (
         id, restaurant_id, period_start, period_end,
@@ -111,4 +116,15 @@ BEGIN
         50000, 5000, 0, 0, 0,
         45000, 'APPROVED', 'SET-E2E-001', v_admin2, now() - INTERVAL '2 hours'
     ) ON CONFLICT (id) DO UPDATE SET status = 'APPROVED', net_payable_tzs = 45000;
+
+    INSERT INTO public.delivery_quotes (
+        id, user_id, branch_id,
+        pickup_latitude, pickup_longitude,
+        destination_latitude, destination_longitude,
+        distance_meters, duration_seconds, delivery_fee_tzs, expires_at
+    ) VALUES (
+        '55555555-e2e0-e2e0-8500-000000000001', v_cust1, v_branch,
+        -6.7790, 39.2250, -6.7790, 39.2250,
+        1000, 600, 2000, now() + INTERVAL '30 days'
+    ) ON CONFLICT (id) DO UPDATE SET expires_at = now() + INTERVAL '30 days';
 END $$;

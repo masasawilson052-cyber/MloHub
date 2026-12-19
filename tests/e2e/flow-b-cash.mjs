@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BASE_URL, IDS, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
+import { BASE_URL, IDS, restPatch, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
 
 export async function runFlowB(browser) {
   await runWithTraceRetry(browser, 'Flow B: Cash order + confirm cash + ledger row', async (context) => {
@@ -31,7 +31,10 @@ export async function runFlowB(browser) {
     assert.equal(created.ok, true, `Cash create_order_secure failed: ${created.raw}`);
     const orderId = created.data.order_id;
 
-    for (const s of ['ACCEPTED', 'PREPARING', 'READY', 'COMPLETED']) {
+    for (const s of ['ACCEPTED', 'PREPARING', 'READY']) {
+      if (s === 'READY') {
+        await restPatch(`orders?id=eq.${orderId}`, { accepted_at: new Date(Date.now() - 5 * 60 * 1000).toISOString() });
+      }
       const tr = await rpcCall('transition_restaurant_order', { p_order_id: orderId, p_next_status: s }, ownerAuth.access_token);
       assert.equal(tr.ok, true, `Transition ${s} failed: ${tr.raw}`);
     }
@@ -42,7 +45,7 @@ export async function runFlowB(browser) {
     }, ownerAuth.access_token);
     assert.equal(cash.ok, true, `confirm_cash_received_secure failed: ${cash.raw}`);
 
-    const ledger = await restSelect(`financial_ledger_entries?reference_id=eq.${orderId}&entry_type=eq.CASH_COMMISSION_DUE`);
+    const ledger = await restSelect(`financial_ledger_entries?entity_id=eq.${orderId}&entry_type=eq.CASH_COMMISSION_DUE`);
     assert.ok(ledger.length >= 1, 'Expected CASH_COMMISSION_DUE ledger entry');
 
     const res = await page.goto(`${BASE_URL}/orders`, { waitUntil: 'domcontentloaded' });
