@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { BASE_URL, IDS, captureSandboxPayment, restPatch, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
+import { BASE_URL, IDS, captureSandboxPayment, freshDeliveryQuote, restPatch, restSelect, rpcCall, runWithTraceRetry, signInToken } from './helpers.mjs';
 
 export async function runFlowA(browser) {
   await runWithTraceRetry(browser, 'Flow A: 2 dishes + modifier + Spend X save Y + mobile money + kitchen -> COMPLETED + SW 360px', async (context) => {
     const custAuth = await signInToken('cust1@e2e.test');
     const ownerAuth = await signInToken('owner@e2e.test');
     const page = await context.newPage();
+    const deliveryQuoteId = await freshDeliveryQuote(IDS.cust1);
 
     // 1. Open customer restaurant menu page in Playwright
     const menuRes = await page.goto(`${BASE_URL}/restaurant/${IDS.rest}`, { waitUntil: 'domcontentloaded' });
@@ -20,7 +21,7 @@ export async function runFlowA(browser) {
       p_branch_id: IDS.branch,
       p_items: items,
       p_fulfillment_type: 'Delivery',
-      p_delivery_quote_id: IDS.deliveryQuote,
+      p_delivery_quote_id: deliveryQuoteId,
       p_payment_method: 'M_PESA',
       p_promotion_code: 'E2E2000',
     }, custAuth.access_token);
@@ -35,7 +36,7 @@ export async function runFlowA(browser) {
       p_fulfillment_type: 'Delivery',
       p_delivery_address: 'Mikocheni B, Plot 85',
       p_special_instructions: null,
-      p_delivery_quote_id: IDS.deliveryQuote,
+      p_delivery_quote_id: deliveryQuoteId,
       p_delivery_zone_id: null,
       p_idempotency_key: idemKey,
       p_payment_method: 'M_PESA',

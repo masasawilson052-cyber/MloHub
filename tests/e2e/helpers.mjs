@@ -116,6 +116,7 @@ export async function captureSandboxPayment(orderId, userId, amountTzs) {
       payment_type: 'ORDER_FULL',
       phone_number: '+255712900001',
       merchant_reference: merchRef,
+      provider: 'SANDBOX',
       status: 'PENDING',
     }),
   });
@@ -123,13 +124,31 @@ export async function captureSandboxPayment(orderId, userId, amountTzs) {
   const hook = await rpcCall('confirm_payment_webhook_rpc', {
     p_merchant_reference: merchRef,
     p_gateway_reference: `GW-${payId}`,
-    p_provider: 'MPESA',
+    // The webhook only accepts clickpesa/selcom/sandbox and must match payments.provider (same as staging).
+    p_provider: 'sandbox',
     p_collected_amount: amountTzs,
     p_event_id: `evt_${payId}`,
     p_raw_payload: { sandbox: true },
   });
   if (!hook.ok) throw new Error(`confirm_payment_webhook_rpc failed: ${hook.raw}`);
   return hook;
+}
+
+/** A new delivery quote per attempt: create_order_secure consumes a quote, so a retry cannot reuse it. */
+export async function freshDeliveryQuote(userId) {
+  const id = crypto.randomUUID();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/delivery_quotes`, {
+    method: 'POST',
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id, user_id: userId, branch_id: IDS.branch,
+      pickup_latitude: -6.779, pickup_longitude: 39.225, destination_latitude: -6.779, destination_longitude: 39.225,
+      distance_meters: 1000, duration_seconds: 600, delivery_fee_tzs: 2000,
+      expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+    }),
+  });
+  if (!res.ok) throw new Error(`Insert delivery quote failed: ${res.status} ${await res.text()}`);
+  return id;
 }
 
 export async function runWithTraceRetry(browser, name, fn) {
