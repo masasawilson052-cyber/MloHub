@@ -49,3 +49,6 @@ docs/demo-accounts.local.md
 *.local.md
 
 .lighthouseci/
+
+.tmp-visual-chrome/
+.tmp-visual-current/

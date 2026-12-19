@@ -1,9 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SettlementsRepository } from '../../../repositories/settlements.repository';
 import { PayoutsRepository } from '../../../repositories/payouts.repository';
 import { AdminFinanceRepository } from '../../../repositories/adminFinance.repository';
 import type { MerchantSettlement, MerchantSettlementItem, MerchantPayout, MerchantPayoutDestination } from '../../../types/domain';
 import type { AdminFinanceSummary } from '../../../types/admin';
+
+export function createReleaseKeySession() {
+  let currentKey: string | null = null;
+  return {
+    open(settlementId: string) {
+      currentKey = `payout_${settlementId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      return currentKey;
+    },
+    getOrCreate(settlementId: string) {
+      if (!currentKey) {
+        currentKey = `payout_${settlementId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+      return currentKey;
+    },
+    clear() {
+      currentKey = null;
+    },
+  };
+}
 
 export interface PayoutLimitsState {
   maxSinglePayoutTzs: number;
@@ -27,6 +46,7 @@ export function useSettlementsPayouts(activeTab: 'SETTLEMENTS' | 'PAYOUTS', stat
   const [holdTarget, setHoldTarget] = useState<MerchantSettlement | null>(null);
   const [releaseTarget, setReleaseTarget] = useState<{ settlement: MerchantSettlement; destinations: MerchantPayoutDestination[] } | null>(null);
   const [retryTarget, setRetryTarget] = useState<MerchantPayout | null>(null);
+  const releaseKeySessionRef = useRef(createReleaseKeySession());
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -140,6 +160,7 @@ export function useSettlementsPayouts(activeTab: 'SETTLEMENTS' | 'PAYOUTS', stat
 
   const openReleaseModal = async (settlement: MerchantSettlement) => {
     setError(null);
+    releaseKeySessionRef.current.open(settlement.id);
     try {
       const dests = await PayoutsRepository.listDestinations(settlement.restaurantId);
       setReleaseTarget({ settlement, destinations: dests });
@@ -156,9 +177,10 @@ export function useSettlementsPayouts(activeTab: 'SETTLEMENTS' | 'PAYOUTS', stat
       const res = await PayoutsRepository.executePayout({
         settlementId,
         destinationId,
-        idempotencyKey: `payout_${settlementId}_${Date.now()}`,
+        idempotencyKey: releaseKeySessionRef.current.getOrCreate(settlementId),
       });
       if (!res.success) throw new Error(res.error || 'Payout release refused.');
+      releaseKeySessionRef.current.clear();
       setReleaseTarget(null);
       setFeedback('Payout released and queued for provider disbursement.');
       await loadData();

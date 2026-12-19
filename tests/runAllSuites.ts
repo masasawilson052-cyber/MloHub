@@ -105,6 +105,7 @@ import { runP35MenuStockHoursSuite } from './p35MenuStockHours.test';
 import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
 import { runP84PerfAndI18nTests } from './p84PerfAndI18n.test';
+import { runP86SloAndPayoutRetryTests } from './p86SloAndPayoutRetry.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1077,6 +1078,11 @@ async function runMasterTestSuite() {
   const p84Res = await runP84PerfAndI18nTests();
   passed += p84Res.passed;
   failed += p84Res.failed;
+
+  // Prompt P8-6: SLOs, Health Endpoint & Payout Retry Key
+  const p86Res = runP86SloAndPayoutRetryTests();
+  passed += p86Res.passed;
+  failed += p86Res.failed;
 
   const demoPassed =
     demoInlinePassed +
