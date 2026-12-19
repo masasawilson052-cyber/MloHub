@@ -165,7 +165,7 @@ jobs:
         run: |
           node scripts/ensure-static-route-aliases.cjs dist-staging
           node scripts/check-bundle-modules.mjs dist-staging
-          node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text rrebkpeumvqffuwtqvje
+          node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text "$(tr -d '[:space:]' < scripts/guards/production-ref.txt)"
 
       - name: Upload web source maps to Sentry (when SENTRY_AUTH_TOKEN is set)
         env:
