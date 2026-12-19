@@ -38,6 +38,7 @@ export async function runFlowC(browser) {
       p_order_id: orderId,
       p_next_status: 'CANCELLED',
       p_cancellation_reason: 'Out of stock',
+      p_cancellation_reason_code: 'ITEM_SOLD_OUT',
     }, ownerAuth.access_token);
     assert.equal(declined.ok, true, `Restaurant decline failed: ${declined.raw}`);
 

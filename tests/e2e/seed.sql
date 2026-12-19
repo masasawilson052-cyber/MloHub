@@ -114,11 +114,15 @@ BEGIN
     SET eligible_for_payout_at = now() - INTERVAL '3 days'
     WHERE id = '44444444-e2e0-e2e0-8500-000000000001';
 
+    -- promotion_daily_cap_tzs: referral vouchers are 100% MloHub-funded; with the default cap of 0 they never apply.
     INSERT INTO public.platform_financial_settings (
         id, settlement_engine, min_payout_amount_tzs,
-        payout_mode, selcom_payout_contract_verified, payouts_paused_for_reconciliation
-    ) VALUES (TRUE, 'V2', 5000, 'MANUAL', FALSE, FALSE)
+        payout_mode, selcom_payout_contract_verified, payouts_paused_for_reconciliation,
+        promotion_daily_cap_tzs, platform_promotions_paused
+    ) VALUES (TRUE, 'V2', 5000, 'MANUAL', FALSE, FALSE, 50000, FALSE)
     ON CONFLICT (id) DO UPDATE SET
+        promotion_daily_cap_tzs = 50000,
+        platform_promotions_paused = FALSE,
         settlement_engine = 'V2',
         min_payout_amount_tzs = 5000,
         payout_mode = 'MANUAL',
