@@ -20,3 +20,9 @@ Alerts route to the on-call engineering email (`alerts@mlohub.co.tz` / Sentry pr
 1. **New Production Issue → Email:** Trigger when a new issue is first seen in `environment:production` → send email immediately.
 2. **Crash-Free Sessions < 99.8% (1 hour):** Trigger on `mlohub-app` (`environment:production`) when crash-free session rate drops below `99.8%` over a `1h` window → send email.
 3. **Payment Functions Error Rate > 2% (15 minutes):** Trigger on `mlohub-edge` (`environment:production`, `fn` in `create-payment`, `payment-webhook`, `get-payment-status`, `process-merchant-payout`, `reconcile-payments`, `request-refund`) when 5xx / error rate exceeds `2%` over `15m` → send email.
+
+## External Uptime Monitor URLs
+Configure an external uptime monitor (1-minute interval, 2+ regions) against these three endpoints:
+1. **Web Home:** `https://mlohub.co.tz/` (staging: `https://mlohub--staging.expo.app/`) — expect `HTTP 200`
+2. **Database & RPC Clock (`get_server_time`):** `https://<project-ref>.supabase.co/rest/v1/rpc/get_server_time` (`POST` with `apikey` header) — expect `HTTP 200`
+3. **Payment Webhook Health:** `https://<project-ref>.supabase.co/functions/v1/payment-webhook/health` (`GET`, no auth/secrets/DB writes) — expect `HTTP 200` `{"ok":true}`

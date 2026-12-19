@@ -21,6 +21,15 @@ Deno.serve(withObserve('payment-webhook', async (req: Request) => {
     return new Response(null, { status: 204 });
   }
 
+  const url = new URL(req.url);
+  if (req.method === 'GET' && url.pathname.endsWith('/health')) {
+    return response(200, {
+      ok: true,
+      service: 'payment-webhook',
+      ts: new Date().toISOString(),
+    });
+  }
+
   if (req.method !== 'POST') {
     return response(405, {
       success: false,

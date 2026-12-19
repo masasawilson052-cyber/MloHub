@@ -53,3 +53,36 @@ When a personal data breach is confirmed:
    - Measures taken or proposed to address the breach and mitigate adverse effects.
 2. **Notify affected users** (customers / restaurant owners) in plain **Swahili and English** if the breach poses high risk to them (e.g., exposed ID/licence documents or phone/address combinations), advising concrete protective steps (e.g., ignore unsolicited mobile-money PIN prompts).
 3. **Post-incident review (within 7 days)**: Add a regression test to `scripts/test-rls-matrix.ts` or `scripts/test-secrets-scan.ts` so the same failure mode can never recur.
+
+---
+
+## 5. Service Is Down or Slow (Availability & Latency Outage Runbook)
+
+### On-Call Rotation & Escalation
+- **Primary On-Call:** Engineering Lead / Operations On-Call (`alerts@mlohub.co.tz`, Admin `ops.view` push alerts via `ADMIN_SLO_BURN`).
+- **Secondary Escalation (if unacknowledged > 10 min):** Founder / Incident Commander.
+
+### First 15 Minutes Checklist
+1. **Triage (Minutes 0–3):** Open **Admin → System Health** (check SLO targets for `1h` / `24h`, cron heartbeats, outbox backlog, and `payment-webhook/health`). Check Supabase Status and Sentry (`mlohub-app`, `mlohub-edge`).
+2. **Stop the bleeding (Minutes 3–8):**
+   - **If caused by a new feature flag:** Open **Admin → Feature Flags** (or run SQL `UPDATE public.feature_flags SET enabled = FALSE WHERE key = '<flag_key>';`) to disable the flag immediately.
+   - **If caused by a bad web release:** Trigger the GitHub Actions **`rollback-web`** workflow with `alias: production` (or `staging`) and the previous known-good `deployment_id`, or run locally:
+     ```bash
+     npx eas-cli deploy:alias --id <previous_deployment_id> --prod --non-interactive
+     ```
+   - **If payments or checkout are failing:** Toggle `ORDERS_PAUSED` or disable the affected payment method in **Admin → Platform Switches** (AAL2 required).
+3. **Communicate (Minutes 8–15):** Post the bilingual status message below if the outage affects customers or restaurants for > 5 minutes.
+
+### Status Messages (Customers & Restaurants)
+
+**Customers — English:**
+> We are experiencing temporary delays with ordering and payments on MloHub. Our team is actively working to restore normal service. Any pending mobile-money payments will be automatically confirmed or refunded. Thank you for your patience.
+
+**Customers — Swahili:**
+> Tunapata hitilafu ya muda mfupi kwenye kuweka oda na malipo katika MloHub. Timu yetu inashughulikia tatizo hili haraka iwezekanavyo. Malipo yoyote yanayosubiri yatathibitishwa au kurejeshwa kiotomatiki. Asante kwa uvumilivu wako.
+
+**Restaurants — English:**
+> MloHub is currently experiencing service slowness. Please continue preparing confirmed orders normally. New incoming orders may be delayed or temporarily paused until stability is restored.
+
+**Restaurants — Swahili:**
+> MloHub inakumbana na mwendo wa polepole wa huduma kwa sasa. Tafadhali endelea kuandaa oda zilizokwisha thibitishwa kama kawaida. Oda mpya zinaweza kuchelewa au kusitishwa kwa muda hadi huduma itakapotengamaa.

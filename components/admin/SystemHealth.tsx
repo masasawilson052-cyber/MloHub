@@ -20,6 +20,7 @@ import {
 import { CronHealthSection } from './health/CronHealthSection';
 import { OutboxPaymentsHealthCard } from './health/OutboxPaymentsHealthCard';
 import { ClientErrorsHealthCard } from './health/ClientErrorsHealthCard';
+import { SloHealthCard } from './health/SloHealthCard';
 import { formatBuildStampLine, getBuildInfo } from '../../lib/buildInfo';
 import { translate } from '../../i18n/translate';
 import { useAuth } from '../../context/AuthContext';
@@ -162,6 +163,7 @@ export const SystemHealth: React.FC<SystemHealthProps> = () => {
                 total24h={report.telemetry.clientErrors24hTotal}
                 topErrors={report.telemetry.topClientErrors24h}
               />
+              <SloHealthCard language={language === 'sw' ? 'sw' : 'en'} />
             </>
           )}
 
