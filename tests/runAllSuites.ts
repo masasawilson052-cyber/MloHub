@@ -45,6 +45,7 @@ import { runP104SecurityTests } from './p104Security.test';
 import { runP105WebSeoTests } from './p105WebSeo.test';
 import { runP106ValueOfficeTests } from './p106ValueOffice.test';
 import { runP107MerchantGrowthTests } from './p107MerchantGrowth.test';
+import { runP108LaunchOpsTests } from './p108LaunchOps.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1167,6 +1168,11 @@ async function runMasterTestSuite() {
   const p107Res = await runP107MerchantGrowthTests();
   passed += p107Res.passed;
   failed += p107Res.failed;
+
+  // Prompt P10-8: Launch Ops (/status, 15 Support Macros, Launch Zones, Metrics, Playbook)
+  const p108Res = await runP108LaunchOpsTests();
+  passed += p108Res.passed;
+  failed += p108Res.failed;
 
   const demoPassed =
     demoInlinePassed +

@@ -66,10 +66,14 @@ const chrome = spawn(chromePath, [
   'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 chrome.stderr.on('data', (d) => { chromeStderr = (chromeStderr + d.toString()).slice(-4000); });
+let chromeExit = null;
+chrome.on('exit', (code, signal) => { chromeExit = `exit code ${code}, signal ${signal}`; });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function getWs() {
-  for (let i = 0; i < 80; i++) {
+  // A busy CI runner (right after the E2E flows) can take well over 20 s to bring Chrome up.
+  for (let i = 0; i < 240; i++) {
+    if (chromeExit) break;
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
@@ -77,7 +81,7 @@ async function getWs() {
     } catch {}
     await sleep(250);
   }
-  throw new Error(`CDP did not start (chrome: ${chromePath}). Chrome stderr:\n${chromeStderr || '(empty)'}`);
+  throw new Error(`CDP did not start within 60 s (chrome: ${chromePath}${chromeExit ? `, ${chromeExit}` : ''}). Chrome stderr:\n${chromeStderr || '(empty)'}`);
 }
 
 class CDP {

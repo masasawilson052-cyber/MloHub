@@ -193,6 +193,17 @@ export const DISCOVERY_EN = {
   valueMealsSubtitle: 'Fixed set meals under {cap}',
   valueMealBadge: 'Value Meal',
   valueMealCapExceeded: 'Value meal price cannot exceed {cap}',
+
+  // P10-8 Launch Ops (/status & Launch Zones)
+  statusPageTitle: 'MloHub System Status',
+  statusPageSubtitle: 'Live platform health and service announcements',
+  statusIncidentsTitle: 'Active Incidents',
+  statusNoIncidents: 'All systems are operating normally.',
+  statusServicesTitle: 'Background Services',
+  launchZoneComingSoonTitle: 'Coming soon to your area',
+  launchZoneComingSoonBody: 'We are not live in this area yet. Leave your contact and we will notify you when we open.',
+  launchZoneNotifyMeBtn: 'Notify me when open',
+  launchZoneBlockedError: 'This area is not open for orders yet.',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;
