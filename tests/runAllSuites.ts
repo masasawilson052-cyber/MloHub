@@ -114,6 +114,7 @@ import { runP94SelfDeliveryTests } from './p94SelfDelivery.test';
 import { runP95KitchenAlertsTests } from './p95KitchenAlerts.test';
 import { runP96PlayPackageTests } from './p96PlayPackage.test';
 import { runP97PilotAndMaestroTests } from './p97PilotAndMaestro.test';
+import { runP101VerifyProductionTests } from './p101VerifyProduction.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1126,6 +1127,11 @@ async function runMasterTestSuite() {
   const p97Res = await runP97PilotAndMaestroTests();
   passed += p97Res.passed;
   failed += p97Res.failed;
+
+  // Prompt P10-1: Production Verification & Bundle Scan
+  const p101Res = await runP101VerifyProductionTests();
+  passed += p101Res.passed;
+  failed += p101Res.failed;
 
   // Prompt P10-2: Live Money — VfdApiProvider, Daily Reconciliation, Payout Safety & Webhook Allowlist
   const p102Res = await runP102LiveMoneyTests();
