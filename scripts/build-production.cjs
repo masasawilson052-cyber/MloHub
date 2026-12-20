@@ -106,6 +106,14 @@ if (run.status === 0) {
       process.exit(modCheck.status ?? 1);
     }
 
+    const prodScan = cp.spawnSync(process.execPath, [path.join(root, 'scripts/check-production-bundle.mjs'), 'dist-production'], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    if (prodScan.status !== 0) {
+      process.exit(prodScan.status ?? 1);
+    }
+
     // Remove .js.map files before mirroring/deploying so source maps are not served publicly
     for (const mapFile of mapFiles) {
       fs.unlinkSync(path.join(jsDir, mapFile));
