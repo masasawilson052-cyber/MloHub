@@ -9,6 +9,7 @@ import {
   RestaurantLaunchReadiness,
 } from '../../types/domain';
 import { runtimeConfig } from '../../lib/runtimeConfig';
+import { applyPendingOtaIfSafe, setKitchenOpenOrderCount } from '../../lib/otaUpdates';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import {
   RestaurantRepository,
@@ -133,6 +134,11 @@ export function usePortalData(initialRestaurant: RestaurantEntity, language: str
         setBranches(ws.branches);
         setTabCounts(ws.counts);
         setDomainOrders(ws.activeOrders);
+        const openCount = (ws.counts?.pendingOrders || 0) + (ws.counts?.kitchenOrders || 0);
+        setKitchenOpenOrderCount(openCount);
+        if (openCount === 0) {
+          void applyPendingOtaIfSafe();
+        }
         setDailyPerformance(ws.todaySummary);
         setRatingSummary(ws.ratingSummary);
         setVerificationSummary(ws.verificationSummary);

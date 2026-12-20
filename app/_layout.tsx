@@ -36,6 +36,8 @@ import { ClientErrorLogger } from '../services/clientErrorLogger';
 import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
 import { initWebVitals } from '../lib/webVitals';
 import { refreshFeatureFlags } from '../lib/featureFlags';
+import { checkAndDownloadOtaUpdate } from '../lib/otaUpdates';
+import { AppVersionGateHost } from '../components/common/AppVersionGateHost';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
 import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
@@ -70,6 +72,7 @@ function RootNavigationLayout() {
     const stopAnalytics = initAnalyticsLifecycle();
     initWebVitals();
     void refreshFeatureFlags();
+    void checkAndDownloadOtaUpdate();
     analytics.track('app_open');
     void hydrateSwahiliTimePreference();
     void PushNotificationService.setupNotificationChannels();
@@ -244,6 +247,7 @@ function RootNavigationLayout() {
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ConnectionNotice />
+      <AppVersionGateHost />
       <Stack
         screenOptions={{
           headerShown: false,

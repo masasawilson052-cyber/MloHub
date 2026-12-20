@@ -15,6 +15,7 @@ export interface QueuedAnalyticsEvent {
   device_hash: string;
   app_variant: string;
   app_version: string;
+  update_id?: string | null;
   platform: string;
   route?: string;
   lang: string;
@@ -40,6 +41,7 @@ export interface AnalyticsTrackerDeps {
     deviceHash: string;
     appVariant: string;
     appVersion: string;
+    updateId?: string | null;
     platform: string;
     route?: string;
     lang: string;
@@ -182,6 +184,7 @@ export function createAnalyticsTracker(deps: AnalyticsTrackerDeps) {
       device_hash: ctx.deviceHash,
       app_variant: ctx.appVariant,
       app_version: ctx.appVersion,
+      update_id: ctx.updateId ?? null,
       platform: ctx.platform,
       route: ctx.route,
       lang: ctx.lang,
