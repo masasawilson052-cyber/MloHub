@@ -11,6 +11,9 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="theme-color" content={Colors.primary} />
         <meta name="description" content="MloHub — Agiza chakula halisi karibu nawe Dar es Salaam." />
+        {process.env.EXPO_PUBLIC_APP_ENV === 'staging' ? (
+          <meta name="robots" content="noindex, nofollow" />
+        ) : null}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="MloHub" />
@@ -21,7 +24,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link
           rel="preload"
           as="style"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&display=swap"
         />
         <link
           rel="stylesheet"

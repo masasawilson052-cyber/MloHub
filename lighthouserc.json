@@ -35,19 +35,19 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 12414
+                "maxNumericValue": 2500
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 2285
+                "maxNumericValue": 300
               }
             ],
             "cumulative-layout-shift": [
               "error",
               {
-                "maxNumericValue": 0.15
+                "maxNumericValue": 0.1
               }
             ]
           }
@@ -58,19 +58,19 @@
             "largest-contentful-paint": [
               "error",
               {
-                "maxNumericValue": 10502
+                "maxNumericValue": 2500
               }
             ],
             "total-blocking-time": [
               "error",
               {
-                "maxNumericValue": 1693
+                "maxNumericValue": 300
               }
             ],
             "cumulative-layout-shift": [
               "error",
               {
-                "maxNumericValue": 0.15
+                "maxNumericValue": 0.1
               }
             ]
           }

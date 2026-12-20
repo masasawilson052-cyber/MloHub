@@ -114,6 +114,14 @@ if (run.status === 0) {
       process.exit(prodScan.status ?? 1);
     }
 
+    const sitemapRun = cp.spawnSync(process.execPath, [path.join(root, 'scripts/build-sitemap.mjs'), 'dist-production'], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    if (sitemapRun.status !== 0) {
+      process.exit(sitemapRun.status ?? 1);
+    }
+
     // Remove .js.map files before mirroring/deploying so source maps are not served publicly
     for (const mapFile of mapFiles) {
       fs.unlinkSync(path.join(jsDir, mapFile));
