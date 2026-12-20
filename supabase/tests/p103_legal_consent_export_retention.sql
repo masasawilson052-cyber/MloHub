@@ -192,6 +192,10 @@ BEGIN
         'Old Guest Address 123', 'Call at gate', clock_timestamp() - INTERVAL '3 years'
     ) ON CONFLICT (id) DO NOTHING;
 
+    -- The retention job is service-only; clear the user claims left from the RLS checks above.
+    PERFORM set_config('request.jwt.claim.sub', '', TRUE);
+    PERFORM set_config('request.jwt.claim.role', 'service_role', TRUE);
+    PERFORM set_config('request.jwt.claims', json_build_object('role', 'service_role')::TEXT, TRUE);
     v_ret := public.run_p10_3_pdpc_retention_job();
 
     INSERT INTO _p103_results VALUES (

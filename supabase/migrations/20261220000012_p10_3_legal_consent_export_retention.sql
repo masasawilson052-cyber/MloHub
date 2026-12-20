@@ -51,12 +51,12 @@ CREATE POLICY "Users read own legal_acceptances"
 -- Seed initial published versions (en + sw)
 INSERT INTO public.legal_documents (kind, version, language, body_hash, published_at)
 VALUES
-    ('CUSTOMER_TERMS',     '2026-12-v1', 'en', encode(digest('CUSTOMER_TERMS:2026-12-v1:en', 'sha256'), 'hex'), clock_timestamp()),
-    ('CUSTOMER_TERMS',     '2026-12-v1', 'sw', encode(digest('CUSTOMER_TERMS:2026-12-v1:sw', 'sha256'), 'hex'), clock_timestamp()),
-    ('PRIVACY_POLICY',     '2026-12-v1', 'en', encode(digest('PRIVACY_POLICY:2026-12-v1:en', 'sha256'), 'hex'), clock_timestamp()),
-    ('PRIVACY_POLICY',     '2026-12-v1', 'sw', encode(digest('PRIVACY_POLICY:2026-12-v1:sw', 'sha256'), 'hex'), clock_timestamp()),
-    ('MERCHANT_AGREEMENT', '2026-12-v1', 'en', encode(digest('MERCHANT_AGREEMENT:2026-12-v1:en:8pct-delivery-5pct-takeaway', 'sha256'), 'hex'), clock_timestamp()),
-    ('MERCHANT_AGREEMENT', '2026-12-v1', 'sw', encode(digest('MERCHANT_AGREEMENT:2026-12-v1:sw:8pct-delivery-5pct-takeaway', 'sha256'), 'hex'), clock_timestamp())
+    ('CUSTOMER_TERMS',     '2026-12-v1', 'en', encode(extensions.digest('CUSTOMER_TERMS:2026-12-v1:en', 'sha256'), 'hex'), clock_timestamp()),
+    ('CUSTOMER_TERMS',     '2026-12-v1', 'sw', encode(extensions.digest('CUSTOMER_TERMS:2026-12-v1:sw', 'sha256'), 'hex'), clock_timestamp()),
+    ('PRIVACY_POLICY',     '2026-12-v1', 'en', encode(extensions.digest('PRIVACY_POLICY:2026-12-v1:en', 'sha256'), 'hex'), clock_timestamp()),
+    ('PRIVACY_POLICY',     '2026-12-v1', 'sw', encode(extensions.digest('PRIVACY_POLICY:2026-12-v1:sw', 'sha256'), 'hex'), clock_timestamp()),
+    ('MERCHANT_AGREEMENT', '2026-12-v1', 'en', encode(extensions.digest('MERCHANT_AGREEMENT:2026-12-v1:en:8pct-delivery-5pct-takeaway', 'sha256'), 'hex'), clock_timestamp()),
+    ('MERCHANT_AGREEMENT', '2026-12-v1', 'sw', encode(extensions.digest('MERCHANT_AGREEMENT:2026-12-v1:sw:8pct-delivery-5pct-takeaway', 'sha256'), 'hex'), clock_timestamp())
 ON CONFLICT (kind, version, language) DO NOTHING;
 
 -- 2. accept_legal_document_secure & get_legal_acceptance_status_secure
@@ -499,6 +499,396 @@ GRANT EXECUTE ON FUNCTION public.export_my_data_secure() TO authenticated, servi
 DROP FUNCTION IF EXISTS public.log_client_error_secure(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
 DROP TABLE IF EXISTS public.client_error_events CASCADE;
 DROP TABLE IF EXISTS public.client_error_logs CASCADE;
+
+-- 5b. Recreate the two functions that still read the dropped table (latest definitions:
+--     20261215000007_p5_1_rpcs_ops.sql and 20261220000008_p9_7_pilot_dashboard_and_feedback.sql),
+--     changing only the client-error lines so they keep returning the same JSON shape.
+CREATE OR REPLACE FUNCTION public.get_admin_system_health_telemetry()
+RETURNS JSONB
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_actor UUID := auth.uid();
+    v_now TIMESTAMPTZ := clock_timestamp();
+    v_crons JSONB := '[]'::jsonb;
+    v_cron_rec RECORD;
+    v_pg_cron_installed BOOLEAN := FALSE;
+    v_pg_net_installed BOOLEAN := FALSE;
+    v_has_project_url BOOLEAN := FALSE;
+    v_has_worker_secret BOOLEAN := FALSE;
+    v_vault_ready BOOLEAN := FALSE;
+    v_scheduled_count INTEGER := 0;
+    v_expected_count INTEGER := 0;
+    v_is_scheduled BOOLEAN := FALSE;
+    v_last_cron_success TIMESTAMPTZ;
+    v_last_hb TIMESTAMPTZ;
+    v_last_success TIMESTAMPTZ;
+    v_last_error TEXT;
+    v_missed_runs INTEGER;
+    v_cron_status TEXT;
+    v_outbox JSONB;
+    v_outbox_http JSONB;
+    v_http_last_status INTEGER := NULL;
+    v_http_last_error TEXT := NULL;
+    v_http_failures_1h INTEGER := 0;
+    v_payments_30m JSONB;
+    v_open_incidents JSONB;
+    v_top_errors_24h JSONB;
+    v_errors_24h_total INTEGER := 0;
+    v_has_cron_red BOOLEAN := FALSE;
+BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND NOT (v_actor IS NULL AND session_user IN ('postgres', 'supabase_admin', 'service_role'))
+       AND NOT public.has_admin_permission('ops.view') THEN
+        RAISE EXCEPTION '403 Forbidden: Administrator authorization required.';
+    END IF;
+
+    SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
+           AND to_regclass('cron.job') IS NOT NULL
+    INTO v_pg_cron_installed;
+
+    SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_net')
+    INTO v_pg_net_installed;
+
+    BEGIN
+        IF to_regclass('vault.secrets') IS NOT NULL THEN
+            SELECT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'PROJECT_URL')
+            INTO v_has_project_url;
+
+            SELECT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'NOTIFICATION_WORKER_SECRET')
+            INTO v_has_worker_secret;
+        END IF;
+    EXCEPTION WHEN OTHERS THEN
+        v_has_project_url := FALSE;
+        v_has_worker_secret := FALSE;
+    END;
+
+    v_vault_ready := (v_has_project_url AND v_has_worker_secret);
+
+    FOR v_cron_rec IN
+        SELECT * FROM public.mlohub_cron_job_definitions()
+    LOOP
+        v_expected_count := v_expected_count + 1;
+        v_is_scheduled := FALSE;
+        v_last_cron_success := NULL;
+        v_last_hb := NULL;
+        v_last_error := NULL;
+
+        IF v_pg_cron_installed THEN
+            BEGIN
+                SELECT EXISTS (
+                    SELECT 1 FROM cron.job j WHERE j.jobname = v_cron_rec.job_name
+                ) INTO v_is_scheduled;
+
+                IF v_is_scheduled THEN
+                    v_scheduled_count := v_scheduled_count + 1;
+                END IF;
+
+                SELECT MAX(d.end_time)
+                INTO v_last_cron_success
+                FROM cron.job j
+                JOIN cron.job_run_details d ON d.jobid = j.jobid
+                WHERE j.jobname = v_cron_rec.job_name
+                  AND d.status = 'succeeded';
+
+                SELECT d.return_message
+                INTO v_last_error
+                FROM cron.job j
+                JOIN cron.job_run_details d ON d.jobid = j.jobid
+                WHERE j.jobname = v_cron_rec.job_name
+                  AND d.status <> 'succeeded'
+                ORDER BY d.start_time DESC
+                LIMIT 1;
+            EXCEPTION WHEN OTHERS THEN
+                v_is_scheduled := FALSE;
+                v_last_cron_success := NULL;
+            END;
+        END IF;
+
+        SELECT
+            CASE WHEN swh.status IN ('HEALTHY', 'OK') THEN swh.last_heartbeat ELSE NULL END,
+            COALESCE(v_last_error, swh.details->>'last_error')
+        INTO v_last_hb, v_last_error
+        FROM public.system_worker_heartbeats swh
+        WHERE swh.worker_name = v_cron_rec.job_name;
+
+        v_last_success := GREATEST(v_last_cron_success, v_last_hb);
+        IF v_last_success IS NULL THEN
+            v_last_success := COALESCE(v_last_cron_success, v_last_hb);
+        END IF;
+
+        IF NOT v_is_scheduled THEN
+            v_missed_runs := 0;
+            v_cron_status := 'NOT_SCHEDULED';
+            v_has_cron_red := TRUE;
+        ELSIF v_last_success IS NULL THEN
+            v_missed_runs := 2;
+            v_cron_status := 'RED';
+            v_has_cron_red := TRUE;
+        ELSE
+            v_missed_runs := GREATEST(
+                0,
+                FLOOR(EXTRACT(EPOCH FROM (v_now - v_last_success)) / 60.0 / v_cron_rec.interval_minutes)::INTEGER
+            );
+            IF v_missed_runs >= 2 THEN
+                v_cron_status := 'RED';
+                v_has_cron_red := TRUE;
+            ELSIF v_missed_runs = 1 THEN
+                v_cron_status := 'AMBER';
+            ELSE
+                v_cron_status := 'GREEN';
+            END IF;
+        END IF;
+
+        v_crons := v_crons || jsonb_build_array(
+            jsonb_build_object(
+                'job_name', v_cron_rec.job_name,
+                'label_en', v_cron_rec.label_en,
+                'label_sw', v_cron_rec.label_sw,
+                'schedule_utc', v_cron_rec.schedule_utc,
+                'eat_time_label', v_cron_rec.eat_time_label,
+                'expected_interval_minutes', v_cron_rec.interval_minutes,
+                'needs_vault', v_cron_rec.needs_vault,
+                'is_scheduled', v_is_scheduled,
+                'last_success_at', v_last_success,
+                'missed_runs', v_missed_runs,
+                'status', v_cron_status,
+                'last_error', v_last_error
+            )
+        );
+    END LOOP;
+
+    -- Inspect last pg_net outbox HTTP response when pg_net is installed
+    IF v_pg_net_installed THEN
+        BEGIN
+            IF to_regclass('net._http_response') IS NOT NULL THEN
+                SELECT r.status_code, COALESCE(r.error_msg, CASE WHEN r.status_code >= 400 THEN left(COALESCE(r.content, ''), 200) ELSE NULL END)
+                INTO v_http_last_status, v_http_last_error
+                FROM net._http_response r
+                ORDER BY r.created DESC
+                LIMIT 1;
+
+                SELECT COUNT(*)::INTEGER
+                INTO v_http_failures_1h
+                FROM net._http_response r
+                WHERE r.created >= (v_now - INTERVAL '1 hour')
+                  AND (r.status_code IS NULL OR r.status_code >= 400 OR r.error_msg IS NOT NULL);
+            END IF;
+        EXCEPTION WHEN OTHERS THEN
+            v_http_last_status := NULL;
+            v_http_last_error := NULL;
+            v_http_failures_1h := 0;
+        END;
+    END IF;
+
+    v_outbox_http := jsonb_build_object(
+        'last_status_code', v_http_last_status,
+        'last_error', v_http_last_error,
+        'failures_1h', v_http_failures_1h
+    );
+
+    SELECT jsonb_build_object(
+        'pending_count', (SELECT COUNT(*)::INTEGER FROM public.notification_event_outbox WHERE processing_status = 'PENDING'),
+        'processing_count', (SELECT COUNT(*)::INTEGER FROM public.notification_event_outbox WHERE processing_status = 'PROCESSING'),
+        'failed_last_hour', (SELECT COUNT(*)::INTEGER FROM public.notification_event_outbox WHERE processing_status IN ('FAILED', 'DEAD_LETTER') AND created_at >= (v_now - INTERVAL '1 hour')),
+        'dead_letter_count', (SELECT COUNT(*)::INTEGER FROM public.notification_event_outbox WHERE processing_status = 'DEAD_LETTER'),
+        'sms_failures_last_hour', (
+            (SELECT COUNT(*)::INTEGER FROM public.sms_logs WHERE UPPER(COALESCE(status, '')) IN ('FAILED', 'ERROR', 'UNDELIVERED') AND created_at >= (v_now - INTERVAL '1 hour'))
+            +
+            (SELECT COUNT(*)::INTEGER FROM public.notification_deliveries WHERE channel::TEXT = 'SMS' AND status::TEXT IN ('FAILED', 'PERMANENTLY_FAILED') AND created_at >= (v_now - INTERVAL '1 hour'))
+        )
+    ) INTO v_outbox;
+
+    WITH recent_payments AS (
+        SELECT
+            COALESCE(NULLIF(trim(method_code), ''), payment_method::TEXT, 'UNKNOWN') AS method_key,
+            status::TEXT AS pay_status
+        FROM public.payments
+        WHERE created_at >= (v_now - INTERVAL '30 minutes')
+    ),
+    by_method AS (
+        SELECT
+            method_key,
+            COUNT(*)::INTEGER AS total_attempts,
+            COUNT(*) FILTER (WHERE pay_status IN ('FAILED', 'CANCELLED', 'EXPIRED'))::INTEGER AS failed_count
+        FROM recent_payments
+        GROUP BY method_key
+    )
+    SELECT jsonb_build_object(
+        'total_attempts', COALESCE((SELECT COUNT(*)::INTEGER FROM recent_payments), 0),
+        'failed_count', COALESCE((SELECT COUNT(*)::INTEGER FROM recent_payments WHERE pay_status IN ('FAILED', 'CANCELLED', 'EXPIRED')), 0),
+        'error_rate_pct', CASE
+            WHEN (SELECT COUNT(*) FROM recent_payments) = 0 THEN 0
+            ELSE ROUND(((SELECT COUNT(*) FROM recent_payments WHERE pay_status IN ('FAILED', 'CANCELLED', 'EXPIRED'))::NUMERIC / (SELECT COUNT(*) FROM recent_payments)::NUMERIC) * 100.0, 1)
+        END,
+        'by_method', COALESCE(
+            (SELECT jsonb_agg(
+                jsonb_build_object(
+                    'method', bm.method_key,
+                    'total_attempts', bm.total_attempts,
+                    'failed_count', bm.failed_count,
+                    'error_rate_pct', CASE WHEN bm.total_attempts = 0 THEN 0 ELSE ROUND((bm.failed_count::NUMERIC / bm.total_attempts::NUMERIC) * 100.0, 1) END
+                ) ORDER BY bm.failed_count DESC, bm.method_key ASC
+            ) FROM by_method bm),
+            '[]'::jsonb
+        )
+    ) INTO v_payments_30m;
+
+    SELECT COALESCE(
+        jsonb_agg(
+            jsonb_build_object(
+                'id', pi.id,
+                'switch_key', pi.switch_key,
+                'scope_value', pi.scope_value,
+                'opened_by_name', pi.opened_by_name,
+                'opened_at', pi.opened_at,
+                'open_reason', pi.open_reason
+            ) ORDER BY pi.opened_at DESC
+        ),
+        '[]'::jsonb
+    )
+    INTO v_open_incidents
+    FROM public.platform_incidents pi
+    WHERE pi.status = 'OPEN';
+
+    -- P10-3: the client error table is retired (Sentry is live); keep the response shape for the admin UI.
+    v_errors_24h_total := 0;
+    v_top_errors_24h := '[]'::jsonb;
+
+    RETURN jsonb_build_object(
+        'checked_at', v_now,
+        'has_cron_red', v_has_cron_red,
+        'cron_summary', jsonb_build_object(
+            'scheduled', v_scheduled_count,
+            'expected', v_expected_count,
+            'pg_cron_installed', v_pg_cron_installed,
+            'pg_net_installed', v_pg_net_installed,
+            'vault_ready', v_vault_ready,
+            'vault', jsonb_build_object(
+                'PROJECT_URL', v_has_project_url,
+                'NOTIFICATION_WORKER_SECRET', v_has_worker_secret
+            )
+        ),
+        'outbox_http', v_outbox_http,
+        'crons', v_crons,
+        'outbox', v_outbox,
+        'payments_30m', v_payments_30m,
+        'open_incidents', v_open_incidents,
+        'client_errors_24h_total', v_errors_24h_total,
+        'top_client_errors_24h', v_top_errors_24h
+    );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_admin_pilot_dashboard_secure(p_days INTEGER DEFAULT 7)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_days                INTEGER := GREATEST(1, LEAST(COALESCE(p_days, 7), 90));
+    v_since               TIMESTAMPTZ := clock_timestamp() - (v_days || ' days')::INTERVAL;
+    v_pilot_count         INTEGER := 0;
+    v_orders_total        INTEGER := 0;
+    v_orders_per_day      NUMERIC(10,2) := 0;
+    v_accept_median_sec   INTEGER := NULL;
+    v_cancellations       JSONB := '[]'::jsonb;
+    v_handoff_total       INTEGER := 0;
+    v_handoff_verified    INTEGER := 0;
+    v_handoff_pct         NUMERIC(5,1) := 100.0;
+    v_sms_escalations     INTEGER := 0;
+    v_avg_rating          NUMERIC(3,2) := NULL;
+    v_open_cases          INTEGER := 0;
+    v_completed_orders    INTEGER := 0;
+    v_client_errors_24h   INTEGER := 0;
+BEGIN
+    IF NOT public.has_admin_permission('ops.view') THEN
+        RAISE EXCEPTION '403 Forbidden: ops.view permission required.';
+    END IF;
+
+    SELECT COUNT(*)::INTEGER INTO v_pilot_count
+    FROM public.restaurants
+    WHERE is_pilot = TRUE;
+
+    SELECT
+        COUNT(*)::INTEGER,
+        COUNT(*) FILTER (WHERE o.status = 'COMPLETED')::INTEGER,
+        ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (
+            ORDER BY EXTRACT(EPOCH FROM (o.accepted_at - o.created_at))
+        ) FILTER (WHERE o.accepted_at IS NOT NULL))::INTEGER,
+        COUNT(*) FILTER (WHERE o.status = 'COMPLETED' AND COALESCE(o.dining_option, 'Delivery') = 'Delivery')::INTEGER,
+        COUNT(*) FILTER (WHERE o.status = 'COMPLETED' AND COALESCE(o.dining_option, 'Delivery') = 'Delivery' AND o.handoff_verified = TRUE)::INTEGER
+    INTO
+        v_orders_total,
+        v_completed_orders,
+        v_accept_median_sec,
+        v_handoff_total,
+        v_handoff_verified
+    FROM public.orders o
+    JOIN public.restaurants r ON r.id = o.restaurant_id
+    WHERE r.is_pilot = TRUE
+      AND o.created_at >= v_since;
+
+    v_orders_per_day := ROUND(v_orders_total::NUMERIC / v_days, 2);
+    IF v_handoff_total > 0 THEN
+        v_handoff_pct := ROUND((v_handoff_verified::NUMERIC / v_handoff_total) * 100.0, 1);
+    END IF;
+
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('reason_code', t.reason_code, 'count', t.cnt) ORDER BY t.cnt DESC), '[]'::jsonb)
+    INTO v_cancellations
+    FROM (
+        SELECT COALESCE(o.cancellation_reason_code, 'OTHER') AS reason_code, COUNT(*)::INTEGER AS cnt
+        FROM public.orders o
+        JOIN public.restaurants r ON r.id = o.restaurant_id
+        WHERE r.is_pilot = TRUE
+          AND o.status = 'CANCELLED'
+          AND o.created_at >= v_since
+        GROUP BY 1
+    ) t;
+
+    SELECT COUNT(*)::INTEGER INTO v_sms_escalations
+    FROM public.notification_event_outbox neo
+    JOIN public.orders o ON o.id = neo.aggregate_id
+    JOIN public.restaurants r ON r.id = o.restaurant_id
+    WHERE r.is_pilot = TRUE
+      AND neo.event_type = 'ORDER_ACCEPT_ESCALATION'
+      AND neo.created_at >= v_since;
+
+    SELECT ROUND(AVG(rv.rating)::NUMERIC, 2) INTO v_avg_rating
+    FROM public.reviews rv
+    JOIN public.restaurants r ON r.id = rv.restaurant_id
+    WHERE r.is_pilot = TRUE
+      AND rv.created_at >= v_since;
+
+    SELECT COUNT(*)::INTEGER INTO v_open_cases
+    FROM public.support_cases sc
+    LEFT JOIN public.restaurants r ON r.id = sc.restaurant_id
+    WHERE sc.status NOT IN ('RESOLVED', 'CLOSED')
+      AND (COALESCE(r.is_pilot, FALSE) = TRUE OR sc.category = 'PILOT_FEEDBACK');
+
+    -- P10-3: the client error table is retired (Sentry is live).
+    v_client_errors_24h := 0;
+
+    RETURN jsonb_build_object(
+        'days', v_days,
+        'pilot_restaurants_count', v_pilot_count,
+        'orders_total', v_orders_total,
+        'completed_orders', v_completed_orders,
+        'orders_per_day', v_orders_per_day,
+        'acceptance_median_seconds', v_accept_median_sec,
+        'cancellations_by_reason', v_cancellations,
+        'handoff_verified_pct', v_handoff_pct,
+        'sms_escalations_count', v_sms_escalations,
+        'avg_rating', v_avg_rating,
+        'open_support_cases_count', v_open_cases,
+        'client_errors_24h', v_client_errors_24h
+    );
+END;
+$$;
 
 CREATE OR REPLACE FUNCTION public.run_data_retention_cleanup()
 RETURNS JSONB

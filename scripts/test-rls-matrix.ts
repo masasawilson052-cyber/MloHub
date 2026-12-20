@@ -207,7 +207,7 @@ async function main() {
   const sensitivePiiTables = [
     'profiles', 'orders', 'payments', 'customer_saved_addresses', 'restaurant_applications',
     'merchant_settlements', 'merchant_payouts', 'sms_logs', 'support_tickets', 'web_push_subscriptions',
-    'client_error_events', 'audit_logs', 'financial_ledger_entries',
+    'audit_logs', 'financial_ledger_entries',
   ];
   for (const tbl of sensitivePiiTables) {
     const r = await anon.from(tbl).select('*').limit(1);
