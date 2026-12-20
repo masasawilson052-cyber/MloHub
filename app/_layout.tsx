@@ -29,6 +29,7 @@ import { EnvironmentBanner } from '../components/common/EnvironmentBanner';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
+import { resolveVariantRouteRedirect } from '../lib/variantRouteGuard';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
 import { ClientErrorLogger } from '../services/clientErrorLogger';
@@ -164,6 +165,11 @@ function RootNavigationLayout() {
     if (!isReady || isAuthLoading || (!isThemeHydrated && !splashFallbackReady)) return;
 
     const variant = getAppPlatformVariant();
+    const variantRedirect = resolveVariantRouteRedirect(variant, segments);
+    if (variantRedirect) {
+      router.replace(variantRedirect as any);
+      return;
+    }
     const inOnboarding = segments[0] === 'onboarding';
     const inAuth = segments[0] === 'auth';
     // Recovery and activation links must survive onboarding and signed-in redirects.

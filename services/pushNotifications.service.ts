@@ -9,6 +9,7 @@ import { authStorage } from '../lib/authStorage';
 import { translate, getActiveLanguage } from '../i18n/translate';
 import { sanitizeNotificationUrl } from '../utils/notificationRouting';
 import { getActiveOrderNumber, notifyActiveOrderRefresh } from '../utils/activeOrderScreen';
+import { getAppPlatformVariant } from '../lib/appVariant';
 
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
@@ -117,6 +118,7 @@ export const PushNotificationService = {
       p_app_version: appVersion,
       p_os_version: Device.osVersion || null,
       p_locale: getActiveLanguage(),
+      p_app_variant: getAppPlatformVariant(),
     });
     if (error) {
       log.warn('[Push] register_device_secure error:', error.message);

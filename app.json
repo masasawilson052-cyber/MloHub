@@ -59,7 +59,8 @@
           ]
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true

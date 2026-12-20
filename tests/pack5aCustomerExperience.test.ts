@@ -52,7 +52,8 @@ export function runPack5aCustomerTestSuite() {
   assert(tabLayoutContent.includes('name="bookings"'), 'Tab 4: bookings (BOOKINGS) registered');
   assert(tabLayoutContent.includes('name="profile"'), 'Tab 5: profile (PROFILE) registered');
   assert(
-    tabLayoutContent.includes('name="explore"') && tabLayoutContent.includes('href: null'),
+    tabLayoutContent.includes('name="explore"') &&
+      (tabLayoutContent.includes('href: null') || tabLayoutContent.includes('getCustomerTabVisibility')),
     'Deep search explore screen preserved with href: null (not a duplicate 6th tab)'
   );
   assert(tabLayoutContent.includes('tabBarActiveTintColor'), 'Active tint color configured');

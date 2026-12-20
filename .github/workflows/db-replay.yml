@@ -125,6 +125,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      - name: Check native fingerprint vs app version
+        run: node scripts/check-native-fingerprint.mjs
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -262,7 +265,7 @@ jobs:
 
       - name: Start local Supabase & seed E2E fixture
         run: |
-          supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime
+          supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime || (supabase stop --no-backup; sleep 30; supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime)
           supabase db reset --no-seed
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f tests/e2e/seed.sql
 

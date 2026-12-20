@@ -149,7 +149,7 @@ Deno.serve(withObserve('process-notification-outbox', async (req: Request) => {
     if (userIds.length > 0) {
       const [{ data: profRows }, { data: tokRows }, evalRes] = await Promise.all([
         admin.from('profiles').select('id, phone, is_phone_verified, language').in('id', userIds),
-        admin.from('push_tokens').select('id, user_id, expo_token, platform').in('user_id', userIds).is('revoked_at', null),
+        admin.from('push_tokens').select('id, user_id, expo_token, platform, app_variant').in('user_id', userIds).is('revoked_at', null),
         deliveryChecks.length > 0
           ? admin.rpc('_evaluate_outbox_deliveries', { p_checks: deliveryChecks })
           : Promise.resolve({ data: [] }),

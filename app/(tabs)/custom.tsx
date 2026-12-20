@@ -24,10 +24,13 @@ import {
   validateStep1, validateStep2, validateCustomMealForm,
 } from '../../components/custom-meal';
 import { translate } from '../../i18n/translate';
+import { useFeatureFlag } from '../../lib/featureFlags';
+import { ComingSoonFeature } from '../../components/common/ComingSoonFeature';
 
 const DRAFT_KEY = '@mlohub_custom_meal_draft_';
 
 export default function CustomMealScreen() {
+  const customMealsEnabled = useFeatureFlag('custom_meals');
   const { colors } = useTheme();
   const { language } = useLanguage();
   const { user } = useAuth();
@@ -112,6 +115,7 @@ export default function CustomMealScreen() {
     const ref = () => { loadUserRequests(); };
     const qOff = RealtimeService.subscribe(`quotes:${activeRequestId}`, ref, { table: 'restaurant_quotes', filter: `request_id=eq.${activeRequestId}` });
     const rOff = RealtimeService.subscribe(`req:${activeRequestId}`, ref, { table: 'custom_meal_requests', filter: `id=eq.${activeRequestId}` });
+
     return () => { qOff(); rOff(); };
   }, [activeRequestId, loadUserRequests]);
 
@@ -201,6 +205,10 @@ export default function CustomMealScreen() {
       setNoticeMessage(err?.message || 'Payment confirmed.');
     }
   };
+
+  if (!customMealsEnabled) {
+    return <ComingSoonFeature feature="custom_meals" />;
+  }
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.appBackground }]} edges={['top']}>
