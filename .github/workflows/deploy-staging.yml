@@ -72,8 +72,9 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          # 3.6.0 predates scoped access tokens (sbp_fc…), which it rejects as "Invalid access token format".
-          version: latest
+          # Pinned: "latest" asks the GitHub API for the newest release and fails when that API is rate-limited.
+          # 3.6.0 (2026-12-10) is the same version db-replay.yml uses.
+          version: '3.6.0'
 
       - name: Preview migrations (dry-run) then apply to staging
         env:
