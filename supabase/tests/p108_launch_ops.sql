@@ -72,7 +72,7 @@ BEGIN
             PERFORM public.create_order_secure(
                 p_branch_id => v_branch,
                 p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item, 'quantity', 1)),
-                p_fulfillment_type => 'Pickup',
+                p_fulfillment_type => 'Takeaway',
                 p_delivery_address => 'Kigamboni Ferry',
                 p_payment_method => 'M_PESA'::public.payment_method_enum
             );
@@ -90,7 +90,7 @@ BEGIN
         v_res := public.create_order_secure(
             p_branch_id => v_branch,
             p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item, 'quantity', 1)),
-            p_fulfillment_type => 'Pickup',
+            p_fulfillment_type => 'Takeaway',
             p_delivery_address => 'Kigamboni Ferry',
             p_payment_method => 'M_PESA'::public.payment_method_enum
         );
