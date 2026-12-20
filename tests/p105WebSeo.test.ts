@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildRestaurantHeadMeta, buildWhatsAppShareUrl } from '../utils/restaurantSeo';
-import { getStaticHomeShellSeed } from '../config/staticHomeShell';
 // @ts-expect-error ESM script without .d.ts
 import { buildRobotsTxt, buildSitemapXml, filterActiveRestaurants } from '../scripts/build-sitemap.mjs';
 
@@ -74,13 +73,11 @@ export async function runP105WebSeoTests(): Promise<{ passed: number; failed: nu
     assert.match(swMeta.title, /Agiza Chakula/);
   });
 
-  await check('WhatsApp share URL, static home shell seed, and lighthouserc budgets meet P10-5 targets', () => {
+  await check('WhatsApp share URL and lighthouserc budgets meet P10-5 targets', () => {
     const waUrl = buildWhatsAppShareUrl('Mama Lishe — https://mlohub.co.tz/restaurant/1');
     assert(waUrl.startsWith('https://wa.me/?text='));
 
-    const seed = getStaticHomeShellSeed('DELIVERY');
-    assert(seed.restaurants.length >= 1);
-    assert.match(String(seed.restaurants[0].coverImageUrl), /webp/i);
+    assert.equal(fs.existsSync(path.resolve(__dirname, '../config/staticHomeShell.ts')), false);
 
     const lh = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lighthouserc.json'), 'utf8'));
     const matrix = lh.ci.assert.assertMatrix;

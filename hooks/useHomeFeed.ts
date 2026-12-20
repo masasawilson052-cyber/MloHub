@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { DiscoveryFeedRepository } from '../repositories/discoveryFeed.repository';
 import { OfflineCacheService } from '../services/offlineCache.service';
 import { DiscoveryServiceMode, HomeFeedData } from '../types/discoveryFeed';
-import { getStaticHomeShellSeed } from '../config/staticHomeShell';
 
 const memoryHomeCache = new Map<string, { data: HomeFeedData; updatedAt: number }>();
 
@@ -21,10 +20,8 @@ export function useHomeFeed(params: {
   const cacheKey = makeCacheKey(service, latitude, longitude);
 
   const initialMem = memoryHomeCache.get(cacheKey);
-  const [data, setData] = useState<HomeFeedData | null>(
-    initialMem?.data ?? getStaticHomeShellSeed(service)
-  );
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [data, setData] = useState<HomeFeedData | null>(initialMem?.data ?? null);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialMem);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
