@@ -236,6 +236,20 @@ export default function LoginScreen() {
           </View>
         )}
 
+        {isCustomerLogin && !phoneLoginEnabled && (
+          <View
+            style={[
+              styles.errorBox,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+            <Text style={[styles.errorText, { color: colors.textSecondary }]}>
+              {t('common.auth.phoneLoginUnavailableNotice')}
+            </Text>
+          </View>
+        )}
+
         {showPhoneFirst ? (
           <View style={styles.phoneCard}>
             <PhoneAuthFlow

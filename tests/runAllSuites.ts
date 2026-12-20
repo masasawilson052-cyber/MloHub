@@ -108,6 +108,7 @@ import { runP84PerfAndI18nTests } from './p84PerfAndI18n.test';
 import { runP86SloAndPayoutRetryTests } from './p86SloAndPayoutRetry.test';
 import { runP91AndroidBuildsTests } from './p91AndroidBuilds.test';
 import { runP92UpdateGateAndOtaTests } from './p92UpdateGateAndOta.test';
+import { runP93CustomerNativeTests } from './p93CustomerNative.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1095,6 +1096,11 @@ async function runMasterTestSuite() {
   const p92Res = await runP92UpdateGateAndOtaTests();
   passed += p92Res.passed;
   failed += p92Res.failed;
+
+  // Prompt P9-3: Customer Native Android Polish
+  const p93Res = await runP93CustomerNativeTests();
+  passed += p93Res.passed;
+  failed += p93Res.failed;
 
   const demoPassed =
     demoInlinePassed +

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Platform,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
@@ -79,6 +80,13 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
         />
       </View>
       <Text style={styles.hint}>{t('phoneAuthPhoneHint')}</Text>
+
+      <View style={styles.operatorRow}>
+        <Image source={require('../../assets/payments/mpesa.png')} style={styles.operatorLogo} resizeMode="contain" />
+        <Image source={require('../../assets/payments/airtel-money.png')} style={styles.operatorLogo} resizeMode="contain" />
+        <Image source={require('../../assets/payments/mixx-by-yas.png')} style={styles.operatorLogo} resizeMode="contain" />
+        <Image source={require('../../assets/payments/halopesa.png')} style={styles.operatorLogo} resizeMode="contain" />
+      </View>
 
       {error && (
         <View style={styles.errorBox}>
@@ -201,6 +209,17 @@ const createStyles = (colors: ThemeColors) =>
       ...Typography.caption,
       color: colors.textMuted,
       marginTop: 6,
+    },
+    operatorRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginTop: 10,
+    },
+    operatorLogo: {
+      width: 44,
+      height: 24,
+      borderRadius: 4,
     },
     errorBox: {
       flexDirection: 'row',

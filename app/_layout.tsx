@@ -15,17 +15,18 @@ import * as SplashScreen from 'expo-splash-screen';
 import { MLOHUB_FONT_ASSETS } from '../lib/loadFonts';
 import { FontFamilies } from '../theme/fonts';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import { extractReferralCodeFromUrl } from '../utils/referralDeepLink';
 import { savePendingReferralCode } from '../utils/referralPendingCode';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
-import { ToastProvider } from '../context/ToastContext';
+import { ToastProvider, useToast } from '../context/ToastContext';
 import { ConnectionNotice } from '../components/ConnectionNotice';
 import { EnvironmentBanner } from '../components/common/EnvironmentBanner';
+import { handleAndroidBackAction } from '../lib/androidBackHandler';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
@@ -38,6 +39,7 @@ import { initWebVitals } from '../lib/webVitals';
 import { refreshFeatureFlags } from '../lib/featureFlags';
 import { checkAndDownloadOtaUpdate } from '../lib/otaUpdates';
 import { AppVersionGateHost } from '../components/common/AppVersionGateHost';
+import { FirstOpenLanguagePicker } from '../components/common/FirstOpenLanguagePicker';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { syncServerClock } from '../utils/eatTime';
 import { hydrateSwahiliTimePreference } from '../hooks/useSwahiliTimePreference';
@@ -57,7 +59,9 @@ function RootNavigationLayout() {
   const segments = useSegments();
   const pathname = usePathname();
   const navRef = useNavigationContainerRef();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const { showToast } = useToast();
+  const lastHomeBackMsRef = useRef<number | null>(null);
   const { isOnline } = useNetworkStatus();
   const isReady = true;
   const { isAuthLoading, isAuthenticated, currentRole, activeWorkspace, user } = useAuth();
@@ -108,6 +112,27 @@ function RootNavigationLayout() {
       linkSub.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const isHomeTab = pathname === '/' || pathname === '/(tabs)' || pathname === '/index';
+      const res = handleAndroidBackAction({
+        isHomeTab: isHomeTab && !router.canGoBack(),
+        lastHomeBackMs: lastHomeBackMsRef.current,
+        nowMs: Date.now(),
+        onPromptExitAgain: () => {
+          showToast({ type: 'info', message: t('common.androidBack.pressAgainToExit') });
+        },
+        onExit: () => {
+          BackHandler.exitApp();
+        },
+      });
+      lastHomeBackMsRef.current = res.nextLastHomeBackMs;
+      return res.handled;
+    });
+    return () => sub.remove();
+  }, [pathname, router, showToast, t]);
 
   useEffect(() => {
     if (navRef) registerNavigationContainer(navRef);
@@ -248,6 +273,7 @@ function RootNavigationLayout() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ConnectionNotice />
       <AppVersionGateHost />
+      <FirstOpenLanguagePicker />
       <Stack
         screenOptions={{
           headerShown: false,

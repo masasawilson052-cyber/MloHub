@@ -21,6 +21,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
+import { RestaurantExplorerMap } from './maps/RestaurantExplorerMap';
 
 export interface GoogleMapViewProps {
   restaurants: Restaurant[];
@@ -106,11 +107,13 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
             loading="lazy"
           />
         ) : (
-          <View style={styles.nativeMapBackdrop}>
-            <View style={styles.gridLinesRow} />
-            <Text style={styles.nativeMapTitle}>{' '}{translate("common.ui.googleMapsNavigation")}</Text>
-            <Text style={styles.nativeMapSub}>{translate("common.ui.darEsSalaamLiveGps")}</Text>
-          </View>
+          <RestaurantExplorerMap
+            restaurants={restaurants}
+            mapCenter={mapCenter}
+            zoomLevel={zoomLevel}
+            selectedId={activeRestaurant?.id}
+            onSelectPin={handleSelectPin}
+          />
         )}
       </View>
 

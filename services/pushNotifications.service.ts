@@ -247,8 +247,29 @@ export const PushNotificationService = {
         translate('notifications.prompt.paymentTitle', l),
         translate('notifications.prompt.paymentBody', l),
         [
-          { text: translate('notifications.prompt.notNow', l), style: 'cancel' },
-          { text: translate('notifications.prompt.enable', l), onPress: () => void this.registerForPushNotificationsAsync() },
+          {
+            text: translate('notifications.prompt.notNow', l),
+            style: 'cancel',
+            onPress: () => {
+              Alert.alert(
+                translate('notifications.prompt.deniedSmsTitle', l),
+                translate('notifications.prompt.deniedSmsBody', l)
+              );
+            },
+          },
+          {
+            text: translate('notifications.prompt.enable', l),
+            onPress: () => {
+              void this.registerForPushNotificationsAsync().then((tok) => {
+                if (!tok) {
+                  Alert.alert(
+                    translate('notifications.prompt.deniedSmsTitle', l),
+                    translate('notifications.prompt.deniedSmsBody', l)
+                  );
+                }
+              });
+            },
+          },
         ],
       );
     } catch (err) {

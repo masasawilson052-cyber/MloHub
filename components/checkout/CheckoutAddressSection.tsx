@@ -1,5 +1,5 @@
 import { Typography } from '../../theme/typography';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,8 @@ import { ThemeColors } from '../../theme/palettes';
 import { CustomerSavedAddress, BranchDeliveryZone } from '../../types/domain';
 import { DeliveryQuoteApi, DeliveryQuoteResult } from '../../services/api/DeliveryQuoteApi';
 import { createOrderReviewStyles } from './orderReviewStyles';
+import { PinPickerMap } from '../maps/PinPickerMap';
+import { DAR_ES_SALAAM_DEFAULT_COORDS } from '../../lib/pinPickerLogic';
 
 import { translate } from '../../i18n/translate';
 import { formatMoney } from '../../utils/format';
@@ -32,6 +34,7 @@ export interface CheckoutAddressSectionProps {
   quoteError: string | null;
   deliveryQuote: DeliveryQuoteResult | null;
   destinationCoords: any;
+  onPinLocationSave?: (_coords: { latitude: number; longitude: number; landmark?: string }) => void;
   deliveryPricingMode: 'ROUTE_DISTANCE' | 'FIXED_ZONE';
   deliveryZones: BranchDeliveryZone[];
   isLoadingZones: boolean;
@@ -53,6 +56,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
   quoteError,
   deliveryQuote,
   destinationCoords,
+  onPinLocationSave,
   deliveryPricingMode,
   deliveryZones,
   isLoadingZones,
@@ -61,6 +65,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
 }) => {
   const { t } = useLanguage();
   const styles = createOrderReviewStyles(colors);
+  const [showPinMap, setShowPinMap] = useState(false);
+  const [draftPin, setDraftPin] = useState<{ latitude: number; longitude: number; landmark?: string } | null>(null);
 
   return (
     <>
@@ -106,6 +112,35 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
           placeholder={t('checkoutAddressPlaceholder')}
           placeholderTextColor={colors.inputPlaceholder}
         />
+
+        {onPinLocationSave && (
+          <View style={{ marginTop: 8, gap: 8 }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setShowPinMap((prev) => !prev)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <Ionicons name="map-outline" size={16} color={colors.primary} />
+              <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '600' }}>
+                {showPinMap ? t('common.mapPin.hideMapPin') : t('common.mapPin.adjustPinOnMap')}
+              </Text>
+            </TouchableOpacity>
+
+            {showPinMap && (
+              <PinPickerMap
+                latitude={draftPin?.latitude ?? destinationCoords?.latitude ?? DAR_ES_SALAAM_DEFAULT_COORDS.latitude}
+                longitude={draftPin?.longitude ?? destinationCoords?.longitude ?? DAR_ES_SALAAM_DEFAULT_COORDS.longitude}
+                landmark={draftPin?.landmark ?? ''}
+                onChangeLocation={(coords) => setDraftPin(coords)}
+                onSave={(coords) => {
+                  setDraftPin(coords);
+                  onPinLocationSave(coords);
+                  setShowPinMap(false);
+                }}
+              />
+            )}
+          </View>
+        )}
       </View>
 
       {/* Route quote card */}

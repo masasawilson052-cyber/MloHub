@@ -9,10 +9,12 @@ import {
 } from '../i18n/loader';
 import type { Language, SignupTranslations, Translations } from '../i18n/types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getDeviceLocaleLanguage } from '../lib/deviceLanguage';
 
 export type { Language, SignupTranslations, Translations };
 
 const LANGUAGE_STORAGE_KEY = 'mlohub_language';
+const LANGUAGE_CHOSEN_STORAGE_KEY = 'mlohub_language_chosen';
 
 const TRUST_BADGE_LABELS: Record<Language, Record<DishTrustBadgeCode, string>> = {
   en: {
@@ -76,7 +78,10 @@ export function getTrustBadgeExplanation(
 
 export interface LanguageContextType {
   language: Language;
+  needsLanguageChoice: boolean;
   setLanguage: (_lang: Language) => void;
+  confirmFirstOpenLanguage: (_lang: Language) => void;
+  resetLanguageChoice: () => void;
   toggleLanguage: () => void;
   loadArea: (_area: DictionaryArea) => Promise<void>;
   t: (_key: keyof Translations | (string & {}), _params?: Record<string, string | number>) => string;
@@ -126,8 +131,33 @@ async function persistLanguageToProfile(lang: Language): Promise<void> {
   }
 }
 
+function persistLanguageChosenFlag(chosen: boolean): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      if (chosen) {
+        window.localStorage.setItem(LANGUAGE_CHOSEN_STORAGE_KEY, '1');
+      } else {
+        window.localStorage.removeItem(LANGUAGE_CHOSEN_STORAGE_KEY);
+      }
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.product === 'ReactNative') {
+      void import('@react-native-async-storage/async-storage')
+        .then((mod) =>
+          chosen
+            ? mod.default.setItem(LANGUAGE_CHOSEN_STORAGE_KEY, '1')
+            : mod.default.removeItem(LANGUAGE_CHOSEN_STORAGE_KEY)
+        )
+        .catch(() => {});
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => readStoredLanguageSync() ?? 'en');
+  const [needsLanguageChoice, setNeedsLanguageChoice] = useState(false);
   const [dictRev, setDictRev] = useState(0);
   const requestedAreasRef = useRef<Set<DictionaryArea>>(new Set(['customer']));
 
@@ -148,9 +178,15 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
       if (typeof navigator !== 'undefined' && navigator.product === 'ReactNative') {
         try {
           const mod = await import('@react-native-async-storage/async-storage');
-          const saved = await mod.default.getItem(LANGUAGE_STORAGE_KEY);
+          const [saved, chosen] = await Promise.all([
+            mod.default.getItem(LANGUAGE_STORAGE_KEY),
+            mod.default.getItem(LANGUAGE_CHOSEN_STORAGE_KEY),
+          ]);
           if (active && (saved === 'en' || saved === 'sw')) {
             setLanguageState(saved);
+          } else if (active && chosen !== '1') {
+            setLanguageState(getDeviceLocaleLanguage());
+            setNeedsLanguageChoice(true);
           }
         } catch {
           // ignore
@@ -216,7 +252,23 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     setActiveLanguage(lang);
     setLanguageState(lang);
     persistLanguageLocal(lang);
+    persistLanguageChosenFlag(true);
+    setNeedsLanguageChoice(false);
     void persistLanguageToProfile(lang);
+  }, []);
+
+  const confirmFirstOpenLanguage = useCallback((lang: Language) => {
+    setActiveLanguage(lang);
+    setLanguageState(lang);
+    persistLanguageLocal(lang);
+    persistLanguageChosenFlag(true);
+    setNeedsLanguageChoice(false);
+    void persistLanguageToProfile(lang);
+  }, []);
+
+  const resetLanguageChoice = useCallback(() => {
+    persistLanguageChosenFlag(false);
+    setNeedsLanguageChoice(true);
   }, []);
 
   const toggleLanguage = useCallback(() => {
@@ -259,7 +311,10 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     <LanguageContext.Provider
       value={{
         language,
+        needsLanguageChoice,
         setLanguage,
+        confirmFirstOpenLanguage,
+        resetLanguageChoice,
         toggleLanguage,
         loadArea,
         t,
