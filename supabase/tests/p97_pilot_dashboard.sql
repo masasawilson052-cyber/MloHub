@@ -13,6 +13,11 @@ CREATE TEMP TABLE _p97_results (
 
 DO $$
 DECLARE
+    -- Orders must fall on today's Dar es Salaam date even when CI runs just after local midnight.
+    v_day_base    TIMESTAMPTZ := GREATEST(
+        now() - INTERVAL '30 minutes',
+        (date_trunc('day', now() AT TIME ZONE 'Africa/Dar_es_Salaam')) AT TIME ZONE 'Africa/Dar_es_Salaam'
+    );
     v_cust        UUID := '11111111-9700-9700-9700-000000000001';
     v_owner       UUID := '11111111-9700-9700-9700-000000000002';
     v_admin       UUID := '11111111-9700-9700-9700-000000000003';
@@ -71,10 +76,10 @@ BEGIN
         subtotal_tzs, service_fee_tzs, delivery_fee_tzs, total_tzs, dining_option,
         created_at, accepted_at, completed_at, cancellation_reason_code, handoff_verified, is_test_order
     ) VALUES
-        (v_ord_1,     'MLO-P97-01', v_cust, v_rest_pilot, v_branch_p, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', now() - INTERVAL '10 minutes', now() - INTERVAL '9 minutes', now() - INTERVAL '2 minutes', NULL, TRUE, FALSE),
-        (v_ord_2,     'MLO-P97-02', v_cust, v_rest_pilot, v_branch_p, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', now() - INTERVAL '20 minutes', now() - INTERVAL '18 minutes', now() - INTERVAL '5 minutes', NULL, FALSE, FALSE),
-        (v_ord_3,     'MLO-P97-03', v_cust, v_rest_pilot, v_branch_p, 'CANCELLED', 'PENDING', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', now() - INTERVAL '30 minutes', NULL, NULL, 'ITEM_SOLD_OUT', NULL, FALSE),
-        (v_ord_other, 'MLO-P97-04', v_cust, v_rest_other, v_branch_o, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', now() - INTERVAL '10 minutes', now() - INTERVAL '9 minutes', now() - INTERVAL '2 minutes', NULL, TRUE, FALSE)
+        (v_ord_1,     'MLO-P97-01', v_cust, v_rest_pilot, v_branch_p, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', v_day_base, now(), now(), NULL, TRUE, FALSE),
+        (v_ord_2,     'MLO-P97-02', v_cust, v_rest_pilot, v_branch_p, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', v_day_base, now(), now(), NULL, FALSE, FALSE),
+        (v_ord_3,     'MLO-P97-03', v_cust, v_rest_pilot, v_branch_p, 'CANCELLED', 'PENDING', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', v_day_base, NULL, NULL, 'ITEM_SOLD_OUT', NULL, FALSE),
+        (v_ord_other, 'MLO-P97-04', v_cust, v_rest_other, v_branch_o, 'COMPLETED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Delivery', v_day_base, now(), now(), NULL, TRUE, FALSE)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.reviews (id, order_id, user_id, restaurant_id, rating, comment, visibility_status, moderation_status)
