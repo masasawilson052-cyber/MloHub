@@ -69,6 +69,13 @@ export function usePortalOrderMenuActions({
         }
         if (successToastKey) showToast({ message: t(successToastKey), type: toastType });
       } catch (e: any) {
+        // A code-protected delivery can only be finished from Deliveries (server code HANDOFF_CODE_REQUIRED).
+        if (String(e?.message || '').includes('HANDOFF_CODE_REQUIRED')) {
+          const handoffMsg = translate('portal.orders.handoffCodeRequired', language);
+          setFailedOrderErrors((prev) => ({ ...prev, [orderId]: handoffMsg }));
+          showToast({ message: handoffMsg, type: 'info' });
+          return;
+        }
         const msg = translate('portal.orders.notSentTryAgain', language);
         setFailedOrderErrors((prev) => ({ ...prev, [orderId]: msg }));
         showToast({ message: e?.message || msg, type: 'error' });

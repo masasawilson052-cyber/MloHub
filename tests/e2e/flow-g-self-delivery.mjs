@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {
   BASE_URL,
   IDS,
-  createFreshDeliveryQuote,
+  freshDeliveryQuote,
   restPatch,
   restSelect,
   rpcCall,
@@ -12,17 +12,18 @@ import {
 
 export async function runFlowG(browser) {
   await runWithTraceRetry(browser, 'Flow G: Self-delivery assign, wrong code refused, right code completes', async (context) => {
-    const custAuth = await signInToken('cust1@e2e.test');
+    // cust2: Flow D leaves cust1 with an open cash order, and only one open cash order is allowed.
+    const custAuth = await signInToken('cust2@e2e.test');
     const ownerAuth = await signInToken('owner@e2e.test');
     const page = await context.newPage();
 
-    const quote = await createFreshDeliveryQuote(custAuth.access_token);
+    const quoteId = await freshDeliveryQuote(IDS.cust2);
     const items = [{ menu_item_id: IDS.item1, quantity: 1 }];
     const preview = await rpcCall('preview_order_pricing_secure', {
       p_branch_id: IDS.branch,
       p_items: items,
       p_fulfillment_type: 'Delivery',
-      p_delivery_quote_id: quote.id,
+      p_delivery_quote_id: quoteId,
       p_payment_method: 'CASH',
     }, custAuth.access_token);
     assert.equal(preview.ok, true, `Delivery cash preview failed: ${preview.raw}`);
@@ -33,7 +34,7 @@ export async function runFlowG(browser) {
       p_fulfillment_type: 'Delivery',
       p_delivery_address: 'Masaki E2E Gate',
       p_special_instructions: 'Near Puma Petrol',
-      p_delivery_quote_id: quote.id,
+      p_delivery_quote_id: quoteId,
       p_delivery_zone_id: null,
       p_idempotency_key: `e2e_flow_g_${Date.now()}`,
       p_payment_method: 'CASH',
@@ -69,6 +70,13 @@ export async function runFlowG(browser) {
     assert.equal(info.ok, true, `get_customer_delivery_info_secure failed: ${info.raw}`);
     const code = info.data.handoff_code;
     assert.match(String(code), /^\d{4}$/, `Expected 4-digit code, got ${code}`);
+
+    const bypass = await rpcCall('transition_restaurant_order', {
+      p_order_id: orderId,
+      p_next_status: 'COMPLETED',
+    }, ownerAuth.access_token);
+    assert.equal(bypass.ok, false, 'Completing without the handoff code must be refused');
+    assert.match(bypass.raw, /HANDOFF_CODE_REQUIRED/);
 
     const wrongCode = code === '0000' ? '9999' : '0000';
     const badAttempt = await rpcCall('complete_delivery_secure', {

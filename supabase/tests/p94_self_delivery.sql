@@ -31,6 +31,7 @@ DECLARE
     v_ord_cash    VARCHAR(80) := 'ord_p94_cash';
     v_ord_other   VARCHAR(80) := 'ord_p94_other';
     v_ord_high    VARCHAR(80) := 'ord_p94_high';
+    v_ord_cash2   VARCHAR(80) := 'ord_p94_cash2';
     v_ord_disp    VARCHAR(80) := 'ord_p94_disp';
     v_ord_always  VARCHAR(80) := 'ord_p94_always';
     v_ord_nocode  VARCHAR(80) := 'ord_p94_nocode';
@@ -97,6 +98,7 @@ BEGIN
         accepted_at, ready_at, is_test_order
     ) VALUES
         (v_ord_cash,   'MLO-P94-01', v_cust_1, v_rest, v_branch_1, 'READY', 'PENDING_CASH', 'CASH',    10000, 500, 2000, 12500, 'Delivery', 'Masaki Gate 1', now() - INTERVAL '10 minutes', now() - INTERVAL '1 minute', TRUE),
+        (v_ord_cash2,  'MLO-P94-09', v_cust_2, v_rest, v_branch_1, 'READY', 'PENDING_CASH', 'CASH',    10000, 500, 2000, 12500, 'Delivery', 'Masaki Gate 9', now() - INTERVAL '10 minutes', now() - INTERVAL '1 minute', TRUE),
         (v_ord_other,  'MLO-P94-02', v_cust_1, v_rest, v_branch_1, 'READY', 'SUCCESS',      'M_PESA',  10000, 500, 2000, 12500, 'Delivery', 'Masaki Gate 2', now() - INTERVAL '10 minutes', now() - INTERVAL '1 minute', TRUE),
         (v_ord_high,   'MLO-P94-03', v_cust_1, v_rest, v_branch_1, 'READY', 'SUCCESS',      'M_PESA',  28000, 500, 2000, 30500, 'Delivery', 'Masaki Gate 3', now() - INTERVAL '10 minutes', now() - INTERVAL '1 minute', TRUE),
         (v_ord_disp,   'MLO-P94-04', v_cust_2, v_rest, v_branch_1, 'READY', 'SUCCESS',      'M_PESA',  10000, 500, 2000, 12500, 'Delivery', 'Masaki Gate 4', now() - INTERVAL '10 minutes', now() - INTERVAL '1 minute', TRUE),
@@ -107,7 +109,8 @@ BEGIN
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.order_financial_snapshots (order_id, restaurant_id, gross_food_sales_tzs, customer_service_fee_tzs, restaurant_delivery_fee_tzs, platform_commission_tzs, restaurant_net_payable_tzs, commission_basis_points_snapshot)
-    VALUES (v_ord_cash, v_rest, 10000, 500, 2000, 800, 11200, 800)
+    VALUES (v_ord_cash, v_rest, 10000, 500, 2000, 800, 11200, 800),
+           (v_ord_cash2, v_rest, 10000, 500, 2000, 800, 11200, 800)
     ON CONFLICT (order_id) DO NOTHING;
 
     -- Give v_cust_2 two NEVER_ARRIVED claims for DISPUTE_HISTORY rule
@@ -288,6 +291,41 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN
         PERFORM set_config('role', 'postgres', TRUE);
         INSERT INTO _p94_results VALUES (7, 'order_handoff_codes hash is never readable by restaurant roles', FALSE, SQLERRM);
+    END;
+
+    -- Group 8: no bypass of a pending handoff code (transition COMPLETED or confirm cash); the code path still works
+    BEGIN
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        PERFORM public.transition_restaurant_order(v_ord_cash2, 'OUT_FOR_DELIVERY');
+
+        v_refused := FALSE;
+        BEGIN
+            PERFORM public.transition_restaurant_order(v_ord_high, 'COMPLETED');
+        EXCEPTION WHEN OTHERS THEN
+            v_refused := SQLERRM LIKE '%HANDOFF_CODE_REQUIRED%';
+        END;
+        IF NOT v_refused THEN RAISE EXCEPTION 'transition to COMPLETED skipped the handoff code'; END IF;
+
+        v_refused := FALSE;
+        BEGIN
+            PERFORM public.confirm_cash_received_secure(v_ord_cash2, 12500);
+        EXCEPTION WHEN OTHERS THEN
+            v_refused := SQLERRM LIKE '%HANDOFF_CODE_REQUIRED%';
+        END;
+        IF NOT v_refused THEN RAISE EXCEPTION 'confirm_cash_received_secure skipped the handoff code'; END IF;
+
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust_2::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        v_code := public.get_customer_delivery_info_secure(v_ord_cash2)->>'handoff_code';
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_owner::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        v_res := public.complete_delivery_secure(v_ord_cash2, v_code, NULL, NULL, 12500);
+        IF (v_res->>'success')::BOOLEAN IS NOT TRUE THEN RAISE EXCEPTION 'Right code failed after bypass checks: %', v_res; END IF;
+        IF (SELECT cash_confirmed_at FROM public.orders WHERE id = v_ord_cash2) IS NULL THEN
+            RAISE EXCEPTION 'Cash was not confirmed by complete_delivery_secure';
+        END IF;
+
+        INSERT INTO _p94_results VALUES (8, 'Pending handoff code cannot be bypassed via transition or confirm cash', TRUE, NULL);
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO _p94_results VALUES (8, 'Pending handoff code cannot be bypassed via transition or confirm cash', FALSE, SQLERRM);
     END;
 
     FOR v_rec IN SELECT * FROM _p94_results ORDER BY grp LOOP

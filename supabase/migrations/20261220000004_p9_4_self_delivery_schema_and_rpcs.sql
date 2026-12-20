@@ -328,6 +328,17 @@ BEGIN
         RAISE EXCEPTION '409 Conflict: Order must be READY or OUT_FOR_DELIVERY before confirming cash (current: %).', v_order.status;
     END IF;
 
+    -- P9-4: cash on a code-protected delivery is confirmed only by complete_delivery_secure,
+    -- which marks this transaction with mlohub.handoff_completion = <order id>.
+    IF auth.role() IS DISTINCT FROM 'service_role'
+       AND COALESCE(current_setting('mlohub.handoff_completion', TRUE), '') IS DISTINCT FROM v_order.id
+       AND EXISTS (
+           SELECT 1 FROM public.order_handoff_codes h
+           WHERE h.order_id = v_order.id AND h.verified_at IS NULL
+       ) THEN
+        RAISE EXCEPTION '409 Conflict: HANDOFF_CODE_REQUIRED: Order % needs the customer''s 4-digit code (complete it from Deliveries).', p_order_id;
+    END IF;
+
     IF EXISTS (
         SELECT 1 FROM public.financial_disputes fd
         WHERE fd.entity_type = 'ORDER' AND fd.entity_id = p_order_id
@@ -585,6 +596,17 @@ BEGIN
         IF NOT FOUND THEN
             RAISE EXCEPTION '402 Payment Required: Order % cannot be accepted -- no successful payment found.', p_order_id;
         END IF;
+    END IF;
+
+    -- P9-4: an order waiting for its 4-digit handoff code can only be completed through
+    -- complete_delivery_secure (right code, or the photo + note fallback). No bypass here.
+    IF v_canonical_target = 'COMPLETED'
+       AND auth.role() IS DISTINCT FROM 'service_role'
+       AND EXISTS (
+           SELECT 1 FROM public.order_handoff_codes h
+           WHERE h.order_id = v_order.id AND h.verified_at IS NULL
+       ) THEN
+        RAISE EXCEPTION '409 Conflict: HANDOFF_CODE_REQUIRED: Order % needs the customer''s 4-digit code (complete it from Deliveries).', p_order_id;
     END IF;
 
     IF v_canonical_target = 'COMPLETED'
@@ -1064,6 +1086,7 @@ BEGIN
     IF NOT FOUND THEN
         IF v_order.payment_method = 'CASH'::public.payment_method_enum
            AND v_order.payment_status = 'PENDING_CASH'::public.payment_status_enum THEN
+            PERFORM set_config('mlohub.handoff_completion', v_order.id, TRUE);
             PERFORM public.confirm_cash_received_secure(
                 v_order.id,
                 COALESCE(p_cash_collected_tzs, v_order.total_tzs)
@@ -1089,6 +1112,7 @@ BEGIN
        AND length(trim(COALESCE(p_unverified_note, ''))) >= 3 THEN
         IF v_order.payment_method = 'CASH'::public.payment_method_enum
            AND v_order.payment_status = 'PENDING_CASH'::public.payment_status_enum THEN
+            PERFORM set_config('mlohub.handoff_completion', v_order.id, TRUE);
             PERFORM public.confirm_cash_received_secure(
                 v_order.id,
                 COALESCE(p_cash_collected_tzs, v_order.total_tzs)
@@ -1218,6 +1242,7 @@ BEGIN
 
     IF v_order.payment_method = 'CASH'::public.payment_method_enum
        AND v_order.payment_status = 'PENDING_CASH'::public.payment_status_enum THEN
+        PERFORM set_config('mlohub.handoff_completion', v_order.id, TRUE);
         PERFORM public.confirm_cash_received_secure(
             v_order.id,
             COALESCE(p_cash_collected_tzs, v_order.total_tzs)

@@ -23,6 +23,7 @@ export const RESTAURANT_PART3_EN: Record<string, string> = {
   "restaurant.usePortalOrgActions.setAndConfirmYour": "Set and confirm your real operating hours before submitting your restaurant for launch review.",
   "restaurant.useSettingsMedia.aMaximumOf12": "A maximum of 12 food spot photos is allowed.",
   "portal.orders.notSentTryAgain": "Not sent, try again",
+  "portal.orders.handoffCodeRequired": "This delivery needs the customer's 4-digit code. Finish it on the My Deliveries screen.",
   "portal.orders.sending": "Sending...",
   "portal.orders.historyBtn": "Order history",
   "portal.orders.historyTitle": "Order history",
