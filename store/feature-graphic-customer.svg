@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#FA541C" />
+  <circle cx="880" cy="120" r="180" fill="#FF7A45" opacity="0.35" />
+  <text x="80" y="210" font-family="Arial, sans-serif" font-size="68" font-weight="bold" fill="#FFFFFF">MloHub</text>
+  <text x="80" y="285" font-family="Arial, sans-serif" font-size="34" fill="#FFF7ED">Fresh Meals Across Dar es Salaam</text>
+  <text x="80" y="340" font-family="Arial, sans-serif" font-size="24" fill="#FFE7D6">M-Pesa • Airtel Money • Mixx by Yas • HaloPesa • Cash</text>
+</svg>

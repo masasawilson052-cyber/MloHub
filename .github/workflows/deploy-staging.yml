@@ -79,11 +79,19 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           DB_URL: ${{ secrets.SUPABASE_DB_URL_STAGING }}
+          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
         run: |
           # GitHub runners have no IPv6 and the direct db.<ref>.supabase.co host is IPv6-only,
-          # so migrations go through the IPv4 session pooler URL (port 5432) kept in this secret.
-          supabase db push --db-url "$DB_URL" --dry-run
-          supabase db push --db-url "$DB_URL"
+          # so migrations go through the IPv4 session pooler URL (port 5432) with percent-encoded password.
+          ENCODED_URL=$(node -e '
+            const raw = process.env.DB_URL || "";
+            const pw = encodeURIComponent(process.env.DB_PASSWORD || "");
+            const at = raw.lastIndexOf("@");
+            const hostPath = at >= 0 ? raw.slice(at + 1) : raw;
+            console.log(`postgresql://postgres.${process.env.STAGING_REF}:${pw}@${hostPath}`);
+          ')
+          supabase db push --db-url "$ENCODED_URL" --dry-run
+          supabase db push --db-url "$ENCODED_URL"
 
       - name: Deploy Edge Functions to staging
         env:

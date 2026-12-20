@@ -1,0 +1,37 @@
+{
+  "versionName": "1.0.0",
+  "contact": {
+    "email": "support@mlohub.tz",
+    "phone": "[CONFIRM_SUPPORT_PHONE]",
+    "privacyUrl": "https://mlohub.expo.app/legal/privacy",
+    "deletionUrl": "https://mlohub.expo.app/account/delete"
+  },
+  "customer": {
+    "packageName": "com.mlohub.app",
+    "category": "FOOD_AND_DRINK",
+    "en": {
+      "title": "MloHub: Food Delivery",
+      "shortDescription": "Order fresh meals across Dar es Salaam. Pay via M-Pesa, Airtel, Yas, or Cash.",
+      "fullDescription": "MloHub connects you with verified kitchens and restaurants across Dar es Salaam.\n\n- Live menus with transparent TZS pricing\n- Pin your exact gate or landmark on the map\n- Pay via M-Pesa, Airtel Money, Mixx by Yas, HaloPesa, or Cash\n- Real-time order tracking and 4-digit delivery handoff protection\n- Available in Kiswahili and English"
+    },
+    "sw": {
+      "title": "MloHub: Agiza Chakula",
+      "shortDescription": "Agiza chakula safi Dar es Salaam. Lipa kwa M-Pesa, Airtel, Yas, au Taslimu.",
+      "fullDescription": "MloHub inakuunganisha na migahawa iliyothibitishwa kote Dar es Salaam.\n\n- Menyu za moja kwa moja zenye bei halisi za TZS\n- Weka pini ya mlango wako na alama ya karibu kwenye ramani\n- Lipa kwa M-Pesa, Airtel Money, Mixx by Yas, HaloPesa, au Taslimu\n- Ufuatiliaji wa oda na msimbo wa tarakimu 4 wa kupokea chakula\n- Inapatikana kwa Kiswahili na Kiingereza"
+    }
+  },
+  "partner": {
+    "packageName": "com.mlohub.partner",
+    "category": "BUSINESS",
+    "en": {
+      "title": "MloHub Partner: Kitchen",
+      "shortDescription": "Manage restaurant orders, kitchen tickets, and self-delivery on MloHub.",
+      "fullDescription": "MloHub Partner helps restaurants and riders manage orders reliably.\n\n- Loud repeating order alerts and spoken TZS totals\n- 58mm and 80mm thermal ticket printing\n- Dedicated My Deliveries view with masked customer call and 4-digit handoff code\n- Built-in battery setup guide for Tecno, Infinix, Samsung, and Xiaomi"
+    },
+    "sw": {
+      "title": "MloHub Partner: Jiko",
+      "shortDescription": "Simamia oda za mgahawa, tiketi za jiko, na usafirishaji kwenye MloHub.",
+      "fullDescription": "MloHub Partner inasaidia migahawa na waletaji kusimamia oda kwa uhakika.\n\n- Tahadhari za sauti zinazojirudia na kutamka kiasi cha TZS\n- Uchapishaji wa tiketi za jiko za 58mm na 80mm\n- Skrini ya Oda za Kupeleka yenye namba zilizofichwa na msimbo wa tarakimu 4\n- Mwongozo wa betri kwa simu za Tecno, Infinix, Samsung, na Xiaomi"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { PRIVACY_DRAFT_NOTICE, PRIVACY_SECTIONS, PRIVACY_POLICY_VERSION } from '../../constants/legalDocs';
 import { translate } from '../../i18n/translate';
+import { Spacing } from '../../theme/spacing';
 
 export default function PrivacyPolicyScreen() {
   const { colors } = useTheme();
@@ -43,6 +44,19 @@ export default function PrivacyPolicyScreen() {
             </Text>
           </View>
         ))}
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => router.push('/account/delete' as any)}
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.danger, marginTop: Spacing.xs }]}
+        >
+          <Text style={[styles.h2, { color: colors.danger }]}>
+            {translate('accountDelete.title', isSw ? 'sw' : 'en')}
+          </Text>
+          <Text style={[styles.body, { color: colors.textSecondary }]}>
+            {translate('accountDelete.privacyLinkSub', isSw ? 'sw' : 'en')}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

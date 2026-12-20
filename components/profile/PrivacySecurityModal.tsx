@@ -237,6 +237,18 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
                       </TouchableOpacity>
                     </View>
                   )}
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => {
+                      onClose();
+                      void import('expo-router').then((m) => m.router.push('/account/delete' as any));
+                    }}
+                    style={{ marginTop: 8 }}
+                  >
+                    <Text style={[styles.cardDesc, { color: colors.primary, textDecorationLine: 'underline' }]}>
+                      {translate('accountDelete.webLinkLabel', isSw ? 'sw' : 'en')}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </>
             )}
