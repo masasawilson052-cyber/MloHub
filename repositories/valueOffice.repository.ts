@@ -28,7 +28,7 @@ export const ValueOfficeRepository = {
     if (!isSupabaseConfigured() || !supabase) {
       return { max_price_tzs: 6000, items: [] };
     }
-    const { data, error } = await supabase.rpc('get_value_meals_lane', {
+    const { data, error } = await supabase.rpc('get_public_value_meals_lane', {
       p_lat: lat ?? null,
       p_lng: lng ?? null,
       p_service: service,

@@ -117,7 +117,7 @@ $$;
 REVOKE ALL ON FUNCTION public.set_menu_item_value_meal_secure(VARCHAR, BOOLEAN, TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_menu_item_value_meal_secure(VARCHAR, BOOLEAN, TEXT, TEXT) TO authenticated, service_role;
 
-CREATE OR REPLACE FUNCTION public.get_value_meals_lane(
+CREATE OR REPLACE FUNCTION public.get_public_value_meals_lane(
     p_lat     DOUBLE PRECISION DEFAULT NULL,
     p_lng     DOUBLE PRECISION DEFAULT NULL,
     p_service TEXT DEFAULT 'DELIVERY',
@@ -223,5 +223,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.get_value_meals_lane(DOUBLE PRECISION, DOUBLE PRECISION, TEXT, INTEGER) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_value_meals_lane(DOUBLE PRECISION, DOUBLE PRECISION, TEXT, INTEGER) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.get_public_value_meals_lane(DOUBLE PRECISION, DOUBLE PRECISION, TEXT, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_public_value_meals_lane(DOUBLE PRECISION, DOUBLE PRECISION, TEXT, INTEGER) TO anon, authenticated, service_role;

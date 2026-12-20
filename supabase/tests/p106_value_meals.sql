@@ -90,17 +90,17 @@ BEGIN
             RAISE EXCEPTION 'Expected cheap meal to be marked as value meal: %', v_res;
         END IF;
 
-        v_res2 := public.get_value_meals_lane(-6.8160, 39.2890, 'DELIVERY', 12);
+        v_res2 := public.get_public_value_meals_lane(-6.8160, 39.2890, 'DELIVERY', 12);
         IF NOT EXISTS (
             SELECT 1 FROM jsonb_array_elements(v_res2->'items') x
             WHERE x->>'menu_item_id' = v_item_cheap
         ) THEN
-            RAISE EXCEPTION 'Expected cheap value meal in get_value_meals_lane: %', v_res2;
+            RAISE EXCEPTION 'Expected cheap value meal in get_public_value_meals_lane: %', v_res2;
         END IF;
 
         -- Guests (anon) must see the lane too; they cannot read platform settings directly.
         SET LOCAL ROLE anon;
-        v_res2 := public.get_value_meals_lane(-6.8160, 39.2890, 'DELIVERY', 12);
+        v_res2 := public.get_public_value_meals_lane(-6.8160, 39.2890, 'DELIVERY', 12);
         RESET ROLE;
         IF (v_res2->>'max_price_tzs')::INTEGER IS DISTINCT FROM 6000 OR NOT EXISTS (
             SELECT 1 FROM jsonb_array_elements(v_res2->'items') x WHERE x->>'menu_item_id' = v_item_cheap
@@ -144,7 +144,7 @@ BEGIN
         END;
 
         UPDATE public.restaurant_branches SET pickup_enabled = FALSE WHERE id = v_branch;
-        v_res2 := public.get_value_meals_lane(-6.8160, 39.2890, 'PICKUP', 12);
+        v_res2 := public.get_public_value_meals_lane(-6.8160, 39.2890, 'PICKUP', 12);
         IF EXISTS (
             SELECT 1 FROM jsonb_array_elements(v_res2->'items') x
             WHERE x->>'menu_item_id' = v_item_cheap
