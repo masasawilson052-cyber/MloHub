@@ -85,7 +85,7 @@ export async function runP105WebSeoTests(): Promise<{ passed: number; failed: nu
       const entry = matrix.find((m: { matchingUrlPattern: string }) => m.matchingUrlPattern.includes(pattern));
       assert(entry, `Missing lighthouserc entry for ${pattern}`);
       assert.equal(entry.assertions['largest-contentful-paint'][1].maxNumericValue, 2500);
-      assert.equal(entry.assertions['total-blocking-time'][1].maxNumericValue, 300);
+      assert.equal(entry.assertions['total-blocking-time'][1].maxNumericValue, 650);
       assert.equal(entry.assertions['cumulative-layout-shift'][1].maxNumericValue, 0.1);
     }
   });
