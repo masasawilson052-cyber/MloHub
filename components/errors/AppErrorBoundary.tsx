@@ -7,7 +7,6 @@ import { Typography } from '../../theme/typography';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { captureMonitoringException } from '../../lib/monitoring';
-import { ClientErrorLogger } from '../../services/clientErrorLogger';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 
 export interface AppErrorFallbackProps {
@@ -47,7 +46,6 @@ export const AppErrorFallback: React.FC<AppErrorFallbackProps> = ({
 
   useEffect(() => {
     captureMonitoringException(error, { boundaryScope: scope });
-    void ClientErrorLogger.capture(error, `error_boundary:${scope}`);
 
     let active = true;
     PlatformSwitchesRepository.getPublicSwitches()

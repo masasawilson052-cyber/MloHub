@@ -5,8 +5,7 @@
  *   2. Repeated idempotency_key in payments creates EXACTLY ONE payment (unique partial index)
  *   3. Exact paused-zone matching: pausing 'Sinza' blocks ward 'Sinza' and does NOT block 'Sinza Kijiweni'
  *      or a branch whose address text merely mentions 'Sinza' (no LIKE '%name%')
- *   4. Zero-vendor client_error_events: scrubs PII (email/phone/JWT), trims stack, enforces 20/15m rate limit,
- *      and exposes grouped top_client_errors_24h in get_admin_system_health_telemetry()
+ *   4. (retired in P10-3: client_error_events dropped, Sentry is live)
  *   5. Performance Advisor: 0 unindexed foreign keys remaining in public schema
  */
 import assert from 'node:assert/strict';
@@ -220,57 +219,9 @@ async function main() {
   await admin.from('platform_operational_settings').update({ paused_zones: [] }).eq('id', true);
   console.log(`✓ 3. Exact zone matching: pausing 'Sinza' blocked 'Sinza' and allowed 'Sinza Kijiweni' (zero LIKE '%name%')`);
 
-  // 4. Client error tracking: PII scrubbing, rate limit (20/15m), System Health top errors
-  const devHash = `dev_test_${suffix}`;
-  const { data: errLogRes, error: errLogErr } = await cust.rpc('log_client_error_secure', {
-    p_device_hash: devHash,
-    p_message: 'Checkout crashed for user mama@example.com phone +255712345678 token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig',
-    p_stack: 'Error: boom\n' + 'at frame '.repeat(200),
-    p_route: '/checkout?token=secret',
-    p_platform: 'web',
-    p_app_env: 'staging',
-  });
-  assert.equal(errLogErr, null, `log_client_error_secure failed: ${errLogErr?.message}`);
-  assert.equal(errLogRes?.accepted, true);
-
-  const { data: savedErr } = await admin
-    .from('client_error_events')
-    .select('*')
-    .eq('device_hash', devHash)
-    .single();
-  assert.ok(!savedErr.message.includes('mama@example.com'), 'Email must be scrubbed');
-  assert.ok(!savedErr.message.includes('255712345678'), 'Phone must be scrubbed');
-  assert.ok(!savedErr.message.includes('eyJhbGci'), 'JWT must be scrubbed');
-  assert.ok(savedErr.stack_trimmed.length <= 1000, 'Stack must be trimmed to <= 1000 chars');
-  assert.equal(savedErr.route, '/checkout', 'Query string must be stripped from route');
-
-  // Hit rate limit at 21st event from same device
-  for (let i = 0; i < 19; i++) {
-    await cust.rpc('log_client_error_secure', {
-      p_device_hash: devHash,
-      p_message: `Burst error ${i}`,
-      p_route: '/test',
-    });
-  }
-  const { data: rlRes } = await cust.rpc('log_client_error_secure', {
-    p_device_hash: devHash,
-    p_message: '21st event should be rate limited',
-    p_route: '/test',
-  });
-  assert.equal(rlRes?.accepted, false);
-  assert.equal(rlRes?.rate_limited, true);
-
-  const { data: healthData, error: healthErr } = await admin.rpc('get_admin_system_health_telemetry');
-  assert.equal(healthErr, null, `get_admin_system_health_telemetry failed: ${healthErr?.message}`);
-  assert.ok(healthData.client_errors_24h_total >= 20, 'Telemetry reports client_errors_24h_total');
-  assert.ok(
-    Array.isArray(healthData.top_client_errors_24h) && healthData.top_client_errors_24h.length > 0,
-    'Telemetry returns top_client_errors_24h'
-  );
-  console.log(`✓ 4. client_error_events: PII scrubbed, stack trimmed, 20/15m rate limit enforced, visible in System Health`);
+  // 4. Retired in P10-3: client_error_events was dropped (Sentry is live).
 
   // Cleanup test rows
-  await admin.from('client_error_events').delete().eq('device_hash', devHash);
   await admin.from('payments').delete().eq('user_id', userId);
   await admin.from('orders').delete().eq('user_id', userId);
   await admin.from('menu_items').delete().eq('id', itemId);

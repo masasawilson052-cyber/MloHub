@@ -14,6 +14,7 @@ import { CustomerDesktopNav } from '../../components/navigation/CustomerDesktopN
 import { ThemeQuickSwitcher } from '../../components/theme/ThemeQuickSwitcher';
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
 import { CompletedOrderRatingHost } from '../../components/orders/CompletedOrderRatingHost';
+import { CustomerLegalNoticeHost } from '../../components/legal/CustomerLegalNoticeHost';
 import { Spacing } from '../../constants/theme';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 
@@ -142,6 +143,7 @@ function TabLayoutInner() {
         </Tabs>
         <CustomerCartHost showWhenEmpty={isCommerceTab} />
         <CompletedOrderRatingHost />
+        <CustomerLegalNoticeHost />
       </View>
     </View>
   );
