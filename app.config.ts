@@ -92,6 +92,15 @@ export function buildExpoConfig(
     android: {
       ...(base.android || {}),
       package: isPartner ? 'com.mlohub.partner' : 'com.mlohub.app',
+      blockedPermissions: [
+        'android.permission.ACCESS_BACKGROUND_LOCATION',
+        'android.permission.READ_SMS',
+        'android.permission.RECEIVE_SMS',
+        'android.permission.SEND_SMS',
+        'android.permission.READ_CONTACTS',
+        'android.permission.WRITE_CONTACTS',
+        'android.permission.RECORD_AUDIO',
+      ],
       ...(env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY
         ? { config: { googleMaps: { apiKey: env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY } } }
         : {}),

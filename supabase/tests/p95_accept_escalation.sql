@@ -22,6 +22,7 @@ DECLARE
     v_ord_accepted VARCHAR(80) := 'ord_p95_acc';
     v_ord_unpaid   VARCHAR(80) := 'ord_p95_unpaid';
     v_ord_fresh    VARCHAR(80) := 'ord_p95_fresh';
+    v_ord_test     VARCHAR(80) := 'ord_p95_test';
 
     v_res          JSONB;
     v_cnt          INTEGER;
@@ -60,10 +61,11 @@ BEGIN
         subtotal_tzs, service_fee_tzs, delivery_fee_tzs, total_tzs, dining_option,
         created_at, accept_by_at, accepted_at, is_test_order
     ) VALUES
-        (v_ord_due,      'MLO-P95-01', v_cust, v_rest, v_branch, 'PENDING',  'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', NULL, TRUE),
-        (v_ord_accepted, 'MLO-P95-02', v_cust, v_rest, v_branch, 'ACCEPTED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', now() - INTERVAL '2 minutes', TRUE),
-        (v_ord_unpaid,   'MLO-P95-03', v_cust, v_rest, v_branch, 'PENDING',  'PENDING', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', NULL, TRUE),
-        (v_ord_fresh,    'MLO-P95-04', v_cust, v_rest, v_branch, 'PENDING',  'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '30 seconds', now() + INTERVAL '9 minutes', NULL, TRUE)
+        (v_ord_due,      'MLO-P95-01', v_cust, v_rest, v_branch, 'PENDING',  'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', NULL, FALSE),
+        (v_ord_accepted, 'MLO-P95-02', v_cust, v_rest, v_branch, 'ACCEPTED', 'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', now() - INTERVAL '2 minutes', FALSE),
+        (v_ord_unpaid,   'MLO-P95-03', v_cust, v_rest, v_branch, 'PENDING',  'PENDING', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', NULL, FALSE),
+        (v_ord_fresh,    'MLO-P95-04', v_cust, v_rest, v_branch, 'PENDING',  'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '30 seconds', now() + INTERVAL '9 minutes', NULL, FALSE),
+        (v_ord_test,     'MLO-P95-05', v_cust, v_rest, v_branch, 'PENDING',  'SUCCESS', 'M_PESA', 10000, 500, 1500, 12000, 'Takeaway', now() - INTERVAL '3 minutes', now() + INTERVAL '7 minutes', NULL, TRUE)
     ON CONFLICT (id) DO NOTHING;
 
     -- Group 1: check_order_accept_escalation_job enqueues one SMS per 2-min paid PENDING order and none twice
@@ -72,8 +74,8 @@ BEGIN
         SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox WHERE event_type = 'ORDER_ACCEPT_ESCALATION' AND aggregate_id = v_ord_due;
         IF v_cnt <> 1 THEN RAISE EXCEPTION 'Expected 1 escalation for due order, got %', v_cnt; END IF;
 
-        SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox WHERE event_type = 'ORDER_ACCEPT_ESCALATION' AND aggregate_id IN (v_ord_accepted, v_ord_unpaid, v_ord_fresh);
-        IF v_cnt <> 0 THEN RAISE EXCEPTION 'Expected 0 escalations for accepted/unpaid/fresh orders, got %', v_cnt; END IF;
+        SELECT COUNT(*) INTO v_cnt FROM public.notification_event_outbox WHERE event_type = 'ORDER_ACCEPT_ESCALATION' AND aggregate_id IN (v_ord_accepted, v_ord_unpaid, v_ord_fresh, v_ord_test);
+        IF v_cnt <> 0 THEN RAISE EXCEPTION 'Expected 0 escalations for accepted/unpaid/fresh/test orders, got %', v_cnt; END IF;
 
         -- Second run must not duplicate
         PERFORM public.check_order_accept_escalation_job();

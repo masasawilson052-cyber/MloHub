@@ -111,6 +111,7 @@ import { runP92UpdateGateAndOtaTests } from './p92UpdateGateAndOta.test';
 import { runP93CustomerNativeTests } from './p93CustomerNative.test';
 import { runP94SelfDeliveryTests } from './p94SelfDelivery.test';
 import { runP95KitchenAlertsTests } from './p95KitchenAlerts.test';
+import { runP96PlayPackageTests } from './p96PlayPackage.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1113,6 +1114,11 @@ async function runMasterTestSuite() {
   const p95Res = await runP95KitchenAlertsTests();
   passed += p95Res.passed;
   failed += p95Res.failed;
+
+  // Prompt P9-6: Play Package, Public Account Deletion & Permissions Audit
+  const p96Res = await runP96PlayPackageTests();
+  passed += p96Res.passed;
+  failed += p96Res.failed;
 
   const demoPassed =
     demoInlinePassed +
