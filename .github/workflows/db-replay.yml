@@ -240,6 +240,16 @@ jobs:
       - name: Run Lighthouse CI Slow-4G assertions
         run: npx lhci autorun --config=lighthouserc.json
 
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouseci-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: ignore
+
   e2e:
     name: E2E Flows & Visual Regression
     runs-on: ubuntu-latest

@@ -120,7 +120,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   const [isStagingTestPaying, setIsStagingTestPaying] = React.useState(false);
 
   const handleStagingTestPay = async () => {
-    if (runtimeConfig.isProduction) return;
+    if (process.env.EXPO_PUBLIC_APP_ENV === 'production' || runtimeConfig.isProduction) return;
     setIsStagingTestPaying(true);
     try {
       await supabase.functions.invoke('staging-test-payment', {
@@ -245,7 +245,11 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 onCheckStatus={handleImmediateStatusCheck}
                 onRetrySame={handleRetrySameAction}
                 onChangeMethod={handleChangeMethodAction}
-                onStagingTestPay={!runtimeConfig.isProduction ? handleStagingTestPay : undefined}
+                onStagingTestPay={
+                  process.env.EXPO_PUBLIC_APP_ENV !== 'production' && !runtimeConfig.isProduction
+                    ? handleStagingTestPay
+                    : undefined
+                }
                 isStagingTestPaying={isStagingTestPaying}
                 stillPendingNotice={stillPendingNotice}
               />

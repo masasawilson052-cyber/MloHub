@@ -26,8 +26,7 @@ import { HomeRestaurantFeedSection } from '../../components/discovery/HomeRestau
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { PlatformBanner } from '../../components/common/PlatformBanner';
 import { PwaInstallBanner } from '../../components/common/PwaInstallBanner';
-import { LocationModal } from '../../components/LocationModal';
-import { WelcomeSheet } from '../../components/WelcomeSheet';
+import { HomeModalsHost } from '../../components/discovery/HomeModalsHost';
 import { SectionHeader, EmptyState, Banner } from '../../components/ui';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useAuth } from '../../context/AuthContext';
@@ -340,25 +339,18 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      <LocationModal
-        visible={isLocationModalOpen}
-        onClose={() => {
+      <HomeModalsHost
+        isLocationModalOpen={isLocationModalOpen}
+        onCloseLocationModal={() => {
           setIsLocationModalOpen(false);
           if (isChoosingAreaFromWelcome) setIsChoosingAreaFromWelcome(false);
         }}
-      />
-
-      <WelcomeSheet
-        visible={shouldShowWelcome}
-        onChooseArea={() => {
+        shouldShowWelcome={shouldShowWelcome}
+        onChooseAreaFromWelcome={() => {
           setIsChoosingAreaFromWelcome(true);
           setIsLocationModalOpen(true);
         }}
-        onStart={async () => {
-          setDismissedWelcome(true);
-          await setOnboardingCompleted(true);
-        }}
-        onClose={async () => {
+        onCompleteWelcome={async () => {
           setDismissedWelcome(true);
           await setOnboardingCompleted(true);
         }}

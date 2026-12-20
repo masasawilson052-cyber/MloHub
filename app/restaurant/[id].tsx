@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, Suspense } from 'react';
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,7 +13,10 @@ import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useRestaurantPage } from '../../hooks/useRestaurantPage';
 import { useTheme } from '../../context/ThemeContext';
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
-import { ReservationModal } from '../../components/ReservationModal';
+import { RestaurantHeadMeta } from '../../components/restaurant-page/RestaurantHeadMeta';
+const ReservationModal = React.lazy(() =>
+  import('../../components/ReservationModal').then((m) => ({ default: m.ReservationModal }))
+);
 import { RestaurantSkeleton } from '../../components/restaurant-page/RestaurantSkeleton';
 import { RestaurantErrorView } from '../../components/restaurant-page/RestaurantErrorView';
 import { CategoryTabBar } from '../../components/restaurant-page/CategoryTabBar';
@@ -155,7 +158,7 @@ export default function RestaurantDetailScreen() {
   };
 
   if (pageQuery.isLoading) {
-    return <RestaurantSkeleton />;
+    return (<><RestaurantHeadMeta restaurant={{ id: String(id || '1'), name: 'MloHub Restaurant' }} lang={language === 'sw' ? 'sw' : 'en'} /><RestaurantSkeleton /></>);
   }
 
   if (pageQuery.error) {
@@ -219,6 +222,10 @@ export default function RestaurantDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <RestaurantHeadMeta
+        restaurant={{ id: page.restaurant.id, name: page.restaurant.name, cuisine: page.restaurant.cuisine, area: page.restaurant.areaLabel, address: page.branch.address, coverImage: page.restaurant.coverImageUrl }}
+        lang={language === 'sw' ? 'sw' : 'en'}
+      />
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.iconBtn}
@@ -360,17 +367,14 @@ export default function RestaurantDetailScreen() {
         isVerifiedRestaurant={page.restaurant.isVerified}
       />
 
-      {page.reservationsEnabled ? (
-        <ReservationModal
-          visible={isReserveModalOpen}
-          restaurant={{
-            id: page.restaurant.id,
-            name: page.restaurant.name,
-            cuisine: page.restaurant.cuisine,
-            neighborhood: page.restaurant.areaLabel || '',
-          } as any}
-          onClose={() => setIsReserveModalOpen(false)}
-        />
+      {page.reservationsEnabled && isReserveModalOpen ? (
+        <Suspense fallback={null}>
+          <ReservationModal
+            visible={isReserveModalOpen}
+            restaurant={{ id: page.restaurant.id, name: page.restaurant.name, cuisine: page.restaurant.cuisine, neighborhood: page.restaurant.areaLabel || '' } as any}
+            onClose={() => setIsReserveModalOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </SafeAreaView>
   );

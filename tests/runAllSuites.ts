@@ -42,6 +42,7 @@ import { runP83AnalyticsTests } from './p83Analytics.test';
 import { runP102LiveMoneyTests } from './p102LiveMoney.test';
 import { runP103LegalConsentTests } from './p103LegalConsent.test';
 import { runP104SecurityTests } from './p104Security.test';
+import { runP105WebSeoTests } from './p105WebSeo.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1149,6 +1150,11 @@ async function runMasterTestSuite() {
   const p104Res = await runP104SecurityTests();
   passed += p104Res.passed;
   failed += p104Res.failed;
+
+  // Prompt P10-5: Web LCP, Restaurant SEO Head/Schema/Hreflang, Sitemap & Lighthouse Budgets
+  const p105Res = await runP105WebSeoTests();
+  passed += p105Res.passed;
+  failed += p105Res.failed;
 
   const demoPassed =
     demoInlinePassed +

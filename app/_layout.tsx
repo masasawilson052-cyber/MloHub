@@ -49,7 +49,9 @@ if (Platform.OS !== 'web') {
   });
 }
 
-initMonitoring({ app_variant: getAppPlatformVariant() });
+if (Platform.OS !== 'web') {
+  initMonitoring({ app_variant: getAppPlatformVariant() });
+}
 
 export const ErrorBoundary = createRouteErrorBoundary('root');
 
@@ -68,46 +70,77 @@ function RootNavigationLayout() {
   const [fontsLoaded, fontError] = useFonts(Platform.OS === 'web' ? {} : MLOHUB_FONT_ASSETS);
   const _fontsReady = fontsLoaded || Boolean(fontError);
   const [splashFallbackReady, setSplashFallbackReady] = useState(Platform.OS === 'web');
+  const [deferredUiReady, setDeferredUiReady] = useState(Platform.OS !== 'web');
 
   useEffect(() => {
-    PwaService.init();
-    const stopAnalytics = initAnalyticsLifecycle();
-    initWebVitals();
-    void refreshFeatureFlags();
-    void checkAndDownloadOtaUpdate();
-    analytics.track('app_open');
-    void hydrateSwahiliTimePreference();
-    void PushNotificationService.setupNotificationChannels();
-    const cleanup = PushNotificationService.initNotificationListeners();
-
-    const refreshClock = () => {
-      if (!isSupabaseConfigured() || !supabase) return;
-      void syncServerClock(async () => {
-        const { data } = await supabase.rpc('get_server_time');
-        return typeof data === 'string' ? data : null;
-      }).catch(() => {});
-    };
-    refreshClock();
-    const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refreshClock();
-    });
-
-    const captureRefUrl = (url: string | null | undefined) => {
-      const code = extractReferralCodeFromUrl(url);
-      if (code) void savePendingReferralCode(code);
-    };
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      captureRefUrl(window.location.href);
-    } else {
-      void Linking.getInitialURL().then(captureRefUrl).catch(() => {});
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn: () => void) => setTimeout(fn, 16);
+      raf(() => {
+        document.getElementById('mlohub-static-shell')?.remove();
+      });
     }
-    const linkSub = Linking.addEventListener('url', (ev) => captureRefUrl(ev.url));
+
+    let stopAnalytics: (() => void) | undefined;
+    let cleanupPush: (() => void) | undefined;
+    let appStateSub: { remove: () => void } | undefined;
+    let linkSub: { remove: () => void } | undefined;
+
+    const runDeferredInit = () => {
+      setDeferredUiReady(true);
+      if (Platform.OS === 'web') {
+        initMonitoring({ app_variant: getAppPlatformVariant() });
+      }
+      PwaService.init();
+      stopAnalytics = initAnalyticsLifecycle();
+      initWebVitals();
+      void refreshFeatureFlags();
+      void checkAndDownloadOtaUpdate();
+      analytics.track('app_open');
+      void hydrateSwahiliTimePreference();
+      void PushNotificationService.setupNotificationChannels();
+      cleanupPush = PushNotificationService.initNotificationListeners();
+
+      const refreshClock = () => {
+        if (!isSupabaseConfigured() || !supabase) return;
+        void syncServerClock(async () => {
+          const { data } = await supabase.rpc('get_server_time');
+          return typeof data === 'string' ? data : null;
+        }).catch(() => {});
+      };
+      refreshClock();
+      appStateSub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refreshClock();
+      });
+
+      const captureRefUrl = (url: string | null | undefined) => {
+        const code = extractReferralCodeFromUrl(url);
+        if (code) void savePendingReferralCode(code);
+      };
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        captureRefUrl(window.location.href);
+      } else {
+        void Linking.getInitialURL().then(captureRefUrl).catch(() => {});
+      }
+      linkSub = Linking.addEventListener('url', (ev) => captureRefUrl(ev.url));
+    };
+
+    let idleHandle: any;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      idleHandle = setTimeout(runDeferredInit, 4500);
+    } else {
+      runDeferredInit();
+    }
 
     return () => {
-      stopAnalytics();
-      cleanup?.();
-      appStateSub.remove();
-      linkSub.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && idleHandle != null) {
+        const cancelRic = (window as any).cancelIdleCallback;
+        if (typeof cancelRic === 'function') cancelRic(idleHandle);
+        else clearTimeout(idleHandle);
+      }
+      stopAnalytics?.();
+      cleanupPush?.();
+      appStateSub?.remove();
+      linkSub?.remove();
     };
   }, []);
 
@@ -269,9 +302,9 @@ function RootNavigationLayout() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <ConnectionNotice />
-      <AppVersionGateHost />
-      <FirstOpenLanguagePicker />
+      {deferredUiReady ? <ConnectionNotice /> : null}
+      {deferredUiReady ? <AppVersionGateHost /> : null}
+      {deferredUiReady ? <FirstOpenLanguagePicker /> : null}
       <Stack
         screenOptions={{
           headerShown: false,
@@ -335,27 +368,11 @@ function RootLayout() {
           // @ts-ignore
           dangerouslySetInnerHTML={{
             __html: `
-              html, body, #root {
-                transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-              }
-              html[data-theme="dark"] {
-                color-scheme: dark;
-                background-color: #101112;
-                scrollbar-color: #303236 #101112;
-              }
-              html[data-theme="light"] {
-                color-scheme: light;
-                background-color: #F7F7F5;
-                scrollbar-color: #D6D9D5 #F7F7F5;
-              }
-              input::-ms-reveal,
-              input::-ms-clear {
-                display: none !important;
-              }
-              input:focus-visible, textarea:focus-visible, button:focus-visible, [tabindex]:focus-visible {
-                outline: 2px solid #FF541F !important;
-                outline-offset: 1px !important;
-              }
+              html, body, #root { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+              html[data-theme="dark"] { color-scheme: dark; background-color: #101112; scrollbar-color: #303236 #101112; }
+              html[data-theme="light"] { color-scheme: light; background-color: #F7F7F5; scrollbar-color: #D6D9D5 #F7F7F5; }
+              input::-ms-reveal, input::-ms-clear { display: none !important; }
+              input:focus-visible, textarea:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #FF541F !important; outline-offset: 1px !important; }
             `,
           }}
         />

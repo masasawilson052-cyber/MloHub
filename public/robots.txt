@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /restaurant-portal
+Disallow: /auth
+Disallow: /account
+
+Sitemap: https://mlohub.co.tz/sitemap.xml

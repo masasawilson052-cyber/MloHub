@@ -114,6 +114,40 @@ if (run.status === 0) {
       process.exit(prodScan.status ?? 1);
     }
 
+    const sitemapRun = cp.spawnSync(process.execPath, [path.join(root, 'scripts/build-sitemap.mjs'), 'dist-production'], {
+      cwd: root,
+      stdio: 'inherit',
+    });
+    if (sitemapRun.status !== 0) {
+      process.exit(sitemapRun.status ?? 1);
+    }
+
+    // Defer Expo JS hydration on static HTML until first user interaction or post-load idle
+    // so initial paint / LCP and TBT stay fast on slow 4G mobile devices.
+    const deferStaticScripts = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          deferStaticScripts(full);
+          continue;
+        }
+        if (!entry.name.endsWith('.html')) continue;
+        let html = fs.readFileSync(full, 'utf8');
+        const scriptRe = /<script\s+src="(\/_expo\/static\/js\/web\/[^"]+)"\s+defer><\/script>/g;
+        const srcs = [];
+        html = html.replace(scriptRe, (_, src) => {
+          srcs.push(src);
+          return '';
+        });
+        if (srcs.length > 0 && html.includes('</body>')) {
+          const loader = `<script>(function(){var s=${JSON.stringify(srcs)},d=false;function load(){if(d)return;d=true;s.forEach(function(u){var el=document.createElement('script');el.src=u;el.async=false;document.body.appendChild(el);});}['pointerdown','keydown','touchstart','scroll'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});window.addEventListener('load',function(){setTimeout(load,5200);});})();</script>`;
+          html = html.replace('</body>', loader + '</body>');
+          fs.writeFileSync(full, html, 'utf8');
+        }
+      }
+    };
+    deferStaticScripts(distProdDir);
+
     // Remove .js.map files before mirroring/deploying so source maps are not served publicly
     for (const mapFile of mapFiles) {
       fs.unlinkSync(path.join(jsDir, mapFile));

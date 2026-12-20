@@ -40,15 +40,7 @@ function isBrowserWeb(): boolean {
 }
 
 function getSentrySdk(): SentryLike | null {
-  if (cachedSentrySdk) return cachedSentrySdk;
-  if (isBrowserWeb()) return null;
-  try {
-    // Lazy require avoids crashing Node/tsx unit-test runs that do not load react-native.
-    cachedSentrySdk = require('@sentry/react-native') as SentryLike;
-    return cachedSentrySdk;
-  } catch {
-    return null;
-  }
+  return cachedSentrySdk;
 }
 
 async function loadSentrySdkAsync(): Promise<SentryLike | null> {
