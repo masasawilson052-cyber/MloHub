@@ -34,6 +34,7 @@ jobs:
           ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
           EXPO_TOKEN_CHECK: ${{ secrets.EXPO_TOKEN }}
+          DB_URL: ${{ secrets.SUPABASE_DB_URL_STAGING }}
         run: |
           # The production ref lives only in scripts/guards/production-ref.txt, so this check cannot trip on itself.
           PROD_REF=$(tr -d '[:space:]' < scripts/guards/production-ref.txt)
@@ -50,10 +51,14 @@ jobs:
           [ -z "$ACCESS_TOKEN" ] && missing="$missing SUPABASE_ACCESS_TOKEN"
           [ -z "$DB_PASSWORD" ] && missing="$missing SUPABASE_DB_PASSWORD_STAGING"
           [ -z "$EXPO_TOKEN_CHECK" ] && missing="$missing EXPO_TOKEN"
+          [ -z "$DB_URL" ] && missing="$missing SUPABASE_DB_URL_STAGING"
           if [ -n "$missing" ]; then
             echo "ERROR: missing GitHub secrets:$missing (Settings > Secrets and variables > Actions)"
             exit 1
           fi
+          # The database URL must point at staging (its user is postgres.<staging ref>) and never at production.
+          case "$DB_URL" in *"$PROD_REF"*) echo "ERROR: SUPABASE_DB_URL_STAGING points at production"; exit 1;; esac
+          case "$DB_URL" in *"$STAGING_REF"*) ;; *) echo "ERROR: SUPABASE_DB_URL_STAGING is not the staging project"; exit 1;; esac
 
       - name: Setup Node.js & Deno
         uses: actions/setup-node@v4
@@ -70,15 +75,15 @@ jobs:
           # 3.6.0 predates scoped access tokens (sbp_fc…), which it rejects as "Invalid access token format".
           version: latest
 
-      - name: Link staging & preview migrations (dry-run) then apply
+      - name: Preview migrations (dry-run) then apply to staging
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
+          DB_URL: ${{ secrets.SUPABASE_DB_URL_STAGING }}
         run: |
-          supabase link --project-ref "$STAGING_REF"
-          # The latest CLI targets the local stack unless told otherwise; --linked uses the project linked above.
-          supabase db push --linked --dry-run
-          supabase db push --linked
+          # GitHub runners have no IPv6 and the direct db.<ref>.supabase.co host is IPv6-only,
+          # so migrations go through the IPv4 session pooler URL (port 5432) kept in this secret.
+          supabase db push --db-url "$DB_URL" --dry-run
+          supabase db push --db-url "$DB_URL"
 
       - name: Deploy Edge Functions to staging
         env:
