@@ -131,6 +131,9 @@ jobs:
       - name: Audit Android permissions
         run: node scripts/check-android-permissions.mjs
 
+      - name: Audit SECURITY DEFINER functions
+        run: node scripts/audit-security-definer.mjs
+
       - name: Typecheck
         run: npm run typecheck
 

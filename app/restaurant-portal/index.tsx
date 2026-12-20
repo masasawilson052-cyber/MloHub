@@ -30,6 +30,7 @@ import { PortalLaunchBanner } from '../../components/restaurant/sections/PortalL
 import { PortalSectionRouter } from '../../components/restaurant/sections/PortalSectionRouter';
 import { SetupWizardModal } from '../../components/restaurant/setup-wizard/SetupWizardModal';
 import { MerchantAgreementHost } from '../../components/legal/MerchantAgreementHost';
+import { WebStaffMfaGate } from '../../components/auth/WebStaffMfaGate';
 import { useShiftSession } from '../../hooks/useShiftSession';
 import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
 import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
@@ -385,6 +386,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         onClose={() => setIsSetupWizardVisible(false)}
       />
       <MerchantAgreementHost restaurantId={data.activeRestaurant.id} />
+      <WebStaffMfaGate role={userRole} />
     </SafeAreaView>
   );
 }

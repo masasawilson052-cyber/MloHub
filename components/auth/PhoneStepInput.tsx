@@ -15,6 +15,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { Button } from '../ui/Button';
+import { TurnstileWidget } from './TurnstileWidget';
 
 export interface PhoneStepInputProps {
   phone: string;
@@ -29,6 +30,7 @@ export interface PhoneStepInputProps {
   subtitle?: string;
   submitLabel?: string;
   showEmailFallback?: boolean;
+  onTurnstileToken?: (_token: string) => void;
 }
 
 export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
@@ -44,6 +46,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
   subtitle,
   submitLabel,
   showEmailFallback = true,
+  onTurnstileToken,
 }) => {
   const { t } = useLanguage();
   const { colors } = useTheme();
@@ -112,6 +115,8 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
           )}
         </View>
       )}
+
+      {onTurnstileToken ? <TurnstileWidget onToken={onTurnstileToken} /> : null}
 
       <Button
         title={loading ? t('phoneAuthSendingCode') : submitLabel || t('phoneAuthSendCode')}
