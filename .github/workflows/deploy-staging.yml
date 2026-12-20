@@ -76,8 +76,9 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
         run: |
           supabase link --project-ref "$STAGING_REF"
-          supabase db push --dry-run
-          supabase db push
+          # The latest CLI targets the local stack unless told otherwise; --linked uses the project linked above.
+          supabase db push --linked --dry-run
+          supabase db push --linked
 
       - name: Deploy Edge Functions to staging
         env:

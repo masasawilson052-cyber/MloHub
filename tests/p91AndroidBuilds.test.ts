@@ -93,6 +93,16 @@ export function runP91AndroidBuildsTests(): { passed: number; failed: number } {
     }
   });
 
+  test('6. web export without APP_VARIANT stays unified (portal and admin reachable)', () => {
+    const webEnv: Record<string, string | undefined> = {};
+    buildExpoConfig(webEnv);
+    assert.equal(webEnv.EXPO_PUBLIC_APP_VARIANT, undefined);
+    assert.equal(resolveVariantRouteRedirect('unified', ['restaurant-portal']), null);
+    const nativeEnv: Record<string, string | undefined> = { APP_VARIANT: 'partner' };
+    buildExpoConfig(nativeEnv);
+    assert.equal(nativeEnv.EXPO_PUBLIC_APP_VARIANT, 'partner');
+  });
+
   console.log(`P9-1 Android Variants, Guards, Flags, Push & App Links: ${passed} passed, ${failed} failed.`);
   return { passed, failed };
 }

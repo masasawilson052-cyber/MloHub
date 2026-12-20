@@ -46,6 +46,12 @@ if (UPDATE_MODE || !fs.existsSync(BASELINE_PATH)) {
 }
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+if (baseline.fingerprint !== currentHash && baseline.version === currentVersion && baseline.enforce !== true) {
+  // No store build exists yet, so there is nothing an OTA update could break. P9-6 sets
+  // "enforce": true in scripts/guards/native-fingerprint.json after the first Play upload.
+  console.warn(`⚠️  Native fingerprint changed (${baseline.fingerprint} -> ${currentHash}); not enforced until the first store build.`);
+  process.exit(0);
+}
 if (baseline.fingerprint !== currentHash && baseline.version === currentVersion) {
   console.error(
     `❌ bump version: native fingerprint changed (${baseline.fingerprint} -> ${currentHash}) while app.json version stayed ${currentVersion}. Bump expo.version and run: node scripts/check-native-fingerprint.mjs --update`

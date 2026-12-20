@@ -23,8 +23,10 @@ export function buildExpoConfig(
   const webHost = resolveWebHost(env);
   const isPartner = variant === 'partner';
 
-  // Ensure Metro bundles the matching EXPO_PUBLIC_APP_VARIANT for this build
-  if (!env.EXPO_PUBLIC_APP_VARIANT) {
+  // Only a native build that names its variant (EAS profiles set APP_VARIANT) is bundled as
+  // customer or partner. Web exports set nothing and stay 'unified', so /restaurant-portal and
+  // /admin keep working on the website.
+  if (env.APP_VARIANT && !env.EXPO_PUBLIC_APP_VARIANT) {
     env.EXPO_PUBLIC_APP_VARIANT = variant;
   }
 
