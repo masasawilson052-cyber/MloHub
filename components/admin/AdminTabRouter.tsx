@@ -26,6 +26,7 @@ import {
   AdminOfferReportPanel,
 } from './index';
 import { AdminPromotionsPanel } from './AdminPromotionsPanel';
+import { AdminPilotDashboardPanel } from './AdminPilotDashboardPanel';
 import { UserEntity, AdminPermission } from '../../types/auth';
 import { RestaurantEntity, AuditLogEntity } from '../../types/entities';
 import { ADMIN_NAV_ITEMS } from './AdminSidebar';
@@ -181,6 +182,8 @@ export const AdminTabRouter: React.FC<AdminTabRouterProps> = ({
       return <AdminReferralsPanel hasPermission={hasPermission} />;
     case 'OFFER_REPORT':
       return <AdminOfferReportPanel />;
+    case 'PILOT':
+      return <AdminPilotDashboardPanel />;
     case 'HEALTH':
       return <SystemHealth language={language} />;
     case 'SETTINGS':

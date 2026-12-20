@@ -12,6 +12,7 @@ import {
   setTicketPaperWidthMm,
 } from '../kitchen/KitchenTicketPrinter';
 import { BatteryGuideModal } from '../alerts/BatteryGuideModal';
+import { TellUsFeedbackModal } from '../../common/TellUsFeedbackModal';
 import { Spacing } from '../../../theme/spacing';
 import { Typography } from '../../../theme/typography';
 
@@ -23,6 +24,7 @@ export const KitchenAlertsAndPrintingCard: React.FC<{ restaurantId?: string }> =
   const [spokenEnabled, setSpokenEnabled] = useState(true);
   const [paperWidth, setPaperWidth] = useState<58 | 80>(80);
   const [showBatteryGuide, setShowBatteryGuide] = useState(false);
+  const [showTellUs, setShowTellUs] = useState(false);
 
   useEffect(() => {
     void getSpokenAlertEnabled().then(setSpokenEnabled);
@@ -105,6 +107,19 @@ export const KitchenAlertsAndPrintingCard: React.FC<{ restaurantId?: string }> =
         restaurantId={restaurantId}
         onClose={() => setShowBatteryGuide(false)}
       />
+
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={[styles.guideBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        onPress={() => setShowTellUs(true)}
+      >
+        <Ionicons name="chatbox-ellipses-outline" size={18} color={colors.primary} />
+        <Text style={[styles.guideBtnText, { color: colors.textPrimary }]}>
+          {t('pilotFeedback.title')}
+        </Text>
+      </TouchableOpacity>
+
+      <TellUsFeedbackModal visible={showTellUs} onClose={() => setShowTellUs(false)} />
     </View>
   );
 };

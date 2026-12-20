@@ -1,0 +1,11 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Continue in English"
+    optional: true
+- tapOn: "Profile"
+- tapOn: "Privacy & Security"
+- pressKey: back
+- assertNotVisible: "Delete My Account"

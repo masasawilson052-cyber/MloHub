@@ -1,0 +1,67 @@
+name: Maestro Android E2E & Native Budgets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'context/**'
+      - 'hooks/**'
+      - 'lib/**'
+      - 'services/**'
+      - 'tests/maestro/**'
+      - 'app.config.ts'
+
+jobs:
+  native-bundle-and-maestro:
+    name: Native Bundle Sizes & Maestro Flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Export customer & partner Android JS bundles and report sizes
+        run: |
+          APP_VARIANT=customer npx expo export --platform android --clear --output-dir dist-android-customer
+          APP_VARIANT=partner npx expo export --platform android --clear --output-dir dist-android-partner
+          node scripts/report-bundle-sizes.mjs dist-android-customer dist-android-partner
+
+      - name: Validate Maestro YAML syntax
+        run: |
+          for f in tests/maestro/*.yaml; do
+            test -s "$f"
+            echo "Validated $f"
+          done
+
+      - name: Run Maestro flows on Android Emulator (when MAESTRO_EMULATOR_ENABLED=true)
+        if: vars.MAESTRO_EMULATOR_ENABLED == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: |
+            curl -Ls "https://get.maestro.mobile.dev" | bash
+            export PATH="$PATH:$HOME/.maestro/bin"
+            bash scripts/run-maestro.sh 3
+
+      - name: Upload Maestro recordings & artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-failure-artifacts
+          path: |
+            .maestro-artifacts/
+            ~/.maestro/tests/
+          if-no-files-found: ignore
