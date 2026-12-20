@@ -115,7 +115,7 @@ BEGIN
     IF v_actor IS NULL THEN
         RAISE EXCEPTION '401 Unauthorized';
     END IF;
-    IF NOT (public.has_admin_permission(v_actor, 'moderation.act') OR public.is_admin(v_actor)) THEN
+    IF NOT (public.has_admin_permission('moderation.act')) THEN
         RAISE EXCEPTION '403 Forbidden: Moderation permission required.';
     END IF;
 
@@ -153,7 +153,7 @@ BEGIN
     IF v_actor IS NULL THEN
         RAISE EXCEPTION '401 Unauthorized';
     END IF;
-    IF NOT (public.has_admin_permission(v_actor, 'restaurants.approve') OR public.is_admin(v_actor)) THEN
+    IF NOT (public.has_admin_permission('restaurants.approve')) THEN
         RAISE EXCEPTION '403 Forbidden: Admin permission required.';
     END IF;
 
@@ -356,8 +356,15 @@ BEGIN
     IF v_user_id IS NULL THEN
         RAISE EXCEPTION '401 Unauthorized';
     END IF;
-    IF NOT (public.is_restaurant_member(v_user_id, p_restaurant_id) OR public.is_admin(v_user_id)) THEN
-        RAISE EXCEPTION '403 Forbidden: Restaurant membership required.';
+    -- Paid placement is billed against payouts, so only the owner or a manager may buy it.
+    IF NOT EXISTS (
+        SELECT 1 FROM public.restaurant_members rm
+        WHERE rm.restaurant_id = p_restaurant_id
+          AND rm.user_id = v_user_id
+          AND rm.is_active = TRUE
+          AND rm.role::TEXT IN ('OWNER', 'MANAGER')
+    ) THEN
+        RAISE EXCEPTION '403 Forbidden: Owner or manager required to buy sponsored slots.';
     END IF;
 
     SELECT COALESCE(rating, 0) INTO v_rating
@@ -382,7 +389,7 @@ BEGIN
     END IF;
 
     IF v_rating < 4.0 OR v_acceptance_pct <= 85.0 THEN
-        RAISE EXCEPTION '403 SPONSORED_ELIGIBILITY_NOT_MET: Acceptance (>85%%) and rating (>=4.0) required (got acceptance=%%, rating=%).',
+        RAISE EXCEPTION '403 SPONSORED_ELIGIBILITY_NOT_MET: Acceptance (>85%%) and rating (>=4.0) required (got acceptance=% pct, rating=%).',
             ROUND(v_acceptance_pct, 1), ROUND(v_rating, 2);
     END IF;
 
@@ -501,6 +508,15 @@ BEGIN
         RAISE EXCEPTION '400 TIN_AND_LICENSE_REQUIRED';
     END IF;
 
+    -- One open application per person, so the signup cannot be used to create piles of restaurants.
+    IF EXISTS (
+        SELECT 1 FROM public.restaurant_applications a
+        WHERE a.applicant_user_id = v_user_id
+          AND a.status IN ('DRAFT', 'PENDING', 'SUBMITTED', 'UNDER_REVIEW', 'CHANGES_REQUESTED')
+    ) THEN
+        RAISE EXCEPTION '409 APPLICATION_ALREADY_OPEN';
+    END IF;
+
     v_rest_id := 'rest_app_' || substr(md5(random()::text || clock_timestamp()::text), 1, 12);
     INSERT INTO public.restaurants (
         id, name, slug, cuisine, address, neighborhood, owner_id,
@@ -508,7 +524,7 @@ BEGIN
     ) VALUES (
         v_rest_id, trim(p_business_name), lower(regexp_replace(trim(p_business_name), '[^a-zA-Z0-9]+', '-', 'g')) || '-' || substr(md5(random()::text), 1, 4),
         trim(p_cuisine_type), trim(p_address), trim(p_neighborhood), v_user_id,
-        FALSE, FALSE, FALSE, FALSE, 'PENDING', 'DRAFT'
+        FALSE, FALSE, FALSE, FALSE, 'PENDING_VERIFICATION', 'SETUP_REQUIRED'
     );
 
     INSERT INTO public.restaurant_applications (
@@ -555,7 +571,7 @@ BEGIN
     IF v_actor IS NULL THEN
         RAISE EXCEPTION '401 Unauthorized';
     END IF;
-    IF NOT (public.has_admin_permission(v_actor, 'restaurants.approve') OR public.is_admin(v_actor)) THEN
+    IF NOT (public.has_admin_permission('restaurants.approve')) THEN
         RAISE EXCEPTION '403 Forbidden: restaurants.approve required.';
     END IF;
 
@@ -577,15 +593,21 @@ BEGIN
     WHERE id = p_application_id;
 
     IF v_app.restaurant_id IS NOT NULL AND v_status = 'APPROVED' THEN
+        -- Approval verifies the business only. Going live still goes through the normal launch
+        -- review (menu, prices, Merchant Agreement acceptance) in approve_restaurant_launch.
         UPDATE public.restaurants
         SET is_verified = TRUE,
             verification_status = 'VERIFIED',
-            is_published = TRUE,
             is_active = TRUE,
-            launch_status = 'PUBLISHED',
-            launched_at = COALESCE(launched_at, clock_timestamp()),
+            launch_status = 'SETUP_IN_PROGRESS',
             updated_at = clock_timestamp()
         WHERE id = v_app.restaurant_id;
+
+        INSERT INTO public.restaurant_members (restaurant_id, user_id, role, status, is_active)
+        SELECT v_app.restaurant_id, r.owner_id, 'OWNER', 'ACTIVE', TRUE
+        FROM public.restaurants r
+        WHERE r.id = v_app.restaurant_id AND r.owner_id IS NOT NULL
+        ON CONFLICT DO NOTHING;
     END IF;
 
     RETURN jsonb_build_object('success', TRUE, 'application_id', p_application_id, 'status', v_status);

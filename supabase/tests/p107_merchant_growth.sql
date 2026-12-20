@@ -145,7 +145,7 @@ BEGIN
         v_res := public.submit_kitchen_photo_secure(v_rest_good, 'https://example.com/kitchen1.jpg', 'Clean grill', 'Jiko safi');
         v_photo_id := (v_res->>'photo_id')::UUID;
 
-        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::TEXT, 'role', 'authenticated', 'aal', 'aal2')::TEXT, TRUE);
         PERFORM public.admin_moderate_kitchen_photo_secure(v_photo_id, TRUE, NULL);
         PERFORM public.admin_record_kitchen_visit_secure(v_rest_good, now(), now());
 
@@ -166,6 +166,40 @@ BEGIN
     END;
 
     RAISE NOTICE '--- P10-7 SQL TEST RESULTS ---';
+    -- Group 5: merchant signup — one open application per person; approval verifies but does not publish
+    BEGIN
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust::TEXT, 'role', 'authenticated')::TEXT, TRUE);
+        v_res := public.submit_merchant_application_secure(
+            'P107 Signup Kitchen', 'P107 Cust', '+255712107001', 'Swahili', 'Sinza', 'Sinza Mori',
+            '123-456-789', 'https://example.test/licence.jpg', 'https://example.test/id.jpg', -6.779, 39.225, '[]'::jsonb
+        );
+        BEGIN
+            PERFORM public.submit_merchant_application_secure(
+                'P107 Signup Kitchen 2', 'P107 Cust', '+255712107001', 'Swahili', 'Sinza', 'Sinza Mori',
+                '123-456-789', 'https://example.test/licence.jpg', 'https://example.test/id.jpg', -6.779, 39.225, '[]'::jsonb
+            );
+            RAISE EXCEPTION 'Second open application was accepted';
+        EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM NOT LIKE '%APPLICATION_ALREADY_OPEN%' THEN RAISE; END IF;
+        END;
+
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::TEXT, 'role', 'authenticated', 'aal', 'aal2')::TEXT, TRUE);
+        PERFORM public.admin_review_merchant_application_secure((v_res->>'application_id')::VARCHAR, TRUE, TRUE, 'ok');
+
+        IF EXISTS (SELECT 1 FROM public.restaurants WHERE id = v_res->>'restaurant_id' AND is_published) THEN
+            RAISE EXCEPTION 'Approved application was published without the launch review';
+        END IF;
+        IF NOT EXISTS (
+            SELECT 1 FROM public.restaurant_members
+            WHERE restaurant_id = v_res->>'restaurant_id' AND user_id = v_cust AND role::TEXT = 'OWNER'
+        ) THEN
+            RAISE EXCEPTION 'Owner membership not created on approval';
+        END IF;
+        INSERT INTO _p107_results VALUES (5, 'Merchant signup: one open application; approval verifies without publishing', TRUE, NULL);
+    EXCEPTION WHEN OTHERS THEN
+        INSERT INTO _p107_results VALUES (5, 'Merchant signup: one open application; approval verifies without publishing', FALSE, SQLERRM);
+    END;
+
     FOR v_rec IN SELECT * FROM _p107_results ORDER BY grp LOOP
         IF v_rec.passed THEN
             RAISE NOTICE '  [PASS] Group %: %', v_rec.grp, v_rec.name;
