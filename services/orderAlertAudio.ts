@@ -1,5 +1,25 @@
 import { Platform, Vibration } from 'react-native';
-import { buildNewOrderVoiceLine } from '../utils/spokenAmount';
+import { buildSpokenNewOrderAnnouncement } from '../utils/spokenTzs';
+import { authStorage } from '../lib/authStorage';
+
+const SPOKEN_ALERT_KEY = 'mlohub_kitchen_spoken_alert_enabled';
+
+export async function getSpokenAlertEnabled(): Promise<boolean> {
+  try {
+    const raw = await authStorage.getItem(SPOKEN_ALERT_KEY);
+    return raw !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export async function setSpokenAlertEnabled(enabled: boolean): Promise<void> {
+  try {
+    await authStorage.setItem(SPOKEN_ALERT_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // ignore storage error
+  }
+}
 
 const NEW_ORDER_CHIME_ASSET = require('../assets/sounds/new-order-chime.wav');
 const SHIFT_TEST_CHIME_ASSET = require('../assets/sounds/shift-test-chime.wav');
@@ -167,6 +187,9 @@ export async function playChime(kind: ChimeKind): Promise<boolean> {
     await unlockAlertAudio();
     const player = kind === 'new-order' ? nativeNewOrderPlayer : nativeShiftTestPlayer;
     if (player) {
+      if ('volume' in player) {
+        player.volume = 1.0;
+      }
       if (typeof player.seekTo === 'function') {
         await player.seekTo(0).catch(() => undefined);
       }
@@ -225,9 +248,16 @@ export function findMatchingLanguageVoice<
 export async function speakNewOrderAmount(
   amountTzs: number,
   language: 'en' | 'sw',
-  pendingCount: number = 1
+  _pendingCount: number = 1,
+  fulfillmentType?: string | null
 ): Promise<boolean> {
-  const phrase = buildNewOrderVoiceLine(amountTzs, language, pendingCount);
+  const enabled = await getSpokenAlertEnabled();
+  if (!enabled) return false;
+  const phrase = buildSpokenNewOrderAnnouncement({
+    amountTzs,
+    fulfillmentType,
+    language,
+  });
 
   if (Platform.OS === 'web') {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;

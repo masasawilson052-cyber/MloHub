@@ -19,6 +19,7 @@ import { SettingsHoursSection } from './settings/SettingsHoursSection';
 import { SettingsOrderSection } from './settings/SettingsOrderSection';
 import { BranchScheduleOverridesPanel } from './settings/BranchScheduleOverridesPanel';
 import { StampCardSettingsCard } from './settings/StampCardSettingsCard';
+import { KitchenAlertsAndPrintingCard } from './settings/KitchenAlertsAndPrintingCard';
 import { translate } from '../../i18n/translate';
 
 export type OperatingOverride = 'OPEN' | 'BUSY' | 'PAUSED' | 'CLOSED';
@@ -298,6 +299,8 @@ export const RestaurantSettings: React.FC<RestaurantSettingsProps> = ({
       {activeBranchId ? (
         <BranchScheduleOverridesPanel branchId={activeBranchId} language={language} />
       ) : null}
+
+      <KitchenAlertsAndPrintingCard restaurantId={restaurant.id} />
 
       <StampCardSettingsCard restaurantId={restaurant.id} />
 

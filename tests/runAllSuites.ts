@@ -110,6 +110,7 @@ import { runP91AndroidBuildsTests } from './p91AndroidBuilds.test';
 import { runP92UpdateGateAndOtaTests } from './p92UpdateGateAndOta.test';
 import { runP93CustomerNativeTests } from './p93CustomerNative.test';
 import { runP94SelfDeliveryTests } from './p94SelfDelivery.test';
+import { runP95KitchenAlertsTests } from './p95KitchenAlerts.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1107,6 +1108,11 @@ async function runMasterTestSuite() {
   const p94Res = await runP94SelfDeliveryTests();
   passed += p94Res.passed;
   failed += p94Res.failed;
+
+  // Prompt P9-5: Kitchen Alerts, Spoken TZS, SMS Escalation & Android Printing
+  const p95Res = await runP95KitchenAlertsTests();
+  passed += p95Res.passed;
+  failed += p95Res.failed;
 
   const demoPassed =
     demoInlinePassed +

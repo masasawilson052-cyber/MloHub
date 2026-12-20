@@ -18,6 +18,7 @@ const SMS_ORDER_EVENTS = new Set([
   'ORDER_REJECTED',
   'ORDER_CANCELLED',
   'KITCHEN_OFFLINE',
+  'ORDER_ACCEPT_ESCALATION',
 ]);
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
