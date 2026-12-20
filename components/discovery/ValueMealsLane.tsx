@@ -88,7 +88,7 @@ export const ValueMealsLane: React.FC<ValueMealsLaneProps> = ({
                 <View style={styles.footer}>
                   <Text style={[styles.price, { color: colors.textPrimary }]}>{formatTzs(item.price_tzs)}</Text>
                   <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                    {item.distance_m != null ? `${(item.distance_m / 1000).toFixed(1)} km` : `${Math.round(item.on_time_score)}%`}
+                    {item.distance_m != null ? `${(item.distance_m / 1000).toFixed(1)} km` : (item.area_label ?? '')}
                   </Text>
                 </View>
               </View>
