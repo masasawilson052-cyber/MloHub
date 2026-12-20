@@ -195,4 +195,15 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   valueMealsSubtitle: 'Mlo kamili chini ya {cap}',
   valueMealBadge: 'Mlo wa Bei Nafuu',
   valueMealCapExceeded: 'Bei ya mlo wa bei nafuu haiwezi kuzidi {cap}',
+
+  // P10-8 Uendeshaji wa Uzinduzi (/status & Maeneo)
+  statusPageTitle: 'Hali ya Mfumo wa MloHub',
+  statusPageSubtitle: 'Afya ya mfumo na matangazo ya huduma moja kwa moja',
+  statusIncidentsTitle: 'Matukio Yanayoendelea',
+  statusNoIncidents: 'Mifumo yote inafanya kazi kawaida.',
+  statusServicesTitle: 'Huduma za Nyuma',
+  launchZoneComingSoonTitle: 'Tunakuja hivi karibuni katika eneo lako',
+  launchZoneComingSoonBody: 'Bado hatujafungua katika eneo hili. Acha mawasiliano yako tukujulishe tukifungua.',
+  launchZoneNotifyMeBtn: 'Nijulishe mkifungua',
+  launchZoneBlockedError: 'Eneo hili bado halijafunguliwa kwa oda.',
 };
