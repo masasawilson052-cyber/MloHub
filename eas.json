@@ -1,0 +1,65 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://kjyclojgzeepxksjyzuq.supabase.co",
+        "EXPO_PUBLIC_WEB_HOST": "mlohub--staging.expo.app"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "channel": "production",
+      "android": {
+        "buildType": "app-bundle",
+        "autoIncrement": "versionCode"
+      },
+      "env": {}
+    },
+    "customer-preview": {
+      "extends": "preview",
+      "env": {
+        "APP_VARIANT": "customer",
+        "EXPO_PUBLIC_APP_VARIANT": "customer"
+      }
+    },
+    "partner-preview": {
+      "extends": "preview",
+      "env": {
+        "APP_VARIANT": "partner",
+        "EXPO_PUBLIC_APP_VARIANT": "partner"
+      }
+    },
+    "customer-production": {
+      "extends": "production",
+      "env": {
+        "APP_VARIANT": "customer",
+        "EXPO_PUBLIC_APP_VARIANT": "customer"
+      }
+    },
+    "partner-production": {
+      "extends": "production",
+      "env": {
+        "APP_VARIANT": "partner",
+        "EXPO_PUBLIC_APP_VARIANT": "partner"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

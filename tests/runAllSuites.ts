@@ -106,6 +106,7 @@ import { runP36PrintingAndSignupSuite } from './p36PrintingAndSignup.test';
 import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControlsAndSupport.test';
 import { runP84PerfAndI18nTests } from './p84PerfAndI18n.test';
 import { runP86SloAndPayoutRetryTests } from './p86SloAndPayoutRetry.test';
+import { runP91AndroidBuildsTests } from './p91AndroidBuilds.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1083,6 +1084,11 @@ async function runMasterTestSuite() {
   const p86Res = runP86SloAndPayoutRetryTests();
   passed += p86Res.passed;
   failed += p86Res.failed;
+
+  // Prompt P9-1: Android Variants, Route Guards, Pilot Flags, Push Routing & App Links
+  const p91Res = runP91AndroidBuildsTests();
+  passed += p91Res.passed;
+  failed += p91Res.failed;
 
   const demoPassed =
     demoInlinePassed +

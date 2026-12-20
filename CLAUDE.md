@@ -11,13 +11,13 @@ Every task follows docs/WORKING_METHOD.md (rules A–N).
 - **Framework**: Expo SDK 57 (`~57.0.26`), React Native 0.86 (`0.86.3`), Expo Router (`~57.0.24`)
 - **Languages**: TypeScript (`~6.0.3`, strict mode), React 19 (`19.2.3`), SQL (PostgreSQL), Deno (Supabase Edge Functions)
 - **Backend & Database**: Supabase (Postgres with strict Row-Level Security, GoTrue Auth, Realtime, Storage)
-- **Platform Strategy**: Unified cross-platform codebase targeting Web, Android, and iOS from one codebase, with dedicated native flavor builds (Customer, Restaurant Partner, Admin)
+- **Platform Strategy**: Unified cross-platform codebase targeting Web, Android, and iOS from one codebase, with Expo-generated native code (`app.config.ts` + `eas.json`) for two Android variants: `customer` (`com.mlohub.app`, MloHub) and `partner` (`com.mlohub.partner`, MloHub Partner). Admin is web-only (`unified`).
 
 ---
 
 ## 2. Folder Map
 
-- `android/`: Android native project files, Gradle configuration, and native variant bridge modules.
+- `app.config.ts` / `app.json` / `eas.json`: Expo-generated native project configuration (no checked-in `android/` folder) for `customer` (`com.mlohub.app`) and `partner` (`com.mlohub.partner`) builds, EAS profiles, App Links, and OTA updates (`expo-updates`).
 - `app/`: Expo Router file-based screens and routes (customer tabs, auth, admin, partner, restaurant-portal).
 - `assets/`: Static media, app icons, splash screens, and payment provider PNG logos.
 - `components/`: Reusable modular UI components partitioned by domain (checkout, restaurant, admin, payments, ui).
@@ -45,6 +45,15 @@ Every task follows docs/WORKING_METHOD.md (rules A–N).
 - `npm run typecheck`: Runs `tsc --noEmit`. Must pass with 0 errors. No env vars required.
 - `npm test`: Runs master test suite (`tsx tests/runAllSuites.ts`). Uses test bootstrap defaults (`lib/testEnv.ts`).
 - `npm run build`: Exports web platform build (`expo export --platform web`). For production builds, run `npm run production:build` which requires `EXPO_PUBLIC_APP_ENV=production`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+- **Android Builds (EAS)**:
+  - Customer preview APK: `eas build --profile customer-preview` (`APP_VARIANT=customer`, `com.mlohub.app`)
+  - Partner preview APK: `eas build --profile partner-preview` (`APP_VARIANT=partner`, `com.mlohub.partner`)
+  - Production AABs: `eas build --profile customer-production` / `partner-production`
+- **Local SQL Replay (REQUIRED before every push touching SQL)**:
+  - Check encoding/BOM/CRLF: `node scripts/check-migration-encoding.mjs`
+  - Run all SQL test packs against local Postgres: `Get-ChildItem supabase\tests\*.sql | Sort-Object Name | ForEach-Object { Get-Content $_.FullName -Raw | docker exec -i supabase_db_MloHub_Expo psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q }`
+  - Run definer guards: `Get-Content scripts\check-definer-guards.sql -Raw | docker exec -i supabase_db_MloHub_Expo psql -U postgres -d postgres -v ON_ERROR_STOP=1`
+  - **Rule**: Every push that adds or modifies `supabase/migrations/` or `supabase/tests/` must pass the local SQL replay first.
 - `npm run e2e:*`: Executes domain-specific E2E suites (`e2e:orders`, `e2e:auth`, `e2e:pack4a`–`e2e:pack4f`, `e2e:all`).
   - **Required Env Vars**: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (defaults to local `http://127.0.0.1:54321` via `lib/e2eBootstrap.js`).
   - Privileged backend flows also require `SUPABASE_SERVICE_ROLE_KEY`.

@@ -21,6 +21,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
 import { CustomerProviders } from '../../components/providers/CustomerProviders';
+import { getCustomerTabVisibility, useFeatureFlag } from '../../lib/featureFlags';
 
 export const ErrorBoundary = createRouteErrorBoundary('tabs');
 
@@ -34,6 +35,12 @@ function TabLayoutInner() {
   const segments = useSegments();
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
   const activeTab = (segments as readonly string[])[1] ?? 'index';
+  const showCustomMeals = useFeatureFlag('custom_meals');
+  const showReservations = useFeatureFlag('reservations');
+  const { customHref, bookingsHref } = getCustomerTabVisibility({
+    customMeals: showCustomMeals,
+    reservations: showReservations,
+  });
   const isCommerceTab =
     activeTab === 'index' || activeTab === 'explore' || activeTab === 'custom';
 
@@ -115,13 +122,21 @@ function TabLayoutInner() {
         <Tabs.Screen
           name="custom"
           options={{
-            href: null,
+            title: t('tabCustom'),
+            href: customHref,
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? 'sparkles' : 'sparkles-outline'} size={22} color={color} />
+            ),
           }}
         />
         <Tabs.Screen
           name="bookings"
           options={{
-            href: null,
+            title: t('tabBookings'),
+            href: bookingsHref,
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color} />
+            ),
           }}
         />
         </Tabs>

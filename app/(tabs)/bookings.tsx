@@ -25,10 +25,13 @@ import { BookingCard } from '../../components/bookings';
 import { ReservationRepository } from '../../repositories/reservations.repository';
 import { useAuth } from '../../context/AuthContext';
 import { translate } from '../../i18n/translate';
+import { useFeatureFlag } from '../../lib/featureFlags';
+import { ComingSoonFeature } from '../../components/common/ComingSoonFeature';
 
 type BookingStatusTab = 'UPCOMING' | 'PAST' | 'CANCELLED';
 
 export default function BookingsScreen() {
+  const reservationsEnabled = useFeatureFlag('reservations');
   const { colors } = useTheme();
   const { language } = useLanguage();
   const { width } = useWindowDimensions();
@@ -74,7 +77,11 @@ export default function BookingsScreen() {
   const filteredReservations = reservations.filter((r) => {
     const st = (r.status || '').toLowerCase();
     if (activeTab === 'UPCOMING') {
-      return (
+      if (!reservationsEnabled) {
+    return <ComingSoonFeature feature="reservations" />;
+  }
+
+  return (
         st === 'pending' ||
         st === 'pending_restaurant_approval' ||
         st === 'awaiting_deposit' ||
@@ -108,6 +115,10 @@ export default function BookingsScreen() {
     }
   };
 
+  if (!reservationsEnabled) {
+    return <ComingSoonFeature feature="reservations" />;
+  }
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.appBackground }]} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, isLargeScreen && styles.largeContainer]} showsVerticalScrollIndicator={false}>
@@ -131,7 +142,11 @@ export default function BookingsScreen() {
                 : tabKey === 'PAST'
                 ? translate("customer.bookings.past", language)
                 : translate("customer.bookings.cancelled", language);
-            return (
+            if (!reservationsEnabled) {
+    return <ComingSoonFeature feature="reservations" />;
+  }
+
+  return (
               <TouchableOpacity
                 key={tabKey}
                 style={[styles.tab, isSelected && { backgroundColor: colors.primary }]}

@@ -1,0 +1,121 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+import appJson from './app.json';
+
+export type NativeBuildVariant = 'customer' | 'partner';
+
+const EAS_PROJECT_ID = '3a4da51d-efd1-4ace-b463-419431f867a5';
+
+export function resolveBuildVariant(env: Record<string, string | undefined> = process.env): NativeBuildVariant {
+  const raw = (env.APP_VARIANT || env.EXPO_PUBLIC_APP_VARIANT || 'customer').trim().toLowerCase();
+  return raw === 'partner' ? 'partner' : 'customer';
+}
+
+export function resolveWebHost(env: Record<string, string | undefined> = process.env): string {
+  const raw = (env.EXPO_PUBLIC_WEB_HOST || env.WEB_HOST || 'mlohub--staging.expo.app').trim();
+  return raw.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+}
+
+export function buildExpoConfig(
+  env: Record<string, string | undefined> = process.env,
+  baseConfig?: Partial<ExpoConfig>
+): ExpoConfig {
+  const variant = resolveBuildVariant(env);
+  const webHost = resolveWebHost(env);
+  const isPartner = variant === 'partner';
+
+  // Ensure Metro bundles the matching EXPO_PUBLIC_APP_VARIANT for this build
+  if (!env.EXPO_PUBLIC_APP_VARIANT) {
+    env.EXPO_PUBLIC_APP_VARIANT = variant;
+  }
+
+  const base = { ...(appJson.expo as unknown as ExpoConfig), ...(baseConfig || {}) };
+  const channel =
+    (env.EAS_BUILD_PROFILE || '').includes('production') || env.EXPO_PUBLIC_APP_ENV === 'production'
+      ? 'production'
+      : 'preview';
+
+  const sentryOrg = (env.SENTRY_ORG || 'mlohub').trim();
+  const sentryProject = (env.SENTRY_PROJECT || 'mlohub-app').trim();
+
+  const existingPlugins = Array.isArray(base.plugins) ? base.plugins : [];
+  const filteredPlugins = existingPlugins.filter((p) => {
+    const name = Array.isArray(p) ? p[0] : p;
+    return name !== '@sentry/react-native' && name !== '@sentry/react-native/expo' && name !== 'expo-build-properties';
+  });
+
+  const plugins: ExpoConfig['plugins'] = [
+    ...filteredPlugins,
+    [
+      'expo-build-properties',
+      {
+        android: {
+          compileSdkVersion: 36,
+          targetSdkVersion: 36,
+        },
+      },
+    ],
+    [
+      '@sentry/react-native/expo',
+      {
+        organization: sentryOrg,
+        project: sentryProject,
+        url: 'https://sentry.io/',
+      },
+    ],
+  ];
+
+  return {
+    ...base,
+    name: isPartner ? 'MloHub Partner' : 'MloHub',
+    slug: 'mlohub',
+    scheme: isPartner ? 'mlohub-partner' : 'mlohub',
+    icon: isPartner ? './assets/partner-icon.png' : './assets/icon.png',
+    runtimeVersion: {
+      policy: 'appVersion',
+    },
+    updates: {
+      url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+      fallbackToCacheTimeout: 0,
+      requestHeaders: {
+        'expo-channel-name': channel,
+      },
+    },
+    ios: {
+      ...(base.ios || {}),
+      supportsTablet: true,
+      bundleIdentifier: isPartner ? 'com.mlohub.partner' : 'com.mlohub.app',
+    },
+    android: {
+      ...(base.android || {}),
+      package: isPartner ? 'com.mlohub.partner' : 'com.mlohub.app',
+      adaptiveIcon: {
+        foregroundImage: isPartner ? './assets/partner-adaptive-icon.png' : './assets/adaptive-icon.png',
+        backgroundColor: '#FA541C',
+      },
+      intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: isPartner
+            ? [{ scheme: 'https', host: webHost, pathPrefix: '/partner/' }]
+            : [
+                { scheme: 'https', host: webHost, pathPrefix: '/o/' },
+                { scheme: 'https', host: webHost, pathPrefix: '/restaurant/' },
+              ],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
+    },
+    plugins,
+    extra: {
+      ...(base.extra || {}),
+      appVariant: variant,
+      webHost,
+      eas: {
+        projectId: EAS_PROJECT_ID,
+      },
+    },
+  };
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => buildExpoConfig(process.env, config);

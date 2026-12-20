@@ -38,6 +38,81 @@ export function buildExpoDeliveryIdempotencyKey(eventId: string, userId: string,
   return `${eventId}:${userId}:PUSH:${tokenId}`;
 }
 
+const PARTNER_ONLY_EVENTS = new Set([
+  'RESTAURANT_NEW_PAID_ORDER',
+  'ORDER_REMINDER',
+  'BRANCH_AUTO_PAUSED',
+  'KITCHEN_OFFLINE',
+  'FIRST_PAID_ORDER_RECEIVED',
+  'NEW_RESTAURANT_MILESTONE',
+  'RESTAURANT_PAYMENT_CAPTURED',
+  'SETTLEMENT_GENERATED',
+  'DISPUTE_OPENED',
+  'RESERVATION_APPROVAL_REQUIRED',
+  'CUSTOM_MEAL_INVITATION_SENT',
+  'CUSTOM_MEAL_QUOTE_ACCEPTED',
+  'APPLICATION_APPROVED',
+]);
+
+const CUSTOMER_ONLY_EVENTS = new Set([
+  'ORDER_CREATED',
+  'ORDER_ACCEPTED',
+  'ORDER_PREPARING',
+  'ORDER_READY',
+  'ORDER_OUT_FOR_DELIVERY',
+  'ORDER_COMPLETED',
+  'ORDER_CANCELLED',
+  'ORDER_REJECTED',
+  'ORDER_DELAYED',
+  'ORDER_ISSUE_RESPONDED',
+  'ORDER_REMINDER_REPLY',
+  'PAYMENT_INITIATED',
+  'PAYMENT_CONFIRMED',
+  'PAYMENT_FAILED',
+  'REFUND_REQUESTED',
+  'REFUND_PROCESSED',
+  'RESERVATION_CREATED',
+  'RESERVATION_AWAITING_DEPOSIT',
+  'RESERVATION_CONFIRMED',
+  'RESERVATION_REMINDER',
+  'RESERVATION_SEATED',
+  'RESERVATION_COMPLETED',
+  'RESERVATION_CANCELLED',
+  'RESERVATION_REJECTED',
+  'RESERVATION_NO_SHOW',
+  'CUSTOM_MEAL_CREATED',
+  'CUSTOM_MEAL_QUOTE_RECEIVED',
+  'CUSTOM_MEAL_READY',
+  'REVIEW_RESPONSE_PUBLISHED',
+  'PROMOTIONAL_CAMPAIGN',
+]);
+
+/**
+ * Filters device push tokens by app_variant so kitchen/partner alerts only go
+ * to partner devices and customer alerts only go to customer devices.
+ * Legacy/unified tokens ('unified' or missing) receive all events.
+ */
+export function filterPushTokensByVariant<T extends { app_variant?: string | null }>(
+  tokens: T[],
+  channelId: string,
+  eventType: string
+): T[] {
+  const isPartnerEvent = channelId === 'kitchen' || PARTNER_ONLY_EVENTS.has(eventType);
+  const isCustomerEvent =
+    !isPartnerEvent && (channelId === 'orders' || channelId === 'promotions' || CUSTOMER_ONLY_EVENTS.has(eventType));
+
+  if (!isPartnerEvent && !isCustomerEvent) {
+    return tokens;
+  }
+
+  return tokens.filter((t) => {
+    const v = String(t.app_variant || 'unified').trim().toLowerCase();
+    if (v === 'unified' || v === '') return true;
+    if (isPartnerEvent) return v === 'partner';
+    return v === 'customer';
+  });
+}
+
 export function mapExpoTicketToDeliveryStatus(ticket?: ExpoPushTicket): {
   status: 'PROVIDER_ACCEPTED' | 'FAILED_PERMANENT' | 'FAILED_RETRYABLE';
   providerMessageId: string | null;

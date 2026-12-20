@@ -4,6 +4,7 @@ import {
   chunkExpoMessages,
   ExpoPushMessage,
   ExpoPushTicket,
+  filterPushTokensByVariant,
   mapExpoTicketToDeliveryStatus,
 } from './pushLogic.ts';
 
@@ -16,21 +17,22 @@ export async function dispatchExpoPushForRecipient(params: {
   channelId: string;
   targetUrl: string;
   expoAccessToken?: string | null;
-  preloadedTokens?: Array<{ id: string; expo_token: string; platform: string }>;
+  preloadedTokens?: Array<{ id: string; expo_token: string; platform: string; app_variant?: string | null }>;
   sound?: string;
 }): Promise<number> {
   const { admin, event, userId, title, body, channelId, targetUrl, expoAccessToken, preloadedTokens, sound } = params;
-  const pushTokens = preloadedTokens !== undefined
+  const rawTokens = preloadedTokens !== undefined
     ? preloadedTokens
     : (
         await admin
           .from('push_tokens')
-          .select('id, expo_token, platform')
+          .select('id, expo_token, platform, app_variant')
           .eq('user_id', userId)
           .is('revoked_at', null)
       ).data;
 
-  if (!pushTokens || pushTokens.length === 0) return 0;
+  const pushTokens = filterPushTokensByVariant(rawTokens || [], channelId, String(event.event_type || ''));
+  if (pushTokens.length === 0) return 0;
 
   const candidateKeys = pushTokens.map((pt: any) =>
     buildExpoDeliveryIdempotencyKey(String(event.id), userId, String(pt.id)),
