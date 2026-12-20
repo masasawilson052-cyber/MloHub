@@ -23,6 +23,7 @@ export const RESTAURANT_PART3_SW: Record<string, string> = {
   "restaurant.usePortalOrgActions.setAndConfirmYour": "Weka saa halisi za kufungua na kufunga kabla ya kutuma ombi la uzinduzi.",
   "restaurant.useSettingsMedia.aMaximumOf12": "Kikomo cha picha 12 kimefikiwa.",
   "portal.orders.notSentTryAgain": "Haijatumwa, jaribu tena",
+  "portal.orders.handoffCodeRequired": "Oda hii inahitaji namba ya siri ya tarakimu 4 ya mteja. Ikamilishe kwenye skrini ya Oda za Kupeleka.",
   "portal.orders.sending": "Inatuma...",
   "portal.orders.historyBtn": "Historia ya oda",
   "portal.orders.historyTitle": "Historia ya oda",

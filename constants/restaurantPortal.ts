@@ -5,6 +5,7 @@ import type { Ionicons } from '@expo/vector-icons';
 export type RestaurantTab =
   | 'overview'
   | 'orders'
+  | 'deliveries'
   | 'kitchen'
   | 'custom-meals'
   | 'menu'
@@ -117,6 +118,13 @@ export const RESTAURANT_NAV_ITEMS: NavItemConfig[] = [
     labelSw: 'Oda',
     icon: 'receipt-outline',
     allowedRoles: ['OWNER', 'MANAGER', 'CHEF', 'STAFF'],
+  },
+  {
+    id: 'deliveries',
+    label: 'Deliveries',
+    labelSw: 'Usafirishaji',
+    icon: 'bicycle-outline',
+    allowedRoles: ['OWNER', 'MANAGER', 'DELIVERY'],
   },
   {
     id: 'kitchen',

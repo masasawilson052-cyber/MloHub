@@ -17,6 +17,7 @@ import { OrderDeclinedCard } from './OrderDeclinedCard';
 import { OrderRemindAndCallBar } from './OrderRemindAndCallBar';
 import { OrderProgress } from './OrderProgress';
 import { OrderReceipt } from './OrderReceipt';
+import { CustomerDeliveryHandoffCard } from './CustomerDeliveryHandoffCard';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Spacing } from '../../theme/spacing';
@@ -151,6 +152,7 @@ export const OrderDetailSheet: React.FC<OrderDetailSheetProps> = ({
             </TouchableOpacity>
 
             {/* Remind Restaurant + Call Restaurant (after acceptance) + Order Help */}
+            <CustomerDeliveryHandoffCard order={order} />
             <OrderRemindAndCallBar
               order={order}
               onReminded={onRefresh}

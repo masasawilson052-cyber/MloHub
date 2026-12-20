@@ -7,6 +7,7 @@ import { runFlowC } from './flow-c-decline-refund.mjs';
 import { runFlowD } from './flow-d-cancel-rules.mjs';
 import { runFlowE } from './flow-e-referral.mjs';
 import { runFlowF } from './flow-f-payout-photo.mjs';
+import { runFlowG } from './flow-g-self-delivery.mjs';
 
 async function main() {
   fs.mkdirSync(TRACE_DIR, { recursive: true });
@@ -18,7 +19,8 @@ async function main() {
     await runFlowD(browser);
     await runFlowE(browser);
     await runFlowF(browser);
-    console.log('ALL 6 E2E FLOWS PASSED');
+    await runFlowG(browser);
+    console.log('ALL 7 E2E FLOWS PASSED');
   } finally {
     await browser.close();
   }

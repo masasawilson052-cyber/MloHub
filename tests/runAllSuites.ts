@@ -109,6 +109,7 @@ import { runP86SloAndPayoutRetryTests } from './p86SloAndPayoutRetry.test';
 import { runP91AndroidBuildsTests } from './p91AndroidBuilds.test';
 import { runP92UpdateGateAndOtaTests } from './p92UpdateGateAndOta.test';
 import { runP93CustomerNativeTests } from './p93CustomerNative.test';
+import { runP94SelfDeliveryTests } from './p94SelfDelivery.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1101,6 +1102,11 @@ async function runMasterTestSuite() {
   const p93Res = await runP93CustomerNativeTests();
   passed += p93Res.passed;
   failed += p93Res.failed;
+
+  // Prompt P9-4: Self-Delivery Role, Assignment & 4-Digit Handoff Code
+  const p94Res = await runP94SelfDeliveryTests();
+  passed += p94Res.passed;
+  failed += p94Res.failed;
 
   const demoPassed =
     demoInlinePassed +
