@@ -44,6 +44,7 @@ import { runP103LegalConsentTests } from './p103LegalConsent.test';
 import { runP104SecurityTests } from './p104Security.test';
 import { runP105WebSeoTests } from './p105WebSeo.test';
 import { runP106ValueOfficeTests } from './p106ValueOffice.test';
+import { runP107MerchantGrowthTests } from './p107MerchantGrowth.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1161,6 +1162,11 @@ async function runMasterTestSuite() {
   const p106Res = await runP106ValueOfficeTests();
   passed += p106Res.passed;
   failed += p106Res.failed;
+
+  // Prompt P10-7: Merchant Growth, Kitchen Trust, Prep ETA, Sponsored Slots
+  const p107Res = await runP107MerchantGrowthTests();
+  passed += p107Res.passed;
+  failed += p107Res.failed;
 
   const demoPassed =
     demoInlinePassed +
