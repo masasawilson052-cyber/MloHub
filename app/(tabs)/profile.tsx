@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { getBuildInfo } from '../../lib/buildInfo';
+import { getOtaAboutInfo } from '../../lib/otaUpdates';
 import { useMloHubDB } from '../../context/DbContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -532,7 +533,19 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.aboutMlohub")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{translate("common.ui.version100Official")}</Text>
+              {(() => {
+                const about = getOtaAboutInfo();
+                return (
+                  <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+                    {translate("about.summary", language, {
+                      appVersion: about.appVersion,
+                      runtimeVersion: about.runtimeVersion,
+                      channel: about.channel,
+                      updateId: about.updateId.slice(0, 8),
+                    })}
+                  </Text>
+                );
+              })()}
             </View>
           </View>
         </View>

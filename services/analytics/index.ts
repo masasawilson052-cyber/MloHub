@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { getBuildInfo } from '../../lib/buildInfo';
+import { getOtaAboutInfo } from '../../lib/otaUpdates';
 import {
   ANALYTICS_DEVICE_KEY,
   AnalyticsStorage,
@@ -106,16 +107,20 @@ export const analytics = createAnalyticsTracker({
   storage: storageAdapter,
   sendBatch: sendBatchRpc,
   sendBeaconBatch: sendBeaconBatchWeb,
-  getContext: () => ({
-    sessionId,
-    deviceHash: cachedDeviceHash,
-    appVariant: getAppVariantSafe(),
-    appVersion: getBuildInfo().commit || '1.0.0',
-    platform: getPlatformOs(),
-    route: currentRoute,
-    lang: currentLang,
-    network: currentNetwork,
-  }),
+  getContext: () => {
+    const ota = getOtaAboutInfo();
+    return {
+      sessionId,
+      deviceHash: cachedDeviceHash,
+      appVariant: getAppVariantSafe(),
+      appVersion: `${ota.appVersion} (${getBuildInfo().commit || 'dev'})`,
+      updateId: ota.updateId,
+      platform: getPlatformOs(),
+      route: currentRoute,
+      lang: currentLang,
+      network: currentNetwork,
+    };
+  },
 });
 
 export function setAnalyticsContext(ctx: { route?: string; lang?: string; network?: string }): void {

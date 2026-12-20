@@ -107,6 +107,7 @@ import { runP50MoneyControlsAndSupportSuite } from '../__tests__/p50MoneyControl
 import { runP84PerfAndI18nTests } from './p84PerfAndI18n.test';
 import { runP86SloAndPayoutRetryTests } from './p86SloAndPayoutRetry.test';
 import { runP91AndroidBuildsTests } from './p91AndroidBuilds.test';
+import { runP92UpdateGateAndOtaTests } from './p92UpdateGateAndOta.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1089,6 +1090,11 @@ async function runMasterTestSuite() {
   const p91Res = runP91AndroidBuildsTests();
   passed += p91Res.passed;
   failed += p91Res.failed;
+
+  // Prompt P9-2: App Version Gate & OTA Updates
+  const p92Res = await runP92UpdateGateAndOtaTests();
+  passed += p92Res.passed;
+  failed += p92Res.failed;
 
   const demoPassed =
     demoInlinePassed +
