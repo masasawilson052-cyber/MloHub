@@ -281,4 +281,6 @@ export const COMMON_SW: Record<string, string> = {
   "legal.merchant.acceptBtn": "Kubali Mkataba wa Mfanyabiashara",
   "legal.merchant.acceptedToast": "Mkataba wa Mfanyabiashara umekubaliwa.",
   "legal.export.rateLimited": "Unaweza kupakua taarifa zako mara moja tu kila baada ya saa 24.",
+  "security.mfaRequiredTitle": "Uthibitisho wa hatua mbili (TOTP) unahitajika",
+  "security.mfaSetupBtn": "Weka app ya uthibitisho",
 };

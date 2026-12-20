@@ -41,6 +41,7 @@ import { runP82MonitoringTests } from './p82Monitoring.test';
 import { runP83AnalyticsTests } from './p83Analytics.test';
 import { runP102LiveMoneyTests } from './p102LiveMoney.test';
 import { runP103LegalConsentTests } from './p103LegalConsent.test';
+import { runP104SecurityTests } from './p104Security.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1143,6 +1144,11 @@ async function runMasterTestSuite() {
   const p103Res = await runP103LegalConsentTests();
   passed += p103Res.passed;
   failed += p103Res.failed;
+
+  // Prompt P10-4: Security Hardening (Turnstile, Refund/PM Rate Limits, SECURITY DEFINER Audit)
+  const p104Res = await runP104SecurityTests();
+  passed += p104Res.passed;
+  failed += p104Res.failed;
 
   const demoPassed =
     demoInlinePassed +

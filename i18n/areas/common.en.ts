@@ -281,4 +281,6 @@ export const COMMON_EN: Record<string, string> = {
   "legal.merchant.acceptBtn": "Accept Merchant Agreement",
   "legal.merchant.acceptedToast": "Merchant Agreement accepted.",
   "legal.export.rateLimited": "You can download your data once every 24 hours.",
+  "security.mfaRequiredTitle": "Two-factor verification (TOTP) required",
+  "security.mfaSetupBtn": "Set up authenticator app",
 };

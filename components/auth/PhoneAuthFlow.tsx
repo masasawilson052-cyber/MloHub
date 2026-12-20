@@ -60,6 +60,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailConflict, setEmailConflict] = useState(false);
+  const [_turnstileToken, setTurnstileToken] = useState<string>('');
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -233,6 +234,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
           title={step1Title}
           subtitle={step1Subtitle}
           showEmailFallback={mode === 'signin' && showEmailFallback}
+          onTurnstileToken={setTurnstileToken}
         />
       )}
 

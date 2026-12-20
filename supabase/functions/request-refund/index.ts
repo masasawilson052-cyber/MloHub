@@ -1,6 +1,8 @@
 import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { getRequestIp } from '../_shared/security/rateLimit.ts';
+import { enforceRefundRateLimits } from '../_shared/security/endpointRateLimits.ts';
 
 Deno.serve(withObserve('request-refund', async (req: Request) => {
   const corsHeaders = corsHeadersFor(req);
@@ -53,6 +55,19 @@ Deno.serve(withObserve('request-refund', async (req: Request) => {
         success: false,
         error: 'INVALID_AMOUNT',
         message: 'Refund amount must be a positive integer in TZS.',
+      });
+    }
+
+    const rateLimit = await enforceRefundRateLimits(
+      adminClient,
+      user.id,
+      String(body.orderId || paymentId),
+      getRequestIp(req)
+    );
+    if (!rateLimit.allowed) {
+      return reply(429, {
+        success: false,
+        error: rateLimit.errorCode || 'REFUND_USER_DAILY_LIMIT_EXCEEDED',
       });
     }
 

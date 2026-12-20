@@ -3,6 +3,7 @@ import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
+import { verifyTurnstileToken } from '../_shared/security/turnstile.ts';
 import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
 import { normalizePhone, sendSms } from '../_shared/sms.ts';
 
@@ -46,8 +47,24 @@ Deno.serve(withObserve('send-otp', async (req: Request) => {
   }
 
   try {
-    const { phone, purpose = 'CUSTOMER_VERIFICATION', language = 'sw' } = await req.json();
+    const { phone, purpose = 'CUSTOMER_VERIFICATION', language = 'sw', turnstileToken, platform } = await req.json();
     const clientIp = getRequestIp(req);
+
+    const turnstile = await verifyTurnstileToken({
+      token: turnstileToken,
+      remoteIp: clientIp,
+      platform: platform || req.headers.get('x-client-platform') || 'web',
+      // @ts-ignore
+      secretKey: Deno.env.get('TURNSTILE_SECRET_KEY') || '',
+      // @ts-ignore
+      appEnv: Deno.env.get('APP_ENV') || Deno.env.get('NODE_ENV') || 'development',
+    });
+    if (!turnstile.ok) {
+      return new Response(
+        JSON.stringify({ success: false, error: turnstile.errorCode || 'TURNSTILE_FAILED' }),
+        { status: 403, headers: { ...headers, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Initialize Supabase Service Role client
     // @ts-ignore
