@@ -74,4 +74,25 @@ export const TRUST_RULES = {
     { name: 'Tegeta', latitude: -6.6710, longitude: 39.1980 },
     { name: 'Mwenge', latitude: -6.7680, longitude: 39.2195 },
   ] as const,
+
+  // P10-7: Documented Restaurant Ranking Weights (sum = 1.0)
+  RANKING_WEIGHTS: {
+    DISTANCE: 0.35,
+    RATING: 0.25,
+    ON_TIME_PREP: 0.25,
+    CONVERSION: 0.15,
+  } as const,
+
+  // P10-7: Sponsored Listings & Kitchen Trust ("Jiko Letu") Guards
+  SPONSORED_RULES: {
+    MAX_PER_SCREEN: 2,
+    MIN_RATING: 4.0,
+    MIN_ACCEPTANCE_PCT: 85,
+    LABEL_SW: 'Imedhaminiwa',
+  } as const,
+
+  KITCHEN_TRUST_RULES: {
+    MAX_PHOTOS: 6,
+    VISIT_BADGE_SW: 'Tumetembelea',
+  } as const,
 };

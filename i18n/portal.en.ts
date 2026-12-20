@@ -175,6 +175,22 @@ export const portalEn = {
   portalStampRedeemedLabel: 'Rewards redeemed',
   portalStampSaveBtn: 'Save Stamp Card',
   portalStampSavedToast: 'Loyalty stamp card saved.',
+  // P10-7 Kitchen Trust (Jiko Letu), Sponsored, Prep Score & Growth
+  portalJikoLetuTitle: 'Our Kitchen (Jiko Letu)',
+  portalJikoLetuVisitedBadge: 'Tumetembelea',
+  portalJikoLetuLastVisit: 'MloHub visited: {date}',
+  portalJikoLetuHygieneCheck: 'Hygiene check: {date}',
+  portalJikoLetuMaxPhotos: 'Maximum 6 kitchen photos allowed.',
+  portalSponsoredTitle: 'Sponsored Listings',
+  portalSponsoredBadge: 'Imedhaminiwa',
+  portalSponsoredEligibilityError: 'Requires acceptance > 85% and rating >= 4.0.',
+  portalGrowthTitle: 'Growth Dashboard',
+  portalGrowthViews: 'Profile views',
+  portalGrowthMenuViews: 'Menu views',
+  portalGrowthConversion: 'Conversion',
+  portalGrowthRepeatCustomers: 'Repeat customers',
+  portalGrowthPrepScore: 'On-time prep score',
+  portalGrowthMedianEta: 'Median prep {prep}m + {travel}m travel',
 } as const;
 
 export type PortalTranslationKey = keyof typeof portalEn;
