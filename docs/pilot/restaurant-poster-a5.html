@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8" />
+  <title>MloHub A5 Restaurant Poster</title>
+  <style>
+    @page { size: A5 portrait; margin: 10mm; }
+    body { font-family: Arial, sans-serif; text-align: center; color: #18181B; padding: 12mm; border: 3px solid #FA541C; border-radius: 16px; }
+    h1 { color: #FA541C; font-size: 28px; margin-bottom: 6px; }
+    h2 { font-size: 20px; margin-top: 0; }
+    .qr-box { width: 190px; height: 190px; margin: 18px auto; border: 2px dashed #FA541C; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #52525B; border-radius: 12px; }
+    .url { font-weight: bold; font-size: 14px; color: #FA541C; margin-bottom: 14px; }
+    .steps { text-align: left; font-size: 14px; line-height: 1.6; max-width: 320px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <h1>Agiza Kupitia MloHub</h1>
+  <h2>Order Direct — {{RESTAURANT_NAME}}</h2>
+  <div class="qr-box">
+    QR: https://mlohub.expo.app/restaurant/{{RESTAURANT_ID}}
+  </div>
+  <div class="url">https://mlohub.expo.app/restaurant/{{RESTAURANT_ID}}</div>
+  <div class="steps">
+    1. Scan QR au fungua kiungo hapo juu.<br />
+    2. Chagua chakula na weka pini yako.<br />
+    3. Lipa kwa M-Pesa, Airtel Money, Mixx by Yas, HaloPesa, au Taslimu.
+  </div>
+</body>
+</html>

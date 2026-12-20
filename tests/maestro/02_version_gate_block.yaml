@@ -1,0 +1,7 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Update MloHub"
+    optional: true

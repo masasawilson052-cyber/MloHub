@@ -1,0 +1,11 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: true
+- tapOn: "Kiswahili"
+- tapOn: "Endelea kwa Kiswahili"
+- assertVisible: "Nyumbani"
+- tapOn: "Wasifu"
+- tapOn: "Language / Lugha"
+- tapOn: "English"
+- assertVisible: "Home"

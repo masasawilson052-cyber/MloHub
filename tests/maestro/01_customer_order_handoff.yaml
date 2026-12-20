@@ -1,0 +1,42 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: true
+# First-open language picker -> continue in English
+- tapOn:
+    text: "Continue in English"
+    optional: true
+# Sign in with test phone + OTP
+- tapOn: "Profile"
+- tapOn: "Sign In or Register"
+- inputText: "712000101"
+- tapOn: "Send Code"
+- inputText: "123456"
+- tapOn: "Verify"
+# Browse, drop pin, place cash order
+- tapOn: "Home"
+- tapOn:
+    index: 0
+- tapOn:
+    text: "Add"
+    index: 0
+- tapOn: "Review Order"
+- tapOn: "Adjust pin on map"
+- tapOn: "Save pin"
+- tapOn: "Cash"
+- tapOn: "Continue"
+# Switch to Partner app: accept, prepare, ready, assign delivery, complete handoff
+- launchApp:
+    appId: com.mlohub.partner
+- tapOn: "Accept"
+- tapOn: "Start Preparing"
+- tapOn: "Mark Ready"
+- tapOn: "Out for Delivery"
+- tapOn: "I deliver myself"
+- tapOn: "My Deliveries"
+- tapOn: "Enter 4-digit code"
+# Customer sees completed order
+- launchApp:
+    appId: com.mlohub.app
+- tapOn: "Orders"
+- assertVisible: "COMPLETED"

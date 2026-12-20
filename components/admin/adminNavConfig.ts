@@ -22,6 +22,7 @@ export type AdminTabId =
   | 'USERS'
   | 'ADMIN_USERS'
   | 'AUDIT_LOGS'
+  | 'PILOT'
   | 'HEALTH'
   | 'SETTINGS';
 
@@ -47,6 +48,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     titleSw: 'UENDESHAJI',
     items: [
       { id: 'OPERATIONS', labelEn: 'Operations', labelSw: 'Uendeshaji', icon: 'radio-outline', requiredPermission: 'ops.view' },
+      { id: 'PILOT', labelEn: 'Pilot', labelSw: 'Majaribio', icon: 'rocket-outline', requiredPermission: 'ops.view' },
       { id: 'SERVICE_ZONES', labelEn: 'Service Zones', labelSw: 'Maeneo ya Huduma', icon: 'map-outline', requiredPermission: 'ops.view' },
       { id: 'SUPPORT_INBOX', labelEn: 'Support Inbox', labelSw: 'Kikasha cha Msaada', icon: 'mail-unread-outline', requiredPermission: 'support.view' },
     ],

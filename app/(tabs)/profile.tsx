@@ -29,6 +29,7 @@ import { ProfileHeader } from '../../components/profile/ProfileHeader';
 import { AccountSettingsModal } from '../../components/profile/AccountSettingsModal';
 import { PreferencesModal } from '../../components/profile/PreferencesModal';
 import { LanguageModal } from '../../components/LanguageModal';
+import { TellUsFeedbackModal } from '../../components/common/TellUsFeedbackModal';
 import { SavedAddressesModal } from '../../components/profile/SavedAddressesModal';
 import { SavedFavoritesModal } from '../../components/profile/SavedFavoritesModal';
 import { SupportModal } from '../../components/profile/SupportModal';
@@ -62,6 +63,7 @@ export default function ProfileScreen() {
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(params.showLanguage === 'true');
+  const [isTellUsOpen, setIsTellUsOpen] = useState(false);
   const [isAddressesModalOpen, setIsAddressesModalOpen] = useState(false);
   const [isFavoritesModalOpen, setIsFavoritesModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
@@ -545,6 +547,22 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
+          <TouchableOpacity
+            style={[styles.menuRow, { borderBottomColor: colors.divider }]}
+            onPress={() => setIsTellUsOpen(true)}
+            accessible={true}
+            accessibilityRole="button"
+          >
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="chatbox-ellipses-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{t('pilotFeedback.title')}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>{t('pilotFeedback.subtitle')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+
           <View style={[styles.menuRow, { borderBottomWidth: 0 }]}>
             <View style={[styles.rowIconCircle, { backgroundColor: colors.surfaceInteractive }]}>
               <Ionicons name="information-circle-outline" size={20} color={colors.textMuted} />
@@ -695,6 +713,7 @@ export default function ProfileScreen() {
         onSelectLanguage={setLanguage}
         onClose={() => setIsLanguageModalOpen(false)}
       />
+      <TellUsFeedbackModal visible={isTellUsOpen} onClose={() => setIsTellUsOpen(false)} />
 
       <InviteFriendsModal
         visible={isInviteModalOpen}
