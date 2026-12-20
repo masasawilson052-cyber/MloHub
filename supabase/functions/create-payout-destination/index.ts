@@ -1,6 +1,7 @@
 import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeadersFor } from '../_shared/cors.ts';
+import { getPayoutGateway, namesMatchForPayout } from '../_shared/payouts/PayoutGateway.ts';
 
 function maskIdentifier(
   identifier: string,
@@ -190,6 +191,37 @@ Deno.serve(withObserve('create-payout-destination', async (req: Request) => {
         .eq('id', verifiedOtp.id);
     }
 
+    // 3d. Selcom / Payout provider name lookup before saving a new destination
+    let lookupSource: 'SELCOM_LOOKUP' | 'MANUAL' = body?.lookupSource === 'SELCOM_LOOKUP' ? 'SELCOM_LOOKUP' : 'MANUAL';
+    let ownerConfirmedNameMatch = body?.ownerConfirmedNameMatch === true;
+    try {
+      const gateway = getPayoutGateway();
+      const lookup = await gateway.validateDestination({
+        destinationType,
+        accountIdentifier: accountIdentifier.trim(),
+        provider: provider.trim(),
+      });
+      if (lookup.isValid && lookup.accountName) {
+        lookupSource = 'SELCOM_LOOKUP';
+        const matched = namesMatchForPayout(accountName, lookup.accountName);
+        if (!matched && !ownerConfirmedNameMatch) {
+          return reply(409, {
+            success: false,
+            error: 'PAYOUT_NAME_MISMATCH',
+            lookedUpName: lookup.accountName,
+            enteredName: accountName.trim(),
+            requiresOwnerConfirmation: true,
+            message: 'Account name does not match provider name lookup. Please confirm to continue.',
+          });
+        }
+        if (matched) {
+          ownerConfirmedNameMatch = true;
+        }
+      }
+    } catch {
+      // Gateway contract not configured in non-live envs; keep ownerConfirmedNameMatch as passed
+    }
+
     // 4. Server-Side Masking (Client never decides masked value)
     const masked = maskIdentifier(accountIdentifier, destinationType);
 
@@ -217,12 +249,12 @@ Deno.serve(withObserve('create-payout-destination', async (req: Request) => {
       });
     }
 
-    if (body?.ownerConfirmedNameMatch === true && rpcResult.destination_id) {
+    if (ownerConfirmedNameMatch && rpcResult.destination_id) {
       await adminClient
         .from('merchant_payout_destinations')
         .update({
           payout_name_confirmed_by_owner: true,
-          payout_name_lookup_source: body?.lookupSource === 'SELCOM_LOOKUP' ? 'SELCOM_LOOKUP' : 'MANUAL',
+          payout_name_lookup_source: lookupSource,
         })
         .eq('id', rpcResult.destination_id);
     }

@@ -1,12 +1,14 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Share, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Share, Platform, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { FeeBreakdown } from '../checkout/FeeBreakdown';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
+import { ReceiptsRepository } from '../../repositories/receipts.repository';
+import { CustomerReceiptRecord } from '../../utils/receiptHtml';
 import { formatTzs } from '../../utils/formatters';
 import {
   formatPaymentMethodLabel,
@@ -29,6 +31,22 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
   const { showToast } = useToast();
   const styles = useThemedStyles(createStyles);
   const isSw = language === 'sw';
+  const [fiscalReceipt, setFiscalReceipt] = useState<CustomerReceiptRecord['fiscal_receipt']>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!order?.id) return;
+    ReceiptsRepository.getReceipt({ orderId: order.id })
+      .then((rec) => {
+        if (active) setFiscalReceipt(rec?.fiscal_receipt ?? null);
+      })
+      .catch(() => {
+        if (active) setFiscalReceipt(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [order?.id]);
 
   const items = order.items || [];
   const isDelivery = (order.fulfillmentType || 'Delivery') === 'Delivery';
@@ -172,6 +190,31 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
               {translate("customer.orderReceipt.paidTime", isSw ? 'sw' : 'en')}
             </Text>
             <Text style={styles.paymentValue}>{formatReceiptTimeEAT(order.paidAt)}{' '}{translate("customer.ui.eat")}</Text>
+          </View>
+        ) : null}
+
+        {fiscalReceipt?.verification_code || fiscalReceipt?.qr_payload ? (
+          <View style={styles.metaRow}>
+            <Text style={styles.paymentLabel}>
+              {translate('payments.fiscal.title', isSw ? 'sw' : 'en')}
+            </Text>
+            <View style={{ alignItems: 'flex-end', gap: 2 }}>
+              {fiscalReceipt.verification_code ? (
+                <Text style={styles.paymentValue} selectable>
+                  {fiscalReceipt.verification_code}
+                </Text>
+              ) : null}
+              {fiscalReceipt.qr_payload ? (
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(fiscalReceipt.qr_payload!).catch(() => {})}
+                  accessibilityRole="link"
+                >
+                  <Text style={[styles.paymentValue, { color: colors.primary, textDecorationLine: 'underline' }]}>
+                    {translate('payments.fiscal.verifyLink', isSw ? 'sw' : 'en')}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
           </View>
         ) : null}
       </View>

@@ -51,4 +51,10 @@ export const PAYMENTS_P43_SW: Record<string, string> = {
   'payments.history.filterRefunds': 'Marejesho',
   'payments.history.filterReceipts': 'Risiti',
   'payments.history.empty': 'Hakuna malipo au risiti zilizopatikana hapa.',
+  'payments.fiscal.title': 'Risiti ya TRA (VFD)',
+  'payments.fiscal.receiptNumber': 'Namba ya risiti',
+  'payments.fiscal.verificationCode': 'Msimbo wa uthibitisho',
+  'payments.fiscal.verifyLink': 'Thibitisha TRA',
+  'payments.fiscal.statementTitle': 'Risiti za TRA (Ada za MloHub)',
+  'payments.fiscal.statementEmpty': 'Bado hakuna risiti za TRA zilizotolewa.',
 };

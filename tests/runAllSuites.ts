@@ -39,6 +39,7 @@ import { runP74ReferralsTests } from './p74Referrals.test';
 import { runP76CheckoutPriceGuardTests } from './p76CheckoutPriceGuard.test';
 import { runP82MonitoringTests } from './p82Monitoring.test';
 import { runP83AnalyticsTests } from './p83Analytics.test';
+import { runP102LiveMoneyTests } from './p102LiveMoney.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1131,6 +1132,11 @@ async function runMasterTestSuite() {
   const p101Res = await runP101VerifyProductionTests();
   passed += p101Res.passed;
   failed += p101Res.failed;
+
+  // Prompt P10-2: Live Money — VfdApiProvider, Daily Reconciliation, Payout Safety & Webhook Allowlist
+  const p102Res = await runP102LiveMoneyTests();
+  passed += p102Res.passed;
+  failed += p102Res.failed;
 
   const demoPassed =
     demoInlinePassed +
