@@ -67,7 +67,8 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: '3.6.0'
+          # 3.6.0 predates scoped access tokens (sbp_fc…), which it rejects as "Invalid access token format".
+          version: latest
 
       - name: Link staging & preview migrations (dry-run) then apply
         env:
