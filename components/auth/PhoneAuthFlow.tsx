@@ -18,6 +18,7 @@ import { PhoneStepInput } from './PhoneStepInput';
 import { PhoneStepCode } from './PhoneStepCode';
 import { PhoneStepProfile } from './PhoneStepProfile';
 import { translate } from '../../i18n/translate';
+import { LegalConsentRepository } from '../../repositories/legalConsent.repository';
 
 export type PhoneAuthStep = 1 | 2 | 3;
 
@@ -184,6 +185,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
         setError(res.error || t('phoneAuthNameRequired'));
         return;
       }
+      await LegalConsentRepository.acceptCustomerSignupTerms(lang).catch(() => {});
       await hydrateAuthenticatedSession();
       onSuccess();
     } finally {

@@ -12,7 +12,9 @@ import {
   Platform,
   ActivityIndicator,
   Switch,
+  Share,
 } from 'react-native';
+import { LegalConsentRepository } from '../../repositories/legalConsent.repository';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Spacing, Radii } from '../../constants/theme';
@@ -60,24 +62,30 @@ export const PrivacySecurityModal: React.FC<PrivacySecurityModalProps> = ({
     if (!isSupabaseConfigured() || !isAuthenticated) return;
     setExporting(true);
     try {
-      const { data, error } = await supabase.rpc('export_my_personal_data_secure');
-      if (error) throw error;
+      const data = await LegalConsentRepository.exportMyData();
       const jsonStr = JSON.stringify(data, null, 2);
+      const filename = `mlohub-my-data-${new Date().toISOString().slice(0, 10)}.json`;
       if (Platform.OS === 'web' && typeof document !== 'undefined') {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `mlohub-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = filename;
         a.click();
         URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: filename, message: jsonStr });
       }
       showToast({
         message: translate("customer.privacySecurity.yourPersonalDataExport", isSw ? 'sw' : 'en'),
         type: 'success',
       });
     } catch (e: any) {
-      showToast({ message: e?.message || (translate("customer.privacySecurity.couldNotExportData", isSw ? 'sw' : 'en')), type: 'error' });
+      const rawMsg = String(e?.message || '');
+      const msg = rawMsg.includes('EXPORT_RATE_LIMITED')
+        ? translate('legal.export.rateLimited', isSw ? 'sw' : 'en')
+        : rawMsg || translate("customer.privacySecurity.couldNotExportData", isSw ? 'sw' : 'en');
+      showToast({ message: msg, type: 'error' });
     } finally {
       setExporting(false);
     }

@@ -1,5 +1,6 @@
-export const PRIVACY_POLICY_VERSION = '2026-12-draft-v1';
-export const TERMS_VERSION = '2026-12-draft-v1';
+export const PRIVACY_POLICY_VERSION = '2026-12-v1';
+export const TERMS_VERSION = '2026-12-v1';
+export const MERCHANT_AGREEMENT_VERSION = '2026-12-v1';
 
 export interface LegalSection {
   headingEn: string;
@@ -72,5 +73,40 @@ export const TERMS_SECTIONS: LegalSection[] = [
       'Automated scraping, abusive OTP/order flooding, fake reviews, or impersonating another business are strictly prohibited and may lead to suspension.',
     bodySw:
       'Matumizi mabaya ya OTP, oda bandia, tathmini za uongo au kuiga biashara ya mtu mwingine ni marufuku na yanaweza kusababisha kufungiwa kwa akaunti.',
+  },
+];
+
+export const MERCHANT_AGREEMENT_SECTIONS: LegalSection[] = [
+  {
+    headingEn: '1. Commission Rates',
+    headingSw: '1. Viwango vya Kamisheni',
+    bodyEn:
+      'MloHub charges 8% commission on delivery orders and 5% commission on takeaway/pickup orders (plus applicable statutory VAT where registered).',
+    bodySw:
+      'MloHub hutoza kamisheni ya 8% kwa oda za usafirishaji na 5% kwa oda za kuchukua dukani (pamoja na VAT husika pale inapohitajika kisheria).',
+  },
+  {
+    headingEn: '2. Refunds & Unaccepted Orders',
+    headingSw: '2. Marejesho na Oda Zisizokubaliwa',
+    bodyEn:
+      'Orders declined by the restaurant or auto-cancelled after the acceptance timeout are refunded in full to the customer without payout to the restaurant.',
+    bodySw:
+      'Oda zinazokataliwa na mgahawa au zinazofutwa kiotomatiki baada ya muda wa kukubali kuisha hurejeshwa kikamilifu kwa mteja bila malipo kwa mgahawa.',
+  },
+  {
+    headingEn: '3. Payouts & Settlement',
+    headingSw: '3. Malipo ya Migahawa',
+    bodyEn:
+      'Net payouts are settled to the restaurant owner-verified payout destination after commission and adjustments, subject to maker-checker approval and daily limits.',
+    bodySw:
+      'Malipo halisi hutumwa kwenye akaunti iliyothibitishwa na mmiliki wa mgahawa baada ya makato ya kamisheni na marekebisho, kwa uthibitisho wa usalama.',
+  },
+  {
+    headingEn: '4. Data Protection (Tanzania PDPA 2022)',
+    headingSw: '4. Ulinzi wa Data (PDPA 2022)',
+    bodyEn:
+      'Restaurants receive customer delivery details solely to fulfil active orders and must not copy, export, or use customer phone numbers for unsolicited marketing.',
+    bodySw:
+      'Migahawa hupokea taarifa za uwasilishaji za mteja kwa ajili ya kukamilisha oda husika pekee na hairuhusiwi kunakili au kutumia namba za wateja kwa matangazo.',
   },
 ];

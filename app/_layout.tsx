@@ -33,7 +33,6 @@ import { getAppPlatformVariant } from '../lib/appVariant';
 import { resolveVariantRouteRedirect } from '../lib/variantRouteGuard';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import { PwaService } from '../services/pwa.service';
-import { ClientErrorLogger } from '../services/clientErrorLogger';
 import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
 import { initWebVitals } from '../lib/webVitals';
 import { refreshFeatureFlags } from '../lib/featureFlags';
@@ -72,7 +71,6 @@ function RootNavigationLayout() {
 
   useEffect(() => {
     PwaService.init();
-    ClientErrorLogger.initGlobalHandlers();
     const stopAnalytics = initAnalyticsLifecycle();
     initWebVitals();
     void refreshFeatureFlags();

@@ -1,8 +1,10 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, TextInput, StyleSheet, Platform } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
+import { translate } from '../../i18n/translate';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
@@ -27,7 +29,9 @@ export const PhoneStepProfile: React.FC<PhoneStepProfileProps> = ({
   loading,
   error,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const lang: 'en' | 'sw' = language === 'sw' ? 'sw' : 'en';
+  const router = useRouter();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
@@ -77,6 +81,24 @@ export const PhoneStepProfile: React.FC<PhoneStepProfileProps> = ({
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
+
+      <Text style={{ fontSize: Typography.caption.fontSize, color: colors.textSecondary, marginTop: Spacing.sm, lineHeight: 18 }}>
+        {translate('legal.signup.acceptPrefix', lang)}{' '}
+        <Text
+          style={{ color: colors.primary, textDecorationLine: 'underline' }}
+          onPress={() => router.push('/legal/terms' as any)}
+        >
+          {translate('legal.signup.termsLink', lang)}
+        </Text>{' '}
+        {translate('legal.signup.and', lang)}{' '}
+        <Text
+          style={{ color: colors.primary, textDecorationLine: 'underline' }}
+          onPress={() => router.push('/legal/privacy' as any)}
+        >
+          {translate('legal.signup.privacyLink', lang)}
+        </Text>
+        .
+      </Text>
 
       <Button
         title={loading ? t('phoneAuthSavingProfile') : t('phoneAuthFinishBtn')}

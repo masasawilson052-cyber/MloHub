@@ -29,6 +29,7 @@ import { PortalAccessGate } from '../../components/restaurant/sections/PortalAcc
 import { PortalLaunchBanner } from '../../components/restaurant/sections/PortalLaunchBanner';
 import { PortalSectionRouter } from '../../components/restaurant/sections/PortalSectionRouter';
 import { SetupWizardModal } from '../../components/restaurant/setup-wizard/SetupWizardModal';
+import { MerchantAgreementHost } from '../../components/legal/MerchantAgreementHost';
 import { useShiftSession } from '../../hooks/useShiftSession';
 import { useNewOrderAlert } from '../../hooks/useNewOrderAlert';
 import { usePortalConnectionSafety } from '../../hooks/usePortalConnectionSafety';
@@ -383,6 +384,7 @@ function RestaurantPortalContent({ initialRestaurant }: { initialRestaurant: Res
         onSubmitToGoLive={org.handlePublishRestaurant}
         onClose={() => setIsSetupWizardVisible(false)}
       />
+      <MerchantAgreementHost restaurantId={data.activeRestaurant.id} />
     </SafeAreaView>
   );
 }
