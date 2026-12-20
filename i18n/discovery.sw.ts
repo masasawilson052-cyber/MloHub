@@ -189,4 +189,25 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
 
   // P7-6 Ulinzi wa Bei ya Malipo
   checkoutPriceChanged: 'Ofa hii imeisha muda huu. Jumla mpya: {total}',
+
+  // P10-6 Mlo wa Bei Nafuu, Chakula cha Ofisi & Akaunti za Kampuni
+  valueMealsTitle: 'Mlo wa Bei Nafuu',
+  valueMealsSubtitle: 'Mlo kamili chini ya {cap} — majiko ya haraka na ya kuaminika',
+  valueMealBadge: 'Mlo wa Bei Nafuu',
+  valueMealCapExceeded: 'Bei ya mlo wa bei nafuu haiwezi kuzidi {cap}',
+  officeLunchTitle: 'Chakula cha Ofisi',
+  officeLunchSubtitle: 'Gawanya gharama ya usafirishaji na wenzako ofisini',
+  officeLunchJoin: 'Jiunge na Oda ya Kikundi',
+  officeLunchCutoffLabel: 'Mwisho wa kuagiza',
+  officeLunchDeliveryLabel: 'Kufikishwa',
+  officeLunchSharedFee: 'Usafiri wa pamoja: {fee} (watu {count})',
+  officeLunchCutoffPassed: 'Muda wa kujiunga na oda ya ofisi umepita.',
+  companyBillingTitle: 'Malipo ya Kampuni',
+  companyBillingTin: 'TIN',
+  companyBillingMonthlyLimit: 'Kikomo cha mwezi',
+  companyBillingSpent: 'Matumizi mwezi huu',
+  companyBillingRemaining: 'Salio lililobaki',
+  companyBillingLimitExceeded: 'Kikomo cha matumizi ya kampuni kwa mwezi kimepitwa.',
+  companyBillingInvoiceTitle: 'Taarifa ya Mwezi ya Kampuni',
+  companyBillingDownloadInvoice: 'Pakua Ankara ya Mwezi',
 };

@@ -21,6 +21,7 @@ import { CategoryGrid } from '../../components/discovery/CategoryGrid';
 import { NewNearYouRow } from '../../components/discovery/NewNearYouRow';
 import { PopularNearYouRow } from '../../components/discovery/PopularNearYouRow';
 import { HomeSmartRails } from '../../components/discovery/HomeSmartRails';
+import { ValueMealsLane } from '../../components/discovery/ValueMealsLane';
 import { HomeStickyFilterBar } from '../../components/discovery/HomeStickyFilterBar';
 import { HomeRestaurantFeedSection } from '../../components/discovery/HomeRestaurantFeedSection';
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
@@ -269,6 +270,12 @@ export default function HomeScreen() {
           ) : null}
 
           <HomeSmartRails data={homeFeed.data} isLoading={homeFeed.isLoading} />
+          <ValueMealsLane
+            lat={customerLocation.latitude}
+            lng={customerLocation.longitude}
+            service={service}
+            onSelectRestaurant={(id) => router.push(`/restaurant/${id}` as any)}
+          />
 
           <PopularNearYouRow
             dishes={popularDishes}

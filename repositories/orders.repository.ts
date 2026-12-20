@@ -154,6 +154,8 @@ export class OrderRepository {
         p_idempotency_key: (order as any).idempotencyKey || null,
         p_promotion_code: (order as any).promotionCode?.trim() || null,
         p_expected_total_tzs: (order as any).expectedTotalTzs ?? null,
+        p_office_group_order_id: (order as any).officeGroupOrderId || null,
+        p_company_id: (order as any).companyId || null,
       };
 
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_order_secure', rpcPayload);

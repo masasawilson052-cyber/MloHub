@@ -187,6 +187,27 @@ export const DISCOVERY_EN = {
 
   // P7-6 Checkout Price Guard
   checkoutPriceChanged: 'This offer just ran out. New total: {total}',
+
+  // P10-6 Value Meals, Office Lunch & Company Accounts
+  valueMealsTitle: 'Value Meals',
+  valueMealsSubtitle: 'Fixed set meals under {cap} — fast & reliable kitchens',
+  valueMealBadge: 'Value Meal',
+  valueMealCapExceeded: 'Value meal price cannot exceed {cap}',
+  officeLunchTitle: 'Office Lunch',
+  officeLunchSubtitle: 'Share one delivery with colleagues at your office site',
+  officeLunchJoin: 'Join Group Order',
+  officeLunchCutoffLabel: 'Cutoff',
+  officeLunchDeliveryLabel: 'Delivery',
+  officeLunchSharedFee: 'Shared delivery: {fee} ({count} joined)',
+  officeLunchCutoffPassed: 'Group order cutoff has passed.',
+  companyBillingTitle: 'Company Billing',
+  companyBillingTin: 'TIN',
+  companyBillingMonthlyLimit: 'Monthly limit',
+  companyBillingSpent: 'Spent this month',
+  companyBillingRemaining: 'Remaining',
+  companyBillingLimitExceeded: 'Monthly company spending limit exceeded.',
+  companyBillingInvoiceTitle: 'Monthly Company Statement',
+  companyBillingDownloadInvoice: 'Download Monthly Invoice',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;
