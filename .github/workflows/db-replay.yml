@@ -279,13 +279,7 @@ jobs:
           E2E_BASE_URL=http://127.0.0.1:4173 node tests/e2e/runE2eFlows.mjs || (kill $SERVER_PID; exit 1)
           kill $SERVER_PID
 
-      # Non-blocking until the baselines are re-captured on Linux (the committed ones came from Windows,
-      # where fonts render differently). Download the "visual-linux-screens" artifact, commit its PNGs
-      # into tests/visual-baselines/, then remove continue-on-error.
-      - name: Visual regression (non-blocking until Linux baselines)
-        continue-on-error: true
-        env:
-          VISUAL_KEEP_CURRENT: '1'
+      - name: Visual regression
         run: |
           node scripts/serve-dist.mjs dist-production &
           SERVER_PID=$!
@@ -301,7 +295,10 @@ jobs:
           name: visual-linux-screens
           path: .tmp-visual-current/
           retention-days: 14
-          if-no-files-found: ignore
+          # upload-artifact@v4 skips dot-folders unless told otherwise; without this the
+          # screenshots were written but never uploaded ("No files were found").
+          include-hidden-files: true
+          if-no-files-found: warn
 
       - name: Upload Playwright trace on failure
         if: failure()

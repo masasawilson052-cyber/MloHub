@@ -1,143 +1,143 @@
 {
-  "generatedAt": "2026-12-13T12:30:35.336Z",
+  "generatedAt": "2026-12-20T07:48:34.266Z",
   "baseUrl": "http://127.0.0.1:4175",
   "screens": {
     "01_home_360_sw": {
-      "bytes": 56410,
-      "sha": "c17f7fc81d9a05f2",
+      "bytes": 65440,
+      "sha": "a6903acfb77085ff",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "02_home_360_en": {
-      "bytes": 54612,
-      "sha": "4e7df80b8f72d729",
+      "bytes": 62796,
+      "sha": "3541bdf25ac4b8e4",
       "width": 360,
       "height": 800,
       "lang": "en"
     },
     "03_home_1280_sw": {
-      "bytes": 81066,
-      "sha": "29dcd915d332bdaa",
+      "bytes": 90124,
+      "sha": "0fb997cd98124540",
       "width": 1280,
       "height": 800,
       "lang": "sw"
     },
     "04_home_1280_en": {
-      "bytes": 79012,
-      "sha": "a15be293839d8d68",
+      "bytes": 88393,
+      "sha": "d1937ff0d4a0f682",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "05_explore_360_sw": {
-      "bytes": 69233,
-      "sha": "8e0596d23fa874ba",
+      "bytes": 59544,
+      "sha": "3f41fab7f195344b",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "06_explore_1280_en": {
-      "bytes": 127604,
-      "sha": "b486271ae2f0ce29",
+      "bytes": 73926,
+      "sha": "465ca3c9197f4caf",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "07_orders_360_sw": {
-      "bytes": 21109,
-      "sha": "71a309e9b8d678e9",
+      "bytes": 24506,
+      "sha": "56d2eb99a9b69d54",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "08_orders_1280_en": {
-      "bytes": 30357,
-      "sha": "8232c6e489359d31",
+      "bytes": 36051,
+      "sha": "fb1ae0d9fa7a76b1",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "09_profile_360_sw": {
-      "bytes": 43338,
-      "sha": "d1b9d5c0d9547feb",
+      "bytes": 53877,
+      "sha": "8053a6ea39ea30eb",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "10_profile_1280_en": {
-      "bytes": 59313,
-      "sha": "011ffd544e15019d",
+      "bytes": 78547,
+      "sha": "d1b4e46d64661d80",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "11_notifications_360_sw": {
-      "bytes": 21583,
-      "sha": "97d31b872cbb5362",
+      "bytes": 20931,
+      "sha": "f7d05851faa02be9",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "12_notifications_settings_360_sw": {
-      "bytes": 30276,
-      "sha": "e72966dd843c55c4",
+      "bytes": 61386,
+      "sha": "7c657a1bd7ea2ef2",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "13_auth_login_360_sw": {
-      "bytes": 49710,
-      "sha": "3cca55c668d2c5f5",
+      "bytes": 28756,
+      "sha": "97fce0bc038ac599",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "14_auth_login_1280_en": {
-      "bytes": 57382,
-      "sha": "27af7ba827684e86",
+      "bytes": 35281,
+      "sha": "d3135b46aa18bd1e",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "15_legal_privacy_360_sw": {
-      "bytes": 40289,
-      "sha": "68252128abb0a54e",
+      "bytes": 77029,
+      "sha": "aee38823a169bcbd",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "16_legal_terms_360_sw": {
-      "bytes": 32066,
-      "sha": "3088e89b1c6825f3",
+      "bytes": 54948,
+      "sha": "cee5c5a5e804ce13",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "17_portal_360_sw": {
-      "bytes": 34731,
-      "sha": "75cd236614f89843",
+      "bytes": 32446,
+      "sha": "6cb4c1aaca75e300",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "18_portal_1280_en": {
-      "bytes": 39296,
-      "sha": "082ad48bdb7b2187",
+      "bytes": 36964,
+      "sha": "a437292b7fad1bc3",
       "width": 1280,
       "height": 800,
       "lang": "en"
     },
     "19_admin_360_sw": {
-      "bytes": 25200,
-      "sha": "71fce381ff5d4153",
+      "bytes": 24669,
+      "sha": "28d300d9abb78eb9",
       "width": 360,
       "height": 800,
       "lang": "sw"
     },
     "20_admin_1280_en": {
-      "bytes": 31001,
-      "sha": "a4e23f38d1f09f20",
+      "bytes": 30417,
+      "sha": "1816891c35d15c18",
       "width": 1280,
       "height": 800,
       "lang": "en"
