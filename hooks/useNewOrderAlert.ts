@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { Order } from '../types/domain';
 import { filterBranchPaidPendingOrders } from '../services/orderAlertFilter';
 import {
@@ -88,13 +88,53 @@ export function useNewOrderAlert(params: {
     return () => clearInterval(id);
   }, [unacknowledgedCount, isMuted]);
 
+  // Ongoing background heartbeat notification on Android while orders are waiting
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const HEARTBEAT_ID = 'mlohub-partner-heartbeat';
+    const syncHeartbeat = (appState: string) => {
+      try {
+        const Notifications = require('expo-notifications');
+        if (appState !== 'active' && isShiftActive && paidPendingOrders.length > 0) {
+          const count = paidPendingOrders.length;
+          const body = translate('portal.alerts.heartbeatWaiting', language, { count });
+          void Notifications.scheduleNotificationAsync({
+            identifier: HEARTBEAT_ID,
+            content: {
+              title: 'MloHub Partner',
+              body,
+              sticky: true,
+              autoDismiss: false,
+            },
+            trigger: null,
+          }).catch(() => {});
+        } else {
+          void Notifications.dismissNotificationAsync?.(HEARTBEAT_ID).catch(() => {});
+        }
+      } catch {
+        // ignore in environments without expo-notifications
+      }
+    };
+    syncHeartbeat(AppState.currentState);
+    const sub = AppState.addEventListener('change', syncHeartbeat);
+    return () => {
+      sub.remove();
+      syncHeartbeat('active');
+    };
+  }, [isShiftActive, paidPendingOrders.length, language]);
+
   const triggerSinglePulse = useCallback(async () => {
     if (!newestOrder) return;
     await playChime('new-order');
     void vibrateNewOrder();
     // Slight delay so the chime rings clearly before the spoken amount
     setTimeout(() => {
-      void speakNewOrderAmount(newestOrder.totalTzs, language, unacknowledgedCount);
+      void speakNewOrderAmount(
+        newestOrder.totalTzs,
+        language,
+        unacknowledgedCount,
+        newestOrder.fulfillmentType
+      );
     }, 550);
   }, [newestOrder, language, unacknowledgedCount]);
 

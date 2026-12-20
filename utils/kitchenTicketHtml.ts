@@ -33,8 +33,10 @@ export function getTicketShortCode(order: Pick<Order, 'orderNumber' | 'id'>): st
 export function buildKitchenTicketHtml(
   order: Order,
   restaurantName: string,
-  language: 'en' | 'sw' = 'en'
+  language: 'en' | 'sw' = 'en',
+  paperWidthMm: 58 | 80 = 80
 ): string {
+  const is58 = paperWidthMm === 58;
   const isSw = language === 'sw';
   const shortCode = getTicketShortCode(order);
   const placedTime = formatTicketTimeEat(order.createdAt);
@@ -92,16 +94,16 @@ export function buildKitchenTicketHtml(
 <meta charset="utf-8" />
 <title>Ticket #${escapeHtml(order.orderNumber)}</title>
 <style>
-  @page { size: 80mm auto; margin: 2mm; }
+  @page { size: ${is58 ? '58mm' : '80mm'} auto; margin: 2mm; }
   * { box-sizing: border-box; }
   body {
-    width: 76mm;
+    width: ${is58 ? '54mm' : '76mm'};
     margin: 0 auto;
     padding: 4mm 2mm;
     font-family: 'Courier New', Courier, monospace;
     color: #000;
     background: #fff;
-    font-size: 15px;
+    font-size: ${is58 ? '13px' : '15px'};
     line-height: 1.3;
   }
   .center { text-align: center; }

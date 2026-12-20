@@ -11,13 +11,33 @@ import {
 export { buildKitchenTicketHtml, formatTicketTimeEat, getTicketShortCode };
 
 const AUTO_PRINT_STORAGE_KEY = 'mlohub_kitchen_auto_print_enabled';
+const PAPER_WIDTH_STORAGE_KEY = 'mlohub_kitchen_ticket_width_mm';
+
+export async function getTicketPaperWidthMm(): Promise<58 | 80> {
+  try {
+    const val = await authStorage.getItem(PAPER_WIDTH_STORAGE_KEY);
+    return val === '58' ? 58 : 80;
+  } catch {
+    return 80;
+  }
+}
+
+export async function setTicketPaperWidthMm(widthMm: 58 | 80): Promise<void> {
+  try {
+    await authStorage.setItem(PAPER_WIDTH_STORAGE_KEY, String(widthMm));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export async function printKitchenTicket(
   order: Order,
   restaurantName: string,
-  language: 'en' | 'sw' = 'en'
+  language: 'en' | 'sw' = 'en',
+  paperWidthMm?: 58 | 80
 ): Promise<boolean> {
-  const html = buildKitchenTicketHtml(order, restaurantName, language);
+  const widthMm = paperWidthMm ?? (await getTicketPaperWidthMm());
+  const html = buildKitchenTicketHtml(order, restaurantName, language, widthMm);
 
   if (Platform.OS === 'web' && typeof document !== 'undefined') {
     return new Promise<boolean>((resolve) => {

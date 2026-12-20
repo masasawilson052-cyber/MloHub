@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 import { MenuItem, Order, RestaurantBranch } from '../../../types/domain';
 import { ShiftSessionState } from '../../../hooks/useShiftSession';
@@ -9,6 +9,13 @@ import { BannerHost, PrioritizedBannerItem } from '../../ui/BannerHost';
 import { PortalOpeningSheet, OpeningSheetStep } from './PortalOpeningSheet';
 import { NewOrderAlertBanner } from './NewOrderAlertBanner';
 import { OpenShopChecklistModal } from '../open-shop/OpenShopChecklistModal';
+import { BatteryGuideModal } from './BatteryGuideModal';
+import { authStorage } from '../../../lib/authStorage';
+import {
+  BATTERY_GUIDE_SEEN_KEY,
+  isAlertTestStale,
+  LAST_ALERT_TEST_KEY,
+} from '../../../lib/batteryGuideLogic';
 import { translate } from '../../../i18n/translate';
 
 export interface PortalAlertsLayerProps {
@@ -42,6 +49,26 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
 }) => {
   const [openingDismissed, setOpeningDismissed] = useState(false);
   const [openChecklistRequested, setOpenChecklistRequested] = useState(false);
+  const [showBatteryGuide, setShowBatteryGuide] = useState(false);
+  const [lastAlertTestAt, setLastAlertTestAt] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    let active = true;
+    void Promise.all([
+      authStorage.getItem(LAST_ALERT_TEST_KEY),
+      authStorage.getItem(BATTERY_GUIDE_SEEN_KEY),
+    ]).then(([lastIso, seen]) => {
+      if (!active) return;
+      setLastAlertTestAt(lastIso);
+      if (seen !== '1') {
+        setShowBatteryGuide(true);
+      }
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isAutoPausedForMissed =
     activeBranch?.operationalMode === 'PAUSED' &&
@@ -60,6 +87,19 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
   // All portal status banners routed through BannerHost: only the highest-priority one shows, others under "N more"
   const prioritizedBanners = useMemo<PrioritizedBannerItem[]>(() => {
     const list: PrioritizedBannerItem[] = [];
+
+    // Priority 50: Android alert test stale (> 7 days)
+    if (Platform.OS === 'android' && lastAlertTestAt !== undefined && isAlertTestStale(lastAlertTestAt)) {
+      list.push({
+        id: 'portal-alert-test-stale',
+        priority: 50,
+        variant: 'warning',
+        title: translate('portal.batteryGuide.staleChipTitle', language),
+        message: translate('portal.batteryGuide.staleChipMsg', language),
+        actionLabel: translate('portal.batteryGuide.testAlert', language),
+        onAction: () => setShowBatteryGuide(true),
+      });
+    }
 
     // Priority 100: Offline
     if (connection.isOffline) {
@@ -214,6 +254,13 @@ export const PortalAlertsLayer: React.FC<PortalAlertsLayerProps> = ({
       />
 
       <BannerHost banners={prioritizedBanners} />
+
+      <BatteryGuideModal
+        visible={showBatteryGuide}
+        restaurantId={activeBranch?.restaurantId}
+        onClose={() => setShowBatteryGuide(false)}
+        onAlertTested={(iso) => setLastAlertTestAt(iso)}
+      />
     </>
   );
 };
