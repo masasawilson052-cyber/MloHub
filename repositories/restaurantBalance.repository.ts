@@ -213,4 +213,34 @@ export const RestaurantBalanceRepository = {
     if (error) throw error;
     return data as { success: boolean; status: string };
   },
+
+  async getFiscalReceipts(
+    restaurantId: string,
+    fromIso?: string | null,
+    toIso?: string | null,
+    limit = 30
+  ): Promise<
+    {
+      id: string;
+      source_type: string;
+      source_id: string;
+      receipt_number: string | null;
+      verification_code: string | null;
+      qr_payload: string | null;
+      status: string;
+      taxable_amount_tzs: number;
+      vat_amount_tzs: number;
+      confirmed_at: string | null;
+      created_at: string;
+    }[]
+  > {
+    const { data, error } = await supabase.rpc('get_restaurant_fiscal_receipts', {
+      p_restaurant_id: restaurantId,
+      p_from: fromIso ?? null,
+      p_to: toIso ?? null,
+      p_limit: limit,
+    });
+    if (error) throw error;
+    return Array.isArray(data?.receipts) ? data.receipts : [];
+  },
 };

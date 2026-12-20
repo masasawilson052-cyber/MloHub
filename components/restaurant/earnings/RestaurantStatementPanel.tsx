@@ -8,6 +8,7 @@ import {
   Platform,
   Share,
   ScrollView,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../../context/ThemeContext';
@@ -68,6 +69,9 @@ export const RestaurantStatementPanel: React.FC<Props> = ({
   const [rows, setRows] = useState<RestaurantStatementRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [fiscalReceipts, setFiscalReceipts] = useState<
+    Awaited<ReturnType<typeof RestaurantBalanceRepository.getFiscalReceipts>>
+  >([]);
 
   const loadStatement = useCallback(
     async (selectedRange: StatementRange, append = false, cursorAt?: string | null, cursorId?: string | null) => {
@@ -99,7 +103,12 @@ export const RestaurantStatementPanel: React.FC<Props> = ({
 
   useEffect(() => {
     loadStatement(range, false);
-  }, [range, loadStatement]);
+    if (restaurantId) {
+      RestaurantBalanceRepository.getFiscalReceipts(restaurantId)
+        .then(setFiscalReceipts)
+        .catch(() => setFiscalReceipts([]));
+    }
+  }, [range, loadStatement, restaurantId]);
 
   const handlePrintStatement = async () => {
     if (!page) return;
@@ -232,6 +241,33 @@ export const RestaurantStatementPanel: React.FC<Props> = ({
       )}
 
       <CommissionInvoicesCard restaurantId={restaurantId} />
+
+      <View style={styles.listCard}>
+        <Text style={styles.rowDesc}>{translate('payments.fiscal.statementTitle', language)}</Text>
+        {fiscalReceipts.length === 0 ? (
+          <Text style={styles.rowRunning}>{translate('payments.fiscal.statementEmpty', language)}</Text>
+        ) : (
+          fiscalReceipts.map((fr) => (
+            <View key={fr.id} style={styles.rowItem}>
+              <View style={styles.rowMain}>
+                <Text style={styles.rowDate}>
+                  {fr.receipt_number || fr.source_id} · {formatDate(fr.created_at, language)}
+                </Text>
+                <Text style={styles.rowDesc} selectable>
+                  {translate('payments.fiscal.verificationCode', language)}: {fr.verification_code || fr.status}
+                </Text>
+              </View>
+              {fr.qr_payload ? (
+                <TouchableOpacity onPress={() => Linking.openURL(fr.qr_payload!).catch(() => {})}>
+                  <Text style={[styles.loadMoreText, { textDecorationLine: 'underline' }]}>
+                    {translate('payments.fiscal.verifyLink', language)}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ))
+        )}
+      </View>
     </ScrollView>
   );
 };

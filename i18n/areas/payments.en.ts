@@ -51,4 +51,10 @@ export const PAYMENTS_P43_EN: Record<string, string> = {
   'payments.history.filterRefunds': 'Refunds',
   'payments.history.filterReceipts': 'Receipts',
   'payments.history.empty': 'No payments or receipts found for this filter.',
+  'payments.fiscal.title': 'TRA Fiscal Receipt',
+  'payments.fiscal.receiptNumber': 'Receipt No',
+  'payments.fiscal.verificationCode': 'Verification code',
+  'payments.fiscal.verifyLink': 'Verify on TRA',
+  'payments.fiscal.statementTitle': 'TRA Fiscal Receipts (MloHub Fees)',
+  'payments.fiscal.statementEmpty': 'No TRA fiscal receipts issued yet.',
 };

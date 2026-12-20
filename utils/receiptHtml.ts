@@ -27,6 +27,13 @@ export interface CustomerReceiptRecord {
   provider_reference: string | null;
   is_tax_invoice: boolean;
   issued_at: string;
+  fiscal_receipt?: {
+    status: string;
+    receipt_number?: string | null;
+    verification_code?: string | null;
+    qr_payload?: string | null;
+    confirmed_at?: string | null;
+  } | null;
 }
 
 function esc(val: string): string {

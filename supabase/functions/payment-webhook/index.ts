@@ -1,6 +1,7 @@
 import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
+import { extractClientIp, isWebhookIpAllowed } from '../_shared/payments/webhookAllowlist.ts';
 
 const jsonHeaders = {
   'Content-Type': 'application/json',
@@ -47,6 +48,19 @@ Deno.serve(withObserve('payment-webhook', async (req: Request) => {
     );
 
     const gateway = PaymentGatewayFactory.getGateway();
+    const appEnv = (Deno.env.get('APP_ENV') || Deno.env.get('NODE_ENV') || 'development').toLowerCase();
+    const allowlistConfig =
+      Deno.env.get(`${gateway.provider.toUpperCase()}_WEBHOOK_ALLOWED_IPS`) ||
+      Deno.env.get('WEBHOOK_ALLOWED_IPS');
+    const ipCheck = isWebhookIpAllowed(extractClientIp(headers), allowlistConfig, appEnv);
+    if (!ipCheck.allowed) {
+      console.warn('Rejected payment webhook from disallowed IP.');
+      return response(403, {
+        success: false,
+        error: ipCheck.errorCode || 'WEBHOOK_IP_NOT_ALLOWED',
+      });
+    }
+
     const verification = await gateway.verifyWebhook(
       rawBody,
       headers
@@ -58,7 +72,7 @@ Deno.serve(withObserve('payment-webhook', async (req: Request) => {
       );
       return response(401, {
         success: false,
-        error: 'INVALID_WEBHOOK',
+        error: 'INVALID_WEBHOOK_SIGNATURE',
       });
     }
 

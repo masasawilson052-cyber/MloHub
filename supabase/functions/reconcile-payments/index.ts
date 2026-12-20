@@ -1,6 +1,11 @@
 import { withObserve } from '../_shared/observe.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
+import {
+  compareSettlementReport,
+  InternalPaymentRecord,
+  ProviderSettlementItem,
+} from '../_shared/payments/dailyReconciliation.ts';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 
@@ -142,7 +147,14 @@ Deno.serve(withObserve('reconcile-payments', async (req: Request) => {
   const now = new Date();
   const orphanThreshold = new Date(now.getTime() - ORPHAN_TIMEOUT_MINUTES * 60 * 1000).toISOString();
 
-  let body: { paymentId?: string } = {};
+  let body: {
+    paymentId?: string;
+    mode?: string;
+    daily?: boolean;
+    date?: string;
+    provider?: string;
+    providerReport?: ProviderSettlementItem[];
+  } = {};
   try {
     body = await req.json();
   } catch {
@@ -150,6 +162,107 @@ Deno.serve(withObserve('reconcile-payments', async (req: Request) => {
   }
 
   try {
+    // --------------------------------------------------------------------------
+    // DAILY SETTLEMENT REPORT MATCHING
+    // --------------------------------------------------------------------------
+    if (body.mode === 'DAILY_SETTLEMENT' || body.daily === true) {
+      const targetDate = body.date || new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const periodStart = `${targetDate}T00:00:00+03:00`;
+      const periodEnd = `${targetDate}T23:59:59.999+03:00`;
+      const providerName = (body.provider || Deno.env.get('PAYMENT_PROVIDER') || 'selcom').toUpperCase();
+
+      let providerReport: ProviderSettlementItem[] = Array.isArray(body.providerReport) ? body.providerReport : [];
+      if (providerReport.length === 0) {
+        const reportUrl = Deno.env.get('SELCOM_SETTLEMENT_REPORT_URL') || Deno.env.get('PAYMENT_SETTLEMENT_REPORT_URL');
+        if (reportUrl) {
+          const resp = await fetch(`${reportUrl}?date=${encodeURIComponent(targetDate)}`, {
+            headers: { Authorization: `Bearer ${Deno.env.get('SELCOM_API_KEY') || ''}` },
+          });
+          if (resp.ok) {
+            const payload = await resp.json().catch(() => ({}));
+            if (Array.isArray(payload?.items)) providerReport = payload.items;
+          }
+        }
+      }
+
+      const { data: dayPayments, error: dayErr } = await adminClient
+        .from('payments')
+        .select('id, provider_reference, merchant_reference, amount_tzs, status')
+        .eq('status', 'SUCCESS')
+        .gte('paid_at', periodStart)
+        .lte('paid_at', periodEnd);
+
+      if (dayErr) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'FETCH_FAILED', message: dayErr.message }),
+          { status: 500, headers: jsonHeaders }
+        );
+      }
+
+      const summary = compareSettlementReport(
+        (dayPayments || []) as InternalPaymentRecord[],
+        providerReport
+      );
+
+      const { data: runRow, error: runErr } = await adminClient
+        .from('reconciliation_runs')
+        .insert({
+          provider: providerName,
+          run_date: targetDate,
+          period_start: periodStart,
+          period_end: periodEnd,
+          status: summary.hasMismatch ? 'MISMATCH' : 'MATCHED',
+          matched: summary.matched,
+          missing_ours: summary.missingOurs,
+          missing_theirs: summary.missingTheirs,
+          amount_diff_tzs: summary.amountDiffTzs,
+          completed_at: new Date().toISOString(),
+          created_by: authResult.actorId || null,
+          summary: {
+            matched: summary.matched,
+            missing_ours: summary.missingOurs,
+            missing_theirs: summary.missingTheirs,
+            amount_diff_tzs: summary.amountDiffTzs,
+            mismatches: summary.mismatches.slice(0, 50),
+          },
+        })
+        .select('id')
+        .single();
+
+      if (runErr) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'RECON_RUN_INSERT_FAILED', message: runErr.message }),
+          { status: 500, headers: jsonHeaders }
+        );
+      }
+
+      if (summary.hasMismatch) {
+        await adminClient.rpc('emit_reconciliation_mismatch_alert_secure', {
+          p_run_id: runRow.id,
+          p_provider: providerName,
+          p_run_date: targetDate,
+          p_missing_ours: summary.missingOurs,
+          p_missing_theirs: summary.missingTheirs,
+          p_amount_diff_tzs: summary.amountDiffTzs,
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          runId: runRow.id,
+          runDate: targetDate,
+          provider: providerName,
+          matched: summary.matched,
+          missing_ours: summary.missingOurs,
+          missing_theirs: summary.missingTheirs,
+          amount_diff_tzs: summary.amountDiffTzs,
+          alertRaised: summary.hasMismatch,
+        }),
+        { status: 200, headers: jsonHeaders }
+      );
+    }
+
     // --------------------------------------------------------------------------
     // SINGLE PAYMENT RECONCILIATION (Explicit Admin Request)
     // --------------------------------------------------------------------------

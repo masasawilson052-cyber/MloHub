@@ -70,6 +70,24 @@ function getEnv(key: string): string | undefined {
   return undefined;
 }
 
+export function namesMatchForPayout(expectedName: string, lookedUpName: string): boolean {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const a = norm(expectedName);
+  const b = norm(lookedUpName);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const tokensA = a.split(' ').filter((t) => t.length >= 2);
+  const tokensB = new Set(b.split(' ').filter((t) => t.length >= 2));
+  if (tokensA.length === 0 || tokensB.size === 0) return false;
+  const matches = tokensA.filter((t) => tokensB.has(t)).length;
+  return matches >= Math.min(tokensA.length, tokensB.size);
+}
+
 /**
  * 1. Selcom Payout Gateway (Contract Required)
  * PRODUCTION RULE: DO NOT invent a Selcom payout endpoint, signature, header, or request body.
@@ -90,8 +108,28 @@ export class SelcomPayoutGateway implements PayoutGateway {
     }
   }
 
-  async validateDestination(_request: PayoutDestinationVerificationRequest): Promise<PayoutDestinationVerificationResponse> {
-    throw new Error('PAYOUT_PROVIDER_CONTRACT_NOT_VERIFIED');
+  async validateDestination(request: PayoutDestinationVerificationRequest): Promise<PayoutDestinationVerificationResponse> {
+    const lookupUrl = getEnv('SELCOM_NAME_LOOKUP_URL') || (getEnv('SELCOM_BASE_URL') ? `${getEnv('SELCOM_BASE_URL')!.replace(/\/+$/, '')}/v1/name-lookup` : '');
+    if (!lookupUrl) {
+      throw new Error('PAYOUT_PROVIDER_CONTRACT_NOT_VERIFIED');
+    }
+    const resp = await fetch(lookupUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getEnv('SELCOM_API_KEY') || ''}`,
+      },
+      body: JSON.stringify({
+        destination_type: request.destinationType,
+        account_identifier: request.accountIdentifier,
+        provider: request.provider,
+      }),
+    });
+    const data: any = await resp.json().catch(() => ({}));
+    if (resp.ok && data?.account_name) {
+      return { isValid: true, accountName: String(data.account_name) };
+    }
+    return { isValid: false, error: data?.error || 'NAME_LOOKUP_FAILED' };
   }
 
   async disburse(_request: PayoutDisbursementRequest): Promise<PayoutDisbursementResponse> {
