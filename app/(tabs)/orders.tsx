@@ -37,6 +37,10 @@ import { Spacing } from '../../theme/spacing';
 import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
 import { translate } from '../../i18n/translate';
 import { formatNumber } from '../../utils/format';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
+import { checkAndRequestCompletedOrderReview } from '../../lib/storeReviewPrompt';
+import { authStorage } from '../../lib/authStorage';
+import { OfflineOrdersBanner } from '../../components/orders/OfflineOrdersBanner';
 
 export default function OrdersScreen() {
   const { colors } = useTheme();
@@ -45,6 +49,7 @@ export default function OrdersScreen() {
   const params = useLocalSearchParams<{ orderId?: string }>();
   const { t, language } = useLanguage();
   const { isAuthenticated, user } = useAuth();
+  const { isOnline } = useNetworkStatus();
   const { setIsCartOpen } = useCart();
   const { requestAddToCart } = useCartInteraction();
   const { showToast } = useToast();
@@ -59,9 +64,14 @@ export default function OrdersScreen() {
     isRefreshing,
     isLoadingMorePast,
     error,
+    lastUpdated,
     refreshOrders,
     loadMorePastOrders,
   } = useActiveOrders();
+
+  useEffect(() => {
+    checkAndRequestCompletedOrderReview({ isAuthenticated, activeOrders, pastOrders, storage: authStorage });
+  }, [isAuthenticated, pastOrders, activeOrders]);
 
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -239,6 +249,8 @@ export default function OrdersScreen() {
       {/* Top 3-way Hub Segments: Orders / Custom requests / Bookings */}
       <OrdersHubHeader activeSection="orders" />
 
+      <OfflineOrdersBanner isOnline={isOnline} lastUpdated={lastUpdated} />
+
       {/* Active vs Past Segmented Control */}
       <View style={styles.tabBarContainer}>
         <SegmentedControl<'active' | 'past'>
@@ -351,34 +363,21 @@ export default function OrdersScreen() {
         onCancel={() => setCancelSuccessMsg(null)}
       />
 
-      {/* Order Help & Support Modal */}
       {helpOrder && user?.id ? (
         <OrderHelpModal
           visible={Boolean(helpOrder)}
           onClose={() => setHelpOrder(null)}
-          order={{
-            id: helpOrder.id,
-            orderNumber: helpOrder.orderNumber,
-            restaurantName: helpOrder.restaurantName,
-            subtotalTzs: helpOrder.subtotalTzs,
-            totalTzs: helpOrder.totalTzs,
-            items: helpOrder.items as any,
-            userId: user.id,
-          }}
+          order={{ id: helpOrder.id, orderNumber: helpOrder.orderNumber, restaurantName: helpOrder.restaurantName, subtotalTzs: helpOrder.subtotalTzs, totalTzs: helpOrder.totalTzs, items: helpOrder.items as any, userId: user.id }}
           userId={user.id}
         />
       ) : null}
 
-      {/* Retry Payment Modal */}
       {retryPaymentOrder ? (
         <PaymentRetryModal
           visible={Boolean(retryPaymentOrder)}
           order={retryPaymentOrder}
           onClose={() => setRetryPaymentOrder(null)}
-          onPaymentSuccess={() => {
-            setRetryPaymentOrder(null);
-            refreshOrders();
-          }}
+          onPaymentSuccess={() => { setRetryPaymentOrder(null); refreshOrders(); }}
         />
       ) : null}
 

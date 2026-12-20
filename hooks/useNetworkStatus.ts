@@ -10,17 +10,33 @@ export function useNetworkStatus(): { isOnline: boolean } {
   });
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
+    if (Platform.OS === 'web') {
+      if (typeof window === 'undefined') return;
+      const handleOnline = () => setIsOnline(true);
+      const handleOffline = () => setIsOnline(false);
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
+      window.addEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+      setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
 
+      return () => {
+        window.removeEventListener('online', handleOnline);
+        window.removeEventListener('offline', handleOffline);
+      };
+    }
+
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const NetInfo = require('@react-native-community/netinfo').default;
+      unsubscribe = NetInfo.addEventListener((state: { isConnected?: boolean | null; isInternetReachable?: boolean | null }) => {
+        const connected = state.isConnected !== false && state.isInternetReachable !== false;
+        setIsOnline(connected);
+      });
+    } catch {
+      // Ignore if NetInfo unavailable in tests
+    }
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
+      unsubscribe?.();
     };
   }, []);
 

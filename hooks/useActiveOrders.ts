@@ -9,6 +9,48 @@ import {
 } from '../repositories/orders.repository';
 import { RealtimeService } from '../services/RealtimeService';
 import { RealtimeEventEngine } from '../db/realtime/eventEngine';
+import { authStorage } from '../lib/authStorage';
+
+const ORDERS_CACHE_PREFIX = 'MLOHUB_ORDERS_CACHE:';
+
+async function saveOrdersCache(
+  customerId: string,
+  activeOrders: Order[],
+  pastOrders: Order[],
+  lastUpdated: Date
+): Promise<void> {
+  try {
+    await authStorage.setItem(
+      `${ORDERS_CACHE_PREFIX}${customerId}`,
+      JSON.stringify({ activeOrders, pastOrders, lastUpdated: lastUpdated.toISOString() })
+    );
+  } catch {
+    // non-fatal
+  }
+}
+
+async function loadOrdersCache(customerId: string): Promise<{
+  activeOrders: Order[];
+  pastOrders: Order[];
+  lastUpdated: Date;
+} | null> {
+  try {
+    const raw = await authStorage.getItem(`${ORDERS_CACHE_PREFIX}${customerId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      activeOrders?: Order[];
+      pastOrders?: Order[];
+      lastUpdated?: string;
+    };
+    return {
+      activeOrders: Array.isArray(parsed.activeOrders) ? parsed.activeOrders : [],
+      pastOrders: Array.isArray(parsed.pastOrders) ? parsed.pastOrders : [],
+      lastUpdated: parsed.lastUpdated ? new Date(parsed.lastUpdated) : new Date(),
+    };
+  } catch {
+    return null;
+  }
+}
 
 export const ACTIVE_STATUSES: OrderStatus[] = [
   'PENDING',
@@ -101,6 +143,7 @@ async function fetchOrdersInternal(isBackground = false) {
     sharedState.hasMorePastOrders = pastPage.hasMore;
     sharedState.error = null;
     sharedState.lastUpdated = new Date();
+    void saveOrdersCache(sharedState.customerId, activeList, pastPage.orders, sharedState.lastUpdated);
     managePolling();
   } catch (err: any) {
     const message = err?.message || 'Could not load your orders.';
@@ -168,6 +211,21 @@ function initSubscription(customerId: string) {
   sharedState.isLoading = true;
   sharedState.error = null;
   notifyListeners();
+
+  void loadOrdersCache(customerId).then((cached) => {
+    if (
+      cached &&
+      sharedState.customerId === customerId &&
+      sharedState.activeOrders.length === 0 &&
+      sharedState.pastOrders.length === 0
+    ) {
+      sharedState.activeOrders = cached.activeOrders;
+      sharedState.pastOrders = cached.pastOrders;
+      sharedState.lastUpdated = cached.lastUpdated;
+      sharedState.isLoading = false;
+      notifyListeners();
+    }
+  });
 
   fetchOrdersInternal();
 

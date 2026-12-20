@@ -46,7 +46,7 @@ import { translate } from '../../i18n/translate';
 export default function ProfileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ showLanguage?: string; invite?: string; ref?: string }>();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, resetLanguageChoice, t } = useLanguage();
   const { width } = useWindowDimensions();
   const isLargeScreen = width > 768;
 
@@ -374,7 +374,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.menuRow, { borderBottomWidth: 0 }]}
+            style={[styles.menuRow, { borderBottomColor: colors.borderLight }]}
             onPress={() => setIsLanguageModalOpen(true)}
             accessible={true}
             accessibilityRole="button"
@@ -386,6 +386,24 @@ export default function ProfileScreen() {
               <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.languageLugha")}</Text>
               <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
                 {translate("customer.profile.english", language)}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.menuRow, { borderBottomWidth: 0 }]}
+            onPress={resetLanguageChoice}
+            accessible={true}
+            accessibilityRole="button"
+          >
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="refresh-outline" size={20} color={colors.primary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{t('common.firstOpenLang.resetTitle')}</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+                {t('common.firstOpenLang.resetSubtitle')}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

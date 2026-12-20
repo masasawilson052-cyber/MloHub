@@ -48,6 +48,9 @@ import { useOrderDeliveryQuote } from '../../hooks/useOrderDeliveryQuote';
 import { useCustomerAddressSync } from '../../hooks/useCustomerAddressSync';
 import { deliveryMinimumShortfall } from '../../config/platformFees';
 import { translate } from '../../i18n/translate';
+import { registerBackSheet } from '../../lib/androidBackHandler';
+import { buildPinnedAddressLabel, resolveQuoteCoordinates } from '../../lib/pinPickerLogic';
+import { PushNotificationService } from '../../services/pushNotifications.service';
 
 export interface OrderReviewModalProps {
   visible: boolean;
@@ -118,6 +121,12 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
   const [showSignInPanel, setShowSignInPanel] = useState(false);
   const [showLinkPhoneModal, setShowLinkPhoneModal] = useState(false);
   const { phoneLoginEnabled } = usePhoneLoginSwitch();
+  const [pinnedCoords, setPinnedCoords] = useState<{ latitude: number; longitude: number; landmark?: string } | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    return registerBackSheet(onClose);
+  }, [visible, onClose]);
 
   // Double-tap & idempotency defense
   const { isOnline } = useNetworkStatus();
@@ -171,6 +180,11 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     }
   }, [user]);
 
+  const effectiveDestinationCoords = useMemo(
+    () => resolveQuoteCoordinates({ pinnedCoords, fallbackCoords: destinationCoords }),
+    [pinnedCoords, destinationCoords]
+  );
+
   // Debounced route-based delivery quote calculation
   const {
     deliveryQuote,
@@ -181,7 +195,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     visible,
     fulfillment,
     effectiveBranchId,
-    destinationCoords,
+    destinationCoords: effectiveDestinationCoords,
   });
 
   const currentQuote = useMemo(() => {
@@ -461,6 +475,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
     setShowPaymentModal(false);
     clearCart();
     setStep('CONFIRMED');
+    void PushNotificationService.promptPushPermissionsAfterPayment(language);
   };
 
   const handlePaymentClose = () => {
@@ -565,6 +580,7 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
                       selectedAddressId={selectedAddressId}
                       onSelectSavedAddress={(addr) => {
                         setSelectedAddressId(addr.id);
+                        setPinnedCoords(null);
                         setDeliveryAddress(
                           `${addr.streetAddress}${addr.deliveryInstructions ? ` (${addr.deliveryInstructions})` : ''}${addr.areaName ? `, ${addr.areaName}` : ''}`
                         );
@@ -578,7 +594,12 @@ export const OrderReviewModal: React.FC<OrderReviewModalProps> = ({
                       isOutsideDeliveryRange={isOutsideDeliveryRange}
                       quoteError={quoteError}
                       deliveryQuote={deliveryQuote}
-                      destinationCoords={destinationCoords}
+                      destinationCoords={effectiveDestinationCoords}
+                      onPinLocationSave={(coords) => {
+                        setPinnedCoords(coords);
+                        setSelectedAddressId(null);
+                        setDeliveryAddress((prev) => buildPinnedAddressLabel(prev, coords.landmark));
+                      }}
                       deliveryPricingMode={deliveryPricingMode}
                       deliveryZones={deliveryZones}
                       isLoadingZones={isLoadingZones}

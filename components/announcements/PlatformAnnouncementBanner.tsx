@@ -2,8 +2,9 @@ import { log } from '../../lib/log';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { openInAppBrowser } from '../../lib/inAppBrowser';
 import {
   PlatformAnnouncementsRepository,
   PlatformAnnouncement,
@@ -64,7 +65,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
   const handleCta = async () => {
     if (active.ctaUrl) {
       try {
-        await Linking.openURL(active.ctaUrl);
+        await openInAppBrowser(active.ctaUrl);
       } catch (e) {
         log.warn('Could not open announcement URL:', active.ctaUrl);
       }

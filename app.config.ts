@@ -47,6 +47,8 @@ export function buildExpoConfig(
 
   const plugins: ExpoConfig['plugins'] = [
     ...filteredPlugins,
+    'expo-localization',
+    'expo-web-browser',
     [
       'expo-build-properties',
       {
@@ -90,6 +92,9 @@ export function buildExpoConfig(
     android: {
       ...(base.android || {}),
       package: isPartner ? 'com.mlohub.partner' : 'com.mlohub.app',
+      ...(env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY
+        ? { config: { googleMaps: { apiKey: env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY } } }
+        : {}),
       adaptiveIcon: {
         foregroundImage: isPartner ? './assets/partner-adaptive-icon.png' : './assets/adaptive-icon.png',
         backgroundColor: '#FA541C',

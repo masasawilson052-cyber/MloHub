@@ -35,6 +35,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
 import { jumpTargetY, activeCategoryAt, tabPillScrollX } from '../../utils/menuScroll';
+import { shareRestaurantLink } from '../../lib/shareRestaurant';
 
 const DESKTOP_GRID_BREAKPOINT = 1024;
 const DESKTOP_MAX_WIDTH = 1200;
@@ -150,10 +151,7 @@ export default function RestaurantDetailScreen() {
     items.filter((i) => i.dishId === dishId).reduce((sum, i) => sum + i.quantity, 0);
 
   const handleRequestCustomDish = () => {
-    router.push({
-      pathname: '/(tabs)/custom',
-      params: { restaurantId: page?.restaurant?.id || id },
-    });
+    router.push({ pathname: '/(tabs)/custom', params: { restaurantId: page?.restaurant?.id || id } });
   };
 
   if (pageQuery.isLoading) {
@@ -248,6 +246,16 @@ export default function RestaurantDetailScreen() {
               <Ionicons name="sparkles-outline" size={20} color={colors.primary} />
             </TouchableOpacity>
           ) : null}
+
+          <TouchableOpacity
+            style={styles.iconBtn}
+            onPress={() => page.restaurant && void shareRestaurantLink(page.restaurant)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.ui.share')}
+          >
+            <Ionicons name="share-social-outline" size={21} color={colors.textPrimary} />
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.iconBtn}
@@ -371,17 +379,7 @@ export default function RestaurantDetailScreen() {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     safeArea: { flex: 1, backgroundColor: colors.background },
-    topBar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      backgroundColor: colors.card,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-      gap: Spacing.sm,
-    },
+    topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.sm },
     iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
     topTitle: { ...Typography.heading3, color: colors.textPrimary, flex: 1, textAlign: 'center' },
     topActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
