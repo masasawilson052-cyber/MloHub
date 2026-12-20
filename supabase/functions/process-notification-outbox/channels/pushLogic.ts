@@ -4,7 +4,8 @@ export interface ExpoPushMessage {
   body: string;
   data: Record<string, unknown>;
   channelId: string;
-  sound: 'default';
+  // 'default' or a bundled sound file name such as 'new-order-chime.wav' (kitchen channel).
+  sound: string;
   priority: 'high' | 'default';
 }
 

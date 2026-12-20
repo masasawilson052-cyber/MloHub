@@ -21,6 +21,13 @@ function computeFingerprint() {
   return String(parsed?.hash || '').trim();
 }
 
+// The baseline is the Linux (CI) fingerprint. Windows checkouts hash differently (line endings,
+// file modes), so on Windows only warn; CI on Linux is the gate.
+if (process.platform === 'win32' && !UPDATE_MODE) {
+  console.warn('⚠️  Native fingerprint check skipped on Windows; CI (Linux) enforces it.');
+  process.exit(0);
+}
+
 const currentHash = computeFingerprint();
 if (!currentHash) {
   console.error('❌ Failed to compute Expo native fingerprint.');
