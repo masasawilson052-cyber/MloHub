@@ -54,7 +54,7 @@ export type WorkspaceType = 'CUSTOMER' | 'RESTAURANT_OWNER' | 'MLOHUB_ADMIN';
 
 export type RestaurantVerificationStatus = 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED' | 'SUSPENDED';
 
-export type RestaurantMemberRole = 'OWNER' | 'MANAGER' | 'CHEF' | 'STAFF';
+export type RestaurantMemberRole = 'OWNER' | 'MANAGER' | 'CHEF' | 'STAFF' | 'DELIVERY';
 
 export interface UserEntity {
   id: string;
@@ -182,7 +182,7 @@ export type PlatformRole = 'CUSTOMER' | 'RESTAURANT' | 'ADMIN' | 'SUPER_ADMIN';
 
 export type AccountType = PlatformRole;
 
-export type RestaurantRole = 'OWNER' | 'MANAGER' | 'CHEF' | 'STAFF';
+export type RestaurantRole = 'OWNER' | 'MANAGER' | 'CHEF' | 'STAFF' | 'DELIVERY';
 
 export type RestaurantPermission =
   | 'VIEW_DASHBOARD'

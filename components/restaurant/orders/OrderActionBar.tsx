@@ -11,6 +11,7 @@ import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { translate } from '../../../i18n/translate';
 import { getNextActionForOrder } from '../../../utils/orderActionHelpers';
+import { DeliveryAssigneeChips } from './DeliveryAssigneeChips';
 
 export { getNextActionForOrder } from '../../../utils/orderActionHelpers';
 
@@ -30,6 +31,8 @@ export interface OrderActionBarProps {
   onRejectOrder?: (order: Order) => void;
   onAdvanceStatus?: (orderId: string, nextStatus: OrderStatus) => Promise<void> | void;
   onDelayOrder?: (orderId: string, minutes: 5 | 10 | 15 | 30) => Promise<void> | void;
+  deliveryMembers?: Array<{ id: string; fullName: string }>;
+  onAssignDelivery?: (_orderId: string, _deliveryMemberId: string | null) => Promise<void>;
 }
 
 export const OrderActionBar: React.FC<OrderActionBarProps> = ({
@@ -45,6 +48,8 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
   onRejectOrder,
   onAdvanceStatus,
   onDelayOrder,
+  deliveryMembers,
+  onAssignDelivery,
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -54,6 +59,7 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
   const [showTimePicker, setShowTimePicker] = useState(false);
   const [customText, setCustomText] = useState('');
   const [showDelayPicker, setShowDelayPicker] = useState(false);
+  const [showDeliveryPicker, setShowDeliveryPicker] = useState(false);
 
   const isManagerOrOwner = !userRole || userRole === 'OWNER' || userRole === 'MANAGER';
   const canAccept = isManagerOrOwner || (userRole === 'CHEF' && kitchenStaffCanAccept);
@@ -212,7 +218,13 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
                   isPending && styles.disabledBtn,
                 ]}
                 disabled={isPending}
-                onPress={() => void onAdvanceStatus(order.id, nextAction.nextStatus)}
+                onPress={() => {
+                  if (nextAction.nextStatus === 'OUT_FOR_DELIVERY' && onAssignDelivery) {
+                    setShowDeliveryPicker((v) => !v);
+                    return;
+                  }
+                  void onAdvanceStatus(order.id, nextAction.nextStatus);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={nextAction.label}
               >
@@ -221,6 +233,22 @@ export const OrderActionBar: React.FC<OrderActionBarProps> = ({
                   {isPending ? translate('portal.orders.sending', language) : nextAction.label}
                 </Text>
               </TouchableOpacity>
+            ) : null}
+
+            {showDeliveryPicker && nextAction?.nextStatus === 'OUT_FOR_DELIVERY' && onAdvanceStatus && onAssignDelivery ? (
+              <DeliveryAssigneeChips
+                orderId={order.id}
+                deliveryMembers={deliveryMembers}
+                language={language}
+                styles={styles}
+                onPick={(memberId) => {
+                  setShowDeliveryPicker(false);
+                  void (async () => {
+                    await onAssignDelivery(order.id, memberId);
+                    await onAdvanceStatus(order.id, 'OUT_FOR_DELIVERY');
+                  })();
+                }}
+              />
             ) : null}
 
             {canDelay ? (
@@ -345,42 +373,11 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.appBackground,
       ...Typography.caption,
     },
-    customGoBtn: {
-      width: 36,
-      height: 36,
-      borderRadius: Radii.md,
-      backgroundColor: colors.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    autoAcceptedBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: colors.successSoft,
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: 6,
-      borderRadius: Radii.sm,
-    },
+    customGoBtn: { width: 36, height: 36, borderRadius: Radii.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+    autoAcceptedBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.successSoft, paddingHorizontal: Spacing.sm, paddingVertical: 6, borderRadius: Radii.sm },
     autoAcceptedText: { ...Typography.caption, color: colors.success, fontWeight: '700' },
-    errorBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: colors.dangerSoft,
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: 6,
-      borderRadius: Radii.sm,
-    },
+    errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.dangerSoft, paddingHorizontal: Spacing.sm, paddingVertical: 6, borderRadius: Radii.sm },
     errorText: { ...Typography.caption, color: colors.danger, fontWeight: '700' },
-    unpaidBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      backgroundColor: colors.warningSoft,
-      paddingHorizontal: Spacing.sm,
-      paddingVertical: 8,
-      borderRadius: Radii.sm,
-    },
+    unpaidBanner: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.warningSoft, paddingHorizontal: Spacing.sm, paddingVertical: 8, borderRadius: Radii.sm },
     unpaidText: { ...Typography.caption, color: colors.warning, fontWeight: '600', flex: 1 },
   });

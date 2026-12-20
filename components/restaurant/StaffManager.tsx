@@ -53,6 +53,7 @@ const ROLES: { role: RestaurantRole; label: string; desc: string }[] = [
   { role: 'MANAGER', label: 'Manager', desc: 'Operational control of orders, menu, reviews and settings' },
   { role: 'CHEF', label: 'Head Chef', desc: 'Access to incoming orders, kitchen queue and menu availability' },
   { role: 'STAFF', label: 'Service Staff', desc: 'Read-only order view and table reservation management' },
+  { role: 'DELIVERY', label: 'Delivery Rider', desc: 'Sees assigned delivery orders, masked phone, pin and handoff code' },
 ];
 
 export const StaffManager: React.FC<StaffManagerProps> = ({

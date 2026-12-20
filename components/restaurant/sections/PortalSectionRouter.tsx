@@ -29,6 +29,7 @@ import { PortalMoreHub } from './PortalMoreHub';
 import { RestaurantOffersPanel } from '../offers/RestaurantOffersPanel';
 import { PortalHelpPanel } from './PortalHelpPanel';
 import { SimpleModeScreen } from '../simple/SimpleModeScreen';
+import { DeliveriesScreen } from '../delivery/DeliveriesScreen';
 import { BranchOperationsRepository } from '../../../repositories';
 import { PortalStyles } from './portalStyles';
 
@@ -204,6 +205,8 @@ export const PortalSectionRouter: React.FC<Props> = ({
           />
         </ScrollView>
       )}
+
+      {activeTab === 'deliveries' && <DeliveriesScreen />}
 
       {(activeTab === 'orders' || activeTab === 'kitchen') && (
         <PortalOrdersWorkspace
