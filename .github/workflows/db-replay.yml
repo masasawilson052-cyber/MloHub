@@ -281,7 +281,16 @@ jobs:
 
       - name: Start local Supabase & seed E2E fixture
         run: |
-          supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime || (supabase stop --no-backup; sleep 30; supabase start --exclude studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime)
+          # Supabase's image registry sometimes answers "Rate exceeded"; a half-started stack then keeps
+          # its ports busy. Clean every supabase_ container before each retry.
+          EXCLUDES=studio,imgproxy,inbucket,vector,logflare,edge-runtime,analytics,realtime
+          for attempt in 1 2 3; do
+            if supabase start --exclude "$EXCLUDES"; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            supabase stop --no-backup || true
+            docker ps -aq --filter "name=supabase_" | xargs -r docker rm -f || true
+            sleep $((attempt * 30))
+          done
           supabase db reset --no-seed
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f tests/e2e/seed.sql
 

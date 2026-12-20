@@ -189,4 +189,10 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
 
   // P7-6 Ulinzi wa Bei ya Malipo
   checkoutPriceChanged: 'Ofa hii imeisha muda huu. Jumla mpya: {total}',
+
+  // P10-6 Mlo wa Bei Nafuu
+  valueMealsTitle: 'Mlo wa Bei Nafuu',
+  valueMealsSubtitle: 'Mlo kamili chini ya {cap}',
+  valueMealBadge: 'Mlo wa Bei Nafuu',
+  valueMealCapExceeded: 'Bei ya mlo wa bei nafuu haiwezi kuzidi {cap}',
 };

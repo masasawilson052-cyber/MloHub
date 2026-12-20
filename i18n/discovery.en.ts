@@ -187,6 +187,12 @@ export const DISCOVERY_EN = {
 
   // P7-6 Checkout Price Guard
   checkoutPriceChanged: 'This offer just ran out. New total: {total}',
+
+  // P10-6 Value Meals
+  valueMealsTitle: 'Value Meals',
+  valueMealsSubtitle: 'Fixed set meals under {cap}',
+  valueMealBadge: 'Value Meal',
+  valueMealCapExceeded: 'Value meal price cannot exceed {cap}',
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;

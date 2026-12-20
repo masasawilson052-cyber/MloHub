@@ -43,6 +43,7 @@ import { runP102LiveMoneyTests } from './p102LiveMoney.test';
 import { runP103LegalConsentTests } from './p103LegalConsent.test';
 import { runP104SecurityTests } from './p104Security.test';
 import { runP105WebSeoTests } from './p105WebSeo.test';
+import { runP106ValueOfficeTests } from './p106ValueOffice.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1155,6 +1156,11 @@ async function runMasterTestSuite() {
   const p105Res = await runP105WebSeoTests();
   passed += p105Res.passed;
   failed += p105Res.failed;
+
+  // Prompt P10-6: Value Meals, Office Lunch Group Orders & Company Billing
+  const p106Res = await runP106ValueOfficeTests();
+  passed += p106Res.passed;
+  failed += p106Res.failed;
 
   const demoPassed =
     demoInlinePassed +
