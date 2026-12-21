@@ -10,28 +10,30 @@
  * CTAs, status, badges, progress, and highlights. Food imagery provides the color.
  */
 
+import { BrandTokens, LightTokens } from './tokens';
+
 export const Colors = {
-  // --- Primary Brand Interaction Accent (Radiant Food Orange / Coral) ---
-  primary: '#FA541C',           // Warm food orange for primary CTAs and active tabs
-  primaryDark: '#D4380D',
-  primaryLight: '#FF7A45',
-  primaryMuted: '#FFF2E8',
-  primaryOrange: '#FA541C',
-  primaryOrangeDark: '#E0441B',
-  primaryOrangeLight: '#FFF2E8',
+  // --- Primary Brand Interaction Accent ---
+  primary: BrandTokens.orange600,
+  primaryDark: BrandTokens.orange700,
+  primaryLight: BrandTokens.orangeTint,
+  primaryMuted: BrandTokens.orangeTint,
+  primaryOrange: BrandTokens.orange500,
+  primaryOrangeDark: BrandTokens.orange600,
+  primaryOrangeLight: BrandTokens.orangeTint,
 
-  // --- Brand Ink & Dark Accents (Deep midnight ink for text & high-contrast elements) ---
-  brandInk: '#142033',
-  brandInkLight: '#1E2D44',
-  brandInkDark: '#0D1522',
+  // --- Brand Ink & Dark Accents ---
+  brandInk: LightTokens.ink,
+  brandInkLight: LightTokens.inkSoft,
+  brandInkDark: LightTokens.ink,
 
-  // --- Backgrounds & Surfaces (Warm Ivory & Pure White) ---
-  warmIvory: '#FAF8F3',
-  background: '#FAF8F3',         // Primary app screen background
-  surface: '#FFFFFF',            // Elevated surface, card background
-  card: '#FFFFFF',
-  surfaceSecondary: '#F5F3ED',   // Secondary surface, inset background
-  surfaceElevated: '#FFFFFF',
+  // --- Backgrounds & Surfaces (Cream everywhere) ---
+  warmIvory: LightTokens.canvas,
+  background: LightTokens.canvas,
+  surface: LightTokens.card,
+  card: LightTokens.card,
+  surfaceSecondary: LightTokens.fill,
+  surfaceElevated: LightTokens.card,
 
   // --- Highlights & Accents ---
   // Highlight: Saffron / Muted Gold
@@ -76,13 +78,13 @@ export const Colors = {
   infoDark: '#1E4E8C',
 
   // --- Text Hierarchy ---
-  text: '#142033',               // Primary brand ink text (>14:1 contrast on ivory)
-  textPrimary: '#142033',
-  textSecondary: '#4A5568',      // Accessible neutral secondary (>5.5:1 contrast)
-  textTertiary: '#718096',
-  muted: '#5A6B7C',
-  textMuted: '#718096',
-  subtle: '#A0AEC0',
+  text: LightTokens.ink,
+  textPrimary: LightTokens.ink,
+  textSecondary: LightTokens.inkSoft,
+  textTertiary: LightTokens.muted,
+  muted: LightTokens.muted,
+  textMuted: LightTokens.muted,
+  subtle: LightTokens.muted,
   textInverse: '#FFFFFF',
   textOnPrimary: '#FFFFFF',
 
