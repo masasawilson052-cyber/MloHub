@@ -1,20 +1,21 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
   ActivityIndicator,
-  ViewStyle,
-  TextStyle,
+  Animated,
+  Pressable,
   StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  ViewStyle,
 } from 'react-native';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
 
 export type ButtonVariant =
   | 'primary'
@@ -58,6 +59,18 @@ export const Button: React.FC<ButtonProps> = ({
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const reducedMotion = useReducedMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const isDisabled = disabled || loading;
+
+  const animateTo = (toValue: number) => {
+    if (reducedMotion) return;
+    Animated.spring(scale, {
+      toValue,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 0,
+    }).start();
+  };
 
   const containerStyle: ViewStyle[] = [styles.base];
   if (fullWidth) containerStyle.push(styles.fullWidth);
@@ -87,7 +100,7 @@ export const Button: React.FC<ButtonProps> = ({
       break;
   }
 
-  if (disabled || loading) containerStyle.push(styles.disabled);
+  if (isDisabled) containerStyle.push(styles.disabled);
 
   const textStyleList: TextStyle[] = [
     size === 'sm' ? styles.textSm : size === 'lg' ? styles.textLg : styles.textMd,
@@ -116,33 +129,43 @@ export const Button: React.FC<ButtonProps> = ({
       : colors.onPrimary;
 
   return (
-    <TouchableOpacity
-      style={[containerStyle, style]}
-      onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={reducedMotion ? 0.95 : 0.78}
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel || title}
-    >
-      {loading ? (
-        <ActivityIndicator size="small" color={spinnerColor} />
-      ) : (
-        <>
-          {icon && iconPosition === 'left' ? <>{icon}</> : null}
-          <Text
-            style={[
-              textStyleList,
-              icon ? (iconPosition === 'left' ? styles.iconLeftMargin : styles.iconRightMargin) : null,
-              textStyle,
-            ]}
-          >
-            {title}
-          </Text>
-          {icon && iconPosition === 'right' ? <>{icon}</> : null}
-        </>
-      )}
-    </TouchableOpacity>
+    <Animated.View style={[fullWidth ? styles.fullWidth : undefined, { transform: [{ scale }] }]}>
+      <Pressable
+        style={({ pressed }) => [
+          containerStyle,
+          pressed && !isDisabled ? styles.pressed : null,
+          style,
+        ]}
+        onPress={isDisabled ? undefined : onPress}
+        onPressIn={() => {
+          if (!isDisabled) animateTo(0.97);
+        }}
+        onPressOut={() => animateTo(1)}
+        disabled={isDisabled}
+        accessible
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        accessibilityLabel={accessibilityLabel || title}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={spinnerColor} />
+        ) : (
+          <>
+            {icon && iconPosition === 'left' ? <>{icon}</> : null}
+            <Text
+              style={[
+                textStyleList,
+                icon ? (iconPosition === 'left' ? styles.iconLeftMargin : styles.iconRightMargin) : null,
+                textStyle,
+              ]}
+            >
+              {title}
+            </Text>
+            {icon && iconPosition === 'right' ? <>{icon}</> : null}
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 };
 
@@ -173,6 +196,7 @@ const createStyles = (colors: ThemeColors) =>
     variantTertiary: { backgroundColor: colors.transparent },
     variantDestructive: { backgroundColor: colors.danger },
     disabled: { opacity: 0.55 },
+    pressed: { opacity: 0.9 },
     textSm: { ...Typography.labelLarge, textAlign: 'center' },
     textMd: { ...Typography.bodySemiBold, textAlign: 'center' },
     textLg: { ...Typography.heading3, textAlign: 'center' },

@@ -122,6 +122,7 @@ import { runP95KitchenAlertsTests } from './p95KitchenAlerts.test';
 import { runP96PlayPackageTests } from './p96PlayPackage.test';
 import { runP97PilotAndMaestroTests } from './p97PilotAndMaestro.test';
 import { runP101VerifyProductionTests } from './p101VerifyProduction.test';
+import { runUi02CoreComponentsTests } from './ui02CoreComponents.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1179,6 +1180,11 @@ async function runMasterTestSuite() {
   const ui01Res = await runDesignTokensTests();
   passed += ui01Res.passed;
   failed += ui01Res.failed;
+
+  // UI-02: Core Libraries, Lucide Icons, Gesture BottomSheet & Core Components
+  const ui02Res = await runUi02CoreComponentsTests();
+  passed += ui02Res.passed;
+  failed += ui02Res.failed;
 
   const demoPassed =
     demoInlinePassed +

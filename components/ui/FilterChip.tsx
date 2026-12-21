@@ -1,12 +1,12 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { Icon, IconName } from './Icon';
-import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
-import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { Icon, IconName } from './Icon';
 
 export interface FilterChipProps {
   label: string;
@@ -36,7 +36,7 @@ export const FilterChip: React.FC<FilterChipProps> = ({
       accessibilityLabel={label}
     >
       {icon ? (
-        <Icon name={icon} size={15} color={selected ? colors.onPrimary : colors.textSecondary} />
+        <Icon name={icon} size={15} color={selected ? colors.primary : colors.textSecondary} />
       ) : null}
       <Text style={[styles.label, selected ? styles.labelSelected : null]}>
         {label}
@@ -61,14 +61,15 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
     },
     chipSelected: {
-      backgroundColor: colors.primaryCta,
-      borderColor: colors.primaryCta,
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
     },
     label: {
       ...Typography.bodyMedium,
       color: colors.textPrimary,
     },
     labelSelected: {
-      color: colors.onPrimary,
+      color: colors.primary,
+      fontWeight: '600',
     },
   });

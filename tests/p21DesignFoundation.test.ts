@@ -71,7 +71,7 @@ export function runP21DesignFoundationSuite(): { passed: number; failed: number 
   }
 
   // 4. Icon wrapper & cuisine fallback
-  assert(ICON_MAP.pin === 'location-outline' && ICON_MAP.scooter === 'bicycle-outline' && ICON_MAP.shield === 'shield-checkmark-outline', 'Icon maps semantic names to Ionicons');
+  assert(ICON_MAP.pin === 'MapPin' && ICON_MAP.scooter === 'Bike' && ICON_MAP.shield === 'ShieldCheck', 'Icon maps semantic names to Lucide icons');
   assert(getCuisineIconName('Nyama Choma') === 'flame' && getCuisineIconName('Fast Food') === 'fastFood', 'getCuisineIconName maps cuisines to vector icons');
 
   // 5. File size (< 400 lines) & production guard on /dev/ui

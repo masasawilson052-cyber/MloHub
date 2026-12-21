@@ -1,15 +1,15 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Typography } from '../../theme/typography';
-import { Shadows } from '../../theme/shadows';
-import { ZIndex } from '../../theme/zIndex';
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
+import { Radii } from '../../theme/radius';
+import { Shadows } from '../../theme/shadows';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
+import { ZIndex } from '../../theme/zIndex';
+import { Icon, IconName } from './Icon';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -21,6 +21,7 @@ export interface ToastProps {
   onDismiss: () => void;
   actionText?: string;
   onAction?: () => void;
+  position?: 'top' | 'bottom';
 }
 
 export const Toast: React.FC<ToastProps> = ({
@@ -31,16 +32,26 @@ export const Toast: React.FC<ToastProps> = ({
   onDismiss,
   actionText,
   onAction,
+  position = 'bottom',
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const reducedMotion = useReducedMotion();
   const opacity = React.useRef(new Animated.Value(0)).current;
+
+  const handleDismiss = () => {
+    Animated.timing(opacity, {
+      toValue: 0,
+      duration: reducedMotion ? 0 : 150,
+      useNativeDriver: true,
+    }).start(() => onDismiss());
+  };
 
   useEffect(() => {
     if (visible) {
       Animated.timing(opacity, {
         toValue: 1,
-        duration: 200,
+        duration: reducedMotion ? 0 : 200,
         useNativeDriver: true,
       }).start();
 
@@ -49,34 +60,33 @@ export const Toast: React.FC<ToastProps> = ({
       }, duration);
 
       return () => clearTimeout(timer);
-    } else {
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 200,
-        useNativeDriver: true,
-      }).start();
     }
-  }, [visible]);
-
-  const handleDismiss = () => {
     Animated.timing(opacity, {
       toValue: 0,
-      duration: 150,
+      duration: reducedMotion ? 0 : 200,
       useNativeDriver: true,
-    }).start(() => onDismiss());
-  };
+    }).start();
+    return undefined;
+  }, [visible, duration]);
 
   if (!visible) return null;
 
-  const tone = {
-    success: { icon: 'checkmark-circle' as const, color: colors.success },
-    error: { icon: 'alert-circle' as const, color: colors.danger },
-    warning: { icon: 'warning' as const, color: colors.warning },
-    info: { icon: 'information-circle' as const, color: colors.info },
-  }[type];
+  const toneMap: Record<ToastType, { icon: IconName; color: string }> = {
+    success: { icon: 'checkFilled', color: colors.success },
+    error: { icon: 'error', color: colors.danger },
+    warning: { icon: 'warning', color: colors.warning },
+    info: { icon: 'info', color: colors.info },
+  };
+  const tone = toneMap[type];
 
   return (
-    <Animated.View style={[styles.container, { opacity }]}>
+    <Animated.View
+      style={[
+        styles.container,
+        position === 'top' ? styles.positionTop : styles.positionBottom,
+        { opacity },
+      ]}
+    >
       <View
         style={[
           styles.content,
@@ -86,7 +96,7 @@ export const Toast: React.FC<ToastProps> = ({
           },
         ]}
       >
-        <Ionicons name={tone.icon} size={20} color={tone.color} />
+        <Icon name={tone.icon} size={20} color={tone.color} />
         <Text style={[styles.message, { color: colors.textPrimary }]} numberOfLines={2}>
           {message}
         </Text>
@@ -100,38 +110,44 @@ export const Toast: React.FC<ToastProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    position: 'absolute',
-    bottom: 90,
-    left: Spacing.md,
-    right: Spacing.md,
-    zIndex: ZIndex.toast,
-    alignItems: 'center',
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    paddingVertical: Spacing.sm + 2,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radii.xl,
-    gap: Spacing.xs + 2,
-    maxWidth: 500,
-    width: '100%',
-    ...Shadows.lg,
-  },
-  message: {
-    ...Typography.bodySmall,
-    flex: 1,
-    fontWeight: '600',
-  },
-  actionBtn: {
-    paddingHorizontal: Spacing.xs,
-    paddingVertical: 2,
-  },
-  actionText: {
-    ...Typography.labelLarge,
-    fontWeight: '700',
-  },
-});
+const createStyles = (_colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      position: 'absolute',
+      left: Spacing.md,
+      right: Spacing.md,
+      zIndex: ZIndex.toast,
+      alignItems: 'center',
+    },
+    positionTop: {
+      top: 56,
+    },
+    positionBottom: {
+      bottom: 90,
+    },
+    content: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 1,
+      paddingVertical: Spacing.sm + 2,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Radii.xl,
+      gap: Spacing.xs + 2,
+      maxWidth: 500,
+      width: '100%',
+      ...Shadows.lg,
+    },
+    message: {
+      ...Typography.bodySmall,
+      flex: 1,
+      fontWeight: '600',
+    },
+    actionBtn: {
+      paddingHorizontal: Spacing.xs,
+      paddingVertical: 2,
+    },
+    actionText: {
+      ...Typography.labelLarge,
+      fontWeight: '700',
+    },
+  });

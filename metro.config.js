@@ -25,7 +25,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 
     if (
       normalized.endsWith('/auth/demoFallbacks') ||
-      normalized.endsWith('/db/demoDbAdapter')
+      normalized.endsWith('/db/demoDbAdapter') ||
+      normalized.includes('tools/ui-gallery')
     ) {
       return { type: 'empty' };
     }

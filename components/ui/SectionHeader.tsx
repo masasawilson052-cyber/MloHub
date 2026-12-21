@@ -1,11 +1,11 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { useTheme } from '../../context/ThemeContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
-import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface SectionHeaderProps {
   title: string;
@@ -35,41 +35,51 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       </View>
       {actionText && onAction ? (
         <TouchableOpacity
+          style={styles.actionBtn}
           onPress={onAction}
           activeOpacity={0.7}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessible={true}
+          accessible
           accessibilityRole="button"
           accessibilityLabel={actionText}
         >
           <Text style={[styles.actionText, { color: colors.primary }]}>{actionText}</Text>
+          <Icon name="chevronRight" size={16} color={colors.primary} />
         </TouchableOpacity>
       ) : null}
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    marginBottom: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-  },
-  textContainer: {
-    flex: 1,
-    marginRight: Spacing.md,
-  },
-  title: {
-    ...Typography.H2,
-  },
-  subtitle: {
-    ...Typography.Caption,
-    marginTop: 2,
-  },
-  actionText: {
-    fontSize: Typography.bodySmall.fontSize,
-    fontWeight: '600',
-  },
-});
+const createStyles = (_colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: 44,
+      marginBottom: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+    },
+    textContainer: {
+      flex: 1,
+      marginRight: Spacing.md,
+    },
+    title: {
+      ...Typography.H2,
+    },
+    subtitle: {
+      ...Typography.Caption,
+      marginTop: 2,
+    },
+    actionBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 44,
+      gap: 2,
+    },
+    actionText: {
+      ...Typography.bodySmall,
+      fontWeight: '600',
+    },
+  });

@@ -521,4 +521,9 @@ export const BASE_CUSTOMER_SW: Record<string, string> = {
     trackingActiveBannerPrefix: 'Agizo lako kutoka',
     trackingActiveBannerArrives: 'litafika kabla ya',
     trackingActiveBannerReady: 'litakuwa tayari kabla ya',
+    commonRetry: 'Jaribu tena',
+    commonGoBack: 'Rudi nyuma',
+    commonOfflineBanner: 'Hakuna mtandao. Tunaonyesha data iliyohifadhiwa.',
+    commonEmptyDefault: 'Hakuna chochote hapa bado',
+    commonErrorDefault: 'Kuna hitilafu imetokea',
 };

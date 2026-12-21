@@ -1,19 +1,19 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
-import { Text, StyleSheet, TextStyle, StyleProp, View } from 'react-native';
-import { Colors } from '../../theme/colors';
-import { Typography } from '../../theme/typography';
-import { formatTzs } from '../../utils/formatters';
-
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
+import { Typography } from '../../theme/typography';
+import { assertIntegerTzs, formatStrictTzs, formatTzs } from '../../utils/formatters';
+
+export { assertIntegerTzs, formatStrictTzs };
 
 export interface PriceProps {
   amountTzs: number;
   size?: 'sm' | 'md' | 'lg' | 'display';
   color?: string;
   originalPriceTzs?: number;
-  style?: StyleProp<TextStyle>;
+  style?: any;
   prefix?: string;
   suffix?: string;
 }
@@ -29,7 +29,8 @@ export const Price: React.FC<PriceProps> = ({
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const getTypographyStyle = (): TextStyle => {
+
+  const getTypographyStyle = () => {
     switch (size) {
       case 'sm':
         return Typography.PriceSmall;
@@ -47,35 +48,49 @@ export const Price: React.FC<PriceProps> = ({
     }
   };
 
-  const formatted = formatTzs(amountTzs);
-  const formattedOriginal = originalPriceTzs ? formatTzs(originalPriceTzs) : null;
+  const safeAmount = Number.isFinite(amountTzs) ? Math.round(amountTzs) : 0;
+  const formatted = formatTzs(safeAmount);
+  const formattedOriginal =
+    originalPriceTzs !== undefined && Number.isFinite(originalPriceTzs)
+      ? formatTzs(Math.round(originalPriceTzs))
+      : null;
 
   return (
     <View style={styles.container}>
-      <Text style={[getTypographyStyle(), color ? { color } : { color: colors.textPrimary }, style]}>
+      <Text
+        style={[
+          getTypographyStyle(),
+          styles.tabular,
+          color ? { color } : { color: colors.textPrimary },
+          style,
+        ]}
+      >
         {prefix ? `${prefix} ` : ''}
         {formatted}
         {suffix ? ` ${suffix}` : ''}
       </Text>
-      {formattedOriginal && originalPriceTzs && originalPriceTzs > amountTzs ? (
-        <Text style={styles.strikethrough}>{formattedOriginal}</Text>
+      {formattedOriginal && originalPriceTzs && originalPriceTzs > safeAmount ? (
+        <Text style={[styles.strikethrough, styles.tabular]}>{formattedOriginal}</Text>
       ) : null}
     </View>
   );
 };
 
-// Also export PriceText for backward compatibility
 export const PriceText = Price;
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-  },
-  strikethrough: {
-    ...Typography.bodySmall,
-    color: colors.textMuted,
-    textDecorationLine: 'line-through',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: 6,
+    },
+    tabular: {
+      fontVariant: ['tabular-nums'],
+    },
+    strikethrough: {
+      ...Typography.bodySmall,
+      color: colors.textMuted,
+      textDecorationLine: 'line-through',
+    },
+  });
