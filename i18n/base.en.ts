@@ -521,4 +521,9 @@ export const BASE_CUSTOMER_EN: Record<string, string> = {
     trackingActiveBannerPrefix: 'Your order from',
     trackingActiveBannerArrives: 'arrives by',
     trackingActiveBannerReady: 'ready by',
+    commonRetry: 'Try again',
+    commonGoBack: 'Go back',
+    commonOfflineBanner: 'No internet connection. Showing saved data.',
+    commonEmptyDefault: 'Nothing here yet',
+    commonErrorDefault: 'Something went wrong',
 };

@@ -21,6 +21,17 @@ export function formatTzs(amount: number | undefined | null): string {
   return `TZS ${formattedNumber}`;
 }
 
+export function assertIntegerTzs(amount: number): number {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || !Number.isInteger(amount)) {
+    throw new Error(`TZS amount must be a finite integer, received: ${String(amount)}`);
+  }
+  return amount;
+}
+
+export function formatStrictTzs(amountTzs: number): string {
+  return formatTzs(assertIntegerTzs(amountTzs));
+}
+
 /**
  * Formats distance in kilometers to user-friendly units.
  * Examples:

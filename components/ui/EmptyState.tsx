@@ -1,19 +1,22 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ICON_MAP, IconName } from '../../theme/icons';
+import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
 import { Button } from './Button';
 import { EmptyIllustration, EmptyIllustrationKind } from './EmptyIllustrations';
-import { useTheme } from '../../context/ThemeContext';
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { ThemeColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface EmptyStateProps {
-  title: string;
+  title?: string;
   message?: string;
   description?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IconName | keyof typeof Ionicons.glyphMap;
   illustration?: EmptyIllustrationKind;
   actionTitle?: string;
   actionLabel?: string;
@@ -25,7 +28,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   title,
   message,
   description,
-  icon = 'map-outline',
+  icon = 'pin',
   illustration,
   actionTitle,
   actionLabel,
@@ -33,9 +36,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   style,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const styles = useThemedStyles(createStyles);
+  const resolvedTitle = title ?? t('commonEmptyDefault');
   const displayText = description || message || '';
   const buttonText = actionTitle || actionLabel;
+  const isLucideIcon = typeof icon === 'string' && icon in ICON_MAP;
 
   return (
     <View style={[styles.container, style]}>
@@ -53,10 +59,18 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             },
           ]}
         >
-          <Ionicons name={icon} size={34} color={colors.primary} />
+          {isLucideIcon ? (
+            <Icon name={icon as IconName} size={32} color={colors.primary} />
+          ) : (
+            <Ionicons
+              name={icon as keyof typeof Ionicons.glyphMap}
+              size={34}
+              color={colors.primary}
+            />
+          )}
         </View>
       )}
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{resolvedTitle}</Text>
       {displayText ? (
         <Text style={[styles.message, { color: colors.textSecondary }]}>{displayText}</Text>
       ) : null}
@@ -73,7 +87,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (_colors: ThemeColors) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',

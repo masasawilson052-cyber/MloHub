@@ -1,20 +1,20 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { Typography } from '../../theme/typography';
 import React from 'react';
 import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
+  ScrollView,
   StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
   View,
+  ViewStyle,
 } from 'react-native';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ThemeColors } from '../../theme/palettes';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
 
 export interface ChipProps {
   label: string;
@@ -44,7 +44,7 @@ export const Chip: React.FC<ChipProps> = ({
         styles.base,
         selected
           ? {
-              backgroundColor: colors.primary,
+              backgroundColor: colors.primarySoft,
               borderColor: colors.primary,
             }
           : {
@@ -55,7 +55,7 @@ export const Chip: React.FC<ChipProps> = ({
       ]}
       onPress={onPress}
       activeOpacity={0.8}
-      accessible={true}
+      accessible
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel || label}
@@ -64,7 +64,7 @@ export const Chip: React.FC<ChipProps> = ({
       <Text
         style={[
           styles.text,
-          { color: selected ? colors.card : colors.textPrimary },
+          { color: selected ? colors.primary : colors.textPrimary },
           textStyle,
         ]}
       >
@@ -74,21 +74,51 @@ export const Chip: React.FC<ChipProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radii.full,
-    borderWidth: 1,
-    minHeight: 38,
-  },
-  iconContainer: {
-    marginRight: 6,
-  },
-  text: {
-    fontSize: Typography.bodySmall.fontSize,
-    fontWeight: '600',
-  },
-});
+export interface ChipRowProps {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  contentContainerStyle?: StyleProp<ViewStyle>;
+}
+
+export const ChipRow: React.FC<ChipRowProps> = ({
+  children,
+  style,
+  contentContainerStyle,
+}) => {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={style}
+      contentContainerStyle={[styles.rowContent, contentContainerStyle]}
+    >
+      {children}
+    </ScrollView>
+  );
+};
+
+const createStyles = (_colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: Spacing.xs,
+      paddingHorizontal: Spacing.md,
+      borderRadius: Radii.full,
+      borderWidth: 1,
+      minHeight: 38,
+    },
+    iconContainer: {
+      marginRight: Spacing.xs,
+    },
+    text: {
+      ...Typography.bodySmall,
+      fontWeight: '600',
+    },
+    rowContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.sm,
+    },
+  });

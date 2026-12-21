@@ -530,4 +530,9 @@ export interface Translations
   trackingActiveBannerPrefix: string;
   trackingActiveBannerArrives: string;
   trackingActiveBannerReady: string;
+  commonRetry: string;
+  commonGoBack: string;
+  commonOfflineBanner: string;
+  commonEmptyDefault: string;
+  commonErrorDefault: string;
 }

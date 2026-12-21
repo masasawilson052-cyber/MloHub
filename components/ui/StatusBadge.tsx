@@ -1,11 +1,12 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { Typography } from '../../theme/typography';
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
-
-import { ThemeColors, lightColors } from '../../theme/palettes';
+import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { ICON_MAP, IconName } from '../../theme/icons';
+import { ThemeColors } from '../../theme/palettes';
+import { Typography } from '../../theme/typography';
+import { Icon } from './Icon';
 
 export type StatusBadgeTone =
   | 'neutral'
@@ -18,7 +19,7 @@ export type StatusBadgeTone =
 export interface StatusBadgeProps {
   label: string;
   tone?: StatusBadgeTone;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: IconName | keyof typeof Ionicons.glyphMap;
   dot?: boolean;
   size?: 'sm' | 'md';
   style?: ViewStyle;
@@ -76,6 +77,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     },
   }[tone];
 
+  const isLucideIcon = typeof icon === 'string' && icon in ICON_MAP;
+  const iconSize = size === 'md' ? 13 : 11;
+
   return (
     <View
       style={[
@@ -88,14 +92,18 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         style,
       ]}
     >
-      {dot && <View style={[styles.dot, { backgroundColor: toneColors.dot }]} />}
-      {icon && (
-        <Ionicons
-          name={icon}
-          size={size === 'md' ? 13 : 11}
-          color={toneColors.text}
-        />
-      )}
+      {dot ? <View style={[styles.dot, { backgroundColor: toneColors.dot }]} /> : null}
+      {icon ? (
+        isLucideIcon ? (
+          <Icon name={icon as IconName} size={iconSize} color={toneColors.text} />
+        ) : (
+          <Ionicons
+            name={icon as keyof typeof Ionicons.glyphMap}
+            size={iconSize}
+            color={toneColors.text}
+          />
+        )
+      ) : null}
       <Text
         style={[
           styles.label,
@@ -111,37 +119,38 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    borderRadius: 999,
-    borderWidth: 1,
-    gap: 5,
-  },
-  badgeSm: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  badgeMd: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  label: {
-    fontWeight: '700',
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-  },
-  labelSm: {
-    fontSize: Typography.caption.fontSize,
-  },
-  labelMd: {
-    fontSize: Typography.caption.fontSize,
-  },
-});
+const createStyles = (_colors: ThemeColors) =>
+  StyleSheet.create({
+    badge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      borderRadius: 999,
+      borderWidth: 1,
+      gap: 5,
+    },
+    badgeSm: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+    },
+    badgeMd: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+    },
+    dot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+    },
+    label: {
+      fontWeight: '700',
+      letterSpacing: 0.3,
+      textTransform: 'uppercase',
+    },
+    labelSm: {
+      fontSize: Typography.caption.fontSize,
+    },
+    labelMd: {
+      fontSize: Typography.caption.fontSize,
+    },
+  });

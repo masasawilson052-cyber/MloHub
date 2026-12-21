@@ -1,10 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Radii } from '../../theme/radius';
-import { Spacing } from '../../theme/spacing';
+import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../context/ThemeContext';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
 
 export interface SkeletonProps {
   width?: number | `${number}%`;
@@ -20,32 +22,51 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   style,
 }) => {
   const { colors } = useTheme();
-  const opacity = useRef(new Animated.Value(0.35)).current;
+  const reducedMotion = useReducedMotion();
+  const translateX = useRef(new Animated.Value(-160)).current;
 
   useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.8, duration: 750, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.35, duration: 750, useNativeDriver: true }),
-      ])
+    if (reducedMotion) return;
+    const sweep = Animated.loop(
+      Animated.timing(translateX, {
+        toValue: 260,
+        duration: 1200,
+        useNativeDriver: true,
+      })
     );
-    pulse.start();
-    return () => pulse.stop();
-  }, [opacity]);
+    sweep.start();
+    return () => sweep.stop();
+  }, [reducedMotion, translateX]);
 
   return (
-    <Animated.View
+    <View
       style={[
         {
           backgroundColor: colors.surfaceHover,
-          width: width as any,
+          width: width as ViewStyle['width'],
           height,
           borderRadius,
-          opacity,
+          overflow: 'hidden',
         },
         style,
       ]}
-    />
+    >
+      {!reducedMotion ? (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { transform: [{ translateX }] },
+          ]}
+        >
+          <LinearGradient
+            colors={[colors.surfaceHover, colors.surfaceRaised, colors.surfaceHover]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={stylesStatic.shimmerStrip}
+          />
+        </Animated.View>
+      ) : null}
+    </View>
   );
 };
 
@@ -73,6 +94,17 @@ export const SkeletonCard: React.FC = () => {
   );
 };
 
+export const SkeletonHero: React.FC = () => {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <View style={styles.hero}>
+      <Skeleton width="100%" height={180} borderRadius={Radii.lg} />
+      <Skeleton width="55%" height={22} />
+      <Skeleton width="80%" height={14} />
+    </View>
+  );
+};
+
 export const SkeletonList: React.FC<{ count?: number }> = ({ count = 3 }) => {
   const styles = useThemedStyles(createStyles);
   return (
@@ -83,6 +115,13 @@ export const SkeletonList: React.FC<{ count?: number }> = ({ count = 3 }) => {
     </View>
   );
 };
+
+const stylesStatic = StyleSheet.create({
+  shimmerStrip: {
+    width: 160,
+    height: '100%',
+  },
+});
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
@@ -98,12 +137,16 @@ const createStyles = (colors: ThemeColors) =>
     },
     rowText: { flex: 1, gap: Spacing.xs },
     card: {
-      gap: Spacing.sm,
-      padding: Spacing.md,
+      gap: Spacing.xs,
+      padding: Spacing.sm,
       borderRadius: Radii.lg,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
+    },
+    hero: {
+      gap: Spacing.sm,
+      paddingBottom: Spacing.md,
     },
     list: { gap: Spacing.sm },
   });

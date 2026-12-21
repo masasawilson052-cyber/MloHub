@@ -21,6 +21,7 @@ import * as Linking from 'expo-linking';
 import { extractReferralCodeFromUrl } from '../utils/referralDeepLink';
 import { savePendingReferralCode } from '../utils/referralPendingCode';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ToastProvider, useToast } from '../context/ToastContext';
@@ -362,6 +363,7 @@ function RootNavigationLayout() {
 
 function RootLayout() {
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       {Platform.OS === 'web' && (
         <style
@@ -388,6 +390,7 @@ function RootLayout() {
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
