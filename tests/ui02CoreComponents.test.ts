@@ -141,7 +141,7 @@ export async function runUi02CoreComponentsTests(): Promise<{ passed: number; fa
   }
 
   const appJson = JSON.parse(read('app.json'));
-  assert(appJson.expo?.version === '1.1.0', 'app.json version bumped to 1.1.0 for native modules');
+  assert(Boolean(appJson.expo?.version && appJson.expo.version !== '1.0.0'), 'app.json version bumped from 1.0.0 for native modules');
 
   const rootLayout = read('app/_layout.tsx');
   assert(

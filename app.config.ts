@@ -42,11 +42,49 @@ export function buildExpoConfig(
   const existingPlugins = Array.isArray(base.plugins) ? base.plugins : [];
   const filteredPlugins = existingPlugins.filter((p) => {
     const name = Array.isArray(p) ? p[0] : p;
-    return name !== '@sentry/react-native' && name !== '@sentry/react-native/expo' && name !== 'expo-build-properties';
+    return (
+      name !== '@sentry/react-native' &&
+      name !== '@sentry/react-native/expo' &&
+      name !== 'expo-build-properties' &&
+      name !== 'expo-splash-screen' &&
+      name !== 'expo-notifications'
+    );
   });
+
+  const splashPlugin: NonNullable<ExpoConfig['plugins']>[number] = [
+    'expo-splash-screen',
+    isPartner
+      ? {
+          image: './assets/brand/v2/splash/splash-icon-dark.png',
+          backgroundColor: '#14110F',
+          imageWidth: 200,
+          resizeMode: 'contain',
+        }
+      : {
+          image: './assets/brand/v2/splash/splash-icon-light.png',
+          backgroundColor: '#FF5A1F',
+          imageWidth: 200,
+          resizeMode: 'contain',
+          dark: {
+            image: './assets/brand/v2/splash/splash-icon-dark.png',
+            backgroundColor: '#0F0F10',
+          },
+        },
+  ];
+
+  const notificationsPlugin: NonNullable<ExpoConfig['plugins']>[number] = [
+    'expo-notifications',
+    {
+      icon: './assets/brand/v2/notification/notification-icon.png',
+      color: '#FF5A1F',
+      sounds: ['./assets/sounds/new-order-chime.wav'],
+    },
+  ];
 
   const plugins: ExpoConfig['plugins'] = [
     ...filteredPlugins,
+    splashPlugin,
+    notificationsPlugin,
     'expo-localization',
     'expo-web-browser',
     [
@@ -73,7 +111,7 @@ export function buildExpoConfig(
     name: isPartner ? 'MloHub Partner' : 'MloHub',
     slug: 'mlohub',
     scheme: isPartner ? 'mlohub-partner' : 'mlohub',
-    icon: isPartner ? './assets/partner-icon.png' : './assets/icon.png',
+    icon: `./assets/brand/v2/${variant}/ios/icon-1024.png`,
     runtimeVersion: {
       policy: 'appVersion',
     },
@@ -87,6 +125,7 @@ export function buildExpoConfig(
     ios: {
       ...(base.ios || {}),
       supportsTablet: true,
+      icon: `./assets/brand/v2/${variant}/ios/icon-1024.png`,
       bundleIdentifier: isPartner ? 'com.mlohub.partner' : 'com.mlohub.app',
     },
     android: {
@@ -105,8 +144,10 @@ export function buildExpoConfig(
         ? { config: { googleMaps: { apiKey: env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY } } }
         : {}),
       adaptiveIcon: {
-        foregroundImage: isPartner ? './assets/partner-adaptive-icon.png' : './assets/adaptive-icon.png',
-        backgroundColor: '#FA541C',
+        foregroundImage: `./assets/brand/v2/${variant}/android/adaptive-foreground.png`,
+        backgroundImage: `./assets/brand/v2/${variant}/android/adaptive-background.png`,
+        monochromeImage: `./assets/brand/v2/${variant}/android/adaptive-monochrome.png`,
+        backgroundColor: isPartner ? '#14110F' : '#FF5A1F',
       },
       intentFilters: [
         {

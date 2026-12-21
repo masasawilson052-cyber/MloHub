@@ -123,6 +123,7 @@ import { runP96PlayPackageTests } from './p96PlayPackage.test';
 import { runP97PilotAndMaestroTests } from './p97PilotAndMaestro.test';
 import { runP101VerifyProductionTests } from './p101VerifyProduction.test';
 import { runUi02CoreComponentsTests } from './ui02CoreComponents.test';
+import { runBrandConfigTests } from './brandConfig.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1185,6 +1186,11 @@ async function runMasterTestSuite() {
   const ui02Res = await runUi02CoreComponentsTests();
   passed += ui02Res.passed;
   failed += ui02Res.failed;
+
+  // UI-03: Brand Files, Adaptive/Splash/Notification Config, MloHubLogo & Old Hex Clean-up
+  const ui03Res = await runBrandConfigTests();
+  passed += ui03Res.passed;
+  failed += ui03Res.failed;
 
   const demoPassed =
     demoInlinePassed +

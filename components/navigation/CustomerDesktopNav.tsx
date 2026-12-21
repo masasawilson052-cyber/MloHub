@@ -15,6 +15,7 @@ import { ThemeQuickSwitcher } from '../theme/ThemeQuickSwitcher';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { MloHubLogo } from '../brand/MloHubLogo';
 
 interface CustomerDesktopNavProps {
   onOpenCart?: () => void;
@@ -99,11 +100,8 @@ export const CustomerDesktopNav: React.FC<CustomerDesktopNavProps> = ({ onOpenCa
           accessibilityRole="button"
           accessibilityLabel="MloHub Home"
         >
-          <View style={[styles.logoIconCircle, { backgroundColor: colors.primarySoft }]}>
-            <Ionicons name="restaurant" size={18} color={colors.primary} />
-          </View>
           <View>
-            <Text style={[styles.logoBrand, { color: colors.textPrimary }]}>{translate("common.ui.mlohub")}</Text>
+            <MloHubLogo variant="wordmark" height={28} />
             {showLogoTagline && (
               <Text style={[styles.logoTagline, { color: colors.textMuted }]}>{translate("common.ui.tanzaniaFoodMarketplace")}</Text>
             )}

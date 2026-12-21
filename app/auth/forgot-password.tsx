@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Platform,
   useWindowDimensions,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -22,6 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { MloHubLogo } from '../../components/brand/MloHubLogo';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -110,11 +110,7 @@ export default function ForgotPasswordScreen() {
       <View style={[styles.content, isLargeScreen && styles.largeContent]}>
         {!submitted ? (
           <View style={styles.card}>
-            <Image
-              source={require('../../assets/icon.png')}
-              style={styles.logoSquircle}
-              resizeMode="contain"
-            />
+            <MloHubLogo variant="app-icon" height={56} style={styles.logoSquircle} />
             <Text style={styles.brandLabel}>{translate("common.ui.mlohub")}</Text>
 
             <Text style={styles.cardTitle}>

@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   useWindowDimensions,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -27,6 +26,7 @@ import { PhoneAuthFlow } from '../../components/auth/PhoneAuthFlow';
 import { EmailPasswordLoginCard } from '../../components/auth/EmailPasswordLoginCard';
 import { LinkPhoneModal } from '../../components/auth/LinkPhoneModal';
 import { translate } from '../../i18n/translate';
+import { MloHubLogo } from '../../components/brand/MloHubLogo';
 
 const LINK_PHONE_PROMPTED_KEY = 'MLOHUB_LINK_PHONE_PROMPTED';
 
@@ -219,11 +219,7 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.brandContainer}>
-          <Image
-            source={require('../../assets/icon.png')}
-            style={styles.logoSquircle}
-            resizeMode="contain"
-          />
+          <MloHubLogo variant="app-icon" height={56} style={styles.logoSquircle} />
           <Text style={styles.welcomeHeading}>
             {translate("customer.login.welcomeBack", language)}
           </Text>
