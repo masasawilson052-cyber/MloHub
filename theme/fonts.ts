@@ -18,4 +18,7 @@ export const FontFamilies = {
   bold: IS_WEB
     ? `"PlusJakartaSans_700Bold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
     : 'PlusJakartaSans_700Bold',
+  extraBold: IS_WEB
+    ? `"PlusJakartaSans_800ExtraBold", "Plus Jakarta Sans", ${WEB_FALLBACK}`
+    : 'PlusJakartaSans_800ExtraBold',
 } as const;

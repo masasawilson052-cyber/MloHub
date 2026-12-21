@@ -113,9 +113,9 @@ export function runPack5aCustomerTestSuite() {
   // 5. Local Premium Design Tokens Verification
   // ---------------------------------------------------------------------------
   console.log('\n--- Section 5: Local Premium Design System Tokens ---');
-  assert(Colors.brandInk === '#142033', 'Brand Ink token #142033');
-  assert(Colors.warmIvory === '#FAF8F3', 'Warm Ivory background token #FAF8F3');
-  assert(Colors.surface === '#FFFFFF', 'Surface token #FFFFFF');
+  assert(Colors.brandInk === '#14110F', 'Brand Ink token #14110F');
+  assert(Colors.warmIvory === '#F7F1E8', 'Cream canvas background token #F7F1E8');
+  assert(Colors.surface === '#FFFBF5', 'Surface token #FFFBF5');
   assert(Colors.saffron === '#D4A348', 'Highlight saffron token #D4A348');
   assert(Colors.foodAction === '#C8482A', 'Food action accent token #C8482A');
   assert(Colors.botanicalGreen === '#246B39', 'Botanical green status token #246B39');

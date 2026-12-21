@@ -33,10 +33,10 @@ export function runDesignSystemV2Tests() {
 
   // --- 1. Colors & Local Premium Palette ---
   console.log('--- Group 1: Local Premium Palette Invariants ---');
-  assert(Colors.brandInk === '#142033', 'Brand Ink is deep midnight navy #142033');
-  assert(Colors.warmIvory === '#FAF8F3', 'Warm Ivory background is #FAF8F3');
-  assert(Colors.surface === '#FFFFFF', 'Surface color is #FFFFFF');
-  assert(Colors.surfaceSecondary === '#F5F3ED', 'Surface secondary is warm light neutral #F5F3ED');
+  assert(Colors.brandInk === '#14110F', 'Brand Ink is espresso #14110F');
+  assert(Colors.warmIvory === '#F7F1E8', 'Cream canvas background is #F7F1E8');
+  assert(Colors.surface === '#FFFBF5', 'Surface color is #FFFBF5');
+  assert(Colors.surfaceSecondary === '#F0E8DC', 'Surface secondary is warm fill #F0E8DC');
   assert(Colors.saffron === '#D4A348', 'Highlight saffron is muted gold #D4A348');
   assert(Colors.coralAccent === '#C8482A', 'Food action accent is restrained coral #C8482A');
   assert(Colors.botanicalGreen === '#246B39', 'Botanical green status is #246B39');
@@ -47,19 +47,19 @@ export function runDesignSystemV2Tests() {
 
   // --- 2. Semantic Typography System ---
   console.log('\n--- Group 2: Semantic Typography Scale ---');
-  assert(Typography.displayLarge.fontSize === 32, 'displayLarge is 32px');
+  assert(Typography.displayLarge.fontSize === 34, 'displayLarge is 34px');
   assert(Typography.displayMedium.fontSize === 28, 'displayMedium is 28px');
-  assert(Typography.heading1.fontSize === 24, 'heading1 is 24px');
-  assert(Typography.heading2.fontSize === 20, 'heading2 is 20px');
-  assert(Typography.heading3.fontSize === 16, 'heading3 is 16px');
+  assert(Typography.heading1.fontSize === 28, 'heading1 is 28px');
+  assert(Typography.heading2.fontSize === 22, 'heading2 is 22px');
+  assert(Typography.heading3.fontSize === 17, 'heading3 is 17px');
   assert(Typography.bodyLarge.fontSize === 16, 'bodyLarge is 16px');
-  assert(Typography.body.fontSize === 14, 'body is 14px');
+  assert(Typography.body.fontSize === 15, 'body is 15px');
   assert(Typography.bodyMedium.fontWeight === '500', 'bodyMedium has medium weight');
   assert(Typography.bodySemiBold.fontWeight === '600', 'bodySemiBold has semi-bold weight');
-  assert(Typography.bodySmall.fontSize === 12, 'bodySmall is 12px');
+  assert(Typography.bodySmall.fontSize === 13, 'bodySmall is 13px');
   assert(Typography.labelLarge.fontSize === 13, 'labelLarge is 13px');
-  assert(Typography.label.fontSize === 11, 'label is 11px uppercase');
-  assert(Typography.labelSmall.fontSize === 10, 'labelSmall is 10px');
+  assert(Typography.label.fontSize === 13, 'label is 13px uppercase');
+  assert(Typography.labelSmall.fontSize === 11, 'labelSmall is 11px');
   assert(Typography.priceLarge.fontSize === 22, 'priceLarge is 22px');
   assert(Typography.price.fontSize === 16, 'price is 16px');
   assert(Typography.metadata.fontSize === 12, 'metadata is 12px');

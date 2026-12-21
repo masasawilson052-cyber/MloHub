@@ -39,15 +39,15 @@ export async function runCustomerExperienceTestSuite(): Promise<{ passedCount: n
   // GROUP 1: Design System V2 Local Premium Tokens Invariants
   // ---------------------------------------------------------------------------
   console.log('Test Group 1: Design System V2 Semantic Tokens');
-  assert(Colors.primary === '#142033' || Colors.brandInk === '#142033', 'Primary brand ink is #142033');
-  assert(Colors.primaryDark === '#0D1522' || Colors.brandInkDark === '#0D1522', 'Primary dark charcoal ink is #0D1522');
-  assert(Colors.background === '#FAF8F3', 'Warm ivory background is #FAF8F3');
+  assert(Colors.primary === '#C93C0C' && Colors.brandInk === '#14110F', 'Primary orange is #C93C0C and brand ink is #14110F');
+  assert(Colors.primaryDark === '#B23509' && Colors.brandInkDark === '#14110F', 'Primary dark pressed #B23509 and ink #14110F');
+  assert(Colors.background === '#F7F1E8', 'Cream canvas background is #F7F1E8');
   assert(Colors.accent === '#C8482A', 'Restrained food action coral is #C8482A');
-  assert(Colors.primaryMuted === '#E8EDF5' || Colors.primaryMuted === '#FFF2E8', 'Soft muted tint token is defined');
-  assert(Colors.surface === '#FFFFFF', 'Surface card color is white');
-  assert(Colors.textPrimary === '#142033', 'Text primary is brand ink');
-  assert(Colors.card === '#FFFFFF', 'Colors.card backward compatibility preserved');
-  assert(Colors.text === '#142033', 'Colors.text backward compatibility preserved');
+  assert(Colors.primaryMuted === '#FFEDE3', 'Soft muted orange tint token is #FFEDE3');
+  assert(Colors.surface === '#FFFBF5', 'Surface card color is #FFFBF5');
+  assert(Colors.textPrimary === '#14110F', 'Text primary is espresso ink #14110F');
+  assert(Colors.card === '#FFFBF5', 'Colors.card backward compatibility preserved');
+  assert(Colors.text === '#14110F', 'Colors.text backward compatibility preserved');
   assert(Colors.botanicalGreen === '#246B39', 'Botanical green status color is #246B39');
   assert(Colors.saffron === '#D4A348', 'Saffron gold highlight is #D4A348');
 
@@ -65,11 +65,11 @@ export async function runCustomerExperienceTestSuite(): Promise<{ passedCount: n
   assert(Radii.xl === 20, 'Radii.xl is 20');
   assert(Radii.full === 9999, 'Radii.full is 9999');
 
-  assert(Typography.Display.fontSize === 32, 'Typography Display scale is 32px');
-  assert(Typography.H1.fontSize === 24, 'Typography H1 scale is 24px');
-  assert(Typography.H2.fontSize === 20, 'Typography H2 scale is 20px');
-  assert(Typography.H3.fontSize === 16, 'Typography H3 scale is 16px');
-  assert(Typography.Body.fontSize === 14, 'Typography Body scale is 14px');
+  assert(Typography.Display.fontSize === 34, 'Typography Display scale is 34px');
+  assert(Typography.H1.fontSize === 28, 'Typography H1 scale is 28px');
+  assert(Typography.H2.fontSize === 22, 'Typography H2 scale is 22px');
+  assert(Typography.H3.fontSize === 17, 'Typography H3 scale is 17px');
+  assert(Typography.Body.fontSize === 15, 'Typography Body scale is 15px');
 
   // ---------------------------------------------------------------------------
   // GROUP 2: Cart Logic & Authoritative Fee Calculations

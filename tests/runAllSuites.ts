@@ -46,6 +46,7 @@ import { runP105WebSeoTests } from './p105WebSeo.test';
 import { runP106ValueOfficeTests } from './p106ValueOffice.test';
 import { runP107MerchantGrowthTests } from './p107MerchantGrowth.test';
 import { runP108LaunchOpsTests } from './p108LaunchOps.test';
+import { runDesignTokensTests } from './designTokens.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1173,6 +1174,11 @@ async function runMasterTestSuite() {
   const p108Res = await runP108LaunchOpsTests();
   passed += p108Res.passed;
   failed += p108Res.failed;
+
+  // UI-01: Design Tokens, WCAG AA Contrast, Typography Scale & SYSTEM Default
+  const ui01Res = await runDesignTokensTests();
+  passed += ui01Res.passed;
+  failed += ui01Res.failed;
 
   const demoPassed =
     demoInlinePassed +

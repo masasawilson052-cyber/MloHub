@@ -1,17 +1,13 @@
 /**
- * MloHub Unified Semantic Theme Palettes
+ * MloHub Unified Semantic Theme Palettes (UI-01)
  *
- * Implements the final MloHub visual system across:
- * 1. Customer Marketplace
- * 2. Restaurant Operations Workbench
- * 3. Admin & Governance Command Center
- *
- * - Dark Mode: Near-black / graphite shell (#101112), matte dark sidebar (#0B0C0D),
- *   softly elevated charcoal cards (#1C1E20 / #232527), restrained borders (#303236),
- *   high-contrast typography (#F7F7F5), and MloHub orange emphasis (#FF541F).
- * - Light Mode: Warm ivory shell (#F7F7F5), crisp white surfaces (#FFFFFF),
- *   deep ink typography (#172033), subtle borders (#E5E7E4), and MloHub orange (#FF541F).
+ * Built from raw tokens in `theme/tokens.ts`:
+ * - Light Mode ("cream everywhere"): warm cream canvas (#F7F1E8), soft cream cards (#FFFBF5),
+ *   warm fills (#F0E8DC), espresso ink (#14110F), muted (#6B645E), and WCAG-AA orange (#C93C0C).
+ * - Dark Mode: deep graphite (#0F0F10), raised charcoal cards (#1A1A1C / #1E1E21),
+ *   warm off-white text (#F5F2EE), and high-contrast orange (#FF6B35 with #14110F ink on it).
  */
+import { BrandTokens, DarkTokens, LightTokens } from './tokens';
 
 export type ThemeMode = 'LIGHT' | 'DARK' | 'SYSTEM';
 
@@ -148,130 +144,130 @@ export interface ThemeColors {
 
 export const lightColors: ThemeColors = {
   // Application shell
-  appBackground: '#F7F7F5',
-  sidebarBackground: '#FFFFFF',
-  topbarBackground: '#FFFFFF',
+  appBackground: LightTokens.canvas,
+  sidebarBackground: LightTokens.card,
+  topbarBackground: LightTokens.card,
 
   // Surfaces
-  surface: '#FFFFFF',
-  surfaceRaised: '#FFFFFF',
-  surfaceMuted: '#F3F4F2',
-  surfaceInteractive: '#F7F7F5',
-  surfaceHover: '#F0F1EF',
+  surface: LightTokens.card,
+  surfaceRaised: LightTokens.card,
+  surfaceMuted: LightTokens.fill,
+  surfaceInteractive: LightTokens.fill,
+  surfaceHover: LightTokens.fillHover,
 
   // Cards
-  card: '#FFFFFF',
-  cardElevated: '#FFFFFF',
+  card: LightTokens.card,
+  cardElevated: LightTokens.card,
 
   // Borders
-  border: '#E5E7E4',
-  borderStrong: '#D6D9D5',
-  divider: '#ECEDEA',
+  border: LightTokens.line,
+  borderStrong: LightTokens.lineStrong,
+  divider: LightTokens.lineSoft,
 
-  // Typography (WCAG AA >= 4.5:1 on white & warm ivory surfaces)
-  textPrimary: '#172033',
-  textSecondary: '#4E596C',
-  textMuted: '#5E6A7A',
+  // Typography (WCAG AA >= 4.5:1 on canvas & card)
+  textPrimary: LightTokens.ink,
+  textSecondary: LightTokens.inkSoft,
+  textMuted: LightTokens.muted,
   textInverse: '#FFFFFF',
 
   // Inputs
-  inputBackground: '#F7F7F5',
-  inputBorder: '#DDE0DC',
-  inputPlaceholder: '#5E6A7A',
+  inputBackground: LightTokens.card,
+  inputBorder: LightTokens.line,
+  inputPlaceholder: LightTokens.muted,
 
   // Brand
-  primary: '#FF541F',
-  primaryHover: '#EA4816',
-  primaryPressed: '#D63D0F',
-  primaryCta: '#D63D0F',
-  primarySoft: '#FFF0E9',
+  primary: BrandTokens.orange600,
+  primaryHover: BrandTokens.orange700,
+  primaryPressed: BrandTokens.orange800,
+  primaryCta: BrandTokens.orange600,
+  primarySoft: BrandTokens.orangeTint,
 
-  // Semantic (WCAG AA >= 4.5:1 for text on white)
-  success: '#15803D',
-  successSoft: '#EAF8EF',
+  // Semantic (WCAG AA >= 4.5:1 on canvas & card)
+  success: LightTokens.success,
+  successSoft: LightTokens.successSoft,
 
-  warning: '#B45309',
-  warningSoft: '#FFF6DF',
+  warning: LightTokens.warning,
+  warningSoft: LightTokens.warningSoft,
 
-  danger: '#C81E1E',
-  dangerSoft: '#FDECEC',
+  danger: LightTokens.danger,
+  dangerSoft: LightTokens.dangerSoft,
 
-  info: '#1D4ED8',
-  infoSoft: '#EBF2FF',
+  info: LightTokens.info,
+  infoSoft: LightTokens.infoSoft,
 
   // Focus
-  focusRing: 'rgba(255,84,31,0.20)',
+  focusRing: 'rgba(201,60,12,0.45)',
 
   // Overlays
-  overlay: 'rgba(15,23,42,0.30)',
-  modalBackdrop: 'rgba(15,23,42,0.45)',
+  overlay: 'rgba(20,17,15,0.45)',
+  modalBackdrop: 'rgba(20,17,15,0.45)',
 
   // Navigation
-  navActiveBackground: '#FFF0E9',
-  navActiveText: '#FF541F',
-  navText: '#526071',
-  navHover: '#F6F7F5',
+  navActiveBackground: BrandTokens.orangeTint,
+  navActiveText: BrandTokens.orange700,
+  navText: LightTokens.muted,
+  navHover: LightTokens.fillHover,
 
   // Charts / analytics
-  chartGrid: '#E7E9E6',
+  chartGrid: LightTokens.lineSoft,
 
   // Brand gradient
-  primaryGradientStart: '#FF4D19',
-  primaryGradientEnd: '#FF7741',
+  primaryGradientStart: BrandTokens.orange600,
+  primaryGradientEnd: BrandTokens.orange500,
   onPrimary: '#FFFFFF',
 
   // Compatibility & domain aliases
-  background: '#F7F7F5',
-  surfaceElevated: '#FFFFFF',
-  surfaceSecondary: '#F3F4F2',
-  creamSurface: '#F7F7F5',
-  warmIvory: '#F7F7F5',
-  sidebar: '#FFFFFF',
-  borderLight: '#ECEDEA',
-  borderFocus: '#FF541F',
-  text: '#172033',
-  textTertiary: '#647080',
-  muted: '#566174',
-  subtle: '#647080',
+  background: LightTokens.canvas,
+  surfaceElevated: LightTokens.card,
+  surfaceSecondary: LightTokens.fill,
+  creamSurface: LightTokens.canvas,
+  warmIvory: LightTokens.canvas,
+  sidebar: LightTokens.card,
+  borderLight: LightTokens.line,
+  borderFocus: BrandTokens.orange600,
+  text: LightTokens.ink,
+  textTertiary: LightTokens.muted,
+  muted: LightTokens.muted,
+  subtle: LightTokens.muted,
   textOnPrimary: '#FFFFFF',
-  primaryDark: '#D63D0F',
-  primaryLight: '#FF7741',
-  primaryMuted: '#FFF0E9',
-  primaryOrange: '#FF541F',
-  primaryOrangeDark: '#EA4816',
-  primaryOrangeLight: '#FFF0E9',
-  brandInk: '#172033',
-  brandInkLight: '#566174',
-  brandInkDark: '#172033',
-  saffron: '#D4A348',
-  saffronLight: '#FFF6DF',
-  saffronDark: '#B8872D',
-  coralAccent: '#FF541F',
-  foodAction: '#FF541F',
-  coralLight: '#FFF0E9',
-  coralDark: '#D63D0F',
-  accent: '#FF541F',
-  accentDark: '#D63D0F',
-  accentLight: '#FFF0E9',
-  mutedViolet: '#6C5CE7',
-  violetLight: '#F3F0FC',
-  violetDark: '#5646C7',
-  botanicalGreen: '#16A34A',
-  botanicalGreenLight: '#EAF8EF',
-  successLight: '#EAF8EF',
-  warningLight: '#FFF6DF',
-  warningDark: '#B45309',
-  error: '#DC2626',
-  errorLight: '#FDECEC',
-  errorDark: '#9B2C2C',
-  infoLight: '#EBF2FF',
-  infoDark: '#1E4E8C',
-  lime: '#FFF6DF',
-  disabled: '#D6D9D5',
-  disabledSurface: '#F3F4F2',
-  disabledText: '#6E7A89',
-  inputBg: '#F7F7F5',
-  badgeBg: '#F3F4F2',
+  primaryDark: BrandTokens.orange700,
+  primaryLight: BrandTokens.orangeTint,
+  primaryMuted: BrandTokens.orangeTint,
+  primaryOrange: BrandTokens.orange500,
+  primaryOrangeDark: BrandTokens.orange600,
+  primaryOrangeLight: BrandTokens.orangeTint,
+  brandInk: LightTokens.ink,
+  brandInkLight: LightTokens.inkSoft,
+  brandInkDark: LightTokens.ink,
+  saffron: '#9A6700',
+  saffronLight: LightTokens.warningSoft,
+  saffronDark: '#7A5100',
+  coralAccent: BrandTokens.orange600,
+  foodAction: BrandTokens.orange600,
+  coralLight: BrandTokens.orangeTint,
+  coralDark: BrandTokens.orange700,
+  accent: BrandTokens.orange600,
+  accentDark: BrandTokens.orange700,
+  accentLight: BrandTokens.orangeTint,
+  mutedViolet: '#5B4BC4',
+  violetLight: '#F0EEFC',
+  violetDark: '#4738A8',
+  botanicalGreen: LightTokens.success,
+  botanicalGreenLight: LightTokens.successSoft,
+  successLight: LightTokens.successSoft,
+  warningLight: LightTokens.warningSoft,
+  warningDark: LightTokens.warning,
+  error: LightTokens.danger,
+  errorLight: LightTokens.dangerSoft,
+  errorDark: '#9E0B22',
+  infoLight: LightTokens.infoSoft,
+  infoDark: '#174884',
+  lime: LightTokens.warningSoft,
+  disabled: LightTokens.lineStrong,
+  disabledSurface: LightTokens.fill,
+  disabledText: LightTokens.muted,
+  inputBg: LightTokens.card,
+  badgeBg: LightTokens.fill,
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
@@ -279,130 +275,130 @@ export const lightColors: ThemeColors = {
 
 export const darkColors: ThemeColors = {
   // Application shell
-  appBackground: '#101112',
-  sidebarBackground: '#0B0C0D',
-  topbarBackground: '#111213',
+  appBackground: DarkTokens.bg,
+  sidebarBackground: DarkTokens.raised,
+  topbarBackground: DarkTokens.raised2,
 
   // Surfaces
-  surface: '#18191B',
-  surfaceRaised: '#202224',
-  surfaceMuted: '#151617',
-  surfaceInteractive: '#242628',
-  surfaceHover: '#2B2D30',
+  surface: DarkTokens.raised,
+  surfaceRaised: DarkTokens.raised,
+  surfaceMuted: DarkTokens.fill,
+  surfaceInteractive: DarkTokens.fill,
+  surfaceHover: DarkTokens.fillHover,
 
   // Cards
-  card: '#1C1E20',
-  cardElevated: '#232527',
+  card: DarkTokens.raised,
+  cardElevated: DarkTokens.raised2,
 
   // Borders
-  border: '#303236',
-  borderStrong: '#3A3D42',
-  divider: '#292B2E',
+  border: DarkTokens.line,
+  borderStrong: DarkTokens.lineStrong,
+  divider: DarkTokens.lineSoft,
 
   // Typography
-  textPrimary: '#F7F7F5',
-  textSecondary: '#C0C4C9',
-  textMuted: '#949BA4',
-  textInverse: '#111213',
+  textPrimary: DarkTokens.text,
+  textSecondary: DarkTokens.textSoft,
+  textMuted: DarkTokens.muted,
+  textInverse: LightTokens.ink,
 
   // Inputs
-  inputBackground: '#161719',
-  inputBorder: '#34363A',
-  inputPlaceholder: '#8C939D',
+  inputBackground: DarkTokens.raised,
+  inputBorder: DarkTokens.line,
+  inputPlaceholder: DarkTokens.muted,
 
   // Brand
-  primary: '#FF541F',
-  primaryHover: '#FF6636',
-  primaryPressed: '#D63D0F',
-  primaryCta: '#D63D0F',
-  primarySoft: 'rgba(255,84,31,0.14)',
+  primary: DarkTokens.primary,
+  primaryHover: DarkTokens.accent,
+  primaryPressed: DarkTokens.primaryPressed,
+  primaryCta: DarkTokens.primary,
+  primarySoft: DarkTokens.orangeTint,
 
   // Semantic
-  success: '#22C55E',
-  successSoft: 'rgba(34,197,94,0.14)',
+  success: DarkTokens.success,
+  successSoft: DarkTokens.successSoft,
 
-  warning: '#F59E0B',
-  warningSoft: 'rgba(245,158,11,0.14)',
+  warning: DarkTokens.warning,
+  warningSoft: DarkTokens.warningSoft,
 
-  danger: '#EF4444',
-  dangerSoft: 'rgba(239,68,68,0.14)',
+  danger: DarkTokens.danger,
+  dangerSoft: DarkTokens.dangerSoft,
 
-  info: '#3B82F6',
-  infoSoft: 'rgba(59,130,246,0.14)',
+  info: DarkTokens.info,
+  infoSoft: DarkTokens.infoSoft,
 
   // Focus
-  focusRing: 'rgba(255,84,31,0.28)',
+  focusRing: 'rgba(255,107,53,0.55)',
 
   // Overlays
-  overlay: 'rgba(0,0,0,0.55)',
-  modalBackdrop: 'rgba(0,0,0,0.72)',
+  overlay: 'rgba(0,0,0,0.6)',
+  modalBackdrop: 'rgba(0,0,0,0.6)',
 
   // Navigation
-  navActiveBackground: '#242628',
-  navActiveText: '#FFFFFF',
-  navText: '#A9AFB7',
-  navHover: '#1D1F21',
+  navActiveBackground: DarkTokens.orangeTint,
+  navActiveText: DarkTokens.accent,
+  navText: DarkTokens.muted,
+  navHover: DarkTokens.fillHover,
 
   // Charts / analytics
-  chartGrid: '#2B2D30',
+  chartGrid: DarkTokens.lineSoft,
 
   // Brand gradient
-  primaryGradientStart: '#FF4D19',
-  primaryGradientEnd: '#FF7B43',
-  onPrimary: '#FFFFFF',
+  primaryGradientStart: DarkTokens.primary,
+  primaryGradientEnd: DarkTokens.accent,
+  onPrimary: LightTokens.ink,
 
   // Compatibility & domain aliases
-  background: '#101112',
-  surfaceElevated: '#202224',
-  surfaceSecondary: '#151617',
-  creamSurface: '#18191B',
-  warmIvory: '#101112',
-  sidebar: '#0B0C0D',
-  borderLight: '#292B2E',
-  borderFocus: '#FF541F',
-  text: '#F7F7F5',
-  textTertiary: '#949BA4',
-  muted: '#C0C4C9',
-  subtle: '#949BA4',
-  textOnPrimary: '#FFFFFF',
-  primaryDark: '#FF6636',
-  primaryLight: '#FF7B43',
-  primaryMuted: 'rgba(255,84,31,0.14)',
-  primaryOrange: '#FF541F',
-  primaryOrangeDark: '#FF6636',
-  primaryOrangeLight: 'rgba(255,84,31,0.14)',
-  brandInk: '#F7F7F5',
-  brandInkLight: '#C0C4C9',
+  background: DarkTokens.bg,
+  surfaceElevated: DarkTokens.raised,
+  surfaceSecondary: DarkTokens.fill,
+  creamSurface: DarkTokens.raised,
+  warmIvory: DarkTokens.bg,
+  sidebar: DarkTokens.raised,
+  borderLight: DarkTokens.line,
+  borderFocus: DarkTokens.primary,
+  text: DarkTokens.text,
+  textTertiary: DarkTokens.muted,
+  muted: DarkTokens.muted,
+  subtle: DarkTokens.muted,
+  textOnPrimary: LightTokens.ink,
+  primaryDark: DarkTokens.accent,
+  primaryLight: DarkTokens.orangeTint,
+  primaryMuted: DarkTokens.orangeTint,
+  primaryOrange: BrandTokens.orange500,
+  primaryOrangeDark: DarkTokens.primary,
+  primaryOrangeLight: DarkTokens.orangeTint,
+  brandInk: DarkTokens.text,
+  brandInkLight: DarkTokens.textSoft,
   brandInkDark: '#FFFFFF',
-  saffron: '#F59E0B',
-  saffronLight: 'rgba(245,158,11,0.14)',
-  saffronDark: '#FBBF24',
-  coralAccent: '#FF541F',
-  foodAction: '#FF541F',
-  coralLight: 'rgba(255,84,31,0.14)',
-  coralDark: '#FF6636',
-  accent: '#FF541F',
-  accentDark: '#FF6636',
-  accentLight: 'rgba(255,84,31,0.14)',
-  mutedViolet: '#8B7CF6',
-  violetLight: 'rgba(139,124,246,0.15)',
-  violetDark: '#A78BFA',
-  botanicalGreen: '#22C55E',
-  botanicalGreenLight: 'rgba(34,197,94,0.14)',
-  successLight: 'rgba(34,197,94,0.14)',
-  warningLight: 'rgba(245,158,11,0.14)',
-  warningDark: '#FBBF24',
-  error: '#EF4444',
-  errorLight: 'rgba(239,68,68,0.14)',
-  errorDark: '#F87171',
-  infoLight: 'rgba(59,130,246,0.14)',
-  infoDark: '#60A5FA',
-  lime: 'rgba(245,158,11,0.14)',
-  disabled: '#34363A',
-  disabledSurface: '#202224',
-  disabledText: '#8C939D',
-  inputBg: '#161719',
-  badgeBg: '#242628',
+  saffron: DarkTokens.warning,
+  saffronLight: DarkTokens.warningSoft,
+  saffronDark: '#FCD34D',
+  coralAccent: DarkTokens.primary,
+  foodAction: DarkTokens.primary,
+  coralLight: DarkTokens.orangeTint,
+  coralDark: DarkTokens.accent,
+  accent: DarkTokens.accent,
+  accentDark: DarkTokens.primaryPressed,
+  accentLight: DarkTokens.orangeTint,
+  mutedViolet: '#A78BFA',
+  violetLight: 'rgba(167,139,250,0.16)',
+  violetDark: '#C4B5FD',
+  botanicalGreen: DarkTokens.success,
+  botanicalGreenLight: DarkTokens.successSoft,
+  successLight: DarkTokens.successSoft,
+  warningLight: DarkTokens.warningSoft,
+  warningDark: DarkTokens.warning,
+  error: DarkTokens.danger,
+  errorLight: DarkTokens.dangerSoft,
+  errorDark: '#FCA5A5',
+  infoLight: DarkTokens.infoSoft,
+  infoDark: '#93C5FD',
+  lime: DarkTokens.warningSoft,
+  disabled: DarkTokens.lineStrong,
+  disabledSurface: DarkTokens.fill,
+  disabledText: DarkTokens.muted,
+  inputBg: DarkTokens.raised,
+  badgeBg: DarkTokens.fill,
   white: '#FFFFFF',
   black: '#000000',
   transparent: 'transparent',
@@ -467,6 +463,6 @@ export async function migrateAndLoadThemePreference(
   } catch (e) {
     console.warn('Failed to load or migrate theme preference:', e);
   }
-  return 'LIGHT';
+  return 'SYSTEM';
 }
 

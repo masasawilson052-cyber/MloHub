@@ -53,12 +53,12 @@ export function getInitialSyncWebMode(): { mode: ThemeMode; hydrated: boolean } 
         window.localStorage.removeItem(LEGACY_ADMIN_THEME_KEY);
         return { mode: legacy, hydrated: true };
       }
-      return { mode: 'LIGHT', hydrated: true };
+      return { mode: 'SYSTEM', hydrated: true };
     } catch {
       // Ignore storage access errors in restricted webviews
     }
   }
-  return { mode: 'LIGHT', hydrated: false };
+  return { mode: 'SYSTEM', hydrated: false };
 }
 
 function getWebSystemScheme(): 'light' | 'dark' | null {
@@ -77,7 +77,7 @@ function getWebSystemScheme(): 'light' | 'dark' | null {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  mode: 'LIGHT',
+  mode: 'SYSTEM',
   resolvedMode: 'LIGHT',
   isDark: false,
   isThemeHydrated: false,

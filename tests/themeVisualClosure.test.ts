@@ -119,23 +119,23 @@ export async function runThemeVisualClosureTests(): Promise<{
   }
 
   assert(
-    darkColors.appBackground === '#101112' &&
-      darkColors.sidebarBackground === '#0B0C0D' &&
-      darkColors.card === '#1C1E20',
-    'Dark palette matches MloHub graphite shell (#101112 / #0B0C0D / #1C1E20)'
+    darkColors.appBackground === '#0F0F10' &&
+      darkColors.sidebarBackground === '#1A1A1C' &&
+      darkColors.card === '#1A1A1C',
+    'Dark palette matches MloHub UI-01 tokens (#0F0F10 / #1A1A1C)'
   );
   assert(
-    lightColors.appBackground === '#F7F7F5' &&
-      lightColors.card === '#FFFFFF' &&
-      lightColors.textPrimary === '#172033',
-    'Light palette matches MloHub warm ivory hierarchy (#F7F7F5 / #FFFFFF / #172033)'
+    lightColors.appBackground === '#F7F1E8' &&
+      lightColors.card === '#FFFBF5' &&
+      lightColors.textPrimary === '#14110F',
+    'Light palette matches MloHub cream-everywhere tokens (#F7F1E8 / #FFFBF5 / #14110F)'
   );
   assert(
-    lightColors.primary === '#FF541F' &&
-      darkColors.primary === '#FF541F' &&
-      lightColors.primaryCta === '#D63D0F' &&
-      darkColors.primaryCta === '#D63D0F',
-    'Primary MloHub brand orange (#FF541F) and contrast-safe primaryCta (#D63D0F) are unified across Light and Dark modes'
+    lightColors.primary === '#C93C0C' &&
+      darkColors.primary === '#FF6B35' &&
+      lightColors.primaryCta === '#C93C0C' &&
+      darkColors.primaryCta === '#FF6B35',
+    'Primary MloHub orange tokens (#C93C0C light / #FF6B35 dark) meet WCAG AA contrast'
   );
 
   // --------------------------------------------------------------------------
@@ -244,10 +244,12 @@ export async function runThemeVisualClosureTests(): Promise<{
   const emptyStorage = createMockStorage({});
   const defaultMode = await migrateAndLoadThemePreference(emptyStorage);
   assert(
-    defaultMode === 'LIGHT' &&
-      resolveThemeMode(defaultMode, 'dark') === 'LIGHT' &&
-      resolveThemeColors(defaultMode, 'dark') === lightColors,
-    'Fresh install (no stored preference) defaults to LIGHT even when OS scheme is dark'
+    defaultMode === 'SYSTEM' &&
+      resolveThemeMode(defaultMode, 'dark') === 'DARK' &&
+      resolveThemeColors(defaultMode, 'dark') === darkColors &&
+      resolveThemeMode(defaultMode, 'light') === 'LIGHT' &&
+      resolveThemeColors(defaultMode, 'light') === lightColors,
+    'Fresh install (no stored preference) defaults to SYSTEM ("Auto") and follows OS scheme'
   );
 
   // --------------------------------------------------------------------------
