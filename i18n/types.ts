@@ -535,4 +535,5 @@ export interface Translations
   commonOfflineBanner: string;
   commonEmptyDefault: string;
   commonErrorDefault: string;
+  commonPartnerBadge: string;
 }

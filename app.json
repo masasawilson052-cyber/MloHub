@@ -2,9 +2,9 @@
   "expo": {
     "name": "MloHub",
     "slug": "mlohub",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/brand/v2/customer/ios/icon-1024.png",
     "scheme": "mlohub",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -13,15 +13,17 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FA541C"
+        "foregroundImage": "./assets/brand/v2/customer/android/adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/v2/customer/android/adaptive-background.png",
+        "monochromeImage": "./assets/brand/v2/customer/android/adaptive-monochrome.png",
+        "backgroundColor": "#FF5A1F"
       },
       "package": "com.mlohub.app"
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/brand/v2/web/favicon-48.png"
     },
     "plugins": [
       [
@@ -34,15 +36,6 @@
       ],
       "expo-font",
       "expo-secure-store",
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#FAF8F3",
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain"
-        }
-      ],
       [
         "expo-location",
         {

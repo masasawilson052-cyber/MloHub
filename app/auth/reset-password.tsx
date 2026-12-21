@@ -4,7 +4,6 @@ import { Typography } from '../../theme/typography';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Platform,
   StyleSheet,
   Text,
@@ -24,6 +23,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { MloHubLogo } from '../../components/brand/MloHubLogo';
 function cleanRecoveryUrlOnWeb(): void {
   if (
     Platform.OS === 'web' &&
@@ -260,11 +260,7 @@ export default function ResetPasswordScreen() {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.card}>
-        <Image
-          source={require('../../assets/icon.png')}
-          style={styles.logoSquircle}
-          resizeMode="contain"
-        />
+        <MloHubLogo variant="app-icon" height={56} style={styles.logoSquircle} />
         <Text style={styles.brand}>{translate("common.ui.mlohub")}</Text>
 
         {!ready ? (

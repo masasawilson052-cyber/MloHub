@@ -11,8 +11,7 @@ import {
 import { Image as ExpoImage, ImageContentFit } from 'expo-image';
 import { useTheme } from '../../context/ThemeContext';
 import { resolveSizedImageUrl, IMAGE_SIZES } from '../../utils/imageUrlResolver';
-
-const MLOHUB_LOGO = require('../../assets/icon.png');
+import { MloHubLogo } from '../brand/MloHubLogo';
 // Neutral warm food placeholder blurhash
 const DEFAULT_BLURHASH = 'L5H2EC=PM+yV0g-mq.wG9c010J}q';
 
@@ -112,19 +111,7 @@ export const FoodImage: React.FC<FoodImageProps> = ({
         accessibilityRole="image"
         accessibilityLabel={accessibilityLabel || alt || 'MloHub food placeholder'}
       >
-        <ExpoImage
-          source={MLOHUB_LOGO}
-          style={[
-            styles.fallbackLogo,
-            {
-              width: fallbackIconSize,
-              height: fallbackIconSize,
-            },
-          ]}
-          contentFit="contain"
-          cachePolicy="memory-disk"
-          priority="low"
-        />
+        <MloHubLogo variant="mark" height={fallbackIconSize} decorative />
       </View>
     );
   }

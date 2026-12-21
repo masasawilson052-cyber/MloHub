@@ -526,4 +526,5 @@ export const BASE_CUSTOMER_SW: Record<string, string> = {
     commonOfflineBanner: 'Hakuna mtandao. Tunaonyesha data iliyohifadhiwa.',
     commonEmptyDefault: 'Hakuna chochote hapa bado',
     commonErrorDefault: 'Kuna hitilafu imetokea',
+    commonPartnerBadge: 'PARTNER',
 };

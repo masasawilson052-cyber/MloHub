@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#FF541F" />
+  <meta name="theme-color" content="#F7F1E8" />
   <title>MloHub — Hakuna Mtandao / Offline</title>
   <style>
     body {
@@ -12,26 +12,26 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #FAF8F3;
-      color: #172033;
+      background: #F7F1E8;
+      color: #14110F;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       padding: 24px;
     }
     .card {
       max-width: 420px;
       width: 100%;
-      background: #FFFFFF;
-      border: 1px solid #E5E7EB;
+      background: #FFFBF5;
+      border: 1px solid #E9DFD1;
       border-radius: 16px;
       padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 8px 24px rgba(20, 17, 15, 0.06);
     }
-    img { width: 64px; height: 64px; border-radius: 14px; margin-bottom: 12px; }
-    h1 { font-size: 20px; margin: 0 0 8px; }
-    p { font-size: 14px; color: #526071; line-height: 1.5; margin: 0 0 12px; }
+    .mark { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 14px; display: block; }
+    h1 { font-size: 20px; margin: 0 0 8px; color: #14110F; }
+    p { font-size: 14px; color: #6B645E; line-height: 1.5; margin: 0 0 12px; }
     button {
-      background: #FF541F;
+      background: #C93C0C;
       color: #FFFFFF;
       border: none;
       border-radius: 10px;
@@ -45,10 +45,17 @@
 </head>
 <body>
   <div class="card">
-    <img src="/icons/icon-192.png" alt="MloHub" />
-    <h1>Hakuna mtandao kwa sasa</h1>
-    <p>Tafadhali washa data au Wi-Fi kisha ujaribu tena kuendelea kutumia MloHub.</p>
-    <p style="font-size:13px; color:#64748B;">You are currently offline. Please reconnect to mobile data or Wi-Fi and try again.</p>
+    <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="MloHub">
+      <rect width="100" height="100" rx="22" fill="#FF5A1F"/>
+      <g transform="translate(-27.89 44.77) scale(1.0460)">
+        <path d="M47.555 -19.27 V-11 Q47.555 -5 57.5 -5 Q67.445 -5 67.445 -11 V-19.27 M57.5 -19.27 V-5" fill="none" stroke="#FFFFFF" stroke-width="5.46" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M57.5 -7 V25.5" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+        <circle cx="87.3" cy="15.2" r="11.99" fill="none" stroke="#FFFFFF" stroke-width="9.62"/>
+      </g>
+    </svg>
+    <h1>Huna mtandao kwa sasa</h1>
+    <p>Huna mtandao. Tutajaribu tena ukiunganishwa.</p>
+    <p>You are currently offline. Please reconnect to mobile data or Wi-Fi and try again.</p>
     <button onclick="window.location.reload()">Jaribu Tena / Try Again</button>
   </div>
 </body>

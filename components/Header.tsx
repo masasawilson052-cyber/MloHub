@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../theme/spacing';
@@ -10,6 +10,7 @@ import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
+import { MloHubLogo } from './brand/MloHubLogo';
 
 interface HeaderProps {
   location: string;
@@ -36,11 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.brandRow}>
-        <Image
-          source={require('../assets/icon.png')}
-          style={styles.logoImage}
-          resizeMode="cover"
-        />
+        <MloHubLogo variant="wordmark" height={24} />
         <TouchableOpacity
           style={styles.locationButton}
           onPress={onOpenLocation}

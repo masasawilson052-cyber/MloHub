@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
   useWindowDimensions,
   StatusBar,
 } from 'react-native';
@@ -20,9 +19,8 @@ import { LanguageModal } from '../../components/LanguageModal';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Button } from '../../components/ui/Button';
+import { MloHubLogo } from '../../components/brand/MloHubLogo';
 import { translate } from '../../i18n/translate';
-
-const APP_ICON = require('../../assets/icon.png');
 
 export default function AuthLandingScreen() {
   const { colors } = useTheme();
@@ -40,8 +38,8 @@ export default function AuthLandingScreen() {
 
       <View style={styles.topBar}>
         <View style={styles.logoRow}>
-          <Image source={APP_ICON} style={styles.logoIcon} resizeMode="contain" />
-          <Text style={styles.logoText}>{translate("common.ui.mlohub")}</Text>
+          <MloHubLogo variant="app-icon" height={34} decorative />
+          <MloHubLogo variant="wordmark" height={24} />
         </View>
 
         <TouchableOpacity

@@ -526,4 +526,5 @@ export const BASE_CUSTOMER_EN: Record<string, string> = {
     commonOfflineBanner: 'No internet connection. Showing saved data.',
     commonEmptyDefault: 'Nothing here yet',
     commonErrorDefault: 'Something went wrong',
+    commonPartnerBadge: 'PARTNER',
 };

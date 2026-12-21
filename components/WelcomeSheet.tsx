@@ -6,7 +6,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Image,
   useWindowDimensions,
   Platform,
   ActivityIndicator,
@@ -21,6 +20,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { Spacing, Radii, Shadows } from '../constants/theme';
 import { translate } from '../i18n/translate';
+import { MloHubLogo } from './brand/MloHubLogo';
 
 interface WelcomeSheetProps {
   visible: boolean;
@@ -99,15 +99,9 @@ export const WelcomeSheet: React.FC<WelcomeSheetProps> = ({
           {/* Header Row: Close (X) button */}
           <View style={styles.topBar}>
             <View style={styles.brandBadge}>
-              <Image
-                source={require('../assets/icon.png')}
-                style={styles.logo}
-                resizeMode="cover"
-                accessibilityRole="image"
-                accessibilityLabel="MloHub Logo"
-              />
+              <MloHubLogo variant="app-icon" height={40} decorative />
               <View>
-                <Text style={styles.brandTitle}>{translate("common.ui.mlohub")}</Text>
+                <MloHubLogo variant="wordmark" height={22} />
                 <Text style={styles.tagline} accessibilityRole="header">
                   {t('welcomeTagline')}
                 </Text>

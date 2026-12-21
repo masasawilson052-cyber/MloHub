@@ -1,11 +1,13 @@
 const BUILD_ID = '__MLOHUB_BUILD_ID__';
-const CACHE_NAME = `mlohub-shell-${BUILD_ID}`;
+const CACHE_NAME = `mlohub-shell-v2-${BUILD_ID}`;
 const APP_SHELL = [
   '/',
   '/offline.html',
   '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  '/favicon.ico',
+  '/icons/android-chrome-192.png',
+  '/icons/android-chrome-512.png',
+  '/icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
