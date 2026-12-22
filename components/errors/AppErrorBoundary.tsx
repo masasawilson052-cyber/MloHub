@@ -1,13 +1,39 @@
 import React, { Component, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTheme } from '../../context/ThemeContext';
 import { translate } from '../../i18n/translate';
-import { lightColors } from '../../theme/palettes';
-import { Typography } from '../../theme/typography';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
 import { captureMonitoringException } from '../../lib/monitoring';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
+import { Icon } from '../ui/Icon';
+
+const SUPPORT_CODES_KEY = '@mlohub_support_codes_v1';
+
+export function buildSupportCode(sentryEventId?: string | null): string {
+  const clean = String(sentryEventId || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  if (clean.length >= 4) {
+    return `MH-${clean.slice(0, 4)}`;
+  }
+  const rand = Math.floor(0x1000 + Math.random() * 0xefff)
+    .toString(16)
+    .toUpperCase()
+    .slice(0, 4);
+  return `MH-${rand}`;
+}
+
+async function persistSupportCode(code: string): Promise<void> {
+  try {
+    const raw = await AsyncStorage.getItem(SUPPORT_CODES_KEY);
+    const prev = raw ? (JSON.parse(raw) as string[]) : [];
+    const next = [code, ...prev.filter((c) => c !== code)].slice(0, 5);
+    await AsyncStorage.setItem(SUPPORT_CODES_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage failures
+  }
+}
 
 export interface AppErrorFallbackProps {
   error: Error;
@@ -25,7 +51,7 @@ function detectFallbackLanguage(explicit?: 'en' | 'sw'): 'en' | 'sw' {
       if (stored === 'sw') return 'sw';
     }
   } catch {
-    // Ignore storage read failures
+    // ignore
   }
   return 'en';
 }
@@ -37,29 +63,26 @@ export const AppErrorFallback: React.FC<AppErrorFallbackProps> = ({
   language,
   onGoHome,
 }) => {
+  const { colors } = useTheme();
   const lang = detectFallbackLanguage(language);
-  const [supportContact, setSupportContact] = useState<{
-    phone: string | null;
-    whatsapp: string | null;
-    email: string | null;
-  }>({ phone: null, whatsapp: null, email: null });
+  const [supportCode, setSupportCode] = useState<string>(() => buildSupportCode(null));
+  const [supportPhone, setSupportPhone] = useState<string | null>(null);
 
   useEffect(() => {
-    captureMonitoringException(error, { boundaryScope: scope });
+    const eventId = captureMonitoringException(error, { boundaryScope: scope }) as
+      | string
+      | undefined;
+    const code = buildSupportCode(eventId);
+    setSupportCode(code);
+    void persistSupportCode(code);
 
     let active = true;
     PlatformSwitchesRepository.getPublicSwitches()
       .then((sw) => {
         if (!active) return;
-        setSupportContact({
-          phone: sw.supportContact?.phone || null,
-          whatsapp: sw.supportContact?.whatsapp || null,
-          email: sw.supportContact?.email || null,
-        });
+        setSupportPhone(sw.supportContact?.phone || null);
       })
-      .catch(() => {
-        // Never cascade from error screen
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -77,68 +100,67 @@ export const AppErrorFallback: React.FC<AppErrorFallbackProps> = ({
         return;
       }
     } catch {
-      // Fallback for web if router is unavailable
+      // ignore
     }
     if (typeof window !== 'undefined') {
       window.location.href = '/';
     }
   };
 
-  const hasAnySupportContact = Boolean(
-    supportContact.phone || supportContact.whatsapp || supportContact.email
-  );
-
   return (
-    <View style={[styles.container, { backgroundColor: lightColors.appBackground }]}>
-      <View style={[styles.card, { backgroundColor: lightColors.surface, borderColor: lightColors.border }]}>
-        <View style={[styles.iconWrap, { backgroundColor: lightColors.dangerSoft }]}>
-          <Ionicons name="alert-circle-outline" size={32} color={lightColors.danger} />
+    <View style={[styles.container, { backgroundColor: colors.appBackground }]}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.cardElevated, borderColor: colors.border },
+        ]}
+      >
+        <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
+          <Icon name="warning" size={28} color={colors.primary} />
         </View>
-        <Text style={[styles.title, { color: lightColors.textPrimary }]}>
-          {translate('common.errorBoundary.title', lang)}
+
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          {translate('oopsTitle', lang)}
         </Text>
-        <Text style={[styles.subtitle, { color: lightColors.textSecondary }]}>
-          {translate('common.errorBoundary.subtitle', lang)}
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {translate('oopsBody', lang)}
         </Text>
+
+        {__DEV__ && error?.message ? (
+          <Text style={[styles.devMsg, { color: colors.error }]} numberOfLines={3}>
+            {error.message}
+          </Text>
+        ) : null}
 
         <View style={styles.actionsRow}>
           <TouchableOpacity
             accessibilityRole="button"
-            style={[styles.primaryBtn, { backgroundColor: lightColors.primary }]}
+            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
             onPress={retry}
           >
-            <Text style={[styles.primaryBtnText, { color: lightColors.onPrimary }]}>
-              {translate('common.errorBoundary.tryAgain', lang)}
+            <Text style={[styles.primaryBtnText, { color: colors.textInverse }]}>
+              {translate('oopsRetry', lang)}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
-            style={[styles.secondaryBtn, { borderColor: lightColors.border }]}
+            style={[styles.secondaryBtn, { borderColor: colors.border }]}
             onPress={handleGoHome}
           >
-            <Text style={[styles.secondaryBtnText, { color: lightColors.textPrimary }]}>
-              {translate('common.errorBoundary.goHome', lang)}
+            <Text style={[styles.secondaryBtnText, { color: colors.textPrimary }]}>
+              {translate('oopsGoHome', lang)}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.supportBox, { borderTopColor: lightColors.border }]}>
-          <Text style={[styles.supportText, { color: lightColors.textMuted }]}>
-            {hasAnySupportContact
-              ? translate('common.errorBoundary.supportHelp', lang)
-              : translate('common.errorBoundary.inAppHelpOnly', lang)}
+        <View style={[styles.supportBox, { borderTopColor: colors.divider }]}>
+          <Text style={[styles.supportText, { color: colors.textMuted }]}>
+            {translate('oopsSupportCode', lang).replace('{{code}}', supportCode)}
           </Text>
-          {supportContact.phone ? (
-            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${supportContact.phone}`)}>
-              <Text style={[styles.contactLink, { color: lightColors.primary }]}>
-                {supportContact.phone}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-          {supportContact.email ? (
-            <TouchableOpacity onPress={() => void Linking.openURL(`mailto:${supportContact.email}`)}>
-              <Text style={[styles.contactLink, { color: lightColors.primary }]}>
-                {supportContact.email}
+          {supportPhone ? (
+            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${supportPhone}`)}>
+              <Text style={[styles.contactLink, { color: colors.primary }]}>
+                {supportPhone}
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -194,66 +216,67 @@ export function createRouteErrorBoundary(scope: string) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
     padding: Spacing.lg,
   },
   card: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 440,
     borderRadius: Radii.lg,
     borderWidth: 1,
     padding: Spacing.xl,
     alignItems: 'center',
+    gap: Spacing.md,
   },
   iconWrap: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.md,
   },
   title: {
-    ...Typography.title,
+    ...Typography.heading,
     textAlign: 'center',
-    marginBottom: Spacing.xs,
   },
   subtitle: {
     ...Typography.body,
     textAlign: 'center',
-    marginBottom: Spacing.lg,
+  },
+  devMsg: {
+    ...Typography.caption,
+    textAlign: 'center',
   },
   actionsRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
     width: '100%',
-    justifyContent: 'center',
+    marginTop: Spacing.xs,
   },
   primaryBtn: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
+    flex: 1,
     borderRadius: Radii.md,
+    paddingVertical: Spacing.sm + 2,
+    alignItems: 'center',
   },
   primaryBtnText: {
     ...Typography.label,
-    fontWeight: '700',
   },
   secondaryBtn: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
+    flex: 1,
     borderRadius: Radii.md,
     borderWidth: 1,
+    paddingVertical: Spacing.sm + 2,
+    alignItems: 'center',
   },
   secondaryBtnText: {
     ...Typography.label,
-    fontWeight: '600',
   },
   supportBox: {
-    marginTop: Spacing.lg,
-    paddingTop: Spacing.md,
-    borderTopWidth: 1,
     width: '100%',
+    borderTopWidth: 1,
+    paddingTop: Spacing.md,
     alignItems: 'center',
     gap: 4,
   },
@@ -262,7 +285,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   contactLink: {
-    ...Typography.caption,
-    fontWeight: '600',
+    ...Typography.label,
   },
 });

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   View,
@@ -32,7 +31,7 @@ import {
 } from '../../components/search/searchState';
 import { SuggestionList } from '../../components/search/SuggestionList';
 import { useSuggestions } from '../../components/search/useSuggestions';
-import { ErrorState } from '../../components/ui';
+import { ErrorState, Skeleton } from '../../components/ui';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -283,7 +282,9 @@ export default function ExploreScreen() {
 
                 {loading ? (
                   <View style={styles.loadingBox}>
-                    <ActivityIndicator size="large" color={colors.primary} />
+                    <Skeleton height={88} borderRadius={12} />
+                    <Skeleton height={88} borderRadius={12} />
+                    <Skeleton height={88} borderRadius={12} />
                   </View>
                 ) : errorMsg ? (
                   <ErrorState message={errorMsg} onRetry={() => void runSearch(state)} />
@@ -381,7 +382,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   loadingBox: {
-    paddingVertical: Spacing.xl * 2,
-    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
   },
 });

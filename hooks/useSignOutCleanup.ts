@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { supabase } from '../services/supabase';
 import { authStorage } from '../lib/authStorage';
+import { OfflineCacheService } from '../services/offlineCache.service';
 import { executeSignOutCleanup } from '../utils/signOutCleanupLogic';
 
 const EXPO_TOKEN_KEY = 'MLOHUB_LAST_EXPO_PUSH_TOKEN';
@@ -67,4 +68,5 @@ export async function runSignOutCleanup(overrides?: Partial<SignOutPlatformDeps>
     clearBadge: deps.clearBadge,
     endLiveActivities: deps.endLiveActivities,
   });
+  await OfflineCacheService.clearUserScoped().catch(() => {});
 }

@@ -1,0 +1,17 @@
+export const ERRORS_OFFLINE_UI20_SW: Record<string, string> = {
+  offlineBrowsing: 'Hakuna intaneti sasa. Tunaonyesha tulichohifadhi saa {{time}}. Kikapu chako kiko salama.',
+  offlineOrders: 'Hakuna intaneti sasa. Tunaonyesha taarifa ya mwisho saa {{time}}.',
+  slowConnection: 'Mtandao uko polepole. Bei na menyu zipo; picha bado zinakuja.',
+  slowConnectionRetry: 'Jaribu tena',
+  updatingSaved: 'Inasasishwa · ilihifadhiwa saa {{time}}',
+  backOnline: 'Umerudi mtandaoni',
+  savedTimesUpdateWhenBack: 'muda utasasishwa ukirudi mtandaoni',
+  oopsTitle: 'Ukurasa huu haukufunguka',
+  oopsBody: 'Ni tatizo la upande wetu, si simu yako. Kikapu na oda zako ziko salama. Tafadhali jaribu tena baada ya muda mfupi.',
+  oopsSupportCode: 'Unahitaji msaada? Mpe mhudumu msimbo huu: {{code}}',
+  oopsRetry: 'Jaribu tena',
+  oopsGoHome: 'Nenda Nyumbani',
+  rateLimitError: 'Majaribio mengi mno. Subiri dakika moja ujaribu tena.',
+  brandedLoaderArea: 'Tunatafuta chakula karibu na {{area}}…',
+  brandedLoaderGeneric: 'Tunatafuta chakula karibu nawe…',
+};

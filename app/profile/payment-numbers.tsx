@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AddPaymentNumberSheet } from '../../components/profile/AddPaymentNumberSheet';
 import { PaymentNumberCard } from '../../components/profile/PaymentNumberCard';
 import { Icon } from '../../components/ui/Icon';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -131,7 +132,10 @@ export default function PaymentNumbersScreen() {
         </TouchableOpacity>
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.primary} />
+          <View style={styles.list}>
+            <Skeleton height={84} borderRadius={12} />
+            <Skeleton height={84} borderRadius={12} />
+          </View>
         ) : (
           <View style={styles.list}>
             {numbers.map((item) => (

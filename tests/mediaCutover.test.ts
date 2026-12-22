@@ -217,12 +217,13 @@ export async function runMediaCutoverTestSuite(): Promise<{ passed: number; fail
 
   const dishImagePath = path.join(__dirname, '..', 'components', 'ui', 'DishImage.tsx');
   const dishImageContent = fs.readFileSync(dishImagePath, 'utf8');
+  const appImageContent = fs.readFileSync(path.join(__dirname, '..', 'components', 'ui', 'AppImage.tsx'), 'utf8');
 
   record(
-    dishImageContent.includes('fallbackContainer') &&
-    dishImageContent.includes('fallbackEmoji') &&
+    dishImageContent.includes('<AppImage') &&
+    appImageContent.includes('letterTile') &&
     !dishImageContent.includes('unsplash'),
-    'Criterion N: missing or broken image renders neutral fallback component/emoji'
+    'Criterion N: missing or broken image renders neutral fallback letter tile via AppImage'
   );
 
   const menuItemEditorPath = path.join(
