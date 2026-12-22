@@ -25,24 +25,25 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   const { isCartOpen, setIsCartOpen, totalItems } = useCart();
   const [isOrderReviewOpen, setIsOrderReviewOpen] = useState(false);
   const accessoryCtx = useOptionalTabBarAccessory();
+  const setAccessory = accessoryCtx?.setAccessory;
 
-  const useAccessorySlot = Boolean(accessoryCtx) && bottomOffset === undefined;
+  const useAccessorySlot = Boolean(setAccessory) && bottomOffset === undefined;
   const shouldShowButton = !hideFloatingButton && (totalItems > 0 || showWhenEmpty);
 
   useEffect(() => {
-    if (!useAccessorySlot || !accessoryCtx) return;
+    if (!useAccessorySlot || !setAccessory) return;
     if (shouldShowButton) {
-      accessoryCtx.setAccessory(
+      setAccessory(
         <FloatingCartButton showWhenEmpty={showWhenEmpty} inlineInAccessory />,
         64
       );
     } else {
-      accessoryCtx.setAccessory(null, 0);
+      setAccessory(null, 0);
     }
     return () => {
-      accessoryCtx.setAccessory(null, 0);
+      setAccessory(null, 0);
     };
-  }, [useAccessorySlot, accessoryCtx, shouldShowButton, showWhenEmpty]);
+  }, [useAccessorySlot, setAccessory, shouldShowButton, showWhenEmpty]);
 
   return (
     <>

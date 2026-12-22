@@ -206,6 +206,7 @@ export default function HomeScreen() {
 
   const hasAnyHomeData =
     newNearYou.length > 0 || popularDishes.length > 0 || primaryRestaurants.length > 0 || fartherAway.length > 0;
+  const tabBarInset = useTabBarInset();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -224,7 +225,7 @@ export default function HomeScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           isLargeScreen && styles.desktopContainer,
-          { paddingBottom: useTabBarInset() + 16 },
+          { paddingBottom: tabBarInset + 16 },
         ]}
         showsVerticalScrollIndicator={false}
       >
