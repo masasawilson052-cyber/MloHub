@@ -28,7 +28,8 @@ CREATE OR REPLACE FUNCTION public.search_food_discovery(
     p_service TEXT DEFAULT 'DELIVERY',
     p_verified_kitchen BOOLEAN DEFAULT FALSE,
     p_entity TEXT DEFAULT 'ALL',
-    p_category_keywords TEXT[] DEFAULT NULL
+    p_category_keywords TEXT[] DEFAULT NULL,
+    p_max_eta_min INTEGER DEFAULT NULL
 )
 RETURNS TABLE (
     menu_item_id VARCHAR(80),
@@ -78,7 +79,8 @@ RETURNS TABLE (
     branch_lng DOUBLE PRECISION,
     cover_image_url TEXT,
     cover_card_url TEXT,
-    min_price_tzs INTEGER
+    min_price_tzs INTEGER,
+    total_count BIGINT
 )
 LANGUAGE plpgsql
 STABLE
@@ -583,9 +585,11 @@ BEGIN
             f.r_cover_url AS cover_image_url,
             f.r_cover_card_url AS cover_card_url,
             f.r_min_price_tzs AS min_price_tzs,
-            f.most_recent_ver
+            f.most_recent_ver,
+            COUNT(*) OVER ()::BIGINT AS total_count
         FROM filtered_dishes f
         WHERE v_entity IN ('DISHES', 'ALL')
+          AND (p_max_eta_min IS NULL OR f.calc_eta_max <= p_max_eta_min)
         ORDER BY
             CASE WHEN f.calc_result_group = 'PRIMARY' THEN 0 ELSE 1 END ASC,
             CASE WHEN f.eff_open_now THEN 0 ELSE 1 END ASC,
@@ -754,7 +758,8 @@ BEGIN
             mb.r_cover_url AS cover_image_url,
             mb.r_cover_card_url AS cover_card_url,
             mb.eff_min_price AS min_price_tzs,
-            mb.branch_most_recent_ver AS most_recent_ver
+            mb.branch_most_recent_ver AS most_recent_ver,
+            COUNT(*) OVER ()::BIGINT AS total_count
         FROM matched_branches mb
         ORDER BY
             CASE WHEN mb.calc_result_group = 'PRIMARY' THEN 0 ELSE 1 END ASC,
@@ -793,7 +798,7 @@ BEGIN
         u.result_type, u.distance_m, u.eta_min, u.eta_max, u.can_deliver,
         u.delivery_fee_from_tzs, u.result_group, u.next_open_at, u.kitchen_verified,
         u.is_new, u.matched_term, u.matched_via, u.branch_lat, u.branch_lng,
-        u.cover_image_url, u.cover_card_url, u.min_price_tzs
+        u.cover_image_url, u.cover_card_url, u.min_price_tzs, u.total_count
     FROM (
         SELECT *, 0 AS ord_group FROM dish_rows_ranked
         UNION ALL
