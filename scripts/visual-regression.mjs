@@ -256,7 +256,7 @@ try {
 } finally {
   chrome.kill();
   try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
-  if (!process.env.VISUAL_KEEP_CURRENT) {
+  if (!process.env.VISUAL_KEEP_CURRENT && !(process.env.CI && failed > 0)) {
     try { fs.rmSync(CURRENT_DIR, { recursive: true, force: true }); } catch {}
   }
 }
