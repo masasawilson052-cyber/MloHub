@@ -14,25 +14,23 @@ import React, {
 } from 'react';
 import {
   AccessibilityInfo,
-  Alert,
   InteractionManager,
   View,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {
   CartAddOutcome,
+  CartItem,
   CartItemInput,
   useCart,
 } from '@/context/CartContext';
 import { MenuRepository } from '@/repositories/menus.repository';
 import { MenuModifierGroup } from '@/types/domain';
 import {
-  CustomizationConfirmMotionContext,
-  CustomizableMenuItem,
-  MeasuredRect,
-  MenuItemCustomizationModal,
-  measureViewRect,
-} from '@/components/menu/MenuItemCustomizationModal';
+  DishSheet,
+  DishSheetMenuItem,
+} from '@/components/dish-sheet/DishSheet';
+import { MeasuredRect, measureViewRect } from '@/utils/dishMeasure';
 import {
   ActiveCartFlight,
   CartMotionOverlay,
@@ -81,6 +79,7 @@ export interface CartInteractionContextType {
     item: CartInteractionItemInput,
     motionSource?: CartMotionSource
   ) => Promise<CartInteractionOutcome>;
+  openEditCartLine: (item: CartItem) => void;
   registerCartTarget: (ref: React.RefObject<View | null>) => () => void;
   pulseVersion: number;
   triggerCartPulse: () => void;
@@ -135,17 +134,18 @@ const CartInteractionContext = createContext<CartInteractionContextType | undefi
 );
 
 interface PendingCustomizationState {
-  menuItem: CustomizableMenuItem;
-  modifierGroups: MenuModifierGroup[];
+  menuItem: DishSheetMenuItem;
+  modifierGroups?: MenuModifierGroup[];
   initialSelectedOptionIds?: Record<string, string[]>;
   initialQuantity: number;
+  editingCartLineId?: string;
   resolveOutcome: (outcome: CartInteractionOutcome) => void;
 }
 
 export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { addToCart } = useCart();
+  const { addToCart, replaceCartLine } = useCart();
   const [pulseVersion, setPulseVersion] = useState(0);
   const [activeFlight, setActiveFlight] = useState<ActiveCartFlight | null>(null);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
@@ -402,11 +402,12 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
 
   const handleCustomizationAddToCart = useCallback(
     async (
-      customizedItem: CartItemInput & { quantity: number },
-      motionContext?: CustomizationConfirmMotionContext
+      customizedItem: CartItemInput & { quantity: number; cartLineId?: string },
+      motionContext?: { sourceRect?: MeasuredRect | null; imageUrl?: string }
     ): Promise<CartAddOutcome> => {
       customizationHandledRef.current = true;
       const resolver = pendingCustomization?.resolveOutcome;
+      const editingLineId = pendingCustomization?.editingCartLineId;
       setPendingCustomization(null);
 
       await waitForCustomizerExit();
@@ -416,6 +417,13 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
         customizedItem.imageUrl.trim().length > 0
           ? customizedItem.imageUrl.trim()
           : undefined;
+
+      if (editingLineId) {
+        replaceCartLine(editingLineId, { ...customizedItem, imageUrl: realImageUrl });
+        triggerCartPulse();
+        resolver?.('ADDED');
+        return 'ADDED';
+      }
 
       const outcome = await addToCart({
         ...customizedItem,
@@ -432,12 +440,44 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
       resolver?.(outcome);
       return outcome;
     },
-    [addToCart, executeConfirmedFeedbackAndMotion, pendingCustomization]
+    [addToCart, replaceCartLine, triggerCartPulse, executeConfirmedFeedbackAndMotion, pendingCustomization]
   );
+
+  const openEditCartLine = useCallback((item: CartItem) => {
+    const initialSelected: Record<string, string[]> = {};
+    for (const mod of item.selectedModifiers || []) {
+      if (!initialSelected[mod.group_id]) initialSelected[mod.group_id] = [];
+      initialSelected[mod.group_id].push(mod.option_id);
+    }
+    const lineId =
+      item.cartLineId ||
+      `${item.dishId}`;
+    customizationHandledRef.current = false;
+    setPendingCustomization({
+      menuItem: {
+        id: item.dishId,
+        name: item.dishName,
+        nameSw: item.dishNameSwahili,
+        price: item.basePriceTzs ?? item.priceTzs,
+        imageUrl: item.imageUrl,
+        restaurantId: item.restaurantId,
+        restaurantName: item.restaurantName,
+        branchId: item.branchId,
+        branchName: item.branchName,
+        notes: item.notes,
+        cartLineId: lineId,
+      },
+      initialSelectedOptionIds: initialSelected,
+      initialQuantity: item.quantity,
+      editingCartLineId: lineId,
+      resolveOutcome: () => {},
+    });
+  }, []);
 
   const contextValue = useMemo<CartInteractionContextType>(
     () => ({
       requestAddToCart,
+      openEditCartLine,
       registerCartTarget,
       pulseVersion,
       triggerCartPulse,
@@ -447,6 +487,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
     }),
     [
       requestAddToCart,
+      openEditCartLine,
       registerCartTarget,
       pulseVersion,
       triggerCartPulse,
@@ -459,14 +500,15 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
   return (
     <CartInteractionContext.Provider value={contextValue}>
       {children}
-      <MenuItemCustomizationModal
+      <DishSheet
         visible={Boolean(pendingCustomization)}
         onClose={handleCustomizationClose}
         menuItem={pendingCustomization?.menuItem ?? null}
         initialModifierGroups={pendingCustomization?.modifierGroups}
         initialSelectedOptionIds={pendingCustomization?.initialSelectedOptionIds}
         initialQuantity={pendingCustomization?.initialQuantity ?? 1}
-        onAddToCart={handleCustomizationAddToCart}
+        isEditing={Boolean(pendingCustomization?.editingCartLineId)}
+        onConfirm={handleCustomizationAddToCart}
       />
       <CartMotionOverlay
         flight={activeFlight}

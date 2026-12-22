@@ -78,9 +78,9 @@ export function runP14RestaurantPageTests(): { passed: number; failed: number } 
   assert(pageSrc.includes('useRestaurantPage'), 'Restaurant page uses single-RPC useRestaurantPage hook');
   assert(pageSrc.includes('NOT_AVAILABLE'), 'Restaurant page handles NOT_AVAILABLE state cleanly');
 
-  const modalSrc = fs.readFileSync(path.resolve(root, 'components/menu/MenuItemCustomizationModal.tsx'), 'utf8');
-  assert(!modalSrc.includes('🍲'), 'MenuItemCustomizationModal uses Ionicons instead of emoji');
-  assert(modalSrc.includes("t('dishModalAddToCart')"), 'MenuItemCustomizationModal add button uses bilingual t() with live final price');
+  const modalSrc = fs.readFileSync(path.resolve(root, 'components/dish-sheet/dishSelection.ts'), 'utf8');
+  assert(!modalSrc.includes('🍲'), 'DishSheet uses Icon instead of emoji');
+  assert(modalSrc.includes("t('dishAddButton')"), 'DishSheet add button uses bilingual t() with live final price');
 
   return { passed, failed };
 }

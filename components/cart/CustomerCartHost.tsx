@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useCart } from '@/context/CartContext';
 import { FloatingCartButton } from '@/components/cart/FloatingCartButton';
-import { CartDrawer } from '@/components/cart/CartDrawer';
+import { CartPeekSheet } from '@/components/cart/CartPeekSheet';
+import { NewCartConfirmSheet } from '@/components/cart/NewCartConfirmSheet';
 import { OrderReviewModal } from '@/components/checkout/OrderReviewModal';
 import { useOptionalTabBarAccessory } from '@/components/navigation/TabBarAccessoryContext';
 
@@ -22,7 +23,13 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   onOrderSuccess,
 }) => {
   const router = useRouter();
-  const { isCartOpen, setIsCartOpen, totalItems } = useCart();
+  const {
+    isCartOpen,
+    setIsCartOpen,
+    totalItems,
+    pendingNewCartPrompt,
+    resolveNewCartPrompt,
+  } = useCart();
   const [isOrderReviewOpen, setIsOrderReviewOpen] = useState(false);
   const accessoryCtx = useOptionalTabBarAccessory();
   const setAccessory = accessoryCtx?.setAccessory;
@@ -53,13 +60,23 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
           bottomOffset={bottomOffset}
         />
       ) : null}
-      <CartDrawer
+      <CartPeekSheet
         visible={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        onOpenFullCart={() => {
+          setIsCartOpen(false);
+          router.push('/cart' as any);
+        }}
         onProceedToCheckout={() => {
           setIsCartOpen(false);
           setIsOrderReviewOpen(true);
         }}
+      />
+      <NewCartConfirmSheet
+        visible={Boolean(pendingNewCartPrompt)}
+        prompt={pendingNewCartPrompt}
+        onConfirmNewCart={() => resolveNewCartPrompt(true)}
+        onKeepCurrentCart={() => resolveNewCartPrompt(false)}
       />
       <OrderReviewModal
         visible={isOrderReviewOpen}
