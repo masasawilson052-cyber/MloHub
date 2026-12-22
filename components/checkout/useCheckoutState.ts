@@ -14,6 +14,11 @@ import { getActiveFeatureFlags } from '../../lib/featureFlags';
 import { resolveQuoteCoordinates } from '../../lib/pinPickerLogic';
 import { OrderRepository } from '../../repositories/orders.repository';
 import { PaymentRepository } from '../../repositories/payments.repository';
+import {
+  PaymentNumbersRepository,
+  SavedPaymentNumber,
+  pickCheckoutPaymentNumber,
+} from '../../repositories/paymentNumbers.repository';
 import { analytics } from '../../services/analytics';
 import { OrderService } from '../../services/OrderService';
 import { deliveryMinimumShortfall } from '../../config/platformFees';
@@ -47,6 +52,7 @@ export function useCheckoutState() {
   const [payerPhone, setPayerPhone] = useState(user?.phone || '');
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodCode>('MPESA');
   const [usedLastTime, setUsedLastTime] = useState(false);
+  const [savedNumbers, setSavedNumbers] = useState<SavedPaymentNumber[]>([]);
   const [completedOrdersCount, setCompletedOrdersCount] = useState(0);
   const [landmark, setLandmark] = useState('');
   const [dropoffPreference, setDropoffPreference] = useState<DropoffPreference>('HAND_TO_ME');
@@ -81,20 +87,38 @@ export function useCheckoutState() {
     Promise.all([
       OrderRepository.listOrdersForCustomer(user.id).catch(() => []),
       PaymentRepository.listByCustomer(user.id).catch(() => []),
-    ]).then(([orders, payments]) => {
+      PaymentNumbersRepository.list().catch(() => []),
+    ]).then(([orders, payments, numbers]) => {
       if (!active) return;
       setCompletedOrdersCount(orders.filter((o) => o.status === 'COMPLETED').length);
+      setSavedNumbers(numbers);
       const paid = payments.find((p) => ['PAID', 'SUCCEEDED', 'COMPLETED'].includes(String(p.status)));
-      if (paid) {
-        setUsedLastTime(true);
-        if (paid.paymentMethod) setSelectedMethod(paid.paymentMethod as PaymentMethodCode);
-        if (paid.phoneNumber) setPayerPhone(paid.phoneNumber);
-      } else if (user.phone) {
-        setPayerPhone(user.phone);
-      }
+      const initialMethod = (paid?.paymentMethod as PaymentMethodCode) || 'MPESA';
+      if (paid?.paymentMethod) setSelectedMethod(initialMethod);
+      const picked = pickCheckoutPaymentNumber({
+        savedNumbers: numbers,
+        selectedMethod: initialMethod,
+        lastPaymentPhone: paid?.phoneNumber,
+        profilePhone: user.phone,
+      });
+      setPayerPhone(picked.phone);
+      setUsedLastTime(picked.usedLastTime);
     });
     return () => { active = false; };
   }, [user?.id, user?.phone]);
+
+  useEffect(() => {
+    if (savedNumbers.length === 0) return;
+    const picked = pickCheckoutPaymentNumber({
+      savedNumbers,
+      selectedMethod,
+      profilePhone: user?.phone,
+    });
+    if (picked.phone) {
+      setPayerPhone(picked.phone);
+      setUsedLastTime(picked.usedLastTime);
+    }
+  }, [selectedMethod, savedNumbers, user?.phone]);
 
   const { deliveryZones, selectedDeliveryZone, setSelectedDeliveryZone } = useCheckoutDeliveryZones({
     visible: items.length > 0,
