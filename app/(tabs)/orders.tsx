@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  RefreshControl,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { View, Text, FlatList, RefreshControl, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,6 +26,8 @@ import { OrderHelpModal } from '../../components/orders/help/OrderHelpModal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { ScreenState } from '../../components/ui/ScreenState';
 import { Button } from '../../components/ui/Button';
+import { BookingsEntryRow } from '../../components/orders/BookingsEntryRow';
+import { useTabBarInset } from '../../components/navigation/useTabBarInset';
 import { Spacing } from '../../theme/spacing';
 import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
 import { translate } from '../../i18n/translate';
@@ -253,6 +248,7 @@ export default function OrdersScreen() {
 
       {/* Active vs Past Segmented Control */}
       <View style={styles.tabBarContainer}>
+        <BookingsEntryRow />
         <SegmentedControl<'active' | 'past'>
           options={[
             {
@@ -299,7 +295,7 @@ export default function OrdersScreen() {
         <FlatList
           data={displayedOrders}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: useTabBarInset() + 16 }]}
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refreshOrders} />}
           renderItem={({ item }) => (
             <OrderCard

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useCart } from '@/context/CartContext';
 import { FloatingCartButton } from '@/components/cart/FloatingCartButton';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { OrderReviewModal } from '@/components/checkout/OrderReviewModal';
+import { useOptionalTabBarAccessory } from '@/components/navigation/TabBarAccessoryContext';
 
 export interface CustomerCartHostProps {
   showWhenEmpty?: boolean;
@@ -21,12 +22,31 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   onOrderSuccess,
 }) => {
   const router = useRouter();
-  const { isCartOpen, setIsCartOpen } = useCart();
+  const { isCartOpen, setIsCartOpen, totalItems } = useCart();
   const [isOrderReviewOpen, setIsOrderReviewOpen] = useState(false);
+  const accessoryCtx = useOptionalTabBarAccessory();
+
+  const useAccessorySlot = Boolean(accessoryCtx) && bottomOffset === undefined;
+  const shouldShowButton = !hideFloatingButton && (totalItems > 0 || showWhenEmpty);
+
+  useEffect(() => {
+    if (!useAccessorySlot || !accessoryCtx) return;
+    if (shouldShowButton) {
+      accessoryCtx.setAccessory(
+        <FloatingCartButton showWhenEmpty={showWhenEmpty} inlineInAccessory />,
+        64
+      );
+    } else {
+      accessoryCtx.setAccessory(null, 0);
+    }
+    return () => {
+      accessoryCtx.setAccessory(null, 0);
+    };
+  }, [useAccessorySlot, accessoryCtx, shouldShowButton, showWhenEmpty]);
 
   return (
     <>
-      {!hideFloatingButton ? (
+      {!useAccessorySlot && !hideFloatingButton ? (
         <FloatingCartButton
           showWhenEmpty={showWhenEmpty}
           bottomOffset={bottomOffset}
@@ -49,7 +69,7 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
           if (onOrderSuccess) {
             onOrderSuccess(orderId);
           } else {
-            router.push({ pathname: '/(tabs)/orders', params: { orderId } });
+            router.push(`/(tabs)/orders?highlight=${encodeURIComponent(orderId)}` as any);
           }
         }}
       />

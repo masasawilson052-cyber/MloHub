@@ -56,7 +56,10 @@ export function runPack5aCustomerTestSuite() {
       (tabLayoutContent.includes('href: null') || tabLayoutContent.includes('getCustomerTabVisibility')),
     'Deep search explore screen preserved with href: null (not a duplicate 6th tab)'
   );
-  assert(tabLayoutContent.includes('tabBarActiveTintColor'), 'Active tint color configured');
+  assert(
+    tabLayoutContent.includes('FloatingTabBar') || tabLayoutContent.includes('tabBarActiveTintColor'),
+    'Custom FloatingTabBar or active tint color configured'
+  );
 
   // ---------------------------------------------------------------------------
   // 2. Customer Orders Tab Architecture

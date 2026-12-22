@@ -42,8 +42,8 @@ export function useFeatureFlag(key: string): boolean {
 
 export function getCustomerTabVisibility(flags: { customMeals: boolean; reservations: boolean }) {
   return {
-    customHref: flags.customMeals ? ('/custom' as const) : null,
-    bookingsHref: flags.reservations ? ('/bookings' as const) : null,
+    showCustomEntry: flags.customMeals,
+    showBookingsEntry: flags.reservations,
   };
 }
 

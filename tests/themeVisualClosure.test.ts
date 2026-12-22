@@ -269,18 +269,24 @@ export async function runThemeVisualClosureTests(): Promise<{
     'ThemeQuickSwitcher provides accessible Light/Dark/System popover with Escape key support'
   );
 
-  const headerFiles = [
-    { rel: 'app/(tabs)/_layout.tsx', label: 'Customer Mobile Tab Layout Top-Right Switcher' },
-    { rel: 'components/navigation/CustomerDesktopNav.tsx', label: 'Customer Desktop Top Nav' },
+  const portalHeaderFiles = [
     { rel: 'components/admin/AdminHeader.tsx', label: 'Admin Top Header' },
     { rel: 'components/restaurant/RestaurantPortalHeader.tsx', label: 'Restaurant Portal Top Header' },
   ];
 
-  for (const h of headerFiles) {
+  for (const h of portalHeaderFiles) {
     const content = fs.readFileSync(path.join(rootDir, h.rel), 'utf8');
     assert(
       content.includes('ThemeQuickSwitcher') && content.includes('<ThemeQuickSwitcher'),
       `${h.label} (${h.rel}) mounts <ThemeQuickSwitcher /> in top-right controls`
+    );
+  }
+
+  for (const rel of ['app/(tabs)/_layout.tsx', 'components/navigation/CustomerDesktopNav.tsx']) {
+    const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    assert(
+      !content.includes('<ThemeQuickSwitcher'),
+      `${rel} does not mount <ThemeQuickSwitcher /> (moved to Profile AppPreferencesSection)`
     );
   }
 
@@ -291,11 +297,15 @@ export async function runThemeVisualClosureTests(): Promise<{
   );
 
   const profileContent = fs.readFileSync(path.join(rootDir, 'app/(tabs)/profile.tsx'), 'utf8');
+  const appPrefsContent = fs.readFileSync(
+    path.join(rootDir, 'components/profile/AppPreferencesSection.tsx'),
+    'utf8'
+  );
   assert(
-    !profileContent.includes('Appearance') &&
-      !profileContent.includes('Mwonekano') &&
-      !profileContent.includes('setMode('),
-    'app/(tabs)/profile.tsx has no Appearance / Mwonekano row or theme selector'
+    profileContent.includes('<AppPreferencesSection') &&
+      appPrefsContent.includes('setMode') &&
+      appPrefsContent.includes('setLanguage'),
+    'app/(tabs)/profile.tsx mounts <AppPreferencesSection /> with live language & appearance controls'
   );
 
   const adminSettingsContent = fs.readFileSync(

@@ -29,11 +29,13 @@ export const CART_BAR_BASE_HEIGHT = 80;
 export interface FloatingCartButtonProps {
   showWhenEmpty?: boolean;
   bottomOffset?: number;
+  inlineInAccessory?: boolean;
 }
 
 export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
   showWhenEmpty = true,
   bottomOffset,
+  inlineInAccessory = false,
 }) => {
   const { colors } = useTheme();
   const { t } = useLanguage();
@@ -77,7 +79,10 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
   const isEmpty = totalItems === 0;
 
   return (
-    <View style={styles.anchorWrapper} pointerEvents="box-none">
+    <View
+      style={inlineInAccessory ? styles.inlineAnchorWrapper : styles.anchorWrapper}
+      pointerEvents="box-none"
+    >
       <View style={styles.dockRow} pointerEvents="box-none">
         {!isEmpty && (
           <TouchableOpacity
@@ -138,6 +143,17 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
 };
 
 const createStyles = (colors: ThemeColors, bottomOffset?: number) => {
+  const styles = createStylesBase(colors, bottomOffset);
+  return {
+    ...styles,
+    inlineAnchorWrapper: {
+      width: '100%' as const,
+      alignItems: 'center' as const,
+    },
+  };
+};
+
+const createStylesBase = (colors: ThemeColors, bottomOffset?: number) => {
   const resolvedBottom =
     typeof bottomOffset === 'number'
       ? bottomOffset

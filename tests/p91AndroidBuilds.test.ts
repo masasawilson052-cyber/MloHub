@@ -52,14 +52,14 @@ export function runP91AndroidBuildsTests(): { passed: number; failed: number } {
     assert.equal(resolveVariantRouteRedirect('unified', ['(tabs)']), null);
   });
 
-  test('3. Pilot scope flags hide custom and bookings tabs when off and show when active', () => {
+  test('3. Pilot scope flags hide custom and bookings entry rows when off and show when active', () => {
     const off = getCustomerTabVisibility({ customMeals: false, reservations: false });
-    assert.equal(off.customHref, null);
-    assert.equal(off.bookingsHref, null);
+    assert.equal(off.showCustomEntry, false);
+    assert.equal(off.showBookingsEntry, false);
 
     const on = getCustomerTabVisibility({ customMeals: true, reservations: true });
-    assert.equal(on.customHref, '/custom');
-    assert.equal(on.bookingsHref, '/bookings');
+    assert.equal(on.showCustomEntry, true);
+    assert.equal(on.showBookingsEntry, true);
   });
 
   test('4. Outbox push routing sends kitchen events only to partner tokens and customer events only to customer tokens', () => {

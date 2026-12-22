@@ -22,7 +22,11 @@ import { useMloHubDB } from '../../context/DbContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
+import { ListRow } from '../../components/ui/ListRow';
 import { ScreenState } from '../../components/ui/ScreenState';
+import { AppPreferencesSection } from '../../components/profile/AppPreferencesSection';
+import { useTabBarInset } from '../../components/navigation/useTabBarInset';
+import { getCustomerTabVisibility, useFeatureFlag } from '../../lib/featureFlags';
 import { hasAdminAccess } from '../../types/auth';
 
 import { ProfileHeader } from '../../components/profile/ProfileHeader';
@@ -252,6 +256,7 @@ export default function ProfileScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           isLargeScreen && styles.largeScreenContainer,
+          { paddingBottom: useTabBarInset() + 16 },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -375,23 +380,18 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.menuRow, { borderBottomColor: colors.borderLight }]}
-            onPress={() => setIsLanguageModalOpen(true)}
-            accessible={true}
-            accessibilityRole="button"
-          >
-            <View style={[styles.rowIconCircle, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="globe-outline" size={20} color={colors.primary} />
-            </View>
-            <View style={styles.rowTextCol}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{translate("common.ui.languageLugha")}</Text>
-              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-                {translate("customer.profile.english", language)}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
+          <AppPreferencesSection />
+          {getCustomerTabVisibility({
+            customMeals: useFeatureFlag('custom_meals'),
+            reservations: useFeatureFlag('reservations'),
+          }).showCustomEntry ? (
+            <ListRow
+              title={t('profileCustomMeals')}
+              subtitle={t('profileCustomMealsSub')}
+              leftIcon="sparkles"
+              onPress={() => router.push('/(tabs)/custom')}
+            />
+          ) : null}
 
           <TouchableOpacity
             style={[styles.menuRow, { borderBottomWidth: 0 }]}

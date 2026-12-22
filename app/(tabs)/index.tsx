@@ -28,6 +28,7 @@ import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { PlatformBanner } from '../../components/common/PlatformBanner';
 import { PwaInstallBanner } from '../../components/common/PwaInstallBanner';
 import { HomeModalsHost } from '../../components/discovery/HomeModalsHost';
+import { useTabBarInset } from '../../components/navigation/useTabBarInset';
 import { SectionHeader, EmptyState, Banner } from '../../components/ui';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useAuth } from '../../context/AuthContext';
@@ -220,7 +221,11 @@ export default function HomeScreen() {
         stickyHeaderIndices={[1]}
         onScroll={handleScroll}
         scrollEventThrottle={200}
-        contentContainerStyle={[styles.scrollContent, isLargeScreen && styles.desktopContainer]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          isLargeScreen && styles.desktopContainer,
+          { paddingBottom: useTabBarInset() + 16 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topSectionWrap}>

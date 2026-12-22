@@ -28,6 +28,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { AnalyticsService } from '../../services/AnalyticsService';
+import { useTabBarInset } from '../../components/navigation/useTabBarInset';
 
 const DESKTOP_GRID_BREAKPOINT = 1024;
 const DESKTOP_MAX_WIDTH = 1200;
@@ -180,7 +181,11 @@ export default function ExploreScreen() {
       ) : null}
 
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, isLargeScreen && styles.desktopContainer]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          isLargeScreen && styles.desktopContainer,
+          { paddingBottom: useTabBarInset() + 16 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <ExploreControlsBar
