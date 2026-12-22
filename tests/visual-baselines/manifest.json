@@ -1,146 +1,134 @@
 {
-  "generatedAt": "2026-12-20T07:48:34.266Z",
-  "baseUrl": "http://127.0.0.1:4175",
+  "generatedAt": "2026-12-22T14:23:12.528Z",
+  "baseUrl": "http://127.0.0.1:4173",
   "screens": {
     "01_home_360_sw": {
-      "bytes": 65440,
-      "sha": "a6903acfb77085ff",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 59552,
+      "sha": "d4780a86e2b2698e"
     },
     "02_home_360_en": {
-      "bytes": 62796,
-      "sha": "3541bdf25ac4b8e4",
-      "width": 360,
-      "height": 800,
-      "lang": "en"
+      "bytes": 59199,
+      "sha": "d60fb20b16c8381f"
     },
     "03_home_1280_sw": {
-      "bytes": 90124,
-      "sha": "0fb997cd98124540",
-      "width": 1280,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 74761,
+      "sha": "771397b97c276278"
     },
     "04_home_1280_en": {
-      "bytes": 88393,
-      "sha": "d1937ff0d4a0f682",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 69842,
+      "sha": "43b8f322de25838e"
     },
     "05_explore_360_sw": {
-      "bytes": 59544,
-      "sha": "3f41fab7f195344b",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 41598,
+      "sha": "f6814a57b1a83a7f"
     },
     "06_explore_1280_en": {
-      "bytes": 73926,
-      "sha": "465ca3c9197f4caf",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 58505,
+      "sha": "d43f2c5b5e87ff73"
     },
     "07_orders_360_sw": {
-      "bytes": 24506,
-      "sha": "56d2eb99a9b69d54",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 18641,
+      "sha": "b4c9ec62b9a136b4"
     },
     "08_orders_1280_en": {
-      "bytes": 36051,
-      "sha": "fb1ae0d9fa7a76b1",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 31103,
+      "sha": "1488fd3fe697182a"
     },
     "09_profile_360_sw": {
-      "bytes": 53877,
-      "sha": "8053a6ea39ea30eb",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 52578,
+      "sha": "13fc645c40476283"
     },
     "10_profile_1280_en": {
-      "bytes": 78547,
-      "sha": "d1b4e46d64661d80",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 76626,
+      "sha": "38d90a2426126e52"
     },
     "11_notifications_360_sw": {
-      "bytes": 20931,
-      "sha": "f7d05851faa02be9",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 15210,
+      "sha": "56c39ec9e66bbd47"
     },
     "12_notifications_settings_360_sw": {
-      "bytes": 61386,
-      "sha": "7c657a1bd7ea2ef2",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 51761,
+      "sha": "eb570ab3f00ed623"
     },
     "13_auth_login_360_sw": {
-      "bytes": 28756,
-      "sha": "97fce0bc038ac599",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 32332,
+      "sha": "fe0713cf7e3a3d3e"
     },
     "14_auth_login_1280_en": {
-      "bytes": 35281,
-      "sha": "d3135b46aa18bd1e",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 40161,
+      "sha": "f856b5d98adc761e"
     },
     "15_legal_privacy_360_sw": {
-      "bytes": 77029,
-      "sha": "aee38823a169bcbd",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 75819,
+      "sha": "9779ecc039dd66d5"
     },
     "16_legal_terms_360_sw": {
-      "bytes": 54948,
-      "sha": "cee5c5a5e804ce13",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 58445,
+      "sha": "92cd555ff02b87fb"
     },
     "17_portal_360_sw": {
-      "bytes": 32446,
-      "sha": "6cb4c1aaca75e300",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 32832,
+      "sha": "6683ded413095360"
     },
     "18_portal_1280_en": {
-      "bytes": 36964,
-      "sha": "a437292b7fad1bc3",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 37918,
+      "sha": "1bad6d0fa3baee83"
     },
     "19_admin_360_sw": {
-      "bytes": 24669,
-      "sha": "28d300d9abb78eb9",
-      "width": 360,
-      "height": 800,
-      "lang": "sw"
+      "bytes": 24209,
+      "sha": "6fcd6c9e39caf72c"
     },
     "20_admin_1280_en": {
-      "bytes": 30417,
-      "sha": "1816891c35d15c18",
-      "width": 1280,
-      "height": 800,
-      "lang": "en"
+      "bytes": 29586,
+      "sha": "cbf899c164ac8a74"
+    },
+    "21_home_360_dark": {
+      "bytes": 59552,
+      "sha": "d4780a86e2b2698e"
+    },
+    "22_restaurant_360_sw": {
+      "bytes": 22791,
+      "sha": "78cb4bae47aa4795"
+    },
+    "23_restaurant_360_dark": {
+      "bytes": 22791,
+      "sha": "78cb4bae47aa4795"
+    },
+    "24_restaurant_1280_en": {
+      "bytes": 25880,
+      "sha": "94c8d8d08afa8cd9"
+    },
+    "25_cart_360_sw": {
+      "bytes": 24979,
+      "sha": "8f04d42a61411106"
+    },
+    "26_checkout_360_sw": {
+      "bytes": 24980,
+      "sha": "8a353236f10ef3b0"
+    },
+    "27_checkout_360_dark": {
+      "bytes": 25006,
+      "sha": "6f9443ceb139257e"
+    },
+    "28_tracking_cooking_360_sw": {
+      "bytes": 25129,
+      "sha": "45b37f567f26e81b"
+    },
+    "29_tracking_onway_360_sw": {
+      "bytes": 25083,
+      "sha": "6bd5f12fd1e6a572"
+    },
+    "30_favourites_360_sw": {
+      "bytes": 25085,
+      "sha": "d934118d83955bd6"
+    },
+    "31_auth_phone_360_sw": {
+      "bytes": 25082,
+      "sha": "69f31a3bceb63afc"
+    },
+    "32_explore_pilau_360_sw": {
+      "bytes": 48022,
+      "sha": "a2ec5204051d0ac8"
     }
   }
 }
