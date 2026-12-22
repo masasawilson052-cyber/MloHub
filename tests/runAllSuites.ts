@@ -60,6 +60,7 @@ import { runUi17ProfileAndFavouritesTests } from './ui17ProfileAndFavourites.tes
 import { runUi19WaitlistsTests } from './ui19Waitlists.test';
 import { runUi20LoadingOfflineErrorsTests } from './ui20LoadingOfflineErrors.test';
 import { runUi21FinalPassTests } from './ui21FinalPass.test';
+import { runFix1StagingDeployTests } from './fix1StagingDeploy.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1288,6 +1289,10 @@ async function runMasterTestSuite() {
   const ui21Res = runUi21FinalPassTests();
   passed += ui21Res.passed;
   failed += ui21Res.failed;
+
+  const fix1Res = runFix1StagingDeployTests();
+  passed += fix1Res.passed;
+  failed += fix1Res.failed;
 
   const demoPassed =
     demoInlinePassed +
