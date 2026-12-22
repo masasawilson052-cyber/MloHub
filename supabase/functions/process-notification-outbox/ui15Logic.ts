@@ -46,6 +46,12 @@ export function buildOrderNotificationMetadata(
       webRenotify: false,
     };
   }
+  if (eventType === 'RESTAURANT_OPENED') {
+    return {
+      tag: id ? `open-${id}` : undefined,
+      webRenotify: true,
+    };
+  }
   if (category === 'ORDER' || eventType.startsWith('ORDER_')) {
     const orderTag = id ? `order-${id}` : undefined;
     const categoryId =
@@ -121,4 +127,42 @@ export function hasHandoffCodeLeak(
     if (JSON.stringify(rendered.data).includes(code)) return true;
   }
   return false;
+}
+
+export function renderWaitlistNotification(
+  eventType: 'ZONE_OPENED' | 'RESTAURANT_OPENED',
+  locale: 'en' | 'sw',
+  payload: Record<string, unknown>
+): { title: string; body: string; smsText: string; tag?: string } {
+  if (eventType === 'ZONE_OPENED') {
+    const area = String(payload.area_name || 'Dar es Salaam').trim();
+    const count = Math.max(1, Number(payload.kitchen_count || 1));
+    const link = String(payload.link || 'https://mlohub.co.tz');
+    if (locale === 'sw') {
+      const sms = `MloHub sasa iko ${area}. Agiza kutoka majiko ${count} karibu nawe: ${link}`.slice(0, 160);
+      return {
+        title: `MloHub sasa iko ${area}`,
+        body: sms,
+        smsText: sms,
+      };
+    }
+    const sms = `MloHub is now in ${area}. Order from ${count} kitchens near you: ${link}`.slice(0, 160);
+    return {
+      title: `MloHub is now in ${area}`,
+      body: sms,
+      smsText: sms,
+    };
+  }
+
+  const branchId = String(payload.branch_id || '').trim();
+  const restName = String(payload.restaurant_name || 'MloHub').trim();
+  const tag = branchId ? `open-${branchId}` : undefined;
+  if (locale === 'sw') {
+    const title = `${restName} imefunguliwa sasa`;
+    const body = 'Agiza kabla haijajaa.';
+    return { title, body, smsText: `${title}. ${body}`.slice(0, 160), tag };
+  }
+  const title = `${restName} is open now`;
+  const body = 'Order before it gets busy.';
+  return { title, body, smsText: `${title}. ${body}`.slice(0, 160), tag };
 }

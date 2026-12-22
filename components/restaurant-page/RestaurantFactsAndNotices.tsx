@@ -4,6 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { pickLocalized } from '../../i18n/translate';
 import { Button, Icon } from '../ui';
+import { OpenAlertButton } from '../restaurant-page/OpenAlertButton';
 import { BrandTokens, DarkTokens } from '../../theme/tokens';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -131,6 +132,14 @@ export const RestaurantFactsAndNotices: React.FC<RestaurantFactsAndNoticesProps>
               : t('restPageClosedBannerTitle').replace('{time}', opensAt || '')}
           </Text>
           <Text style={styles.closedSub}>{t('restPageClosedBannerSub')}</Text>
+          <View style={{ marginTop: Spacing.sm }}>
+            <OpenAlertButton
+              branchId={branch.id}
+              restaurantName={page.restaurant?.name || ''}
+              isOpenNow={page.hours.openNow && !page.hours.isPaused}
+              nextOpenAt={page.hours.nextOpenAt}
+            />
+          </View>
         </View>
       ) : null}
 

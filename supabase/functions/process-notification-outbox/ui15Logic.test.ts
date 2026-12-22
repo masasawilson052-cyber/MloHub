@@ -2,6 +2,7 @@ import { assert, assertEquals } from 'jsr:@std/assert';
 import {
   buildOrderNotificationMetadata,
   hasHandoffCodeLeak,
+  renderWaitlistNotification,
   resolveRestaurantShortName,
   shouldSendCustomerPush,
   shouldSendOrderSms,
@@ -109,4 +110,31 @@ Deno.test('long restaurant name uses short_name fallback <= 18 chars and titles 
   assert(title.length <= 40, `Title too long: ${title.length}`);
   const eat = formatEATTime('2026-12-22T10:24:00Z');
   assertEquals(eat, '13:24');
+});
+
+Deno.test('waitlist ZONE_OPENED and RESTAURANT_OPENED templates render EN/SW, <=160 SMS, open-branch tag', () => {
+  const zoneEn = renderWaitlistNotification('ZONE_OPENED', 'en', {
+    area_name: 'Bunju',
+    kitchen_count: 6,
+    link: 'https://mlohub.co.tz/?area=bunju',
+  });
+  const zoneSw = renderWaitlistNotification('ZONE_OPENED', 'sw', {
+    area_name: 'Bunju',
+    kitchen_count: 6,
+    link: 'https://mlohub.co.tz/?area=bunju',
+  });
+  assert(zoneEn.smsText.includes('Bunju') && zoneEn.smsText.length <= 160);
+  assert(zoneSw.smsText.includes('Bunju') && zoneSw.smsText.length <= 160);
+
+  const restEn = renderWaitlistNotification('RESTAURANT_OPENED', 'en', {
+    branch_id: 'b-123',
+    restaurant_name: 'Samaki Samaki',
+  });
+  const restSw = renderWaitlistNotification('RESTAURANT_OPENED', 'sw', {
+    branch_id: 'b-123',
+    restaurant_name: 'Samaki Samaki',
+  });
+  assertEquals(restEn.tag, 'open-b-123');
+  assertEquals(restSw.tag, 'open-b-123');
+  assert(restEn.title.includes('Samaki Samaki') && restSw.title.includes('imefunguliwa'));
 });
