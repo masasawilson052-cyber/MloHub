@@ -7,6 +7,7 @@ import {
   filterPushTokensByVariant,
   mapExpoTicketToDeliveryStatus,
 } from './pushLogic.ts';
+import { buildOrderNotificationMetadata } from '../ui15Logic.ts';
 
 export async function dispatchExpoPushForRecipient(params: {
   admin: any;
@@ -49,6 +50,11 @@ export async function dispatchExpoPushForRecipient(params: {
   );
   if (pendingTokens.length === 0) return 0;
 
+  const meta = buildOrderNotificationMetadata(String(event.event_type || ''), event.aggregate_id, event.category);
+  const resolvedChannelId = meta.channelIdOverride || channelId;
+  const resolvedPriority =
+    meta.priorityOverride || (['CRITICAL', 'HIGH'].includes(String(event.priority)) ? 'high' : 'default');
+
   const messages: ExpoPushMessage[] = pendingTokens.map((pt: any) => ({
     to: pt.expo_token,
     title,
@@ -57,11 +63,18 @@ export async function dispatchExpoPushForRecipient(params: {
       orderId: event.aggregate_id,
       orderNumber: event.payload?.order_number,
       eventType: event.event_type,
+      stage: event.payload?.stage || null,
+      etaTo: event.payload?.eta_window_to || event.payload?.eta_to || null,
       url: targetUrl,
     },
-    channelId,
+    channelId: resolvedChannelId,
     sound: sound || 'default',
-    priority: ['CRITICAL', 'HIGH'].includes(String(event.priority)) ? 'high' : 'default',
+    priority: resolvedPriority,
+    ...(meta.tag ? { tag: meta.tag } : {}),
+    ...(meta.collapseId ? { collapseId: meta.collapseId } : {}),
+    ...(meta.threadId ? { threadId: meta.threadId } : {}),
+    ...(meta.categoryId ? { categoryId: meta.categoryId } : {}),
+    ...(meta.ttl ? { ttl: meta.ttl } : {}),
   }));
 
   let sentCount = 0;

@@ -11,6 +11,7 @@ export interface WebPushPayload {
   body: string;
   url?: string;
   tag?: string;
+  renotify?: boolean;
   eventType?: string;
   requireInteraction?: boolean;
 }

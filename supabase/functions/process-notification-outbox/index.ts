@@ -10,13 +10,10 @@ import { buildExpoDeliveryIdempotencyKey, chunkExpoMessages } from './channels/p
 import { drainDueQueuedPushDeliveries } from './channels/queuedPush.ts';
 import { dispatchWebPushForRecipient } from './channels/webpush.ts';
 import { dispatchIgnoredOrderSmsFallback, dispatchSmsForRecipient } from './channels/sms.ts';
+import { shouldSendCustomerPush, shouldSendOrderSms, SMS_ALLOWED_ORDER_EVENTS } from './ui15Logic.ts';
 
 const SMS_ORDER_EVENTS = new Set([
-  'ORDER_ACCEPTED',
-  'ORDER_OUT_FOR_DELIVERY',
-  'ORDER_READY',
-  'ORDER_REJECTED',
-  'ORDER_CANCELLED',
+  ...SMS_ALLOWED_ORDER_EVENTS,
   'KITCHEN_OFFLINE',
   'ORDER_ACCEPT_ESCALATION',
 ]);
@@ -213,7 +210,21 @@ Deno.serve(withObserve('process-notification-outbox', async (req: Request) => {
                 );
               }
 
-              if (['CRITICAL', 'HIGH', 'NORMAL'].includes(String(event.priority))) {
+              const allowCustomerPush = shouldSendCustomerPush(String(event.event_type || ''), payload.dining_option);
+              let promoDailyCapHit = false;
+              if (event.event_type === 'PROMOTIONAL_CAMPAIGN') {
+                const dayAgoIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+                const { count: promoCount } = await admin
+                  .from('notification_deliveries')
+                  .select('*', { count: 'exact', head: true })
+                  .eq('user_id', uid)
+                  .eq('channel', 'PUSH')
+                  .eq('status', 'PROVIDER_ACCEPTED')
+                  .gte('created_at', dayAgoIso);
+                promoDailyCapHit = (promoCount || 0) >= 1;
+              }
+
+              if (allowCustomerPush && !promoDailyCapHit && ['CRITICAL', 'HIGH', 'NORMAL'].includes(String(event.priority))) {
                 const pushDecision = deliveryDecisions.get(`${uid}:PUSH:${event.event_type}`) || {
                   deliver: true,
                   reason: 'OK',
@@ -297,7 +308,45 @@ Deno.serve(withObserve('process-notification-outbox', async (req: Request) => {
                   reason: 'OK',
                   deliver_after: null,
                 };
-                if (!smsDecision.deliver) {
+                const pushDecisionForSms = deliveryDecisions.get(`${uid}:PUSH:${event.event_type}`);
+                const userTokensForSms = tokensByUserId.get(uid) || [];
+                const hasCustomerToken = userTokensForSms.some(
+                  (pt: any) => !pt.app_variant || pt.app_variant === 'customer'
+                );
+                const pushEnabled = pushDecisionForSms?.reason !== 'MASTER_OFF';
+
+                let orderUpdatesChannel: 'APP' | 'SMS' = 'APP';
+                if (SMS_ALLOWED_ORDER_EVENTS.has(String(event.event_type))) {
+                  const { data: prefRow } = await admin
+                    .from('notification_preferences')
+                    .select('order_updates_channel')
+                    .eq('user_id', uid)
+                    .eq('category', 'ALL')
+                    .limit(1)
+                    .maybeSingle();
+                  if (prefRow?.order_updates_channel === 'SMS') orderUpdatesChannel = 'SMS';
+                }
+
+                const { count: failedPushCount } = await admin
+                  .from('notification_deliveries')
+                  .select('*', { count: 'exact', head: true })
+                  .eq('outbox_event_id', event.id)
+                  .eq('user_id', uid)
+                  .eq('channel', 'PUSH')
+                  .eq('status', 'FAILED');
+
+                const isOrderSmsEvent = SMS_ALLOWED_ORDER_EVENTS.has(String(event.event_type));
+                const canSendOrderSms = !isOrderSmsEvent || shouldSendOrderSms({
+                  eventType: String(event.event_type),
+                  smsUpdatesEnabled,
+                  diningOption: payload.dining_option,
+                  hasActiveCustomerPushToken: hasCustomerToken,
+                  pushEnabled,
+                  orderUpdatesChannel,
+                  recentPushFailed: (failedPushCount || 0) > 0,
+                });
+
+                if (!smsDecision.deliver || !canSendOrderSms) {
                   await admin.from('notification_deliveries').upsert(
                     {
                       outbox_event_id: event.id,

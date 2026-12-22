@@ -4,6 +4,7 @@ import { formatEATTime } from '../render.ts';
 const SMS_ORDER_EVENTS = [
   'ORDER_ACCEPTED',
   'ORDER_OUT_FOR_DELIVERY',
+  'ORDER_DELAYED',
   'ORDER_READY',
   'ORDER_REJECTED',
   'ORDER_CANCELLED',
