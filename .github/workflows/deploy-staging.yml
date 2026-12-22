@@ -159,7 +159,7 @@ jobs:
             fn=$(basename "$dir")
             [ "$fn" = "_shared" ] && continue
             echo "Deploying $fn..."
-            supabase functions deploy "$fn" --project-ref "$STAGING_REF" --use-api
+            supabase functions deploy "$fn" --project-ref "$STAGING_REF" --use-api --yes
           done
 
       - name: Build staging web export & scan bundle
