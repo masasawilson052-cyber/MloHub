@@ -1,46 +1,46 @@
-import React, { useState, useMemo, useRef, Suspense } from 'react';
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-
-import { useLanguage } from '../../context/LanguageContext';
-import { serverNow } from '../../utils/eatTime';
-import { useMloHubDB } from '../../context/DbContext';
-import { useCart } from '../../context/CartContext';
-import { useCartInteraction } from '../../hooks/useCartInteraction';
-import { useCustomerLocation } from '../../context/CustomerLocationContext';
-import { useRestaurantPage } from '../../hooks/useRestaurantPage';
-import { useTheme } from '../../context/ThemeContext';
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
-import { RestaurantHeadMeta } from '../../components/restaurant-page/RestaurantHeadMeta';
-const ReservationModal = React.lazy(() =>
-  import('../../components/ReservationModal').then((m) => ({ default: m.ReservationModal }))
-);
-import { RestaurantSkeleton } from '../../components/restaurant-page/RestaurantSkeleton';
-import { RestaurantErrorView } from '../../components/restaurant-page/RestaurantErrorView';
 import { CategoryTabBar } from '../../components/restaurant-page/CategoryTabBar';
-import { RestaurantHeroCard } from '../../components/restaurant-page/RestaurantHeroCard';
-import { RestaurantInfoCard } from '../../components/restaurant-page/RestaurantInfoCard';
-import { RestaurantStampBanner } from '../../components/customer/RestaurantStampBanner';
-import { RestaurantMenuList } from '../../components/restaurant-page/RestaurantMenuList';
+import { MenuDishRow } from '../../components/restaurant-page/MenuDishRow';
+import { MostOrderedSection } from '../../components/restaurant-page/MostOrderedSection';
+import { RestaurantAboutCard } from '../../components/restaurant-page/RestaurantAboutCard';
 import {
-  RestaurantBottomCartBar,
   RESTAURANT_CART_BAR_HEIGHT,
+  RestaurantBottomCartBar,
 } from '../../components/restaurant-page/RestaurantBottomCartBar';
-import { RestaurantLocationCard } from '../../components/restaurant-page/RestaurantLocationCard';
-import { RestaurantReviewsCard } from '../../components/restaurant-page/RestaurantReviewsCard';
+import { RestaurantCompactTopBar } from '../../components/restaurant-page/RestaurantCompactTopBar';
 import { RestaurantDesktopCartPanel } from '../../components/restaurant-page/RestaurantDesktopCartPanel';
-import { Banner, EmptyState } from '../../components/ui';
-import { DiscoveryServiceMode } from '../../types/discoveryFeed';
-import { RestaurantPageDish } from '../../types/restaurantPage';
+import { RestaurantErrorView } from '../../components/restaurant-page/RestaurantErrorView';
+import { RestaurantFactsAndNotices } from '../../components/restaurant-page/RestaurantFactsAndNotices';
+import { RestaurantHeadMeta } from '../../components/restaurant-page/RestaurantHeadMeta';
+import { RestaurantHeroHeader } from '../../components/restaurant-page/RestaurantHeroHeader';
+import { canAddDishFromRestaurant } from '../../components/restaurant-page/restaurantPageHelpers';
+import { RestaurantReviewsCard } from '../../components/restaurant-page/RestaurantReviewsCard';
+import { RestaurantSkeleton } from '../../components/restaurant-page/RestaurantSkeleton';
+import { EmptyState, Icon } from '../../components/ui';
+import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useCart } from '../../context/CartContext';
+import { useCartInteractionContext } from '../../context/CartInteractionContext';
+import { useCustomerLocation } from '../../context/CustomerLocationContext';
+import { useMloHubDB } from '../../context/DbContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
+import { useActiveBranchOffers } from '../../hooks/useActiveBranchOffers';
+import { useRestaurantPage } from '../../hooks/useRestaurantPage';
+import { shareRestaurantLink } from '../../lib/shareRestaurant';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
-import { jumpTargetY, activeCategoryAt, tabPillScrollX } from '../../utils/menuScroll';
-import { shareRestaurantLink } from '../../lib/shareRestaurant';
+import { DiscoveryServiceMode } from '../../types/discoveryFeed';
+import { RestaurantPageDish } from '../../types/restaurantPage';
+import { activeCategoryAt, jumpTargetY, tabPillScrollX } from '../../utils/menuScroll';
 
-const DESKTOP_GRID_BREAKPOINT = 1024;
+const ReservationModal = React.lazy(() =>
+  import('../../components/ReservationModal').then((m) => ({ default: m.ReservationModal }))
+);
 const DESKTOP_MAX_WIDTH = 1200;
 
 export default function RestaurantDetailScreen() {
@@ -49,349 +49,179 @@ export default function RestaurantDetailScreen() {
   const router = useRouter();
   const { t, language } = useLanguage();
   const { width } = useWindowDimensions();
-  const isTwoCol = width >= DESKTOP_GRID_BREAKPOINT;
+  const isDesktop = width >= DESKTOP_MIN_WIDTH;
   const insets = useSafeAreaInsets();
   const { id, service: serviceParam, branchId } = useLocalSearchParams<{ id: string; service?: string; branchId?: string }>();
-  const service: DiscoveryServiceMode = serviceParam === 'PICKUP' ? 'PICKUP' : 'DELIVERY';
+  const [service, setService] = useState<DiscoveryServiceMode>(serviceParam === 'PICKUP' ? 'PICKUP' : 'DELIVERY');
   const { favorites, toggleFavorite } = useMloHubDB();
-  const { location: customerLocation } = useCustomerLocation();
-  const { items, totalItems, subtotalTzs, setIsCartOpen } = useCart();
-  const { requestAddToCart, isDishAddPending } = useCartInteraction();
+  const { location: customerLocation, openLocationSelector } = useCustomerLocation();
+  const { items, totalItems, subtotalTzs, setIsCartOpen, updateQuantity } = useCart();
+  const { requestAddToCart, isDishAddPending } = useCartInteractionContext();
   const pageQuery = useRestaurantPage({ restaurantId: id, latitude: customerLocation.latitude, longitude: customerLocation.longitude, service, branchId: branchId || undefined });
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [showCompactBar, setShowCompactBar] = useState(false);
 
+  const page = pageQuery.data;
+  const offersMap = useActiveBranchOffers(page?.branch?.id ? [page.branch.id] : []);
+  const offers = page?.branch?.id ? (offersMap[page.branch.id] ?? []) : [];
+
+  const mostOrderedLabel = t('restPageMostOrderedTitle');
+  const categoryNames = useMemo(() => {
+    const names: string[] = [];
+    if ((page?.mostOrdered?.length ?? 0) > 0) names.push(mostOrderedLabel);
+    for (const cat of page?.categories ?? []) {
+      const label = language === 'sw' && cat.nameSw ? cat.nameSw : cat.nameEn;
+      if (label && label !== 'All' && !names.includes(label)) names.push(label);
+    }
+    return names;
+  }, [page?.mostOrdered, page?.categories, language, mostOrderedLabel]);
+
+  const [activeCategory, setActiveCategory] = useState('');
+  const effectiveActiveCategory = activeCategory || categoryNames[0] || '';
   const scrollViewRef = useRef<ScrollView | null>(null);
   const tabScrollViewRef = useRef<ScrollView | null>(null);
   const menuContainerYRef = useRef<number>(0);
+  const reviewsYRef = useRef<number>(0);
   const categoryRelativeOffsetsRef = useRef<Record<string, number>>({});
   const tabPillOffsetsRef = useRef<Record<string, { x: number; width: number }>>({});
-  const isJumpingRef = useRef<boolean>(false);
-  const jumpTimeoutRef = useRef<any>(null);
-
-  const page = pageQuery.data;
-
-  const categoryNames = useMemo(() => {
-    const names = ['All'];
-    for (const cat of page?.categories ?? []) {
-      const label = language === 'sw' && cat.nameSw ? cat.nameSw : cat.nameEn;
-      if (label && !names.includes(label)) names.push(label);
-    }
-    return names;
-  }, [page?.categories, language]);
+  const isJumpingRef = useRef(false);
+  const jumpTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleTabPress = (cat: string) => {
     setActiveCategory(cat);
     isJumpingRef.current = true;
     if (jumpTimeoutRef.current) clearTimeout(jumpTimeoutRef.current);
-    jumpTimeoutRef.current = setTimeout(() => {
-      isJumpingRef.current = false;
-    }, 600);
-
-    const targetY = jumpTargetY({
-      category: cat,
-      menuContainerY: menuContainerYRef.current,
-      categoryRelativeOffsets: categoryRelativeOffsetsRef.current,
-      tabBarHeight: 52,
-    });
+    jumpTimeoutRef.current = setTimeout(() => { isJumpingRef.current = false; }, 600);
+    const targetY = jumpTargetY({ category: cat, menuContainerY: menuContainerYRef.current, categoryRelativeOffsets: categoryRelativeOffsetsRef.current, tabBarHeight: 52 });
     scrollViewRef.current?.scrollTo({ y: targetY, animated: true });
-
-    const tabX = tabPillScrollX({
-      activeCategory: cat,
-      tabPillOffsets: tabPillOffsetsRef.current,
-      paddingLeft: 24,
-    });
-    tabScrollViewRef.current?.scrollTo({ x: tabX, animated: true });
+    tabScrollViewRef.current?.scrollTo({ x: tabPillScrollX({ activeCategory: cat, tabPillOffsets: tabPillOffsetsRef.current, paddingLeft: 24 }), animated: true });
   };
 
   const handleScroll = (e: any) => {
-    if (isJumpingRef.current) return;
     const scrollY = e.nativeEvent?.contentOffset?.y ?? 0;
-    const nextCat = activeCategoryAt({
-      scrollY,
-      menuContainerY: menuContainerYRef.current,
-      categoryRelativeOffsets: categoryRelativeOffsetsRef.current,
-      categories: categoryNames,
-      tabBarHeight: 52,
-    });
-    if (nextCat !== activeCategory) {
+    const shouldCompact = !isDesktop && scrollY > 210;
+    if (shouldCompact !== showCompactBar) setShowCompactBar(shouldCompact);
+    if (isJumpingRef.current) return;
+    const nextCat = activeCategoryAt({ scrollY, menuContainerY: menuContainerYRef.current, categoryRelativeOffsets: categoryRelativeOffsetsRef.current, categories: categoryNames, tabBarHeight: 52 });
+    if (nextCat && nextCat !== effectiveActiveCategory) {
       setActiveCategory(nextCat);
-      const tabX = tabPillScrollX({
-        activeCategory: nextCat,
-        tabPillOffsets: tabPillOffsetsRef.current,
-        paddingLeft: 24,
-      });
-      tabScrollViewRef.current?.scrollTo({ x: tabX, animated: true });
+      tabScrollViewRef.current?.scrollTo({ x: tabPillScrollX({ activeCategory: nextCat, tabPillOffsets: tabPillOffsetsRef.current, paddingLeft: 24 }), animated: true });
     }
   };
 
   const handleAddDish = (dish: RestaurantPageDish, sourceRef?: React.RefObject<View | null>) => {
-    if (!page?.restaurant || !page?.branch?.id) return;
-    if (isDishAddPending(dish.id) || dish.isSoldOutToday || !dish.isAvailable) return;
-
+    if (!page?.restaurant || !page?.branch?.id || isDishAddPending(dish.id)) return;
+    const guard = { openNow: page.hours.openNow, isPaused: page.hours.isPaused, isAvailable: dish.isAvailable, isSoldOutToday: dish.isSoldOutToday, service, canDeliver: page.serviceFacts.canDeliver };
+    if (!canAddDishFromRestaurant(guard).allowed) return;
     const displayName = language === 'sw' && dish.nameSw ? dish.nameSw : dish.nameEn;
-    const displayDesc =
-      language === 'sw' && dish.descriptionSw ? dish.descriptionSw : dish.descriptionEn || '';
-
-    void requestAddToCart(
-      {
-        dishId: dish.id,
-        dishName: displayName,
-        dishNameSwahili: dish.nameSw,
-        description: displayDesc,
-        restaurantId: page.restaurant.id,
-        restaurantName: page.restaurant.name,
-        branchId: page.branch.id,
-        branchName: page.branch.name || page.restaurant.name,
-        priceTzs: dish.priceTzs,
-        imageUrl: dish.photoUrl || undefined,
-      },
-      { sourceRef }
-    );
+    const displayDesc = language === 'sw' && dish.descriptionSw ? dish.descriptionSw : dish.descriptionEn || '';
+    void requestAddToCart({
+      dishId: dish.id, dishName: displayName, dishNameSwahili: dish.nameSw, description: displayDesc,
+      restaurantId: page.restaurant.id, restaurantName: page.restaurant.name, branchId: page.branch.id, branchName: page.branch.name || page.restaurant.name,
+      priceTzs: dish.priceTzs, imageUrl: dish.photoUrl || undefined, restaurantGuard: guard,
+    }, { sourceRef });
   };
 
-  const getDishCartQty = (dishId: string) =>
-    items.filter((i) => i.dishId === dishId).reduce((sum, i) => sum + i.quantity, 0);
-
-  const handleRequestCustomDish = () => {
-    router.push({ pathname: '/(tabs)/custom', params: { restaurantId: page?.restaurant?.id || id } });
+  const handleDeltaDish = (dishId: string, delta: number) => {
+    const line = items.find((i) => i.dishId === dishId);
+    if (!line) return;
+    updateQuantity(line.cartLineId || line.dishId, line.quantity + delta);
   };
 
-  if (pageQuery.isLoading) {
-    return (<><RestaurantHeadMeta restaurant={{ id: String(id || '1'), name: 'MloHub Restaurant' }} lang={language === 'sw' ? 'sw' : 'en'} /><RestaurantSkeleton /></>);
-  }
+  const getQty = (dishId: string) => items.filter((i) => i.dishId === dishId).reduce((sum, i) => sum + i.quantity, 0);
 
-  if (pageQuery.error) {
-    return <RestaurantErrorView message={pageQuery.error} onRetry={pageQuery.reload} />;
-  }
-
-  if (!page || page.status === 'NOT_FOUND') {
-    return (
-      <RestaurantErrorView
-        message={t('restPageNotFoundTitle')}
-        onRetry={pageQuery.reload}
-      />
-    );
-  }
-
+  if (pageQuery.isLoading) return (<><RestaurantHeadMeta restaurant={{ id: String(id || '1'), name: 'MloHub Restaurant' }} lang={language === 'sw' ? 'sw' : 'en'} /><RestaurantSkeleton /></>);
+  if (pageQuery.error) return <RestaurantErrorView message={pageQuery.error} onRetry={pageQuery.reload} />;
+  if (!page || page.status === 'NOT_FOUND') return <RestaurantErrorView message={t('restPageNotFoundTitle')} onRetry={pageQuery.reload} />;
   if (page.status === 'NOT_AVAILABLE' || !page.restaurant || !page.branch) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <View style={styles.topBar}>
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel={t('restPageBack')}
-          >
-            <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <Text style={styles.topTitle} numberOfLines={1}>
-            {page.restaurant?.name || t('restPageNotAvailableTitle')}
-          </Text>
-          <View style={styles.iconBtn} />
-        </View>
         <View style={styles.centerEmpty}>
-          <EmptyState
-            title={t('restPageNotAvailableTitle')}
-            message={t('restPageNotAvailableSub')}
-            icon="storefront-outline"
-            actionTitle={t('restPageBack')}
-            onAction={() => router.back()}
-          />
+          <EmptyState title={t('restPageNotAvailableTitle')} message={t('restPageNotAvailableSub')} icon="store" actionTitle={t('restPageBack')} onAction={() => router.back()} />
         </View>
       </SafeAreaView>
     );
   }
 
   const isFavorite = favorites.includes(page.restaurant.id);
-  const bottomPad =
-    totalItems > 0
-      ? RESTAURANT_CART_BAR_HEIGHT + Math.max(insets.bottom, Spacing.md) + Spacing.xl
-      : Math.max(insets.bottom, Spacing.md) + Spacing.xl;
+  const canAddOrders = canAddDishFromRestaurant({ openNow: page.hours.openNow, isPaused: page.hours.isPaused, isAvailable: true, isSoldOutToday: false, service, canDeliver: page.serviceFacts.canDeliver }).allowed;
+  const bottomPad = totalItems > 0 && !isDesktop ? RESTAURANT_CART_BAR_HEIGHT + Math.max(insets.bottom, Spacing.md) + Spacing.xl : Math.max(insets.bottom, Spacing.md) + Spacing.xl;
 
-  const cachedMinutes = pageQuery.cachedAt
-    ? Math.max(1, Math.round((serverNow() - pageQuery.cachedAt) / 60000))
-    : null;
-  const cachedLabel =
-    cachedMinutes != null
-      ? cachedMinutes < 60
-        ? t('discoveryUpdatedMinAgo').replace('{count}', String(cachedMinutes))
-        : t('discoveryUpdatedHrAgo').replace('{count}', String(Math.round(cachedMinutes / 60)))
-      : '';
+  const mainContent = (
+    <View style={isDesktop ? styles.desktopLeft : undefined}>
+      <RestaurantHeroHeader page={page} isFavorite={isFavorite} onBack={() => router.back()} onShare={() => void shareRestaurantLink({ id: page.restaurant!.id, name: page.restaurant!.name })} onToggleFavorite={() => toggleFavorite(page.restaurant!.id)} onOpenReserve={() => setIsReserveModalOpen(true)} />
+      <RestaurantFactsAndNotices page={page} service={service} offers={offers} customerAreaName={customerLocation.serviceAreaName} onChangeService={setService} onPressReviews={() => scrollViewRef.current?.scrollTo({ y: reviewsYRef.current, animated: true })} onChangeAddress={openLocationSelector} />
+      <View onLayout={(e) => { menuContainerYRef.current = e.nativeEvent.layout.y; }}>
+        {categoryNames.length > 0 ? (
+          <CategoryTabBar categories={categoryNames} activeCategory={effectiveActiveCategory} onSelectCategory={handleTabPress} tabScrollViewRef={tabScrollViewRef} onPillLayout={(c, l) => { tabPillOffsetsRef.current[c] = l; }} />
+        ) : null}
+        {(page.mostOrdered?.length ?? 0) > 0 ? (
+          <View onLayout={(e) => { categoryRelativeOffsetsRef.current[mostOrderedLabel] = e.nativeEvent.layout.y; }}>
+            <MostOrderedSection dishes={page.mostOrdered} canAdd={canAddOrders} getQty={getQty} onPressDish={(d) => handleAddDish(d)} onAddDish={handleAddDish} onDeltaDish={handleDeltaDish} />
+          </View>
+        ) : null}
+        {page.categories.map((cat) => {
+          const catLabel = language === 'sw' && cat.nameSw ? cat.nameSw : cat.nameEn;
+          return (
+            <View key={cat.id} style={styles.catSection} onLayout={(e) => { categoryRelativeOffsetsRef.current[catLabel] = e.nativeEvent.layout.y; }}>
+              <Text style={styles.catTitle}>{catLabel}</Text>
+              <View style={isDesktop ? styles.desktopDishGrid : undefined}>
+                {cat.dishes.map((dish) => (
+                  <View key={dish.id} style={isDesktop ? styles.desktopDishCell : undefined}>
+                    <MenuDishRow dish={dish} canAdd={canAddOrders} qty={getQty(dish.id)} onPress={(d) => handleAddDish(d)} onAdd={handleAddDish} onDelta={handleDeltaDish} />
+                  </View>
+                ))}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      {page.customMealsEnabled ? (
+        <TouchableOpacity style={styles.customRow} onPress={() => router.push({ pathname: '/(tabs)/custom', params: { restaurantId: page.restaurant!.id } })} accessibilityRole="button">
+          <Icon name="sparkles" size={16} color={colors.primary} />
+          <Text style={styles.customText}>{t('restPageCustomMealQuiet')}</Text>
+        </TouchableOpacity>
+      ) : null}
+      <View onLayout={(e) => { reviewsYRef.current = e.nativeEvent.layout.y; }}>
+        <RestaurantAboutCard page={page} onPressReviews={() => scrollViewRef.current?.scrollTo({ y: reviewsYRef.current, animated: true })} />
+        <View style={styles.reviewsWrap}><RestaurantReviewsCard page={page} /></View>
+      </View>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <RestaurantHeadMeta
-        restaurant={{ id: page.restaurant.id, name: page.restaurant.name, cuisine: page.restaurant.cuisine, area: page.restaurant.areaLabel, address: page.branch.address, coverImage: page.restaurant.coverImageUrl }}
-        lang={language === 'sw' ? 'sw' : 'en'}
-      />
-      <View style={styles.topBar}>
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={() => router.back()}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel={t('restPageBack')}
-        >
-          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
-        </TouchableOpacity>
-
-        <Text style={styles.topTitle} numberOfLines={1}>
-          {page.restaurant.name}
-        </Text>
-
-        <View style={styles.topActions}>
-          {page.customMealsEnabled ? (
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={handleRequestCustomDish}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel={t('restPageCustomDishLink')}
-            >
-              <Ionicons name="sparkles-outline" size={20} color={colors.primary} />
-            </TouchableOpacity>
-          ) : null}
-
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => page.restaurant && void shareRestaurantLink(page.restaurant)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.ui.share')}
-          >
-            <Ionicons name="share-social-outline" size={21} color={colors.textPrimary} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => void toggleFavorite(page.restaurant!.id)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('savedFavorites')}
-          >
-            <Ionicons
-              name={isFavorite ? 'heart' : 'heart-outline'}
-              size={22}
-              color={isFavorite ? colors.error : colors.textPrimary}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <View style={isTwoCol ? styles.desktopBodyRow : styles.mobileBodyWrap}>
-        <ScrollView
-          ref={scrollViewRef}
-          style={styles.menuScrollFlex}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: isTwoCol ? Spacing.xxl : bottomPad },
-          ]}
-          showsVerticalScrollIndicator={false}
-          stickyHeaderIndices={[1]}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-        >
-          <View>
-            {pageQuery.isShowingCached && cachedLabel ? (
-              <Banner
-                variant="warning"
-                title={t('discoveryOfflineCachedBanner')}
-                message={cachedLabel}
-                style={styles.cachedBanner}
-              />
-            ) : null}
-
-            <RestaurantHeroCard
-              page={page}
-              onOpenReserve={page.reservationsEnabled ? () => setIsReserveModalOpen(true) : undefined}
-            />
-            <RestaurantInfoCard page={page} />
-            <RestaurantStampBanner restaurantId={page.restaurant.id} />
+      <RestaurantHeadMeta restaurant={{ id: page.restaurant.id, name: page.restaurant.name, cuisine: page.restaurant.cuisine, area: page.restaurant.areaLabel, address: page.branch.address, coverImage: page.restaurant.coverImageUrl }} lang={language === 'sw' ? 'sw' : 'en'} />
+      <RestaurantCompactTopBar visible={showCompactBar} name={page.restaurant.name} etaMin={service === 'PICKUP' ? page.serviceFacts.pickupEtaMin : page.serviceFacts.etaMin} etaMax={service === 'PICKUP' ? page.serviceFacts.pickupEtaMax : page.serviceFacts.etaMax} deliveryFeeFromTzs={page.serviceFacts.deliveryFeeFromTzs} isFavorite={isFavorite} onBack={() => router.back()} onToggleFavorite={() => toggleFavorite(page.restaurant!.id)} />
+      <ScrollView ref={scrollViewRef} onScroll={handleScroll} scrollEventThrottle={100} contentContainerStyle={[{ paddingBottom: bottomPad }, isDesktop && styles.desktopOuter]}>
+        {isDesktop ? (
+          <View style={styles.desktopRow}>
+            {mainContent}
+            <View style={styles.desktopRight}>
+              <RestaurantDesktopCartPanel branchId={page.branch.id} service={service} deliveryFeeFromTzs={page.serviceFacts.deliveryFeeFromTzs} onReviewOrder={() => setIsCartOpen(true)} />
+            </View>
           </View>
-
-          <View style={styles.stickyTabsWrap}>
-            <CategoryTabBar
-              categories={categoryNames}
-              activeCategory={activeCategory}
-              onSelectCategory={handleTabPress}
-              tabScrollViewRef={tabScrollViewRef}
-              onPillLayout={(cat, layout) => {
-                tabPillOffsetsRef.current[cat] = layout;
-              }}
-            />
-          </View>
-
-          <View
-            onLayout={(e) => {
-              menuContainerYRef.current = e.nativeEvent.layout.y;
-            }}
-          >
-            <RestaurantMenuList
-              categories={page.categories}
-              isTwoCol={isTwoCol}
-              onAddDish={handleAddDish}
-              isDishPending={isDishAddPending}
-              getDishCartQty={getDishCartQty}
-              onSectionLayout={(cat, relY) => {
-                categoryRelativeOffsetsRef.current[cat] = relY;
-              }}
-              customMealsEnabled={page.customMealsEnabled}
-              onRequestCustomDish={handleRequestCustomDish}
-            />
-
-            <RestaurantLocationCard page={page} />
-            <RestaurantReviewsCard page={page} />
-          </View>
-        </ScrollView>
-
-        {isTwoCol ? (
-          <RestaurantDesktopCartPanel
-            deliveryFeeFromTzs={page.serviceFacts?.deliveryFeeFromTzs}
-            onReviewOrder={() => setIsCartOpen(true)}
-          />
-        ) : null}
-      </View>
-
-      {!isTwoCol ? (
-        <RestaurantBottomCartBar
-          itemCount={totalItems}
-          subtotalTzs={subtotalTzs}
-          onPress={() => setIsCartOpen(true)}
-        />
-      ) : null}
-
-      <CustomerCartHost
-        hideFloatingButton
-        isVerifiedRestaurant={page.restaurant.isVerified}
-      />
-
-      {page.reservationsEnabled && isReserveModalOpen ? (
-        <Suspense fallback={null}>
-          <ReservationModal
-            visible={isReserveModalOpen}
-            restaurant={{ id: page.restaurant.id, name: page.restaurant.name, cuisine: page.restaurant.cuisine, neighborhood: page.restaurant.areaLabel || '' } as any}
-            onClose={() => setIsReserveModalOpen(false)}
-          />
-        </Suspense>
-      ) : null}
+        ) : mainContent}
+      </ScrollView>
+      {!isDesktop ? <RestaurantBottomCartBar itemCount={totalItems} subtotalTzs={subtotalTzs} onPress={() => setIsCartOpen(true)} /> : null}
+      <CustomerCartHost hideFloatingButton bottomOffset={RESTAURANT_CART_BAR_HEIGHT} isVerifiedRestaurant={page.restaurant.isVerified} />
+      {isReserveModalOpen ? <Suspense fallback={null}><ReservationModal visible={isReserveModalOpen} restaurant={page.restaurant as any} onClose={() => setIsReserveModalOpen(false)} /></Suspense> : null}
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: colors.background },
-    topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, gap: Spacing.sm },
-    iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-    topTitle: { ...Typography.heading3, color: colors.textPrimary, flex: 1, textAlign: 'center' },
-    topActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs },
-    scrollContent: { flexGrow: 1 },
-    mobileBodyWrap: { flex: 1 },
-    desktopBodyRow: { flex: 1, flexDirection: 'row', maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center' },
-    menuScrollFlex: { flex: 1 },
-    cachedBanner: { margin: Spacing.md },
-    stickyTabsWrap: { backgroundColor: colors.background, zIndex: 20 },
-    centerEmpty: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  });
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.appBackground },
+  centerEmpty: { flex: 1, justifyContent: 'center', padding: Spacing.lg },
+  desktopOuter: { maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingHorizontal: Spacing.md, paddingTop: Spacing.md },
+  desktopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
+  desktopLeft: { flex: 1, maxWidth: 760, minWidth: 0 },
+  desktopRight: { width: 360 },
+  catSection: { marginTop: Spacing.lg },
+  catTitle: { ...Typography.heading2, color: colors.textPrimary, fontWeight: '800', paddingHorizontal: Spacing.md, marginBottom: Spacing.xs },
+  desktopDishGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  desktopDishCell: { width: '50%' },
+  customRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: Spacing.md, paddingVertical: Spacing.md },
+  customText: { ...Typography.bodySmall, color: colors.primary, fontWeight: '700' },
+  reviewsWrap: { paddingHorizontal: Spacing.md, marginTop: Spacing.sm },
+});

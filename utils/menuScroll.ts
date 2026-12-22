@@ -73,9 +73,11 @@ export function activeCategoryAt(params: ActiveCategoryParams): string {
     threshold = 20,
   } = params;
 
+  const fallback = categories.includes('All') ? 'All' : (categories[0] ?? '');
+
   // Above the menu sections
   if (scrollY < menuContainerY - tabBarHeight) {
-    return 'All';
+    return fallback;
   }
 
   const effectiveY = scrollY + tabBarHeight + threshold;
@@ -83,7 +85,7 @@ export function activeCategoryAt(params: ActiveCategoryParams): string {
   // Filter actual categories (excluding 'All') that have recorded offsets
   const actualCategories = categories.filter((c) => c !== 'All');
 
-  let currentActive = 'All';
+  let currentActive = fallback;
   let highestMatchingY = -1;
 
   for (const cat of actualCategories) {

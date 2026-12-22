@@ -127,6 +127,7 @@ import { runBrandConfigTests } from './brandConfig.test';
 import { runUi04NavigationTests } from './ui04Navigation.test';
 import { runUi06EtaAndContractsTests } from './ui06EtaAndContracts.test';
 import { runUi05HomeTests } from './ui05Home.test';
+import { runUi07RestaurantPageTests } from './ui07RestaurantPage.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1209,6 +1210,11 @@ async function runMasterTestSuite() {
   const ui05Res = await runUi05HomeTests();
   passed += ui05Res.passed;
   failed += ui05Res.failed;
+
+  // UI-07: Restaurant Page Redesign, Most Ordered, Honest Status & Fly Target
+  const ui07Res = await runUi07RestaurantPageTests();
+  passed += ui07Res.passed;
+  failed += ui07Res.failed;
 
   const demoPassed =
     demoInlinePassed +

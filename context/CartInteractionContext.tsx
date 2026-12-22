@@ -1,4 +1,8 @@
 import { log } from '../lib/log';
+import {
+  canAddDishFromRestaurant,
+  type RestaurantAddGuard,
+} from '../components/restaurant-page/restaurantPageHelpers';
 import React, {
   createContext,
   useCallback,
@@ -69,6 +73,7 @@ export type CartInteractionItemInput = CartItemInput & {
   descriptionSw?: string;
   initialSelectedOptionIds?: Record<string, string[]>;
   prefetchedModifierGroups?: MenuModifierGroup[];
+  restaurantGuard?: RestaurantAddGuard;
 };
 
 export interface CartInteractionContextType {
@@ -291,6 +296,12 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
       }
 
       const executionPromise = (async (): Promise<CartInteractionOutcome> => {
+        if (item.restaurantGuard) {
+          const guardCheck = canAddDishFromRestaurant(item.restaurantGuard);
+          if (!guardCheck.allowed) {
+            return 'CANCELLED';
+          }
+        }
         setDishPending(item.dishId, true);
         try {
           const realImageUrl =

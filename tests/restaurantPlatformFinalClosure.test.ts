@@ -168,7 +168,7 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   const menuListSrc = readRel('components/restaurant-page/RestaurantMenuList.tsx');
   assert(
     (customerStorefrontSrc.includes('useRestaurantPage') &&
-      customerStorefrontSrc.includes('RestaurantMenuList')) ||
+      (customerStorefrontSrc.includes('RestaurantMenuList') || customerStorefrontSrc.includes('MenuDishRow'))) ||
       (customerStorefrontSrc.includes('MenuRepository.listItems(id)') &&
         customerStorefrontSrc.includes('MenuRepository.listCategories(id)') &&
         customerStorefrontSrc.includes('MenuRepository.listBranchPrices(branchIdToQuery)') &&
