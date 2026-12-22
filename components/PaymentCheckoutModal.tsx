@@ -10,18 +10,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { PaymentMethodCode, PaymentType, PaymentTransactionEntity } from '../types/entities';
+import { getMobileMoneyMethodConfig, MOBILE_MONEY_METHODS } from '../constants/paymentMethods';
 // Legacy cutover contract compatibility: placeholder="7XXXXXXXX" validates !payerPhone.trim()
 import { PAYMENT_SECURITY_PIN_NOTICE_EN } from '../constants/paymentMethods';
 import { MethodPicker } from './payment/MethodPicker';
 import { PhoneField } from './payment/PhoneField';
-import { PaymentWaiting } from './payment/PaymentWaiting';
-import { PaymentResult } from './payment/PaymentResult';
+import { PayWaitScreen } from './payment/PayWaitScreen';
+import { PayFailView } from './payment/PayFailView';
+import { ProviderDownList } from './payment/ProviderDownList';
+import { OfflinePayCard } from './payment/OfflinePayCard';
 import { PaymentSummaryCard } from './payment/PaymentSummaryCard';
 import { createCheckoutModalStyles } from './payment/checkoutModalStyles';
 import { usePaymentFlow } from './payment/usePaymentFlow';
-import { supabase } from '../lib/supabase';
-import { runtimeConfig } from '../lib/runtimeConfig';
 import { PushNotificationService } from '../services/pushNotifications.service';
+import type { PaymentFlowStep } from './payments/paymentFlow';
 
 export interface PaymentCheckoutModalProps {
   visible: boolean;
@@ -46,6 +48,7 @@ export interface PaymentCheckoutModalProps {
   itemDescription?: string;
   initialMethodCode?: PaymentMethodCode;
   initialPhone?: string;
+  initialStep?: PaymentFlowStep;
 }
 
 export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
@@ -68,6 +71,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
   totalTzs,
   initialMethodCode = 'MPESA',
   initialPhone,
+  initialStep,
 }) => {
   const { colors } = useTheme();
   const styles = createCheckoutModalStyles(colors);
@@ -98,12 +102,19 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     countdownSeconds,
     verifiedPayment,
     classifiedFailure,
+    lastServerStatus,
     stillPendingNotice,
     isCheckingStatus,
+    promptActiveMessage,
+    providerDownCode,
+    setProviderDownCode,
+    isOffline,
+    needsBackOnlineConfirm,
     clearTimers,
     handleTriggerPaymentRequest,
     handleImmediateStatusCheck,
     handleRetrySameAction,
+    handleResendAction,
     handleChangeMethodAction,
   } = usePaymentFlow({
     visible,
@@ -114,26 +125,9 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
     paymentType,
     initialMethodCode,
     initialPhone,
+    initialStep,
     onPaymentVerified,
   });
-
-  const [isStagingTestPaying, setIsStagingTestPaying] = React.useState(false);
-
-  const handleStagingTestPay = async () => {
-    if (process.env.EXPO_PUBLIC_APP_ENV === 'production' || runtimeConfig.isProduction) return;
-    setIsStagingTestPaying(true);
-    try {
-      await supabase.functions.invoke('staging-test-payment', {
-        body: {
-          paymentId: verifiedPayment?.id,
-          orderId,
-        },
-      });
-      await handleImmediateStatusCheck();
-    } finally {
-      setIsStagingTestPaying(false);
-    }
-  };
 
   if (!visible) return null;
 
@@ -205,6 +199,13 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               totalBill={totalBill}
             />
 
+            <OfflinePayCard
+              isOffline={isOffline}
+              needsBackOnlineConfirm={needsBackOnlineConfirm}
+              amountTzs={totalBill || subtotal}
+              onConfirmAfterReconnect={() => void handleTriggerPaymentRequest()}
+            />
+
             {/* STEP 1: METHOD SELECTION */}
             {step === 'METHOD' && (
               <MethodPicker
@@ -225,7 +226,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
                 onChangePhone={setPayerPhone}
                 onSelectMethod={setSelectedMethod}
                 onChangeMethodClick={() => setStep('METHOD')}
-                onSubmit={handleTriggerPaymentRequest}
+                onSubmit={() => void handleTriggerPaymentRequest()}
                 onBack={() => setStep('METHOD')}
                 phoneError={phoneError}
                 totalBill={totalBill}
@@ -233,42 +234,62 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
             )}
 
             {/* STEP 3: AWAITING APPROVAL / VERIFYING */}
-            {(step === 'AWAITING_APPROVAL' || step === 'VERIFYING') && (
-              <PaymentWaiting
-                colors={colors}
+            {(step === 'REQUESTING' || step === 'AWAITING_APPROVAL' || step === 'VERIFYING') && (
+              <PayWaitScreen
+                amountTzs={totalBill || subtotal}
+                restaurantName={restaurantName}
                 method={selectedMethod}
                 payerPhone={payerPhone}
-                totalBill={totalBill}
-                countdownSeconds={countdownSeconds}
-                isTimedOut={countdownSeconds <= 0}
-                isCheckingStatus={isCheckingStatus}
-                onCheckStatus={handleImmediateStatusCheck}
-                onRetrySame={handleRetrySameAction}
-                onChangeMethod={handleChangeMethodAction}
-                onStagingTestPay={
-                  process.env.EXPO_PUBLIC_APP_ENV !== 'production' && !runtimeConfig.isProduction
-                    ? handleStagingTestPay
-                    : undefined
-                }
-                isStagingTestPaying={isStagingTestPaying}
-                stillPendingNotice={stillPendingNotice}
+                remainingSeconds={countdownSeconds}
+                promptActiveMessage={promptActiveMessage}
+                onResendPrompt={() => void handleResendAction()}
+                onPayAnotherWay={() => void handleChangeMethodAction()}
               />
             )}
 
             {/* STEP 4: SUCCESS / FAILED / EXPIRED */}
-            {(step === 'SUCCESS' || step === 'FAILED' || step === 'EXPIRED') && (
-              <PaymentResult
-                colors={colors}
-                status={step === 'SUCCESS' ? 'SUCCESS' : 'FAILED'}
-                verifiedPayment={verifiedPayment}
-                selectedMethod={selectedMethod}
-                classifiedFailure={classifiedFailure}
-                onContinue={handleSuccessContinue}
-                onRetrySame={handleRetrySameAction}
-                onChangeMethod={handleChangeMethodAction}
-                onClose={handleModalClose}
+            {step === 'SUCCESS' && (
+              <PayWaitScreen
+                amountTzs={totalBill || subtotal}
+                restaurantName={restaurantName}
+                method={selectedMethod}
+                payerPhone={payerPhone}
+                remainingSeconds={0}
+                isPaidSuccess
+                onResendPrompt={() => {}}
+                onPayAnotherWay={handleSuccessContinue}
               />
             )}
+
+            {(step === 'FAILED' || step === 'EXPIRED') && providerDownCode ? (
+              <ProviderDownList
+                downMethodCode={providerDownCode}
+                downMethodName={selectedMethod.displayName}
+                selectedMethod={selectedMethod.id}
+                onSelectMethod={(code) => {
+                  const cfg = getMobileMoneyMethodConfig(code) || MOBILE_MONEY_METHODS[0];
+                  setSelectedMethod(cfg);
+                }}
+                restaurantName={restaurantName}
+                onConfirmMethod={() => {
+                  setProviderDownCode(null);
+                  void handleRetrySameAction();
+                }}
+              />
+            ) : null}
+
+            {(step === 'FAILED' || step === 'EXPIRED') && !providerDownCode ? (
+              <PayFailView
+                method={selectedMethod}
+                classifiedFailure={classifiedFailure}
+                serverStatus={lastServerStatus}
+                stillPendingAfterCountdown={stillPendingNotice || (countdownSeconds <= 0 && lastServerStatus === 'PENDING')}
+                isCheckingStatus={isCheckingStatus}
+                onCheckAgain={() => void handleImmediateStatusCheck()}
+                onTryAgain={() => void handleRetrySameAction()}
+                onPayAnotherWay={() => void handleChangeMethodAction()}
+              />
+            ) : null}
           </ScrollView>
         </View>
       </View>

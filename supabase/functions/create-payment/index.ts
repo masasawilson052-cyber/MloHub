@@ -4,6 +4,7 @@ import { corsHeadersFor } from '../_shared/cors.ts';
 import { PaymentGatewayFactory } from '../_shared/payments/PaymentGatewayFactory.ts';
 import { isPaymentMethodEnabled } from '../_shared/payments/enabledMethods.ts';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
+import { resolveSupersedePendingPayment } from './supersede.ts';
 import type {
   PaymentMethodCode,
   PaymentType,
@@ -238,6 +239,7 @@ Deno.serve(withObserve('create-payment', async (req: Request) => {
       String((body as any).payment_type || '').toUpperCase() === 'COMMISSION_SETTLEMENT';
     const commissionRestaurantId = String((body as any).restaurant_id || '').trim();
     const commissionAmountTzs = Math.round(Number((body as any).amount_tzs || 0));
+    const supersedePending = Boolean((body as any).supersede_pending);
 
     const targetCount = [
       Boolean(orderId),
@@ -578,7 +580,49 @@ Deno.serve(withObserve('create-payment', async (req: Request) => {
         const TEN_MINUTES_MS = 10 * 60 * 1000;
         const THIRTY_MINUTES_MS = 30 * 60 * 1000;
 
-        if (paymentAgeMs > TEN_MINUTES_MS) {
+        // Handle supersede_pending (from "Send again", "Try again", or "Pay another way")
+        if (supersedePending) {
+          const supRes = await resolveSupersedePendingPayment({
+            activeOrderPayment,
+            requestedMethodCode: methodCode,
+            queryGatewayStatus: async (providerName, providerReference, merchantReference) => {
+              const gateway = PaymentGatewayFactory.getGateway(providerName as any);
+              return await gateway.queryStatus(providerReference, merchantReference);
+            },
+            confirmPaidPayment: async (payment, providerName, gatewayReference, rawResponse) => {
+              const { data: rpcData, error: rpcErr } = await adminClient.rpc('confirm_payment_webhook_rpc', {
+                p_merchant_reference: payment.merchant_reference,
+                p_gateway_reference: gatewayReference,
+                p_provider: providerName,
+                p_collected_amount: payment.amount_tzs,
+                p_event_id: `supersede_recovery_${payment.id}`,
+                p_raw_payload: {
+                  source: 'create-payment-supersede-recovery',
+                  providerStatus: rawResponse,
+                },
+              });
+              if (rpcErr || rpcData?.success === false) {
+                return { ok: false, error: rpcErr?.message || rpcData?.error || 'CONFIRMATION_FAILED' };
+              }
+              return { ok: true };
+            },
+            expirePendingPayment: async (paymentIdToExpire, reason) => {
+              await adminClient
+                .from('payments')
+                .update({
+                  status: 'EXPIRED',
+                  failure_reason: reason,
+                  updated_at: new Date().toISOString(),
+                })
+                .eq('id', paymentIdToExpire)
+                .eq('status', 'PENDING');
+            },
+          });
+
+          if (supRes.action === 'RESPOND' && supRes.statusCode && supRes.body) {
+            return response(supRes.statusCode, supRes.body);
+          }
+        } else if (paymentAgeMs > TEN_MINUTES_MS) {
           console.log(`[create-payment] Found stuck pending payment ${activeOrderPayment.id} (age: ${Math.round(paymentAgeMs / 1000)}s). Querying gateway status...`);
           const providerName = String(activeOrderPayment.provider || 'selcom').toLowerCase();
           let providerStatus: any;
