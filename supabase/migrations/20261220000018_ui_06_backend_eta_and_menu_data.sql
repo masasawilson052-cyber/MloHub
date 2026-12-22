@@ -2059,13 +2059,6 @@ BEGIN
         JOIN public.restaurants r ON r.id = rb.restaurant_id
         WHERE r.is_active = TRUE
           AND rb.is_active = TRUE
-          AND (
-              p_lat IS NULL OR p_lng IS NULL OR rb.latitude IS NULL OR rb.longitude IS NULL
-              OR (
-                  rb.latitude BETWEEN (p_lat - v_lat_delta) AND (p_lat + v_lat_delta)
-                  AND rb.longitude BETWEEN (p_lng - v_lng_delta) AND (p_lng + v_lng_delta)
-              )
-          )
     ),
     prep_stats AS MATERIALIZED (
         SELECT

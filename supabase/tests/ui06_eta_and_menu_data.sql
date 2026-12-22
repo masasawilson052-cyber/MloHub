@@ -66,11 +66,11 @@ BEGIN
             full_name = EXCLUDED.full_name, email = EXCLUDED.email, phone = EXCLUDED.phone,
             is_phone_verified = TRUE, role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'ACTIVE';
 
-        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin)
+        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin, settlement_engine)
         VALUES
-            (v_rest1, 'UI06 Pilau House',  'ui06-pilau', 'Swahili', 'Sinza', v_owner1, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE),
-            (v_rest2, 'UI06 Other Place',  'ui06-other', 'Grill',   'Posta', v_owner2, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE)
-        ON CONFLICT (id) DO UPDATE SET is_published = TRUE, is_active = TRUE, cash_approved_by_admin = TRUE;
+            (v_rest1, 'UI06 Pilau House',  'ui06-pilau', 'Swahili', 'Sinza', v_owner1, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE, 'V2'),
+            (v_rest2, 'UI06 Other Place',  'ui06-other', 'Grill',   'Posta', v_owner2, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE, 'V2')
+        ON CONFLICT (id) DO UPDATE SET is_published = TRUE, is_active = TRUE, cash_approved_by_admin = TRUE, settlement_engine = 'V2';
 
         INSERT INTO public.restaurant_members (restaurant_id, user_id, role, status, is_active)
         VALUES
@@ -278,8 +278,17 @@ BEGIN
         UPDATE public.menu_items SET price_tzs = 13500 WHERE id = v_item_a;
         UPDATE public.menu_items SET is_archived = TRUE WHERE id = v_item_c;
         v_home := public.get_home_feed(v_lat, v_lng, 'DELIVERY', now());
-        IF (v_home->'order_again'->0->'items'->0->>'price_tzs')::INTEGER <> 13500 THEN
-            RAISE EXCEPTION 'Expected updated price 13500, got %', v_home->'order_again'->0->'items'->0;
+        IF NOT EXISTS (
+            SELECT 1 FROM jsonb_array_elements(v_home->'order_again'->0->'items') x
+            WHERE x->>'menu_item_id' = v_item_a AND (x->>'price_tzs')::INTEGER = 13500
+        ) THEN
+            RAISE EXCEPTION 'Expected updated price 13500 for item_a, got %', v_home->'order_again'->0->'items';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM jsonb_array_elements(v_home->'order_again'->0->'items') x
+            WHERE x->>'menu_item_id' = v_item_c
+        ) THEN
+            RAISE EXCEPTION 'Archived item_c should be excluded from order_again';
         END IF;
         UPDATE public.menu_items SET price_tzs = 12000, is_archived = FALSE WHERE id IN (v_item_a, v_item_c);
         INSERT INTO _ui06_results VALUES (4, 'Order again returns current dish price and excludes archived items', TRUE, NULL);
