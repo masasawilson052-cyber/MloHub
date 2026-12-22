@@ -53,9 +53,9 @@ BEGIN
     FOR v_day IN 0..6 LOOP
         INSERT INTO public.branch_operating_hours (branch_id, day_of_week, service_type, opens_at, closes_at, is_closed)
         VALUES
-            (v_branch1, v_day, 'DELIVERY', '00:00', '23:59', FALSE),
-            (v_branch2, v_day, 'DELIVERY', '00:00', '23:59', FALSE),
-            (v_branchh, v_day, 'DELIVERY', '00:00', '23:59', FALSE)
+            (v_branch1, v_day, 'RESTAURANT_DELIVERY', '00:00', '23:59', FALSE),
+            (v_branch2, v_day, 'RESTAURANT_DELIVERY', '00:00', '23:59', FALSE),
+            (v_branchh, v_day, 'RESTAURANT_DELIVERY', '00:00', '23:59', FALSE)
         ON CONFLICT DO NOTHING;
     END LOOP;
 
