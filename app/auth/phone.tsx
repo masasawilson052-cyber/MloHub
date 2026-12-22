@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { authStorage } from '../../lib/authStorage';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -23,16 +24,22 @@ export default function PhoneSignInScreen() {
   const { restaurantName, totalItems, estimatedTotalBillTzs, subtotalTzs } = useCart();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const navigateAfterAuth = () => {
+  const navigateAfterAuth = async () => {
     const rt = params.returnTo;
     if (rt && typeof rt === 'string' && rt.startsWith('/') && !rt.startsWith('//') && !rt.includes('://')) {
       router.replace(rt as any);
       return;
     }
+    const pendingOrder = await authStorage.getItem('PENDING_ORDER_TRACKING');
+    if (pendingOrder) {
+      await authStorage.removeItem('PENDING_ORDER_TRACKING');
+      router.replace(`/o/${encodeURIComponent(pendingOrder)}` as any);
+      return;
+    }
     router.replace('/(tabs)');
   };
 
-  const flow = usePhoneSignIn({ onComplete: navigateAfterAuth });
+  const flow = usePhoneSignIn({ onComplete: () => { void navigateAfterAuth(); } });
   const stepNum = flow.step === 1 ? 1 : flow.step === 2 ? 2 : 3;
 
   return (

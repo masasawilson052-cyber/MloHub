@@ -566,7 +566,14 @@ export interface Order {
   customerPhone?: string;
   restaurantId: string;
   restaurantName?: string;
+  restaurantShortName?: string;
+  restaurantLogoUrl?: string;
+  restaurantCuisine?: string;
+  restaurantAddress?: string;
   branchId?: string;
+  branchLatitude?: number;
+  branchLongitude?: number;
+  branchBasePrepMinutes?: number;
   deliveryZoneId?: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
@@ -590,6 +597,8 @@ export interface Order {
   promisedAt?: string;
   delayedAt?: string;
   delayMinutes?: number;
+  lateNotifiedCount?: number;
+  delayReason?: string;
   preparingAt?: string;
   acceptedAt?: string;
   confirmedAt?: string;
