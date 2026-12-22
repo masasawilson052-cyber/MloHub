@@ -580,6 +580,10 @@ export interface Order {
   fulfillmentType: 'Delivery' | 'Dine-In' | 'Takeaway';
   deliveryAddress?: string;
   specialInstructions?: string;
+  dropoffPreference?: 'HAND_TO_ME' | 'MEET_AT_GATE' | 'LEAVE_AT_DOOR' | null;
+  wantsUtensils?: boolean;
+  etaWindowFrom?: string;
+  etaWindowTo?: string;
   estimatedPrepMinutes?: number;
   estimatedReadyAt?: string;
   acceptByAt?: string;

@@ -125,6 +125,7 @@ import { runP101VerifyProductionTests } from './p101VerifyProduction.test';
 import { runUi02CoreComponentsTests } from './ui02CoreComponents.test';
 import { runBrandConfigTests } from './brandConfig.test';
 import { runUi04NavigationTests } from './ui04Navigation.test';
+import { runUi06EtaAndContractsTests } from './ui06EtaAndContracts.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1197,6 +1198,11 @@ async function runMasterTestSuite() {
   const ui04Res = await runUi04NavigationTests();
   passed += ui04Res.passed;
   failed += ui04Res.failed;
+
+  // UI-06: One Honest Delivery Time, Arrival Window & Contracts
+  const ui06Res = await runUi06EtaAndContractsTests();
+  passed += ui06Res.passed;
+  failed += ui06Res.failed;
 
   const demoPassed =
     demoInlinePassed +

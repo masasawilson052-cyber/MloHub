@@ -5,6 +5,7 @@ import {
   RestaurantPageData,
   RestaurantPageDayHours,
   RestaurantPageDish,
+  RestaurantPageMostOrderedDish,
   RestaurantPageReview,
 } from '../types/restaurantPage';
 
@@ -127,7 +128,18 @@ export function mapRestaurantPageResponse(data: any): RestaurantPageData {
       etaMin: Number(sf.eta_min ?? 15),
       etaMax: Number(sf.eta_max ?? 25),
       distanceM: sf.distance_m != null ? Number(sf.distance_m) : null,
+      busyExtraMinutes: Number(sf.busy_extra_minutes ?? 0),
+      handoffMinutes: Number(sf.handoff_minutes ?? (sf.service === 'PICKUP' ? 0 : 5)),
+      deliveryRadiusM: sf.delivery_radius_m != null ? Number(sf.delivery_radius_m) : null,
+      pickupEtaMin: Number(sf.pickup_eta_min ?? sf.eta_min ?? 15),
+      pickupEtaMax: Number(sf.pickup_eta_max ?? sf.eta_max ?? 25),
     },
+    mostOrdered: Array.isArray(data?.most_ordered)
+      ? data.most_ordered.map((raw: any, idx: number): RestaurantPageMostOrderedDish => ({
+          ...mapDish(raw),
+          rank: Number(raw.rank ?? idx + 1),
+        }))
+      : [],
     categories: Array.isArray(data?.categories) ? data.categories.map(mapCategory) : [],
     reviews: {
       average: rev.average != null ? Number(rev.average) : null,
@@ -165,5 +177,18 @@ export class RestaurantPageRepository {
     }
 
     return mapRestaurantPageResponse(data);
+  }
+
+  public static async getCartSuggestions(
+    branchId: string,
+    itemIds: string[]
+  ): Promise<RestaurantPageDish[]> {
+    if (!isSupabaseConfigured() || !branchId) return [];
+    const { data, error } = await supabase.rpc('get_cart_suggestions', {
+      p_branch_id: branchId,
+      p_item_ids: itemIds,
+    });
+    if (error || !Array.isArray(data)) return [];
+    return data.map(mapDish);
   }
 }

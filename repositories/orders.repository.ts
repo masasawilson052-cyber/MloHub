@@ -65,6 +65,10 @@ export class OrderRepository {
       fulfillmentType: row.dining_option || 'Delivery',
       deliveryAddress: row.delivery_address,
       specialInstructions: row.special_instructions,
+      dropoffPreference: row.dropoff_preference ?? null,
+      wantsUtensils: Boolean(row.wants_utensils),
+      etaWindowFrom: row.eta_window_from || undefined,
+      etaWindowTo: row.eta_window_to || undefined,
       deliveryQuoteId: row.delivery_quote_id || undefined,
       deliveryDistanceMeters: row.delivery_distance_meters || undefined,
       deliveryDurationSeconds: row.delivery_duration_seconds || undefined,
@@ -154,6 +158,9 @@ export class OrderRepository {
         p_idempotency_key: (order as any).idempotencyKey || null,
         p_promotion_code: (order as any).promotionCode?.trim() || null,
         p_expected_total_tzs: (order as any).expectedTotalTzs ?? null,
+        p_dropoff_preference:
+          order.fulfillmentType === 'Delivery' ? ((order as any).dropoffPreference || null) : null,
+        p_wants_utensils: Boolean((order as any).wantsUtensils),
       };
 
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_order_secure', rpcPayload);
@@ -206,6 +213,11 @@ export class OrderRepository {
       discountTzs: Number(data.discount_tzs ?? 0),
       vatTzs: Number(data.vat_tzs ?? 0),
       totalTzs: Number(data.total_tzs ?? 0),
+      etaMin: data.eta_min != null ? Number(data.eta_min) : undefined,
+      etaMax: data.eta_max != null ? Number(data.eta_max) : undefined,
+      arriveFrom: data.arrive_from ?? null,
+      arriveTo: data.arrive_to ?? null,
+      etaSource: data.eta_source === 'ROUTE' ? 'ROUTE' : 'DISTANCE',
       promotionId: data.promotion_id ? String(data.promotion_id) : null,
       promotionCode: data.promotion_code ? String(data.promotion_code) : null,
       promotionKind: data.promotion_kind ? String(data.promotion_kind) : null,

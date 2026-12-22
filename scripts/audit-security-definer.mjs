@@ -78,6 +78,7 @@ const INTERNAL_OR_TRIGGER_ALLOWLIST = [
   /^expand_food_search_terms$/,
   /^get_popular_search_terms$/,
   /^get_restaurant_page$/,
+  /^get_cart_suggestions$/,
   /^maybe_auto_accept_order$/,
   /^restore_expired_sold_out_items$/,
   /^apply_receivable_payments_to_invoices$/,

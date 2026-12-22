@@ -111,6 +111,12 @@ export function buildFeedFiltersJson(filters?: DiscoveryFeedFilters): Record<str
   if (filters.maxDistanceM != null && filters.maxDistanceM > 0) {
     payload.max_distance_m = filters.maxDistanceM;
   }
+  if (filters.maxEtaMin != null && filters.maxEtaMin > 0) {
+    payload.max_eta_min = filters.maxEtaMin;
+  }
+  if (filters.minRating != null && filters.minRating > 0) {
+    payload.min_rating = filters.minRating;
+  }
   if (filters.openNow) payload.open_now = true;
   if (filters.verifiedKitchen) payload.verified_kitchen = true;
   if (filters.hasOffer) payload.has_offer = true;
@@ -200,6 +206,11 @@ export class DiscoveryFeedRepository {
             menuItemId: String(it.menu_item_id),
             itemName: String(it.item_name || ''),
             quantity: Number(it.quantity ?? 1),
+            priceTzs: it.price_tzs != null ? Number(it.price_tzs) : null,
+            photoCardUrl: it.photo_card_url ?? null,
+            isAvailable: it.is_available != null ? Boolean(it.is_available) : true,
+            isSoldOutToday: Boolean(it.is_sold_out_today),
+            hasModifiers: Boolean(it.has_modifiers),
           }))
         : [],
     });

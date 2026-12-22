@@ -7,6 +7,11 @@ export interface ServerOrderPricingPreview {
   discountTzs: number;
   vatTzs: number;
   totalTzs: number;
+  etaMin?: number;
+  etaMax?: number;
+  arriveFrom?: string | null;
+  arriveTo?: string | null;
+  etaSource?: 'ROUTE' | 'DISTANCE';
   promotionId: string | null;
   promotionCode: string | null;
   promotionKind: string | null;
