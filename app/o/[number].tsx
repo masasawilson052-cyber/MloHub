@@ -35,7 +35,9 @@ import { TimelineContent, TimelineSheet } from '../../components/tracking/Timeli
 import { OnTheWayView } from '../../components/tracking/OnTheWayView';
 import { DeliveredView } from '../../components/tracking/DeliveredView';
 import { CancelledView } from '../../components/tracking/CancelledView';
-import { TrackingDetailsPlaceholder } from '../../components/tracking/TrackingDetailsPlaceholder';
+import { OrderDetailsView } from '../../components/orders/details/OrderDetailsView';
+import { ReorderSheet } from '../../components/orders/list/ReorderSheet';
+import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
 import { useOrderTracking } from '../../components/tracking/useOrderTracking';
 import { resolveTrackingState } from '../../components/tracking/trackingState';
 
@@ -55,6 +57,8 @@ export default function OrderTrackingScreen() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpIssueType, setHelpIssueType] = useState<OrderIssueType | undefined>(undefined);
+  const [reorderOpen, setReorderOpen] = useState(false);
+  const [rateOpen, setRateOpen] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -144,7 +148,13 @@ export default function OrderTrackingScreen() {
               <Text style={styles.backToLiveText}>{t('commonGoBack')}</Text>
             </TouchableOpacity>
           ) : null}
-          <TrackingDetailsPlaceholder order={order} />
+          <OrderDetailsView
+            order={order}
+            refundTimeline={refundTimeline}
+            onReportProblem={() => openHelp()}
+            onReorderThis={() => setReorderOpen(true)}
+            onRateIt={() => setRateOpen(true)}
+          />
         </ScrollView>
       ) : showDesktopSplit ? (
         <View style={styles.desktopRow}>
@@ -270,6 +280,22 @@ export default function OrderTrackingScreen() {
         }}
         userId={user.id}
         initialIssueType={helpIssueType}
+      />
+
+      <ReorderSheet
+        visible={reorderOpen}
+        order={order}
+        onClose={() => setReorderOpen(false)}
+      />
+
+      <OrderRatingSheet
+        visible={rateOpen}
+        order={order}
+        onDismissNotNow={() => setRateOpen(false)}
+        onSubmitted={() => {
+          setRateOpen(false);
+          void refresh();
+        }}
       />
     </SafeAreaView>
   );

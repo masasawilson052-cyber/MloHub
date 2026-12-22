@@ -2,12 +2,14 @@ import { DISCOVERY_SW } from './discovery.sw';
 import { PHONE_AUTH_SW } from './phoneAuth.sw';
 import { ORDERS_P16_SW } from './ordersP16.sw';
 import { TRACKING_SW } from './tracking.sw';
+import { ORDERS_UI13_SW } from './ordersUi13.sw';
 
 export const BASE_CUSTOMER_SW: Record<string, string> = {
   ...DISCOVERY_SW,
   ...PHONE_AUTH_SW,
   ...ORDERS_P16_SW,
   ...TRACKING_SW,
+  ...ORDERS_UI13_SW,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',

@@ -2,12 +2,14 @@ import { DISCOVERY_EN } from './discovery.en';
 import { PHONE_AUTH_EN } from './phoneAuth.en';
 import { ORDERS_P16_EN } from './ordersP16.en';
 import { TRACKING_EN } from './tracking.en';
+import { ORDERS_UI13_EN } from './ordersUi13.en';
 
 export const BASE_CUSTOMER_EN: Record<string, string> = {
   ...DISCOVERY_EN,
   ...PHONE_AUTH_EN,
   ...ORDERS_P16_EN,
   ...TRACKING_EN,
+  ...ORDERS_UI13_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',

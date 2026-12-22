@@ -38,6 +38,7 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     index: path.resolve(__dirname, '../app/(tabs)/index.tsx'),
     explore: path.resolve(__dirname, '../app/(tabs)/explore.tsx'),
     bookings: path.resolve(__dirname, '../app/(tabs)/bookings.tsx'),
+    useOrdersList: path.resolve(__dirname, '../components/orders/list/useOrdersList.ts'),
     orders: path.resolve(__dirname, '../app/(tabs)/orders.tsx'),
     custom: path.resolve(__dirname, '../app/(tabs)/custom.tsx'),
     profile: path.resolve(__dirname, '../app/(tabs)/profile.tsx'),
@@ -107,12 +108,13 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion C2: bookings.tsx does not use RESTAURANTS.slice'
   );
   assert(
-    sources.bookings.includes('filteredReservations'),
-    'Criterion C3: bookings.tsx filters real reservations with status segmentation'
+    sources.bookings.includes('/(tabs)/orders') &&
+    sources.useOrdersList.includes('upcomingBookings'),
+    'Criterion C3: bookings.tsx redirects to orders and useOrdersList filters upcoming bookings'
   );
   assert(
-    sources.bookings.includes('cancelReservation'),
-    'Criterion C4: bookings.tsx calls cancelReservation from DbContext'
+    sources.useOrdersList.includes('cancelReservation'),
+    'Criterion C4: useOrdersList calls cancelReservation from DbContext'
   );
 
   // ==========================================================================
@@ -337,21 +339,21 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
   );
 
   assert(
-    sources.orders.includes('OrderRepository') &&
-    sources.bookings.includes('useMloHubDB()'),
-    'Criterion L5: Dedicated orders.tsx consumes OrderRepository and bookings.tsx consumes useMloHubDB()'
+    sources.useOrdersList.includes('useActiveOrders') &&
+    sources.useOrdersList.includes('useMloHubDB'),
+    'Criterion L5: Dedicated useOrdersList consumes useActiveOrders and useMloHubDB()'
   );
 
   assert(
-    sources.orders.includes('SegmentedControl') &&
-    sources.bookings.includes('filteredReservations'),
-    'Criterion L6: orders.tsx segments active/past orders and bookings.tsx segments reservation statuses'
+    sources.orders.includes('HistorySection') &&
+    sources.orders.includes('InProgressCard'),
+    'Criterion L6: orders.tsx renders unified InProgressCard and HistorySection list'
   );
 
   assert(
-    sources.orders.includes('/o/') &&
-    sources.orders.includes('OrderCard'),
-    'Criterion L7: orders.tsx embeds OrderCard and navigates to /o/[number] order tracking'
+    sources.useOrdersList.includes('/o/') &&
+    sources.orders.includes('HistorySection'),
+    'Criterion L7: orders.tsx navigates to /o/[number] order tracking from history and active cards'
   );
 
   assert(

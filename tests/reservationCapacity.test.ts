@@ -114,9 +114,9 @@ export async function runReservationCapacityTestSuite(): Promise<{ passed: numbe
   assert(managerSrc.includes('onUpdateStatus(res.id, \'SEATED\')'), 'ReservationManager wires seating');
   assert(managerSrc.includes('onUpdateStatus(res.id, \'NO_SHOW\')'), 'ReservationManager wires no-show');
 
-  const bookingsSrc = fs.readFileSync(files.bookingsTab, 'utf8');
-  assert(bookingsSrc.includes('awaiting_deposit'), 'Bookings tab recognizes awaiting_deposit');
-  assert(bookingsSrc.includes('pending_restaurant_approval'), 'Bookings tab recognizes pending_restaurant_approval');
+  const bookingsSrc = fs.readFileSync(path.join(path.dirname(files.bookingsTab), '../../components/orders/list/useOrdersList.ts'), 'utf8');
+  assert(bookingsSrc.includes('awaiting_deposit'), 'Bookings logic recognizes awaiting_deposit');
+  assert(bookingsSrc.includes('pending_restaurant_approval'), 'Bookings logic recognizes pending_restaurant_approval');
 
   console.log('\n================================================================');
   console.log(`  PACK 4B UNIT & INTEGRATION: ${passed} PASSED | ${failed} FAILED`);

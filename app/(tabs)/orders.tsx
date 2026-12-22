@@ -1,364 +1,310 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, RefreshControl, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useMemo } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ShoppingBag } from 'lucide-react-native';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
-import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useTheme } from '../../context/ThemeContext';
-import { useToast } from '../../context/ToastContext';
-import { Order } from '../../types/domain';
-import { OrderRepository } from '../../repositories/orders.repository';
-import { executeOrderAgain } from '../../services/cart/reorderOrder';
-import { markRatingOrderHandled } from '../../services/reviews/ratingTags';
-import { useActiveOrders } from '../../hooks/useActiveOrders';
-import { subscribeActiveOrderRefresh } from '../../utils/activeOrderScreen';
-
-import { OrderCard } from '../../components/orders/OrderCard';
-import { OrdersHubHeader } from '../../components/orders/OrdersHubHeader';
+import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
+import { ThemeColors } from '../../theme/palettes';
+import { Button } from '../../components/ui/Button';
+import { useTabBarInset } from '../../components/navigation/useTabBarInset';
+import { OfflineOrdersBanner } from '../../components/orders/OfflineOrdersBanner';
 import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
 import { PaymentRetryModal } from '../../components/checkout/PaymentRetryModal';
-import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
-import { OrderHelpModal } from '../../components/orders/help/OrderHelpModal';
-import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { ScreenState } from '../../components/ui/ScreenState';
-import { Button } from '../../components/ui/Button';
-import { BookingsEntryRow } from '../../components/orders/BookingsEntryRow';
-import { useTabBarInset } from '../../components/navigation/useTabBarInset';
-import { Spacing } from '../../theme/spacing';
-import { createOrdersStyles } from '../../components/orders/ordersScreenStyles';
-import { translate } from '../../i18n/translate';
-import { formatNumber } from '../../utils/format';
-import { useNetworkStatus } from '../../hooks/useNetworkStatus';
-import { checkAndRequestCompletedOrderReview } from '../../lib/storeReviewPrompt';
-import { authStorage } from '../../lib/authStorage';
-import { OfflineOrdersBanner } from '../../components/orders/OfflineOrdersBanner';
+import { InProgressCard } from '../../components/orders/list/InProgressCard';
+import { YourUsualRow } from '../../components/orders/list/YourUsualRow';
+import { UpcomingTableCard } from '../../components/orders/list/UpcomingTableCard';
+import { HistorySection } from '../../components/orders/list/HistorySection';
+import { ReorderSheet } from '../../components/orders/list/ReorderSheet';
+import { BookingSheet } from '../../components/orders/bookings/BookingSheet';
+import { CancelBookingSheet } from '../../components/orders/bookings/CancelBookingSheet';
+import { useOrdersList } from '../../components/orders/list/useOrdersList';
 
 export default function OrdersScreen() {
-  const { colors } = useTheme();
-  const styles = createOrdersStyles(colors);
   const router = useRouter();
-  const params = useLocalSearchParams<{ orderId?: string }>();
-  const { t, language } = useLanguage();
-  const { isAuthenticated, user } = useAuth();
-  const { isOnline } = useNetworkStatus();
-  const { setIsCartOpen } = useCart();
-  const { requestAddToCart } = useCartInteraction();
-  const { showToast } = useToast();
-  const isSw = language === 'sw';
+  const params = useLocalSearchParams<{ bookingId?: string }>();
+  const { colors } = useTheme();
+  const { t } = useLanguage();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const tabInset = useTabBarInset();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const {
-    allOrders,
-    activeOrders,
-    pastOrders,
-    hasMorePastOrders,
-    isLoading,
-    isRefreshing,
-    isLoadingMorePast,
-    error,
-    lastUpdated,
-    refreshOrders,
-    loadMorePastOrders,
-  } = useActiveOrders();
+  const list = useOrdersList(params.bookingId);
 
-  useEffect(() => {
-    checkAndRequestCompletedOrderReview({ isAuthenticated, activeOrders, pastOrders, storage: authStorage });
-  }, [isAuthenticated, pastOrders, activeOrders]);
-
-  const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
-  useEffect(() => subscribeActiveOrderRefresh(() => { void refreshOrders(); }), [refreshOrders]);
-  const [isActionLoading, setIsActionLoading] = useState(false);
-
-  // Help & Cancel states
-  const [orderToCancelId, setOrderToCancelId] = useState<string | null>(null);
-  const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
-  const [helpOrder, setHelpOrder] = useState<Order | null>(null);
-
-  // Rating & Payment states
-  const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
-  const [retryPaymentOrder, setRetryPaymentOrder] = useState<Order | null>(null);
-
-  useEffect(() => {
-    if (params.orderId && allOrders.length > 0) {
-      const match = allOrders.find((o) => o.id === params.orderId);
-      if (match) router.push(`/o/${encodeURIComponent(match.orderNumber)}` as any);
-    }
-  }, [params.orderId, allOrders, router]);
-
-  const handleConfirmCancel = async () => {
-    if (!orderToCancelId) return;
-    setIsActionLoading(true);
-    try {
-      const orderObj = allOrders.find((o) => o.id === orderToCancelId);
-      const res = await OrderRepository.cancelCustomerOrder(orderToCancelId, 'Cancelled by customer');
-      setOrderToCancelId(null);
-      await refreshOrders();
-      if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
-        const amount = orderObj?.totalTzs || 0;
-        setCancelSuccessMsg(
-          translate("customer.orders.refundRequestedWeLl", isSw ? 'sw' : 'en', { v0: formatNumber(amount) })
-        );
-      } else {
-        showToast(translate("customer.orders.orderCancelled", isSw ? 'sw' : 'en'), 'info');
-      }
-    } catch (err: any) {
-      showToast(err?.message || (translate("customer.orders.couldNotCancelOrder", isSw ? 'sw' : 'en')), 'error');
-    } finally {
-      setIsActionLoading(false);
-    }
-  };
-
-  const handleReorder = async (order: Order) => {
-    if (!order.items || order.items.length === 0 || isActionLoading) return;
-    setIsActionLoading(true);
-    try {
-      const result = await executeOrderAgain({
-        order,
-        addToCart: requestAddToCart,
-      });
-
-      if (result.status === 'LOOKUP_FAILED') {
-        showToast({
-          type: 'error',
-          message: translate("customer.orders.couldNotVerifyToday", isSw ? 'sw' : 'en'),
-          actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
-          onAction: () => handleReorder(order),
-          duration: 6000,
-        });
-        return;
-      }
-
-      if (result.status === 'ALL_UNAVAILABLE') {
-        showToast({
-          type: 'warning',
-          message: translate("customer.orders.allDishesFromThis", isSw ? 'sw' : 'en'),
-          duration: 5000,
-        });
-        return;
-      }
-
-      setIsCartOpen(true);
-      if (result.unavailableItemNames.length > 0) {
-        const skippedList = result.unavailableItemNames.join(', ');
-        showToast({
-          type: 'warning',
-          message: translate("customer.orders.availableDishesAddedAt", isSw ? 'sw' : 'en', { v0: skippedList }),
-          duration: 6000,
-        });
-      } else {
-        showToast(
-          translate("customer.orders.addedToCartAt", isSw ? 'sw' : 'en'),
-          'success'
-        );
-      }
-    } catch (err: any) {
-      showToast({
-        type: 'error',
-        message: err?.message || (translate("customer.orders.couldNotReorder", isSw ? 'sw' : 'en')),
-        actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
-        onAction: () => handleReorder(order),
-      });
-    } finally {
-      setIsActionLoading(false);
-    }
-  };
-
-  const handleLoadMore = async () => {
-    try {
-      await loadMorePastOrders();
-    } catch {
-      showToast({
-        type: 'error',
-        message: translate("customer.orders.couldNotLoadMore", isSw ? 'sw' : 'en'),
-        actionText: translate("customer.orders.retry", isSw ? 'sw' : 'en'),
-        onAction: handleLoadMore,
-      });
-    }
-  };
-
-  if (!isAuthenticated) {
+  if (!list.isAuthenticated) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <View style={styles.unauthContainer}>
-          <Ionicons name="lock-closed-outline" size={48} color={colors.primary} />
-          <Text style={styles.unauthTitle}>
-            {translate("customer.orders.signInRequired", isSw ? 'sw' : 'en')}
-          </Text>
-          <Text style={styles.unauthSub}>
-            {translate("customer.orders.signInToView", isSw ? 'sw' : 'en')}
-          </Text>
+        <View style={styles.centerBox}>
+          <View style={styles.emptyTile}>
+            <ShoppingBag size={32} color={colors.primary} />
+          </View>
+          <Text style={styles.emptyTitle}>{t('ordersGuestTitle')}</Text>
           <Button
-            title={translate("customer.orders.signIn", isSw ? 'sw' : 'en')}
-            onPress={() => router.push('/auth/login?type=customer')}
-            variant="primary"
-            size="lg"
-            fullWidth={true}
-            style={{ marginTop: Spacing.md }}
+            title={t('ordersGuestCta')}
+            onPress={() => router.push('/auth/phone?returnTo=/(tabs)/orders' as any)}
           />
         </View>
       </SafeAreaView>
     );
   }
 
-  const displayedOrders = activeTab === 'active' ? activeOrders : pastOrders;
+  const headerContent = (
+    <View style={styles.headerWrap}>
+      <Text style={styles.screenTitle}>{t('ordersScreenTitle')}</Text>
+
+      {!list.isOnline ? (
+        <OfflineOrdersBanner isOnline={false} lastUpdated={list.lastUpdated} />
+      ) : null}
+
+      {list.isEmpty ? (
+        <View style={styles.emptyBox}>
+          <View style={styles.emptyTile}>
+            <ShoppingBag size={36} color={colors.primary} />
+          </View>
+          <Text style={styles.emptyTitle}>{t('ordersEmptyTitle')}</Text>
+          <Text style={styles.emptyBody}>{t('ordersEmptyBody')}</Text>
+          <Button
+            title={t('ordersEmptyCta')}
+            onPress={() => router.push('/(tabs)' as any)}
+          />
+        </View>
+      ) : (
+        <>
+          {isDesktop && list.activeOrders.length > 0 && list.usualCandidates.length > 0 ? (
+            <View style={styles.sideBySide}>
+              <View style={styles.sideCol}>
+                <Text style={styles.sectionHeading}>{t('ordersInProgressHeading')}</Text>
+                {list.activeOrders.map((ord) => (
+                  <InProgressCard
+                    key={ord.id}
+                    order={ord}
+                    onTrack={list.handleTrackOrder}
+                    onPayNow={list.setRetryPaymentOrder}
+                  />
+                ))}
+              </View>
+              <View style={styles.sideCol}>
+                <YourUsualRow
+                  candidates={list.usualCandidates}
+                  onPressAgain={list.handlePressUsual}
+                />
+              </View>
+            </View>
+          ) : (
+            <>
+              {list.activeOrders.length > 0 ? (
+                <View style={styles.section}>
+                  <Text style={styles.sectionHeading}>{t('ordersInProgressHeading')}</Text>
+                  {list.activeOrders.map((ord) => (
+                    <InProgressCard
+                      key={ord.id}
+                      order={ord}
+                      onTrack={list.handleTrackOrder}
+                      onPayNow={list.setRetryPaymentOrder}
+                    />
+                  ))}
+                </View>
+              ) : null}
+
+              <YourUsualRow
+                candidates={list.usualCandidates}
+                onPressAgain={list.handlePressUsual}
+              />
+            </>
+          )}
+
+          {list.upcomingBookings.length > 0 ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionHeading}>{t('ordersUpcomingTableHeading')}</Text>
+              {list.upcomingBookings.map((bk) => (
+                <UpcomingTableCard
+                  key={bk.id}
+                  booking={bk}
+                  onPress={list.setSelectedBooking}
+                />
+              ))}
+            </View>
+          ) : null}
+        </>
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Top Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>{t('tabOrders')}</Text>
-          <Text style={styles.headerSub}>
-            {translate("customer.orders.liveKitchenTrackingOrder", isSw ? 'sw' : 'en')}
-          </Text>
+      {list.isLoading && list.historyBuckets.length === 0 && list.activeOrders.length === 0 ? (
+        <View style={styles.centerBox}>
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
-        <TouchableOpacity accessibilityLabel="Refresh"
-          style={styles.refreshIconBtn}
-          onPress={refreshOrders}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="refresh-outline" size={20} color={colors.primary} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Top 3-way Hub Segments: Orders / Custom requests / Bookings */}
-      <OrdersHubHeader activeSection="orders" />
-
-      <OfflineOrdersBanner isOnline={isOnline} lastUpdated={lastUpdated} />
-
-      {/* Active vs Past Segmented Control */}
-      <View style={styles.tabBarContainer}>
-        <BookingsEntryRow />
-        <SegmentedControl<'active' | 'past'>
-          options={[
-            {
-              value: 'active',
-              label: `${translate("customer.orders.activeOrders", isSw ? 'sw' : 'en')}${
-                activeOrders.length > 0 ? ` (${activeOrders.length})` : ''
-              }`,
-            },
-            {
-              value: 'past',
-              label: `${translate("customer.orders.pastOrders", isSw ? 'sw' : 'en')}${
-                pastOrders.length > 0 ? ` (${pastOrders.length})` : ''
-              }`,
-            },
-          ]}
-          selectedValue={activeTab}
-          onValueChange={(val: 'active' | 'past') => setActiveTab(val)}
-        />
-      </View>
-
-      {/* Main Content Area via ScreenState (failed request NEVER falls through to empty) */}
-      <ScreenState
-        variant="orders"
-        isLoading={isLoading && allOrders.length === 0}
-        error={allOrders.length === 0 ? error : null}
-        isEmpty={displayedOrders.length === 0}
-        hasData={displayedOrders.length > 0}
-        onRetry={refreshOrders}
-        emptyIcon={activeTab === 'active' ? 'restaurant-outline' : 'receipt-outline'}
-        emptyTitle={
-          activeTab === 'active'
-            ? translate("customer.orders.noActiveOrders", isSw ? 'sw' : 'en')
-            : translate("customer.orders.noOrderHistory", isSw ? 'sw' : 'en')
-        }
-        emptyMessage={
-          activeTab === 'active'
-            ? translate("customer.orders.hungryDiscoverAuthenticDishes", isSw ? 'sw' : 'en')
-            : translate("customer.orders.completedOrdersAndDigital", isSw ? 'sw' : 'en')
-        }
-        emptyActionTitle={translate("customer.orders.findFood", isSw ? 'sw' : 'en')}
-        onEmptyAction={() => router.push('/(tabs)')}
-        style={{ flex: 1 }}
-      >
+      ) : (
         <FlatList
-          data={displayedOrders}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={[styles.listContent, { paddingBottom: useTabBarInset() + 16 }]}
-          refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refreshOrders} />}
+          data={list.historyBuckets}
+          keyExtractor={(item) => item.key}
+          contentContainerStyle={[
+            styles.listContent,
+            isDesktop && styles.listContentDesktop,
+            { paddingBottom: tabInset + 24 },
+          ]}
+          refreshControl={
+            <RefreshControl refreshing={list.isRefreshing} onRefresh={list.refreshOrders} />
+          }
+          ListHeaderComponent={headerContent}
           renderItem={({ item }) => (
-            <OrderCard
-              order={item}
-              onPress={() => router.push(`/o/${encodeURIComponent(item.orderNumber)}` as any)}
-              onRate={item.status === 'COMPLETED' ? () => setReviewOrder(item) : undefined}
-              onReorder={item.status === 'COMPLETED' ? () => handleReorder(item) : undefined}
-              onPayNow={() => setRetryPaymentOrder(item)}
+            <HistorySection
+              buckets={[item]}
+              ratedStarsByOrder={list.ratedStarsByOrder}
+              isDesktop={isDesktop}
+              onPressRow={list.handleTrackOrder}
+              onAction={list.handleHistoryAction}
             />
           )}
+          onEndReached={list.handleLoadMore}
+          onEndReachedThreshold={0.4}
           ListFooterComponent={
-            activeTab === 'past' && hasMorePastOrders ? (
-              <View style={{ paddingVertical: Spacing.md }}>
-                <Button
-                  title={translate("customer.orders.loadMore", isSw ? 'sw' : 'en')}
-                  variant="outline"
-                  loading={isLoadingMorePast}
-                  onPress={handleLoadMore}
-                  fullWidth
-                />
+            list.isLoadingMorePast ? (
+              <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : null
           }
         />
-      </ScreenState>
+      )}
 
-      {/* Confirmation Sheet for Order Cancellation */}
-      <ConfirmSheet
-        visible={Boolean(orderToCancelId)}
-        title={translate("customer.orders.cancelOrder", isSw ? 'sw' : 'en')}
-        message={
-          translate("customer.orders.areYouSureYou", isSw ? 'sw' : 'en')
-        }
-        confirmLabel={translate("customer.orders.yesCancel", isSw ? 'sw' : 'en')}
-        cancelLabel={translate("customer.orders.keepOrder", isSw ? 'sw' : 'en')}
-        confirmVariant="danger"
-        isLoading={isActionLoading}
-        onConfirm={handleConfirmCancel}
-        onCancel={() => setOrderToCancelId(null)}
+      <ReorderSheet
+        visible={Boolean(list.reorderTarget)}
+        order={list.reorderTarget?.order ?? null}
+        initialPreview={list.reorderTarget?.preview}
+        onClose={() => list.setReorderTarget(null)}
       />
 
-      {/* Refund Requested Notice Sheet */}
-      <ConfirmSheet
-        visible={Boolean(cancelSuccessMsg)}
-        title={translate("customer.orders.refundRequested", isSw ? 'sw' : 'en')}
-        message={cancelSuccessMsg || ''}
-        confirmLabel={translate("customer.orders.ok", isSw ? 'sw' : 'en')}
-        cancelLabel={translate("customer.orders.close", isSw ? 'sw' : 'en')}
-        onConfirm={() => setCancelSuccessMsg(null)}
-        onCancel={() => setCancelSuccessMsg(null)}
+      <BookingSheet
+        visible={Boolean(list.selectedBooking)}
+        booking={list.selectedBooking}
+        onClose={() => list.setSelectedBooking(null)}
+        onRequestCancel={(bk) => list.setCancelBooking(bk)}
       />
 
-      {helpOrder && user?.id ? (
-        <OrderHelpModal
-          visible={Boolean(helpOrder)}
-          onClose={() => setHelpOrder(null)}
-          order={{ id: helpOrder.id, orderNumber: helpOrder.orderNumber, restaurantName: helpOrder.restaurantName, subtotalTzs: helpOrder.subtotalTzs, totalTzs: helpOrder.totalTzs, items: helpOrder.items as any, userId: user.id }}
-          userId={user.id}
-        />
-      ) : null}
+      <CancelBookingSheet
+        visible={Boolean(list.cancelBooking)}
+        booking={list.cancelBooking}
+        isLoading={list.isCancellingBooking}
+        onConfirm={() => void list.handleConfirmCancelBooking()}
+        onCancel={() => list.setCancelBooking(null)}
+      />
 
-      {retryPaymentOrder ? (
+      {list.retryPaymentOrder ? (
         <PaymentRetryModal
-          visible={Boolean(retryPaymentOrder)}
-          order={retryPaymentOrder}
-          onClose={() => setRetryPaymentOrder(null)}
-          onPaymentSuccess={() => { setRetryPaymentOrder(null); refreshOrders(); }}
+          visible={Boolean(list.retryPaymentOrder)}
+          order={list.retryPaymentOrder}
+          onClose={() => list.setRetryPaymentOrder(null)}
+          onPaymentSuccess={() => {
+            list.setRetryPaymentOrder(null);
+            void list.refreshOrders();
+          }}
         />
       ) : null}
 
-      {/* One-Tap Order Rating Sheet */}
       <OrderRatingSheet
-        order={reviewOrder}
-        visible={Boolean(reviewOrder)}
-        onDismissNotNow={() => setReviewOrder(null)}
-        onSubmitted={async (orderId) => {
-          if (user?.id) await markRatingOrderHandled(user.id, orderId);
-          setReviewOrder(null);
+        visible={Boolean(list.reviewOrder)}
+        order={list.reviewOrder}
+        onDismissNotNow={() => list.setReviewOrder(null)}
+        onSubmitted={(orderId) => {
+          list.setRatedStarsByOrder((prev) => ({ ...prev, [orderId]: 5 }));
+          list.setReviewOrder(null);
+          void list.refreshOrders();
         }}
-        onOpenHelp={(ord) => setHelpOrder(ord)}
       />
     </SafeAreaView>
   );
 }
+
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    listContent: {
+      padding: Spacing.md,
+      gap: Spacing.lg,
+    },
+    listContentDesktop: {
+      maxWidth: 760,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    headerWrap: {
+      gap: Spacing.lg,
+    },
+    screenTitle: {
+      ...Typography.displayMedium,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    section: {
+      gap: Spacing.sm,
+    },
+    sectionHeading: {
+      ...Typography.body,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    sideBySide: {
+      flexDirection: 'row',
+      gap: Spacing.md,
+      alignItems: 'flex-start',
+    },
+    sideCol: {
+      flex: 1,
+      gap: Spacing.sm,
+    },
+    centerBox: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: Spacing.xl,
+      gap: Spacing.md,
+    },
+    emptyBox: {
+      alignItems: 'center',
+      paddingVertical: Spacing.xxl,
+      gap: Spacing.md,
+    },
+    emptyTile: {
+      width: 72,
+      height: 72,
+      borderRadius: Radii.xl,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyTitle: {
+      ...Typography.title,
+      fontWeight: '800',
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    emptyBody: {
+      ...Typography.bodySmall,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      maxWidth: 320,
+    },
+    footerLoader: {
+      paddingVertical: Spacing.md,
+      alignItems: 'center',
+    },
+  });
