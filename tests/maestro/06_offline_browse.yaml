@@ -1,0 +1,8 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: false
+- toggleAirplaneMode
+- assertVisible: "No internet right now"
+- toggleAirplaneMode
+- assertVisible: "Back online"

@@ -1,0 +1,16 @@
+appId: com.mlohub.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Continue in English"
+    optional: true
+- tapOn: "Explore"
+- inputText: "pilau"
+- pressKey: Enter
+- tapOn:
+    text: "Add"
+    index: 0
+- tapOn: "View cart"
+- tapOn: "Checkout"
+- assertVisible: "Pay"
