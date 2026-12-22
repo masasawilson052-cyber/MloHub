@@ -1,36 +1,47 @@
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  useWindowDimensions,
-  StatusBar,
-} from 'react-native';
+import React, { useMemo } from 'react';
+import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-
-import { Spacing, Radii, Shadows, Typography } from '../../constants/theme';
+import { Redirect, useRouter } from 'expo-router';
 import { useLanguage } from '../../context/LanguageContext';
-import { LanguageModal } from '../../components/LanguageModal';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors } from '../../theme/palettes';
-import { Button } from '../../components/ui/Button';
+import { isPartnerOnlyApp } from '../../lib/appVariant';
 import { MloHubLogo } from '../../components/brand/MloHubLogo';
-import { translate } from '../../i18n/translate';
+import { Button, Icon } from '../../components/ui';
+import { ThemeColors } from '../../theme/palettes';
+import { BrandTokens, DarkTokens } from '../../theme/tokens';
+import { Spacing } from '../../theme/spacing';
+import { Radii } from '../../theme/radius';
+import { Typography } from '../../theme/typography';
+
+export const WELCOME_SEEN_STORAGE_KEY = '@mlohub_welcome_seen_v1';
+
+export function markWelcomeSeen(): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(WELCOME_SEEN_STORAGE_KEY, '1');
+    }
+  } catch {}
+}
 
 export default function AuthLandingScreen() {
-  const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
   const router = useRouter();
+  const { colors, isDark } = useTheme();
   const { language, setLanguage, t } = useLanguage();
-  const { width } = useWindowDimensions();
-  const isLargeScreen = width > 768;
+  const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
-  const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  if (isPartnerOnlyApp()) {
+    return <Redirect href="/auth/login" />;
+  }
+
+  const LANG_LABELS: Record<string, string> = { sw: 'SW | EN', en: 'EN | SW' };
+  const NEXT_LANG: Record<string, 'en' | 'sw'> = { sw: 'en', en: 'sw' };
+  const nextLang = NEXT_LANG[language] ?? 'sw';
+  const langLabel = LANG_LABELS[language] || 'EN | SW';
+
+  const handleLookAround = () => {
+    markWelcomeSeen();
+    router.replace('/(tabs)');
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -38,218 +49,101 @@ export default function AuthLandingScreen() {
 
       <View style={styles.topBar}>
         <View style={styles.logoRow}>
-          <MloHubLogo variant="app-icon" height={34} decorative />
+          <MloHubLogo variant="app-icon" height={36} decorative />
           <MloHubLogo variant="wordmark" height={24} />
         </View>
 
         <TouchableOpacity
           style={styles.langPill}
-          onPress={() => setIsLangModalOpen(true)}
-          activeOpacity={0.8}
+          onPress={() => void setLanguage(nextLang)}
           accessibilityRole="button"
           accessibilityLabel={t('changeLanguage')}
         >
-          <Ionicons name="globe-outline" size={16} color={colors.text} />
-          <Text style={styles.langPillText}>
-            {translate("customer.profile.english", language)}
-          </Text>
+          <Icon name="globe" size={15} color={colors.textPrimary} />
+          <Text style={styles.langText}>{langLabel}</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          isLargeScreen && styles.largeScreenContent,
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.heroSection}>
-          <Text style={styles.welcomeTitle}>{t('heroHeading1')}</Text>
-          <Text style={styles.welcomeSubtitle}>{t('heroSub')}</Text>
-        </View>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.inner}>
+          <View style={styles.heroTile}>
+            <Icon name="food" size={56} color={colors.primary} />
+          </View>
 
-        <View style={styles.ctaGroup}>
-          <Button
-            title={t('authContinueWithPhone')}
-            onPress={() => router.push('/auth/register-customer')}
-            size="lg"
-            fullWidth
-            icon={<Ionicons name="call-outline" size={18} color={colors.onPrimary} />}
-          />
+          <Text style={styles.headline}>{t('authWelcomeHeadline')}</Text>
+          <Text style={styles.subline}>{t('authWelcomeSubline')}</Text>
 
-          <Button
-            title={t('authSignInWithEmail')}
-            onPress={() => router.push('/auth/login?mode=email' as any)}
-            variant="secondary"
-            size="lg"
-            fullWidth
-            icon={<Ionicons name="mail-outline" size={18} color={colors.text} />}
-          />
+          <View style={styles.ctaGroup}>
+            <Button
+              title={t('authWelcomeContinuePhone')}
+              onPress={() => {
+                markWelcomeSeen();
+                router.push('/auth/phone' as any);
+              }}
+              size="lg"
+              variant="primary"
+              fullWidth
+            />
+            <Button
+              title={t('authWelcomeLookAround')}
+              onPress={handleLookAround}
+              size="lg"
+              variant="secondary"
+              fullWidth
+            />
+          </View>
 
           <TouchableOpacity
-            style={styles.guestLink}
-            onPress={() => router.replace('/(tabs)')}
-            activeOpacity={0.8}
+            style={styles.partnerRow}
+            onPress={() => router.push('/partner')}
             accessibilityRole="button"
           >
-            <Text style={styles.guestLinkText}>{t('authExploreAsGuest')}</Text>
+            <Text style={styles.partnerText}>
+              {t('authWelcomeOwnRestaurant')}{' '}
+              <Text style={styles.partnerLink}>{t('authWelcomeJoinPartner')}</Text>
+            </Text>
           </TouchableOpacity>
         </View>
-
-        <View style={styles.partnerCard}>
-          <View style={styles.partnerRow}>
-            <View style={styles.partnerIconBox}>
-              <Ionicons name="storefront-outline" size={22} color={colors.primary} />
-            </View>
-            <View style={styles.partnerTextCol}>
-              <Text style={styles.partnerQuestion}>{t('authPartnerQuestion')}</Text>
-              <Text style={styles.partnerDesc}>{t('authPartnerDesc')}</Text>
-              <TouchableOpacity
-                style={styles.partnerLinkBtn}
-                onPress={() => router.push('/partner')}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-              >
-                <Text style={styles.partnerLinkText}>{t('authPartnerCta')}</Text>
-                <Ionicons name="arrow-forward" size={14} color={colors.primary} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
       </ScrollView>
-
-      <LanguageModal
-        visible={isLangModalOpen}
-        currentLanguage={language}
-        onSelectLanguage={setLanguage}
-        onClose={() => setIsLangModalOpen(false)}
-      />
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
-    safeArea: {
-      flex: 1,
-      backgroundColor: colors.appBackground,
-    },
+    safeArea: { flex: 1, backgroundColor: colors.appBackground },
     topBar: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.sm,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-      backgroundColor: colors.surface,
     },
-    logoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-    },
-    logoIcon: {
-      width: 32,
-      height: 32,
-      borderRadius: Radii.sm,
-    },
-    logoText: {
-      ...Typography.H3,
-      color: colors.text,
-    },
+    logoRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
     langPill: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
       paddingHorizontal: Spacing.sm,
       paddingVertical: 6,
-      borderRadius: Radii.full,
+      borderRadius: Radii.pill,
       backgroundColor: colors.surfaceMuted,
     },
-    langPillText: {
-      ...Typography.caption,
-      fontWeight: '600',
-      color: colors.text,
-    },
-    scrollContent: {
-      padding: Spacing.lg,
-      gap: Spacing.lg,
-      flexGrow: 1,
-      justifyContent: 'center',
-    },
-    largeScreenContent: {
-      maxWidth: 480,
-      width: '100%',
-      alignSelf: 'center',
-    },
-    heroSection: {
-      gap: Spacing.xs,
-    },
-    welcomeTitle: {
-      ...Typography.H1,
-      color: colors.text,
-    },
-    welcomeSubtitle: {
-      ...Typography.body,
-      color: colors.textSecondary,
-      lineHeight: 22,
-    },
-    ctaGroup: {
-      gap: Spacing.sm,
-    },
-    guestLink: {
-      alignItems: 'center',
-      paddingVertical: Spacing.sm,
-    },
-    guestLinkText: {
-      ...Typography.body,
-      fontWeight: '600',
-      color: colors.textSecondary,
-    },
-    partnerCard: {
-      backgroundColor: colors.surface,
-      borderRadius: Radii.lg,
-      padding: Spacing.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      ...Shadows.sm,
-    },
-    partnerRow: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      gap: Spacing.md,
-    },
-    partnerIconBox: {
-      width: 44,
-      height: 44,
-      borderRadius: Radii.md,
-      backgroundColor: colors.primarySoft,
+    langText: { ...Typography.caption, fontWeight: '700', color: colors.textPrimary },
+    scrollContent: { padding: Spacing.lg, flexGrow: 1, justifyContent: 'center' },
+    inner: { width: '100%', maxWidth: 460, alignSelf: 'center' },
+    heroTile: {
+      height: 180,
+      borderRadius: Radii.xl,
+      backgroundColor: isDark ? DarkTokens.orangeTint : BrandTokens.orangeTint,
       alignItems: 'center',
       justifyContent: 'center',
+      marginBottom: Spacing.xl,
     },
-    partnerTextCol: {
-      flex: 1,
-      gap: 4,
-    },
-    partnerQuestion: {
-      ...Typography.body,
-      fontWeight: '700',
-      color: colors.text,
-    },
-    partnerDesc: {
-      ...Typography.caption,
-      color: colors.textSecondary,
-    },
-    partnerLinkBtn: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-      marginTop: 4,
-    },
-    partnerLinkText: {
-      ...Typography.caption,
-      fontWeight: '700',
-      color: colors.primary,
-    },
+    headline: { ...Typography.display, fontWeight: '800', color: colors.textPrimary },
+    subline: { ...Typography.body, color: colors.textSecondary, marginTop: Spacing.sm },
+    ctaGroup: { gap: Spacing.sm, marginTop: Spacing.xl },
+    partnerRow: { marginTop: Spacing.xl, alignItems: 'center', paddingVertical: Spacing.sm },
+    partnerText: { ...Typography.bodySmall, color: colors.textSecondary },
+    partnerLink: { color: colors.primary, fontWeight: '700' },
   });

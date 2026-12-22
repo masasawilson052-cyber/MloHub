@@ -13,7 +13,18 @@ export interface VerifyPhoneOtpResult {
   ok: boolean;
   userId?: string;
   needsProfileSetup?: boolean;
+  errorCode?: 'CODE_MISMATCH' | 'CODE_EXPIRED' | 'RATE_LIMITED' | 'INVALID_CODE_LENGTH' | 'UNKNOWN';
   error?: string;
+}
+
+export function mapPhoneOtpVerifyError(
+  rawMessage?: string | null
+): 'CODE_MISMATCH' | 'CODE_EXPIRED' | 'RATE_LIMITED' | 'UNKNOWN' {
+  const msg = String(rawMessage || '').toLowerCase();
+  if (/rate|too many|limit/.test(msg)) return 'RATE_LIMITED';
+  if (/expired|timeout/.test(msg)) return 'CODE_EXPIRED';
+  if (/invalid|mismatch|wrong|incorrect|token/.test(msg)) return 'CODE_MISMATCH';
+  return 'UNKNOWN';
 }
 
 export interface CompleteProfileResult {
@@ -59,7 +70,8 @@ export async function checkPhoneEmailAccountConflict(e164Phone: string): Promise
  */
 export async function sendPhoneLoginOtp(
   rawPhone: string,
-  language: 'en' | 'sw'
+  language: 'en' | 'sw',
+  captchaToken?: string | null
 ): Promise<SendPhoneOtpResult> {
   const e164Phone = normalizeCustomerPhoneInput(rawPhone);
   if (!e164Phone) {
@@ -78,6 +90,7 @@ export async function sendPhoneLoginOtp(
     phone: e164Phone,
     options: {
       shouldCreateUser: true,
+      ...(captchaToken ? { captchaToken } : {}),
       data: {
         language,
         account_type: 'CUSTOMER',
@@ -117,7 +130,8 @@ export async function verifyPhoneLoginOtp(
   });
 
   if (error || !data?.user) {
-    return { ok: false, error: error?.message || 'INVALID_CODE' };
+    const errMsg = error?.message || 'INVALID_CODE';
+    return { ok: false, errorCode: mapPhoneOtpVerifyError(errMsg), error: errMsg };
   }
 
   // Check whether this user still needs Step 3 (full_name missing)

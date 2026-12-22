@@ -4,6 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts';
 import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
 import { normalizePhone, sendSms } from '../_shared/sms.ts';
+import { buildSmsText } from './smsTemplate.ts';
 
 /**
  * Supabase Auth Send SMS Hook (Prompt P1-5).
@@ -88,13 +89,6 @@ function resolveLanguage(payload: any): 'sw' | 'en' {
   const meta = payload?.user?.user_metadata || payload?.user?.raw_user_meta_data || {};
   const raw = String(meta.language || meta.preferred_language || payload?.language || 'sw').toLowerCase();
   return raw === 'en' ? 'en' : 'sw';
-}
-
-function buildSmsText(otp: string, lang: 'sw' | 'en'): string {
-  if (lang === 'en') {
-    return `MloHub: Your code is ${otp}. Never share it.`;
-  }
-  return `MloHub: Nambari yako ya kuthibitisha ni ${otp}. Usimpe mtu yeyote.`;
 }
 
 function jsonError(status: number, message: string): Response {
@@ -196,7 +190,15 @@ Deno.serve(withObserve('send-sms-hook', async (req: Request) => {
   }
 
   const lang = resolveLanguage(payload);
-  const smsText = buildSmsText(otp, lang);
+  const webHost =
+    // @ts-ignore
+    Deno.env.get('MLOHUB_WEB_HOST') ||
+    // @ts-ignore
+    Deno.env.get('APP_LINK_HOST') ||
+    // @ts-ignore
+    Deno.env.get('EXPO_PUBLIC_APP_URL') ||
+    'mlohub.co.tz';
+  const smsText = buildSmsText(otp, lang, webHost);
 
   // @ts-ignore
   const appEnv = (Deno.env.get('APP_ENV') || '').toLowerCase();

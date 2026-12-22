@@ -36,6 +36,7 @@ import { CartBillCard } from '../components/cart/CartBillCard';
 import { CartEmptyState, CartLastOrderSummary } from '../components/cart/CartEmptyState';
 import { ClearCartConfirmSheet } from '../components/cart/ClearCartConfirmSheet';
 import { NewCartConfirmSheet } from '../components/cart/NewCartConfirmSheet';
+import { SignInSheet } from '../components/auth/SignInSheet';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -77,6 +78,7 @@ export default function CartScreen() {
   const [suggestions, setSuggestions] = useState<RestaurantPageDish[]>([]);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [clearSheetOpen, setClearSheetOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState<CartLastOrderSummary | null>(null);
 
   const effectiveBranchId = branchId || items[0]?.branchId || null;
@@ -306,7 +308,13 @@ export default function CartScreen() {
             {blockMessage ? <Text style={styles.blockMsg}>{blockMessage}</Text> : null}
             <Button
               title={t('cartGoToCheckout').replace('{total}', formatMoney(displayTotal))}
-              onPress={() => router.push('/checkout' as any)}
+              onPress={() => {
+                if (!user?.id) {
+                  setSignInOpen(true);
+                } else {
+                  router.push('/checkout' as any);
+                }
+              }}
               disabled={blockCode !== null}
               variant="primary"
               fullWidth
@@ -325,6 +333,14 @@ export default function CartScreen() {
         prompt={pendingNewCartPrompt}
         onConfirmNewCart={() => resolveNewCartPrompt(true)}
         onKeepCurrentCart={() => resolveNewCartPrompt(false)}
+      />
+      <SignInSheet
+        visible={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        onSuccess={() => {
+          setSignInOpen(false);
+          router.push('/checkout' as any);
+        }}
       />
     </SafeAreaView>
   );

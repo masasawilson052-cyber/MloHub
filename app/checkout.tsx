@@ -14,7 +14,7 @@ import { LinkPhoneModal } from '../components/auth/LinkPhoneModal';
 import { ArrivalCard } from '../components/checkout/ArrivalCard';
 import { CheckoutErrorBanner } from '../components/checkout/CheckoutErrorBanner';
 import { CheckoutFooter } from '../components/checkout/CheckoutFooter';
-import { CheckoutSignInPanel } from '../components/checkout/CheckoutSignInPanel';
+import { SignInSheet } from '../components/auth/SignInSheet';
 import { OrderSummarySection } from '../components/checkout/OrderSummarySection';
 import { PayMethodSection } from '../components/checkout/PayMethodSection';
 import { WhereSection } from '../components/checkout/WhereSection';
@@ -152,12 +152,14 @@ export default function CheckoutScreen() {
       </View>
 
       {!s.user?.id ? (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <View style={styles.guestWrap}>
-            <Text style={styles.guestTitle}>{t('checkoutSignInTitle')}</Text>
-            <CheckoutSignInPanel colors={colors} onSuccess={() => {}} />
-          </View>
-        </ScrollView>
+        <View style={styles.guestWrap}>
+          <Text style={styles.guestTitle}>{t('checkoutSignInTitle')}</Text>
+          <SignInSheet
+            visible
+            onClose={() => router.back()}
+            onSuccess={() => {}}
+          />
+        </View>
       ) : (
         <>
           <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
