@@ -51,9 +51,12 @@ BEGIN
         ) ON CONFLICT (id) DO UPDATE SET short_name = 'Mama Amina', owner_id = v_owner1;
 
         INSERT INTO public.restaurant_branches (
-            id, restaurant_id, name, address, is_active, operational_mode, kitchen_staff_can_accept
+            id, restaurant_id, name, ward, district, address, phone, latitude, longitude,
+            is_active, operational_mode, delivery_enabled, pickup_enabled, base_prep_minutes, busy_delay_minutes,
+            kitchen_staff_can_accept
         ) VALUES (
-            v_branch1, v_rest1, 'Main', 'Sinza, Dar', TRUE, 'OPEN', TRUE
+            v_branch1, v_rest1, 'Main', 'Sinza', 'Kinondoni', 'Sinza, Dar', '+255712150001', -6.7700, 39.2400,
+            TRUE, 'OPEN', TRUE, TRUE, 20, 10, TRUE
         ) ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.orders (
