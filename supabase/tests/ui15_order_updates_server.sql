@@ -45,10 +45,10 @@ BEGIN
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.restaurants (
-            id, name, short_name, slug, owner_user_id, cuisine_type, is_active, is_published, launch_status, cash_approved_by_admin
+            id, name, short_name, slug, owner_id, owner_user_id, cuisine, address, is_open, is_active, is_published, is_verified, verification_status, launch_status, launched_at, cash_approved_by_admin
         ) VALUES (
-            v_rest1, 'Mama Amina Lishe UI15', 'Mama Amina', 'mama-amina-ui15', v_owner1, 'Tanzanian', TRUE, TRUE, 'PUBLISHED', TRUE
-        ) ON CONFLICT (id) DO UPDATE SET short_name = 'Mama Amina';
+            v_rest1, 'Mama Amina Lishe UI15', 'Mama Amina', 'mama-amina-ui15', v_owner1, v_owner1, 'Tanzanian', 'Sinza, Dar', TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '30 days', TRUE
+        ) ON CONFLICT (id) DO UPDATE SET short_name = 'Mama Amina', owner_id = v_owner1, owner_user_id = v_owner1;
 
         INSERT INTO public.restaurant_branches (
             id, restaurant_id, name, address, is_active, operational_mode, kitchen_staff_can_accept
