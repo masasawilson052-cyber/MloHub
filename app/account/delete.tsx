@@ -11,6 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { DeletionPreview } from '../../components/profile/DeletionPreview';
+import { DeletionPreviewData, mapDeletionPreview } from '../../components/profile/profileHelpers';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
@@ -40,6 +42,16 @@ export default function PublicAccountDeleteScreen() {
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [doneMessage, setDoneMessage] = useState('');
+  const [preview, setPreview] = useState<DeletionPreviewData | null>(null);
+
+  const loadDeletionPreview = async () => {
+    try {
+      const { data } = await supabase.rpc('get_my_account_deletion_preview');
+      if (data) setPreview(mapDeletionPreview(data));
+    } catch {
+      // ignore if unauthenticated
+    }
+  };
 
   const handleSendOtp = async () => {
     setErrorMsg(null);
@@ -69,6 +81,7 @@ export default function PublicAccountDeleteScreen() {
         return;
       }
       setStep('CONFIRM');
+      void loadDeletionPreview();
     } catch (err: any) {
       setErrorMsg(err?.message || t('accountDelete.invalidOtp'));
     } finally {
@@ -84,12 +97,13 @@ export default function PublicAccountDeleteScreen() {
     setErrorMsg(null);
     setBusy(true);
     try {
-      const { error } = await supabase.rpc('delete_my_account_secure', {
+      const { data, error } = await supabase.rpc('delete_my_account_secure', {
         p_confirmation: 'DELETE',
       });
       if (error) throw new Error(error.message);
       await supabase.auth.signOut().catch(() => {});
-      setDoneMessage(t('accountDelete.customerDone'));
+      const isScheduled = String((data as any)?.status || '').toUpperCase() === 'SCHEDULED';
+      setDoneMessage(isScheduled ? t('deletePreviewScheduledMsg') : t('accountDelete.customerDone'));
       setStep('DONE');
     } catch (err: any) {
       setErrorMsg(err?.message || t('accountDelete.failed'));
@@ -227,8 +241,9 @@ export default function PublicAccountDeleteScreen() {
 
         {step === 'CONFIRM' && accountType === 'CUSTOMER' && (
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.danger }]}>
+            {preview ? <DeletionPreview preview={preview} /> : null}
             <Text style={[styles.label, { color: colors.danger }]}>{t('accountDelete.confirmHeading')}</Text>
-            <Text style={[styles.desc, { color: colors.textSecondary }]}>{t('accountDelete.customerWarning')}</Text>
+            <Text style={[styles.desc, { color: colors.textSecondary }]}>{t('deletePreviewWarning')}</Text>
             <TextInput
               style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.textPrimary }]}
               value={confirmText}
@@ -239,8 +254,8 @@ export default function PublicAccountDeleteScreen() {
             />
             <TouchableOpacity
               accessibilityRole="button"
-              disabled={busy}
-              style={[styles.primaryBtn, { backgroundColor: colors.danger }]}
+              disabled={busy || Boolean(preview?.blocked)}
+              style={[styles.primaryBtn, { backgroundColor: colors.danger, opacity: busy || preview?.blocked ? 0.5 : 1 }]}
               onPress={() => void handleCustomerDelete()}
             >
               {busy ? <ActivityIndicator color={colors.onPrimary} /> : (
@@ -248,6 +263,15 @@ export default function PublicAccountDeleteScreen() {
                   {t('accountDelete.confirmDeleteBtn')}
                 </Text>
               )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[styles.primaryBtn, { backgroundColor: colors.surfaceMuted }]}
+              onPress={() => router.back()}
+            >
+              <Text style={[styles.primaryBtnText, { color: colors.textPrimary }]}>
+                {t('deleteKeepAccountBtn')}
+              </Text>
             </TouchableOpacity>
           </View>
         )}

@@ -5,6 +5,7 @@ import { TRACKING_EN } from './tracking.en';
 import { ORDERS_UI13_EN } from './ordersUi13.en';
 import { NOTIFICATIONS_UI14_EN } from './notificationsUi14.en';
 import { SEARCH_UI16_EN } from './searchUi16.en';
+import { PROFILE_UI17_EN } from './profileUi17.en';
 
 export const BASE_CUSTOMER_EN: Record<string, string> = {
   ...DISCOVERY_EN,
@@ -14,6 +15,7 @@ export const BASE_CUSTOMER_EN: Record<string, string> = {
   ...ORDERS_UI13_EN,
   ...NOTIFICATIONS_UI14_EN,
   ...SEARCH_UI16_EN,
+  ...PROFILE_UI17_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',
