@@ -44,7 +44,7 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     restaurantDetail: path.resolve(__dirname, '../app/restaurant/[id].tsx'),
     reservationModal: path.resolve(__dirname, '../components/ReservationModal.tsx'),
     paymentCheckoutModal: path.resolve(__dirname, '../components/PaymentCheckoutModal.tsx'),
-    orderReviewModal: path.resolve(__dirname, '../components/checkout/OrderReviewModal.tsx'),
+    orderReviewModal: path.resolve(__dirname, '../components/checkout/useCheckoutState.ts'),
   };
 
   // Verify all files exist
@@ -355,9 +355,9 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
   );
 
   assert(
-    sources.orderReviewModal.includes('setConfirmedOrderId(order.id)') &&
-    sources.orderReviewModal.includes('setConfirmedOrderNumber(order.orderNumber || order.id)'),
-    'Criterion L8: OrderReviewModal preserves canonical order.id for confirmedOrderId'
+    sources.orderReviewModal.includes('setCreatedOrder(guardResult.order)') &&
+    sources.orderReviewModal.includes('guardResult.order.id'),
+    'Criterion L8: Checkout preserves canonical order.id from guardResult.order'
   );
 
   console.log('======================================================');

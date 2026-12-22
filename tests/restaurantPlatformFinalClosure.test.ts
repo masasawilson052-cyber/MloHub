@@ -159,7 +159,7 @@ export async function runRestaurantPlatformFinalClosureTests(): Promise<{
   console.log('\n[7, 11, 12] Menu, Branch Overrides & Modifiers End-to-End');
   const menuRepoSrc = readRel('repositories/menus.repository.ts');
   const customModalSrc = readRel('components/dish-sheet/DishSheet.tsx');
-  const orderReviewModalSrc = readRel('components/checkout/OrderReviewModal.tsx');
+  const orderReviewModalSrc = readRel('components/checkout/useCheckoutState.ts');
   const orderServiceSrc = readRel('services/OrderService.ts');
   const orderRepoSrc = readRel('repositories/orders.repository.ts');
   const incomingOrdersSrc = readRel('components/restaurant/IncomingOrdersPanel.tsx') + '\n' + readRel('components/restaurant/orders/IncomingOrderCard.tsx') + '\n' + readRel('components/restaurant/orders/IncomingOrderModals.tsx');
