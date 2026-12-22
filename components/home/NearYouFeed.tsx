@@ -80,6 +80,7 @@ export const NearYouFeed: React.FC<NearYouFeedProps> = ({
           message={error}
           retryTitle={t('discoveryErrorRetry')}
           onRetry={onRetry}
+          compact
         />
       </View>
     );

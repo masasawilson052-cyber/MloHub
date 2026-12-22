@@ -42,7 +42,7 @@ export const CravingRow: React.FC<CravingRowProps> = ({ onSelectCategory }) => {
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => {
           const label = pickLocalized(language, item.labelEn, item.labelSw);
-          const iconName = CATEGORY_ICON_MAP[item.id] ?? 'utensils';
+          const iconName: IconName = CATEGORY_ICON_MAP[item.id] ?? 'dineIn';
           return (
             <TouchableOpacity
               style={styles.chip}
