@@ -56,6 +56,13 @@ jobs:
             echo "ERROR: missing GitHub secrets:$missing (Settings > Secrets and variables > Actions)"
             exit 1
           fi
+          node -e '
+            const pw = process.env.DB_PASSWORD || "";
+            if (pw !== pw.trim()) {
+              console.error("SUPABASE_DB_PASSWORD_STAGING has spaces or a new line at the start or end. Re-save it without them.");
+              process.exit(1);
+            }
+          '
           # The database URL must point at staging (its user is postgres.<staging ref>) and never at production.
           case "$DB_URL" in *"$PROD_REF"*) echo "ERROR: SUPABASE_DB_URL_STAGING points at production"; exit 1;; esac
           case "$DB_URL" in *"$STAGING_REF"*) ;; *) echo "ERROR: SUPABASE_DB_URL_STAGING is not the staging project"; exit 1;; esac
@@ -76,28 +83,75 @@ jobs:
           # 3.6.0 (2026-12-10) is the same version db-replay.yml uses.
           version: '3.6.0'
 
-      - name: Preview migrations (dry-run) then apply to staging
+      - name: Preview migrations (dry-run), apply to staging, and ensure cron jobs
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           DB_URL: ${{ secrets.SUPABASE_DB_URL_STAGING }}
           DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_STAGING }}
         run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y postgresql-client
+          fi
+
           # GitHub runners have no IPv6 and the direct db.<ref>.supabase.co host is IPv6-only,
-          # so migrations go through the IPv4 session pooler URL (port 5432) with percent-encoded password.
+          # so migrations go through the IPv4 session pooler URL (port 5432) with trimmed, percent-encoded password.
           ENCODED_URL=$(node -e '
-            const raw = process.env.DB_URL || "";
-            const pw = encodeURIComponent(process.env.DB_PASSWORD || "");
+            const raw = (process.env.DB_URL || "").trim();
+            const pw = encodeURIComponent((process.env.DB_PASSWORD || "").trim());
             const at = raw.lastIndexOf("@");
             const hostPath = at >= 0 ? raw.slice(at + 1) : raw;
             console.log(`postgresql://postgres.${process.env.STAGING_REF}:${pw}@${hostPath}`);
           ')
+
+          if ! psql "$ENCODED_URL" -c "select 1" >/dev/null 2>&1; then
+            echo "Database login failed for staging. Reset the staging database password and update SUPABASE_DB_PASSWORD_STAGING (see FIX-1 Part A)."
+            exit 1
+          fi
+
+          supabase db push --help | head -n 40 || true
+          supabase migration list --db-url "$ENCODED_URL" || true
           supabase db push --db-url "$ENCODED_URL" --dry-run
           supabase db push --db-url "$ENCODED_URL"
 
-      - name: Deploy Edge Functions to staging
+          CRON_JSON=$(psql "$ENCODED_URL" -v ON_ERROR_STOP=1 -At -c "select public.ensure_mlohub_cron_jobs();")
+          node -e '
+            const res = JSON.parse(process.argv[1]);
+            console.log(`Cron jobs ensured: scheduled=${res.scheduled}, expected=${res.expected}, status=${res.status}`);
+            if (Array.isArray(res.missing) && res.missing.length > 0) {
+              console.log("Missing cron jobs:", res.missing.join(", "));
+            }
+            if (Number(res.scheduled) !== Number(res.expected)) {
+              console.error(`ERROR: scheduled (${res.scheduled}) <> expected (${res.expected})`);
+              process.exit(1);
+            }
+          ' "$CRON_JSON"
+
+      - name: Verify required Edge Function secrets and deploy functions to staging
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
+          SECRETS_OUT=$(supabase secrets list --project-ref "$STAGING_REF")
+          node -e '
+            const fs = require("fs");
+            const listed = process.argv[1];
+            const required = fs.readFileSync("scripts/guards/required-function-secrets.txt", "utf8")
+              .split(/\r?\n/)
+              .map((l) => l.trim())
+              .filter((l) => l && !l.startsWith("#"));
+            const present = new Set(
+              listed
+                .split(/\r?\n/)
+                .map((l) => l.trim().split(/\s+|\|/)[0])
+                .filter(Boolean)
+            );
+            const missing = required.filter((name) => !present.has(name));
+            if (missing.length > 0) {
+              console.error("ERROR: missing staging Edge Function secrets:", missing.join(", "));
+              process.exit(1);
+            }
+            console.log("Verified required Edge Function secrets:", required.join(", "));
+          ' "$SECRETS_OUT"
+
           for dir in supabase/functions/*/; do
             fn=$(basename "$dir")
             [ "$fn" = "_shared" ] && continue
