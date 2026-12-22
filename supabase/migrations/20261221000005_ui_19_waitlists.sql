@@ -531,8 +531,8 @@ AS $$
         ('ADMIN_FISCAL_RECEIPT_FAILED',    'STAFF',       'staff',        '/admin',                                    TRUE,  FALSE, FALSE),
         ('ZONE_OPENED',                    'ORDER',       'orders',       '/?area={{area_slug}}',                      FALSE, FALSE, TRUE),
         ('RESTAURANT_OPENED',              'ORDER',       'orders',       '/restaurant/{{restaurant_id}}',             FALSE, FALSE, FALSE)
-    ) AS v(category, android_channel, url_template, user_can_mute, always_deliver, quiet_hours_apply)
-    WHERE v.category = p_event_type;
+    ) AS v(event_type, category, android_channel, url_template, user_can_mute, always_deliver, quiet_hours_apply)
+    WHERE v.event_type = p_event_type;
 $$;
 
 CREATE OR REPLACE FUNCTION public.mlohub_cron_job_definitions()
