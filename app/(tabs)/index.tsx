@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PlatformBanner } from '../../components/common/PlatformBanner';
 import { PwaInstallBanner } from '../../components/common/PwaInstallBanner';
-import { HomeModalsHost } from '../../components/discovery/HomeModalsHost';
+import { HomeModalsHost } from '../../components/home/HomeModalsHost';
 import { AreaNotServedCard, useLaunchZones } from '../../components/home/AreaNotServedCard';
 import { CravingRow } from '../../components/home/CravingRow';
 import { HomeModeAndFilters } from '../../components/home/HomeModeAndFilters';
@@ -19,6 +19,8 @@ import { OrderAgainRail } from '../../components/home/OrderAgainRail';
 import { useTabBarInset } from '../../components/navigation/useTabBarInset';
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { BrandedLoader } from '../../components/ui/BrandedLoader';
+import { useBrandedLoaderDelay } from '../../hooks/useBrandedLoaderDelay';
 import { useAuth } from '../../context/AuthContext';
 import { useCartInteractionContext } from '../../context/CartInteractionContext';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
@@ -79,6 +81,7 @@ export default function HomeScreen() {
     : customerLocation.cityName || t('discoveryHeaderSelectArea');
 
   const homeFeed = useHomeFeed({ latitude: customerLocation.latitude, longitude: customerLocation.longitude, service });
+  const { shouldShowBrandedLoader, onBrandedTimeout } = useBrandedLoaderDelay(homeFeed.isLoading, Boolean(homeFeed.data));
   const hasActiveFilters = hasOfferOnly || under10kOnly || under30MinOnly || rating45Only;
   const filters: DiscoveryFeedFilters = useMemo(() => ({
     hasOffer: hasOfferOnly || undefined,
@@ -124,6 +127,10 @@ export default function HomeScreen() {
     const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
     if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 340) void activeLoadMore();
   }, [activeIsLoading, activeIsLoadingMore, activeLoadMore, activeNextCursor]);
+
+  if (shouldShowBrandedLoader && !hasActiveFilters) {
+    return <BrandedLoader areaName={customerLocation.serviceAreaName} onTimeout={onBrandedTimeout} />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>

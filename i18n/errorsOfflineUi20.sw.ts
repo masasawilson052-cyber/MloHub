@@ -14,4 +14,7 @@ export const ERRORS_OFFLINE_UI20_SW: Record<string, string> = {
   rateLimitError: 'Majaribio mengi mno. Subiri dakika moja ujaribu tena.',
   brandedLoaderArea: 'Tunatafuta chakula karibu na {{area}}…',
   brandedLoaderGeneric: 'Tunatafuta chakula karibu nawe…',
+  commonClose: 'Funga kidirisha',
+  commonDecrease: 'Punguza idadi',
+  commonIncrease: 'Ongeza idadi',
 };

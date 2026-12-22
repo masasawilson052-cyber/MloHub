@@ -3,7 +3,6 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { openInAppBrowser } from '../../lib/inAppBrowser';
 import {
   PlatformAnnouncementsRepository,
@@ -12,6 +11,7 @@ import {
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface PlatformAnnouncementBannerProps {
   audience: 'CUSTOMERS' | 'RESTAURANTS';
@@ -92,7 +92,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
     <View style={containerStyle}>
       <View style={styles.contentRow}>
         <View style={styles.leftGroup}>
-          <Ionicons name={iconName} size={18} color={iconColor} style={styles.icon} />
+          <Icon name={resolveIconName(String(iconName))} size={18} color={iconColor} style={styles.icon} />
           <View style={styles.textContainer}>
             <Text style={styles.titleText}>{title}</Text>
             <Text style={styles.bodyText} numberOfLines={2}>
@@ -117,7 +117,7 @@ export const PlatformAnnouncementBanner: React.FC<PlatformAnnouncementBannerProp
             accessibilityRole="button"
             accessibilityLabel="Dismiss Announcement"
           >
-            <Ionicons name="close" size={18} color={colors.textSecondary} />
+            <Icon name="close" size={18} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
       </View>

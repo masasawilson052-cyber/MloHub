@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
@@ -11,6 +10,7 @@ import { Order } from '../../types/domain';
 import { formatTzs } from '../../utils/format';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { Icon } from '../ui/Icon';
 
 export const CustomerDeliveryHandoffCard: React.FC<{ order: Order }> = ({ order }) => {
   const { colors } = useTheme();
@@ -36,7 +36,7 @@ export const CustomerDeliveryHandoffCard: React.FC<{ order: Order }> = ({ order 
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       {info.deliveryArrivedAt ? (
         <View style={[styles.arrivedBanner, { backgroundColor: colors.successSoft, borderColor: colors.success }]}>
-          <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+          <Icon name="checkFilled" size={18} color={colors.success} />
           <Text style={[styles.arrivedText, { color: colors.success }]}>
             {t('customer.delivery.arrivedBanner')}
           </Text>
@@ -46,7 +46,7 @@ export const CustomerDeliveryHandoffCard: React.FC<{ order: Order }> = ({ order 
       {info.driverFirstName ? (
         <View style={styles.driverRow}>
           <View style={styles.driverInfo}>
-            <Ionicons name="bicycle-outline" size={20} color={colors.primary} />
+            <Icon name="scooter" size={20} color={colors.primary} />
             <Text style={[styles.driverName, { color: colors.textPrimary }]}>
               {t('customer.delivery.riderLabel', { name: info.driverFirstName })}
             </Text>
@@ -57,7 +57,7 @@ export const CustomerDeliveryHandoffCard: React.FC<{ order: Order }> = ({ order 
               style={[styles.callBtn, { backgroundColor: colors.primary }]}
               onPress={() => void Linking.openURL(`tel:${info.driverPhoneMasked}`)}
             >
-              <Ionicons name="call-outline" size={16} color={colors.onPrimary} />
+              <Icon name="phone" size={16} color={colors.onPrimary} />
               <Text style={[styles.callText, { color: colors.onPrimary }]}>
                 {t('customer.delivery.callRider')}
               </Text>
@@ -82,7 +82,7 @@ export const CustomerDeliveryHandoffCard: React.FC<{ order: Order }> = ({ order 
 
       {info.amountToCollectTzs > 0 ? (
         <View style={[styles.cashRow, { backgroundColor: colors.warningSoft, borderColor: colors.warning }]}>
-          <Ionicons name="cash-outline" size={18} color={colors.warning} />
+          <Icon name="money" size={18} color={colors.warning} />
           <Text style={[styles.cashText, { color: colors.textPrimary }]}>
             {t('customer.delivery.cashToPay', { amount: formatTzs(info.amountToCollectTzs) })}
           </Text>

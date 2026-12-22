@@ -11,7 +11,6 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +21,7 @@ import { ServiceCity, ServiceArea, CustomerSavedAddress } from '../types/domain'
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
+import { Icon, resolveIconName } from './ui/Icon';
 
 interface LocationModalProps {
   visible?: boolean;
@@ -151,7 +151,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={handleClose}>
-              <Ionicons name="close" size={22} color={colors.text} />
+              <Icon name="close" size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -167,7 +167,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                 {isLoadingLocation ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
-                  <Ionicons name="navigate" size={18} color={colors.primary} />
+                  <Icon name="navigation" size={18} color={colors.primary} />
                 )}
               </View>
               <View style={{ flex: 1 }}>
@@ -184,7 +184,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
             {locationError ? (
               <View style={styles.errorNotice}>
-                <Ionicons name="information-circle" size={16} color={colors.error} />
+                <Icon name="info" size={16} color={colors.error} />
                 <Text style={styles.errorText}>{locationError}</Text>
               </View>
             ) : null}
@@ -205,8 +205,8 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                       activeOpacity={0.7}
                     >
                       <View style={styles.itemIconCircle}>
-                        <Ionicons
-                          name={addr.label.toLowerCase().includes('work') ? 'briefcase-outline' : 'home-outline'}
+                        <Icon
+                          name={resolveIconName(String(addr.label.toLowerCase().includes('work') ? 'briefcase-outline' : 'home-outline'))}
                           size={18}
                           color={isCurrent ? colors.primary : colors.textMuted}
                         />
@@ -224,7 +224,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                           {addr.streetAddress} {addr.areaName ? `• ${addr.areaName}` : ''}
                         </Text>
                       </View>
-                      {isCurrent && <Ionicons name="checkmark-circle" size={20} color={colors.primary} />}
+                      {isCurrent && <Icon name="checkFilled" size={20} color={colors.primary} />}
                     </TouchableOpacity>
                   );
                 })}
@@ -293,7 +293,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                           <Text style={[styles.areaPillText, isCurrent && styles.areaPillTextActive]}>
                             {area.name}
                           </Text>
-                          {isCurrent && <Ionicons name="checkmark" size={14} color={colors.onPrimary} />}
+                          {isCurrent && <Icon name="check" size={14} color={colors.onPrimary} />}
                         </TouchableOpacity>
                       );
                     })}

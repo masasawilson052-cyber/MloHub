@@ -2,13 +2,13 @@ import { pickLocalized } from '../../i18n/translate';
 import { formatDateTime } from '../../utils/format';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Notification } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { getTypeConfig, createNotificationStyles } from './notificationStyles';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface NotificationCardProps {
   notification: Notification;
@@ -57,7 +57,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
       accessibilityLabel={`${typeLabel}: ${title}`}
     >
       <View style={[styles.iconBox, { backgroundColor: typeConfig.bg }]}>
-        <Ionicons name={typeConfig.icon as any} size={22} color={typeConfig.fg} />
+        <Icon name={resolveIconName(String(typeConfig.icon as any))} size={22} color={typeConfig.fg} />
       </View>
 
       <View style={styles.contentBox}>
@@ -87,7 +87,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               <Text style={styles.actionBtnText}>
                 {translate("notifications.notification.viewDetails", language)}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.primary} />
+              <Icon name="chevronRight" size={14} color={colors.primary} />
             </TouchableOpacity>
           ) : (
             <View />
@@ -116,7 +116,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={translate('common.cancel', language)}
               >
-                <Ionicons name="close" size={16} color={colors.textMuted} />
+                <Icon name="close" size={16} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
           ) : (
@@ -128,7 +128,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               accessibilityRole="button"
               accessibilityLabel={translate('common.moreOptions', language)}
             >
-              <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+              <Icon name="moreHorizontal" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           )}
         </View>

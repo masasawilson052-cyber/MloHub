@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Linking, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { translate } from '../../i18n/translate';
@@ -17,6 +16,7 @@ import {
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
+import { Icon } from '../ui/Icon';
 
 export const AppVersionGateHost: React.FC = () => {
   const { colors } = useTheme();
@@ -68,7 +68,7 @@ export const AppVersionGateHost: React.FC = () => {
       <Modal visible animationType="fade" onRequestClose={() => {}}>
         <View style={[styles.blockRoot, { backgroundColor: colors.appBackground }]}>
           <View style={[styles.blockCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Ionicons name="cloud-download-outline" size={48} color={colors.primary} />
+            <Icon name="download" size={48} color={colors.primary} />
             <Text style={[styles.blockTitle, { color: colors.textPrimary }]}>
               {translate('versionGate.blockTitle', lang)}
             </Text>

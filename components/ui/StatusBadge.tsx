@@ -6,7 +6,7 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ICON_MAP, IconName } from '../../theme/icons';
 import { ThemeColors } from '../../theme/palettes';
 import { Typography } from '../../theme/typography';
-import { Icon } from './Icon';
+import { Icon, resolveIconName } from './Icon';
 
 export type StatusBadgeTone =
   | 'neutral'
@@ -97,8 +97,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         isLucideIcon ? (
           <Icon name={icon as IconName} size={iconSize} color={toneColors.text} />
         ) : (
-          <Ionicons
-            name={icon as keyof typeof Ionicons.glyphMap}
+          <Icon
+            name={resolveIconName(String(icon as keyof typeof Ionicons.glyphMap))}
             size={iconSize}
             color={toneColors.text}
           />

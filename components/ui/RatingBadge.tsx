@@ -2,13 +2,13 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface RatingBadgeProps {
   rating: number;
@@ -42,7 +42,7 @@ export const RatingBadge: React.FC<RatingBadgeProps> = ({
       accessibilityRole="text"
       accessibilityLabel={`Rating: ${displayRating} stars${reviewCount ? `, based on ${reviewCount} reviews` : ''}`}
     >
-      <Ionicons
+      <Icon
         name="star"
         size={isSmall ? 11 : 13}
         color={colors.warning}

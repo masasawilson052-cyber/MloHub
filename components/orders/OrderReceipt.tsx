@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Share, Platform, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { FeeBreakdown } from '../checkout/FeeBreakdown';
 import { useLanguage } from '../../context/LanguageContext';
@@ -20,6 +19,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface OrderReceiptProps {
   order: Order;
@@ -100,7 +100,7 @@ export const OrderReceipt: React.FC<OrderReceiptProps> = ({ order }) => {
           accessibilityRole="button"
           accessibilityLabel={translate("customer.orderReceipt.shareReceipt", isSw ? 'sw' : 'en')}
         >
-          <Ionicons name="share-outline" size={16} color={colors.primary} />
+          <Icon name="share" size={16} color={colors.primary} />
           <Text style={styles.shareText}>{translate("customer.orderReceipt.share", isSw ? 'sw' : 'en')}</Text>
         </TouchableOpacity>
       </View>

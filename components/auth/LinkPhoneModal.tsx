@@ -8,12 +8,12 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows, Typography } from '../../constants/theme';
 import { PhoneAuthFlow } from './PhoneAuthFlow';
+import { Icon } from '../ui/Icon';
 
 export interface LinkPhoneModalProps {
   visible: boolean;
@@ -54,7 +54,7 @@ export const LinkPhoneModal: React.FC<LinkPhoneModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={t('phoneLinkSkipForNow')}
               >
-                <Ionicons name="close" size={22} color={colors.textSecondary} />
+                <Icon name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -62,7 +62,7 @@ export const LinkPhoneModal: React.FC<LinkPhoneModalProps> = ({
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {noticeText && (
               <View style={styles.noticeBox}>
-                <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
+                <Icon name="shield" size={18} color={colors.primary} />
                 <Text style={styles.noticeText}>{noticeText}</Text>
               </View>
             )}

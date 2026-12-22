@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -13,6 +12,7 @@ import {
   getReminderEligibility,
   canCallRestaurantForOrder,
 } from '../../utils/orderDeclineReasons';
+import { Icon } from '../ui/Icon';
 
 export interface OrderRemindAndCallBarProps {
   order: Order;
@@ -76,8 +76,8 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
             {sendingRemind ? (
               <ActivityIndicator size="small" color={colors.warning} />
             ) : (
-              <Ionicons
-                name="notifications-outline"
+              <Icon
+                name="bell"
                 size={18}
                 color={eligibility.canSend ? colors.warning : colors.textMuted}
               />
@@ -112,7 +112,7 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
               activeOpacity={0.85}
               accessibilityRole="button"
             >
-              <Ionicons name="call-outline" size={17} color={colors.onPrimary} />
+              <Icon name="phone" size={17} color={colors.onPrimary} />
               <Text style={styles.callBtnText}>{t('callRestaurantBtn')}</Text>
             </TouchableOpacity>
           )}
@@ -124,7 +124,7 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
               activeOpacity={0.85}
               accessibilityRole="button"
             >
-              <Ionicons name="help-buoy-outline" size={17} color={colors.primary} />
+              <Icon name="help" size={17} color={colors.primary} />
               <Text style={styles.helpBtnText}>{t('trackingGetHelp')}</Text>
             </TouchableOpacity>
           )}

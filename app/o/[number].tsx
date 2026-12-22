@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Linking,
   RefreshControl,
   ScrollView,
@@ -10,16 +9,16 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { TrackingScreenSkeleton } from '../../components/ui/ScreenSkeletons';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { WifiOff } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { authStorage } from '../../lib/authStorage';
-import { formatDarTime } from '../../utils/openingStatus';
 import { OrderIssueType } from '../../repositories/orderIssues.repository';
 import { Radii } from '../../theme/radius';
 import { Spacing } from '../../theme/spacing';
@@ -50,7 +49,6 @@ export default function OrderTrackingScreen() {
   const { user, loading: authLoading } = useAuth();
   const { colors } = useTheme();
   const { t } = useLanguage();
-  const { isOnline } = useNetworkStatus();
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -103,9 +101,8 @@ export default function OrderTrackingScreen() {
   if (authLoading || !user || isLoading) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ConnectionNotice scope="orders" />
+        <TrackingScreenSkeleton />
       </SafeAreaView>
     );
   }
@@ -135,18 +132,15 @@ export default function OrderTrackingScreen() {
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/orders'))}
         onHelp={() => openHelp()}
       />
-
-      {!isOnline ? (
-        <View style={styles.offlineBanner}>
-          <WifiOff size={15} color={colors.warning} />
-          <Text style={styles.offlineText}>
-            {t('trackingOfflineLastUpdate').replace(
-              '{time}',
-              formatDarTime(lastUpdated) || '—'
-            )}
-          </Text>
-        </View>
-      ) : null}
+      <ConnectionNotice
+        scope="orders"
+        savedAt={lastUpdated ? lastUpdated.getTime() : null}
+        onRetry={() => { void refresh(); }}
+      />
+      <SavedFirstStatusBar
+        isRefreshing={isRefreshing}
+        savedAt={lastUpdated ? lastUpdated.getTime() : null}
+      />
 
       {detailsOpen || state.view === 'DETAILS' ? (
         <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -338,19 +332,6 @@ const createStyles = (colors: ThemeColors) =>
       ...Typography.bodySmall,
       color: colors.textSecondary,
       textAlign: 'center',
-    },
-    offlineBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs,
-      backgroundColor: colors.warningSoft,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.xs,
-    },
-    offlineText: {
-      ...Typography.caption,
-      fontWeight: '700',
-      color: colors.warning,
     },
     scrollContent: {
       padding: Spacing.md,

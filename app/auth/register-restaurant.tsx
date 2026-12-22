@@ -2,7 +2,6 @@ import React, { useMemo, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
@@ -15,6 +14,7 @@ import { Step4DocumentsUpload } from '../../components/restaurant-signup/Step4Do
 import { Step5StoreEvidence } from '../../components/restaurant-signup/Step5StoreEvidence';
 import { Step5ReviewSubmit } from '../../components/restaurant-signup/Step5ReviewSubmit';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../../components/ui/Icon';
 
 export default function RegisterRestaurantScreen() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function RegisterRestaurantScreen() {
             onPress={() => (flow.step > 1 ? flow.setStep((flow.step - 1) as any) : router.replace('/'))}
             accessibilityRole="button"
           >
-            <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
+            <Icon name="back" size={20} color={colors.textPrimary} />
           </TouchableOpacity>
 
           <TouchableOpacity

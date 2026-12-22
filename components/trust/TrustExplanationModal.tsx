@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 /**
@@ -25,6 +24,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 interface TrustExplanationModalProps {
   visible: boolean;
   onClose: () => void;
@@ -73,7 +73,7 @@ export const TrustExplanationModal: React.FC<TrustExplanationModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Close trust explanation"
             >
-              <Ionicons name="close" size={20} color={colors.textPrimary} />
+              <Icon name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 

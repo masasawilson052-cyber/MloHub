@@ -9,8 +9,8 @@ import Animated, {
   Easing,
   useReducedMotion,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface PaymentProgressIndicatorProps {
   size?: number;
@@ -123,8 +123,8 @@ export const PaymentProgressIndicator: React.FC<PaymentProgressIndicatorProps> =
           },
         ]}
       >
-        <Ionicons
-          name={iconName}
+        <Icon
+          name={resolveIconName(String(iconName))}
           size={Math.round(size * 0.35)}
           color={status === 'SUCCESS' ? colors.success : colors.primary}
         />

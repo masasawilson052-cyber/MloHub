@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -9,6 +8,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { pickLocalized } from '../../i18n/translate';
 import { CartOfferProgressBanner } from '../../utils/cartOfferProgress';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface CartOfferBannerProps {
   promoCode: string;
@@ -45,8 +45,8 @@ export const CartOfferBanner: React.FC<CartOfferBannerProps> = ({
     <View style={styles.wrap}>
       {banner ? (
         <View style={[styles.banner, { backgroundColor: bannerBg }]}>
-          <Ionicons
-            name={banner.tone === 'success' ? 'checkmark-circle' : 'pricetag-outline'}
+          <Icon
+            name={resolveIconName(String(banner.tone === 'success' ? 'checkmark-circle' : 'pricetag-outline'))}
             size={15}
             color={bannerFg}
           />

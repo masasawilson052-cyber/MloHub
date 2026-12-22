@@ -2,7 +2,6 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -15,6 +14,7 @@ import { DiscoveryFeedItem } from '../../types/discoveryFeed';
 
 import { translate } from '../../i18n/translate';
 import { formatNumber } from '../../utils/format';
+import { Icon } from '../ui/Icon';
 export interface OrderDeclinedCardProps {
   order: Order;
   onSelectAlternative?: () => void;
@@ -92,14 +92,14 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
       <View style={styles.alertCard}>
         <View style={styles.headerRow}>
           <View style={styles.iconWrap}>
-            <Ionicons name="close-circle-outline" size={22} color={colors.danger} />
+            <Icon name="error" size={22} color={colors.danger} />
           </View>
           <Text style={styles.headline}>{headline}</Text>
         </View>
 
         {hasPaid && (
           <View style={styles.refundRow}>
-            <Ionicons name="wallet-outline" size={16} color={colors.success} />
+            <Icon name="wallet" size={16} color={colors.success} />
             <Text style={styles.refundText}>{refundText}</Text>
           </View>
         )}
@@ -130,7 +130,7 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
                 <Text style={styles.altMeta} numberOfLines={1}>
                   {alt.cuisine} · {alt.areaLabel} · {alt.etaMin}–{alt.etaMax}{' '}{translate("common.ui.min")}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              <Icon name="chevronRight" size={18} color={colors.primary} />
             </TouchableOpacity>
           ))
         )}

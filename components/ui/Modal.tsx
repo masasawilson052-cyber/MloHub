@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -20,6 +19,7 @@ import { Shadows } from '../../theme/shadows';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface ModalProps {
   visible: boolean;
@@ -94,7 +94,7 @@ export const Modal: React.FC<ModalProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel="Close dialog"
                       >
-                        <Ionicons name="close" size={22} color={colors.textPrimary} />
+                        <Icon name="close" size={22} color={colors.textPrimary} />
                       </TouchableOpacity>
                     ) : null}
                   </View>

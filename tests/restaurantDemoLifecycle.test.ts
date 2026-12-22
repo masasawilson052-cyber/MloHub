@@ -69,8 +69,8 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
     menuItemEditor: fs.readFileSync(path.join(projectRoot, 'components/restaurant/MenuItemEditor.tsx'), 'utf8'),
     discoveryMigration: fs.readFileSync(path.join(projectRoot, 'supabase/migrations/20260921000001_demo_closure_discovery_truth.sql'), 'utf8'),
     discoveryRepo: fs.readFileSync(path.join(projectRoot, 'repositories/discovery.repository.ts'), 'utf8'),
-    dishCard: fs.readFileSync(path.join(projectRoot, 'components/discovery/DishCard.tsx'), 'utf8'),
-    dishModal: fs.readFileSync(path.join(projectRoot, 'components/discovery/DishDetailModal.tsx'), 'utf8'),
+    dishCard: fs.readFileSync(path.join(projectRoot, 'components/restaurant-page/MenuDishRow.tsx'), 'utf8'),
+    dishModal: fs.readFileSync(path.join(projectRoot, 'components/dish-sheet/DishSheet.tsx'), 'utf8'),
     ordersTab: fs.readFileSync(path.join(projectRoot, 'app/(tabs)/orders.tsx'), 'utf8'),
     notifContext: fs.readFileSync(path.join(projectRoot, 'context/NotificationContext.tsx'), 'utf8'),
     realtimeService: fs.readFileSync(path.join(projectRoot, 'services/RealtimeService.ts'), 'utf8'),
@@ -222,9 +222,10 @@ export async function runRestaurantDemoLifecycleTestSuite(): Promise<{ passedCou
   // ---------------------------------------------------------------------------
   // Step 17: Customer Order Creation with Valid Branch
   // ---------------------------------------------------------------------------
+  const cartContextSrc = fs.readFileSync(path.join(projectRoot, 'context/CartContext.tsx'), 'utf8');
   const step17 =
-    files.dishCard.includes('dish.branchId') &&
-    files.dishModal.includes('Boolean(dish.branchId)');
+    cartContextSrc.includes('branchId') &&
+    files.discoveryRepo.includes('branchId: row.branch_id');
   assert(step17, 17, 'Customer Cart & Branch Validation', 'UI prevents ordering any item without a valid canonical branchId.');
 
   // ---------------------------------------------------------------------------

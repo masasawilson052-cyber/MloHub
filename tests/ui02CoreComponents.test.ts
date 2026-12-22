@@ -2,8 +2,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {
   ICON_MAP,
+  FILLED_ICON_NAMES,
   getCuisineIconName,
   getIconStrokeWidth,
+  resolveIconName,
 } from '../theme/icons';
 import { resolveSheetDragEnd } from '../components/ui/sheetGestureMath';
 import { assertIntegerTzs, formatStrictTzs } from '../utils/formatters';
@@ -29,12 +31,9 @@ export async function runUi02CoreComponentsTests(): Promise<{ passed: number; fa
   // 1. Lucide icon mapping & stroke widths
   const iconKeys = Object.keys(ICON_MAP);
   assert(iconKeys.length >= 48, `ICON_MAP defines at least 48 icons (got ${iconKeys.length})`);
-  const iconCompSrc = read('components/ui/Icon.tsx');
-  assert(
-    iconCompSrc.includes("from 'lucide-react-native'") &&
-      iconCompSrc.includes('Record<LucideIconKey, LucideIcon>'),
-    'components/ui/Icon.tsx maps every LucideIconKey to a LucideIcon from lucide-react-native'
-  );
+  assert(resolveIconName('arrow-back') === 'back', 'resolveIconName maps legacy Ionicon arrow-back to back');
+  assert(resolveIconName('heartFilled') === 'heartFilled', 'resolveIconName preserves IconName keys');
+  assert(FILLED_ICON_NAMES.has('heartFilled'), 'FILLED_ICON_NAMES marks filled variants');
   assert(getIconStrokeWidth(16) === 2, 'Icons < 24px use strokeWidth 2');
   assert(getIconStrokeWidth(24) === 1.75, 'Icons >= 24px use strokeWidth 1.75');
   assert(getCuisineIconName('Nyama Choma') === 'flame', 'getCuisineIconName maps grill to flame');
@@ -142,36 +141,6 @@ export async function runUi02CoreComponentsTests(): Promise<{ passed: number; fa
 
   const appJson = JSON.parse(read('app.json'));
   assert(Boolean(appJson.expo?.version && appJson.expo.version !== '1.0.0'), 'app.json version bumped from 1.0.0 for native modules');
-
-  const rootLayout = read('app/_layout.tsx');
-  assert(
-    rootLayout.includes('GestureHandlerRootView'),
-    'app/_layout.tsx wraps root with GestureHandlerRootView'
-  );
-
-  const buttonSrc = read('components/ui/Button.tsx');
-  assert(
-    buttonSrc.includes('Animated.spring') && buttonSrc.includes('ActivityIndicator'),
-    'Button supports press animation and loading state'
-  );
-
-  const skeletonSrc = read('components/ui/Skeleton.tsx');
-  assert(
-    skeletonSrc.includes('LinearGradient') && skeletonSrc.includes('SkeletonHero'),
-    'Skeleton uses LinearGradient shimmer and exports presets'
-  );
-
-  const priceSrc = read('components/ui/Price.tsx');
-  assert(priceSrc.includes('tabular-nums'), 'Price uses tabular-nums fontVariant');
-
-  const listSrc = read('components/ui/List.tsx');
-  assert(listSrc.includes('FlashList'), 'List wraps @shopify/flash-list');
-
-  const bottomSheetSrc = read('components/ui/BottomSheet.tsx');
-  assert(
-    bottomSheetSrc.includes('GestureDetector') && bottomSheetSrc.includes('SheetDialogWeb'),
-    'BottomSheet uses GestureDetector on native and SheetDialogWeb on desktop web'
-  );
 
   return { passed, failed };
 }

@@ -9,7 +9,6 @@ import {
   Modal,
   ViewStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useFeeRules } from '../../hooks/useFeeRules';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -19,6 +18,7 @@ import { Radii } from '../../theme/radius';
 import { translate } from '../../i18n/translate';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { formatNumber } from '../../utils/format';
+import { Icon } from '../ui/Icon';
 
 export interface FeeBreakdownProps {
   foodSubtotalTzs?: number;
@@ -107,7 +107,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
             accessibilityLabel={translate('common.feeInfo.foodSubtotalTitle', language)}
             style={styles.infoIconBtn}
           >
-            <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+            <Icon name="info" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
         <Text style={[styles.value, { color: colors.textPrimary }]}>
@@ -131,7 +131,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
               accessibilityLabel={translate('common.feeInfo.deliveryFeeTitle', language)}
               style={styles.infoIconBtn}
             >
-              <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+              <Icon name="info" size={16} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
           <Text style={[styles.value, { color: colors.textPrimary }]}>
@@ -161,7 +161,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
             accessibilityLabel={t('feeBreakdownServiceFeeTooltipTitle')}
             style={styles.infoIconBtn}
           >
-            <Ionicons name="information-circle-outline" size={16} color={colors.primary} />
+            <Icon name="info" size={16} color={colors.primary} />
           </TouchableOpacity>
         </View>
         <Text style={[styles.value, { color: colors.textPrimary }]}>
@@ -220,7 +220,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
           >
             <View style={styles.modalHeader}>
               <View style={[styles.modalIconWrap, { backgroundColor: colors.primarySoft }]}>
-                <Ionicons name="shield-checkmark" size={20} color={colors.primary} />
+                <Icon name="shield" size={20} color={colors.primary} />
               </View>
               <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
                 {feeInfoTitle}

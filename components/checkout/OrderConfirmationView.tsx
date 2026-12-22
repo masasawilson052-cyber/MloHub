@@ -11,7 +11,6 @@ import {
   Share,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Button } from '../ui/Button';
@@ -20,6 +19,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { formatTzs } from '../../utils/formatters';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface OrderConfirmationItem {
   dishName: string;
@@ -96,7 +96,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
       {/* 1. Success Hero Badge */}
       <View style={styles.heroSection}>
         <View style={[styles.successCircle, { backgroundColor: colors.successSoft || colors.successSoft }]}>
-          <Ionicons name="checkmark-sharp" size={44} color={colors.success} />
+          <Icon name="check" size={44} color={colors.success} />
         </View>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
           {t('orderConfirmedTitle')}
@@ -125,7 +125,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         </View>
 
         <View style={styles.restaurantRow}>
-          <Ionicons name="restaurant-outline" size={18} color={colors.textSecondary} />
+          <Icon name="food" size={18} color={colors.textSecondary} />
           <Text style={[styles.restaurantName, { color: colors.textPrimary }]}>
             {restaurantName}
           </Text>
@@ -134,7 +134,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         {/* Estimated Time (shown ONLY when prep or delivery time really exists) */}
         {totalEstimatedMins !== null && (
           <View style={[styles.estTimeRow, { backgroundColor: colors.surfaceInteractive }]}>
-            <Ionicons name="time-outline" size={18} color={colors.primary} />
+            <Icon name="clock" size={18} color={colors.primary} />
             <Text style={[styles.estTimeText, { color: colors.textPrimary }]}>
               {t('orderEstimatedTimeLabel')}: ~{totalEstimatedMins} {translate("customer.orderConfirmation.mins", language)}
             </Text>
@@ -184,7 +184,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
       {/* 5. Clear Next Step Guidance */}
       <View style={[styles.nextStepBox, { backgroundColor: colors.surfaceInteractive, borderColor: colors.border }]}>
         <View style={[styles.nextStepIconWrap, { backgroundColor: colors.primarySoft }]}>
-          <Ionicons name="flame" size={20} color={colors.primary} />
+          <Icon name="flame" size={20} color={colors.primary} />
         </View>
         <View style={styles.nextStepContent}>
           <Text style={[styles.nextStepTitle, { color: colors.textPrimary }]}>
@@ -204,7 +204,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           variant="primary"
           size="lg"
           fullWidth={true}
-          icon={<Ionicons name="navigate" size={18} color={colors.onPrimary} style={{ marginRight: 6 }} />}
+          icon={<Icon name="navigation" size={18} color={colors.onPrimary} style={{ marginRight: 6 }} />}
         />
 
         <TouchableOpacity
@@ -213,7 +213,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
           accessibilityRole="button"
           accessibilityLabel={t('orderShareWhatsAppButton')}
         >
-          <Ionicons name="logo-whatsapp" size={20} color={colors.success} />
+          <Icon name="message" size={20} color={colors.success} />
           <Text style={styles.whatsappText}>
             {t('orderShareWhatsAppButton')}
           </Text>

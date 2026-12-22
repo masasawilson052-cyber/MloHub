@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { Language, useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Typography } from '../../theme/typography';
+import { Icon } from '../ui/Icon';
 
 export const FirstOpenLanguagePicker: React.FC = () => {
   const { needsLanguageChoice, language, confirmFirstOpenLanguage, t } = useLanguage();
@@ -22,7 +22,7 @@ export const FirstOpenLanguagePicker: React.FC = () => {
       <SafeAreaView style={[styles.container, { backgroundColor: colors.appBackground }]}>
         <View style={styles.content}>
           <View style={[styles.iconWrap, { backgroundColor: `${colors.primary}18` }]}>
-            <Ionicons name="globe-outline" size={36} color={colors.primary} />
+            <Icon name="globe" size={36} color={colors.primary} />
           </View>
 
           <Text style={[styles.title, { color: colors.textPrimary }]}>
@@ -55,7 +55,7 @@ export const FirstOpenLanguagePicker: React.FC = () => {
               </View>
               {selected === 'sw' && (
                 <View style={[styles.checkBadge, { backgroundColor: colors.primary }]}>
-                  <Ionicons name="checkmark" size={16} color={colors.onPrimary} />
+                  <Icon name="check" size={16} color={colors.onPrimary} />
                 </View>
               )}
             </Pressable>
@@ -82,7 +82,7 @@ export const FirstOpenLanguagePicker: React.FC = () => {
               </View>
               {selected === 'en' && (
                 <View style={[styles.checkBadge, { backgroundColor: colors.primary }]}>
-                  <Ionicons name="checkmark" size={16} color={colors.onPrimary} />
+                  <Icon name="check" size={16} color={colors.onPrimary} />
                 </View>
               )}
             </Pressable>

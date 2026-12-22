@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { serverNow } from '../../utils/eatTime';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -26,6 +25,7 @@ import {
 import { translate } from '../../i18n/translate';
 import { useFeatureFlag } from '../../lib/featureFlags';
 import { ComingSoonFeature } from '../../components/common/ComingSoonFeature';
+import { Icon } from '../../components/ui/Icon';
 
 const DRAFT_KEY = '@mlohub_custom_meal_draft_';
 
@@ -237,7 +237,7 @@ export default function CustomMealScreen() {
 
         {noticeMessage ? (
           <View style={[styles.notice, { backgroundColor: `${colors.primary}12`, borderColor: colors.primary }]}>
-            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+            <Icon name="info" size={18} color={colors.primary} />
             <Text style={[styles.noticeText, { color: colors.text }]}>{noticeMessage}</Text>
           </View>
         ) : null}
@@ -252,14 +252,14 @@ export default function CustomMealScreen() {
             <View style={styles.navRow}>
               {formStep > 1 && (
                 <TouchableOpacity style={[styles.backBtn, { borderColor: colors.border }]} onPress={() => setFormStep((s) => (s - 1) as any)}>
-                  <Ionicons name="arrow-back" size={16} color={colors.text} />
+                  <Icon name="back" size={16} color={colors.text} />
                   <Text style={[styles.backText, { color: colors.text }]}>{translate("customer.custom.back", language)}</Text>
                 </TouchableOpacity>
               )}
               {formStep < 3 && (
                 <TouchableOpacity style={[styles.nextBtn, { backgroundColor: colors.primary }]} onPress={handleNextStep}>
                   <Text style={[styles.nextText, { color: colors.textInverse }]}>{translate("customer.custom.next", language)}</Text>
-                  <Ionicons name="arrow-forward" size={16} color={colors.textInverse} />
+                  <Icon name="arrowRight" size={16} color={colors.textInverse} />
                 </TouchableOpacity>
               )}
             </View>

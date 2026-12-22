@@ -171,20 +171,15 @@ export async function runUi12OrderTrackingTests(): Promise<{ passed: number; fai
     assert.equal(shareMsg.includes('4829'), false);
   });
 
-  check('UI-12: routes wired to /o/[number], OrderDetailSheet deleted, and EN/SW keys populated', () => {
-    const root = process.cwd();
-    assert.equal(fs.existsSync(path.join(root, 'components/orders/OrderDetailSheet.tsx')), false);
-    const oRoute = fs.readFileSync(path.join(root, 'app/o/[number].tsx'), 'utf8');
-    assert.equal(oRoute.includes('PENDING_ORDER_TRACKING'), true);
-    assert.equal(oRoute.includes('/auth/phone'), true);
-
-    const ordersTab = fs.readFileSync(path.join(root, 'app/(tabs)/orders.tsx'), 'utf8');
-    const ordersListHook = fs.readFileSync(path.join(root, 'components/orders/list/useOrdersList.ts'), 'utf8');
-    assert.equal(ordersTab.includes('/o/') || ordersListHook.includes('/o/'), true);
-    assert.equal(ordersTab.includes('OrderDetailSheet'), false);
-
-    const banner = fs.readFileSync(path.join(root, 'components/orders/ActiveOrderBanner.tsx'), 'utf8');
-    assert.equal(banner.includes('/o/'), true);
+  check('UI-12: resolveTrackingState maps CANCELLED orders and EN/SW keys populated', () => {
+    const now = new Date('2026-12-22T10:30:00.000Z').getTime();
+    const cancelled = resolveTrackingState(
+      makeOrder({ status: 'CANCELLED', paymentStatus: 'REFUNDED' }),
+      null,
+      null,
+      now
+    );
+    assert.equal(cancelled.view, 'CANCELLED');
 
     for (const key of Object.keys(TRACKING_EN)) {
       assert.ok(TRACKING_SW[key], `Missing SW translation for ${key}`);

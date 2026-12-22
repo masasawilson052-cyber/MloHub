@@ -1,7 +1,6 @@
 import { formatTimeOnly } from '../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -11,6 +10,7 @@ import { Button } from '../ui/Button';
 import { ReservationEntity } from '../../types/entities';
 import { formatTzs } from '../../utils/formatters';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface BookingCardProps {
   booking: ReservationEntity & {
@@ -83,7 +83,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       {/* Header */}
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: `${colors.primary}15` }]}>
-          <Ionicons name="restaurant" size={20} color={colors.primary} />
+          <Icon name="food" size={20} color={colors.primary} />
         </View>
         <View style={styles.titleBox}>
           <Text style={[styles.restaurantName, { color: colors.text }]}>{booking.restaurantName}</Text>
@@ -109,13 +109,13 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       {/* Meta Row: Date, Time & People */}
       <View style={styles.metaRow}>
         <View style={styles.metaItem}>
-          <Ionicons name="calendar-outline" size={15} color={colors.textSecondary} />
+          <Icon name="calendar" size={15} color={colors.textSecondary} />
           <Text style={[styles.metaVal, { color: colors.text }]}>
             {booking.reservationDate} {booking.timeSlot ? `• ${booking.timeSlot}` : ''}
           </Text>
         </View>
         <View style={styles.metaItem}>
-          <Ionicons name="people-outline" size={15} color={colors.textSecondary} />
+          <Icon name="users" size={15} color={colors.textSecondary} />
           <Text style={[styles.metaVal, { color: colors.text }]}>
             {booking.guestsCount?.replace(/[^0-9]/g, '') || '2'} {translate("customer.booking.guests", language)}
           </Text>
@@ -125,8 +125,8 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       {/* Deposit Status Section */}
       {hasDeposit && !isCancelled && (
         <View style={[styles.depositBox, { backgroundColor: isDepositPaid ? `${colors.success}12` : `${colors.primary}12`, borderColor: colors.border }]}>
-          <Ionicons
-            name={isDepositPaid ? 'checkmark-circle' : 'card-outline'}
+          <Icon
+            name={resolveIconName(String(isDepositPaid ? 'checkmark-circle' : 'card-outline'))}
             size={18}
             color={isDepositPaid ? colors.success : colors.primary}
           />
@@ -150,7 +150,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       {/* Cancelled with Paid Deposit Notice */}
       {isCancelled && (isDepositPaid || booking.refundEligibility === 'MANUAL_REVIEW') && (
         <View style={[styles.refundNoticeBox, { backgroundColor: `${colors.primary}12`, borderColor: colors.primary }]}>
-          <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
+          <Icon name="shield" size={16} color={colors.primary} />
           <Text style={[styles.refundNoticeText, { color: colors.text }]}>
             {translate("customer.booking.depositRefundWillBe", language)}
           </Text>
@@ -160,7 +160,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
       {/* Action Buttons */}
       <View style={styles.actionsRow}>
         <TouchableOpacity style={[styles.pillBtn, { borderColor: colors.border }]} onPress={handleDirections}>
-          <Ionicons name="navigate-outline" size={14} color={colors.text} />
+          <Icon name="navigation" size={14} color={colors.text} />
           <Text style={[styles.pillBtnText, { color: colors.text }]}>
             {translate("customer.booking.directions", language)}
           </Text>
@@ -168,7 +168,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
 
         {(isConfirmed || isPending) && (
           <TouchableOpacity style={[styles.pillBtn, styles.cancelBtn, { borderColor: `${colors.error}40` }]} onPress={() => onRequestCancel(booking)}>
-            <Ionicons name="close-outline" size={14} color={colors.error} />
+            <Icon name="close" size={14} color={colors.error} />
             <Text style={[styles.pillBtnText, { color: colors.error }]}>
               {translate("customer.booking.cancel", language)}
             </Text>

@@ -11,7 +11,6 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { ReviewRepository } from '../../repositories/reviews.repository';
 import {
@@ -28,6 +27,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface OrderRatingSheetProps {
   order: Order | null;
@@ -152,7 +152,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
               style={styles.closeBtn}
               accessibilityLabel={translate("customer.orders.close", isSw ? 'sw' : 'en')}
             >
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
+              <Icon name="close" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -168,8 +168,8 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`${star} ${translate("customer.orderRating.stars", isSw ? 'sw' : 'en')}`}
                 >
-                  <Ionicons
-                    name={star <= rating ? 'star' : 'star-outline'}
+                  <Icon
+                    name={resolveIconName(String(star <= rating ? 'star' : 'star-outline'))}
                     size={34}
                     color={star <= rating ? colors.warning : colors.textMuted}
                   />
@@ -225,7 +225,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
             {hasIssueTag && onOpenHelp ? (
               <View style={styles.helpBanner}>
                 <View style={styles.helpBannerRow}>
-                  <Ionicons name="help-buoy-outline" size={20} color={colors.danger} />
+                  <Icon name="help" size={20} color={colors.danger} />
                   <Text style={styles.helpBannerText}>
                     {translate("customer.orderRating.needHelpOrA", isSw ? 'sw' : 'en')}
                   </Text>
@@ -234,7 +234,7 @@ export const OrderRatingSheet: React.FC<OrderRatingSheetProps> = ({
                   <Text style={styles.helpCtaText}>
                     {translate("customer.orderRating.openOrderHelp", isSw ? 'sw' : 'en')}
                   </Text>
-                  <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+                  <Icon name="arrowRight" size={14} color={colors.primary} />
                 </TouchableOpacity>
               </View>
             ) : null}

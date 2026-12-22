@@ -15,6 +15,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeMode } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 export interface ThemeQuickSwitcherProps {
   compact?: boolean;
 }
@@ -107,8 +108,8 @@ export const ThemeQuickSwitcher: React.FC<ThemeQuickSwitcherProps> = ({ compact 
         accessibilityLabel="Change appearance"
         accessibilityState={{ expanded: open }}
       >
-        <Ionicons
-          name={activeIcon}
+        <Icon
+          name={resolveIconName(String(activeIcon))}
           size={compact ? 17 : 18}
           color={open ? colors.primary : colors.textPrimary}
         />
@@ -163,8 +164,8 @@ export const ThemeQuickSwitcher: React.FC<ThemeQuickSwitcherProps> = ({ compact 
                   accessibilityLabel={`${opt.label} appearance`}
                 >
                   <View style={styles.menuItemLeft}>
-                    <Ionicons
-                      name={opt.icon}
+                    <Icon
+                      name={resolveIconName(String(opt.icon))}
                       size={16}
                       color={selected ? colors.primary : colors.textSecondary}
                     />
@@ -180,8 +181,8 @@ export const ThemeQuickSwitcher: React.FC<ThemeQuickSwitcherProps> = ({ compact 
                       {opt.label}
                     </Text>
                   </View>
-                  <Ionicons
-                    name={selected ? 'radio-button-on' : 'radio-button-off'}
+                  <Icon
+                    name={resolveIconName(String(selected ? 'radio-button-on' : 'radio-button-off'))}
                     size={16}
                     color={selected ? colors.primary : colors.textMuted}
                   />

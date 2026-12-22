@@ -1,13 +1,13 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon, resolveIconName } from './Icon';
 
 export type AvailabilityStatus = 'AVAILABLE' | 'LOW_STOCK' | 'SOLD_OUT' | 'UNKNOWN';
 
@@ -81,8 +81,8 @@ export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({
       accessibilityRole="text"
       accessibilityLabel={`Stock status: ${config.label}`}
     >
-      <Ionicons
-        name={config.iconName}
+      <Icon
+        name={resolveIconName(String(config.iconName))}
         size={isSmall ? 10 : 12}
         color={config.color}
         style={styles.icon}

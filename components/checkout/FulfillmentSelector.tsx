@@ -11,6 +11,7 @@ import {
   saveLastFulfillmentPreference,
   loadLastFulfillmentPreference,
 } from '../../utils/cartStorage';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export type FulfillmentType = 'Delivery' | 'Takeaway' | 'Dine-In';
 
@@ -132,8 +133,8 @@ export const FulfillmentSelector: React.FC<FulfillmentSelectorProps> = ({
               accessibilityRole="button"
               accessibilityLabel={getOptionLabel(opt)}
             >
-              <Ionicons
-                name={getOptionIcon(opt)}
+              <Icon
+                name={resolveIconName(String(getOptionIcon(opt)))}
                 size={16}
                 color={isSelected ? colors.onPrimary : colors.textPrimary}
                 style={{ marginRight: 6 }}

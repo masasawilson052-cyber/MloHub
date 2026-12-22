@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -9,6 +8,7 @@ import { translate } from '../../i18n/translate';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export const ComingSoonFeature: React.FC<{ feature: 'custom_meals' | 'reservations' }> = ({ feature }) => {
   const { colors } = useTheme();
@@ -19,8 +19,8 @@ export const ComingSoonFeature: React.FC<{ feature: 'custom_meals' | 'reservatio
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Ionicons
-          name={feature === 'custom_meals' ? 'restaurant-outline' : 'calendar-outline'}
+        <Icon
+          name={resolveIconName(String(feature === 'custom_meals' ? 'restaurant-outline' : 'calendar-outline'))}
           size={44}
           color={colors.primary}
         />

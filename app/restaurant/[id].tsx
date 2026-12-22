@@ -21,6 +21,8 @@ import { canAddDishFromRestaurant } from '../../components/restaurant-page/resta
 import { RestaurantReviewsCard } from '../../components/restaurant-page/RestaurantReviewsCard';
 import { RestaurantSkeleton } from '../../components/restaurant-page/RestaurantSkeleton';
 import { EmptyState, Icon } from '../../components/ui';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useCart } from '../../context/CartContext';
 import { useCartInteractionContext } from '../../context/CartInteractionContext';
@@ -149,6 +151,8 @@ export default function RestaurantDetailScreen() {
 
   const mainContent = (
     <View style={isDesktop ? styles.desktopLeft : undefined}>
+      <ConnectionNotice scope="browsing" savedAt={pageQuery.cachedAt} onRetry={pageQuery.reload} />
+      <SavedFirstStatusBar isRefreshing={pageQuery.isRevalidating} savedAt={pageQuery.cachedAt} />
       <RestaurantHeroHeader page={page} isFavorite={isFavorite} onBack={() => router.back()} onShare={() => void shareRestaurantLink({ id: page.restaurant!.id, name: page.restaurant!.name })} onToggleFavorite={() => toggleFavorite(page.restaurant!.id)} onOpenReserve={() => setIsReserveModalOpen(true)} />
       <RestaurantFactsAndNotices page={page} service={service} offers={offers} customerAreaName={customerLocation.serviceAreaName} onChangeService={setService} onPressReviews={() => scrollViewRef.current?.scrollTo({ y: reviewsYRef.current, animated: true })} onChangeAddress={openLocationSelector} />
       <View onLayout={(e) => { menuContainerYRef.current = e.nativeEvent.layout.y; }}>

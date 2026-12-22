@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -9,6 +8,7 @@ import { CustomerSavedAddress } from '../../types/domain';
 import { formStyles } from './formStyles';
 import { CustomMealDraft, CustomMealFormErrors } from './types';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface Step2Props {
   draft: CustomMealDraft;
@@ -59,7 +59,7 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
             }]}
             onPress={() => onChange({ fulfillmentMode: 'RESTAURANT_DELIVERY' })}
           >
-            <Ionicons name="bicycle-outline" size={18} color={draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? colors.white : colors.text} />
+            <Icon name="scooter" size={18} color={draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? colors.white : colors.text} />
             <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'RESTAURANT_DELIVERY' ? colors.white : colors.text }]}>
               {translate("customer.step2TimeLocation.delivery", language)}
             </Text>
@@ -72,7 +72,7 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
             }]}
             onPress={() => onChange({ fulfillmentMode: 'PICKUP' })}
           >
-            <Ionicons name="bag-handle-outline" size={18} color={draft.fulfillmentMode === 'PICKUP' ? colors.white : colors.text} />
+            <Icon name="takeaway" size={18} color={draft.fulfillmentMode === 'PICKUP' ? colors.white : colors.text} />
             <Text style={[styles.modeBtnText, { color: draft.fulfillmentMode === 'PICKUP' ? colors.white : colors.text }]}>
               {translate("customer.step2TimeLocation.selfPickup", language)}
             </Text>
@@ -167,7 +167,7 @@ export const Step2TimeLocation: React.FC<Step2Props> = ({
 
       {/* Privacy Notice Banner */}
       <View style={[styles.privacyBox, { backgroundColor: `${colors.primary}12`, borderColor: colors.border }]}>
-        <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
+        <Icon name="shield" size={18} color={colors.primary} />
         <View style={{ flex: 1, marginLeft: Spacing.xs }}>
           <Text style={[styles.privacyTitle, { color: colors.text }]}>
             {translate("customer.step2TimeLocation.delayedAddressPrivacy", language)}

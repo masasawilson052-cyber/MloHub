@@ -44,6 +44,11 @@ jobs:
             echo "Validated $f"
           done
 
+      - name: Report skip when emulator is disabled
+        if: vars.MAESTRO_EMULATOR_ENABLED != 'true'
+        run: |
+          echo "SKIPPED: MAESTRO_EMULATOR_ENABLED is not true. Set repository variable MAESTRO_EMULATOR_ENABLED=true to run Maestro Android flows."
+
       - name: Run Maestro flows on Android Emulator (when MAESTRO_EMULATOR_ENABLED=true)
         if: vars.MAESTRO_EMULATOR_ENABLED == 'true'
         uses: reactivecircus/android-emulator-runner@v2

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { LoyaltyRepository, CustomerStampCardState } from '../../repositories/loyalty.repository';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface RestaurantStampBannerProps {
   restaurantId: string;
@@ -43,8 +43,8 @@ export const RestaurantStampBanner: React.FC<RestaurantStampBannerProps> = ({ re
   return (
     <View style={styles.banner}>
       <View style={styles.iconCircle}>
-        <Ionicons
-          name={card.reward_available ? 'gift' : 'ribbon-outline'}
+        <Icon
+          name={resolveIconName(String(card.reward_available ? 'gift' : 'ribbon-outline'))}
           size={18}
           color={colors.primary}
         />

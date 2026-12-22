@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
@@ -12,6 +11,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 export interface ProfileHeaderProps {
   fullName: string;
   email: string;
@@ -82,7 +82,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Edit profile"
           >
-            <Ionicons name="pencil" size={16} color={colors.primary} />
+            <Icon name="pencil" size={16} color={colors.primary} />
           </TouchableOpacity>
         )}
       </View>

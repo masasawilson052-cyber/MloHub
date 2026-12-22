@@ -9,13 +9,13 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii, Shadows, Typography } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Button } from '../ui/Button';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface EmailPasswordLoginCardProps {
   isAdminLogin: boolean;
@@ -58,8 +58,8 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
             : translate("customer.forgotpassword.emailAddress", language)}
         </Text>
         <View style={[styles.inputWrap, isEmailFocused && styles.inputWrapFocused]}>
-          <Ionicons
-            name={isRestaurantLogin && !emailOrPhone.includes('@') ? 'call-outline' : 'mail-outline'}
+          <Icon
+            name={resolveIconName(String(isRestaurantLogin && !emailOrPhone.includes('@') ? 'call-outline' : 'mail-outline'))}
             size={18}
             color={isEmailFocused ? colors.primary : colors.textMuted}
             style={styles.inputIcon}
@@ -86,8 +86,8 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
       <View style={styles.inputGroup}>
         <Text style={styles.label}>{translate("customer.emailPasswordLogin.password", language)}</Text>
         <View style={[styles.inputWrap, isPasswordFocused && styles.inputWrapFocused]}>
-          <Ionicons
-            name="lock-closed-outline"
+          <Icon
+            name="lock"
             size={18}
             color={isPasswordFocused ? colors.primary : colors.textMuted}
             style={styles.inputIcon}
@@ -110,8 +110,8 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
             style={styles.eyeBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons
-              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            <Icon
+              name={resolveIconName(String(showPassword ? 'eye-off-outline' : 'eye-outline'))}
               size={18}
               color={isPasswordFocused ? colors.primary : colors.textMuted}
             />
@@ -139,7 +139,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
             onPress={() => router.push('/auth/activate-restaurant')}
             activeOpacity={0.8}
           >
-            <Ionicons name="sparkles" size={13} color={colors.success} style={{ marginRight: 4 }} />
+            <Icon name="sparkles" size={13} color={colors.success} style={{ marginRight: 4 }} />
             <Text style={styles.activateLinkText}>
               {translate("customer.emailPasswordLogin.activateRestaurant", language)}
             </Text>
@@ -167,7 +167,7 @@ export const EmailPasswordLoginCard: React.FC<EmailPasswordLoginCardProps> = ({
           onPress={onUsePhoneInstead}
           accessibilityRole="button"
         >
-          <Ionicons name="call-outline" size={16} color={colors.primary} />
+          <Icon name="phone" size={16} color={colors.primary} />
           <Text style={styles.phoneInsteadText}>{t('phoneAuthUsePhoneInstead')}</Text>
         </TouchableOpacity>
       )}

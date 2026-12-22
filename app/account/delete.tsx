@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { DeletionPreview } from '../../components/profile/DeletionPreview';
 import { DeletionPreviewData, mapDeletionPreview } from '../../components/profile/profileHelpers';
 import { useLanguage } from '../../context/LanguageContext';
@@ -20,6 +19,7 @@ import { supabase } from '../../lib/supabase';
 import { sendPhoneLoginOtp, verifyPhoneLoginOtp } from '../../services/phoneAuth.service';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { Icon } from '../../components/ui/Icon';
 
 type AccountType = 'CUSTOMER' | 'RESTAURANT';
 type DeleteStep = 'PHONE' | 'OTP' | 'CONFIRM' | 'DONE';
@@ -140,7 +140,7 @@ export default function PublicAccountDeleteScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]} edges={['top']}>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('restPageBack')} onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
           {t('accountDelete.title')}
@@ -311,7 +311,7 @@ export default function PublicAccountDeleteScreen() {
 
         {step === 'DONE' && (
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.success }]}>
-            <Ionicons name="checkmark-circle" size={36} color={colors.success} />
+            <Icon name="checkFilled" size={36} color={colors.success} />
             <Text style={[styles.desc, { color: colors.textPrimary }]}>{doneMessage}</Text>
           </View>
         )}

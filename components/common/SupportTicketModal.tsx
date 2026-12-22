@@ -1,11 +1,11 @@
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { SupportTicketForm } from './SupportTicketForm';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 interface SupportTicketModalProps {
   visible: boolean;
@@ -35,7 +35,7 @@ export const SupportTicketModal: React.FC<SupportTicketModalProps> = ({
               {translate("common.supportTicket.mlohubSupport", isSw ? 'sw' : 'en')}
             </Text>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={colors.textPrimary} />
+              <Icon name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
           <ScrollView style={styles.body}>

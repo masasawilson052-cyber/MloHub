@@ -10,7 +10,7 @@ import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
 import { Button } from './Button';
 import { EmptyIllustration, EmptyIllustrationKind } from './EmptyIllustrations';
-import { Icon } from './Icon';
+import { Icon, resolveIconName } from './Icon';
 
 export interface EmptyStateProps {
   title?: string;
@@ -62,8 +62,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           {isLucideIcon ? (
             <Icon name={icon as IconName} size={32} color={colors.primary} />
           ) : (
-            <Ionicons
-              name={icon as keyof typeof Ionicons.glyphMap}
+            <Icon
+              name={resolveIconName(String(icon as keyof typeof Ionicons.glyphMap))}
               size={34}
               color={colors.primary}
             />

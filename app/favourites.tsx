@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -8,19 +8,22 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { FavouriteDishCard } from '../components/favourites/FavouriteDishCard';
 import { FavouriteRestaurantRow } from '../components/favourites/FavouriteRestaurantRow';
 import { useFavouriteToggle } from '../components/favourites/useFavouriteToggle';
+import { ConnectionNotice } from '../components/ConnectionNotice';
 import { Card } from '../components/ui/Card';
 import { Icon } from '../components/ui/Icon';
+import { SavedFirstStatusBar } from '../components/ui/SavedFirstStatusBar';
 import { Skeleton } from '../components/ui/Skeleton';
 import { DESKTOP_MIN_WIDTH } from '../constants/layout';
 import { useAuth } from '../context/AuthContext';
 import { useCustomerLocation } from '../context/CustomerLocationContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { useSavedFirst } from '../hooks/useSavedFirst';
+import { CACHE_TTL_MS } from '../services/offlineCacheLogic';
 import {
   FavouriteDishItem,
   FavouriteRestaurantItem,
@@ -31,72 +34,50 @@ import { Radii } from '../theme/radius';
 import { Spacing } from '../theme/spacing';
 import { Typography } from '../theme/typography';
 
-const CACHE_KEY = '@mlohub_favourites_cache_v1';
-
 export default function FavouritesScreen() {
   const { colors } = useTheme();
   const { t } = useLanguage();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { location } = useCustomerLocation();
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
   const router = useRouter();
 
-  const [data, setData] = useState<MyFavouritesResult>({ dishes: [], restaurants: [] });
-  const [loading, setLoading] = useState(true);
+  const [localOverride, setLocalOverride] = useState<MyFavouritesResult | null>(null);
   const [showAllDishes, setShowAllDishes] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!isAuthenticated) {
-      setData({ dishes: [], restaurants: [] });
-      setLoading(false);
-      return;
-    }
-    try {
-      const cached = await AsyncStorage.getItem(CACHE_KEY);
-      if (cached) {
-        setData(JSON.parse(cached));
-      }
-    } catch {
-      // ignore cache errors
-    }
-
-    try {
-      const fresh = await FavouritesRepository.getMyFavourites(
-        location?.latitude ?? null,
-        location?.longitude ?? null
-      );
-      setData(fresh);
-      await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(fresh)).catch(() => {});
-    } finally {
-      setLoading(false);
-    }
-  }, [isAuthenticated, location?.latitude, location?.longitude]);
+  const favQuery = useSavedFirst<MyFavouritesResult>(
+    `favourites_${user?.id || 'anon'}`,
+    () => FavouritesRepository.getMyFavourites(location?.latitude ?? null, location?.longitude ?? null),
+    { ttlMs: CACHE_TTL_MS.DEFAULT, userScoped: true, enabled: isAuthenticated }
+  );
+  const data = localOverride ?? favQuery.data ?? { dishes: [], restaurants: [] };
+  const loading = isAuthenticated && favQuery.showSkeleton && favQuery.data == null;
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    setLocalOverride(null);
+  }, [favQuery.data]);
 
   const { toggle: toggleDish } = useFavouriteToggle({
     isFavourite: (id) => data.dishes.some((d) => d.id === id),
     setLocalFavourite: (id, saved) => {
       if (!saved) {
-        setData((prev) => ({
-          ...prev,
-          dishes: prev.dishes.filter((d) => d.id !== id),
-        }));
+        setLocalOverride({
+          ...data,
+          dishes: data.dishes.filter((d) => d.id !== id),
+        });
       } else {
-        void load();
+        void favQuery.reload();
       }
     },
     kind: 'DISH',
   });
 
   const handleUnfavouriteRestaurant = (id: string) => {
-    setData((prev) => ({
-      ...prev,
-      restaurants: prev.restaurants.filter((r) => r.id !== id),
-    }));
+    setLocalOverride({
+      ...data,
+      restaurants: data.restaurants.filter((r) => r.id !== id),
+    });
   };
 
   const visibleDishes = showAllDishes ? data.dishes : data.dishes.slice(0, 4);
@@ -117,6 +98,8 @@ export default function FavouritesScreen() {
         </Text>
       </View>
 
+      <ConnectionNotice scope="browsing" savedAt={favQuery.savedAt} onRetry={() => { void favQuery.reload(); }} />
+      <SavedFirstStatusBar isRefreshing={favQuery.isRefreshing} savedAt={favQuery.savedAt} />
       <ScrollView contentContainerStyle={[styles.content, isDesktop ? styles.contentDesktop : null]}>
         {!isAuthenticated ? (
           <Card variant="outlined" padding="lg" style={styles.emptyCard}>

@@ -1,12 +1,12 @@
 import { Typography } from '../../theme/typography';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 interface SupportTicketFormProps {
   orderId?: string | null;
@@ -72,7 +72,7 @@ export const SupportTicketForm: React.FC<SupportTicketFormProps> = ({
   if (sentId) {
     return (
       <View style={[styles.doneBox, { backgroundColor: colors.successSoft, borderColor: colors.success }]}>
-        <Ionicons name="checkmark-circle" size={24} color={colors.success} />
+        <Icon name="checkFilled" size={24} color={colors.success} />
         <Text style={[styles.doneTitle, { color: colors.success }]}>
           {translate("common.supportTicketForm.messageSent", isSw ? 'sw' : 'en')}
         </Text>

@@ -8,6 +8,9 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { OrdersScreenSkeleton } from '../../components/ui/ScreenSkeletons';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ShoppingBag } from 'lucide-react-native';
@@ -64,6 +67,10 @@ export default function OrdersScreen() {
   const headerContent = (
     <View style={styles.headerWrap}>
       <Text style={styles.screenTitle}>{t('ordersScreenTitle')}</Text>
+      <SavedFirstStatusBar
+        isRefreshing={list.isRefreshing}
+        savedAt={list.lastUpdated ? list.lastUpdated.getTime() : null}
+      />
 
       {!list.isOnline ? (
         <OfflineOrdersBanner isOnline={false} lastUpdated={list.lastUpdated} />
@@ -145,10 +152,9 @@ export default function OrdersScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <ConnectionNotice scope="orders" />
       {list.isLoading && list.historyBuckets.length === 0 && list.activeOrders.length === 0 ? (
-        <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <OrdersScreenSkeleton />
       ) : (
         <FlatList
           data={list.historyBuckets}

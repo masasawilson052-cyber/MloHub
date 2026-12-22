@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { PaymentMethodCode, PaymentType, PaymentTransactionEntity } from '../types/entities';
@@ -24,6 +23,7 @@ import { createCheckoutModalStyles } from './payment/checkoutModalStyles';
 import { usePaymentFlow } from './payment/usePaymentFlow';
 import { PushNotificationService } from '../services/pushNotifications.service';
 import type { PaymentFlowStep } from './payments/paymentFlow';
+import { Icon } from './ui/Icon';
 
 export interface PaymentCheckoutModalProps {
   visible: boolean;
@@ -179,7 +179,7 @@ export const PaymentCheckoutModal: React.FC<PaymentCheckoutModalProps> = ({
               accessibilityLabel="Close payment checkout"
               accessibilityRole="button"
             >
-              <Ionicons name="close" size={20} color={colors.text} />
+              <Icon name="close" size={20} color={colors.text} />
             </TouchableOpacity>
           </View>
 

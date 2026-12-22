@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -16,6 +15,7 @@ import { SupportContactInfo } from '../../types/platformSwitches';
 import { SupportTicketModal } from '../common/SupportTicketModal';
 import { translate } from '../../i18n/translate';
 import { serverNow } from '../../utils/eatTime';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface ArrivalCardProps {
   order: Order;
@@ -71,7 +71,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     return (
       <View style={styles.cardPending}>
         <View style={styles.headerRow}>
-          <Ionicons name="time-outline" size={20} color={colors.primary} />
+          <Icon name="clock" size={20} color={colors.primary} />
           <Text style={styles.titlePending}>
             {t('trackingWaitingForRestaurant')}
           </Text>
@@ -123,7 +123,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
       <View style={styles.cardLate}>
         <View style={styles.headerRow}>
           <View style={styles.lateIconCircle}>
-            <Ionicons name="warning" size={18} color={colors.warning} />
+            <Icon name="warning" size={18} color={colors.warning} />
           </View>
           <View style={styles.lateTextWrap}>
             <Text style={styles.lateTitle}>{t('trackingRunningLate')}</Text>
@@ -138,20 +138,20 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
         <View style={styles.actionsRow}>
           {contactPhone ? (
             <TouchableOpacity style={styles.callBtn} onPress={handleCall} activeOpacity={0.8}>
-              <Ionicons name="call" size={15} color={colors.white} />
+              <Icon name="phone" size={15} color={colors.white} />
               <Text style={styles.callBtnText}>{t('trackingCallRestaurant')}</Text>
             </TouchableOpacity>
           ) : null}
 
           {onOpenHelp ? (
             <TouchableOpacity style={styles.helpBtn} onPress={() => onOpenHelp(order)} activeOpacity={0.8}>
-              <Ionicons name="help-buoy-outline" size={15} color={colors.textPrimary} />
+              <Icon name="help" size={15} color={colors.textPrimary} />
               <Text style={styles.helpBtnText}>{t('trackingGetHelp') || (translate("customer.arrival.getHelp", language))}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.helpBtn} onPress={handleHelp} activeOpacity={0.8}>
-              <Ionicons
-                name={supportWhatsApp ? 'logo-whatsapp' : supportPhone ? 'call-outline' : 'chatbubble-ellipses-outline'}
+              <Icon
+                name={resolveIconName(String(supportWhatsApp ? 'logo-whatsapp' : supportPhone ? 'call-outline' : 'chatbubble-ellipses-outline'))}
                 size={15}
                 color={colors.textPrimary}
               />
@@ -202,8 +202,8 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
         </View>
 
         <View style={styles.iconCircle}>
-          <Ionicons
-            name={isDelivery ? 'bicycle' : 'bag-handle'}
+          <Icon
+            name={resolveIconName(String(isDelivery ? 'bicycle' : 'bag-handle'))}
             size={24}
             color={colors.primary}
           />

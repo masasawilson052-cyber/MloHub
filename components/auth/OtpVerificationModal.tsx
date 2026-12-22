@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   SafeAreaView,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { OtpInput } from '../ui/OtpInput';
 import { OtpApi } from '../../services/api/OtpApi';
@@ -17,6 +16,7 @@ import { OtpApi } from '../../services/api/OtpApi';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 interface OtpVerificationModalProps {
   visible: boolean;
@@ -94,10 +94,10 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.iconCircle}>
-              <Ionicons name="chatbox-ellipses-outline" size={24} color={colors.primary} />
+              <Icon name="message" size={24} color={colors.primary} />
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onCancel} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={colors.textSecondary} />
+              <Icon name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 

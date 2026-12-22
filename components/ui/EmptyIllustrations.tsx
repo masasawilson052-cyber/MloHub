@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { ThemeColors } from '../../theme/palettes';
 import { Radii } from '../../theme/radius';
+import { Icon, resolveIconName } from './Icon';
 
 export type EmptyIllustrationKind = 'no-results' | 'no-orders' | 'offline' | 'error';
 
@@ -53,10 +53,10 @@ export const EmptyIllustration: React.FC<EmptyIllustrationProps> = ({ kind, size
           },
         ]}
       >
-        <Ionicons name={palette.mainIcon} size={Math.round(size * 0.36)} color={palette.core} />
+        <Icon name={resolveIconName(String(palette.mainIcon))} size={Math.round(size * 0.36)} color={palette.core} />
       </View>
       <View style={[styles.accentDot, { backgroundColor: palette.core }]}>
-        <Ionicons name={palette.badgeIcon} size={13} color={colors.onPrimary} />
+        <Icon name={resolveIconName(String(palette.badgeIcon))} size={13} color={colors.onPrimary} />
       </View>
     </View>
   );

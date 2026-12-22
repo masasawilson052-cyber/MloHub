@@ -32,6 +32,9 @@ import {
 import { SuggestionList } from '../../components/search/SuggestionList';
 import { useSuggestions } from '../../components/search/useSuggestions';
 import { ErrorState, Skeleton } from '../../components/ui';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
+import { useSavedFirst } from '../../hooks/useSavedFirst';
+import { CACHE_TTL_MS } from '../../services/offlineCacheLogic';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -77,7 +80,6 @@ export default function ExploreScreen() {
   const [isTypingMode, setIsTypingMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [popularTerms, setPopularTerms] = useState<PopularSearchTerm[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [results, setResults] = useState<ExploreSearchResult | null>(null);
@@ -88,15 +90,16 @@ export default function ExploreScreen() {
   const locationLabel =
     customerLocation?.serviceAreaName || customerLocation?.cityName || t('selectArea');
 
+  const popularQuery = useSavedFirst<PopularSearchTerm[]>(
+    `popular_terms_${lat != null ? lat.toFixed(2) : 'any'}_${lng != null ? lng.toFixed(2) : 'any'}`,
+    () => DiscoveryRepository.getPopularSearchTerms(lat, lng, 8),
+    { ttlMs: CACHE_TTL_MS.DEFAULT }
+  );
+  const popularTerms = popularQuery.data ?? [];
+
   useEffect(() => {
     void loadRecentSearches().then(setRecentSearches);
   }, []);
-
-  useEffect(() => {
-    DiscoveryRepository.getPopularSearchTerms(lat, lng, 8)
-      .then(setPopularTerms)
-      .catch(() => {});
-  }, [lat, lng]);
 
   const persistRecents = useCallback((next: string[]) => {
     setRecentSearches(next);
@@ -242,7 +245,12 @@ export default function ExploreScreen() {
               onFillSuggestion={(txt) => setInputText(txt)}
             />
           ) : !hasSubmittedSearch ? (
-            <BeforeTyping
+            <>
+              <SavedFirstStatusBar
+                isRefreshing={popularQuery.isRefreshing && popularTerms.length > 0}
+                savedAt={popularQuery.savedAt}
+              />
+              <BeforeTyping
               recentSearches={recentSearches}
               popularTerms={popularTerms}
               onSelectTerm={commitQuery}
@@ -255,6 +263,7 @@ export default function ExploreScreen() {
                 setState((prev) => ({ ...prev, category: cat.id }));
               }}
             />
+            </>
           ) : (
             <View style={styles.resultsLayout}>
               {isDesktop ? (

@@ -3,11 +3,11 @@ import { Typography } from '../../theme/typography';
 import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ClassifiedPaymentFailure } from './paymentFlow';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface PaymentFailureSheetProps {
   failure: ClassifiedPaymentFailure;
@@ -58,7 +58,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
           },
         ]}
       >
-        <Ionicons name="alert-circle" size={36} color={colors.danger} />
+        <Icon name="error" size={36} color={colors.danger} />
       </View>
 
       <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
@@ -76,8 +76,8 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
             },
           ]}
         >
-          <Ionicons
-            name="information-circle-outline"
+          <Icon
+            name="info"
             size={18}
             color={colors.primary}
           />
@@ -95,7 +95,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
             disabled={isRetrying}
             activeOpacity={0.8}
           >
-            <Ionicons name="refresh" size={18} color={colors.white} />
+            <Icon name="refresh" size={18} color={colors.white} />
             <Text style={styles.primaryBtnText}>
               {translate("customer.paymentFailure.tryAgain", language)}
             </Text>
@@ -113,7 +113,7 @@ export const PaymentFailureSheet: React.FC<PaymentFailureSheetProps> = ({
           onPress={onChangeMethod}
           activeOpacity={0.8}
         >
-          <Ionicons name="wallet-outline" size={18} color={colors.text} />
+          <Icon name="wallet" size={18} color={colors.text} />
           <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
             {translate("customer.paymentFailure.chooseAnotherMethod", language)}
           </Text>

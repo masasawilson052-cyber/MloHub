@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppImage } from '../ui/AppImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Radii } from '../../theme/radius';
@@ -42,7 +43,7 @@ export const RestaurantResultCard: React.FC<RestaurantResultCardProps> = ({
     >
       <View style={[styles.coverWrap, { backgroundColor: colors.surfaceMuted }]}>
         {coverUri ? (
-          <Image source={{ uri: coverUri }} style={styles.cover} resizeMode="cover" />
+          <AppImage source={coverUri} preset="cover" fallbackName={restaurant.restaurantName} style={styles.cover} />
         ) : (
           <Icon name="store" size={26} color={colors.textMuted} />
         )}

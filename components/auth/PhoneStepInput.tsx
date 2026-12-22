@@ -9,13 +9,13 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { Button } from '../ui/Button';
 import { TurnstileWidget } from './TurnstileWidget';
+import { Icon } from '../ui/Icon';
 
 export interface PhoneStepInputProps {
   phone: string;
@@ -55,7 +55,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <Ionicons name="call-outline" size={26} color={colors.primary} />
+        <Icon name="phone" size={26} color={colors.primary} />
       </View>
 
       <Text style={styles.title}>{title || t('phoneAuthStep1Title')}</Text>
@@ -64,7 +64,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
       <Text style={styles.label}>{t('phoneAuthPhoneLabel')}</Text>
       <View style={[styles.inputRow, error ? styles.inputRowError : null]}>
         <View style={styles.prefixChip}>
-          <Ionicons name="globe-outline" size={14} color={colors.textSecondary} />
+          <Icon name="globe" size={14} color={colors.textSecondary} />
           <Text style={styles.prefixText}>+255</Text>
         </View>
         <TextInput
@@ -93,7 +93,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
 
       {error && (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+          <Icon name="error" size={18} color={colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
@@ -101,7 +101,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
       {emailConflict && (
         <View style={styles.conflictBox}>
           <View style={styles.conflictHeader}>
-            <Ionicons name="mail-outline" size={18} color={colors.warning} />
+            <Icon name="mail" size={18} color={colors.warning} />
             <Text style={styles.conflictTitle}>{t('phoneAuthEmailConflictTitle')}</Text>
           </View>
           <Text style={styles.conflictBody}>{t('phoneAuthEmailConflictBody')}</Text>
@@ -135,7 +135,7 @@ export const PhoneStepInput: React.FC<PhoneStepInputProps> = ({
           disabled={loading}
           accessibilityRole="button"
         >
-          <Ionicons name="mail-outline" size={16} color={colors.textSecondary} />
+          <Icon name="mail" size={16} color={colors.textSecondary} />
           <Text style={styles.emailFallbackText}>{t('phoneAuthUseEmailInstead')}</Text>
         </TouchableOpacity>
       )}

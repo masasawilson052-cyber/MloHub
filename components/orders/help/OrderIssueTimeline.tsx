@@ -9,6 +9,7 @@ import { Button } from '../../ui/Button';
 import { formatTzs } from '../../../utils/formatters';
 import { OrderIssue } from '../../../repositories/orderIssues.repository';
 import { translate } from '../../../i18n/translate';
+import { Icon, resolveIconName } from '../../ui/Icon';
 
 export interface OrderIssueTimelineProps {
   issue: OrderIssue;
@@ -83,7 +84,7 @@ export const OrderIssueTimeline: React.FC<OrderIssueTimelineProps> = ({
           },
         ]}
       >
-        <Ionicons name={statusInfo.icon} size={24} color={statusInfo.badgeColor} />
+        <Icon name={resolveIconName(String(statusInfo.icon))} size={24} color={statusInfo.badgeColor} />
         <View style={styles.statusContent}>
           <Text style={[styles.statusTitle, { color: statusInfo.badgeColor }]}>
             {statusInfo.title}

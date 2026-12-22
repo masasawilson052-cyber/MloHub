@@ -1,13 +1,13 @@
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { PwaService } from '../../services/pwa.service';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 interface WebPushAlertButtonProps {
   variant?: 'customer' | 'kitchen';
@@ -72,7 +72,7 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
           { backgroundColor: colors.successSoft, borderColor: colors.success },
         ]}
       >
-        <Ionicons name="notifications-circle" size={18} color={colors.success} />
+        <Icon name="bell" size={18} color={colors.success} />
         <Text style={[styles.text, { color: colors.success }]}>
           {variant === 'kitchen'
             ? translate("common.webPushAlertButton.kitchenBackgroundLockScreen", isSw ? 'sw' : 'en')
@@ -84,7 +84,7 @@ export const WebPushAlertButton: React.FC<WebPushAlertButtonProps> = ({ variant 
 
   return (
     <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Ionicons name="notifications-outline" size={18} color={colors.primary} />
+      <Icon name="bell" size={18} color={colors.primary} />
       <View style={styles.textCol}>
         <Text style={[styles.text, { color: colors.textPrimary }]}>
           {variant === 'kitchen'

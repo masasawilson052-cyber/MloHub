@@ -14,6 +14,8 @@ const DEFAULT_FORBIDDEN_DEMO_TERMS = [
   'seed_salt_2026',
   'MloHubDB',
   'DEMO_RESTAURANTS',
+  'Ocean View Restaurant',
+  'Your Custom Meal Was Accepted',
 ];
 
 const args = process.argv.slice(2);

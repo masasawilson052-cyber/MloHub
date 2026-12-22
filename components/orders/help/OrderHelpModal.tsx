@@ -3,7 +3,6 @@ import {
   View, Text, Modal, ScrollView, TextInput,
   TouchableOpacity, Linking, ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
 import { useTheme } from '../../../context/ThemeContext';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -20,6 +19,7 @@ import { PlatformSwitchesRepository } from '../../../repositories/platformSwitch
 import { SupportContactInfo } from '../../../types/platformSwitches';
 import { orderHelpModalStyles as styles } from './orderHelpModalStyles';
 import { SupportSelfHelpSection } from '../../support/SupportSelfHelpSection';
+import { Icon } from '../../ui/Icon';
 
 export interface OrderHelpModalProps {
   visible: boolean;
@@ -202,7 +202,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
-              <Ionicons name="close" size={24} color={colors.text} />
+              <Icon name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -305,13 +305,13 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                 <View style={styles.contactRow}>
                   {whatsappVal ? (
                     <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.success }]} onPress={openWhatsApp}>
-                      <Ionicons name="logo-whatsapp" size={18} color={colors.white} />
+                      <Icon name="message" size={18} color={colors.white} />
                       <Text style={styles.contactBtnText}>{translate("common.ui.whatsapp", language)}</Text>
                     </TouchableOpacity>
                   ) : null}
                   {phoneVal ? (
                     <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openPhone}>
-                      <Ionicons name="call-outline" size={18} color={colors.white} />
+                      <Icon name="phone" size={18} color={colors.white} />
                       <Text style={styles.contactBtnText}>
                         {translate("customer.orderHelp.callSupport", language)}
                       </Text>
@@ -319,7 +319,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
                   ) : null}
                   {emailVal ? (
                     <TouchableOpacity style={[styles.contactBtn, { backgroundColor: colors.primary }]} onPress={openEmail}>
-                      <Ionicons name="mail-outline" size={18} color={colors.white} />
+                      <Icon name="mail" size={18} color={colors.white} />
                       <Text style={styles.contactBtnText}>
                         {translate("support.emailSupport", language)}
                       </Text>

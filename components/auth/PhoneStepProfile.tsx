@@ -2,13 +2,13 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, TextInput, StyleSheet, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { translate } from '../../i18n/translate';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 
 export interface PhoneStepProfileProps {
   fullName: string;
@@ -38,7 +38,7 @@ export const PhoneStepProfile: React.FC<PhoneStepProfileProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <Ionicons name="person-outline" size={26} color={colors.primary} />
+        <Icon name="user" size={26} color={colors.primary} />
       </View>
 
       <Text style={styles.title}>{t('phoneAuthStep3Title')}</Text>
@@ -77,7 +77,7 @@ export const PhoneStepProfile: React.FC<PhoneStepProfileProps> = ({
 
       {error && (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+          <Icon name="error" size={18} color={colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}

@@ -2,13 +2,13 @@ import { Typography } from '../../theme/typography';
 import { Colors } from '../../theme/colors';
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Notification } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { translate } from '../../i18n/translate';
 import { formatMoney } from '../../utils/format';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface ActionModalsProps {
   receiptNotif: Notification | null;
@@ -45,7 +45,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
                 {translate("notifications.notificationActionModa.paymentReceipt", language)}
               </Text>
               <TouchableOpacity accessibilityLabel="Close" onPress={onCloseReceipt}>
-                <Ionicons name="close" size={24} color={colors.textSecondary} />
+                <Icon name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -88,7 +88,7 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
                 {translate("notifications.notificationActionModa.reservationDetails", language)}
               </Text>
               <TouchableOpacity accessibilityLabel="Close" onPress={onCloseReservation}>
-                <Ionicons name="close" size={24} color={colors.textSecondary} />
+                <Icon name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -132,15 +132,15 @@ export const NotificationActionModals: React.FC<ActionModalsProps> = ({
                 {translate("notifications.notificationActionModa.rateYourExperience", language)}
               </Text>
               <TouchableOpacity accessibilityLabel="Close" onPress={onCloseRating}>
-                <Ionicons name="close" size={24} color={colors.textSecondary} />
+                <Icon name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <View style={modalStyles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity accessibilityLabel="Action" key={star} onPress={() => setStars(star)}>
-                  <Ionicons
-                    name={star <= stars ? 'star' : 'star-outline'}
+                  <Icon
+                    name={resolveIconName(String(star <= stars ? 'star' : 'star-outline'))}
                     size={32}
                     color={star <= stars ? colors.border : colors.textMuted}
                   />

@@ -1,13 +1,13 @@
 import { Colors } from '../../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { StorageService } from '../../../services/StorageService';
 import { translate } from '../../../i18n/translate';
+import { Icon } from '../../ui/Icon';
 
 export interface PhotoEvidencePickerProps {
   userId: string;
@@ -78,7 +78,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
             <Image source={{ uri: previewUri }} style={styles.previewImage} />
           ) : (
             <View style={[styles.placeholderPreview, { backgroundColor: `${colors.primary}15` }]}>
-              <Ionicons name="image-outline" size={32} color={colors.primary} />
+              <Icon name="image" size={32} color={colors.primary} />
               <Text style={[styles.uploadedText, { color: colors.text }]}>
                 {translate("customer.photoEvidencePicker.photoAttached", language)}
               </Text>
@@ -90,7 +90,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
             onPress={handleRemove}
             activeOpacity={0.8}
           >
-            <Ionicons name="trash-outline" size={18} color={colors.error} />
+            <Icon name="trash" size={18} color={colors.error} />
           </TouchableOpacity>
         </View>
       ) : (
@@ -111,7 +111,7 @@ export const PhotoEvidencePicker: React.FC<PhotoEvidencePickerProps> = ({
           ) : (
             <>
               <View style={[styles.iconCircle, { backgroundColor: `${colors.primary}15` }]}>
-                <Ionicons name="camera-outline" size={24} color={colors.primary} />
+                <Icon name="camera" size={24} color={colors.primary} />
               </View>
               <Text style={[styles.uploadText, { color: colors.primary }]}>
                 {translate("customer.photoEvidencePicker.uploadEvidencePhoto", language)}

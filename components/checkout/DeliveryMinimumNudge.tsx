@@ -1,12 +1,12 @@
 import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { deliveryMinimumShortfall, formatTzs, PublicFeeRules } from '../../config/platformFees';
+import { Icon } from '../ui/Icon';
 
 export interface DeliveryMinimumNudgeProps {
   colors: ThemeColors;
@@ -59,7 +59,7 @@ export const DeliveryMinimumNudge: React.FC<DeliveryMinimumNudgeProps> = ({
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Ionicons name="cart-outline" size={18} color={colors.warning} />
+        <Icon name="cart" size={18} color={colors.warning} />
         <Text style={styles.title}>{nudgeTitle}</Text>
       </View>
       <Text style={styles.subtext}>{nudgeSub}</Text>
@@ -72,7 +72,7 @@ export const DeliveryMinimumNudge: React.FC<DeliveryMinimumNudgeProps> = ({
       {/* Quick Action CTAs */}
       <View style={styles.actionRow}>
         <TouchableOpacity style={styles.menuBtn} onPress={onBackToMenu}>
-          <Ionicons name="restaurant-outline" size={14} color={colors.primary} style={{ marginRight: 4 }} />
+          <Icon name="food" size={14} color={colors.primary} style={{ marginRight: 4 }} />
           <Text style={styles.menuBtnText}>
             {t('checkoutNudgeBackMenu')}
           </Text>
@@ -80,7 +80,7 @@ export const DeliveryMinimumNudge: React.FC<DeliveryMinimumNudgeProps> = ({
 
         {takeawayAvailable && (
           <TouchableOpacity style={styles.takeawayBtn} onPress={onSwitchToTakeaway}>
-            <Ionicons name="bag-handle-outline" size={14} color={colors.onPrimary} style={{ marginRight: 4 }} />
+            <Icon name="takeaway" size={14} color={colors.onPrimary} style={{ marginRight: 4 }} />
             <Text style={styles.takeawayBtnText}>
               {t('checkoutNudgeSwitchTakeaway')}
             </Text>

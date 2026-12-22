@@ -2,7 +2,6 @@ import { formatNumber } from '../../utils/format';
 import { Typography } from '../../theme/typography';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -19,6 +18,7 @@ import {
   formatAsYouTypeTanzaniaPhone,
   isValidLocalTanzaniaPhone,
 } from '../../utils/phone';
+import { Icon } from '../ui/Icon';
 
 export interface PhoneFieldProps {
   colors: ThemeColors;
@@ -105,7 +105,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
           style={styles.suggestionPill}
           onPress={() => onSelectMethod(detectedWalletConfig)}
         >
-          <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
+          <Icon name="sparkles" size={14} color={colors.primary} />
           <Text style={styles.suggestionText}>
             {t('paymentWalletSuggested').replace('{wallet}', detectedWalletConfig.displayName)}
           </Text>
@@ -146,7 +146,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
 
       {/* Security PIN Notice */}
       <View style={styles.securityBox}>
-        <Ionicons name="shield-checkmark" size={16} color={colors.success} />
+        <Icon name="shield" size={16} color={colors.success} />
         <Text style={styles.securityText}>
           {t('paymentSecurityPinNotice')}
         </Text>
@@ -171,7 +171,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
           <Text style={styles.primaryActionBtnText}>
             {t('paymentRequestPrompt')}
           </Text>
-          <Ionicons name="phone-portrait-outline" size={18} color={colors.onPrimary || colors.white} />
+          <Icon name="phone" size={18} color={colors.onPrimary || colors.white} />
         </TouchableOpacity>
       </View>
     </View>

@@ -12,7 +12,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Restaurant } from '../types/domain';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
@@ -22,6 +21,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
 import { RestaurantExplorerMap } from './maps/RestaurantExplorerMap';
+import { Icon } from './ui/Icon';
 
 export interface GoogleMapViewProps {
   restaurants: Restaurant[];
@@ -165,7 +165,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
           activeOpacity={0.8}
           accessibilityLabel="Center Dar es Salaam"
         >
-          <Ionicons name="locate" size={16} color={colors.primaryDark} />
+          <Icon name="locate" size={16} color={colors.primaryDark} />
         </TouchableOpacity>
       </View>
 
@@ -188,7 +188,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
                 >
                   {r.name.split(' ')[0]}
                 </Text>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}><Ionicons name="star" size={11} color={colors.warning} /><Text style={styles.pinRating}>{r.rating}</Text></View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}><Icon name="star" size={11} color={colors.warning} /><Text style={styles.pinRating}>{r.rating}</Text></View>
               </View>
             </TouchableOpacity>
           );
@@ -229,7 +229,7 @@ export const GoogleMapView: React.FC<GoogleMapViewProps> = ({
               onPress={() => handleOpenGoogleMapsDirections(activeRestaurant)}
               activeOpacity={0.85}
             >
-              <Ionicons name="navigate" size={14} color={colors.white} />
+              <Icon name="navigation" size={14} color={colors.white} />
               <Text style={styles.directionsBtnText}>
                 {translate("customer.googleMap.googleMapsDirections", language)}
               </Text>

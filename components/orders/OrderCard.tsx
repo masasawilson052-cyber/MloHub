@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Order } from '../../types/domain';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -12,6 +11,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface OrderCardProps {
   order: Order;
@@ -108,8 +108,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
           {order.restaurantName || 'Restaurant'}
         </Text>
         <View style={styles.fulfillmentBadge}>
-          <Ionicons
-            name={isDelivery ? 'bicycle-outline' : 'bag-outline'}
+          <Icon
+            name={resolveIconName(String(isDelivery ? 'bicycle-outline' : 'bag-outline'))}
             size={12}
             color={colors.textSecondary}
           />
@@ -120,7 +120,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       {/* Arrival Teaser for Active Orders */}
       {isActive && timeFormatted ? (
         <View style={styles.arrivalTeaserRow}>
-          <Ionicons name="time" size={14} color={colors.primary} />
+          <Icon name="clock" size={14} color={colors.primary} />
           <Text style={styles.arrivalTeaserText}>
             {isDelivery ? t('trackingArrivesBy') : t('trackingReadyBy')} {timeFormatted}
           </Text>
@@ -139,7 +139,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View style={styles.actionRow}>
         <TouchableOpacity style={styles.trackBtn} onPress={onPress} activeOpacity={0.7}>
           <Text style={styles.trackBtnText}>{t('orderTrackButton')}</Text>
-          <Ionicons name="arrow-forward" size={13} color={colors.primary} />
+          <Icon name="arrowRight" size={13} color={colors.primary} />
         </TouchableOpacity>
 
         {order.paymentStatus === 'PENDING' && onPayNow ? (
@@ -152,7 +152,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
         {order.status === 'COMPLETED' && onRate ? (
           <TouchableOpacity style={styles.reorderBtn} onPress={onRate} activeOpacity={0.7}>
-            <Ionicons name="star-outline" size={14} color={colors.warning} />
+            <Icon name="starOutline" size={14} color={colors.warning} />
             <Text style={styles.reorderBtnText}>
               {translate("customer.order.rate", language)}
             </Text>
@@ -161,7 +161,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
 
         {order.status === 'COMPLETED' && onReorder ? (
           <TouchableOpacity style={styles.reorderBtn} onPress={onReorder} activeOpacity={0.7}>
-            <Ionicons name="repeat-outline" size={14} color={colors.textSecondary} />
+            <Icon name="refresh" size={14} color={colors.textSecondary} />
             <Text style={styles.reorderBtnText}>
               {translate("customer.order.orderAgain", language)}
             </Text>

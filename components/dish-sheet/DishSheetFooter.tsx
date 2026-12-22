@@ -37,7 +37,7 @@ export const DishSheetFooter: React.FC<DishSheetFooterProps> = ({
           onPress={() => onChangeQuantity(Math.max(1, quantity - 1))}
           disabled={quantity <= 1 || disabled}
           accessibilityRole="button"
-          accessibilityLabel={t('commonDecrease') || 'Decrease quantity'}
+          accessibilityLabel={t('commonDecrease')}
         >
           <Icon name="remove" size={18} color={quantity <= 1 ? colors.textMuted : colors.textPrimary} />
         </TouchableOpacity>
@@ -47,7 +47,7 @@ export const DishSheetFooter: React.FC<DishSheetFooterProps> = ({
           onPress={() => onChangeQuantity(Math.min(20, quantity + 1))}
           disabled={quantity >= 20 || disabled}
           accessibilityRole="button"
-          accessibilityLabel={t('commonIncrease') || 'Increase quantity'}
+          accessibilityLabel={t('commonIncrease')}
         >
           <Icon name="add" size={18} color={quantity >= 20 ? colors.textMuted : colors.textPrimary} />
         </TouchableOpacity>

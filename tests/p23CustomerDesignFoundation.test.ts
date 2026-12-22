@@ -99,7 +99,7 @@ export function runP23CustomerDesignFoundationSuite(): { passed: number; failed:
     'utf8'
   );
   assert(
-    notifCardSrc.includes('formatDateTime') && notifCardSrc.includes('ellipsis-horizontal'),
+    notifCardSrc.includes('formatDateTime') && notifCardSrc.includes('moreHorizontal'),
     'NotificationCard uses formatDateTime() and replaces inline trash icon with a menu'
   );
   assert(

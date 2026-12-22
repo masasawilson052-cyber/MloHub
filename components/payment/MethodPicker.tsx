@@ -1,7 +1,6 @@
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
@@ -14,6 +13,7 @@ import {
 import { PaymentMethodCard } from '../payments/PaymentMethodCard';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface MethodPickerProps {
   colors: ThemeColors;
@@ -96,7 +96,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
 
       {disabledLabels.length > 0 && (
         <View style={styles.outageNotice} accessibilityRole="alert">
-          <Ionicons name="alert-circle" size={18} color={colors.warning} />
+          <Icon name="error" size={18} color={colors.warning} />
           <Text style={styles.outageNoticeText}>
             {translate("customer.methodPicker.isCurrentlyUnavailablePlease", language, { v0: disabledLabels.join(', ') })}
           </Text>
@@ -115,7 +115,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
       </View>
 
       <View style={styles.securityBox}>
-        <Ionicons name="shield-checkmark" size={18} color={colors.success} />
+        <Icon name="shield" size={18} color={colors.success} />
         <Text style={styles.securityText}>{t('paymentSecurityPinNotice')}</Text>
       </View>
 
@@ -128,7 +128,7 @@ export const MethodPicker: React.FC<MethodPickerProps> = ({
         accessibilityLabel={t('paymentContinuePhone')}
       >
         <Text style={styles.primaryActionBtnText}>{t('paymentContinuePhone')}</Text>
-        <Ionicons name="arrow-forward" size={18} color={colors.onPrimary || colors.white} />
+        <Icon name="arrowRight" size={18} color={colors.onPrimary || colors.white} />
       </TouchableOpacity>
     </View>
   );

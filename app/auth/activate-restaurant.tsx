@@ -13,7 +13,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Typography, Shadows } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -26,6 +25,7 @@ import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../../components/ui/Icon';
 
 export default function ActivateRestaurantScreen() {
   const { colors } = useTheme();
@@ -240,7 +240,7 @@ export default function ActivateRestaurantScreen() {
               onPress={() => router.back()}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.text} />
+              <Icon name="back" size={20} color={colors.text} />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>
               {translate("customer.activaterestaurant.activateRestaurant", language)}
@@ -251,7 +251,7 @@ export default function ActivateRestaurantScreen() {
           {/* Hero Banner */}
           <View style={styles.heroCard}>
             <View style={styles.iconCircle}>
-              <Ionicons name="storefront-outline" size={32} color={colors.primary} />
+              <Icon name="store" size={32} color={colors.primary} />
             </View>
             <Text style={styles.heroTitle}>
               {translate("customer.activaterestaurant.activateRestaurantPortal", language)}
@@ -264,7 +264,7 @@ export default function ActivateRestaurantScreen() {
           {/* Error Banner */}
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={18} color={colors.error} />
+              <Icon name="error" size={18} color={colors.error} />
               <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
@@ -272,7 +272,7 @@ export default function ActivateRestaurantScreen() {
           {/* Success Banner */}
           {successMessage ? (
             <View style={styles.successBox}>
-              <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+              <Icon name="checkFilled" size={18} color={colors.success} />
               <Text style={styles.successText}>{successMessage}</Text>
             </View>
           ) : null}
@@ -284,7 +284,7 @@ export default function ActivateRestaurantScreen() {
                 {translate("customer.activaterestaurant.ownerPhoneNumber", language)}
               </Text>
               <View style={styles.inputRow}>
-                <Ionicons name="call-outline" size={20} color={colors.textSecondary} />
+                <Icon name="phone" size={20} color={colors.textSecondary} />
                 <TextInput
                   style={styles.input}
                   placeholder="+255 7XX XXX XXX"
@@ -308,7 +308,7 @@ export default function ActivateRestaurantScreen() {
                     <Text style={styles.primaryBtnText}>
                       {translate("customer.activaterestaurant.sendSmsActivationCode", language)}
                     </Text>
-                    <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
+                    <Icon name="arrowRight" size={18} color={colors.onPrimary} />
                   </>
                 )}
               </TouchableOpacity>
@@ -341,7 +341,7 @@ export default function ActivateRestaurantScreen() {
                 {translate("customer.activaterestaurant.newPassword", language)}
               </Text>
               <View style={styles.inputRow}>
-                <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
+                <Icon name="lock" size={20} color={colors.textSecondary} />
                 <TextInput
                   style={styles.input}
                   placeholder="••••••••"
@@ -352,8 +352,8 @@ export default function ActivateRestaurantScreen() {
                   editable={!isLoading}
                 />
                 <TouchableOpacity accessibilityLabel="Action" onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  <Icon
+                    name={resolveIconName(String(showPassword ? 'eye-off-outline' : 'eye-outline'))}
                     size={20}
                     color={colors.textSecondary}
                   />
@@ -364,7 +364,7 @@ export default function ActivateRestaurantScreen() {
                 {translate("customer.activaterestaurant.confirmPassword", language)}
               </Text>
               <View style={styles.inputRow}>
-                <Ionicons name="lock-closed-outline" size={20} color={colors.textSecondary} />
+                <Icon name="lock" size={20} color={colors.textSecondary} />
                 <TextInput
                   style={styles.input}
                   placeholder="••••••••"
@@ -385,7 +385,7 @@ export default function ActivateRestaurantScreen() {
                   <ActivityIndicator color={colors.onPrimary} />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-done" size={20} color={colors.onPrimary} />
+                    <Icon name="checkDouble" size={20} color={colors.onPrimary} />
                     <Text style={styles.primaryBtnText}>
                       {translate("customer.activaterestaurant.activateEnterPortal", language)}
                     </Text>

@@ -13,7 +13,6 @@ import Animated, {
   withSequence,
   withSpring,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { Spacing } from '../../theme/spacing';
@@ -23,6 +22,7 @@ import { PriceText } from '../ui/PriceText';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
+import { Icon } from '../ui/Icon';
 
 export const CART_BAR_BASE_HEIGHT = 80;
 
@@ -106,8 +106,8 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
                 color={colors.onPrimary}
                 style={styles.price}
               />
-              <Ionicons
-                name="arrow-forward"
+              <Icon
+                name="arrowRight"
                 size={16}
                 color={colors.onPrimary}
                 style={styles.arrow}
@@ -127,8 +127,8 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Open empty meal cart"
               >
-                <Ionicons
-                  name="cart-outline"
+                <Icon
+                  name="cart"
                   size={23}
                   color={colors.onPrimary}
                 />

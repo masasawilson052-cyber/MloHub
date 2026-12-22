@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Typography } from '../../theme/typography';
@@ -11,6 +10,7 @@ import {
   CustomerRefundHistoryItem,
 } from '../../repositories/receipts.repository';
 import { RefundTimelineCard } from '../orders/RefundTimelineCard';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   filter: 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED' | 'REFUNDS' | 'RECEIPTS';
@@ -88,7 +88,7 @@ export const PaymentsHistoryList: React.FC<Props> = ({
 
             {p.receipt_number || isSuccess ? (
               <TouchableOpacity style={styles.receiptBtn} onPress={() => onOpenReceipt(p)}>
-                <Ionicons name="receipt-outline" size={15} color={colors.primary} />
+                <Icon name="orders" size={15} color={colors.primary} />
                 <Text style={styles.receiptBtnText}>
                   {p.receipt_number || translate('payments.receipt.viewReceipt', language)}
                 </Text>

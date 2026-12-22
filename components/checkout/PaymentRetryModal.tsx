@@ -14,7 +14,6 @@ import {
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -36,6 +35,7 @@ import {
 import { PaymentMethodCard } from '../payments/PaymentMethodCard';
 import { generatePaymentAttemptId } from '../payments/paymentFlow';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 interface PaymentRetryModalProps {
   visible: boolean;
@@ -158,7 +158,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} style={styles.closeBtn} disabled={isSubmitting}>
-              <Ionicons name="close" size={24} color={colors.text} />
+              <Icon name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
 
@@ -200,7 +200,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
                 },
               ]}
             >
-              <Ionicons name="call-outline" size={20} color={colors.textSecondary} style={styles.phoneIcon} />
+              <Icon name="phone" size={20} color={colors.textSecondary} style={styles.phoneIcon} />
               <TextInput
                 style={[styles.phoneInput, { color: colors.text }]}
                 value={phoneNumber}
@@ -218,7 +218,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
 
             {/* PIN Security Notice */}
             <View style={styles.securityBox}>
-              <Ionicons name="shield-checkmark" size={16} color={colors.success} />
+              <Icon name="shield" size={16} color={colors.success} />
               <Text style={styles.securityText}>
                 {pickLocalized(language, PAYMENT_SECURITY_PIN_NOTICE_EN, PAYMENT_SECURITY_PIN_NOTICE_SW)}
               </Text>
@@ -227,7 +227,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
             {/* Error Message */}
             {errorMessage && (
               <View style={styles.errorContainer}>
-                <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+                <Icon name="error" size={18} color={colors.danger} />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             )}
@@ -246,7 +246,7 @@ export const PaymentRetryModal: React.FC<PaymentRetryModalProps> = ({
                 <ActivityIndicator size="small" color={colors.white} />
               ) : (
                 <>
-                  <Ionicons name="phone-portrait-outline" size={20} color={colors.white} />
+                  <Icon name="phone" size={20} color={colors.white} />
                   <Text style={styles.submitBtnText}>
                     {translate("customer.paymentRetry.requestPaymentPrompt", language)}
                   </Text>

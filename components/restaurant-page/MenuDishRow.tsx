@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
+import { AppImage } from '../ui/AppImage';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Icon } from '../ui';
@@ -66,7 +66,12 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
 
       {photo ? (
         <View style={styles.photoBox}>
-          <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" />
+          <AppImage
+            source={photo}
+            preset="dishCard"
+            fallbackName={name}
+            style={styles.photo}
+          />
           {unavailable ? (
             <View style={styles.soldPill}>
               <Text style={styles.soldText}>{t('restPageSoldOutPill')}</Text>

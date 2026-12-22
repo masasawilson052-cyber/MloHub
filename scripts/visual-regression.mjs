@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { spawn } from 'child_process';
+import { PNG } from 'pngjs';
+import pixelmatch from 'pixelmatch';
 
 const ROOT = process.cwd();
 const BASE_URL = (process.env.BASE_URL || 'https://mlohub--staging.expo.app').replace(/\/+$/, '');
@@ -30,6 +32,18 @@ export const VISUAL_SCREENS = [
   { id: '18_portal_1280_en', path: '/restaurant-portal', width: 1280, height: 800, lang: 'en' },
   { id: '19_admin_360_sw', path: '/admin', width: 360, height: 800, lang: 'sw' },
   { id: '20_admin_1280_en', path: '/admin', width: 1280, height: 800, lang: 'en' },
+  { id: '21_home_360_dark', path: '/', width: 360, height: 800, lang: 'sw', theme: 'dark' },
+  { id: '22_restaurant_360_sw', path: '/restaurant/rest_e2e_main', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '23_restaurant_360_dark', path: '/restaurant/rest_e2e_main', width: 360, height: 800, lang: 'sw', theme: 'dark' },
+  { id: '24_restaurant_1280_en', path: '/restaurant/rest_e2e_main', width: 1280, height: 800, lang: 'en', theme: 'light' },
+  { id: '25_cart_360_sw', path: '/cart', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '26_checkout_360_sw', path: '/checkout', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '27_checkout_360_dark', path: '/checkout', width: 360, height: 800, lang: 'sw', theme: 'dark' },
+  { id: '28_tracking_cooking_360_sw', path: '/o/MLO-E2E-COOK', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '29_tracking_onway_360_sw', path: '/o/MLO-E2E-WAY', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '30_favourites_360_sw', path: '/favourites', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '31_auth_phone_360_sw', path: '/auth/phone', width: 360, height: 800, lang: 'sw', theme: 'light' },
+  { id: '32_explore_pilau_360_sw', path: '/explore?q=pilau', width: 360, height: 800, lang: 'sw', theme: 'light' },
 ];
 
 const chromePath = [
@@ -174,17 +188,20 @@ try {
     await cdp.send('Runtime.evaluate', {
       expression: `
         localStorage.setItem('mlohub_language', ${JSON.stringify(s.lang)});
-        localStorage.setItem('mlohub_theme_mode', 'light');
+        localStorage.setItem('mlohub_theme_mode', ${JSON.stringify(s.theme || 'light')});
       `,
     });
     await cdp.navigateAndLoad(`${BASE_URL}${s.path}`);
     await waitForHydrated(cdp);
-    // Dismiss welcome sheet if visible
+    // Dismiss welcome sheet if visible & mask dynamic timestamp/countdown regions
     await cdp.send('Runtime.evaluate', {
       expression: `
         const btns = Array.from(document.querySelectorAll('[role="button"], button, div'));
         const anza = btns.find(b => /^(Anza|Start)$/i.test((b.innerText || '').trim()));
         if (anza) anza.click();
+        document.querySelectorAll('[data-testid="saved-first-updating"], [data-visual-mask]').forEach((el) => {
+          el.style.visibility = 'hidden';
+        });
       `,
     });
     await sleep(600);
@@ -198,8 +215,8 @@ try {
 
     if (MODE === 'update') {
       fs.writeFileSync(baselinePath, buf);
-      manifest.screens[s.id] = { bytes: buf.length, sha, width: s.width, height: s.height, lang: s.lang };
-      console.log(`  [BASELINE] ${s.id} (${s.width}x${s.height}, ${s.lang}) — ${buf.length} bytes`);
+      manifest.screens[s.id] = { bytes: buf.length, sha, width: s.width, height: s.height, lang: s.lang, theme: s.theme || 'light' };
+      console.log(`  [BASELINE] ${s.id} (${s.width}x${s.height}, ${s.lang}, ${s.theme || 'light'}) — ${buf.length} bytes`);
       passed++;
     } else {
       fs.writeFileSync(currentPath, buf);
@@ -208,16 +225,25 @@ try {
         failed++;
         continue;
       }
-      const baseBuf = fs.readFileSync(baselinePath);
-      const sizeDeltaRatio = Math.abs(buf.length - baseBuf.length) / Math.max(1, baseBuf.length);
-      const isLocal = BASE_URL.includes('127.0.0.1') || BASE_URL.includes('localhost');
-      const maxDelta = isLocal ? 0.65 : 0.15;
-      // Allow up to 15% on staging (or 65% on local E2E with 1 seeded restaurant) while catching layout breaks/blank pages
-      if (buf.length < 3000 || sizeDeltaRatio > maxDelta) {
-        console.error(`  ✗ FAIL ${s.id}: unexpected visual delta (${(sizeDeltaRatio * 100).toFixed(1)}%, current=${buf.length}B vs base=${baseBuf.length}B)`);
+      const baseImg = PNG.sync.read(fs.readFileSync(baselinePath));
+      const currImg = PNG.sync.read(buf);
+      if (baseImg.width !== currImg.width || baseImg.height !== currImg.height) {
+        console.error(`  ✗ FAIL ${s.id}: dimensions changed (${currImg.width}x${currImg.height} vs ${baseImg.width}x${baseImg.height})`);
+        failed++;
+        continue;
+      }
+      const diffImg = new PNG({ width: baseImg.width, height: baseImg.height });
+      const diffPixels = pixelmatch(baseImg.data, currImg.data, diffImg.data, baseImg.width, baseImg.height, {
+        threshold: 0.1,
+      });
+      const diffRatio = diffPixels / Math.max(1, baseImg.width * baseImg.height);
+      const maxDiffRatio = 0.015;
+      if (buf.length < 3000 || diffRatio > maxDiffRatio) {
+        fs.writeFileSync(path.join(CURRENT_DIR, `${s.id}.diff.png`), PNG.sync.write(diffImg));
+        console.error(`  ✗ FAIL ${s.id}: pixel diff ${(diffRatio * 100).toFixed(2)}% > ${(maxDiffRatio * 100).toFixed(1)}% (${diffPixels} px)`);
         failed++;
       } else {
-        console.log(`  ✓ PASS ${s.id} (delta ${(sizeDeltaRatio * 100).toFixed(1)}%)`);
+        console.log(`  ✓ PASS ${s.id} (pixel diff ${(diffRatio * 100).toFixed(2)}%)`);
         passed++;
       }
     }

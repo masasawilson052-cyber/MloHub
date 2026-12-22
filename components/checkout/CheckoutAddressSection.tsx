@@ -7,7 +7,6 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { CustomerSavedAddress, BranchDeliveryZone } from '../../types/domain';
@@ -18,6 +17,7 @@ import { DAR_ES_SALAAM_DEFAULT_COORDS } from '../../lib/pinPickerLogic';
 
 import { translate } from '../../i18n/translate';
 import { formatMoney } from '../../utils/format';
+import { Icon } from '../ui/Icon';
 export interface CheckoutAddressSectionProps {
   colors: ThemeColors;
   customerLocation: {
@@ -120,7 +120,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               onPress={() => setShowPinMap((prev) => !prev)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
             >
-              <Ionicons name="map-outline" size={16} color={colors.primary} />
+              <Icon name="map" size={16} color={colors.primary} />
               <Text style={{ fontSize: Typography.caption.fontSize, color: colors.primary, fontWeight: '600' }}>
                 {showPinMap ? t('common.mapPin.hideMapPin') : t('common.mapPin.adjustPinOnMap')}
               </Text>
@@ -155,7 +155,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
           </View>
         ) : isOutsideDeliveryRange ? (
           <View style={[styles.routeQuoteCard, { borderColor: colors.danger, backgroundColor: colors.dangerSoft }]}>
-            <Ionicons name="warning-outline" size={20} color={colors.danger} />
+            <Icon name="warning" size={20} color={colors.danger} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.danger }}>
                 {t('checkoutOutsideRadius')}
@@ -169,7 +169,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
           <View style={[styles.routeQuoteCard, { borderColor: colors.primary, backgroundColor: colors.surfaceInteractive }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="navigate-circle" size={24} color={colors.primary} />
+                <Icon name="navigation" size={24} color={colors.primary} />
                 <View>
                   <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '800', color: colors.textPrimary }}>
                     {DeliveryQuoteApi.formatDistance(deliveryQuote.distanceMeters)} • {DeliveryQuoteApi.formatDuration(deliveryQuote.durationSeconds)}
@@ -185,7 +185,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
           </View>
         ) : !destinationCoords ? (
           <TouchableOpacity style={[styles.routeQuoteCard, { borderColor: colors.border }]} onPress={openLocationSelector}>
-            <Ionicons name="location-outline" size={20} color={colors.primary} />
+            <Icon name="pin" size={20} color={colors.primary} />
             <Text style={[styles.routeQuoteText, { color: colors.primary, fontWeight: '600' }]}>
               {t('checkoutPinLocation')}
             </Text>

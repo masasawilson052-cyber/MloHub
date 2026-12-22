@@ -12,10 +12,10 @@ import {
   StyleProp,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface DataTableColumn {
   key: string;
@@ -179,7 +179,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
             },
           ]}
         >
-          <Ionicons name="search-outline" size={16} color={colors.textMuted} />
+          <Icon name="search" size={16} color={colors.textMuted} />
           <TextInput
             style={[styles.searchInput, { color: colors.textPrimary }]}
             value={searchValue || ''}
@@ -189,7 +189,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
           />
           {Boolean(searchValue) && (
             <TouchableOpacity accessibilityLabel="Clear" onPress={() => onSearchChange('')}>
-              <Ionicons name="close-circle" size={16} color={colors.textMuted} />
+              <Icon name="error" size={16} color={colors.textMuted} />
             </TouchableOpacity>
           )}
         </View>
@@ -251,7 +251,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Refresh table"
           >
-            <Ionicons name="refresh-outline" size={16} color={colors.textPrimary} />
+            <Icon name="refresh" size={16} color={colors.textPrimary} />
           </TouchableOpacity>
         )}
       </View>

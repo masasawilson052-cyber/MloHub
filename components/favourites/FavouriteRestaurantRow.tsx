@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppImage } from '../ui/AppImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { FavouriteRestaurantItem } from '../../repositories/favourites.repository';
@@ -43,7 +44,7 @@ export const FavouriteRestaurantRow: React.FC<FavouriteRestaurantRowProps> = ({
     >
       <View style={[styles.photoWrap, { backgroundColor: colors.surfaceMuted }]}>
         {restaurant.coverPhoto ? (
-          <Image source={{ uri: restaurant.coverPhoto }} style={styles.photo} resizeMode="cover" />
+          <AppImage source={restaurant.coverPhoto} preset="cover" fallbackName={restaurant.name} style={styles.photo} borderRadius={0} />
         ) : (
           <Icon name="store" size={22} color={colors.textMuted} />
         )}

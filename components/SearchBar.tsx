@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { Typography } from '../theme/typography';
 import React from 'react';
@@ -9,6 +8,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
+import { Icon } from './ui/Icon';
 
 interface SearchBarProps {
   value: string;
@@ -47,7 +47,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             style={styles.clearBtn}
             accessibilityLabel="Clear search"
           >
-            <Ionicons name="close" size={16} color={colors.textMuted} />
+            <Icon name="close" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         )}
       </View>

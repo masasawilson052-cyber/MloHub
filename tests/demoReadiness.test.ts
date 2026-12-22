@@ -54,9 +54,8 @@ export async function runDemoReadinessTestSuite(
   );
   assert(
     notifContextCode.includes('loadDemoNotifications') &&
-      notifContextCode.includes('IS_DEMO_BUILD') &&
-      notifContextCode.includes('allowLocalDataFallbacks'),
-    'P2: Mock notifications restricted strictly behind IS_DEMO_BUILD && allowLocalDataFallbacks'
+      !notifContextCode.includes('sampleNotifications'),
+    'P2: NotificationContext removes static demo sampleNotifications import'
   );
 
   // 4. P5: Partner Route Switch Workspace Race Guard

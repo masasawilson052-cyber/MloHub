@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { RestaurantPageData } from '../../types/restaurantPage';
-import { getCuisineIcon } from '../discovery/cuisineIcon';
-import { Badge, Button, FoodImage } from '../ui';
+import { Badge, Button, FoodImage, getCuisineIconName, Icon } from '../ui';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -27,7 +25,7 @@ export const RestaurantHeroCard: React.FC<RestaurantHeroCardProps> = ({
   const restaurant = page.restaurant;
   if (!restaurant) return null;
 
-  const cuisineIcon = getCuisineIcon(restaurant.cuisine);
+  const cuisineIcon = getCuisineIconName(restaurant.cuisine);
   const subtitle = [restaurant.cuisine, restaurant.areaLabel].filter(Boolean).join(' · ');
   const showRating = page.reviews.average != null && page.reviews.count >= 3;
 
@@ -47,7 +45,7 @@ export const RestaurantHeroCard: React.FC<RestaurantHeroCardProps> = ({
         ) : (
           <View style={styles.coverFallback}>
             <View style={styles.coverIconCircle}>
-              <Ionicons name={cuisineIcon} size={34} color={colors.onPrimary} />
+              <Icon name={cuisineIcon} size={34} color={colors.onPrimary} />
             </View>
           </View>
         )}
@@ -71,7 +69,7 @@ export const RestaurantHeroCard: React.FC<RestaurantHeroCardProps> = ({
             />
           ) : (
             <View style={styles.logoFallback}>
-              <Ionicons name={cuisineIcon} size={22} color={colors.primary} />
+              <Icon name={cuisineIcon} size={22} color={colors.primary} />
             </View>
           )}
 
@@ -89,7 +87,7 @@ export const RestaurantHeroCard: React.FC<RestaurantHeroCardProps> = ({
           <View style={styles.ratingCol}>
             {showRating ? (
               <View style={styles.ratingPill}>
-                <Ionicons name="star" size={14} color={colors.warning} />
+                <Icon name="star" size={14} color={colors.warning} />
                 <Text style={styles.ratingVal}>{page.reviews.average!.toFixed(1)}</Text>
                 <Text style={styles.ratingCount}>({page.reviews.count})</Text>
               </View>

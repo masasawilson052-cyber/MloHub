@@ -1,7 +1,6 @@
 import { pickLocalized } from '../../i18n/translate';
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -10,6 +9,7 @@ import { Button } from '../ui/Button';
 import { formStyles } from './formStyles';
 import { CustomMealDraft, CustomMealFormErrors, BUDGET_TYPES } from './types';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 
 export interface Step3Props {
   draft: CustomMealDraft;
@@ -115,7 +115,7 @@ export const Step3BudgetReview: React.FC<Step3Props> = ({
       {/* Open to Quotes Notice */}
       {draft.budgetType === 'OPEN_TO_QUOTES' && (
         <View style={[styles.openNotice, { backgroundColor: `${colors.primary}12`, borderColor: colors.border }]}>
-          <Ionicons name="information-circle-outline" size={20} color={colors.primary} />
+          <Icon name="info" size={20} color={colors.primary} />
           <Text style={[styles.openText, { color: colors.text }]}>
             {translate("customer.step3BudgetRe.kitchensWillFormulateCustom", language)}
           </Text>
