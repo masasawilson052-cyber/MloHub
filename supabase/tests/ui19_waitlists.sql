@@ -111,8 +111,8 @@ BEGIN
 
     -- Group 4: Restaurant open alert rules (closed vs open, 10 limit, job privilege & dispatch)
     BEGIN
-        INSERT INTO public.restaurants (id, owner_id, name, cuisine, address, is_active, is_published, verification_status, launch_status)
-        VALUES (v_rest, v_owner, 'UI19 Kitchen', 'Swahili', 'Sinza', TRUE, TRUE, 'VERIFIED', 'PUBLISHED')
+        INSERT INTO public.restaurants (id, owner_id, name, slug, cuisine, address, is_active, is_published, verification_status, launch_status)
+        VALUES (v_rest, v_owner, 'UI19 Kitchen', 'ui19-kitchen', 'Swahili', 'Sinza', TRUE, TRUE, 'VERIFIED', 'PUBLISHED')
         ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, neighborhood, latitude, longitude, is_active, operational_mode)
