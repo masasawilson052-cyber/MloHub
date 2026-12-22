@@ -59,7 +59,7 @@ BEGIN
         ON CONFLICT DO NOTHING;
     END LOOP;
 
-    INSERT INTO public.menu_categories (id, restaurant_id, name_en, name_sw, sort_order, is_active)
+    INSERT INTO public.menu_categories (id, restaurant_id, name_en, name_sw, display_order, is_active)
     VALUES
         (v_cat1, v_rest1, 'Mains', 'Vyakula', 1, TRUE),
         (v_cat2, v_rest2, 'Mains', 'Vyakula', 1, TRUE)
