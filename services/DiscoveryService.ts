@@ -11,7 +11,6 @@ import { DiscoveryRepository } from '../repositories/discovery.repository';
 import { DiscoveryQuery, DishDiscoveryResult, SearchAutocompleteSuggestion } from '../types/discovery';
 import { expandSearchTerms } from '../config/foodSynonyms';
 import { SupplyGapService } from './SupplyGapService';
-import { formatMoney } from '../utils/format';
 
 const SEARCH_SESSION_ID = `search_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
@@ -181,60 +180,6 @@ export class DiscoveryService {
     }
 
     return suggestions.slice(0, 6);
-  }
-
-  /**
-   * Authoritative live multi-entity autocomplete querying real PostgreSQL restaurants, dishes, and cuisines.
-   */
-  public static async getLiveAutocompleteSuggestions(
-    q: string,
-    lat?: number,
-    lng?: number
-  ): Promise<SearchAutocompleteSuggestion[]> {
-    const trimmed = (q || '').trim();
-    if (trimmed.length < 2) {
-      return this.getAutocompleteSuggestions(trimmed);
-    }
-
-    try {
-      const data = await DiscoveryRepository.searchMarketplace(trimmed, lat, lng, 6);
-      const suggestions: SearchAutocompleteSuggestion[] = [];
-
-      // 1. Matching dishes
-      (data.dishes || []).slice(0, 3).forEach((d) => {
-        suggestions.push({
-          text: d.name,
-          type: 'dish',
-          subtext: `${d.restaurant_name} • ${formatMoney(d.price_tzs)}`,
-        });
-      });
-
-      // 2. Matching restaurants
-      (data.restaurants || []).slice(0, 2).forEach((r) => {
-        suggestions.push({
-          text: r.name,
-          type: 'popular',
-          subtext: `${r.cuisine || 'Restaurant'} • ${r.neighborhood || 'Dar es Salaam'}`,
-        });
-      });
-
-      // 3. Matching cuisines
-      (data.cuisines || []).slice(0, 2).forEach((c) => {
-        suggestions.push({
-          text: c,
-          type: 'cuisine',
-          subtext: 'Cuisine category',
-        });
-      });
-
-      if (suggestions.length > 0) {
-        return suggestions;
-      }
-    } catch (err) {
-      log.warn('[DiscoveryService] getLiveAutocompleteSuggestions error:', err);
-    }
-
-    return this.getAutocompleteSuggestions(trimmed);
   }
 
   /**

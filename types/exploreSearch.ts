@@ -32,6 +32,23 @@ export interface ExploreDishItem {
   freshnessLabel: string;
   matchedTerm: string | null;
   matchedVia: 'EXACT' | 'SYNONYM' | 'FUZZY' | null;
+  totalCount?: number;
+  isBusy?: boolean;
+  hasOffers?: boolean;
+}
+
+export interface SearchSuggestionItem {
+  suggestionType: 'DISH' | 'RESTAURANT' | 'CUISINE' | 'RECENT';
+  id: string | null;
+  labelEn: string;
+  labelSw: string;
+  subtitleEn: string | null;
+  subtitleSw: string | null;
+  priceTzs: number | null;
+  restaurantId: string | null;
+  branchId: string | null;
+  matchedVia: 'EXACT' | 'SYNONYM' | 'FUZZY' | null;
+  score: number;
 }
 
 export interface PopularSearchTerm {
@@ -49,10 +66,15 @@ export interface ExploreSearchParams {
   sort: ExploreSort;
   maxPriceTzs?: number;
   maxDistanceKm?: number;
+  maxEtaMin?: number;
+  minRating?: number;
   openNow?: boolean;
+  hasOffers?: boolean;
+  dietaryTags?: string[];
   verifiedKitchen?: boolean;
   cuisineTypes?: string[];
   categoryKeywords?: string[];
+  entity?: 'ALL' | 'DISHES' | 'RESTAURANTS';
   limit?: number;
   offset?: number;
 }
@@ -62,4 +84,6 @@ export interface ExploreSearchResult {
   restaurants: DiscoveryFeedItem[];
   matchedTerm: string | null;
   matchedVia: 'EXACT' | 'SYNONYM' | 'FUZZY' | null;
+  dishesTotalCount: number;
+  restaurantsTotalCount: number;
 }
