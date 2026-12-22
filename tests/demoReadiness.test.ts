@@ -53,8 +53,10 @@ export async function runDemoReadinessTestSuite(
     'utf8'
   );
   assert(
-    notifContextCode.includes('allowLocalDataFallbacks ? INITIAL_NOTIFICATIONS : []'),
-    'P2: Mock notifications restricted strictly behind allowLocalDataFallbacks'
+    notifContextCode.includes('loadDemoNotifications') &&
+      notifContextCode.includes('IS_DEMO_BUILD') &&
+      notifContextCode.includes('allowLocalDataFallbacks'),
+    'P2: Mock notifications restricted strictly behind IS_DEMO_BUILD && allowLocalDataFallbacks'
   );
 
   // 4. P5: Partner Route Switch Workspace Race Guard

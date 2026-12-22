@@ -147,4 +147,19 @@ export class NotificationPreferencesRepository {
 
     return data as { reachable: boolean; status: string; reason: string };
   }
+
+  public static async updateMyPreferences(
+    changes: Record<string, string | boolean | null>
+  ): Promise<void> {
+    if (!isSupabaseConfigured()) return;
+
+    const { error } = await supabase.rpc('update_my_notification_preferences', {
+      p_changes: changes,
+    });
+
+    if (error) {
+      log.error('NotificationPreferencesRepository.updateMyPreferences error:', error.message);
+      throw new Error(`Failed to update preferences: ${error.message}`);
+    }
+  }
 }

@@ -33,6 +33,7 @@ import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { getAppPlatformVariant } from '../lib/appVariant';
 import { resolveVariantRouteRedirect } from '../lib/variantRouteGuard';
 import { PushNotificationService } from '../services/pushNotifications.service';
+import { NotificationRootHost } from '../components/notifications/NotificationRootHost';
 import { PwaService } from '../services/pwa.service';
 import { analytics, initAnalyticsLifecycle, setAnalyticsContext } from '../services/analytics';
 import { initWebVitals } from '../lib/webVitals';
@@ -357,6 +358,7 @@ function RootNavigationLayout() {
           }}
         />
       </Stack>
+      <NotificationRootHost />
     </>
   );
 }

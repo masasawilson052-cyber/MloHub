@@ -1,345 +1,358 @@
-import { log } from '../../lib/log';
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { Typography } from '../../theme/typography';
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
-  View,
-  Text,
   StyleSheet,
-  TouchableOpacity,
   Switch,
+  Text,
+  TouchableOpacity,
   useWindowDimensions,
-  Platform,
-  Linking,
+  View,
 } from 'react-native';
-import * as Notifications from 'expo-notifications';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-
+import { ArrowLeft } from 'lucide-react-native';
 import { useNotifications } from '../../context/NotificationContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { Spacing, Radii, Shadows } from '../../constants/theme';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemeColors } from '../../theme/palettes';
-import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
+import { useToast } from '../../context/ToastContext';
+import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { NotificationPreferencesRepository } from '../../repositories/notificationPreferences.repository';
 import { QuietHoursCard } from '../../components/notifications/QuietHoursCard';
-import { translate } from '../../i18n/translate';
-import { ROUTE_CATEGORY_SETTINGS } from '../../utils/notificationSettingsMapping';
+import { NotificationsOffCard } from '../../components/notifications/NotificationsOffCard';
+import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
+import { Radii } from '../../theme/radius';
+import { Spacing } from '../../theme/spacing';
+import { Typography } from '../../theme/typography';
+import { ThemeColors } from '../../theme/palettes';
+
+type ChannelChoice = 'APP' | 'SMS';
 
 export default function NotificationSettingsScreen() {
-  const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
   const router = useRouter();
-  const { language } = useLanguage();
-  const { preferences, updatePreference } = useNotifications();
+  const { colors } = useTheme();
+  const { t, language } = useLanguage();
+  const { showToast } = useToast();
   const { width } = useWindowDimensions();
-  const isLargeScreen = width > 768;
+  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const [savedToast, setSavedToast] = useState(false);
-  const [permissionDenied, setPermissionDenied] = useState(false);
+  const { preferences, updatePreference } = useNotifications();
+  const [orderChannel, setOrderChannel] = useState<ChannelChoice>('APP');
+  const [bookingChannel, setBookingChannel] = useState<ChannelChoice>('APP');
 
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    void Notifications.getPermissionsAsync().then(({ status }) => {
-      setPermissionDenied(status === 'denied');
-    }).catch(() => {});
-  }, []);
+  const handleChannelChange = async (
+    field: 'order_updates_channel' | 'booking_updates_channel',
+    next: ChannelChoice
+  ) => {
+    const prev = field === 'order_updates_channel' ? orderChannel : bookingChannel;
+    if (field === 'order_updates_channel') setOrderChannel(next);
+    else setBookingChannel(next);
 
-  const handleToggle = async (key: any, val: boolean | string) => {
     try {
-      await updatePreference(key, val);
-      setSavedToast(true);
-      setTimeout(() => setSavedToast(false), 2500);
-    } catch (err) {
-      log.warn('[NotificationSettings] handleToggle error:', err);
+      await NotificationPreferencesRepository.updateMyPreferences({ [field]: next });
+    } catch {
+      if (field === 'order_updates_channel') setOrderChannel(prev);
+      else setBookingChannel(prev);
+      showToast(t('notifSettingsSaveError'), 'error');
     }
   };
 
+  const handleToggle = async (
+    key: 'offersPromotions' | 'nearbySuggestions' | 'ratingReminders' | 'quietHoursEnabled' | 'quietHoursStart' | 'quietHoursEnd',
+    val: boolean | string
+  ) => {
+    try {
+      await updatePreference(key, val);
+    } catch {
+      showToast(t('notifSettingsSaveError'), 'error');
+    }
+  };
+
+  const renderChannelToggle = (
+    current: ChannelChoice,
+    onSelect: (_next: ChannelChoice) => void
+  ) => (
+    <View style={styles.segWrap}>
+      {(['APP', 'SMS'] as const).map((opt) => {
+        const active = current === opt;
+        return (
+          <TouchableOpacity
+            key={opt}
+            style={[styles.segBtn, active && styles.segBtnActive]}
+            onPress={() => onSelect(opt)}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.segText, active && styles.segTextActive]}>
+              {t(opt === 'APP' ? 'notifSettingsChannelApp' : 'notifSettingsChannelSms')}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* Header */}
-      <View style={styles.topHeader}>
-        <TouchableOpacity accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={20} color={colors.text} />
+      <View style={[styles.topBar, isDesktop && styles.desktopContainer]}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/profile'))}
+          accessibilityRole="button"
+          accessibilityLabel={t('commonGoBack')}
+        >
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </TouchableOpacity>
-        <View style={styles.titleWrap}>
-          <Text style={styles.headerTitle}>
-            {translate("notifications.settings.notificationPreferences", language)}
-          </Text>
-          <Text style={styles.headerSub}>
-            {translate("notifications.settings.chooseHowYouReceive", language)}
-          </Text>
-        </View>
+        <Text style={styles.headerTitle}>{t('notifInboxTitle')}</Text>
+        <View style={styles.spacer} />
       </View>
-
-      {/* Toast */}
-      {savedToast && (
-        <View style={styles.toastBanner}>
-          <Text style={styles.toastText}>
-            {translate("notifications.settings.preferencesSaved", language)}
-          </Text>
-        </View>
-      )}
 
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          isLargeScreen && styles.largeScreenContainer,
+          isDesktop && styles.desktopContainer,
         ]}
-        showsVerticalScrollIndicator={false}
       >
-        {permissionDenied && (
-          <View style={[styles.toastBanner, { marginBottom: 12 }]}>
-            <Text style={styles.toastText}>
-              {translate('notifications.settings.permissionDeniedTitle', language)}
-            </Text>
-            <Text style={[styles.headerSub, { marginTop: 4, marginBottom: 8 }]}>
-              {translate('notifications.settings.permissionDeniedBody', language)}
-            </Text>
-            <TouchableOpacity onPress={() => void Linking.openSettings()}>
-              <Text style={[styles.toastText, { textDecorationLine: 'underline' }]}>
-                {translate('notifications.settings.openSettings', language)}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        {/* SECTION 1: DELIVERY CHANNELS */}
-        <Text style={styles.sectionHeader}>
-          {translate("notifications.settings.notificationChannels", language)}
-        </Text>
-        <View style={{ marginBottom: 12, marginHorizontal: -16 }}>
-          <WebPushAlertButton variant="customer" />
-        </View>
-        <View style={styles.groupCard}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.smsMessages", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.receiveSmsAlertsFor", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.smsEnabled}
-              onValueChange={(val) => handleToggle('smsEnabled', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
+        <NotificationsOffCard compact={true} />
+        <WebPushAlertButton />
 
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.pushNotifications", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.receiveInstantPushUpdates", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.pushEnabled}
-              onValueChange={(val) => handleToggle('pushEnabled', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-
-          <View style={[styles.settingRow, { borderBottomWidth: 0 }]}>
-            <View style={styles.settingTextWrap}>
-              <Text style={styles.settingLabel}>
-                {translate("notifications.settings.emailMessages", language)}
-              </Text>
-              <Text style={styles.settingSub}>
-                {translate("notifications.settings.receiveEmailAlerts", language)}
-              </Text>
-            </View>
-            <Switch
-              value={preferences.emailEnabled}
-              onValueChange={(val) => handleToggle('emailEnabled', val)}
-              trackColor={{ false: colors.border, true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        {/* SECTION 2: NOTIFICATION CATEGORIES (1:1 WITH _notification_route) */}
-        <Text style={styles.sectionHeader}>
-          {translate("notifications.settings.notificationCategories", language)}
-        </Text>
-        <View style={styles.groupCard}>
-          {ROUTE_CATEGORY_SETTINGS.map((item, idx) => {
-            const isLast = idx === ROUTE_CATEGORY_SETTINGS.length - 1;
-            const prefKey = item.preferenceKey as keyof typeof preferences;
-            const currentVal = item.userCanMute ? Boolean(preferences[prefKey]) : true;
-            return (
-              <View key={item.category} style={[styles.settingRow, isLast && { borderBottomWidth: 0 }]}>
-                <View style={styles.settingTextWrap}>
-                  <View style={styles.labelRow}>
-                    <Text style={styles.settingLabel}>{translate(item.titleKey, language)}</Text>
-                    {!item.userCanMute && (
-                      <View style={styles.lockedBadge}>
-                        <Ionicons name="lock-closed" size={11} color={colors.textMuted} />
-                        <Text style={styles.lockedBadgeText}>
-                          {translate("notifications.settings.lockedBadge", language)}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <Text style={styles.settingSub}>{translate(item.subtitleKey, language)}</Text>
-                  {item.storage === 'marketing_consents' && (
-                    <Text style={[styles.settingSub, { color: colors.textSecondary, marginTop: 4 }]}>
-                      {translate("notifications.settings.marketingConsentNote", language)}
-                    </Text>
-                  )}
-                </View>
-                <Switch
-                  value={currentVal}
-                  disabled={!item.userCanMute}
-                  onValueChange={(val) => handleToggle(prefKey, val)}
-                  trackColor={{ false: colors.border, true: colors.primary }}
-                  thumbColor={colors.white}
-                />
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('notifSettingsSectionOrders')}</Text>
+          <View style={styles.card}>
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsOrderUpdatesTitle')}</Text>
+                <Text style={styles.rowSub}>{t('notifSettingsOrderUpdatesSub')}</Text>
               </View>
-            );
-          })}
+              {renderChannelToggle(orderChannel, (next) =>
+                void handleChannelChange('order_updates_channel', next)
+              )}
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsPaymentsTitle')}</Text>
+                <Text style={styles.rowSub}>{t('notifSettingsPaymentsSub')}</Text>
+              </View>
+              <View style={styles.alwaysOnPill}>
+                <Text style={styles.alwaysOnText}>{t('notifSettingsAlwaysOn')}</Text>
+              </View>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsBookingsTitle')}</Text>
+                <Text style={styles.rowSub}>{t('notifSettingsBookingsSub')}</Text>
+              </View>
+              {renderChannelToggle(bookingChannel, (next) =>
+                void handleChannelChange('booking_updates_channel', next)
+              )}
+            </View>
+          </View>
+          <Text style={styles.noteText}>{t('notifSettingsSmsFallbackNote')}</Text>
         </View>
 
-        {/* SECTION 3: QUIET HOURS */}
-        <QuietHoursCard
-          language={language}
-          enabled={preferences.quietHoursEnabled}
-          start={preferences.quietHoursStart}
-          end={preferences.quietHoursEnd}
-          onToggleEnabled={(val) => handleToggle('quietHoursEnabled', val)}
-          onChangeStart={(val) => handleToggle('quietHoursStart', val)}
-          onChangeEnd={(val) => handleToggle('quietHoursEnd', val)}
-        />
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('notifSettingsSectionMloHub')}</Text>
+          <View style={styles.card}>
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsOffersTitle')}</Text>
+                <Text style={styles.rowSub}>{t('notifSettingsOffersSub')}</Text>
+              </View>
+              <Switch
+                value={preferences.offersPromotions}
+                onValueChange={(v) => void handleToggle('offersPromotions', v)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              />
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsNewRestTitle')}</Text>
+                <Text style={styles.rowSub}>
+                  {t('notifSettingsNewRestSub').replace('{area}', t('notifOffersHeaderDefaultArea'))}
+                </Text>
+              </View>
+              <Switch
+                value={preferences.nearbySuggestions}
+                onValueChange={(v) => void handleToggle('nearbySuggestions', v)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              />
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>{t('notifSettingsRatingsTitle')}</Text>
+                <Text style={styles.rowSub}>{t('notifSettingsRatingsSub')}</Text>
+              </View>
+              <Switch
+                value={preferences.ratingReminders}
+                onValueChange={(v) => void handleToggle('ratingReminders', v)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.card}>
+            <View style={styles.row}>
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle}>
+                  {t('notifSettingsQuietRow')
+                    .replace('{start}', preferences.quietHoursStart.slice(0, 5))
+                    .replace('{end}', preferences.quietHoursEnd.slice(0, 5))}
+                </Text>
+                <Text style={styles.rowSub}>{t('notifSettingsQuietNote')}</Text>
+              </View>
+              <Switch
+                value={preferences.quietHoursEnabled}
+                onValueChange={(v) => void handleToggle('quietHoursEnabled', v)}
+                trackColor={{ false: colors.borderStrong, true: colors.primary }}
+              />
+            </View>
+          </View>
+          {preferences.quietHoursEnabled ? (
+            <QuietHoursCard
+              enabled={preferences.quietHoursEnabled}
+              start={preferences.quietHoursStart}
+              end={preferences.quietHoursEnd}
+              language={language}
+              onToggleEnabled={(val: boolean) => void handleToggle('quietHoursEnabled', val)}
+              onChangeStart={(val: string) => void handleToggle('quietHoursStart', val)}
+              onChangeEnd={(val: string) => void handleToggle('quietHoursEnd', val)}
+            />
+          ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function createStyles(colors: ThemeColors) {
-  return StyleSheet.create({
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.appBackground,
+      backgroundColor: colors.background,
     },
-    topHeader: {
+    desktopContainer: {
+      maxWidth: 760,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    topBar: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderLight,
-      gap: Spacing.md,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      gap: Spacing.sm,
     },
     backBtn: {
-      width: 36,
-      height: 36,
-      borderRadius: Radii.full,
-      backgroundColor: colors.surfaceInteractive,
-      justifyContent: 'center',
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.surfaceMuted,
       alignItems: 'center',
-    },
-    titleWrap: {
-      flex: 1,
+      justifyContent: 'center',
     },
     headerTitle: {
-      fontSize: Typography.heading.fontSize,
-      fontWeight: '700',
-      color: colors.text,
+      ...Typography.title,
+      fontWeight: '800',
+      color: colors.textPrimary,
+      flex: 1,
     },
-    headerSub: {
-      fontSize: Typography.caption.fontSize,
-      color: colors.textMuted,
-      marginTop: 2,
-    },
-    toastBanner: {
-      backgroundColor: colors.successSoft,
-      paddingVertical: Spacing.sm,
-      paddingHorizontal: Spacing.lg,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.success,
-    },
-    toastText: {
-      color: colors.success,
-      fontSize: Typography.bodySmall.fontSize,
-      fontWeight: '600',
-      textAlign: 'center',
+    spacer: {
+      width: 40,
     },
     scrollContent: {
-      padding: Spacing.lg,
+      padding: Spacing.md,
+      gap: Spacing.lg,
+      paddingBottom: Spacing.xxl,
     },
-    largeScreenContainer: {
-      maxWidth: 720,
-      alignSelf: 'center',
-      width: '100%',
+    section: {
+      gap: Spacing.xs,
     },
-    sectionHeader: {
-      fontSize: Typography.caption.fontSize,
-      fontWeight: '700',
+    sectionTitle: {
+      ...Typography.caption,
+      fontWeight: '800',
       color: colors.textSecondary,
       textTransform: 'uppercase',
-      letterSpacing: 0.8,
-      marginBottom: Spacing.sm,
-      marginTop: Spacing.md,
+      letterSpacing: 0.6,
     },
-    groupCard: {
-      backgroundColor: colors.surface,
-      borderRadius: Radii.lg,
+    card: {
+      backgroundColor: colors.card,
       borderWidth: 1,
-      borderColor: colors.borderLight,
-      paddingHorizontal: Spacing.md,
-      marginBottom: Spacing.md,
-      ...Shadows.sm,
+      borderColor: colors.border,
+      borderRadius: Radii.lg,
+      padding: Spacing.md,
+      gap: Spacing.sm,
     },
-    settingRow: {
+    row: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: Spacing.md,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.borderLight,
+      gap: Spacing.sm,
     },
-    settingTextWrap: {
+    rowText: {
       flex: 1,
-      marginRight: Spacing.md,
+      gap: 2,
     },
-    settingLabel: {
-      fontSize: Typography.body.fontSize,
-      fontWeight: '600',
-      color: colors.text,
+    rowTitle: {
+      ...Typography.body,
+      fontWeight: '700',
+      color: colors.textPrimary,
     },
-    settingSub: {
-      fontSize: Typography.caption.fontSize,
-      color: colors.textMuted,
-      lineHeight: 16,
-      marginTop: 2,
+    rowSub: {
+      ...Typography.caption,
+      color: colors.textSecondary,
     },
-    labelRow: {
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    segWrap: {
       flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      flexWrap: 'wrap',
+      backgroundColor: colors.surfaceMuted,
+      borderRadius: Radii.pill,
+      padding: 2,
     },
-    lockedBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 3,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-      borderRadius: Radii.sm,
-      backgroundColor: colors.surfaceInteractive,
+    segBtn: {
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: 5,
+      borderRadius: Radii.pill,
     },
-    lockedBadgeText: {
-      fontSize: Typography.caption.fontSize,
-      fontWeight: '600',
+    segBtnActive: {
+      backgroundColor: colors.primary,
+    },
+    segText: {
+      ...Typography.caption,
+      fontWeight: '700',
+      color: colors.textSecondary,
+    },
+    segTextActive: {
+      color: colors.onPrimary,
+    },
+    alwaysOnPill: {
+      backgroundColor: colors.successSoft,
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: 4,
+      borderRadius: Radii.pill,
+    },
+    alwaysOnText: {
+      ...Typography.labelSmall,
+      fontWeight: '700',
+      color: colors.success,
+    },
+    noteText: {
+      ...Typography.caption,
       color: colors.textMuted,
     },
   });
-}

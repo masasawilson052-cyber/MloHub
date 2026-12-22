@@ -53,6 +53,7 @@ import { runUi10PaymentStatesTests } from './ui10PaymentStates.test';
 import { runUi11SignInTests } from './ui11SignIn.test';
 import { runUi12OrderTrackingTests } from './ui12OrderTracking.test';
 import { runUi13OrdersTabTests } from './ui13OrdersTab.test';
+import { runUi14NotificationsTests } from './ui14Notifications.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1251,6 +1252,11 @@ async function runMasterTestSuite() {
   const ui13Res = await runUi13OrdersTabTests();
   passed += ui13Res.passed;
   failed += ui13Res.failed;
+
+  // UI-14: Notifications in the App (SoftAsk, NotificationsOff, InAppBanner, Grouped Inbox, Channels, Settings)
+  const ui14Res = await runUi14NotificationsTests();
+  passed += ui14Res.passed;
+  failed += ui14Res.failed;
 
   const demoPassed =
     demoInlinePassed +
