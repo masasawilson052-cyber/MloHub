@@ -101,7 +101,10 @@ export async function runRestaurantOperationsTestSuite() {
   const profilePath = path.join(rootDir, 'app', '(tabs)', 'profile.tsx');
   const profileContent = fs.readFileSync(profilePath, 'utf8');
   assert(
-    (profileContent.includes('Partner with MloHub') || profileContent.includes('partnerWithMlohub')) && profileContent.includes('/partner'),
+    (profileContent.includes('Partner with MloHub') ||
+      profileContent.includes('partnerWithMlohub') ||
+      profileContent.includes('profilePartnerTitle')) &&
+      profileContent.includes('/partner'),
     'app/(tabs)/profile.tsx includes Partner with MloHub CTA routing to /partner'
   );
 

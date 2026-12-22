@@ -17,6 +17,8 @@ import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { measureViewRect } from '../../utils/dishMeasure';
 import { useLanguage } from '../../context/LanguageContext';
 import { FoodImage } from '../ui/FoodImage';
+import { HeartButton } from '../favourites/HeartButton';
+import { useFavouriteDishes } from '../../hooks/useFavouriteDishes';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
@@ -52,6 +54,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
   onClose,
 }) => {
   const { colors } = useTheme();
+  const { favouriteDishIds, toggleFavouriteDish } = useFavouriteDishes();
   const styles = useThemedStyles(createStyles);
   const { language } = useLanguage();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
@@ -133,6 +136,13 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                 priority="high"
                 alt={dish.name}
                 onError={() => setImageError(true)}
+              />
+            </View>
+            <View style={{ position: 'absolute', top: 12, left: 12 }}>
+              <HeartButton
+                saved={favouriteDishIds.has(dish.id)}
+                onPress={() => void toggleFavouriteDish(dish.id)}
+                accessibilityLabel={translate('savedFavorites', language)}
               />
             </View>
           </View>

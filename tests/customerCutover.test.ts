@@ -193,7 +193,7 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion E1: profile.tsx contains no hardcoded Frank Mlaki demo values'
   );
   assert(
-    sources.profile.includes('useEffect(() => {\n    if (user) {'),
+    sources.profile.includes('isAuthenticated && user') && sources.profile.includes('user.fullName'),
     'Criterion E2: profile.tsx syncs state authentically from active authenticated user'
   );
 
