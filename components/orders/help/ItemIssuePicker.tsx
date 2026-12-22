@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../../theme/spacing';
 import { Radii } from '../../../theme/radius';
 import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { formatTzs } from '../../../utils/formatters';
 import { translate } from '../../../i18n/translate';
+import { Icon } from '../../ui/Icon';
 
 export interface OrderItemLine {
   id: string;
@@ -83,7 +83,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
                 onPress={() => onQuantityChange(item.id, Math.max(0, currentQty - 1))}
                 disabled={currentQty === 0}
               >
-                <Ionicons
+                <Icon
                   name="remove"
                   size={18}
                   color={currentQty > 0 ? colors.primary : colors.textSecondary}
@@ -102,7 +102,7 @@ export const ItemIssuePicker: React.FC<ItemIssuePickerProps> = ({
                 onPress={() => onQuantityChange(item.id, Math.min(maxQty, currentQty + 1))}
                 disabled={currentQty >= maxQty}
               >
-                <Ionicons
+                <Icon
                   name="add"
                   size={18}
                   color={currentQty < maxQty ? colors.white : colors.textSecondary}

@@ -1,7 +1,6 @@
 import { formatTimeOnly } from '../../utils/format';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
@@ -12,6 +11,7 @@ import { RestaurantQuote } from '../../types/domain';
 import { formatTzs } from '../../utils/formatters';
 import { translate } from '../../i18n/translate';
 import { serverNow } from '../../utils/eatTime';
+import { Icon } from '../ui/Icon';
 
 export interface QuoteCardProps {
   quote: RestaurantQuote;
@@ -120,12 +120,12 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       {/* Ready time and Expiry info */}
       <View style={styles.metaRow}>
         <View style={styles.metaItem}>
-          <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+          <Icon name="clock" size={14} color={colors.textSecondary} />
           <Text style={[styles.metaText, { color: colors.textSecondary }]}>~{quote.estimatedPrepMinutes || 30}{' '}{translate("common.ui.mins")}</Text>
         </View>
         {expiryTime && !isExpired && (
           <View style={styles.metaItem}>
-            <Ionicons name="hourglass-outline" size={14} color={colors.textSecondary} />
+            <Icon name="hourglass" size={14} color={colors.textSecondary} />
             <Text style={[styles.metaText, { color: colors.textSecondary }]}>{translate("customer.quote.validUntil", language, { v0: expiryTime })}</Text>
           </View>
         )}
@@ -134,7 +134,7 @@ export const QuoteCard: React.FC<QuoteCardProps> = ({
       {/* Expiry Warning Notice if Expired */}
       {isExpired && !isAccepted && (
         <View style={[styles.expiredNotice, { backgroundColor: `${colors.error}12`, borderColor: colors.error }]}>
-          <Ionicons name="alert-circle-outline" size={16} color={colors.error} />
+          <Icon name="error" size={16} color={colors.error} />
           <Text style={[styles.expiredNoticeText, { color: colors.error }]}>
             {translate("customer.quote.thisQuoteHasExpired", language)}
           </Text>

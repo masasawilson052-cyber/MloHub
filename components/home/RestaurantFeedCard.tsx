@@ -1,6 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { View, Text, TouchableOpacity, Pressable, StyleSheet, Animated } from 'react-native';
-import { Image } from 'expo-image';
+import { AppImage } from '../ui/AppImage';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -76,12 +76,12 @@ export const RestaurantFeedCard: React.FC<RestaurantFeedCardProps> = ({
       >
         <View style={styles.photoBox}>
           {photoUri ? (
-            <Image
-              source={{ uri: photoUri }}
+            <AppImage
+              source={photoUri}
+              preset="cover"
+              fallbackName={restaurant.restaurantName}
               style={[styles.photo, isClosed && styles.photoClosed]}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              transition={150}
+              borderRadius={0}
             />
           ) : (
             <View style={[styles.photoPlaceholder, isClosed && styles.photoClosed]}>

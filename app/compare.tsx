@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Shadows } from '../constants/theme';
 import { DishDiscoveryResult } from '../types/discovery';
 import { formatTzs, formatDistance, formatFreshnessBadge } from '../utils/formatters';
@@ -28,6 +27,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 
 import { translate } from '../i18n/translate';
+import { Icon } from '../components/ui/Icon';
 function CompareScreenInner() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -87,7 +87,7 @@ function CompareScreenInner() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{translate("common.ui.dishQualityPriceComparison")}</Text>
         <View style={{ width: 40 }} />
@@ -202,7 +202,7 @@ function CompareScreenInner() {
                     <View style={styles.metricRow}>
                       <Text style={styles.metricLabel}>{translate("common.ui.rating")}</Text>
                       <Text style={[styles.metricValue, isTopRated && styles.metricValueHighlight]}>
-                        <Ionicons name="star" size={12} color={colors.warning} /> {dish.restaurantRating.toFixed(1)} ({dish.reviewCount})
+                        <Icon name="star" size={12} color={colors.warning} /> {dish.restaurantRating.toFixed(1)} ({dish.reviewCount})
                       </Text>
                     </View>
 

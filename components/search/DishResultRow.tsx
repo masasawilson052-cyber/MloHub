@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppImage } from '../ui/AppImage';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -69,7 +70,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
     >
       <View ref={thumbRef} style={[styles.thumbWrap, { backgroundColor: colors.surfaceMuted }]}>
         {photoUri ? (
-          <Image source={{ uri: photoUri }} style={styles.thumb} resizeMode="cover" />
+          <AppImage source={photoUri} preset="dishCard" fallbackName={dishName} style={styles.thumb} />
         ) : (
           <Icon name="food" size={24} color={colors.textMuted} />
         )}

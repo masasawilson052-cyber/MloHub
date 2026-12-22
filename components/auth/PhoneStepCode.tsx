@@ -8,12 +8,12 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 
 export interface PhoneStepCodeProps {
   e164Phone: string;
@@ -52,7 +52,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <Ionicons name="chatbox-ellipses-outline" size={26} color={colors.primary} />
+        <Icon name="message" size={26} color={colors.primary} />
       </View>
 
       <Text style={styles.title}>{t('phoneAuthStep2Title')}</Text>
@@ -79,7 +79,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
 
       {error && (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+          <Icon name="error" size={18} color={colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
@@ -101,8 +101,8 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
           style={styles.actionBtn}
           accessibilityRole="button"
         >
-          <Ionicons
-            name="refresh-outline"
+          <Icon
+            name="refresh"
             size={15}
             color={cooldownSeconds > 0 ? colors.textMuted : colors.primary}
           />
@@ -124,7 +124,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
           style={styles.actionBtn}
           accessibilityRole="button"
         >
-          <Ionicons name="create-outline" size={15} color={colors.textSecondary} />
+          <Icon name="pencil" size={15} color={colors.textSecondary} />
           <Text style={styles.actionText}>{t('phoneAuthChangeNumber')}</Text>
         </TouchableOpacity>
       </View>

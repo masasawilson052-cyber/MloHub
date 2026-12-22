@@ -17,6 +17,7 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon, resolveIconName } from './Icon';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -92,8 +93,8 @@ export const TextField: React.FC<TextFieldProps> = ({
         ]}
       >
         {leftIcon ? (
-          <Ionicons
-            name={leftIcon}
+          <Icon
+            name={resolveIconName(String(leftIcon))}
             size={20}
             color={hasError ? colors.danger : isFocused ? colors.primary : colors.textMuted}
             style={styles.leftIcon}
@@ -126,7 +127,7 @@ export const TextField: React.FC<TextFieldProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Clear text"
           >
-            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            <Icon name="error" size={18} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
 
@@ -139,8 +140,8 @@ export const TextField: React.FC<TextFieldProps> = ({
             accessibilityRole="button"
             accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
           >
-            <Ionicons
-              name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            <Icon
+              name={resolveIconName(String(showPassword ? 'eye-off-outline' : 'eye-outline'))}
               size={20}
               color={colors.textMuted}
             />
@@ -152,14 +153,14 @@ export const TextField: React.FC<TextFieldProps> = ({
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             style={styles.actionIcon}
           >
-            <Ionicons name={rightIcon} size={20} color={colors.textMuted} />
+            <Icon name={resolveIconName(String(rightIcon))} size={20} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
       </View>
 
       {hasError ? (
         <View style={styles.feedbackRow}>
-          <Ionicons name="alert-circle" size={14} color={colors.danger} />
+          <Icon name="error" size={14} color={colors.danger} />
           <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
         </View>
       ) : helperText ? (

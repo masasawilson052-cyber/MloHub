@@ -22,14 +22,13 @@ import {
   buildPaymentNumbersSummary,
 } from '../../components/profile/profileHelpers';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
+import { useProfileSummary } from '../../hooks/useProfileSummary';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { hasAdminAccess } from '../../db/types';
-import { CustomerAddressesRepository } from '../../repositories/customerAddresses.repository';
-import { FavouritesRepository } from '../../repositories/favourites.repository';
-import { PaymentNumbersRepository } from '../../repositories/paymentNumbers.repository';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { Radii } from '../../theme/radius';
 import { Spacing } from '../../theme/spacing';
@@ -44,14 +43,23 @@ export default function ProfileScreen() {
   const tabBarInset = useTabBarInset();
   const router = useRouter();
 
-  const [favSummary, setFavSummary] = useState(t('profileRowFavouritesEmpty'));
-  const [addrSummary, setAddrSummary] = useState(t('profileRowAddressesEmpty'));
-  const [paySummary, setPaySummary] = useState(t('profileRowPaymentNumbersEmpty'));
   const [customMealsEnabled, setCustomMealsEnabled] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
 
   const version = Constants.expoConfig?.version || '2.0.0';
   const notifSummary = buildNotificationSummary(true, true, t);
+
+  const summaryQuery = useProfileSummary(user?.id, isAuthenticated);
+
+  const favSummary = summaryQuery.data
+    ? buildFavouritesSummary(summaryQuery.data.favRestCount, summaryQuery.data.favDishCount, t)
+    : t('profileRowFavouritesEmpty');
+  const addrSummary = summaryQuery.data
+    ? buildAddressesSummary(summaryQuery.data.addrList, t)
+    : t('profileRowAddressesEmpty');
+  const paySummary = summaryQuery.data
+    ? buildPaymentNumbersSummary(summaryQuery.data.payList, t)
+    : t('profileRowPaymentNumbersEmpty');
 
   useEffect(() => {
     PlatformSwitchesRepository.getPublicSwitches()
@@ -60,21 +68,6 @@ export default function ProfileScreen() {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id) return;
-    FavouritesRepository.getMyFavourites()
-      .then((res) =>
-        setFavSummary(buildFavouritesSummary(res.restaurants.length, res.dishes.length, t))
-      )
-      .catch(() => {});
-    CustomerAddressesRepository.list(user.id)
-      .then((list) => setAddrSummary(buildAddressesSummary(list, t)))
-      .catch(() => {});
-    PaymentNumbersRepository.list()
-      .then((list) => setPaySummary(buildPaymentNumbersSummary(list, t)))
-      .catch(() => {});
-  }, [isAuthenticated, user?.id, t]);
 
   const handleInvite = async () => {
     await Share.share({
@@ -168,6 +161,10 @@ export default function ProfileScreen() {
         ]}
       >
         <View style={[styles.inner, isDesktop ? styles.innerDesktop : null]}>
+          <SavedFirstStatusBar
+            isRefreshing={summaryQuery.isRefreshing && summaryQuery.data != null}
+            savedAt={summaryQuery.savedAt}
+          />
           <View style={isDesktop ? styles.leftPane : styles.fullCol}>
             {isAuthenticated && user ? (
               <ProfileHeaderCard

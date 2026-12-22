@@ -2,13 +2,13 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAdminPreview } from '../../context/AdminPreviewContext';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 export const AdminPreviewBanner: React.FC = () => {
   const { isAdminPreview, exitPreview } = useAdminPreview();
   const { colors } = useTheme();
@@ -30,7 +30,7 @@ export const AdminPreviewBanner: React.FC = () => {
     >
       <View style={styles.contentRow}>
         <View style={styles.labelGroup}>
-          <Ionicons name="eye-outline" size={18} color={colors.primary} />
+          <Icon name="eye" size={18} color={colors.primary} />
           <Text style={[styles.bannerText, { color: colors.textPrimary }]}>{translate("common.ui.adminPreviewMode")}{' '}
             <Text style={[styles.subText, { color: colors.textSecondary }]}>{translate("common.ui.customerView")}</Text>
           </Text>
@@ -42,8 +42,8 @@ export const AdminPreviewBanner: React.FC = () => {
           accessibilityRole="button"
           accessibilityLabel="Return to Admin Console"
         >
-          <Ionicons
-            name="arrow-back-outline"
+          <Icon
+            name="back"
             size={14}
             color={colors.onPrimary}
             style={{ marginRight: 4 }}

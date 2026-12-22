@@ -22,6 +22,8 @@ import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
 import { ThemeColors } from '../../theme/palettes';
 import { Button } from '../../components/ui/Button';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
+import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
 import { NotificationCard } from '../../components/notifications/NotificationCard';
 import { OrderGroupCard } from '../../components/notifications/OrderGroupCard';
 import { OfferInboxCard } from '../../components/notifications/OfferInboxCard';
@@ -139,6 +141,11 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <ConnectionNotice scope="browsing" onRetry={() => { void refreshNotifications(); }} />
+      <SavedFirstStatusBar
+        isRefreshing={(isLoading || refreshing) && notifications.length > 0}
+        savedAt={notifications.length > 0 ? Date.now() : null}
+      />
       <View style={[styles.topBar, isDesktop && styles.desktopContainer]}>
         <TouchableOpacity
           style={styles.backBtn}

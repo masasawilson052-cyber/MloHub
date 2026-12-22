@@ -12,6 +12,7 @@ import { createOrderProgressStyles as createStyles } from './orderProgressStyles
 import { RefundTimelineCard } from './RefundTimelineCard';
 import type { CustomerOrderRefundTimeline } from '../../types/moneyControl';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface StepDef {
   key: string;
@@ -59,7 +60,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
       <View style={styles.failureContainer}>
         <View style={styles.failureHeader}>
           <View style={styles.failureIconCircle}>
-            <Ionicons name="close" size={18} color={colors.white} />
+            <Icon name="close" size={18} color={colors.white} />
           </View>
           <View style={styles.failureTextWrap}>
             <Text style={styles.failureTitle}>{failureTitle}</Text>
@@ -90,7 +91,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
             onPress={() => onOpenHelp(order)}
             activeOpacity={0.8}
           >
-            <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
+            <Icon name="help" size={16} color={colors.primary} />
             <Text style={styles.helpButtonText}>
               {translate("customer.orderProgress.orderHelp", language)}
             </Text>
@@ -252,8 +253,8 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
                   step.isCurrent && styles.nodeCurrent,
                 ]}
               >
-                <Ionicons
-                  name={step.isReached && !step.isCurrent ? 'checkmark' : step.icon}
+                <Icon
+                  name={resolveIconName(String(step.isReached && !step.isCurrent ? 'checkmark' : step.icon))}
                   size={15}
                   color={step.isReached ? colors.white : colors.textMuted}
                 />
@@ -295,7 +296,7 @@ export const OrderProgress: React.FC<OrderProgressProps> = ({ order, onOpenHelp 
           onPress={() => onOpenHelp(order)}
           activeOpacity={0.8}
         >
-          <Ionicons name="help-buoy-outline" size={16} color={colors.primary} />
+          <Icon name="help" size={16} color={colors.primary} />
           <Text style={styles.helpButtonText}>
             {translate("customer.orderProgress.orderHelp", language)}
           </Text>

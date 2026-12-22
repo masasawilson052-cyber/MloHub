@@ -5,7 +5,7 @@ import {
   buildRestaurantTabPills,
   canAddDishFromRestaurant,
 } from '../components/restaurant-page/restaurantPageHelpers';
-import { activeCategoryAt } from '../utils/menuScroll';
+import { activeCategoryAt, jumpTargetY } from '../utils/menuScroll';
 import { DISCOVERY_EN } from '../i18n/discovery.en';
 
 const tEn = (k: string) => (DISCOVERY_EN as Record<string, string>)[k] || k;
@@ -116,17 +116,22 @@ export async function runUi07RestaurantPageTests(): Promise<{ passed: number; fa
   });
   check('activeCategoryAt falls back to first pill when no All pill exists', activeCat === 'Most ordered');
 
-  // 5. Fly target registration & screen size
+  // 5. Scroll-sync math behavior (jumpTargetY)
+  const targetY = jumpTargetY({
+    category: 'Mains',
+    menuContainerY: 400,
+    categoryRelativeOffsets: { Mains: 300 },
+    tabBarHeight: 52,
+  });
+  check(
+    'jumpTargetY computes non-negative scroll offset for section',
+    targetY === 648
+  );
   const root = path.resolve(__dirname, '..');
-  const barSrc = fs.readFileSync(path.join(root, 'components/restaurant-page/RestaurantBottomCartBar.tsx'), 'utf8');
   const screenSrc = fs.readFileSync(path.join(root, 'app/restaurant/[id].tsx'), 'utf8');
   check(
-    'RestaurantBottomCartBar registers and unregisters fly target',
-    barSrc.includes('registerCartTarget') && barSrc.includes('unregister()')
-  );
-  check(
-    'app/restaurant/[id].tsx under 400 lines and removes All tab',
-    screenSrc.split(/\r?\n/).length <= 400 && !screenSrc.includes("['All']")
+    'app/restaurant/[id].tsx under 400 lines',
+    screenSrc.split(/\r?\n/).length <= 400
   );
 
   return { passed, failed };

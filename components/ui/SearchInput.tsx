@@ -10,12 +10,12 @@ import {
   StyleProp,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface SearchInputProps {
   value: string;
@@ -50,8 +50,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         style,
       ]}
     >
-      <Ionicons
-        name="search-outline"
+      <Icon
+        name="search"
         size={20}
         color={colors.primary}
         style={styles.searchIcon}
@@ -81,7 +81,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Clear search input"
         >
-          <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+          <Icon name="error" size={18} color={colors.textMuted} />
         </TouchableOpacity>
       ) : null}
     </View>

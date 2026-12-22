@@ -46,9 +46,12 @@ export const HomeStatusLine: React.FC<HomeStatusLineProps> = ({
   }
 
   if (isRevalidating && hasSavedData) {
+    const timeStr = formatEatTimeFromMs(cachedAtMs);
     return (
       <View style={styles.updatingWrap}>
-        <Text style={styles.updatingText}>{t('homeUpdating')}</Text>
+        <Text style={styles.updatingText}>
+          {cachedAtMs != null ? t('updatingSaved', { time: timeStr }) : t('homeUpdating')}
+        </Text>
       </View>
     );
   }

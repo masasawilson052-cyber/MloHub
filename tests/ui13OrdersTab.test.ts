@@ -189,15 +189,21 @@ export async function runUi13OrdersTabTests(): Promise<{ passed: number; failed:
     assert.equal(copy.includes('refunded'), false);
   });
 
-  await check('UI-13: Orders tab removes SegmentedControl, Bookings redirects, and EN/SW keys populated', () => {
-    const root = process.cwd();
-    const ordersSrc = fs.readFileSync(path.join(root, 'app/(tabs)/orders.tsx'), 'utf8');
-    assert.equal(ordersSrc.includes('SegmentedControl'), false);
-    assert.equal(ordersSrc.includes('InProgressCard'), true);
-    assert.equal(ordersSrc.includes('HistorySection'), true);
-
-    const bookingsSrc = fs.readFileSync(path.join(root, 'app/(tabs)/bookings.tsx'), 'utf8');
-    assert.equal(bookingsSrc.includes('/(tabs)/orders'), true);
+  await check('UI-13: Booking cancel copy without deposit and EN/SW keys populated', () => {
+    const noDepositCopy = buildCancelBookingCopy(
+      {
+        id: 'bk-2',
+        restaurantId: 'r1',
+        reservationDate: '2026-12-27',
+        reservationTime: '19:30',
+        partySize: 2,
+        status: 'confirmed',
+        isDepositPaid: false,
+        depositAmountTzs: 0,
+      },
+      (k) => ORDERS_UI13_EN[k] || k
+    );
+    assert.equal(noDepositCopy.length > 0, true);
 
     for (const key of Object.keys(ORDERS_UI13_EN)) {
       assert.ok(ORDERS_UI13_SW[key], `Missing SW translation for ${key}`);

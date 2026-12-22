@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
@@ -9,6 +8,7 @@ import { FreshnessTier } from '../../types/discovery';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon, resolveIconName } from './Icon';
 
 export interface FreshnessBadgeProps {
   tier: FreshnessTier;
@@ -96,8 +96,8 @@ export const FreshnessBadge: React.FC<FreshnessBadgeProps> = ({
       accessibilityRole="text"
       accessibilityLabel={`Menu freshness: ${displayLabel}`}
     >
-      <Ionicons
-        name={config.iconName}
+      <Icon
+        name={resolveIconName(String(config.iconName))}
         size={isSmall ? 12 : 14}
         color={config.iconColor}
         style={styles.icon}

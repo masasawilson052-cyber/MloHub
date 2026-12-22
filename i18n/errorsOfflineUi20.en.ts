@@ -14,4 +14,7 @@ export const ERRORS_OFFLINE_UI20_EN: Record<string, string> = {
   rateLimitError: 'Too many tries. Wait a minute and try again.',
   brandedLoaderArea: 'Finding food near {{area}}…',
   brandedLoaderGeneric: 'Finding food near you…',
+  commonClose: 'Close dialog',
+  commonDecrease: 'Decrease quantity',
+  commonIncrease: 'Increase quantity',
 };

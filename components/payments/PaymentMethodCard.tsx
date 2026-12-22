@@ -1,10 +1,10 @@
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
 import { PaymentProviderLogo } from './PaymentProviderLogo';
+import { Icon } from '../ui/Icon';
 
 export interface PaymentMethodCardProps {
   method: MobileMoneyMethodConfig;
@@ -76,7 +76,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardProps> = ({
         ]}
       >
         {selected && (
-          <Ionicons name="checkmark" size={14} color={colors.white} />
+          <Icon name="check" size={14} color={colors.white} />
         )}
       </View>
     </TouchableOpacity>

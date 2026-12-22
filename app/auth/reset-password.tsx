@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState, useRef } from 'react';
@@ -24,6 +23,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
 import { MloHubLogo } from '../../components/brand/MloHubLogo';
+import { Icon, resolveIconName } from '../../components/ui/Icon';
 function cleanRecoveryUrlOnWeb(): void {
   if (
     Platform.OS === 'web' &&
@@ -369,7 +369,7 @@ export default function ResetPasswordScreen() {
                   hasMinLength ? styles.indicatorValid : styles.indicatorMuted,
                 ]}
               >
-                <Ionicons name={hasMinLength ? 'checkmark-circle' : 'ellipse-outline'} size={14} color={hasMinLength ? colors.success : colors.textMuted} />{' '}
+                <Icon name={resolveIconName(String(hasMinLength ? 'checkmark-circle' : 'ellipse-outline'))} size={14} color={hasMinLength ? colors.success : colors.textMuted} />{' '}
                 {sw ? 'Herufi 10 au zaidi' : '10+ characters'}
               </Text>
               <Text
@@ -378,7 +378,7 @@ export default function ResetPasswordScreen() {
                   passwordsMatch ? styles.indicatorValid : styles.indicatorMuted,
                 ]}
               >
-                <Ionicons name={passwordsMatch ? 'checkmark-circle' : 'ellipse-outline'} size={14} color={passwordsMatch ? colors.success : colors.textMuted} />{' '}
+                <Icon name={resolveIconName(String(passwordsMatch ? 'checkmark-circle' : 'ellipse-outline'))} size={14} color={passwordsMatch ? colors.success : colors.textMuted} />{' '}
                 {sw ? 'Nenosiri linafanana' : 'Passwords match'}
               </Text>
             </View>

@@ -1,12 +1,12 @@
 import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { formatDarTime } from '../../utils/openingStatus';
 import { formatTzs } from '../../utils/formatters';
 import type { CustomerOrderRefundTimeline } from '../../types/moneyControl';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface Props {
   refund: CustomerOrderRefundTimeline | null;
@@ -77,7 +77,7 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Ionicons name="card-outline" size={16} color={colors.primary} />
+          <Icon name="creditCard" size={16} color={colors.primary} />
           <Text style={[styles.title, { color: colors.textPrimary }]}>
             {translate("customer.refundTimeline.refundTracking", isSw ? 'sw' : 'en')}
           </Text>
@@ -98,8 +98,8 @@ export const RefundTimelineCard: React.FC<Props> = ({ refund, fallbackAmountTzs,
             <View key={s.key} style={styles.stepRow}>
               <View style={styles.rail}>
                 <View style={[styles.dot, { backgroundColor: dotColor }]}>
-                  <Ionicons
-                    name={s.failed ? 'alert' : s.done ? 'checkmark' : 'ellipse'}
+                  <Icon
+                    name={resolveIconName(String(s.failed ? 'alert' : s.done ? 'checkmark' : 'ellipse'))}
                     size={10}
                     color={colors.white}
                   />

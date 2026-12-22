@@ -98,6 +98,74 @@ if (regressions.length > 0) {
 }
 
 const delta = totalViolations - (baseline.totalViolations ?? totalViolations);
+
+// Guard against new ActivityIndicator usages in customer screens/components (use Skeleton / BrandedLoader).
+const ALLOWED_ACTIVITY_INDICATOR_FILES = new Set([
+  'app/(tabs)/bookings.tsx',
+  'app/(tabs)/custom.tsx',
+  'app/(tabs)/orders.tsx',
+  'app/account/delete.tsx',
+  'app/onboarding.tsx',
+  'components/LocationModal.tsx',
+  'components/ReservationModal.tsx',
+  'components/checkout/CheckoutAddressSection.tsx',
+  'components/checkout/PaymentRetryModal.tsx',
+  'components/common/SupportTicketForm.tsx',
+  'components/common/TellUsFeedbackModal.tsx',
+  'components/common/WebPushAlertButton.tsx',
+  'components/dish-sheet/DishSheet.tsx',
+  'components/guards/AuthGuard.tsx',
+  'components/orders/OrderDeclinedCard.tsx',
+  'components/orders/OrderRemindAndCallBar.tsx',
+  'components/orders/help/OrderHelpModal.tsx',
+  'components/orders/help/PhotoEvidencePicker.tsx',
+  'components/orders/list/ReorderSheet.tsx',
+  'components/payment/OfflinePayCard.tsx',
+  'components/restaurant-signup/PartnerChangesFixCard.tsx',
+  'components/restaurant-signup/Step1OtpBox.tsx',
+  'components/restaurant-signup/Step1PhoneAndOwner.tsx',
+  'components/restaurant-signup/Step2BusinessDetails.tsx',
+  'components/restaurant-signup/Step3LocationPin.tsx',
+  'components/restaurant-signup/Step4DocumentsUpload.tsx',
+  'components/restaurant-signup/Step5ReviewSubmit.tsx',
+  'components/restaurant-signup/Step5StoreEvidence.tsx',
+  'components/restaurant-signup/StoreEvidenceSlotCard.tsx',
+  'components/search/SuggestionList.tsx',
+  'components/trust/ReportDiscrepancyModal.tsx',
+  'components/ui/Button.tsx',
+  'components/ui/IconButton.tsx',
+  'components/ui/OtpInput.tsx',
+]);
+
+function checkCustomerActivityIndicators(dir) {
+  const bad = [];
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        if (['admin', 'partner', 'restaurant', 'restaurant-portal', 'dev', 'auth'].includes(entry.name)) continue;
+        walk(full);
+      } else if (/\.(ts|tsx)$/.test(entry.name)) {
+        const rel = path.relative(REPO_ROOT, full).replace(/\\/g, '/');
+        if (ALLOWED_ACTIVITY_INDICATOR_FILES.has(rel)) continue;
+        const src = fs.readFileSync(full, 'utf8');
+        if (src.includes('ActivityIndicator')) bad.push(rel);
+      }
+    }
+  };
+  walk(path.join(REPO_ROOT, dir));
+  return bad;
+}
+
+const badSpinners = [
+  ...checkCustomerActivityIndicators('app'),
+  ...checkCustomerActivityIndicators('components'),
+];
+if (badSpinners.length > 0) {
+  console.error('\n❌ New ActivityIndicator usage in customer UI (use Skeleton / BrandedLoader):');
+  for (const f of badSpinners) console.error(`  - ${f}`);
+  process.exit(1);
+}
 console.log(
   `✅ Design lint PASSED: ${totalViolations} baseline violations across ${Object.keys(counts).length} files (delta: ${delta <= 0 ? delta : '+' + delta}). Zero new violations.`
 );

@@ -9,12 +9,12 @@ import {
   ActivityIndicator,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Radii, Typography } from '../../constants/theme';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
+import { Icon } from './Icon';
 
 interface OtpInputProps {
   phone: string;
@@ -111,7 +111,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
     <View style={styles.container}>
       {/* Header Info */}
       <View style={styles.phoneBadge}>
-        <Ionicons name="shield-checkmark" size={16} color={colors.primary} />
+        <Icon name="shield" size={16} color={colors.primary} />
         <Text style={styles.phoneText}>
           {translate("common.otpInput.sentTo", language)}
           <Text style={styles.phoneHighlight}>{phone}</Text>
@@ -152,7 +152,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
       {/* Error Message */}
       {error ? (
         <View style={styles.errorBanner}>
-          <Ionicons name="alert-circle" size={16} color={colors.error} />
+          <Icon name="error" size={16} color={colors.error} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
@@ -183,7 +183,7 @@ export const OtpInput: React.FC<OtpInputProps> = ({
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <Ionicons name="refresh" size={16} color={colors.primary} />
+                <Icon name="refresh" size={16} color={colors.primary} />
                 <Text style={styles.resendButtonText}>
                   {translate("common.otpInput.resendSmsCode", language)}
                 </Text>

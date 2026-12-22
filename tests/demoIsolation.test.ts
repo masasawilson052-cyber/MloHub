@@ -73,7 +73,7 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
   const authServiceSrc = readSrc(path.join(rootDir, 'db', 'auth', 'service.ts'));
   const authContextSrc = readSrc(path.join(rootDir, 'context', 'AuthContext.tsx'));
   const restaurantPortalSrc = readSrc(path.join(rootDir, 'app', 'restaurant-portal', 'index.tsx'));
-  const restaurantCardSrc = readSrc(path.join(rootDir, 'components', 'RestaurantCard.tsx'));
+  const restaurantCardSrc = readSrc(path.join(rootDir, 'components', 'home', 'RestaurantFeedCard.tsx'));
   const googleMapViewSrc = readSrc(path.join(rootDir, 'components', 'GoogleMapView.tsx'));
 
   // ==========================================================================
@@ -360,8 +360,8 @@ export async function runDemoIsolationTestSuite(): Promise<{ passed: number; fai
 
   // Criterion X: Components import domain types, not data constants
   assert(
-    restaurantCardSrc.includes("import { Restaurant } from '../types/domain';"),
-    'Criterion X1: components/RestaurantCard.tsx imports Restaurant from types/domain'
+    restaurantCardSrc.includes("from '../../types/discoveryFeed'"),
+    'Criterion X1: components/home/RestaurantFeedCard.tsx imports feed types, not demo data'
   );
   assert(
     googleMapViewSrc.includes("import { Restaurant } from '../types/domain';"),

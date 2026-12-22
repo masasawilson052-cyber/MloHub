@@ -1,6 +1,7 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, Image, StyleSheet, StyleProp, ViewStyle, ImageSourcePropType } from 'react-native';
+import { AppImage } from './AppImage';
 import { Colors } from '../../theme/colors';
 import { Typography } from '../../theme/typography';
 
@@ -60,7 +61,15 @@ export const Avatar: React.FC<AvatarProps> = ({
       accessibilityRole="image"
       accessibilityLabel={name ? `Avatar for ${name}` : 'User avatar'}
     >
-      {imageUri ? (
+      {typeof source === 'string' && source.trim().length > 0 ? (
+        <AppImage
+          source={source}
+          preset="logo"
+          fallbackName={name}
+          borderRadius={borderRadius}
+          style={{ width: dimension, height: dimension }}
+        />
+      ) : imageUri ? (
         <Image
           source={imageUri}
           style={{ width: dimension, height: dimension, borderRadius }}

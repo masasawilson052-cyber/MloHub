@@ -2,12 +2,12 @@ import { Typography } from '../../theme/typography';
 import { formatTimeOnly } from '../../utils/format';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { PublicPlatformSwitches } from '../../types/platformSwitches';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export const PlatformBanner: React.FC = () => {
   const { language } = useLanguage();
@@ -55,7 +55,7 @@ export const PlatformBanner: React.FC = () => {
       style={[styles.banner, { backgroundColor: bg, borderColor: border }]}
       accessibilityRole="alert"
     >
-      <Ionicons name={isPaused ? 'pause-circle' : 'megaphone'} size={18} color={fg} />
+      <Icon name={resolveIconName(String(isPaused ? 'pause-circle' : 'megaphone'))} size={18} color={fg} />
       <View style={styles.textCol}>
         <Text style={[styles.text, { color: colors.textPrimary }]}>{message}</Text>
         {endsLabel && (

@@ -12,6 +12,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 export type OrderTrackingStatus =
   | OrderStatus
   | 'Pending Confirmation'
@@ -99,8 +100,8 @@ export const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
                   accessible={true}
                   accessibilityLabel={`${step.label}: ${isCurrent ? 'Current' : isDone ? 'Completed' : 'Pending'}`}
                 >
-                  <Ionicons
-                    name={isDone ? 'checkmark' : step.icon}
+                  <Icon
+                    name={resolveIconName(String(isDone ? 'checkmark' : step.icon))}
                     size={14}
                     color={isDone || isCurrent ? colors.white : colors.textMuted}
                   />

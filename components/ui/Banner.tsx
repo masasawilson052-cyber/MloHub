@@ -8,6 +8,7 @@ import { Typography } from '../../theme/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon, resolveIconName } from './Icon';
 
 export type BannerVariant = 'info' | 'warning' | 'error' | 'success' | 'violet' | 'saffron';
 
@@ -88,7 +89,7 @@ export const Banner: React.FC<BannerProps> = ({
       accessible={true}
       accessibilityRole="alert"
     >
-      <Ionicons name={iconName} size={20} color={theme.color} style={styles.icon} />
+      <Icon name={resolveIconName(String(iconName))} size={20} color={theme.color} style={styles.icon} />
       <View style={styles.content}>
         {title ? <Text style={[styles.title, { color: theme.color }]}>{title}</Text> : null}
         <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>

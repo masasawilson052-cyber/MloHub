@@ -10,6 +10,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useDialogKeyboard } from '../../hooks/useDialogKeyboard';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -44,6 +45,7 @@ export const SheetDialogWeb: React.FC<SheetDialogProps> = ({
   maxHeight,
 }) => {
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const styles = useThemedStyles(createStyles);
   const reducedMotion = useReducedMotion();
   useDialogKeyboard({ visible, onClose });
@@ -82,7 +84,7 @@ export const SheetDialogWeb: React.FC<SheetDialogProps> = ({
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 accessible
                 accessibilityRole="button"
-                accessibilityLabel="Close dialog"
+                accessibilityLabel={t('commonClose')}
               >
                 <Icon name="close" size={20} color={colors.textPrimary} />
               </TouchableOpacity>

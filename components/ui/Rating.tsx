@@ -1,7 +1,6 @@
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
@@ -9,6 +8,7 @@ import { Typography } from '../../theme/typography';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { Icon } from './Icon';
 
 export interface RatingProps {
   rating: number;
@@ -50,7 +50,7 @@ export const Rating: React.FC<RatingProps> = ({
   return (
     <View style={[styles.container, style]} accessible={true} accessibilityLabel={`Rated ${formattedRating} out of 5 stars`}>
       <View style={styles.starRow}>
-        <Ionicons name="star" size={getStarSize()} color={colors.saffron} />
+        <Icon name="star" size={getStarSize()} color={colors.saffron} />
         <Text
           style={[
             styles.ratingText,
@@ -76,7 +76,7 @@ export const Rating: React.FC<RatingProps> = ({
 
       {isVerified ? (
         <View style={styles.verifiedBadge} accessible={true} accessibilityLabel="Verified reviews">
-          <Ionicons name="checkmark-circle" size={size === 'sm' ? 10 : 12} color={colors.botanicalGreen} />
+          <Icon name="checkFilled" size={size === 'sm' ? 10 : 12} color={colors.botanicalGreen} />
         </View>
       ) : null}
     </View>

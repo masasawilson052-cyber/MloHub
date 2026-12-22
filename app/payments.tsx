@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { ThemeColors } from '../theme/palettes';
+import { PaymentsHistorySkeleton } from '../components/ui/ScreenSkeletons';
+import { ConnectionNotice } from '../components/ConnectionNotice';
 import { Typography } from '../theme/typography';
 import { translate } from '../i18n/translate';
 import {
@@ -17,6 +18,7 @@ import {
 import { CustomerReceiptRecord } from '../utils/receiptHtml';
 import { PaymentsHistoryList } from '../components/payments/PaymentsHistoryList';
 import { PaymentReceiptModal } from '../components/payments/PaymentReceiptModal';
+import { Icon } from '../components/ui/Icon';
 
 type FilterTab = 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED' | 'REFUNDS' | 'RECEIPTS';
 
@@ -90,10 +92,12 @@ export default function PaymentsScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity accessibilityLabel={translate('admin.balances.cancel', lang)} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+          <Icon name="back" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.title}>{translate('payments.history.title', lang)}</Text>
       </View>
+
+      <ConnectionNotice scope="orders" onRetry={() => { void load(); }} />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow} style={styles.chipsWrap}>
         {tabs.map((tab) => {
@@ -127,9 +131,7 @@ export default function PaymentsScreen() {
         }
       >
         {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator color={colors.primary} />
-          </View>
+          <PaymentsHistorySkeleton />
         ) : (
           <PaymentsHistoryList
             filter={filter}

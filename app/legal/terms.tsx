@@ -3,11 +3,11 @@ import React from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { PRIVACY_DRAFT_NOTICE, TERMS_SECTIONS, TERMS_VERSION } from '../../constants/legalDocs';
 import { translate } from '../../i18n/translate';
+import { Icon } from '../../components/ui/Icon';
 
 export default function TermsScreen() {
   const { colors } = useTheme();
@@ -19,7 +19,7 @@ export default function TermsScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]} edges={['top']}>
       <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
         <TouchableOpacity accessibilityLabel="Back" onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
+          <Icon name="back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
           {translate("customer.terms.termsOfService", isSw ? 'sw' : 'en')}

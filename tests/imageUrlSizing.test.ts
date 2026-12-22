@@ -174,21 +174,21 @@ export async function runImageUrlSizingTestSuite(): Promise<{ passed: number; fa
   );
 
   const dishCardSrc = fs.readFileSync(
-    path.join(__dirname, '..', 'components', 'discovery', 'DishCard.tsx'),
+    path.join(__dirname, '..', 'components', 'restaurant-page', 'MenuDishRow.tsx'),
     'utf8'
   );
   record(
-    dishCardSrc.includes('<FoodImage') && !dishCardSrc.includes("from 'react-native'\nimport { Image }"),
-    'DishCard adopts FoodImage for fast caching and placeholder fallback'
+    dishCardSrc.includes('<AppImage') && !dishCardSrc.includes("from 'react-native'\nimport { Image }"),
+    'MenuDishRow adopts AppImage for fast caching and placeholder fallback'
   );
 
   const restCardSrc = fs.readFileSync(
-    path.join(__dirname, '..', 'components', 'RestaurantCard.tsx'),
+    path.join(__dirname, '..', 'components', 'home', 'RestaurantFeedCard.tsx'),
     'utf8'
   );
   record(
-    restCardSrc.includes('<FoodImage') && restCardSrc.includes('coverCardUrl'),
-    'RestaurantCard adopts FoodImage with coverCardUrl support'
+    restCardSrc.includes('<AppImage') && restCardSrc.includes('coverCardUrl'),
+    'RestaurantFeedCard adopts AppImage with coverCardUrl support'
   );
 
   const restHeaderSrc = fs.readFileSync(

@@ -497,7 +497,7 @@ export async function runCartInteractionTestSuite(): Promise<{
 
   const dishDetailModalPath = path.resolve(
     __dirname,
-    '../components/discovery/DishDetailModal.tsx'
+    '../app/restaurant/[id].tsx'
   );
   const dishDetailModalSource = fs.readFileSync(dishDetailModalPath, 'utf8');
   const hasLoopAddBug =
@@ -526,8 +526,7 @@ export async function runCartInteractionTestSuite(): Promise<{
   );
 
   const entryPointFiles = [
-    '../components/discovery/DishCard.tsx',
-    '../components/discovery/DishDetailModal.tsx',
+    '../app/(tabs)/index.tsx',
     '../app/restaurant/[id].tsx',
     '../app/compare.tsx',
     '../components/orders/list/ReorderSheet.tsx',

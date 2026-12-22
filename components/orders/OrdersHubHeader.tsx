@@ -7,6 +7,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing, Radii, Typography } from '../../constants/theme';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export type OrdersHubSection = 'orders' | 'custom' | 'bookings';
 
@@ -41,8 +42,8 @@ export const OrdersHubHeader: React.FC<OrdersHubHeaderProps> = ({ activeSection 
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
           >
-            <Ionicons
-              name={item.icon}
+            <Icon
+              name={resolveIconName(String(item.icon))}
               size={15}
               color={active ? colors.onPrimary : colors.textSecondary}
             />

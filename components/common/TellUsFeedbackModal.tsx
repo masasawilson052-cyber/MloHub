@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
@@ -16,6 +15,7 @@ import { getAppPlatformVariant } from '../../lib/appVariant';
 import { supabase } from '../../lib/supabase';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { Icon } from '../ui/Icon';
 
 export interface TellUsFeedbackModalProps {
   visible: boolean;
@@ -68,7 +68,7 @@ export const TellUsFeedbackModal: React.FC<TellUsFeedbackModalProps> = ({
               {t('pilotFeedback.title')}
             </Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('restPageBack')} onPress={onClose}>
-              <Ionicons name="close" size={22} color={colors.textPrimary} />
+              <Icon name="close" size={22} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>

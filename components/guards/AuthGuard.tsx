@@ -3,7 +3,6 @@ import { Typography } from '../../theme/typography';
 import React from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { Colors } from '../../constants/theme';
 
@@ -11,6 +10,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
+import { Icon } from '../ui/Icon';
 interface GuardProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
@@ -39,7 +39,7 @@ export const AuthGuard: React.FC<GuardProps> = ({ children, fallback }) => {
     return (
       <View style={styles.centerContainer}>
         <View style={styles.card}>
-          <Ionicons name="lock-closed-outline" size={54} color={colors.primary} />
+          <Icon name="lock" size={54} color={colors.primary} />
           <Text style={styles.title}>{translate("common.ui.signInRequired")}</Text>
           <Text style={styles.subtitle}>{translate("common.ui.pleaseSignInToYour")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/auth')}>
@@ -80,7 +80,7 @@ export const RestaurantGuard: React.FC<GuardProps> = ({ children, fallback }) =>
     return (
       <View style={styles.centerContainer}>
         <View style={styles.card}>
-          <Ionicons name="storefront-outline" size={54} color={colors.error} />
+          <Icon name="store" size={54} color={colors.error} />
           <Text style={styles.title}>{translate("common.ui.noRestaurantAccess")}</Text>
           <Text style={styles.subtitle}>{translate("common.ui.yourAccountHasNoVerified")}</Text>
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/(tabs)')}>
@@ -116,7 +116,7 @@ export const AdminGuard: React.FC<GuardProps> = ({ children, fallback }) => {
     return (
       <View style={[styles.centerContainer, { backgroundColor: Colors.textPrimary }]}>
         <View style={[styles.card, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-          <Ionicons name="shield-outline" size={54} color={Colors.textMuted} />
+          <Icon name="shield" size={54} color={Colors.textMuted} />
           <Text style={[styles.title, { color: colors.appBackground }]}>{translate("common.ui.accessForbidden")}</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>{translate("common.ui.thisPageRequiresMlohubBack")}</Text>
           <TouchableOpacity

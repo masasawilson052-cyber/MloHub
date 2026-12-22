@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { DISCOVERY_EN } from '../i18n/discovery.en';
 import { DISCOVERY_SW } from '../i18n/discovery.sw';
-import { getCuisineIcon } from '../components/discovery/cuisineIcon';
+import { getCuisineIconName } from '../theme/icons';
 
 export function runP12HomeRebuildTests(): { passed: number; failed: number } {
   console.log('\n=== Prompt P1-2: Rebuilt Customer Home Suite ===');
@@ -32,26 +32,24 @@ export function runP12HomeRebuildTests(): { passed: number; failed: number } {
     'All EN and SW discovery strings are non-empty'
   );
 
-  // 2. Cuisine fallback icons are Ionicons (never emojis)
-  assert(getCuisineIcon('Nyama Choma & Grill') === 'flame-outline', 'Grill maps to flame-outline');
-  assert(getCuisineIcon('Cafe & Coffee') === 'cafe-outline', 'Cafe maps to cafe-outline');
-  assert(getCuisineIcon('Seafood') === 'fish-outline', 'Seafood maps to fish-outline');
-  assert(getCuisineIcon('Fast Food & Chips') === 'fast-food-outline', 'Fast food maps to fast-food-outline');
-  assert(getCuisineIcon('Swahili Pilau') === 'restaurant-outline', 'Default maps to restaurant-outline');
+  // 2. Cuisine fallback icons use Lucide IconName (never emojis)
+  assert(getCuisineIconName('Nyama Choma & Grill') === 'flame', 'Grill maps to flame');
+  assert(getCuisineIconName('Cafe & Coffee') === 'cafe', 'Cafe maps to cafe');
+  assert(getCuisineIconName('Seafood') === 'fish', 'Seafood maps to fish');
+  assert(getCuisineIconName('Fast Food & Chips') === 'fastFood', 'Fast food maps to fastFood');
+  assert(getCuisineIconName('Swahili Pilau') === 'food', 'Default maps to food');
 
-  // 3. Structural guarantees and file size (< 400 lines) for all P1-2 files
+  // 3. Structural guarantees and file size (< 400 lines) for Home UI files
   const root = process.cwd();
   const touchedFiles = [
     'app/(tabs)/index.tsx',
     'components/Header.tsx',
-    'components/discovery/cuisineIcon.ts',
-    'components/discovery/DiscoveryFeedCard.tsx',
-    'components/discovery/PopularDishCard.tsx',
-    'components/discovery/HomeSearchAndModeBar.tsx',
-    'components/discovery/HomeStickyFilterBar.tsx',
-    'components/discovery/HomeRestaurantFeedSection.tsx',
-    'components/discovery/SlimCustomMealBanner.tsx',
-    'components/discovery/FeedCardSkeleton.tsx',
+    'components/home/RestaurantFeedCard.tsx',
+    'components/home/NearYouFeed.tsx',
+    'components/home/HomeModeAndFilters.tsx',
+    'components/home/HomeTopBar.tsx',
+    'components/home/HomeSearchPill.tsx',
+    'components/home/HomeModalsHost.tsx',
   ];
 
   for (const rel of touchedFiles) {
@@ -76,13 +74,8 @@ export function runP12HomeRebuildTests(): { passed: number; failed: number } {
   assert(!headerSrc.includes('🇬🇧') && !headerSrc.includes('🇹🇿'), 'Header has no emoji flags');
   assert(!headerSrc.includes('toggleLanguage'), 'Header has no language toggle (moved to Profile)');
 
-  const cardSrc = fs.readFileSync(path.resolve(root, 'components/discovery/DiscoveryFeedCard.tsx'), 'utf8');
-  assert(!cardSrc.includes('onReserve'), 'DiscoveryFeedCard has no Reserve button prop');
-
-  const dishCardSrc = fs.readFileSync(path.resolve(root, 'components/discovery/PopularDishCard.tsx'), 'utf8');
-  assert(dishCardSrc.includes('secondaryName'), 'PopularDishCard displays secondary language name');
-  assert(dishCardSrc.includes('discoveryOnlyLeftToday'), 'PopularDishCard shows scarcity only when true');
-  assert(dishCardSrc.includes('showTrustTooltip'), 'PopularDishCard uses small trust icon with tooltip');
+  const cardSrc = fs.readFileSync(path.resolve(root, 'components/home/RestaurantFeedCard.tsx'), 'utf8');
+  assert(!cardSrc.includes('onReserve'), 'RestaurantFeedCard has no Reserve button prop');
 
   return { passed, failed };
 }

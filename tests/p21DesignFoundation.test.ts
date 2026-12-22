@@ -64,7 +64,7 @@ export function runP21DesignFoundationSuite(): { passed: number; failed: number 
   for (const rel of [
     'app/auth/forgot-password.tsx',
     'app/auth/reset-password.tsx',
-    'components/discovery/DishDetailModal.tsx',
+    'components/dish-sheet/DishSheet.tsx',
   ]) {
     const s = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
     assert(!s.includes('Georgia'), `${rel} removed Georgia serif font`);

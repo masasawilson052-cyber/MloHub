@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { translate } from '../../i18n/translate';
@@ -11,6 +10,7 @@ import {
   PRIVACY_SECTIONS,
   TERMS_SECTIONS,
 } from '../../constants/legalDocs';
+import { Icon } from '../ui/Icon';
 
 interface LegalReacceptModalProps {
   visible: boolean;
@@ -66,7 +66,7 @@ export const LegalReacceptModal: React.FC<LegalReacceptModalProps> = ({
             </View>
             {dismissible && onDismiss ? (
               <TouchableOpacity onPress={onDismiss} accessibilityLabel="Close">
-                <Ionicons name="close" size={22} color={colors.textSecondary} />
+                <Icon name="close" size={22} color={colors.textSecondary} />
               </TouchableOpacity>
             ) : null}
           </View>

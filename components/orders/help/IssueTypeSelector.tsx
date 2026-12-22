@@ -8,6 +8,7 @@ import { Typography } from '../../../theme/typography';
 import { useTheme } from '../../../context/ThemeContext';
 import { OrderIssueType } from '../../../repositories/orderIssues.repository';
 import { translate } from '../../../i18n/translate';
+import { Icon, resolveIconName } from '../../ui/Icon';
 
 interface IssueOption {
   type: OrderIssueType;
@@ -119,8 +120,8 @@ export const IssueTypeSelector: React.FC<IssueTypeSelectorProps> = ({
                 },
               ]}
             >
-              <Ionicons
-                name={opt.icon}
+              <Icon
+                name={resolveIconName(String(opt.icon))}
                 size={20}
                 color={isSelected ? colors.white : colors.text}
               />
@@ -138,8 +139,8 @@ export const IssueTypeSelector: React.FC<IssueTypeSelectorProps> = ({
                 {pickLocalized(language, opt.desc_en, opt.desc_sw)}
               </Text>
             </View>
-            <Ionicons
-              name={isSelected ? 'radio-button-on' : 'radio-button-off'}
+            <Icon
+              name={resolveIconName(String(isSelected ? 'radio-button-on' : 'radio-button-off'))}
               size={20}
               color={isSelected ? colors.primary : colors.border}
             />

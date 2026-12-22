@@ -1,7 +1,6 @@
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { PaymentMethodCode } from '../../types/entities';
@@ -12,6 +11,7 @@ import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.
 import { CashEligibilityResult, CashOnDeliveryRepository } from '../../repositories/cashOnDelivery.repository';
 import { translate, pickLocalized } from '../../i18n/translate';
 import { formatMoney } from '../../utils/format';
+import { Icon } from '../ui/Icon';
 
 export interface CheckoutPaymentMethodSectionProps {
   colors: ThemeColors;
@@ -96,7 +96,7 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
             marginBottom: 10,
           }}
         >
-          <Ionicons name="alert-circle" size={16} color={colors.warning} />
+          <Icon name="error" size={16} color={colors.warning} />
           <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, fontWeight: '600', color: colors.textPrimary }}>
             {translate("customer.checkoutPaymentMethod.isCurrentlyUnavailablePlease", language, { v0: disabledLabels.join(', ') })}
           </Text>
@@ -117,7 +117,7 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
             marginBottom: 10,
           }}
         >
-          <Ionicons name="information-circle-outline" size={16} color={colors.warning} />
+          <Icon name="info" size={16} color={colors.warning} />
           <Text style={{ flex: 1, fontSize: Typography.bodySmall.fontSize, color: colors.textPrimary }}>
             {pickLocalized(
               language,
@@ -148,7 +148,7 @@ export const CheckoutPaymentMethodSection: React.FC<CheckoutPaymentMethodSection
           onPress={() => onSelectMethod('CASH_ON_DELIVERY' as PaymentMethodCode)}
           activeOpacity={0.8}
         >
-          <Ionicons name="cash-outline" size={20} color={colors.success} />
+          <Icon name="money" size={20} color={colors.success} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: Typography.bodySmall.fontSize, fontWeight: '700', color: colors.textPrimary }}>
               {translate('cash.checkout.optionTitle', language)}

@@ -1,6 +1,5 @@
 import { log } from '../lib/log';
 import { formatTzs } from '../utils/formatters';
-import { Ionicons } from '@expo/vector-icons';
 import { FontFamilies } from '../theme/fonts';
 import { pickLocalized } from '../i18n/translate';
 import { useThemedStyles } from '../hooks/useThemedStyles';
@@ -31,6 +30,7 @@ import { PaymentTransactionEntity } from '../types/entities';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, lightColors } from '../theme/palettes';
 import { translate } from '../i18n/translate';
+import { Icon } from './ui/Icon';
 
 interface ReservationModalProps {
   visible: boolean;
@@ -211,7 +211,7 @@ export const ReservationModal: React.FC<ReservationModalProps> = ({
         <View style={styles.overlay}>
           <View style={styles.modalBox}>
             <TouchableOpacity accessibilityLabel="Close" style={styles.closeBtn} onPress={handleClose}>
-              <Ionicons name="close" size={20} color={colors.textPrimary} />
+              <Icon name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
 
             {!confirmed ? (

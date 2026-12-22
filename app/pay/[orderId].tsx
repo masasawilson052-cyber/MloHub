@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { PaymentScreenSkeleton } from '../../components/ui/ScreenSkeletons';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
 import { getMobileMoneyMethodConfig, MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { OrderRepository } from '../../repositories/orders.repository';
 import { Order } from '../../types/domain';
@@ -64,9 +66,8 @@ export default function PayOrderScreen() {
   if (loadingOrder) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ConnectionNotice scope="orders" />
+        <PaymentScreenSkeleton />
       </SafeAreaView>
     );
   }

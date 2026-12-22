@@ -31,6 +31,7 @@ export function useRestaurantPage(params: {
   const initialMem = cacheKey ? memoryPageCache.get(cacheKey) : undefined;
   const [data, setData] = useState<RestaurantPageData | null>(initialMem?.data ?? null);
   const [isLoading, setIsLoading] = useState<boolean>(Boolean(restaurantId) && !initialMem);
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [cachedAt, setCachedAt] = useState<number | null>(initialMem?.updatedAt ?? null);
   const [isShowingCached, setIsShowingCached] = useState<boolean>(false);
@@ -41,7 +42,8 @@ export function useRestaurantPage(params: {
     async (hasStale: boolean) => {
       if (!restaurantId) return;
       const seq = ++reqSeqRef.current;
-      if (!hasStale) setIsLoading(true);
+      if (hasStale) setIsRevalidating(true);
+      else setIsLoading(true);
       setError(null);
 
       try {
@@ -63,9 +65,11 @@ export function useRestaurantPage(params: {
         setCachedAt(now);
         setIsShowingCached(false);
         setIsLoading(false);
+        setIsRevalidating(false);
       } catch (err: any) {
         if (seq !== reqSeqRef.current) return;
         setIsLoading(false);
+        setIsRevalidating(false);
         if (hasStale) {
           setIsShowingCached(true);
         } else {
@@ -123,6 +127,7 @@ export function useRestaurantPage(params: {
   return {
     data,
     isLoading,
+    isRevalidating,
     error,
     cachedAt,
     isShowingCached,

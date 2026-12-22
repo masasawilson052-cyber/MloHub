@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { Spacing } from '../theme/spacing';
 import { Radii } from '../theme/radius';
 import { Typography } from '../theme/typography';
@@ -10,6 +9,7 @@ import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors } from '../theme/palettes';
 import { MloHubLogo } from './brand/MloHubLogo';
+import { Icon } from './ui/Icon';
 
 interface HeaderProps {
   location: string;
@@ -43,11 +43,11 @@ export const Header: React.FC<HeaderProps> = ({
           accessibilityRole="button"
           accessibilityLabel={t('discoveryHeaderTapLocation').replace('{location}', locationLabel)}
         >
-          <Ionicons name="location" size={14} color={colors.primary} style={styles.locIcon} />
+          <Icon name="pinFilled" size={14} color={colors.primary} style={styles.locIcon} />
           <Text style={styles.locationMain} numberOfLines={1}>
             {locationLabel}
           </Text>
-          <Ionicons name="chevron-down" size={13} color={colors.textSecondary} style={styles.chevron} />
+          <Icon name="chevronDown" size={13} color={colors.textSecondary} style={styles.chevron} />
         </TouchableOpacity>
       </View>
 
@@ -59,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
           accessibilityRole="button"
           accessibilityLabel={t('discoveryHeaderNotifications').replace('{count}', String(unreadCount))}
         >
-          <Ionicons name="notifications-outline" size={18} color={colors.textPrimary} />
+          <Icon name="bell" size={18} color={colors.textPrimary} />
           {unreadCount > 0 ? (
             <View style={styles.notifBadge}>
               <Text style={styles.notifBadgeText}>
@@ -76,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
           accessibilityRole="button"
           accessibilityLabel={t('discoveryHeaderOpenProfile')}
         >
-          <Ionicons name="person-outline" size={17} color={colors.textPrimary} />
+          <Icon name="user" size={17} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
     </View>

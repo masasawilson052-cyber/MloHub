@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 export interface CheckoutErrorBannerProps {
   colors: ThemeColors;
@@ -56,7 +57,7 @@ export const CheckoutErrorBanner: React.FC<CheckoutErrorBannerProps> = ({
 
   return (
     <View style={[styles.container, { backgroundColor: bgColor, borderColor }]}>
-      <Ionicons name={iconName} size={18} color={iconColor} style={styles.icon} />
+      <Icon name={resolveIconName(String(iconName))} size={18} color={iconColor} style={styles.icon} />
       <Text style={[styles.text, { color: textColor }]}>{message}</Text>
       {onDismiss && (
         <TouchableOpacity
@@ -67,7 +68,7 @@ export const CheckoutErrorBanner: React.FC<CheckoutErrorBannerProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Dismiss message"
         >
-          <Ionicons name="close" size={16} color={textColor} />
+          <Icon name="close" size={16} color={textColor} />
         </TouchableOpacity>
       )}
     </View>

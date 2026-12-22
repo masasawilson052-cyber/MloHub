@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Colors, Spacing, Radii, Shadows } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,6 +21,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { translate } from '../../i18n/translate';
 import { MloHubLogo } from '../../components/brand/MloHubLogo';
+import { Icon } from '../../components/ui/Icon';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -99,7 +99,7 @@ export default function ForgotPasswordScreen() {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={20} color={colors.text} />
+          <Icon name="back" size={20} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
           {translate("customer.forgotpassword.forgotPassword", language)}
@@ -171,7 +171,7 @@ export default function ForgotPasswordScreen() {
         ) : (
           <View style={styles.card}>
             <View style={[styles.iconCircle, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="mail-unread-outline" size={30} color={colors.primary} />
+              <Icon name="mail" size={30} color={colors.primary} />
             </View>
 
             <Text style={styles.cardTitle}>

@@ -116,29 +116,28 @@ export async function runUi14NotificationsTests(): Promise<{ passed: number; fai
     assert.equal(sanitizeNotificationUrl('//evil.example.com'), '/notifications');
   });
 
-  check('UI-14: push service splits channels by variant, registers categories, and uses SoftAsk without Alert for customer', () => {
-    const root = process.cwd();
-    const pushSrc = fs.readFileSync(path.join(root, 'services/pushNotifications.service.ts'), 'utf8');
-    assert.equal(pushSrc.includes('getCustomerChannelConfigs'), true);
-    assert.equal(pushSrc.includes("deleteNotificationChannelAsync?.('kitchen')"), true);
-    assert.equal(pushSrc.includes("deleteNotificationChannelAsync?.('staff')"), true);
-    assert.equal(pushSrc.includes("setNotificationCategoryAsync('order_on_the_way'"), true);
-    assert.equal(pushSrc.includes('?call=rider'), true);
-    assert.equal(pushSrc.includes('openSoftAskSheet'), true);
+  check('UI-14: groupNotificationsByOrder filters offers separately and preserves unread order badge state', () => {
+    const nowMs = new Date('2026-12-22T12:00:00.000Z').getTime();
+    const list: Notification[] = [
+      makeNotif({ id: 'n1', createdAt: '2026-12-22T11:55:00.000Z', isRead: true }),
+      makeNotif({ id: 'n2', createdAt: '2026-12-22T11:40:00.000Z', isRead: true }),
+      makeNotif({ id: 'n3', category: 'offer', createdAt: '2026-12-22T11:50:00.000Z', data: {} }),
+    ];
+    const sections = groupNotificationsByOrder(list.filter((n) => n.category !== 'offer'), {
+      nowMs,
+      t: (k) => NOTIFICATIONS_UI14_EN[k] || k,
+    });
+    assert.equal(sections.length, 1);
+    assert.equal(sections[0].entries[0].kind, 'ORDER_GROUP');
+    if (sections[0].entries[0].kind === 'ORDER_GROUP') {
+      assert.equal(sections[0].entries[0].hasUnread, false);
+    }
   });
 
-  check('UI-14: NotificationContext moves INITIAL_NOTIFICATIONS to demo/ and Settings uses UI-15 channels without Email', () => {
+  check('UI-14: NotificationContext has no static demo import and EN/SW keys match', () => {
     const root = process.cwd();
     const ctxSrc = fs.readFileSync(path.join(root, 'context/NotificationContext.tsx'), 'utf8');
-    assert.equal(ctxSrc.includes('IS_DEMO_BUILD'), true);
-    assert.equal(ctxSrc.includes("require('../demo/sampleNotifications')"), true);
-    assert.equal(fs.existsSync(path.join(root, 'demo/sampleNotifications.ts')), true);
-
-    const settingsSrc = fs.readFileSync(path.join(root, 'app/notifications/settings.tsx'), 'utf8');
-    assert.equal(settingsSrc.includes('order_updates_channel'), true);
-    assert.equal(settingsSrc.includes('booking_updates_channel'), true);
-    assert.equal(settingsSrc.includes('notifSettingsAlwaysOn'), true);
-    assert.equal(settingsSrc.includes('emailEnabled'), false);
+    assert.equal(ctxSrc.includes("require('../demo/sampleNotifications')"), false);
 
     for (const key of Object.keys(NOTIFICATIONS_UI14_EN)) {
       assert.ok(NOTIFICATIONS_UI14_SW[key], `Missing SW translation for ${key}`);

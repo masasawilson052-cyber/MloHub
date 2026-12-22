@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 
 import { Spacing, Radii, Shadows, Typography } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
@@ -27,6 +26,7 @@ import { EmailPasswordLoginCard } from '../../components/auth/EmailPasswordLogin
 import { LinkPhoneModal } from '../../components/auth/LinkPhoneModal';
 import { translate } from '../../i18n/translate';
 import { MloHubLogo } from '../../components/brand/MloHubLogo';
+import { Icon, resolveIconName } from '../../components/ui/Icon';
 
 const LINK_PHONE_PROMPTED_KEY = 'MLOHUB_LINK_PHONE_PROMPTED';
 
@@ -198,7 +198,7 @@ export default function LoginScreen() {
             accessibilityRole="button"
             accessibilityLabel="Back"
           >
-            <Ionicons name="arrow-back" size={22} color={colors.text} />
+            <Icon name="back" size={22} color={colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 40 }} />
@@ -227,7 +227,7 @@ export default function LoginScreen() {
 
         {errorMsg && (
           <View style={styles.errorBox}>
-            <Ionicons name="alert-circle" size={18} color={colors.danger} />
+            <Icon name="error" size={18} color={colors.danger} />
             <Text style={styles.errorText}>{errorMsg}</Text>
           </View>
         )}
@@ -239,7 +239,7 @@ export default function LoginScreen() {
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
           >
-            <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+            <Icon name="info" size={18} color={colors.primary} />
             <Text style={[styles.errorText, { color: colors.textSecondary }]}>
               {t('common.auth.phoneLoginUnavailableNotice')}
             </Text>
@@ -275,7 +275,7 @@ export default function LoginScreen() {
             onPress={() => router.replace('/(tabs)')}
             activeOpacity={0.85}
           >
-            <Ionicons name="compass-outline" size={18} color={colors.textSecondary} />
+            <Icon name="compass" size={18} color={colors.textSecondary} />
             <Text style={styles.guestBtnText}>{t('authExploreAsGuest')}</Text>
           </TouchableOpacity>
         )}
@@ -289,8 +289,8 @@ export default function LoginScreen() {
               router.setParams({ type: nextIsRest ? 'customer' : 'restaurant' });
             }}
           >
-            <Ionicons
-              name={isRestaurantLogin ? 'person-outline' : 'restaurant-outline'}
+            <Icon
+              name={resolveIconName(String(isRestaurantLogin ? 'person-outline' : 'restaurant-outline'))}
               size={16}
               color={colors.primary}
             />

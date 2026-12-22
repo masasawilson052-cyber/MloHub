@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView, StyleSheet, Platform, Share } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Typography } from '../../theme/typography';
 import { translate } from '../../i18n/translate';
 import { formatDateOnly, formatDateTime, formatMoney } from '../../utils/format';
 import { buildReceiptHtml, CustomerReceiptRecord } from '../../utils/receiptHtml';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   visible: boolean;
@@ -62,14 +62,14 @@ export const PaymentReceiptModal: React.FC<Props> = ({
               {receipt ? <Text style={styles.receiptNo}>{receipt.receipt_number}</Text> : null}
             </View>
             <TouchableOpacity accessibilityLabel={translate('admin.balances.cancel', language)} onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textPrimary} />
+              <Icon name="close" size={24} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
             {!receipt ? (
               <View style={styles.noticeBox}>
-                <Ionicons name="document-text-outline" size={24} color={colors.textMuted} />
+                <Icon name="fileText" size={24} color={colors.textMuted} />
                 <Text style={styles.noticeText}>
                   {translate('payments.receipt.unavailableBefore', language, {
                     date: formatDateOnly(fallbackOrderDate || RECEIPTS_ROLLOUT_DATE_ISO, language),
@@ -151,7 +151,7 @@ export const PaymentReceiptModal: React.FC<Props> = ({
                 </View>
 
                 <TouchableOpacity style={styles.shareBtn} onPress={handleShareOrPrint}>
-                  <Ionicons name="print-outline" size={18} color={colors.white} />
+                  <Icon name="printer" size={18} color={colors.white} />
                   <Text style={styles.shareText}>{translate('payments.receipt.sharePdf', language)}</Text>
                 </TouchableOpacity>
               </>

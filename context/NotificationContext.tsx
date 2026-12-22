@@ -1,5 +1,4 @@
 import { log } from '../lib/log';
-import { IS_DEMO_BUILD } from '../lib/buildFlavor';
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -112,14 +111,7 @@ const INITIAL_PREFERENCES: NotificationPreferences = {
 };
 
 function loadDemoNotifications(): Notification[] {
-  if (!IS_DEMO_BUILD || !runtimeConfig.allowLocalDataFallbacks) {
-    return [];
-  }
-  try {
-    return require('../demo/sampleNotifications').INITIAL_NOTIFICATIONS || [];
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 function mapDomainNotificationToContext(dn: any): Notification {

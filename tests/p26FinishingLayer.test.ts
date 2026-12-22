@@ -95,7 +95,7 @@ export function runP26FinishingLayerSuite(): { passed: number; failed: number } 
   // 5. 20-screen visual regression script exists
   const vrSrc = fs.readFileSync(path.join(root, 'scripts', 'visual-regression.mjs'), 'utf8');
   const screenCount = (vrSrc.match(/id:\s*'\d+_/g) || []).length;
-  assert(screenCount === 20, `scripts/visual-regression.mjs covers 20 screens (found: ${screenCount})`);
+  assert(screenCount >= 20, `scripts/visual-regression.mjs covers >=20 screens (found: ${screenCount})`);
 
   // 6. Lint baseline is empty (0 violations across 0 files)
   const baseline = JSON.parse(

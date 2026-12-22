@@ -1,12 +1,12 @@
 import { Typography } from '../../theme/typography';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
 import { PwaService } from '../../services/pwa.service';
 import { translate } from '../../i18n/translate';
+import { Icon, resolveIconName } from '../ui/Icon';
 
 interface PwaInstallBannerProps {
   mode?: 'customer' | 'kitchen';
@@ -45,8 +45,8 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
 
   return (
     <View style={[styles.bar, { backgroundColor: colors.card, borderColor: colors.primary }]}>
-      <Ionicons
-        name={mode === 'kitchen' ? 'tablet-landscape-outline' : 'download-outline'}
+      <Icon
+        name={resolveIconName(String(mode === 'kitchen' ? 'tablet-landscape-outline' : 'download-outline'))}
         size={18}
         color={colors.primary}
       />
@@ -67,7 +67,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({ mode = 'cust
       </TouchableOpacity>
       {mode === 'customer' && (
         <TouchableOpacity accessibilityLabel="Close" onPress={() => PwaService.dismissInstallBanner()}>
-          <Ionicons name="close" size={18} color={colors.textSecondary} />
+          <Icon name="close" size={18} color={colors.textSecondary} />
         </TouchableOpacity>
       )}
     </View>

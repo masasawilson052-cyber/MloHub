@@ -60,15 +60,21 @@ async function main() {
     }
   }
 
+  const missingNativeEnv = [];
+  if (!process.env.EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY) {
+    missingNativeEnv.push('EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY');
+  }
+
   const coreChecks = checks.filter(c => c.phase === 'CORE_DEPLOYED');
   const coreReady = coreChecks.every(c => c.ok);
-  const fullReady = checks.every(c => c.ok);
+  const fullReady = checks.every(c => c.ok) && missingNativeEnv.length === 0;
 
   const status = {
     checkedAt: new Date().toISOString(),
     project: config.url,
     coreSchemaReady: coreReady,
-    allMigrationsApplied: fullReady,
+    allMigrationsApplied: checks.every(c => c.ok),
+    missingNativeEnv,
     pendingMigrations: checks.filter(c => !c.ok).map(c => c.check),
     scope: 'Read-only schema reachability; not payment, authentication or RLS certification',
     checks

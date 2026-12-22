@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { Typography } from '../../theme/typography';
 /**
@@ -29,6 +28,7 @@ import { ThemeColors, lightColors } from '../../theme/palettes';
 
 import { translate } from '../../i18n/translate';
 import { formatMoney } from '../../utils/format';
+import { Icon, resolveIconName } from '../ui/Icon';
 interface ReportDiscrepancyModalProps {
   visible: boolean;
   onClose: () => void;
@@ -146,7 +146,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
               </Text>
             </View>
             <TouchableOpacity accessibilityLabel="Close" onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="close" size={20} color={colors.textPrimary} />
+              <Icon name="close" size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -182,7 +182,7 @@ export const ReportDiscrepancyModal: React.FC<ReportDiscrepancyModalProps> = ({
                     style={[styles.categoryCard, isSelected && styles.categoryCardSelected]}
                     onPress={() => setCategory(c.key)}
                   >
-                    <Ionicons name={c.icon as any} size={18} color={colors.primary} />
+                    <Icon name={resolveIconName(String(c.icon as any))} size={18} color={colors.primary} />
                     <Text
                       style={[
                         styles.categoryLabel,

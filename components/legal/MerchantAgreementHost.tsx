@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +8,7 @@ import { LegalConsentRepository } from '../../repositories/legalConsent.reposito
 import { MERCHANT_AGREEMENT_VERSION } from '../../constants/legalDocs';
 import { LegalReacceptModal } from './LegalReacceptModal';
 import { Spacing, Radii, Typography } from '../../constants/theme';
+import { Icon } from '../ui/Icon';
 
 interface MerchantAgreementHostProps {
   restaurantId: string;
@@ -50,7 +50,7 @@ export const MerchantAgreementHost: React.FC<MerchantAgreementHostProps> = ({ re
     <>
       {inGrace ? (
         <View style={[styles.banner, { backgroundColor: colors.warning + '18', borderColor: colors.warning }]}>
-          <Ionicons name="document-text-outline" size={18} color={colors.warning} />
+          <Icon name="fileText" size={18} color={colors.warning} />
           <Text style={[styles.bannerText, { color: colors.text }]}>
             {translate('legal.merchant.graceBanner', lang, { version })}
           </Text>

@@ -2,9 +2,9 @@ import { Typography } from '../../theme/typography';
 import { Colors } from '../../theme/colors';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Image, ImageSourcePropType } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { MobileMoneyMethodCode, getMobileMoneyMethodConfig } from '../../constants/paymentMethods';
+import { Icon } from '../ui/Icon';
 
 export interface PaymentProviderLogoProps {
   methodCode: MobileMoneyMethodCode | string;
@@ -91,7 +91,7 @@ export const PaymentProviderLogo: React.FC<PaymentProviderLogoProps> = ({
           />
         ) : (
           <>
-            <Ionicons name="wallet-outline" size={Math.round(size * 0.44)} color={accent} />
+            <Icon name="wallet" size={Math.round(size * 0.44)} color={accent} />
             <View
               style={[
                 styles.letterBadge,

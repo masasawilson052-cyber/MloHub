@@ -7,7 +7,7 @@ import { ICON_MAP, IconName } from '../../theme/icons';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
-import { Icon } from './Icon';
+import { Icon, resolveIconName } from './Icon';
 
 export interface ListRowProps {
   title: string;
@@ -62,8 +62,8 @@ export const ListRow: React.FC<ListRowProps> = ({
           {isLucideIcon ? (
             <Icon name={leftIcon as IconName} size={18} color={resolvedIconColor} />
           ) : (
-            <Ionicons
-              name={leftIcon as keyof typeof Ionicons.glyphMap}
+            <Icon
+              name={resolveIconName(String(leftIcon as keyof typeof Ionicons.glyphMap))}
               size={20}
               color={resolvedIconColor}
             />

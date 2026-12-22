@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppImage } from '../ui/AppImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
@@ -67,7 +68,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
     >
       <View ref={thumbRef} style={[styles.photoWrap, { backgroundColor: colors.surfaceMuted }]}>
         {dish.imageUrl ? (
-          <Image source={{ uri: dish.imageUrl }} style={styles.photo} resizeMode="cover" />
+          <AppImage source={dish.imageUrl} preset="dishCard" fallbackName={dish.nameEn || dish.nameSw} style={styles.photo} borderRadius={0} />
         ) : (
           <Icon name="food" size={26} color={colors.textMuted} />
         )}
