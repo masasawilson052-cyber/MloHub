@@ -57,6 +57,7 @@ import { runUi14NotificationsTests } from './ui14Notifications.test';
 import { runUi18DataLayerTests } from './ui18DataLayer.test';
 import { runUi16SearchTests } from './ui16Search.test';
 import { runUi17ProfileAndFavouritesTests } from './ui17ProfileAndFavourites.test';
+import { runUi19WaitlistsTests } from './ui19Waitlists.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1273,6 +1274,10 @@ async function runMasterTestSuite() {
   const ui17Res = await runUi17ProfileAndFavouritesTests();
   passed += ui17Res.passed;
   failed += ui17Res.failed;
+
+  const ui19Res = runUi19WaitlistsTests();
+  passed += ui19Res.passed;
+  failed += ui19Res.failed;
 
   const demoPassed =
     demoInlinePassed +

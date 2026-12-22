@@ -6,6 +6,7 @@ import { ORDERS_UI13_SW } from './ordersUi13.sw';
 import { NOTIFICATIONS_UI14_SW } from './notificationsUi14.sw';
 import { SEARCH_UI16_SW } from './searchUi16.sw';
 import { PROFILE_UI17_SW } from './profileUi17.sw';
+import { WAITLISTS_UI19_SW } from './waitlistsUi19.sw';
 
 export const BASE_CUSTOMER_SW: Record<string, string> = {
   ...DISCOVERY_SW,
@@ -16,6 +17,7 @@ export const BASE_CUSTOMER_SW: Record<string, string> = {
   ...NOTIFICATIONS_UI14_SW,
   ...SEARCH_UI16_SW,
   ...PROFILE_UI17_SW,
+  ...WAITLISTS_UI19_SW,
     // Tabs
     tabHome: 'Nyumbani',
     tabExplore: 'Gundua',

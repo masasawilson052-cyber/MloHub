@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PlatformBanner } from '../../components/common/PlatformBanner';
 import { PwaInstallBanner } from '../../components/common/PwaInstallBanner';
 import { HomeModalsHost } from '../../components/discovery/HomeModalsHost';
+import { AreaNotServedCard, useLaunchZones } from '../../components/home/AreaNotServedCard';
 import { CravingRow } from '../../components/home/CravingRow';
 import { HomeModeAndFilters } from '../../components/home/HomeModeAndFilters';
 import { HomeSearchPill } from '../../components/home/HomeSearchPill';
@@ -31,6 +32,7 @@ import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { pickLocalized } from '../../i18n/translate';
 import { AnalyticsService } from '../../services/AnalyticsService';
 import { analytics } from '../../services/analytics';
+import { shouldShowAreaNotServedCard } from '../../components/waitlists/waitlistLogic';
 import { ThemeColors } from '../../theme/palettes';
 import { DiscoveryFeedFilters, DiscoveryServiceMode } from '../../types/discoveryFeed';
 
@@ -68,6 +70,8 @@ export default function HomeScreen() {
   const [rating45Only, setRating45Only] = useState(false);
   const [isChoosingAreaFromWelcome, setIsChoosingAreaFromWelcome] = useState(false);
   const [dismissedWelcome, setDismissedWelcome] = useState(false);
+  const launchZones = useLaunchZones();
+  const [browsingAnyway, setBrowsingAnyway] = useState(false);
 
   const shouldShowWelcome = Boolean(onboardingPrefLoaded) && !dismissedWelcome && (!hasCompletedOnboarding || forceWelcome) && !isAuthenticated && !isChoosingAreaFromWelcome;
   const addressLabel = customerLocation.serviceAreaName
@@ -152,13 +156,22 @@ export default function HomeScreen() {
             <OrderAgainRail orderAgain={homeFeed.data?.orderAgain ?? []} onSeeAll={() => router.push('/(tabs)/orders' as any)} onPressCard={(d) => router.push(`/restaurant/${d.restaurantId}` as any)} onPressAdd={handleOrderAgainAdd} />
           ) : null}
           <CravingRow onSelectCategory={(cat) => { AnalyticsService.trackEvent('FILTER_APPLIED', { filterName: 'category', filterValue: cat.id }); analytics.track('home_craving_tap', { category: cat.id }); navigateToExplore({ category: cat.id }); }} />
-          <NearYouFeed
-            restaurants={restaurants} service={service} offerLabelsByBranch={offerLabelsByBranch}
-            isLoading={activeIsLoading} isOffline={!isOnline} error={activeError} favorites={favorites}
-            onToggleFavorite={toggleFavorite}
-            onSelectRestaurant={(r) => { AnalyticsService.trackEvent('RESTAURANT_OPENED', { restaurantId: r.restaurantId, metadata: { branch_id: r.branchId, source: 'home_near_you' } }); router.push(`/restaurant/${r.restaurantId}` as any); }}
-            onRetry={() => { void activeReload(); }} onSwitchToPickup={() => setService('PICKUP')} onChangeAddress={openLocationSelector}
-          />
+          {!activeIsLoading && shouldShowAreaNotServedCard({ areaName: customerLocation.serviceAreaName, zones: launchZones, feedItemCount: restaurants.length, browsingAnyway }) ? (
+            <AreaNotServedCard
+              areaName={customerLocation.serviceAreaName || customerLocation.cityName || 'Dar es Salaam'}
+              openZones={launchZones.filter((z) => z.isOpen)} latitude={customerLocation.latitude} longitude={customerLocation.longitude}
+              onChooseAnotherAddress={openLocationSelector} onSelectOpenZone={openLocationSelector}
+              onBrowseAnyway={() => { setBrowsingAnyway(true); setService('PICKUP'); }}
+            />
+          ) : (
+            <NearYouFeed
+              restaurants={restaurants} service={service} offerLabelsByBranch={offerLabelsByBranch}
+              isLoading={activeIsLoading} isOffline={!isOnline} error={activeError} favorites={favorites}
+              onToggleFavorite={toggleFavorite}
+              onSelectRestaurant={(r) => { AnalyticsService.trackEvent('RESTAURANT_OPENED', { restaurantId: r.restaurantId, metadata: { branch_id: r.branchId, source: 'home_near_you' } }); router.push(`/restaurant/${r.restaurantId}` as any); }}
+              onRetry={() => { void activeReload(); }} onSwitchToPickup={() => setService('PICKUP')} onChangeAddress={openLocationSelector}
+            />
+          )}
         </View>
       </ScrollView>
       <HomeModalsHost

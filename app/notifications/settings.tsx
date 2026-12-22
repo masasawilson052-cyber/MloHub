@@ -18,6 +18,7 @@ import { useToast } from '../../context/ToastContext';
 import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { NotificationPreferencesRepository } from '../../repositories/notificationPreferences.repository';
 import { QuietHoursCard } from '../../components/notifications/QuietHoursCard';
+import { WaitingForList } from '../../components/notifications/WaitingForList';
 import { NotificationsOffCard } from '../../components/notifications/NotificationsOffCard';
 import { WebPushAlertButton } from '../../components/common/WebPushAlertButton';
 import { Radii } from '../../theme/radius';
@@ -232,6 +233,8 @@ export default function NotificationSettingsScreen() {
             />
           ) : null}
         </View>
+
+        <WaitingForList />
       </ScrollView>
     </SafeAreaView>
   );
