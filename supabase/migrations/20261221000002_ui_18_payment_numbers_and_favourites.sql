@@ -512,7 +512,7 @@ BEGIN
                 'is_available', (COALESCE(mi.is_available, TRUE) AND COALESCE(bmi.operational_status::TEXT, 'IN_STOCK') = 'IN_STOCK'),
                 'is_sold_out_today', (COALESCE(bmi.operational_status::TEXT, 'IN_STOCK') = 'SOLD_OUT_TODAY'),
                 'has_modifiers', EXISTS (
-                    SELECT 1 FROM public.menu_item_modifier_groups mg WHERE mg.menu_item_id = mi.id
+                    SELECT 1 FROM public.menu_modifier_groups mg WHERE mg.menu_item_id = mi.id
                 ),
                 'restaurant_id', r.id,
                 'restaurant_name', r.name,
