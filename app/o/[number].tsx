@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -35,6 +36,7 @@ import { TimelineContent, TimelineSheet } from '../../components/tracking/Timeli
 import { OnTheWayView } from '../../components/tracking/OnTheWayView';
 import { DeliveredView } from '../../components/tracking/DeliveredView';
 import { CancelledView } from '../../components/tracking/CancelledView';
+import { NotificationsOffCard } from '../../components/notifications/NotificationsOffCard';
 import { OrderDetailsView } from '../../components/orders/details/OrderDetailsView';
 import { ReorderSheet } from '../../components/orders/list/ReorderSheet';
 import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
@@ -42,7 +44,7 @@ import { useOrderTracking } from '../../components/tracking/useOrderTracking';
 import { resolveTrackingState } from '../../components/tracking/trackingState';
 
 export default function OrderTrackingScreen() {
-  const { number } = useLocalSearchParams<{ number: string }>();
+  const { number, call } = useLocalSearchParams<{ number: string; call?: string }>();
   const orderNumber = String(number || '').trim();
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -59,6 +61,7 @@ export default function OrderTrackingScreen() {
   const [helpIssueType, setHelpIssueType] = useState<OrderIssueType | undefined>(undefined);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [rateOpen, setRateOpen] = useState(false);
+  const callTriggeredRef = useRef(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -83,6 +86,14 @@ export default function OrderTrackingScreen() {
     nowMs,
     refresh,
   } = useOrderTracking(orderNumber);
+
+  useEffect(() => {
+    if (call !== 'rider' || callTriggeredRef.current || !order) return;
+    const phone = deliveryInfo?.driverPhoneMasked || order.restaurantContactPhone;
+    if (!phone) return;
+    callTriggeredRef.current = true;
+    void Linking.openURL(`tel:${phone.replace(/[^\d+*#]/g, '')}`).catch(() => {});
+  }, [call, order, deliveryInfo?.driverPhoneMasked]);
 
   const openHelp = (issueType?: OrderIssueType) => {
     setHelpIssueType(issueType);
@@ -221,13 +232,16 @@ export default function OrderTrackingScreen() {
           ) : null}
 
           {state.view === 'COOKING' ? (
-            <StageHero
-              order={order}
-              state={state}
-              onSeeAllSteps={() => setTimelineOpen(true)}
-              onOpenDetails={() => setDetailsOpen(true)}
-              onReminded={refresh}
-            />
+            <>
+              <StageHero
+                order={order}
+                state={state}
+                onSeeAllSteps={() => setTimelineOpen(true)}
+                onOpenDetails={() => setDetailsOpen(true)}
+                onReminded={refresh}
+              />
+              <NotificationsOffCard maskedPhone={order.customerPhone ?? null} />
+            </>
           ) : null}
 
           {state.view === 'ON_THE_WAY' || state.view === 'PICKUP_READY' ? (

@@ -107,8 +107,8 @@ export function runP23CustomerDesignFoundationSuite(): { passed: number; failed:
     'Notifications list removes empty Offers tab until promotions exist'
   );
   assert(
-    !notifSettingsSrc.includes('offersPromotions'),
-    'Notification settings removes empty Offers toggle until promotions exist'
+    notifSettingsSrc.includes('offersPromotions') && notifSettingsSrc.includes('notifSettingsAlwaysOn'),
+    'Notification settings exposes Offers toggle (live promotions) and Always-on Payments'
   );
 
   // 5. Upfront fee breakdown with plain-words info tooltips
