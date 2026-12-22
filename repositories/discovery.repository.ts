@@ -9,12 +9,13 @@ import { log } from '../lib/log';
 
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { DiscoveryQuery, DiscoverySort, DishDiscoveryResult, FreshnessTier } from '../types/discovery';
-import { DiscoveryFeedItem } from '../types/discoveryFeed';
+import { DiscoveryFeedItem, DiscoveryServiceMode } from '../types/discoveryFeed';
 import {
   ExploreDishItem,
   ExploreSearchParams,
   ExploreSearchResult,
   PopularSearchTerm,
+  SearchSuggestionItem,
 } from '../types/exploreSearch';
 import { calculateFreshnessScore } from '../utils/formatters';
 import { runtimeConfig } from '../lib/runtimeConfig';
@@ -64,6 +65,9 @@ function mapExploreDishRow(row: any): ExploreDishItem {
     freshnessLabel: String(row.freshness_label || ''),
     matchedTerm: row.matched_term ?? null,
     matchedVia,
+    totalCount: row.total_count != null ? Number(row.total_count) : undefined,
+    isBusy: Boolean(row.is_busy),
+    hasOffers: Boolean(row.has_offers),
   };
 }
 
@@ -90,7 +94,7 @@ function mapExploreRestaurantRow(row: any, idx: number): DiscoveryFeedItem {
     nextOpenAt: row.next_open_at ?? null,
     operationalMode: row.is_open_now ? 'OPEN' : 'CLOSED',
     isPaused: false,
-    isBusy: false,
+    isBusy: Boolean(row.is_busy),
     minPriceTzs: row.min_price_tzs != null ? Number(row.min_price_tzs) : row.price_tzs != null ? Number(row.price_tzs) : null,
     rating: row.restaurant_rating != null && Number(row.review_count ?? 0) >= 3 ? Number(row.restaurant_rating) : null,
     reviewsCount: Number(row.review_count ?? 0),
@@ -215,7 +219,7 @@ export class DiscoveryRepository {
 
   public static async searchExplore(params: ExploreSearchParams): Promise<ExploreSearchResult> {
     if (!isSupabaseConfigured()) {
-      return { dishes: [], restaurants: [], matchedTerm: null, matchedVia: null };
+      return { dishes: [], restaurants: [], matchedTerm: null, matchedVia: null, dishesTotalCount: 0, restaurantsTotalCount: 0 };
     }
 
     const { data, error } = await supabase.rpc('search_food_discovery', {
@@ -226,19 +230,20 @@ export class DiscoveryRepository {
       p_max_distance_km: params.maxDistanceKm ?? null,
       p_min_price: null,
       p_max_price: params.maxPriceTzs ?? null,
-      p_min_rating: null,
+      p_min_rating: params.minRating ?? null,
       p_open_now: params.openNow ?? null,
       p_available_only: true,
       p_cuisine_types: params.cuisineTypes && params.cuisineTypes.length > 0 ? params.cuisineTypes : null,
-      p_dietary_tags: null,
+      p_dietary_tags: params.dietaryTags && params.dietaryTags.length > 0 ? params.dietaryTags : null,
       p_sort: params.sort,
       p_limit: params.limit ?? 30,
       p_offset: params.offset ?? 0,
       p_dietary_strict: false,
       p_service: params.service,
       p_verified_kitchen: params.verifiedKitchen ?? false,
-      p_entity: 'ALL',
+      p_entity: params.entity ?? 'ALL',
       p_category_keywords: params.categoryKeywords && params.categoryKeywords.length > 0 ? params.categoryKeywords : null,
+      p_max_eta_min: params.maxEtaMin ?? null,
     });
 
     if (error) {
@@ -251,6 +256,8 @@ export class DiscoveryRepository {
 
     const dishes = dishRows.map(mapExploreDishRow);
     const restaurants = restRows.map(mapExploreRestaurantRow);
+    const dishesTotalCount = dishRows[0]?.total_count != null ? Number(dishRows[0].total_count) : dishes.length;
+    const restaurantsTotalCount = restRows[0]?.total_count != null ? Number(restRows[0].total_count) : restaurants.length;
 
     const synonymHit = dishes.find((d) => (d.matchedVia === 'SYNONYM' || d.matchedVia === 'FUZZY') && d.matchedTerm)
       ?? restRows.find((r: any) => (r.matched_via === 'SYNONYM' || r.matched_via === 'FUZZY') && r.matched_term);
@@ -264,7 +271,43 @@ export class DiscoveryRepository {
         ? 'EXACT'
         : null;
 
-    return { dishes, restaurants, matchedTerm, matchedVia };
+    return { dishes, restaurants, matchedTerm, matchedVia, dishesTotalCount, restaurantsTotalCount };
+  }
+
+  public static async suggestSearch(
+    query: string,
+    latitude?: number | null,
+    longitude?: number | null,
+    service: DiscoveryServiceMode = 'DELIVERY',
+    limit: number = 8
+  ): Promise<SearchSuggestionItem[]> {
+    const trimmed = query.trim();
+    if (!isSupabaseConfigured() || trimmed.length < 2) return [];
+    try {
+      const { data, error } = await supabase.rpc('search_suggest', {
+        p_query: trimmed,
+        p_lat: latitude ?? null,
+        p_lng: longitude ?? null,
+        p_service: service,
+        p_limit: limit,
+      });
+      if (error || !Array.isArray(data)) return [];
+      return data.map((r: any) => ({
+        suggestionType: (r.suggestion_type || 'DISH') as SearchSuggestionItem['suggestionType'],
+        id: r.id ? String(r.id) : null,
+        labelEn: String(r.label_en || ''),
+        labelSw: String(r.label_sw || r.label_en || ''),
+        subtitleEn: r.subtitle_en ?? null,
+        subtitleSw: r.subtitle_sw ?? r.subtitle_en ?? null,
+        priceTzs: r.price_tzs != null ? Number(r.price_tzs) : null,
+        restaurantId: r.restaurant_id ? String(r.restaurant_id) : null,
+        branchId: r.branch_id ? String(r.branch_id) : null,
+        matchedVia: (r.matched_via as 'EXACT' | 'SYNONYM' | 'FUZZY' | null) ?? null,
+        score: Number(r.score ?? 0),
+      }));
+    } catch {
+      return [];
+    }
   }
 
   public static async getPopularSearchTerms(

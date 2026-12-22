@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { HeroSearchBar } from './HeroSearchBar';
+import { SearchBar } from '../search/SearchBar';
 import { SegmentedControl } from '../ui';
 import { DiscoveryServiceMode } from '../../types/discoveryFeed';
 import { useTheme } from '../../context/ThemeContext';
@@ -13,11 +13,11 @@ import { Typography } from '../../theme/typography';
 
 export interface HomeSearchAndModeBarProps {
   service: DiscoveryServiceMode;
-  onChangeService: (next: DiscoveryServiceMode) => void;
+  onChangeService: (_next: DiscoveryServiceMode) => void;
   searchQuery: string;
-  onChangeSearch: (next: string) => void;
+  onChangeSearch: (_next: string) => void;
   onSubmitSearch: () => void;
-  onSelectSuggestion: (text: string) => void;
+  onSelectSuggestion: (_text: string) => void;
   onOpenLocation: () => void;
   areaName?: string;
   latitude?: number;
@@ -30,11 +30,11 @@ export const HomeSearchAndModeBar: React.FC<HomeSearchAndModeBarProps> = ({
   searchQuery,
   onChangeSearch,
   onSubmitSearch,
-  onSelectSuggestion,
+  onSelectSuggestion: _onSelectSuggestion,
   onOpenLocation,
   areaName,
-  latitude,
-  longitude,
+  latitude: _latitude,
+  longitude: _longitude,
 }) => {
   const { colors } = useTheme();
   const { t } = useLanguage();
@@ -64,14 +64,11 @@ export const HomeSearchAndModeBar: React.FC<HomeSearchAndModeBarProps> = ({
       ) : null}
 
       <View style={styles.searchWrap}>
-        <HeroSearchBar
+        <SearchBar
           value={searchQuery}
           onChangeText={onChangeSearch}
           onSubmit={onSubmitSearch}
-          latitude={latitude}
-          longitude={longitude}
           placeholder={t('discoverySearchPlaceholder')}
-          onSelectSuggestion={(sug) => onSelectSuggestion(sug.text)}
         />
       </View>
 

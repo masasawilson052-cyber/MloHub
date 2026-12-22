@@ -90,9 +90,9 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     'Criterion B1: explore.tsx does not import RESTAURANTS from constants/data'
   );
   assert(
-    (sources.explore.includes('useDiscoveryFeed') || sources.explore.includes('useExploreSearch')) &&
-      sources.explore.includes('restaurants={mapRestaurants as any}'),
-    'Criterion B2: explore.tsx passes live discovery feed branches to GoogleMapView'
+    (sources.explore.includes('DiscoveryRepository.searchExplore') || sources.explore.includes('useExploreSearch')) &&
+      sources.explore.includes('restaurants={results.restaurants}'),
+    'Criterion B2: explore.tsx passes live discovery feed branches to SearchMapView'
   );
 
   // ==========================================================================

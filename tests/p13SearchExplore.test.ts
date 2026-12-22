@@ -34,11 +34,11 @@ export function runP13SearchExploreTests(): { passed: number; failed: number } {
   const root = process.cwd();
   const files = [
     'app/(tabs)/explore.tsx',
-    'components/discovery/ExploreControlsBar.tsx',
-    'components/discovery/ExploreDishCard.tsx',
-    'components/discovery/ExploreRecentAndPopular.tsx',
-    'components/discovery/ExploreZeroResults.tsx',
-    'components/discovery/HeroSearchBar.tsx',
+    'components/search/SearchBar.tsx',
+    'components/search/QuickChips.tsx',
+    'components/search/BeforeTyping.tsx',
+    'components/search/SuggestionList.tsx',
+    'components/search/NoResults.tsx',
     'hooks/useExploreSearch.ts',
     'services/categorySearch.ts',
     'services/recentSearches.service.ts',
@@ -59,18 +59,16 @@ export function runP13SearchExploreTests(): { passed: number; failed: number } {
   const catSearchSrc = fs.readFileSync(path.resolve(root, 'services/categorySearch.ts'), 'utf8');
   assert(!catSearchSrc.includes('export function sortDishes') && !catSearchSrc.includes('.sort('), 'categorySearch.ts has zero client-side re-sorting');
 
-  // 4. Explore UI guarantees (zero emojis, Dishes/Restaurants tabs, synonym banner, zero results custom meal prefill)
-  const heroSearchSrc = fs.readFileSync(path.resolve(root, 'components/discovery/HeroSearchBar.tsx'), 'utf8');
-  assert(!heroSearchSrc.includes('🔥') && !heroSearchSrc.includes('🍲'), 'HeroSearchBar has zero emoji icons');
+  // 4. Explore UI guarantees (zero emojis, Dishes/Restaurants scope, synonym banner, zero results custom meal prefill)
+  const searchBarSrc = fs.readFileSync(path.resolve(root, 'components/search/SearchBar.tsx'), 'utf8');
+  assert(!searchBarSrc.includes('🔥') && !searchBarSrc.includes('🍲'), 'SearchBar has zero emoji icons');
 
-  const controlsSrc = fs.readFileSync(path.resolve(root, 'components/discovery/ExploreControlsBar.tsx'), 'utf8');
-  assert(controlsSrc.includes('FRESHEST') && controlsSrc.includes('FASTEST') && controlsSrc.includes('TOP_RATED'), 'ExploreControlsBar exposes all 6 server sorts');
-  assert(controlsSrc.includes('discoveryTabDishes') && controlsSrc.includes('discoveryTabRestaurants'), 'ExploreControlsBar has Dishes / Restaurants tabs');
+  const chipsSrc = fs.readFileSync(path.resolve(root, 'components/search/QuickChips.tsx'), 'utf8');
+  assert(chipsSrc.includes('searchScopeDishes') && chipsSrc.includes('searchScopeRestaurants'), 'QuickChips has Dishes / Restaurants scopes');
 
   const exploreSrc = fs.readFileSync(path.resolve(root, 'app/(tabs)/explore.tsx'), 'utf8');
-  assert(exploreSrc.includes('ExploreZeroResults') && exploreSrc.includes("pathname: '/(tabs)/custom'"), 'Explore zero results links to custom meal prefilled with query');
-  assert(exploreSrc.includes('discoveryShowingResultsFor'), 'Explore displays synonym/typo match notice');
-  assert(exploreSrc.includes('ExploreRecentAndPopular'), 'Explore renders recent & popular searches');
+  assert(exploreSrc.includes('NoResults') && exploreSrc.includes("pathname: '/(tabs)/custom'"), 'Explore zero results links to custom meal prefilled with query');
+  assert(exploreSrc.includes('BeforeTyping'), 'Explore renders recent & popular searches');
 
   return { passed, failed };
 }

@@ -1,397 +1,387 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-
 import { Header } from '../../components/Header';
 import { LocationModal } from '../../components/LocationModal';
-import { ExploreControlsBar, ExploreEntityTab } from '../../components/discovery/ExploreControlsBar';
-import { ExploreDishCard } from '../../components/discovery/ExploreDishCard';
-import { ExploreRecentAndPopular } from '../../components/discovery/ExploreRecentAndPopular';
-import { ExploreZeroResults } from '../../components/discovery/ExploreZeroResults';
-import { DiscoveryFeedCard } from '../../components/discovery/DiscoveryFeedCard';
-import { FeedCardSkeleton } from '../../components/discovery/FeedCardSkeleton';
-import { GoogleMapView } from '../../components/GoogleMapView';
-import { SectionHeader, ErrorState } from '../../components/ui';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
-import { useLanguage } from '../../context/LanguageContext';
-import { useCustomerLocation } from '../../context/CustomerLocationContext';
-import { useTheme } from '../../context/ThemeContext';
-import { useMloHubDB } from '../../context/DbContext';
-import { useExploreSearch } from '../../hooks/useExploreSearch';
-import { getCategoryById } from '../../config/foodCategories';
-import { DiscoveryServiceMode } from '../../types/discoveryFeed';
-import { ExploreSort } from '../../types/discovery';
-import { ThemeColors } from '../../theme/palettes';
-import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
-import { Typography } from '../../theme/typography';
-import { AnalyticsService } from '../../services/AnalyticsService';
 import { useTabBarInset } from '../../components/navigation/useTabBarInset';
+import { BeforeTyping } from '../../components/search/BeforeTyping';
+import { FiltersSheet } from '../../components/search/FiltersSheet';
+import { MixedResults } from '../../components/search/MixedResults';
+import { NoResults } from '../../components/search/NoResults';
+import { QuickChips } from '../../components/search/QuickChips';
+import {
+  loadRecentSearches,
+  pushRecentSearchItem,
+  saveRecentSearches,
+} from '../../components/search/recentSearchStorage';
+import { SearchBar } from '../../components/search/SearchBar';
+import { SearchMapView } from '../../components/search/SearchMapView';
+import {
+  SearchState,
+  buildExploreSearchParams,
+  countActiveFilters,
+  parseSearchStateFromParams,
+  serializeSearchStateToParams,
+} from '../../components/search/searchState';
+import { SuggestionList } from '../../components/search/SuggestionList';
+import { useSuggestions } from '../../components/search/useSuggestions';
+import { ErrorState } from '../../components/ui';
+import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useCustomerLocation } from '../../context/CustomerLocationContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
+import { useFavouriteDishes } from '../../hooks/useFavouriteDishes';
+import { DiscoveryRepository } from '../../repositories/discovery.repository';
+import { AnalyticsService } from '../../services/AnalyticsService';
+import { Spacing } from '../../theme/spacing';
+import { DiscoveryFeedItem, DiscoveryServiceMode } from '../../types/discoveryFeed';
+import {
+  ExploreDishItem,
+  ExploreSearchResult,
+  PopularSearchTerm,
+  SearchSuggestionItem,
+} from '../../types/exploreSearch';
 
-const DESKTOP_GRID_BREAKPOINT = 1024;
 const DESKTOP_MAX_WIDTH = 1200;
 
 export default function ExploreScreen() {
   const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { t, language } = useLanguage();
   const router = useRouter();
-  const { t } = useLanguage();
   const { width } = useWindowDimensions();
-  const isLargeScreen = width >= DESKTOP_MIN_WIDTH;
-  const isTwoCol = width >= DESKTOP_GRID_BREAKPOINT;
+  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const tabBarInset = useTabBarInset();
 
-  const { favorites, toggleFavorite } = useMloHubDB();
+  const params = useLocalSearchParams<Record<string, string | string[]>>();
+  const service: DiscoveryServiceMode =
+    String(params.service || 'DELIVERY').toUpperCase() === 'PICKUP' ? 'PICKUP' : 'DELIVERY';
+
   const {
     location: customerLocation,
     isLocationModalOpen,
     setIsLocationModalOpen,
     openLocationSelector,
   } = useCustomerLocation();
+  const { favouriteDishIds, toggleFavouriteDish } = useFavouriteDishes();
 
-  const params = useLocalSearchParams<{
-    q?: string;
-    budget?: string;
-    dist?: string;
-    openNow?: string;
-    verifiedKitchen?: string;
-    service?: string;
-    mode?: string;
-    tab?: string;
-    category?: string;
-    ward?: string;
-  }>();
+  const [state, setState] = useState<SearchState>(() =>
+    parseSearchStateFromParams(params, service)
+  );
+  const [inputText, setInputText] = useState(state.query);
+  const [isTypingMode, setIsTypingMode] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [popularTerms, setPopularTerms] = useState<PopularSearchTerm[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [results, setResults] = useState<ExploreSearchResult | null>(null);
 
-  const [service, setService] = useState<DiscoveryServiceMode>(params.service === 'PICKUP' ? 'PICKUP' : 'DELIVERY');
-  const [sort, setSort] = useState<ExploreSort>('RECOMMENDED');
-  const [viewMode, setViewMode] = useState<'list' | 'map'>(params.mode === 'map' ? 'map' : 'list');
-  const [activeTab, setActiveTab] = useState<ExploreEntityTab>(params.tab === 'RESTAURANTS' ? 'RESTAURANTS' : 'DISHES');
-  const [searchInput, setSearchInput] = useState(params.q || '');
-  const [committedQuery, setCommittedQuery] = useState(params.q || '');
-  const [maxPriceTzs, setMaxPriceTzs] = useState<number | undefined>(params.budget ? Number(params.budget) : undefined);
-  const [maxDistanceKm, setMaxDistanceKm] = useState<number | undefined>(params.dist ? Number(params.dist) : undefined);
-  const [openNowOnly, setOpenNowOnly] = useState(params.openNow === 'true');
-  const [hasOfferOnly, setHasOfferOnly] = useState(false);
-  const [verifiedKitchenOnly, setVerifiedKitchenOnly] = useState(params.verifiedKitchen === 'true');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(params.category);
+  const lat = customerLocation?.latitude ?? null;
+  const lng = customerLocation?.longitude ?? null;
+  const ward = customerLocation?.serviceAreaName ?? null;
+  const locationLabel =
+    customerLocation?.serviceAreaName || customerLocation?.cityName || t('selectArea');
 
   useEffect(() => {
-    if (params.service === 'PICKUP' || params.service === 'DELIVERY') setService(params.service);
-    if (params.q !== undefined) { setSearchInput(params.q); setCommittedQuery(params.q); }
-    if (params.budget !== undefined) setMaxPriceTzs(params.budget ? Number(params.budget) : undefined);
-    if (params.dist !== undefined) setMaxDistanceKm(params.dist ? Number(params.dist) : undefined);
-    if (params.openNow !== undefined) setOpenNowOnly(params.openNow === 'true');
-    if (params.verifiedKitchen !== undefined) setVerifiedKitchenOnly(params.verifiedKitchen === 'true');
-    if (params.tab === 'DISHES' || params.tab === 'RESTAURANTS') setActiveTab(params.tab);
-    setSelectedCategoryId(params.category || undefined);
-  }, [params.service, params.q, params.budget, params.dist, params.openNow, params.verifiedKitchen, params.tab, params.category]);
+    void loadRecentSearches().then(setRecentSearches);
+  }, []);
 
-  const activeCategory = selectedCategoryId ? getCategoryById(selectedCategoryId) : undefined;
-  const cuisineTypes = activeCategory && activeCategory.cuisineTypes.length > 0 ? activeCategory.cuisineTypes : undefined;
-  const categoryKeywords = activeCategory ? [...activeCategory.searchKeywords] : undefined;
+  useEffect(() => {
+    DiscoveryRepository.getPopularSearchTerms(lat, lng, 8)
+      .then(setPopularTerms)
+      .catch(() => {});
+  }, [lat, lng]);
 
-  const search = useExploreSearch({
-    query: committedQuery,
-    latitude: customerLocation.latitude,
-    longitude: customerLocation.longitude,
-    ward: params.ward || customerLocation.serviceAreaName || undefined,
-    service,
-    sort,
-    maxPriceTzs,
-    maxDistanceKm,
-    openNow: openNowOnly || undefined,
-    verifiedKitchen: verifiedKitchenOnly || undefined,
-    cuisineTypes,
-    categoryKeywords,
-  });
+  const persistRecents = useCallback((next: string[]) => {
+    setRecentSearches(next);
+    void saveRecentSearches(next);
+  }, []);
 
-  const hasActiveFilters = Boolean(
-    committedQuery.trim() ||
-      maxPriceTzs != null ||
-      maxDistanceKm != null ||
-      openNowOnly ||
-      hasOfferOnly ||
-      verifiedKitchenOnly ||
-      selectedCategoryId
+  const addRecentSearch = useCallback(
+    (term: string) => {
+      persistRecents(pushRecentSearchItem(recentSearches, term));
+    },
+    [recentSearches, persistRecents]
   );
 
-  const handleClearFilters = () => {
-    setSearchInput('');
-    setCommittedQuery('');
-    setMaxPriceTzs(undefined);
-    setMaxDistanceKm(undefined);
-    setOpenNowOnly(false);
-    setVerifiedKitchenOnly(false);
-    setSelectedCategoryId(undefined);
-    router.setParams({ q: undefined as any, budget: undefined as any, dist: undefined as any, openNow: undefined as any, verifiedKitchen: undefined as any, category: undefined as any });
+  const hasSubmittedSearch =
+    Boolean(state.query.trim()) || countActiveFilters(state) > 0 || state.scope !== 'ALL';
+
+  const { suggestions, loading: suggestionsLoading, showFooterTip } = useSuggestions({
+    query: inputText,
+    latitude: lat,
+    longitude: lng,
+    service,
+    enabled: isTypingMode && inputText.trim().length >= 2,
+  });
+
+  const runSearch = useCallback(
+    async (nextState: SearchState) => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const res = await DiscoveryRepository.searchExplore(
+          buildExploreSearchParams(nextState, { lat, lng, ward, service })
+        );
+        setResults(res);
+        AnalyticsService.trackEvent('SEARCH_COMPLETED', {
+          query: nextState.query.trim(),
+          resultCount: res.dishes.length + res.restaurants.length,
+          metadata: { scope: nextState.scope },
+        });
+      } catch (err: any) {
+        setErrorMsg(err?.message || t('discoveryLoadError'));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [lat, lng, ward, service, t]
+  );
+
+  useEffect(() => {
+    if (!hasSubmittedSearch) {
+      setResults(null);
+      return;
+    }
+    void runSearch(state);
+    const serialized = serializeSearchStateToParams(state);
+    router.setParams(serialized);
+  }, [state, hasSubmittedSearch, runSearch, router]);
+
+  const commitQuery = useCallback(
+    (term: string) => {
+      const trimmed = term.trim();
+      setInputText(trimmed);
+      setIsTypingMode(false);
+      if (trimmed) addRecentSearch(trimmed);
+      setState((prev) => ({ ...prev, query: trimmed }));
+    },
+    [addRecentSearch]
+  );
+
+  const handleSelectSuggestion = (item: SearchSuggestionItem) => {
+    const label = language === 'sw' && item.labelSw ? item.labelSw : item.labelEn;
+    if (item.suggestionType === 'RESTAURANT' && item.restaurantId) {
+      addRecentSearch(label);
+      setIsTypingMode(false);
+      router.push({ pathname: '/restaurant/[id]', params: { id: item.restaurantId } });
+      return;
+    }
+    commitQuery(label);
   };
 
-  const commitSearchTerm = (term: string) => {
-    const trimmed = term.trim();
-    setSearchInput(trimmed);
-    setCommittedQuery(trimmed);
-    AnalyticsService.trackEvent('SEARCH_STARTED', {
-      query: trimmed,
-      neighborhood: customerLocation.serviceAreaName || undefined,
+  const handlePressRestaurant = (rest: DiscoveryFeedItem) => {
+    router.push({ pathname: '/restaurant/[id]', params: { id: rest.restaurantId } });
+  };
+
+  const handlePressDish = (dish: ExploreDishItem) => {
+    router.push({
+      pathname: '/restaurant/[id]',
+      params: { id: dish.restaurantId, dishId: dish.menuItemId },
     });
   };
 
-  const currentLocationLabel = customerLocation.serviceAreaName
-    ? `${customerLocation.serviceAreaName}, ${customerLocation.cityName || 'Dar es Salaam'}`
-    : customerLocation.cityName || t('discoveryHeaderSelectArea');
+  const filteredDishes = useMemo(() => {
+    if (!results) return [];
+    return state.hasOffers ? results.dishes.filter((d) => d.hasOffers) : results.dishes;
+  }, [results, state.hasOffers]);
 
-  const showSynonymNotice =
-    Boolean(committedQuery.trim()) &&
-    (search.matchedVia === 'SYNONYM' || search.matchedVia === 'FUZZY') &&
-    Boolean(search.matchedTerm) &&
-    search.matchedTerm!.trim().toLowerCase() !== committedQuery.trim().toLowerCase() &&
-    (search.dishes.length > 0 || search.restaurants.length > 0);
-
-  const mapRestaurants = useMemo(
-    () =>
-      search.restaurants
-        .filter((r) => r.branchLat != null && r.branchLng != null)
-        .map((r) => ({
-          id: r.restaurantId,
-          name: r.restaurantName,
-          cuisine: r.cuisine,
-          neighborhood: r.areaLabel || '',
-          rating: r.rating ?? undefined,
-          isOpen: r.openNow,
-          lat: r.branchLat!,
-          lng: r.branchLng!,
-        })),
-    [search.restaurants]
-  );
-
-  const isTotalZero = !search.isLoading && search.dishes.length === 0 && search.restaurants.length === 0;
-  const activeTabEmpty =
-    !search.isLoading &&
-    (activeTab === 'DISHES' ? search.dishes.length === 0 : search.restaurants.length === 0);
+  const isZeroResults =
+    hasSubmittedSearch &&
+    !loading &&
+    !errorMsg &&
+    results != null &&
+    filteredDishes.length === 0 &&
+    results.restaurants.length === 0;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {!isLargeScreen ? (
-        <Header
-          location={currentLocationLabel}
-          onOpenLocation={openLocationSelector}
-          onOpenProfile={() => router.push('/(tabs)/profile')}
-        />
-      ) : null}
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.appBackground }]} edges={['top']}>
+      <Header
+        location={locationLabel}
+        onOpenLocation={openLocationSelector}
+        onOpenProfile={() => router.push('/(tabs)/profile')}
+      />
 
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          isLargeScreen && styles.desktopContainer,
-          { paddingBottom: useTabBarInset() + 16 },
+          { paddingBottom: tabBarInset + Spacing.xl },
         ]}
-        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <ExploreControlsBar
-          service={service}
-          onChangeService={setService}
-          viewMode={viewMode}
-          onChangeViewMode={setViewMode}
-          activeTab={activeTab}
-          onChangeTab={setActiveTab}
-          dishesCount={search.dishes.length}
-          restaurantsCount={search.restaurants.length}
-          searchInput={searchInput}
-          onChangeSearch={(txt) => {
-            setSearchInput(txt);
-            if (!txt.trim()) setCommittedQuery('');
-          }}
-          onSubmitSearch={() => commitSearchTerm(searchInput)}
-          onSelectSuggestion={commitSearchTerm}
-          sort={sort}
-          onChangeSort={setSort}
-          activeCategory={activeCategory}
-          onClearCategory={() => {
-            setSelectedCategoryId(undefined);
-            router.setParams({ category: undefined as any });
-          }}
-          openNowOnly={openNowOnly}
-          onToggleOpenNow={() => setOpenNowOnly((v) => !v)}
-          hasOfferOnly={hasOfferOnly}
-          onToggleHasOffer={() => setHasOfferOnly((v) => !v)}
-          verifiedKitchenOnly={verifiedKitchenOnly}
-          onToggleVerifiedKitchen={() => setVerifiedKitchenOnly((v) => !v)}
-          maxPriceTzs={maxPriceTzs}
-          onToggleUnder10k={() => setMaxPriceTzs((prev) => (prev === 10000 ? undefined : 10000))}
-          maxDistanceKm={maxDistanceKm}
-          onToggleDistance={(km) => setMaxDistanceKm((prev) => (prev === km ? undefined : km))}
-          hasActiveFilters={hasActiveFilters}
-          onClearAll={handleClearFilters}
-          latitude={customerLocation.latitude}
-          longitude={customerLocation.longitude}
-        />
-
-        {!committedQuery.trim() ? (
-          <ExploreRecentAndPopular
-            recentSearches={search.recentSearches}
-            popularTerms={search.popularTerms}
-            onSelectQuery={commitSearchTerm}
-            onClearRecent={search.clearRecent}
+        <View style={[styles.inner, isDesktop ? styles.innerDesktop : null]}>
+          <SearchBar
+            value={inputText}
+            onChangeText={(txt) => {
+              setInputText(txt);
+              setIsTypingMode(true);
+            }}
+            onFocus={() => setIsTypingMode(true)}
+            onSubmit={() => commitQuery(inputText)}
+            onClear={() => {
+              setInputText('');
+              setState((prev) => ({ ...prev, query: '' }));
+            }}
+            showCancel={isTypingMode}
+            onCancel={() => setIsTypingMode(false)}
           />
-        ) : null}
 
-        {showSynonymNotice ? (
-          <View style={styles.synonymBanner}>
-            <Ionicons name="sparkles-outline" size={16} color={colors.primary} />
-            <Text style={styles.synonymText}>
-              {t('discoveryShowingResultsFor')
-                .replace('{matched}', search.matchedTerm!)
-                .replace('{original}', committedQuery.trim())}
-            </Text>
-          </View>
-        ) : null}
-
-        {search.isLoading ? (
-          <FeedCardSkeleton count={isTwoCol ? 4 : 3} twoColumn={isTwoCol} />
-        ) : search.error ? (
-          <ErrorState
-            title={t('discoveryErrorTitle')}
-            message={search.error}
-            retryTitle={t('discoveryErrorRetry')}
-            onRetry={search.reload}
-          />
-        ) : viewMode === 'map' ? (
-          <View style={styles.mapWrap}>
-            <GoogleMapView
-              restaurants={mapRestaurants as any}
-              height={520}
-              onSelectRestaurant={(r: any) => router.push(`/restaurant/${r.id}` as any)}
+          {isTypingMode && inputText.trim().length >= 2 ? (
+            <SuggestionList
+              query={inputText}
+              suggestions={suggestions}
+              loading={suggestionsLoading}
+              showFooterTip={showFooterTip}
+              onSelectSuggestion={handleSelectSuggestion}
+              onFillSuggestion={(txt) => setInputText(txt)}
             />
-          </View>
-        ) : isTotalZero || activeTabEmpty ? (
-          <ExploreZeroResults
-            query={committedQuery.trim()}
-            service={service}
-            isTwoCol={isTwoCol}
-            closeMatches={search.closeMatches}
-            hasActiveFilters={hasActiveFilters}
-            onRequestCustomMeal={() =>
-              router.push({
-                pathname: '/(tabs)/custom',
-                params: { dish: committedQuery.trim() },
-              })
-            }
-            onClearFilters={handleClearFilters}
-            onOpenRestaurant={(id) => router.push(`/restaurant/${id}` as any)}
-          />
-        ) : activeTab === 'DISHES' ? (
-          <View>
-            {search.primaryDishes.length > 0 ? (
-              <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                {search.primaryDishes.map((dish, idx) => (
-                  <View key={`${dish.branchId}-${dish.menuItemId}`} style={isTwoCol ? styles.twoColItem : undefined}>
-                    <ExploreDishCard
-                      dish={dish}
-                      service={service}
-                      onPress={() => router.push(`/restaurant/${dish.restaurantId}` as any)}
-                      priority={idx < 2 ? 'high' : 'normal'}
-                      isAboveFold={idx < 2}
-                    />
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {service === 'DELIVERY' && search.fartherDishes.length > 0 ? (
-              <View style={styles.fartherSection}>
-                <SectionHeader
-                  title={t('discoveryFartherAwayTitle')}
-                  subtitle={t('discoveryFartherAwaySub')}
-                  style={styles.sectionHeader}
-                />
-                <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                  {search.fartherDishes.map((dish) => (
-                    <View key={`${dish.branchId}-${dish.menuItemId}`} style={isTwoCol ? styles.twoColItem : undefined}>
-                      <ExploreDishCard
-                        dish={dish}
-                        service="PICKUP"
-                        onPress={() => router.push(`/restaurant/${dish.restaurantId}` as any)}
-                      />
-                    </View>
-                  ))}
+          ) : !hasSubmittedSearch ? (
+            <BeforeTyping
+              recentSearches={recentSearches}
+              popularTerms={popularTerms}
+              onSelectTerm={commitQuery}
+              onRemoveRecent={(term) =>
+                persistRecents(recentSearches.filter((item) => item !== term))
+              }
+              onClearRecents={() => persistRecents([])}
+              onSelectCategory={(cat) => {
+                setIsTypingMode(false);
+                setState((prev) => ({ ...prev, category: cat.id }));
+              }}
+            />
+          ) : (
+            <View style={styles.resultsLayout}>
+              {isDesktop ? (
+                <View style={styles.desktopSidebar}>
+                  <FiltersSheet
+                    visible={false}
+                    onClose={() => {}}
+                    state={state}
+                    service={service}
+                    latitude={lat}
+                    longitude={lng}
+                    ward={ward}
+                    onApply={(next) => setState(next)}
+                    inline
+                  />
                 </View>
-              </View>
-            ) : null}
-          </View>
-        ) : (
-          <View>
-            {search.primaryRestaurants.length > 0 ? (
-              <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                {search.primaryRestaurants.map((item, idx) => (
-                  <View key={item.branchId} style={isTwoCol ? styles.twoColItem : undefined}>
-                    <DiscoveryFeedCard
-                      item={item}
-                      service={service}
-                      isFavorite={favorites.includes(item.restaurantId)}
-                      onToggleFavorite={() => void toggleFavorite(item.restaurantId)}
-                      onPress={() => router.push(`/restaurant/${item.restaurantId}` as any)}
-                      priority={idx < 2 ? 'high' : 'normal'}
-                      isAboveFold={idx < 2}
-                    />
-                  </View>
-                ))}
-              </View>
-            ) : null}
+              ) : null}
 
-            {service === 'DELIVERY' && search.fartherRestaurants.length > 0 ? (
-              <View style={styles.fartherSection}>
-                <SectionHeader
-                  title={t('discoveryFartherAwayTitle')}
-                  subtitle={t('discoveryFartherAwaySub')}
-                  style={styles.sectionHeader}
+              <View style={styles.mainCol}>
+                <QuickChips
+                  state={state}
+                  onChangeState={setState}
+                  onOpenFilters={() => setFiltersOpen(true)}
                 />
-                <View style={isTwoCol ? styles.twoColGrid : styles.singleCol}>
-                  {search.fartherRestaurants.map((item) => (
-                    <View key={item.branchId} style={isTwoCol ? styles.twoColItem : undefined}>
-                      <DiscoveryFeedCard
-                        item={item}
-                        service="PICKUP"
-                        isFavorite={favorites.includes(item.restaurantId)}
-                        onToggleFavorite={() => void toggleFavorite(item.restaurantId)}
-                        onPress={() => router.push(`/restaurant/${item.restaurantId}` as any)}
-                      />
-                    </View>
-                  ))}
-                </View>
+
+                {loading ? (
+                  <View style={styles.loadingBox}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                  </View>
+                ) : errorMsg ? (
+                  <ErrorState message={errorMsg} onRetry={() => void runSearch(state)} />
+                ) : isZeroResults ? (
+                  <NoResults
+                    state={state}
+                    service={service}
+                    latitude={lat}
+                    longitude={lng}
+                    popularTerms={popularTerms}
+                    onChangeState={setState}
+                    onSelectSuggestionTerm={commitQuery}
+                    onOpenCustomMeal={(q) =>
+                      router.push({ pathname: '/(tabs)/custom', params: { dish: q } })
+                    }
+                  />
+                ) : results ? (
+                  state.viewMode === 'map' ? (
+                    <SearchMapView
+                      restaurants={results.restaurants}
+                      onPressRestaurant={handlePressRestaurant}
+                      isDesktop={isDesktop}
+                    />
+                  ) : (
+                    <MixedResults
+                      query={state.query}
+                      scope={state.scope}
+                      dishes={filteredDishes}
+                      restaurants={results.restaurants}
+                      dishesTotalCount={results.dishesTotalCount}
+                      restaurantsTotalCount={results.restaurantsTotalCount}
+                      matchedTerm={results.matchedTerm}
+                      matchedVia={results.matchedVia}
+                      favouriteDishIds={favouriteDishIds}
+                      onToggleFavourite={(id) => void toggleFavouriteDish(id)}
+                      onPressDish={handlePressDish}
+                      onPressRestaurant={handlePressRestaurant}
+                      isDesktop={isDesktop}
+                    />
+                  )
+                ) : null}
               </View>
-            ) : null}
-          </View>
-        )}
+            </View>
+          )}
+        </View>
       </ScrollView>
 
-      <LocationModal visible={isLocationModalOpen} onClose={() => setIsLocationModalOpen(false)} />
+      {!isDesktop ? (
+        <FiltersSheet
+          visible={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          state={state}
+          service={service}
+          latitude={lat}
+          longitude={lng}
+          ward={ward}
+          onApply={(next) => setState(next)}
+        />
+      ) : null}
+
+      <LocationModal
+        visible={isLocationModalOpen}
+        onClose={() => setIsLocationModalOpen(false)}
+      />
     </SafeAreaView>
   );
 }
 
-const createStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: colors.background },
-    scrollContent: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: Spacing.xxxl },
-    desktopContainer: { maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center', paddingHorizontal: Spacing.xl },
-    synonymBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: Spacing.xs + 2,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.sm,
-      borderRadius: Radii.md,
-      backgroundColor: colors.primarySoft,
-      borderWidth: 1,
-      borderColor: colors.primary,
-      marginBottom: Spacing.md,
-    },
-    synonymText: { ...Typography.bodyMedium, color: colors.textPrimary, flex: 1 },
-    singleCol: { gap: Spacing.xs },
-    twoColGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-    twoColItem: { width: '48.8%' },
-    fartherSection: { marginTop: Spacing.lg },
-    sectionHeader: { paddingHorizontal: 0, marginBottom: Spacing.sm },
-    mapWrap: { height: 520, borderRadius: Radii.md, overflow: 'hidden' },
-  });
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.md,
+    paddingTop: Spacing.sm,
+  },
+  inner: {
+    width: '100%',
+    gap: Spacing.md,
+  },
+  innerDesktop: {
+    maxWidth: DESKTOP_MAX_WIDTH,
+    alignSelf: 'center',
+  },
+  resultsLayout: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.lg,
+  },
+  desktopSidebar: {
+    width: 280,
+  },
+  mainCol: {
+    flex: 1,
+    gap: Spacing.md,
+  },
+  loadingBox: {
+    paddingVertical: Spacing.xl * 2,
+    alignItems: 'center',
+  },
+});

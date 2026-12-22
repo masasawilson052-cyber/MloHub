@@ -31,6 +31,7 @@ const INTERNAL_OR_TRIGGER_ALLOWLIST = [
   /^get_discovery_feed$/,
   /^get_home_feed$/,
   /^search_food_discovery$/,
+  /^search_suggest$/,
   /^get_active_offers_for_branches$/,
   /^get_app_version_policy$/,
   /^is_branch_open_at$/,
