@@ -48,6 +48,7 @@ import { runP107MerchantGrowthTests } from './p107MerchantGrowth.test';
 import { runP108LaunchOpsTests } from './p108LaunchOps.test';
 import { runDesignTokensTests } from './designTokens.test';
 import { runUi08DishSheetAndCartTests } from './ui08DishSheetAndCart.test';
+import { runUi09CheckoutTests } from './ui09Checkout.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1221,6 +1222,11 @@ async function runMasterTestSuite() {
   const ui08Res = await runUi08DishSheetAndCartTests();
   passed += ui08Res.passed;
   failed += ui08Res.failed;
+
+  // UI-09: Checkout Page (/checkout), Layout A/B, ArrivalCard, Dropoff & Idempotency
+  const ui09Res = await runUi09CheckoutTests();
+  passed += ui09Res.passed;
+  failed += ui09Res.failed;
 
   const demoPassed =
     demoInlinePassed +

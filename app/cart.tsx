@@ -36,7 +36,6 @@ import { CartBillCard } from '../components/cart/CartBillCard';
 import { CartEmptyState, CartLastOrderSummary } from '../components/cart/CartEmptyState';
 import { ClearCartConfirmSheet } from '../components/cart/ClearCartConfirmSheet';
 import { NewCartConfirmSheet } from '../components/cart/NewCartConfirmSheet';
-import { OrderReviewModal } from '../components/checkout/OrderReviewModal';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -78,7 +77,6 @@ export default function CartScreen() {
   const [suggestions, setSuggestions] = useState<RestaurantPageDish[]>([]);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [clearSheetOpen, setClearSheetOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [lastOrder, setLastOrder] = useState<CartLastOrderSummary | null>(null);
 
   const effectiveBranchId = branchId || items[0]?.branchId || null;
@@ -308,7 +306,7 @@ export default function CartScreen() {
             {blockMessage ? <Text style={styles.blockMsg}>{blockMessage}</Text> : null}
             <Button
               title={t('cartGoToCheckout').replace('{total}', formatMoney(displayTotal))}
-              onPress={() => setCheckoutOpen(true)}
+              onPress={() => router.push('/checkout' as any)}
               disabled={blockCode !== null}
               variant="primary"
               fullWidth
@@ -327,14 +325,6 @@ export default function CartScreen() {
         prompt={pendingNewCartPrompt}
         onConfirmNewCart={() => resolveNewCartPrompt(true)}
         onKeepCurrentCart={() => resolveNewCartPrompt(false)}
-      />
-      <OrderReviewModal
-        visible={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        onOrderConfirmed={(orderId) => {
-          setCheckoutOpen(false);
-          router.replace(`/(tabs)/orders?highlight=${encodeURIComponent(orderId)}` as any);
-        }}
       />
     </SafeAreaView>
   );

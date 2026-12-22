@@ -33,6 +33,8 @@ export interface SubmitMenuOrderDTO {
   idempotencyKey?: string;
   expectedTotalTzs?: number;
   promotionCode?: string | null;
+  dropoffPreference?: 'HAND_TO_ME' | 'MEET_AT_GATE' | 'LEAVE_AT_DOOR' | null;
+  wantsUtensils?: boolean;
 }
 
 export interface SubmitCustomOrderDTO {
@@ -138,6 +140,8 @@ export class OrderService {
         idempotencyKey: dto.idempotencyKey?.trim() || undefined,
         expectedTotalTzs: dto.expectedTotalTzs,
         promotionCode: dto.promotionCode?.trim() || null,
+        dropoffPreference: dto.diningOption === 'Delivery' ? (dto.dropoffPreference || null) : null,
+        wantsUtensils: Boolean(dto.wantsUtensils),
       } as any;
 
       const itemsData: (Partial<OrderItem> & { selectedModifiers?: any; selected_modifiers?: any })[] = dto.items.map((it) => ({

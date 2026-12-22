@@ -99,12 +99,16 @@ export async function runP15PhoneAuthSuite(): Promise<{ passed: number; failed: 
     'send-sms-hook verifies Standard Webhooks signature, limits 5/hour per phone, and sends EN/SW copy'
   );
 
-  const checkoutSrc = fs.readFileSync(
-    path.join(process.cwd(), 'components/checkout/OrderReviewModal.tsx'),
+  const checkoutHookSrc = fs.readFileSync(
+    path.join(process.cwd(), 'components/checkout/useCheckoutState.ts'),
+    'utf8'
+  );
+  const checkoutScreenSrc = fs.readFileSync(
+    path.join(process.cwd(), 'app/checkout.tsx'),
     'utf8'
   );
   assert(
-    checkoutSrc.includes('isPhoneVerified') && checkoutSrc.includes('LinkPhoneModal'),
+    checkoutHookSrc.includes('isPhoneVerified') && checkoutScreenSrc.includes('LinkPhoneModal'),
     'Checkout enforces verified phone on account via LinkPhoneModal'
   );
 

@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { useCart } from '@/context/CartContext';
 import { FloatingCartButton } from '@/components/cart/FloatingCartButton';
 import { CartPeekSheet } from '@/components/cart/CartPeekSheet';
 import { NewCartConfirmSheet } from '@/components/cart/NewCartConfirmSheet';
-import { OrderReviewModal } from '@/components/checkout/OrderReviewModal';
 import { useOptionalTabBarAccessory } from '@/components/navigation/TabBarAccessoryContext';
 
 export interface CustomerCartHostProps {
@@ -19,8 +18,6 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   showWhenEmpty = true,
   hideFloatingButton = false,
   bottomOffset,
-  isVerifiedRestaurant = false,
-  onOrderSuccess,
 }) => {
   const router = useRouter();
   const {
@@ -30,7 +27,6 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
     pendingNewCartPrompt,
     resolveNewCartPrompt,
   } = useCart();
-  const [isOrderReviewOpen, setIsOrderReviewOpen] = useState(false);
   const accessoryCtx = useOptionalTabBarAccessory();
   const setAccessory = accessoryCtx?.setAccessory;
 
@@ -69,7 +65,7 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
         }}
         onProceedToCheckout={() => {
           setIsCartOpen(false);
-          setIsOrderReviewOpen(true);
+          router.push('/checkout' as any);
         }}
       />
       <NewCartConfirmSheet
@@ -77,19 +73,6 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
         prompt={pendingNewCartPrompt}
         onConfirmNewCart={() => resolveNewCartPrompt(true)}
         onKeepCurrentCart={() => resolveNewCartPrompt(false)}
-      />
-      <OrderReviewModal
-        visible={isOrderReviewOpen}
-        onClose={() => setIsOrderReviewOpen(false)}
-        isVerifiedRestaurant={isVerifiedRestaurant}
-        onOrderConfirmed={(orderId) => {
-          setIsOrderReviewOpen(false);
-          if (onOrderSuccess) {
-            onOrderSuccess(orderId);
-          } else {
-            router.push(`/(tabs)/orders?highlight=${encodeURIComponent(orderId)}` as any);
-          }
-        }}
       />
     </>
   );
