@@ -149,7 +149,7 @@ export const BASE_CUSTOMER_SW: Record<string, string> = {
     diningMethodLabel: 'Aina ya Ulaji / Ufikishaji',
     deliveryOpt: '🛵 Letewa (Delivery)',
     dineInOpt: '🪑 Kula Mgahawani',
-    takeawayOpt: '🛍️ Kifurushi (Takeaway)',
+    takeawayOpt: 'Kuchukua',
     editNoticeText: 'ℹ️ Mabadiliko yanaanza kutumika mara moja kwa wapishi wanaotathmini ombi lako. Yakithibitishwa, yatafungwa kiotomatiki.',
     discardBtn: 'Ghairi Mabadiliko',
     saveMenuBtn: 'Hifadhi na Sasisha Menyu →',

@@ -9,7 +9,6 @@ import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors } from '../theme/palettes';
-import { translate } from '../i18n/translate';
 import { MloHubLogo } from './brand/MloHubLogo';
 
 interface HeaderProps {
@@ -24,7 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfile,
 }) => {
   const router = useRouter();
-  const { t, language, toggleLanguage } = useLanguage();
+  const { t } = useLanguage();
   const { unreadCount } = useNotifications();
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
@@ -32,7 +31,6 @@ export const Header: React.FC<HeaderProps> = ({
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const locationLabel = location ? location.split(',')[0] : t('discoveryHeaderSelectArea');
-  const langLabel = translate("customer.registercustomer.en", language);
 
   return (
     <View style={styles.container}>
@@ -54,17 +52,6 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
 
       <View style={[styles.rightRow, !isDesktop && styles.mobileRightOffset]}>
-        <TouchableOpacity
-          style={styles.langTogglePill}
-          onPress={toggleLanguage}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel={t('discoveryHeaderSwitchLanguage').replace('{lang}', langLabel)}
-        >
-          <Ionicons name="globe-outline" size={14} color={colors.textPrimary} />
-          <Text style={styles.langText}>{langLabel}</Text>
-        </TouchableOpacity>
-
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => router.push('/notifications')}

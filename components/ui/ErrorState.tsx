@@ -18,6 +18,7 @@ export interface ErrorStateProps {
   onGoBack?: () => void;
   retryTitle?: string;
   isOffline?: boolean;
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -28,18 +29,21 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   onGoBack,
   retryTitle,
   isOffline = false,
+  compact = false,
   style,
 }) => {
   const { t } = useLanguage();
   const styles = useThemedStyles(createStyles);
 
   return (
-    <View style={[styles.container, style]}>
-      <View style={styles.illustrationWrap}>
-        <EmptyIllustration kind={isOffline ? 'offline' : 'error'} />
-      </View>
-      <Text style={styles.title}>{title ?? t('commonErrorDefault')}</Text>
-      <Text style={styles.message}>{message}</Text>
+    <View style={[styles.container, compact && styles.compactContainer, style]}>
+      {!compact ? (
+        <View style={styles.illustrationWrap}>
+          <EmptyIllustration kind={isOffline ? 'offline' : 'error'} />
+        </View>
+      ) : null}
+      <Text style={compact ? styles.compactTitle : styles.title}>{title ?? t('commonErrorDefault')}</Text>
+      <Text style={compact ? styles.compactMessage : styles.message}>{message}</Text>
       <View style={styles.buttonRow}>
         {onGoBack ? (
           <Button
@@ -102,6 +106,10 @@ const createStyles = (colors: ThemeColors) =>
       justifyContent: 'center',
       padding: Spacing.xl,
     },
+    compactContainer: {
+      paddingVertical: Spacing.md,
+      paddingHorizontal: Spacing.md,
+    },
     illustrationWrap: {
       marginBottom: Spacing.md,
     },
@@ -111,12 +119,25 @@ const createStyles = (colors: ThemeColors) =>
       textAlign: 'center',
       marginBottom: Spacing.xs,
     },
+    compactTitle: {
+      ...Typography.bodySemiBold,
+      color: colors.textPrimary,
+      textAlign: 'center',
+      marginBottom: 4,
+    },
     message: {
       ...Typography.Body,
       textAlign: 'center',
       color: colors.textSecondary,
       maxWidth: 320,
       marginBottom: Spacing.lg,
+    },
+    compactMessage: {
+      ...Typography.caption,
+      textAlign: 'center',
+      color: colors.textSecondary,
+      maxWidth: 280,
+      marginBottom: Spacing.sm,
     },
     buttonRow: {
       flexDirection: 'row',

@@ -126,6 +126,7 @@ import { runUi02CoreComponentsTests } from './ui02CoreComponents.test';
 import { runBrandConfigTests } from './brandConfig.test';
 import { runUi04NavigationTests } from './ui04Navigation.test';
 import { runUi06EtaAndContractsTests } from './ui06EtaAndContracts.test';
+import { runUi05HomeTests } from './ui05Home.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1203,6 +1204,11 @@ async function runMasterTestSuite() {
   const ui06Res = await runUi06EtaAndContractsTests();
   passed += ui06Res.passed;
   failed += ui06Res.failed;
+
+  // UI-05: Home Redesign, Order Again, Cravings & Pickup Copy
+  const ui05Res = await runUi05HomeTests();
+  passed += ui05Res.passed;
+  failed += ui05Res.failed;
 
   const demoPassed =
     demoInlinePassed +
