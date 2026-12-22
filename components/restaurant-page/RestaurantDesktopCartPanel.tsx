@@ -1,50 +1,77 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../context/CartContext';
 import { useLanguage, formatItemCount } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useThemedStyles } from '../../hooks/useThemedStyles';
+import { OrderRepository } from '../../repositories/orders.repository';
 import { FeeBreakdown } from '../checkout/FeeBreakdown';
-import { Button } from '../ui';
+import { Button, Icon } from '../ui';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { formatMoney } from '../../utils/format';
-import { translate } from '../../i18n/translate';
+import { formatArrivalWindow } from '../../utils/arrivalWindow';
+import { ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
 
 export interface RestaurantDesktopCartPanelProps {
   deliveryFeeFromTzs?: number | null;
+  branchId?: string;
+  service?: 'DELIVERY' | 'PICKUP';
   onReviewOrder: () => void;
 }
 
 export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProps> = ({
   deliveryFeeFromTzs,
+  branchId,
+  service = 'DELIVERY',
   onReviewOrder,
 }) => {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { t, language } = useLanguage();
   const { items, totalItems, subtotalTzs, serviceFeeTzs, updateQuantity } = useCart();
+  const [preview, setPreview] = useState<ServerOrderPricingPreview | null>(null);
 
-  const estimatedTotal = subtotalTzs + serviceFeeTzs + (deliveryFeeFromTzs ?? 0);
+  useEffect(() => {
+    const activeBranchId = branchId || items[0]?.branchId;
+    if (!activeBranchId || items.length === 0) {
+      setPreview(null);
+      return;
+    }
+    let active = true;
+    OrderRepository.previewOrderPricing({
+      branchId: activeBranchId,
+      items: items.map((i) => ({ menuItemId: i.dishId, quantity: i.quantity, selectedModifiers: i.selectedModifiers })),
+      fulfillmentType: service === 'PICKUP' ? 'Takeaway' : 'Delivery',
+    })
+      .then((res) => {
+        if (active) setPreview(res);
+      })
+      .catch(() => {
+        if (active) setPreview(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [branchId, items, service]);
+
+  const lang = language === 'sw' ? 'sw' : 'en';
+  const arrivalStr = preview ? formatArrivalWindow(preview.arriveFrom, preview.arriveTo, lang) : null;
+  const estimatedTotal = preview ? preview.totalTzs : subtotalTzs + serviceFeeTzs + (deliveryFeeFromTzs ?? 0);
 
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.title}>{translate('common.cartPanel.yourOrder', language)}</Text>
-        {totalItems > 0 ? (
-          <Text style={styles.countBadge}>{formatItemCount(totalItems, language)}</Text>
-        ) : null}
+        <Text style={styles.title}>{t('commonOrder') || 'Your order'}</Text>
+        {totalItems > 0 ? <Text style={styles.countBadge}>{formatItemCount(totalItems, language)}</Text> : null}
       </View>
 
       {items.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <Ionicons name="bag-handle-outline" size={32} color={colors.textMuted} />
-          <Text style={styles.emptyText}>
-            {translate('common.cartPanel.emptyHint', language)}
-          </Text>
+          <Icon name="takeaway" size={32} color={colors.textMuted} />
+          <Text style={styles.emptyText}>{t('restPageEmptyOrder')}</Text>
         </View>
       ) : (
         <>
@@ -54,12 +81,8 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
               return (
                 <View key={lineId} style={styles.itemRow}>
                   <View style={styles.itemInfo}>
-                    <Text style={styles.itemName} numberOfLines={2}>
-                      {item.dishName}
-                    </Text>
-                    <Text style={styles.itemPrice}>
-                      {formatMoney(item.priceTzs * item.quantity)}
-                    </Text>
+                    <Text style={styles.itemName} numberOfLines={2}>{item.dishName}</Text>
+                    <Text style={styles.itemPrice}>{formatMoney(item.priceTzs * item.quantity)}</Text>
                   </View>
                   <View style={styles.qtyWrap}>
                     <TouchableOpacity
@@ -68,11 +91,7 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
                       accessibilityRole="button"
                       accessibilityLabel={`Decrease quantity of ${item.dishName}`}
                     >
-                      <Ionicons
-                        name={item.quantity === 1 ? 'trash-outline' : 'remove'}
-                        size={14}
-                        color={item.quantity === 1 ? colors.error : colors.primary}
-                      />
+                      <Icon name="remove" size={14} color={colors.primary} />
                     </TouchableOpacity>
                     <Text style={styles.qtyText}>{item.quantity}</Text>
                     <TouchableOpacity
@@ -81,7 +100,7 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
                       accessibilityRole="button"
                       accessibilityLabel={`Increase quantity of ${item.dishName}`}
                     >
-                      <Ionicons name="add" size={14} color={colors.primary} />
+                      <Icon name="add" size={14} color={colors.primary} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -90,23 +109,22 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
           </ScrollView>
 
           <FeeBreakdown
-            foodSubtotalTzs={subtotalTzs}
-            deliveryFeePending={true}
-            deliveryFromFeeTzs={deliveryFeeFromTzs}
-            serviceFeeTzs={serviceFeeTzs}
+            foodSubtotalTzs={preview?.subtotalTzs ?? subtotalTzs}
+            deliveryFeePending={!preview}
+            deliveryFromFeeTzs={preview?.deliveryFeeTzs ?? deliveryFeeFromTzs}
+            serviceFeeTzs={preview?.serviceFeeTzs ?? serviceFeeTzs}
+            discountTzs={preview?.discountTzs}
             totalTzs={estimatedTotal}
-            fulfillmentType="Delivery"
+            fulfillmentType={service === 'PICKUP' ? 'Takeaway' : 'Delivery'}
             compact={true}
             containerStyle={styles.fees}
           />
 
-          <Button
-            title={`${t('cartProceedReview')} (${formatItemCount(totalItems, language)})`}
-            onPress={onReviewOrder}
-            variant="primary"
-            size="md"
-            fullWidth={true}
-          />
+          {arrivalStr ? (
+            <Text style={styles.arrivalText}>{t('restPageArrivesWindow').replace('{window}', arrivalStr)}</Text>
+          ) : null}
+
+          <Button title={t('restPageGoToCheckout')} onPress={onReviewOrder} variant="primary" size="lg" />
         </>
       )}
     </View>
@@ -116,86 +134,42 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     panel: {
-      width: 340,
       backgroundColor: colors.card,
-      borderRadius: Radii.xl,
+      borderRadius: Radii.lg,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: Spacing.lg,
-      alignSelf: 'flex-start',
-      marginTop: Spacing.md,
-      marginRight: Spacing.md,
-    },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: Spacing.md,
-    },
-    title: {
-      ...Typography.heading3,
-      color: colors.textPrimary,
-    },
-    countBadge: {
-      ...Typography.caption,
-      color: colors.primary,
-      fontWeight: '700',
-    },
-    emptyWrap: {
-      alignItems: 'center',
-      paddingVertical: Spacing.xl,
+      padding: Spacing.md,
       gap: Spacing.sm,
     },
-    emptyText: {
-      ...Typography.bodySmall,
-      color: colors.textSecondary,
-      textAlign: 'center',
-    },
-    itemsList: {
-      maxHeight: 280,
-      marginBottom: Spacing.md,
-    },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    title: { ...Typography.heading3, color: colors.textPrimary, fontWeight: '800' },
+    countBadge: { ...Typography.caption, color: colors.textMuted, fontWeight: '700' },
+    emptyWrap: { alignItems: 'center', paddingVertical: Spacing.xl, gap: Spacing.sm },
+    emptyText: { ...Typography.bodySmall, color: colors.textMuted, textAlign: 'center' },
+    itemsList: { maxHeight: 280 },
     itemRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: Spacing.sm,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.divider,
-      gap: Spacing.sm,
-    },
-    itemInfo: {
-      flex: 1,
-    },
-    itemName: {
-      ...Typography.label,
-      color: colors.textPrimary,
-    },
-    itemPrice: {
-      ...Typography.caption,
-      color: colors.primary,
-      marginTop: Spacing.xxs,
-    },
-    qtyWrap: {
-      flexDirection: 'row',
-      alignItems: 'center',
+      paddingVertical: Spacing.xs + 2,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
       gap: Spacing.xs,
     },
+    itemInfo: { flex: 1, gap: 2 },
+    itemName: { ...Typography.bodySmall, color: colors.textPrimary, fontWeight: '700' },
+    itemPrice: { ...Typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
+    qtyWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     qtyBtn: {
-      width: 32,
-      height: 32,
-      borderRadius: Radii.full,
-      backgroundColor: colors.surfaceInteractive,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    qtyText: {
-      ...Typography.label,
-      color: colors.textPrimary,
-      minWidth: 18,
-      textAlign: 'center',
-    },
-    fees: {
-      marginBottom: Spacing.md,
-    },
+    qtyText: { ...Typography.label, color: colors.textPrimary, fontWeight: '800', fontVariant: ['tabular-nums'] },
+    fees: { marginTop: Spacing.xs },
+    arrivalText: { ...Typography.caption, color: colors.textSecondary, fontWeight: '700', textAlign: 'center' },
   });

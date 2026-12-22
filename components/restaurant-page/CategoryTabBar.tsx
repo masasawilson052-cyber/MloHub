@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
 import { Spacing, Radii, Shadows } from '../../constants/theme';
@@ -28,7 +27,6 @@ export const CategoryTabBar: React.FC<CategoryTabBarProps> = ({
   tabScrollViewRef,
   onPillLayout,
 }) => {
-  const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
@@ -63,7 +61,7 @@ export const CategoryTabBar: React.FC<CategoryTabBarProps> = ({
                   isActive && styles.categoryPillTextActive,
                 ]}
               >
-                {cat === 'All' ? t('menuAllCategories') : cat}
+                {cat}
               </Text>
             </TouchableOpacity>
           );
