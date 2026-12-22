@@ -111,7 +111,7 @@ jobs:
           supabase db push --help | head -n 40 || true
           supabase migration list --db-url "$ENCODED_URL" || true
           supabase db push --db-url "$ENCODED_URL" --dry-run
-          supabase db push --db-url "$ENCODED_URL"
+          supabase db push --db-url "$ENCODED_URL" --yes
 
           CRON_JSON=$(psql "$ENCODED_URL" -v ON_ERROR_STOP=1 -At -c "select public.ensure_mlohub_cron_jobs();")
           node -e '
