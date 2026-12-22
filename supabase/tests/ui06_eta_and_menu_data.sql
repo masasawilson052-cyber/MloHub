@@ -66,11 +66,11 @@ BEGIN
             full_name = EXCLUDED.full_name, email = EXCLUDED.email, phone = EXCLUDED.phone,
             is_phone_verified = TRUE, role = EXCLUDED.role, roles = EXCLUDED.roles, status = 'ACTIVE';
 
-        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin, settlement_engine)
+        INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin)
         VALUES
-            (v_rest1, 'UI06 Pilau House',  'ui06-pilau', 'Swahili', 'Sinza', v_owner1, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE, 'V2'),
-            (v_rest2, 'UI06 Other Place',  'ui06-other', 'Grill',   'Posta', v_owner2, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE, 'V2')
-        ON CONFLICT (id) DO UPDATE SET is_published = TRUE, is_active = TRUE, cash_approved_by_admin = TRUE, settlement_engine = 'V2';
+            (v_rest1, 'UI06 Pilau House',  'ui06-pilau', 'Swahili', 'Sinza', v_owner1, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE),
+            (v_rest2, 'UI06 Other Place',  'ui06-other', 'Grill',   'Posta', v_owner2, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '60 days', TRUE)
+        ON CONFLICT (id) DO UPDATE SET is_published = TRUE, is_active = TRUE, cash_approved_by_admin = TRUE;
 
         INSERT INTO public.restaurant_members (restaurant_id, user_id, role, status, is_active)
         VALUES
@@ -353,7 +353,7 @@ BEGIN
         v_ord := public.create_order_secure(
             v_branch1,
             jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
-            'Takeaway', NULL, NULL, NULL, NULL, 'idem_ui06_old', 'CASH'::public.payment_method_enum, NULL, NULL
+            'Takeaway', NULL, NULL, NULL, NULL, 'idem_ui06_old', 'M_PESA'::public.payment_method_enum, NULL, NULL
         );
         IF (v_ord->>'wants_utensils')::BOOLEAN IS NOT FALSE OR (v_ord->>'dropoff_preference') IS NOT NULL THEN
             RAISE EXCEPTION 'Unexpected defaults on old-style call: %', v_ord;
@@ -365,7 +365,7 @@ BEGIN
             p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
             p_fulfillment_type => 'Takeaway',
             p_idempotency_key => 'idem_ui06_pickup_drop',
-            p_payment_method => 'CASH'::public.payment_method_enum,
+            p_payment_method => 'M_PESA'::public.payment_method_enum,
             p_dropoff_preference => 'LEAVE_AT_DOOR'::public.order_dropoff_enum,
             p_wants_utensils => TRUE
         );
@@ -379,7 +379,7 @@ BEGIN
             p_items => jsonb_build_array(jsonb_build_object('menu_item_id', v_item_a, 'quantity', 1)),
             p_fulfillment_type => 'Takeaway',
             p_idempotency_key => 'idem_ui06_pickup_drop',
-            p_payment_method => 'CASH'::public.payment_method_enum
+            p_payment_method => 'M_PESA'::public.payment_method_enum
         );
         IF (v_ord->>'idempotent_replay')::BOOLEAN IS NOT TRUE THEN
             RAISE EXCEPTION 'Expected idempotent replay';
