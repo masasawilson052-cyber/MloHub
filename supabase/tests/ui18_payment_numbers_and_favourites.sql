@@ -55,11 +55,11 @@ BEGIN
     VALUES (v_branch, v_rest1, 'Main', 'Sinza', 'Kinondoni', 'Sinza Mori', '+255712180011', -6.7700, 39.2400, TRUE, 'OPEN', TRUE, TRUE, 20, 0)
     ON CONFLICT (id) DO NOTHING;
 
-    INSERT INTO public.menu_items (id, restaurant_id, category, name_en, name_sw, price_tzs, is_available)
+    INSERT INTO public.menu_items (id, restaurant_id, name_en, name_sw, price_tzs, is_available, is_archived)
     VALUES
-        (v_dish1, v_rest1, 'Mains', 'Pilau', 'Pilau', 12000, TRUE),
-        (v_dish2, v_rest1, 'Mains', 'Mishkaki', 'Mishkaki', 8000, TRUE),
-        (v_dish_h, v_rest2, 'Mains', 'Hidden Dish', 'Chakula', 5000, TRUE)
+        (v_dish1, v_rest1, 'Pilau', 'Pilau', 12000, TRUE, FALSE),
+        (v_dish2, v_rest1, 'Mishkaki', 'Mishkaki', 8000, TRUE, FALSE),
+        (v_dish_h, v_rest2, 'Hidden Dish', 'Chakula', 5000, TRUE, FALSE)
     ON CONFLICT (id) DO NOTHING;
 
     -- Group 1: Anon & cross-user isolation on payment numbers
@@ -130,9 +130,13 @@ BEGIN
         VALUES (v_ord1, 'MH-1801', v_cust1, v_rest1, v_branch, 'PENDING', 'Delivery', 'AIRTEL_MONEY', 'PENDING', 12000, 500, 2000, 14500, TRUE)
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.payments (id, order_id, user_id, amount_tzs, payment_method, phone_number, status, provider_reference, merchant_reference)
-        VALUES (v_pay1, v_ord1, v_cust1, 14500, 'AIRTEL_MONEY', '+255784180002', 'PENDING', 'REF-UI18-1', 'MREF-UI18-1')
-        ON CONFLICT (id) DO NOTHING;
+        INSERT INTO public.payments (
+            id, order_id, user_id, restaurant_id, amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
+            payment_method, method_code, payment_type, phone_number, provider_reference, merchant_reference, status
+        ) VALUES (
+            v_pay1, v_ord1, v_cust1, v_rest1, 14500, 1000, 13500,
+            'AIRTEL_MONEY', 'AIRTEL_MONEY', 'ORDER', '+255784180002', 'REF-UI18-1', 'MREF-UI18-1', 'PENDING'
+        ) ON CONFLICT (id) DO NOTHING;
 
         BEGIN
             PERFORM public.remove_my_payment_number(v_id2);
@@ -153,9 +157,13 @@ BEGIN
         VALUES (v_ord2, 'MH-1802', v_cust2, v_rest1, v_branch, 'COMPLETED', 'Delivery', 'M_PESA', 'PENDING', 12000, 500, 2000, 14500, TRUE)
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.payments (id, order_id, user_id, amount_tzs, payment_method, phone_number, status, provider_reference, merchant_reference)
-        VALUES (v_pay2, v_ord2, v_cust2, 14500, 'M_PESA', '0754999888', 'PENDING', 'REF-UI18-2', 'MREF-UI18-2')
-        ON CONFLICT (id) DO NOTHING;
+        INSERT INTO public.payments (
+            id, order_id, user_id, restaurant_id, amount_tzs, platform_commission_tzs, net_restaurant_payout_tzs,
+            payment_method, method_code, payment_type, phone_number, provider_reference, merchant_reference, status
+        ) VALUES (
+            v_pay2, v_ord2, v_cust2, v_rest1, 14500, 1000, 13500,
+            'M_PESA', 'M_PESA', 'ORDER', '0754999888', 'REF-UI18-2', 'MREF-UI18-2', 'PENDING'
+        ) ON CONFLICT (id) DO NOTHING;
 
         UPDATE public.payments SET status = 'SUCCESS' WHERE id = v_pay2;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2::text, 'role', 'authenticated')::text, true);

@@ -457,7 +457,7 @@ BEGIN
     END IF;
 
     IF NOT EXISTS (
-        SELECT 1 FROM public.menu_items WHERE id = p_menu_item_id AND COALESCE(is_deleted, FALSE) = FALSE
+        SELECT 1 FROM public.menu_items WHERE id = p_menu_item_id AND COALESCE(is_archived, FALSE) = FALSE
     ) THEN
         RAISE EXCEPTION '404 Not Found: MENU_ITEM_NOT_FOUND';
     END IF;
@@ -508,7 +508,7 @@ BEGIN
                 'name_en', mi.name_en,
                 'name_sw', mi.name_sw,
                 'price_tzs', mi.price_tzs,
-                'image_url', mi.image_url,
+                'image_url', COALESCE(mi.photo_card_url, mi.photo_url),
                 'is_available', mi.is_available,
                 'is_sold_out_today', (mi.sold_out_until IS NOT NULL AND mi.sold_out_until > v_now),
                 'has_modifiers', EXISTS (
@@ -567,7 +567,7 @@ BEGIN
         LIMIT 1
     ) rb ON TRUE
     WHERE fd.customer_id = v_uid
-      AND COALESCE(mi.is_deleted, FALSE) = FALSE
+      AND COALESCE(mi.is_archived, FALSE) = FALSE
       AND r.is_active = TRUE
       AND r.is_published = TRUE;
 
