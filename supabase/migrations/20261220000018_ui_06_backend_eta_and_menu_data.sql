@@ -2059,10 +2059,6 @@ BEGIN
         JOIN public.restaurants r ON r.id = rb.restaurant_id
         WHERE r.is_active = TRUE
           AND rb.is_active = TRUE
-          AND r.approval_status = 'APPROVED'
-          AND r.launch_status = 'LIVE'
-          AND COALESCE(r.suspended, FALSE) = FALSE
-          AND COALESCE(r.onboarding_step, 'COMPLETED') = 'COMPLETED'
           AND (
               p_lat IS NULL OR p_lng IS NULL OR rb.latitude IS NULL OR rb.longitude IS NULL
               OR (

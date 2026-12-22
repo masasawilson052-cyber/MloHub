@@ -88,6 +88,12 @@ BEGIN
             operational_mode = 'OPEN', busy_delay_minutes = 10, base_prep_minutes = EXCLUDED.base_prep_minutes,
             latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude, is_active = TRUE;
 
+        INSERT INTO public.branch_operating_hours (branch_id, service_type, day_of_week, opens_at, closes_at, is_closed)
+        SELECT v_branch1, svc, d, '00:00'::TIME, '23:59'::TIME, FALSE
+        FROM unnest(ARRAY['RESTAURANT_DELIVERY'::public.branch_service_type_enum, 'PICKUP'::public.branch_service_type_enum]) AS svc
+        CROSS JOIN generate_series(0, 6) AS d
+        ON CONFLICT (branch_id, service_type, day_of_week) DO UPDATE SET opens_at = '00:00'::TIME, closes_at = '23:59'::TIME, is_closed = FALSE;
+
         INSERT INTO public.branch_delivery_pricing (
             branch_id, pricing_mode, configuration_confirmed, base_fee_tzs, minimum_fee_tzs, maximum_fee_tzs,
             included_distance_meters, billing_increment_meters, fee_per_increment_tzs, max_delivery_distance_meters
