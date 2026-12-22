@@ -22,6 +22,10 @@ export interface RestaurantPageDish {
   hasModifiers: boolean;
 }
 
+export interface RestaurantPageMostOrderedDish extends RestaurantPageDish {
+  rank: number;
+}
+
 export interface RestaurantPageCategory {
   id: string;
   nameEn: string;
@@ -92,7 +96,13 @@ export interface RestaurantPageData {
     etaMin: number;
     etaMax: number;
     distanceM: number | null;
+    busyExtraMinutes: number;
+    handoffMinutes: number;
+    deliveryRadiusM: number | null;
+    pickupEtaMin: number;
+    pickupEtaMax: number;
   };
+  mostOrdered: RestaurantPageMostOrderedDish[];
   categories: RestaurantPageCategory[];
   reviews: {
     average: number | null;

@@ -13,6 +13,7 @@ import { OrderRepository } from '../../../repositories/orders.repository';
 import { REMINDER_QUICK_REPLY_CODES, ReminderQuickReplyCode } from '../../../utils/orderDeclineReasons';
 import { kitchenCardStyles as styles } from './kitchenBoardStyles';
 import { translate } from '../../../i18n/translate';
+import { formatDropoffPreferenceLabel, formatUtensilsLabel } from '../../../utils/arrivalWindow';
 import { OrderActionBar } from '../orders/OrderActionBar';
 import { RestaurantRole } from '../../../types/auth';
 
@@ -153,6 +154,13 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           <Ionicons name="warning-outline" size={18} color={colors.warning} />
           <Text style={styles.notesText}>{order.specialInstructions}</Text>
         </View>
+      ) : null}
+
+      {order.dropoffPreference ? (
+        <Text style={styles.notesText}>{formatDropoffPreferenceLabel(order.dropoffPreference, language)}</Text>
+      ) : null}
+      {order.wantsUtensils ? (
+        <Text style={styles.notesText}>{formatUtensilsLabel(order.wantsUtensils, language)}</Text>
       ) : null}
 
       {order.delayedAt && order.delayMinutes ? (

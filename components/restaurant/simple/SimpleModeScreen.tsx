@@ -5,6 +5,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import { useThemedStyles } from '../../../hooks/useThemedStyles';
 import { translate } from '../../../i18n/translate';
 import { formatTzs } from '../../../utils/formatters';
+import { formatDropoffPreferenceLabel, formatUtensilsLabel } from '../../../utils/arrivalWindow';
 import { formatDateTime } from '../../../utils/format';
 import { Order, OrderStatus, MenuItem, RestaurantDailyPerformance } from '../../../types/domain';
 import { RestaurantRole } from '../../../types/auth';
@@ -188,6 +189,16 @@ export const SimpleModeScreen: React.FC<SimpleModeScreenProps> = ({
                 ))}
                 {order.specialInstructions ? (
                   <Text style={[styles.noteText, { color: colors.warning }]}>{order.specialInstructions}</Text>
+                ) : null}
+                {order.dropoffPreference ? (
+                  <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+                    {formatDropoffPreferenceLabel(order.dropoffPreference, language)}
+                  </Text>
+                ) : null}
+                {order.wantsUtensils ? (
+                  <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+                    {formatUtensilsLabel(order.wantsUtensils, language)}
+                  </Text>
                 ) : null}
                 <OrderActionBar
                   order={order}

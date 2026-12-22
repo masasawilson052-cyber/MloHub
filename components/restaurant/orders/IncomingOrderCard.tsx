@@ -13,6 +13,7 @@ import { formatDateTime } from '../../../utils/format';
 import { Typography } from '../../../theme/typography';
 import { ThemeColors } from '../../../theme/palettes';
 import { translate } from '../../../i18n/translate';
+import { formatDropoffPreferenceLabel, formatUtensilsLabel } from '../../../utils/arrivalWindow';
 import { OrderActionBar } from './OrderActionBar';
 import { PortalWorkspaceRepository } from '../../../repositories/portalWorkspace.repository';
 import { printKitchenTicketUnified } from '../../../utils/webBluetoothPrinter';
@@ -167,6 +168,19 @@ export const IncomingOrderCard: React.FC<IncomingOrderCardProps> = ({
                   <Text style={styles.notesText}>{order.specialInstructions}</Text>
                 </View>
               )}
+
+              {order.dropoffPreference ? (
+                <View style={styles.notesBox}>
+                  <Ionicons name="walk-outline" size={14} color={colors.textMuted} />
+                  <Text style={styles.notesText}>{formatDropoffPreferenceLabel(order.dropoffPreference, language)}</Text>
+                </View>
+              ) : null}
+              {order.wantsUtensils ? (
+                <View style={styles.notesBox}>
+                  <Ionicons name="restaurant-outline" size={14} color={colors.textMuted} />
+                  <Text style={styles.notesText}>{formatUtensilsLabel(order.wantsUtensils, language)}</Text>
+                </View>
+              ) : null}
 
               {/* Customer Reported Issue Card */}
               {orderIssues[order.id] ? (

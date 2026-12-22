@@ -11,6 +11,8 @@ export type DiscoveryFeedSort =
 export interface DiscoveryFeedFilters {
   maxPriceTzs?: number;
   maxDistanceM?: number;
+  maxEtaMin?: number;
+  minRating?: number;
   openNow?: boolean;
   verifiedKitchen?: boolean;
   hasOffer?: boolean;
@@ -113,6 +115,17 @@ export interface ActiveBranchOffer {
   labelSw: string;
 }
 
+export interface HomeOrderAgainDishItem {
+  menuItemId: string;
+  itemName: string;
+  quantity: number;
+  priceTzs: number | null;
+  photoCardUrl: string | null;
+  isAvailable: boolean;
+  isSoldOutToday: boolean;
+  hasModifiers: boolean;
+}
+
 export interface HomeOrderAgainItem {
   orderId: string;
   orderNumber: string;
@@ -121,7 +134,7 @@ export interface HomeOrderAgainItem {
   branchId: string;
   totalTzs: number;
   createdAt: string;
-  items: { menuItemId: string; itemName: string; quantity: number }[];
+  items: HomeOrderAgainDishItem[];
 }
 
 export interface HomeFeedData {
