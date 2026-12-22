@@ -54,6 +54,7 @@ import { runUi11SignInTests } from './ui11SignIn.test';
 import { runUi12OrderTrackingTests } from './ui12OrderTracking.test';
 import { runUi13OrdersTabTests } from './ui13OrdersTab.test';
 import { runUi14NotificationsTests } from './ui14Notifications.test';
+import { runUi18DataLayerTests } from './ui18DataLayer.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1257,6 +1258,11 @@ async function runMasterTestSuite() {
   const ui14Res = await runUi14NotificationsTests();
   passed += ui14Res.passed;
   failed += ui14Res.failed;
+
+  // UI-18: Saved Payment Numbers, Favourite Dishes, Safer Account Delete (Mappers & Checkout Prefill)
+  const ui18Res = await runUi18DataLayerTests();
+  passed += ui18Res.passed;
+  failed += ui18Res.failed;
 
   const demoPassed =
     demoInlinePassed +
