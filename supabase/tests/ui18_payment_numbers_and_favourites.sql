@@ -48,7 +48,7 @@ BEGIN
     INSERT INTO public.restaurants (id, name, slug, cuisine, address, owner_id, is_open, is_published, is_verified, is_active, verification_status, launch_status, launched_at, cash_approved_by_admin)
     VALUES
         (v_rest1, 'UI18 Kitchen', 'ui18-kitchen', 'Swahili', 'Sinza', v_owner, TRUE, TRUE, TRUE, TRUE, 'VERIFIED', 'PUBLISHED', now() - INTERVAL '10 days', TRUE),
-        (v_rest2, 'UI18 Hidden', 'ui18-hidden', 'Swahili', 'Sinza', v_owner, TRUE, FALSE, TRUE, FALSE, 'VERIFIED', 'DRAFT', NULL, TRUE)
+        (v_rest2, 'UI18 Hidden', 'ui18-hidden', 'Swahili', 'Sinza', v_owner, TRUE, FALSE, TRUE, FALSE, 'VERIFIED', 'PUBLISHED', NULL, TRUE)
     ON CONFLICT (id) DO NOTHING;
 
     INSERT INTO public.restaurant_branches (id, restaurant_id, name, ward, district, address, phone, latitude, longitude, is_active, operational_mode, delivery_enabled, pickup_enabled, base_prep_minutes, busy_delay_minutes)
