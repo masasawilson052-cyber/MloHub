@@ -115,7 +115,7 @@ BEGIN
         VALUES (v_rest, v_owner, 'UI19 Kitchen', 'ui19-kitchen', 'Swahili', 'Sinza', TRUE, TRUE, 'VERIFIED', 'PUBLISHED')
         ON CONFLICT (id) DO NOTHING;
 
-        INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, neighborhood, latitude, longitude, is_active, operational_mode)
+        INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, ward, latitude, longitude, is_active, operational_mode)
         VALUES (v_branch, v_rest, 'Main', 'Sinza', 'Sinza', -6.78, 39.24, TRUE, 'CLOSED')
         ON CONFLICT (id) DO UPDATE SET operational_mode = 'CLOSED';
 
@@ -164,7 +164,7 @@ BEGIN
         UPDATE public.restaurant_branches SET operational_mode = 'CLOSED' WHERE id = v_branch;
         FOR i IN 1..10 LOOP
             v_b_id := gen_random_uuid();
-            INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, neighborhood, latitude, longitude, is_active, operational_mode)
+            INSERT INTO public.restaurant_branches (id, restaurant_id, name, address, ward, latitude, longitude, is_active, operational_mode)
             VALUES (v_b_id, v_rest, 'B' || i, 'Sinza', 'Sinza', -6.78, 39.24, TRUE, 'CLOSED');
             PERFORM public.create_restaurant_open_alert(v_b_id);
         END LOOP;
