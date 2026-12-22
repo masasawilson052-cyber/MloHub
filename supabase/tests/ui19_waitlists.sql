@@ -101,8 +101,8 @@ BEGIN
         UPDATE public.launch_zones SET is_open = TRUE WHERE id = v_zone_id;
 
         SELECT COUNT(*) INTO v_cnt
-        FROM public.notification_outbox
-        WHERE user_id = v_u1 AND event_type = 'ZONE_OPENED';
+        FROM public.notification_event_outbox
+        WHERE (payload->>'recipient_user_id')::UUID = v_u1 AND event_type = 'ZONE_OPENED';
         IF v_cnt <> 1 THEN
             RAISE EXCEPTION 'Expected exactly 1 ZONE_OPENED event, got %', v_cnt;
         END IF;
@@ -136,14 +136,14 @@ BEGIN
         END LOOP;
 
         PERFORM set_config('request.jwt.claims', '', true);
-        INSERT INTO public.push_tokens (user_id, expo_push_token, platform)
-        VALUES (v_u2, 'ExponentPushToken[ui19-u2]', 'android')
+        INSERT INTO public.push_tokens (user_id, expo_token, platform, app_variant)
+        VALUES (v_u2, 'ExponentPushToken[ui19-u2]', 'android', 'customer')
         ON CONFLICT DO NOTHING;
 
         PERFORM public.dispatch_restaurant_open_alerts_job();
         SELECT COUNT(*) INTO v_cnt
-        FROM public.notification_outbox
-        WHERE user_id = v_u2 AND event_type = 'RESTAURANT_OPENED';
+        FROM public.notification_event_outbox
+        WHERE (payload->>'recipient_user_id')::UUID = v_u2 AND event_type = 'RESTAURANT_OPENED';
         IF v_cnt <> 1 THEN
             RAISE EXCEPTION 'Expected 1 RESTAURANT_OPENED event, got %', v_cnt;
         END IF;

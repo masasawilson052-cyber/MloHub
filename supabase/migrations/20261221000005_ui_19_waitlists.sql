@@ -199,14 +199,15 @@ BEGIN
 
         v_channel := CASE WHEN v_has_push THEN 'PUSH' ELSE 'SMS' END;
 
-        INSERT INTO public.notification_outbox (
-            user_id, channel, event_type, dedupe_key, payload, status, created_at
+        INSERT INTO public.notification_event_outbox (
+            event_type, aggregate_type, aggregate_id, payload, idempotency_key
         ) VALUES (
-            v_req.user_id,
-            v_channel,
-            'ZONE_OPENED',
-            'zone_opened_' || NEW.id::TEXT || '_' || v_req.user_id::TEXT,
+            'ZONE_OPENED'::public.notification_event_type_enum,
+            'ZONE',
+            NEW.id::TEXT,
             jsonb_build_object(
+                'recipient_user_id', v_req.user_id,
+                'channel', v_channel,
                 'zone_id', NEW.id,
                 'area_name', NEW.zone_name,
                 'area_slug', v_slug,
@@ -218,10 +219,9 @@ BEGIN
                 'body_en', v_body_en,
                 'body_sw', v_body_sw
             ),
-            'PENDING',
-            v_now
+            'zone_opened:' || NEW.id::TEXT || ':' || v_req.user_id::TEXT
         )
-        ON CONFLICT (dedupe_key) DO NOTHING;
+        ON CONFLICT (idempotency_key) DO NOTHING;
 
         UPDATE public.zone_interest_requests
         SET notified_at = v_now,
@@ -406,14 +406,15 @@ BEGIN
         END IF;
 
         IF v_channel IS NOT NULL THEN
-            INSERT INTO public.notification_outbox (
-                user_id, channel, event_type, dedupe_key, payload, status, created_at
+            INSERT INTO public.notification_event_outbox (
+                event_type, aggregate_type, aggregate_id, payload, idempotency_key
             ) VALUES (
-                v_rec.customer_id,
-                v_channel,
-                'RESTAURANT_OPENED',
-                'rest_open_' || v_rec.id::TEXT,
+                'RESTAURANT_OPENED'::public.notification_event_type_enum,
+                'BRANCH',
+                v_rec.branch_id::TEXT,
                 jsonb_build_object(
+                    'recipient_user_id', v_rec.customer_id,
+                    'channel', v_channel,
                     'branch_id', v_rec.branch_id,
                     'restaurant_id', v_rec.restaurant_id,
                     'restaurant_name', v_rec.restaurant_name,
@@ -424,10 +425,9 @@ BEGIN
                     'body_en', 'Order before it gets busy.',
                     'body_sw', 'Agiza kabla haijajaa.'
                 ),
-                'PENDING',
-                v_now
+                'rest_open:' || v_rec.id::TEXT
             )
-            ON CONFLICT (dedupe_key) DO NOTHING;
+            ON CONFLICT (idempotency_key) DO NOTHING;
 
             v_sent := v_sent + 1;
         END IF;
