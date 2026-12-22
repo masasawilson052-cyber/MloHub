@@ -50,6 +50,7 @@ import { runDesignTokensTests } from './designTokens.test';
 import { runUi08DishSheetAndCartTests } from './ui08DishSheetAndCart.test';
 import { runUi09CheckoutTests } from './ui09Checkout.test';
 import { runUi10PaymentStatesTests } from './ui10PaymentStates.test';
+import { runUi11SignInTests } from './ui11SignIn.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1233,6 +1234,11 @@ async function runMasterTestSuite() {
   const ui10Res = await runUi10PaymentStatesTests();
   passed += ui10Res.passed;
   failed += ui10Res.failed;
+
+  // UI-11: Customer Phone Sign-In (/auth/phone, SignInSheet, Welcome, 6-box Code, WebOTP & Turnstile)
+  const ui11Res = await runUi11SignInTests();
+  passed += ui11Res.passed;
+  failed += ui11Res.failed;
 
   const demoPassed =
     demoInlinePassed +

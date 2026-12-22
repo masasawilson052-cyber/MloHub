@@ -69,9 +69,13 @@ export async function runP15PhoneAuthSuite(): Promise<{ passed: number; failed: 
 
   // 4. Structural guarantees
   const regSrc = fs.readFileSync(path.join(process.cwd(), 'app/auth/register-customer.tsx'), 'utf8');
+  const phoneRouteSrc = fs.readFileSync(path.join(process.cwd(), 'app/auth/phone.tsx'), 'utf8');
   assert(
-    regSrc.includes('PhoneAuthFlow') && !regSrc.includes('confirmPassword'),
-    'register-customer.tsx uses PhoneAuthFlow and removed confirmPassword default form'
+    (regSrc.includes('/auth/phone') || regSrc.includes('PhoneAuthFlow')) &&
+      phoneRouteSrc.includes('usePhoneSignIn') &&
+      !regSrc.includes('confirmPassword') &&
+      !phoneRouteSrc.includes('confirmPassword'),
+    'register-customer.tsx redirects to /auth/phone using usePhoneSignIn with no confirmPassword form'
   );
 
   const codeSrc = fs.readFileSync(path.join(process.cwd(), 'components/auth/PhoneStepCode.tsx'), 'utf8');
@@ -90,12 +94,16 @@ export async function runP15PhoneAuthSuite(): Promise<{ passed: number; failed: 
     path.join(process.cwd(), 'supabase/functions/send-sms-hook/index.ts'),
     'utf8'
   );
+  const smsTemplateSrc = fs.readFileSync(
+    path.join(process.cwd(), 'supabase/functions/send-sms-hook/smsTemplate.ts'),
+    'utf8'
+  );
   assert(
     hookSrc.includes('SEND_SMS_HOOK_SECRET') &&
       hookSrc.includes('webhook-signature') &&
       hookSrc.includes('maxHits: 5') &&
-      hookSrc.includes('Nambari yako ya kuthibitisha ni') &&
-      hookSrc.includes('Never share it.'),
+      smsTemplateSrc.includes('Nambari yako ya kuthibitisha ni') &&
+      smsTemplateSrc.includes('Never share it.'),
     'send-sms-hook verifies Standard Webhooks signature, limits 5/hour per phone, and sends EN/SW copy'
   );
 

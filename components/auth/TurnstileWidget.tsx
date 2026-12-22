@@ -3,9 +3,10 @@ import { Platform, View } from 'react-native';
 
 interface TurnstileWidgetProps {
   onToken: (_token: string) => void;
+  resetKey?: number;
 }
 
-export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onToken }) => {
+export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({ onToken, resetKey: _resetKey = 0 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const siteKey = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY || '';
 

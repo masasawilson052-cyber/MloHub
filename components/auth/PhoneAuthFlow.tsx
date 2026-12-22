@@ -80,7 +80,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
       const res =
         mode === 'link'
           ? await requestPhoneLinkOtp(phoneInput)
-          : await sendPhoneLoginOtp(phoneInput, lang);
+          : await sendPhoneLoginOtp(phoneInput, lang, _turnstileToken);
 
       if (res.conflictWithEmailAccount) {
         setEmailConflict(true);
