@@ -7,6 +7,7 @@ import { NOTIFICATIONS_UI14_EN } from './notificationsUi14.en';
 import { SEARCH_UI16_EN } from './searchUi16.en';
 import { PROFILE_UI17_EN } from './profileUi17.en';
 import { WAITLISTS_UI19_EN } from './waitlistsUi19.en';
+import { ERRORS_OFFLINE_UI20_EN } from './errorsOfflineUi20.en';
 
 export const BASE_CUSTOMER_EN: Record<string, string> = {
   ...DISCOVERY_EN,
@@ -18,6 +19,7 @@ export const BASE_CUSTOMER_EN: Record<string, string> = {
   ...SEARCH_UI16_EN,
   ...PROFILE_UI17_EN,
   ...WAITLISTS_UI19_EN,
+  ...ERRORS_OFFLINE_UI20_EN,
     // Tabs
     tabHome: 'Home',
     tabExplore: 'Explore',

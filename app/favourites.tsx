@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import { FavouriteRestaurantRow } from '../components/favourites/FavouriteRestau
 import { useFavouriteToggle } from '../components/favourites/useFavouriteToggle';
 import { Card } from '../components/ui/Card';
 import { Icon } from '../components/ui/Icon';
+import { Skeleton } from '../components/ui/Skeleton';
 import { DESKTOP_MIN_WIDTH } from '../constants/layout';
 import { useAuth } from '../context/AuthContext';
 import { useCustomerLocation } from '../context/CustomerLocationContext';
@@ -137,7 +137,10 @@ export default function FavouritesScreen() {
             </TouchableOpacity>
           </Card>
         ) : loading && data.dishes.length === 0 && data.restaurants.length === 0 ? (
-          <ActivityIndicator size="large" color={colors.primary} />
+          <View style={styles.section}>
+            <Skeleton height={160} borderRadius={12} />
+            <Skeleton height={160} borderRadius={12} />
+          </View>
         ) : isEmpty ? (
           <Card variant="outlined" padding="lg" style={styles.emptyCard}>
             <Icon name="heart" size={32} color={colors.primary} />

@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AddressCard } from '../../components/profile/AddressCard';
 import { AddressForm, AddressFormValues } from '../../components/profile/AddressForm';
 import { Icon } from '../../components/ui/Icon';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -146,7 +147,10 @@ export default function SavedAddressesScreen() {
             </TouchableOpacity>
 
             {loading ? (
-              <ActivityIndicator size="large" color={colors.primary} />
+              <View style={styles.list}>
+                <Skeleton height={96} borderRadius={12} />
+                <Skeleton height={96} borderRadius={12} />
+              </View>
             ) : (
               <View style={styles.list}>
                 {addresses.map((addr) => (

@@ -1,17 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Image as RNImage,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-  ImageSourcePropType,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Radii } from '../../theme/radius';
+import React, { useMemo, useState } from 'react';
+import { Image as ExpoImage } from 'expo-image';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
-import { useThemedStyles } from '../../hooks/useThemedStyles';
-import { ThemeColors } from '../../theme/palettes';
+import { useConnection } from '../../hooks/useConnection';
+import { Radii } from '../../theme/radius';
+import { Typography } from '../../theme/typography';
 import {
   AppImagePreset,
   IMAGE_PRESET_CONFIG,
@@ -21,15 +14,24 @@ import {
 export { AppImagePreset, IMAGE_PRESET_CONFIG, buildTransformedImageUri };
 
 export interface AppImageProps {
-  source?: ImageSourcePropType | string | null;
+  source?: string | null;
   preset?: AppImagePreset;
   aspectRatio?: number;
   transformWidthPx?: number;
   borderRadius?: number;
   style?: StyleProp<ViewStyle>;
-  fallbackIcon?: keyof typeof Ionicons.glyphMap;
+  fallbackName?: string;
   accessibilityLabel?: string;
-  resizeMode?: 'cover' | 'contain' | 'stretch' | 'center';
+  decorative?: boolean;
+  belowFold?: boolean;
+  recyclingKey?: string;
+  contentFit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+}
+
+export function getInitialLetter(name?: string | null): string {
+  const clean = String(name || '').trim();
+  if (!clean) return 'M';
+  return clean[0].toUpperCase();
 }
 
 export const AppImage: React.FC<AppImageProps> = ({
@@ -39,81 +41,95 @@ export const AppImage: React.FC<AppImageProps> = ({
   transformWidthPx,
   borderRadius = Radii.md,
   style,
-  fallbackIcon = 'restaurant-outline',
-  accessibilityLabel = 'Image',
-  resizeMode = 'cover',
+  fallbackName,
+  accessibilityLabel,
+  decorative = false,
+  belowFold = false,
+  recyclingKey,
+  contentFit = 'cover',
 }) => {
   const { colors } = useTheme();
-  const styles = useThemedStyles(createStyles);
+  const { isSlow } = useConnection();
   const [hasError, setHasError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   const presetCfg = IMAGE_PRESET_CONFIG[preset];
   const resolvedAspect = aspectRatio ?? presetCfg.aspectRatio;
-  const resolvedWidth = transformWidthPx ?? presetCfg.widthPx;
+  const resolvedWidth = Math.min(1080, transformWidthPx ?? presetCfg.widthPx);
+  const rawUri = typeof source === 'string' ? source.trim() : '';
 
-  const imageUri = useMemo(() => {
-    if (typeof source !== 'string' || source.trim().length === 0) return null;
-    return { uri: buildTransformedImageUri(source.trim(), resolvedWidth) };
-  }, [source, resolvedWidth]);
+  const { fullUri, tinyUri } = useMemo(() => {
+    if (!rawUri) return { fullUri: null, tinyUri: null };
+    return {
+      fullUri: buildTransformedImageUri(rawUri, resolvedWidth),
+      tinyUri: buildTransformedImageUri(rawUri, 24, 30),
+    };
+  }, [rawUri, resolvedWidth]);
 
-  if (!imageUri || hasError) {
+  const effectiveUri = isSlow && belowFold ? tinyUri : fullUri;
+  const letter = getInitialLetter(fallbackName || accessibilityLabel);
+
+  if (!effectiveUri || hasError) {
     return (
       <View
-        style={[styles.placeholder, { aspectRatio: resolvedAspect, borderRadius }, style]}
-        accessible={true}
-        accessibilityRole="image"
-        accessibilityLabel={`${accessibilityLabel} placeholder`}
+        style={[
+          styles.letterTile,
+          {
+            aspectRatio: resolvedAspect,
+            borderRadius,
+            backgroundColor: colors.primarySoft,
+          },
+          style,
+        ]}
+        accessibilityElementsHidden={decorative}
+        accessibilityLabel={decorative ? undefined : accessibilityLabel || fallbackName}
       >
-        <Ionicons name={fallbackIcon} size={28} color={colors.primary} />
+        <Text style={[styles.letterText, { color: colors.primary }]}>{letter}</Text>
       </View>
     );
   }
 
   return (
-    <View style={[styles.container, { aspectRatio: resolvedAspect, borderRadius }, style]}>
-      <RNImage
-        source={imageUri}
+    <View
+      style={[
+        styles.wrap,
+        {
+          aspectRatio: resolvedAspect,
+          borderRadius,
+          backgroundColor: colors.surfaceMuted,
+        },
+        style,
+      ]}
+    >
+      <ExpoImage
+        source={{ uri: effectiveUri }}
+        placeholder={tinyUri ? { uri: tinyUri } : undefined}
+        placeholderContentFit={contentFit}
+        blurRadius={isSlow && belowFold ? 8 : 0}
+        transition={200}
+        cachePolicy="memory-disk"
+        recyclingKey={recyclingKey || rawUri}
+        contentFit={contentFit}
+        onError={() => setHasError(true)}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
-        resizeMode={resizeMode}
-        onLoadStart={() => setIsLoading(true)}
-        onLoadEnd={() => setIsLoading(false)}
-        onError={() => {
-          setIsLoading(false);
-          setHasError(true);
-        }}
-        accessible={true}
-        accessibilityRole="image"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={decorative ? undefined : accessibilityLabel || fallbackName}
+        accessible={!decorative}
       />
-      {isLoading ? (
-        <View style={[styles.loadingOverlay, { borderRadius }]}>
-          <Ionicons name={fallbackIcon} size={22} color={colors.textMuted} />
-        </View>
-      ) : null}
     </View>
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    container: {
-      width: '100%',
-      backgroundColor: colors.surfaceInteractive,
-      overflow: 'hidden',
-      position: 'relative',
-    },
-    placeholder: {
-      width: '100%',
-      backgroundColor: colors.primarySoft,
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden',
-    },
-    loadingOverlay: {
-      ...StyleSheet.absoluteFill,
-      backgroundColor: colors.surfaceInteractive,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-  });
+const styles = StyleSheet.create({
+  wrap: {
+    overflow: 'hidden',
+    width: '100%',
+  },
+  letterTile: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  letterText: {
+    ...Typography.heading,
+  },
+});

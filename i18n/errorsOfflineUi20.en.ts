@@ -1,0 +1,17 @@
+export const ERRORS_OFFLINE_UI20_EN: Record<string, string> = {
+  offlineBrowsing: 'No internet right now. Showing what we saved at {{time}}. Your cart is safe.',
+  offlineOrders: 'No internet right now. Showing the last update at {{time}}.',
+  slowConnection: 'Slow connection. Prices and menu are here; photos are still coming.',
+  slowConnectionRetry: 'Retry',
+  updatingSaved: 'Updating · last saved {{time}}',
+  backOnline: 'Back online',
+  savedTimesUpdateWhenBack: "times update when you're back",
+  oopsTitle: "This page didn't load",
+  oopsBody: "It's our side, not your phone. Your cart and orders are safe. Please try again in a moment.",
+  oopsSupportCode: 'Need help? Tell support this code: {{code}}',
+  oopsRetry: 'Try again',
+  oopsGoHome: 'Go to Home',
+  rateLimitError: 'Too many tries. Wait a minute and try again.',
+  brandedLoaderArea: 'Finding food near {{area}}…',
+  brandedLoaderGeneric: 'Finding food near you…',
+};
