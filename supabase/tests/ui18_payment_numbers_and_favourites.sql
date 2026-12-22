@@ -165,6 +165,7 @@ BEGIN
             'M_PESA', 'M_PESA', 'ORDER', '0754999888', 'REF-UI18-2', 'MREF-UI18-2', 'PENDING'
         ) ON CONFLICT (id) DO NOTHING;
 
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         UPDATE public.payments SET status = 'SUCCESS' WHERE id = v_pay2;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust2::text, 'role', 'authenticated')::text, true);
         IF jsonb_array_length(public.get_my_payment_numbers()) <> 1 THEN
@@ -215,7 +216,9 @@ BEGIN
         END;
 
         -- Mark pay1 SUCCESS and create an open refund_request -> SCHEDULED
+        PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         UPDATE public.payments SET status = 'SUCCESS' WHERE id = v_pay1;
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust1::text, 'role', 'authenticated')::text, true);
         INSERT INTO public.refund_requests (id, payment_id, order_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, status, requested_by)
         VALUES (v_ref1, v_pay1, v_ord1, v_cust1, v_rest1, 14500, 'ORDER_CANCELLED', 'PROVIDER_PROCESSING', v_cust1);
 
