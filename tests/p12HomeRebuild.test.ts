@@ -47,12 +47,10 @@ export function runP12HomeRebuildTests(): { passed: number; failed: number } {
     'components/discovery/cuisineIcon.ts',
     'components/discovery/DiscoveryFeedCard.tsx',
     'components/discovery/PopularDishCard.tsx',
-    'components/discovery/PopularNearYouRow.tsx',
     'components/discovery/HomeSearchAndModeBar.tsx',
     'components/discovery/HomeStickyFilterBar.tsx',
     'components/discovery/HomeRestaurantFeedSection.tsx',
     'components/discovery/SlimCustomMealBanner.tsx',
-    'components/discovery/NewNearYouRow.tsx',
     'components/discovery/FeedCardSkeleton.tsx',
   ];
 

@@ -114,12 +114,12 @@ export async function runUi05HomeTests(): Promise<{ passed: number; failed: numb
     ['HomeTopBar', 'HomeModeAndFilters', 'OrderAgainRail', 'CravingRow', 'NearYouFeed'].every((sym) => homeSrc.includes(sym))
   );
   check(
-    'Home removes old rails while keeping components on disk',
+    'Home removes old rails and unused legacy components are deleted',
     !homeSrc.includes('HomeSmartRails') &&
       !homeSrc.includes('ValueMealsLane') &&
       !homeSrc.includes('PopularNearYouRow') &&
       !homeSrc.includes('NewNearYouRow') &&
-      fs.existsSync(path.join(root, 'components/discovery/HomeSmartRails.tsx'))
+      !fs.existsSync(path.join(root, 'components/discovery/HomeSmartRails.tsx'))
   );
 
   return { passed, failed };
