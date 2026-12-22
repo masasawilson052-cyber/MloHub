@@ -53,7 +53,7 @@ BEGIN
         INSERT INTO public.restaurant_branches (
             id, restaurant_id, name, address, is_active, operational_mode, kitchen_staff_can_accept
         ) VALUES (
-            v_branch1, v_rest1, 'Main', 'Sinza, Dar', TRUE, 'NORMAL', TRUE
+            v_branch1, v_rest1, 'Main', 'Sinza, Dar', TRUE, 'OPEN', TRUE
         ) ON CONFLICT (id) DO NOTHING;
 
         INSERT INTO public.orders (
