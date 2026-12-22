@@ -536,4 +536,16 @@ export interface Translations
   commonEmptyDefault: string;
   commonErrorDefault: string;
   commonPartnerBadge: string;
+  tabOrdersActiveA11y: string;
+  profileAppearanceLabel: string;
+  profileLanguageLabel: string;
+  profileLangEnglish: string;
+  profileLangSwahili: string;
+  profileThemeLight: string;
+  profileThemeDark: string;
+  profileThemeAuto: string;
+  profileCustomMeals: string;
+  profileCustomMealsSub: string;
+  ordersTableBookings: string;
+  ordersTableBookingsSub: string;
 }

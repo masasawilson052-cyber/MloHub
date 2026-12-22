@@ -124,6 +124,7 @@ import { runP97PilotAndMaestroTests } from './p97PilotAndMaestro.test';
 import { runP101VerifyProductionTests } from './p101VerifyProduction.test';
 import { runUi02CoreComponentsTests } from './ui02CoreComponents.test';
 import { runBrandConfigTests } from './brandConfig.test';
+import { runUi04NavigationTests } from './ui04Navigation.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1191,6 +1192,11 @@ async function runMasterTestSuite() {
   const ui03Res = await runBrandConfigTests();
   passed += ui03Res.passed;
   failed += ui03Res.failed;
+
+  // UI-04: Floating Tab Bar, Profile Preferences, Laptop Top Bar & Feature Entry Rows
+  const ui04Res = await runUi04NavigationTests();
+  passed += ui04Res.passed;
+  failed += ui04Res.failed;
 
   const demoPassed =
     demoInlinePassed +
