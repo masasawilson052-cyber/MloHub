@@ -69,9 +69,15 @@ export async function runCustomerCutoverTestSuite(): Promise<{ passed: number; f
     !sources.index.includes(': RESTAURANTS'),
     'Criterion A2: index.tsx does not fallback to RESTAURANTS constant'
   );
+  const nearYouFeedSrc = fs.readFileSync(
+    path.resolve(__dirname, '../components/home/NearYouFeed.tsx'),
+    'utf8'
+  );
   assert(
-    sources.index.includes('EmptyState') && sources.index.includes('useHomeFeed'),
-    'Criterion A3: index.tsx renders server-side homeFeed and honest EmptyState'
+    sources.index.includes('useHomeFeed') &&
+      sources.index.includes('NearYouFeed') &&
+      nearYouFeedSrc.includes('EmptyState'),
+    'Criterion A3: index.tsx renders server-side homeFeed and NearYouFeed honest EmptyState'
   );
 
   // ==========================================================================

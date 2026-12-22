@@ -71,11 +71,12 @@ export function runP12HomeRebuildTests(): { passed: number; failed: number } {
   assert(!homeSrc.includes('ReservationModal'), 'Home no longer renders ReservationModal from card buttons');
   assert(homeSrc.includes('stickyHeaderIndices={[1]}'), 'Home uses stickyHeaderIndices for sort/filter bar');
   assert(homeSrc.includes('DESKTOP_MAX_WIDTH = 1200'), 'Home sets desktop content max width to 1200');
-  assert(homeSrc.includes('DESKTOP_GRID_BREAKPOINT = 1024'), 'Home uses 1024px breakpoint for 2-col grid');
+  const nearYouSrc = fs.readFileSync(path.resolve(root, 'components/home/NearYouFeed.tsx'), 'utf8');
+  assert(nearYouSrc.includes('width >= 1024'), 'Home NearYouFeed uses 1024px breakpoint for 2-col grid');
 
   const headerSrc = fs.readFileSync(path.resolve(root, 'components/Header.tsx'), 'utf8');
   assert(!headerSrc.includes('🇬🇧') && !headerSrc.includes('🇹🇿'), 'Header has no emoji flags');
-  assert(headerSrc.includes('globe-outline'), 'Header uses Ionicons globe-outline for language toggle');
+  assert(!headerSrc.includes('toggleLanguage'), 'Header has no language toggle (moved to Profile)');
 
   const cardSrc = fs.readFileSync(path.resolve(root, 'components/discovery/DiscoveryFeedCard.tsx'), 'utf8');
   assert(!cardSrc.includes('onReserve'), 'DiscoveryFeedCard has no Reserve button prop');
