@@ -51,6 +51,7 @@ import { runUi08DishSheetAndCartTests } from './ui08DishSheetAndCart.test';
 import { runUi09CheckoutTests } from './ui09Checkout.test';
 import { runUi10PaymentStatesTests } from './ui10PaymentStates.test';
 import { runUi11SignInTests } from './ui11SignIn.test';
+import { runUi12OrderTrackingTests } from './ui12OrderTracking.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1239,6 +1240,11 @@ async function runMasterTestSuite() {
   const ui11Res = await runUi11SignInTests();
   passed += ui11Res.passed;
   failed += ui11Res.failed;
+
+  // UI-12: Order Tracking (/o/[number], StageHero, TimelineSheet, OnTheWayView, DeliveredView, CancelledView)
+  const ui12Res = await runUi12OrderTrackingTests();
+  passed += ui12Res.passed;
+  failed += ui12Res.failed;
 
   const demoPassed =
     demoInlinePassed +

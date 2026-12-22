@@ -74,7 +74,7 @@ export default function LoginScreen() {
     const pendingOrder = await authStorage.getItem('PENDING_ORDER_TRACKING');
     if (pendingOrder) {
       await authStorage.removeItem('PENDING_ORDER_TRACKING');
-      return `/(tabs)/orders?order=${pendingOrder}`;
+      return `/o/${encodeURIComponent(pendingOrder)}`;
     }
     return '/(tabs)';
   };

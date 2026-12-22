@@ -34,6 +34,7 @@ export interface OrderHelpModalProps {
     userId?: string;
   };
   userId: string;
+  initialIssueType?: OrderIssueType;
 }
 
 export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
@@ -41,6 +42,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   onClose,
   order,
   userId,
+  initialIssueType,
 }) => {
   const { colors } = useTheme();
   const { language } = useLanguage();
@@ -50,7 +52,7 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   const [existingIssue, setExistingIssue] = useState<OrderIssue | null>(null);
 
   // Form state
-  const [selectedType, setSelectedType] = useState<OrderIssueType | null>(null);
+  const [selectedType, setSelectedType] = useState<OrderIssueType | null>(initialIssueType ?? null);
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>({});
   const [photoPath, setPhotoPath] = useState<string | null>(null);
   const [description, setDescription] = useState('');
@@ -63,6 +65,9 @@ export const OrderHelpModal: React.FC<OrderHelpModalProps> = ({
   });
 
   useEffect(() => {
+    if (visible && initialIssueType) {
+      setSelectedType(initialIssueType);
+    }
     if (visible && order.id) {
       loadIssue();
     }

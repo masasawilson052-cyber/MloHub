@@ -14,7 +14,7 @@ export interface PaginatedOrdersResult {
 }
 
 const CUSTOMER_ORDER_SELECT =
-  '*, order_items(*), restaurants(name), restaurant_branches(contact_phone), payments(payment_method, method_code, merchant_reference, provider_reference, paid_at, status, created_at)';
+  '*, order_items(*), restaurants(name, short_name, logo_url, cuisine), restaurant_branches(contact_phone, phone, address, latitude, longitude, base_prep_minutes), payments(payment_method, method_code, merchant_reference, provider_reference, paid_at, status, created_at)';
 
 export class OrderRepository {
   private static extractPaymentSummary(row: any): {
@@ -54,7 +54,14 @@ export class OrderRepository {
       customerId: row.user_id,
       restaurantId: row.restaurant_id,
       restaurantName: row.restaurants?.name || row.restaurant_name || row.restaurantName || undefined,
+      restaurantShortName: row.restaurants?.short_name || undefined,
+      restaurantLogoUrl: row.restaurants?.logo_url || undefined,
+      restaurantCuisine: row.restaurants?.cuisine || undefined,
+      restaurantAddress: row.restaurant_branches?.address || undefined,
       branchId: row.branch_id,
+      branchLatitude: row.restaurant_branches?.latitude != null ? Number(row.restaurant_branches.latitude) : undefined,
+      branchLongitude: row.restaurant_branches?.longitude != null ? Number(row.restaurant_branches.longitude) : undefined,
+      branchBasePrepMinutes: row.restaurant_branches?.base_prep_minutes != null ? Number(row.restaurant_branches.base_prep_minutes) : undefined,
       status: row.status,
       paymentStatus: row.payment_status || 'PENDING',
       subtotalTzs: row.subtotal_tzs || 0,
@@ -80,6 +87,8 @@ export class OrderRepository {
       promisedAt: row.promised_at || undefined,
       delayedAt: row.delayed_at || undefined,
       delayMinutes: row.delay_minutes ?? undefined,
+      lateNotifiedCount: Number(row.late_notified_count || 0),
+      delayReason: row.delay_reason || undefined,
       preparingAt: row.preparing_at || undefined,
       acceptedAt: row.accepted_at,
       readyAt: row.ready_at,
@@ -94,7 +103,7 @@ export class OrderRepository {
       paymentMethod: paymentSummary.paymentMethod,
       paymentReference: paymentSummary.paymentReference,
       paidAt: paymentSummary.paidAt,
-      restaurantContactPhone: row.restaurant_branches?.contact_phone || undefined,
+      restaurantContactPhone: row.restaurant_branches?.contact_phone || row.restaurant_branches?.phone || undefined,
       customMealRequestId: row.custom_meal_request_id || undefined,
       customMealSnapshot: row.custom_meal_snapshot || undefined,
       items: items || (row.order_items || []).map(this.mapRowToOrderItem),
@@ -248,6 +257,23 @@ export class OrderRepository {
 
     if (error) {
       log.error(`OrderRepository.getOrderById(${id}) error:`, error.message);
+      throw new Error(`Failed to find order: ${error.message}`);
+    }
+
+    return data ? this.mapRowToOrder(data) : null;
+  }
+
+  public static async getOrderByNumber(orderNumber: string): Promise<Order | null> {
+    if (!isSupabaseConfigured() || !orderNumber) return null;
+
+    const { data, error } = await supabase
+      .from('orders')
+      .select(CUSTOMER_ORDER_SELECT)
+      .eq('order_number', orderNumber)
+      .maybeSingle();
+
+    if (error) {
+      log.error(`OrderRepository.getOrderByNumber(${orderNumber}) error:`, error.message);
       throw new Error(`Failed to find order: ${error.message}`);
     }
 

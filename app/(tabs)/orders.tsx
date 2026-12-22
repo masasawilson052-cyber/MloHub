@@ -14,11 +14,10 @@ import { OrderRepository } from '../../repositories/orders.repository';
 import { executeOrderAgain } from '../../services/cart/reorderOrder';
 import { markRatingOrderHandled } from '../../services/reviews/ratingTags';
 import { useActiveOrders } from '../../hooks/useActiveOrders';
-import { setActiveOrderNumber, subscribeActiveOrderRefresh } from '../../utils/activeOrderScreen';
+import { subscribeActiveOrderRefresh } from '../../utils/activeOrderScreen';
 
 import { OrderCard } from '../../components/orders/OrderCard';
 import { OrdersHubHeader } from '../../components/orders/OrdersHubHeader';
-import { OrderDetailSheet } from '../../components/orders/OrderDetailSheet';
 import { OrderRatingSheet } from '../../components/orders/OrderRatingSheet';
 import { PaymentRetryModal } from '../../components/checkout/PaymentRetryModal';
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
@@ -69,11 +68,6 @@ export default function OrdersScreen() {
   }, [isAuthenticated, pastOrders, activeOrders]);
 
   const [activeTab, setActiveTab] = useState<'active' | 'past'>('active');
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  useEffect(() => {
-    setActiveOrderNumber(selectedOrder?.orderNumber ?? null);
-    return () => setActiveOrderNumber(null);
-  }, [selectedOrder?.orderNumber]);
   useEffect(() => subscribeActiveOrderRefresh(() => { void refreshOrders(); }), [refreshOrders]);
   const [isActionLoading, setIsActionLoading] = useState(false);
 
@@ -89,29 +83,17 @@ export default function OrdersScreen() {
   useEffect(() => {
     if (params.orderId && allOrders.length > 0) {
       const match = allOrders.find((o) => o.id === params.orderId);
-      if (match) setSelectedOrder(match);
+      if (match) router.push(`/o/${encodeURIComponent(match.orderNumber)}` as any);
     }
-  }, [params.orderId, allOrders]);
-
-  useEffect(() => {
-    if (selectedOrder) {
-      const fresh = allOrders.find((o) => o.id === selectedOrder.id);
-      if (fresh) setSelectedOrder(fresh);
-    }
-  }, [allOrders]);
-
-  const handleCancelOrder = async (orderId: string) => {
-    setOrderToCancelId(orderId);
-  };
+  }, [params.orderId, allOrders, router]);
 
   const handleConfirmCancel = async () => {
     if (!orderToCancelId) return;
     setIsActionLoading(true);
     try {
-      const orderObj = allOrders.find((o) => o.id === orderToCancelId) || selectedOrder;
+      const orderObj = allOrders.find((o) => o.id === orderToCancelId);
       const res = await OrderRepository.cancelCustomerOrder(orderToCancelId, 'Cancelled by customer');
       setOrderToCancelId(null);
-      setSelectedOrder(null);
       await refreshOrders();
       if (res.refundRequestId || (orderObj && orderObj.paymentStatus === 'SUCCESS')) {
         const amount = orderObj?.totalTzs || 0;
@@ -300,7 +282,7 @@ export default function OrdersScreen() {
           renderItem={({ item }) => (
             <OrderCard
               order={item}
-              onPress={() => setSelectedOrder(item)}
+              onPress={() => router.push(`/o/${encodeURIComponent(item.orderNumber)}` as any)}
               onRate={item.status === 'COMPLETED' ? () => setReviewOrder(item) : undefined}
               onReorder={item.status === 'COMPLETED' ? () => handleReorder(item) : undefined}
               onPayNow={() => setRetryPaymentOrder(item)}
@@ -321,17 +303,6 @@ export default function OrdersScreen() {
           }
         />
       </ScreenState>
-
-      {/* Order Detail Sheet */}
-      <OrderDetailSheet
-        order={selectedOrder}
-        visible={Boolean(selectedOrder)}
-        onClose={() => setSelectedOrder(null)}
-        onCancelOrder={handleCancelOrder}
-        onOpenHelp={(ord) => setHelpOrder(ord)}
-        onRefresh={refreshOrders}
-        isRefreshing={isRefreshing}
-      />
 
       {/* Confirmation Sheet for Order Cancellation */}
       <ConfirmSheet
