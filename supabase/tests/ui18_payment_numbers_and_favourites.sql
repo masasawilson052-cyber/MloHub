@@ -219,8 +219,8 @@ BEGIN
         PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
         UPDATE public.payments SET status = 'SUCCESS' WHERE id = v_pay1;
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust1::text, 'role', 'authenticated')::text, true);
-        INSERT INTO public.refund_requests (id, payment_id, order_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, status, requested_by)
-        VALUES (v_ref1, v_pay1, v_ord1, v_cust1, v_rest1, 14500, 'ORDER_CANCELLED', 'PROVIDER_PROCESSING', v_cust1);
+        INSERT INTO public.refund_requests (id, payment_id, order_id, customer_user_id, restaurant_id, requested_amount_tzs, reason_code, status, requested_by, idempotency_key)
+        VALUES (v_ref1, v_pay1, v_ord1, v_cust1, v_rest1, 14500, 'ORDER_CANCELLED', 'PROVIDER_PROCESSING', v_cust1, 'idem-ui18-refund-1');
 
         INSERT INTO public.push_tokens (user_id, expo_token, platform, app_variant)
         VALUES (v_cust1, 'ExponentPushToken[ui18-test-1]', 'android', 'customer');
