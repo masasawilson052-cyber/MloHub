@@ -11,7 +11,6 @@ import { Spacing } from '../theme/spacing';
 import { Typography } from '../theme/typography';
 import { Icon } from '../components/ui';
 import { LinkPhoneModal } from '../components/auth/LinkPhoneModal';
-import { PaymentCheckoutModal } from '../components/PaymentCheckoutModal';
 import { ArrivalCard } from '../components/checkout/ArrivalCard';
 import { CheckoutErrorBanner } from '../components/checkout/CheckoutErrorBanner';
 import { CheckoutFooter } from '../components/checkout/CheckoutFooter';
@@ -52,6 +51,15 @@ export default function CheckoutScreen() {
   const onCashSuccess = (orderId: string) => {
     router.replace(`/(tabs)/orders?highlight=${encodeURIComponent(orderId)}` as any);
   };
+
+  useEffect(() => {
+    if (s.showPaymentModal && s.createdOrder) {
+      s.setShowPaymentModal(false);
+      router.push(
+        `/pay/${encodeURIComponent(s.createdOrder.id)}?method=${encodeURIComponent(s.selectedMethod)}&phone=${encodeURIComponent(s.payerPhone)}` as any
+      );
+    }
+  }, [s.showPaymentModal, s.createdOrder, s.selectedMethod, s.payerPhone, s.setShowPaymentModal, router]);
 
   const whereNode = (
     <WhereSection
@@ -184,24 +192,6 @@ export default function CheckoutScreen() {
           {!isDesktop ? <CheckoutFooter {...footerProps} bottomInset={insets.bottom} /> : null}
         </>
       )}
-
-      {s.showPaymentModal && s.createdOrder ? (
-        <PaymentCheckoutModal
-          visible={s.showPaymentModal}
-          onClose={() => s.setShowPaymentModal(false)}
-          restaurantName={s.restaurantName || ''}
-          restaurantId={s.restaurantId || ''}
-          orderId={s.createdOrder.id}
-          amountTzs={s.createdOrder.totalTzs || totalTzs}
-          initialMethodCode={s.selectedMethod}
-          initialPhone={s.payerPhone}
-          onPaymentSuccess={() => {
-            s.clearCart();
-            s.setShowPaymentModal(false);
-            router.replace(`/(tabs)/orders?highlight=${encodeURIComponent(s.createdOrder!.id)}` as any);
-          }}
-        />
-      ) : null}
 
       <LinkPhoneModal visible={s.showLinkPhoneModal} onSuccess={() => s.setShowLinkPhoneModal(false)} onDismiss={() => s.setShowLinkPhoneModal(false)} />
     </SafeAreaView>

@@ -1,5 +1,20 @@
 {
   "version": "5",
+  "specifiers": {
+    "jsr:@std/assert@*": "1.0.19",
+    "jsr:@std/internal@^1.0.12": "1.0.14"
+  },
+  "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
+  },
   "remote": {
     "https://deno.land/std@0.224.0/assert/_constants.ts": "a271e8ef5a573f1df8e822a6eb9d09df064ad66a4390f21b3e31f820a38e0975",
     "https://deno.land/std@0.224.0/assert/assert.ts": "09d30564c09de846855b7b071e62b5974b001bb72a4b797958fe0660e7849834",
@@ -40,9 +55,13 @@
       "dependencies": [
         "npm:@babel/core@^7.25.2",
         "npm:@expo-google-fonts/plus-jakarta-sans@~0.4.2",
+        "npm:@expo/fingerprint@~0.20.17",
         "npm:@expo/vector-icons@^15.0.2",
+        "npm:@lhci/cli@0.18",
         "npm:@react-native-async-storage/async-storage@2.2.0",
+        "npm:@react-native-community/netinfo@12.0.1",
         "npm:@sentry/react-native@7.11",
+        "npm:@shopify/flash-list@2.0.2",
         "npm:@supabase/supabase-js@^2.49.1",
         "npm:@types/node@^26.6.2",
         "npm:@types/react@~19.2.10",
@@ -50,6 +69,7 @@
         "npm:babel-preset-expo@~57.0.12",
         "npm:eslint@^10.16.0",
         "npm:expo-audio@~57.0.5",
+        "npm:expo-build-properties@~57.0.24",
         "npm:expo-constants@~57.0.19",
         "npm:expo-crypto@~57.0.3",
         "npm:expo-device@~57.0.2",
@@ -59,7 +79,9 @@
         "npm:expo-image-picker@~57.0.20",
         "npm:expo-image@~57.0.5",
         "npm:expo-keep-awake@~57.0.2",
+        "npm:expo-linear-gradient@~57.0.2",
         "npm:expo-linking@~57.0.11",
+        "npm:expo-localization@~57.0.2",
         "npm:expo-location@~57.0.20",
         "npm:expo-notifications@~57.0.26",
         "npm:expo-print@~57.0.2",
@@ -68,19 +90,27 @@
         "npm:expo-speech@~57.0.3",
         "npm:expo-splash-screen@~57.0.9",
         "npm:expo-status-bar@~57.0.1",
+        "npm:expo-store-review@~57.0.3",
         "npm:expo-system-ui@~57.0.4",
+        "npm:expo-updates@~57.0.29",
+        "npm:expo-web-browser@~57.0.3",
         "npm:expo@~57.0.26",
+        "npm:lucide-react-native@^1.94.0",
         "npm:playwright@^1.66.0",
         "npm:react-dom@19.2.3",
+        "npm:react-native-gesture-handler@2.32",
+        "npm:react-native-maps@1.27.2",
         "npm:react-native-reanimated@4.5.1",
         "npm:react-native-safe-area-context@5.7",
         "npm:react-native-screens@4.26",
+        "npm:react-native-svg@15.15.4",
         "npm:react-native-web@0.21",
         "npm:react-native-worklets@0.10.1",
         "npm:react-native@0.86.3",
         "npm:react@19.2.3",
         "npm:tsx@^4.19.3",
-        "npm:typescript@~6.0.3"
+        "npm:typescript@~6.0.3",
+        "npm:web-vitals@^6.2.3"
       ]
     }
   }

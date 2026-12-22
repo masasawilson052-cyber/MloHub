@@ -49,6 +49,7 @@ import { runP108LaunchOpsTests } from './p108LaunchOps.test';
 import { runDesignTokensTests } from './designTokens.test';
 import { runUi08DishSheetAndCartTests } from './ui08DishSheetAndCart.test';
 import { runUi09CheckoutTests } from './ui09Checkout.test';
+import { runUi10PaymentStatesTests } from './ui10PaymentStates.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1227,6 +1228,11 @@ async function runMasterTestSuite() {
   const ui09Res = await runUi09CheckoutTests();
   passed += ui09Res.passed;
   failed += ui09Res.failed;
+
+  // UI-10: Payment States (/pay/[orderId], supersede_pending, countdown, provider down & offline)
+  const ui10Res = await runUi10PaymentStatesTests();
+  passed += ui10Res.passed;
+  failed += ui10Res.failed;
 
   const demoPassed =
     demoInlinePassed +

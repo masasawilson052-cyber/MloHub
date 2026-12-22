@@ -10,6 +10,7 @@ export interface CreatePaymentRequest {
   paymentType: PaymentType;
   payerPhone: string;
   idempotencyKey?: string;
+  supersedePending?: boolean;
 }
 
 export interface PaymentInitiationResult {
@@ -30,6 +31,9 @@ export interface PaymentInitiationResult {
   ussdCode: string;
   carrierPromptText: string;
   expiresAt: string;
+  createdAt?: string;
+  retryAfterSeconds?: number;
+  errorCode?: string;
   error?: string;
 }
 
@@ -70,7 +74,10 @@ export class PaymentApi {
     const { data, error } = await supabase.functions.invoke(
       'create-payment',
       {
-        body: request,
+        body: {
+          ...request,
+          supersede_pending: Boolean(request.supersedePending),
+        },
       }
     );
 
@@ -91,6 +98,8 @@ export class PaymentApi {
         ussdCode: '',
         carrierPromptText: '',
         expiresAt: '',
+        retryAfterSeconds: typeof data?.retryAfterSeconds === 'number' ? data.retryAfterSeconds : undefined,
+        errorCode: typeof data?.error === 'string' ? data.error : undefined,
         error:
           data?.message ||
           data?.error ||
@@ -111,6 +120,7 @@ export class PaymentApi {
       ussdCode: data.ussdCode || '',
       carrierPromptText: data.carrierPromptText || '',
       expiresAt: data.expiresAt || '',
+      createdAt: data.createdAt || new Date().toISOString(),
     };
   }
 
