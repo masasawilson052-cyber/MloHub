@@ -52,6 +52,7 @@ import { runUi09CheckoutTests } from './ui09Checkout.test';
 import { runUi10PaymentStatesTests } from './ui10PaymentStates.test';
 import { runUi11SignInTests } from './ui11SignIn.test';
 import { runUi12OrderTrackingTests } from './ui12OrderTracking.test';
+import { runUi13OrdersTabTests } from './ui13OrdersTab.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1245,6 +1246,11 @@ async function runMasterTestSuite() {
   const ui12Res = await runUi12OrderTrackingTests();
   passed += ui12Res.passed;
   failed += ui12Res.failed;
+
+  // UI-13: Orders Tab & Receipts (One list, Your usual, ReorderSheet, OrderDetailsView, Bookings)
+  const ui13Res = await runUi13OrdersTabTests();
+  passed += ui13Res.passed;
+  failed += ui13Res.failed;
 
   const demoPassed =
     demoInlinePassed +

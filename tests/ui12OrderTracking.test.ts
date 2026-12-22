@@ -179,7 +179,8 @@ export async function runUi12OrderTrackingTests(): Promise<{ passed: number; fai
     assert.equal(oRoute.includes('/auth/phone'), true);
 
     const ordersTab = fs.readFileSync(path.join(root, 'app/(tabs)/orders.tsx'), 'utf8');
-    assert.equal(ordersTab.includes('/o/'), true);
+    const ordersListHook = fs.readFileSync(path.join(root, 'components/orders/list/useOrdersList.ts'), 'utf8');
+    assert.equal(ordersTab.includes('/o/') || ordersListHook.includes('/o/'), true);
     assert.equal(ordersTab.includes('OrderDetailSheet'), false);
 
     const banner = fs.readFileSync(path.join(root, 'components/orders/ActiveOrderBanner.tsx'), 'utf8');

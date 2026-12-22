@@ -530,7 +530,7 @@ export async function runCartInteractionTestSuite(): Promise<{
     '../components/discovery/DishDetailModal.tsx',
     '../app/restaurant/[id].tsx',
     '../app/compare.tsx',
-    '../app/(tabs)/orders.tsx',
+    '../components/orders/list/ReorderSheet.tsx',
   ];
   const allEntryPointsUseCoordinator = entryPointFiles.every((relPath) => {
     const content = fs.readFileSync(path.resolve(__dirname, relPath), 'utf8');
@@ -807,7 +807,7 @@ export async function runCartInteractionTestSuite(): Promise<{
         )
       ) === false &&
       !ordersScreenSource.includes('skipModifierLookup') &&
-      (ordersScreenSource.includes('executeOrderAgain') || ordersScreenSource.includes('prepareReorderItemWithCurrentMenu')),
+      (ordersScreenSource.includes('ReorderSheet') || ordersScreenSource.includes('executeOrderAgain') || ordersScreenSource.includes('prepareReorderItemWithCurrentMenu')),
     'AB3: Reordering a dish with modifiers routes through customization with reconciled historical options, blocks removed required choices until re-selected, and never uses skipModifierLookup'
   );
 
