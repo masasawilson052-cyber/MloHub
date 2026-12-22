@@ -806,19 +806,14 @@ $$;
 REVOKE ALL ON FUNCTION public.search_food_discovery(
     TEXT, NUMERIC, NUMERIC, TEXT, NUMERIC, INTEGER, INTEGER, NUMERIC,
     BOOLEAN, BOOLEAN, TEXT[], TEXT[], TEXT, INTEGER, INTEGER, BOOLEAN,
-    TEXT, BOOLEAN, TEXT, TEXT[]
+    TEXT, BOOLEAN, TEXT, TEXT[], INTEGER
 ) FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION public.search_food_discovery(
     TEXT, NUMERIC, NUMERIC, TEXT, NUMERIC, INTEGER, INTEGER, NUMERIC,
     BOOLEAN, BOOLEAN, TEXT[], TEXT[], TEXT, INTEGER, INTEGER, BOOLEAN,
-    TEXT, BOOLEAN, TEXT, TEXT[]
+    TEXT, BOOLEAN, TEXT, TEXT[], INTEGER
 ) TO anon, authenticated, service_role;
-
-CREATE OR REPLACE FUNCTION public._price_order_internal(
-    p_user_id           UUID,
-    p_branch_id         UUID,
-    p_items             JSONB,
 
 CREATE OR REPLACE FUNCTION public.search_suggest(
     p_query TEXT,
