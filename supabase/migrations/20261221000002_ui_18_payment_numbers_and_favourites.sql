@@ -507,10 +507,10 @@ BEGIN
                 'id', mi.id,
                 'name_en', mi.name_en,
                 'name_sw', mi.name_sw,
-                'price_tzs', mi.price_tzs,
+                'price_tzs', COALESCE(bmi.price_tzs, mi.price_tzs),
                 'image_url', COALESCE(mi.photo_card_url, mi.photo_url),
-                'is_available', mi.is_available,
-                'is_sold_out_today', (mi.sold_out_until IS NOT NULL AND mi.sold_out_until > v_now),
+                'is_available', (COALESCE(mi.is_available, TRUE) AND COALESCE(bmi.operational_status::TEXT, 'IN_STOCK') = 'IN_STOCK'),
+                'is_sold_out_today', (COALESCE(bmi.operational_status::TEXT, 'IN_STOCK') = 'SOLD_OUT_TODAY'),
                 'has_modifiers', EXISTS (
                     SELECT 1 FROM public.menu_item_modifier_groups mg WHERE mg.menu_item_id = mi.id
                 ),
@@ -566,6 +566,7 @@ BEGIN
         ORDER BY b.created_at ASC
         LIMIT 1
     ) rb ON TRUE
+    LEFT JOIN public.branch_menu_items bmi ON bmi.branch_id = rb.id AND bmi.menu_item_id = mi.id
     WHERE fd.customer_id = v_uid
       AND COALESCE(mi.is_archived, FALSE) = FALSE
       AND r.is_active = TRUE
@@ -627,6 +628,7 @@ BEGIN
         ORDER BY b.created_at ASC
         LIMIT 1
     ) rb ON TRUE
+    LEFT JOIN public.branch_menu_items bmi ON bmi.branch_id = rb.id AND bmi.menu_item_id = mi.id
     WHERE fr.customer_id = v_uid
       AND r.is_active = TRUE
       AND r.is_published = TRUE;
