@@ -47,6 +47,7 @@ import { runP106ValueOfficeTests } from './p106ValueOffice.test';
 import { runP107MerchantGrowthTests } from './p107MerchantGrowth.test';
 import { runP108LaunchOpsTests } from './p108LaunchOps.test';
 import { runDesignTokensTests } from './designTokens.test';
+import { runUi08DishSheetAndCartTests } from './ui08DishSheetAndCart.test';
 import { runRestaurantPortalCutoverTests } from './restaurantPortalCutover.test';
 import { runAdminPortalCutoverTestSuite } from './adminPortalCutover.test';
 import { runMediaCutoverTestSuite } from './mediaCutover.test';
@@ -1215,6 +1216,11 @@ async function runMasterTestSuite() {
   const ui07Res = await runUi07RestaurantPageTests();
   passed += ui07Res.passed;
   failed += ui07Res.failed;
+
+  // UI-08: Dish Sheet, Cart Peek Sheet, /cart, Utensils, Undo & No Alert.alert
+  const ui08Res = await runUi08DishSheetAndCartTests();
+  passed += ui08Res.passed;
+  failed += ui08Res.failed;
 
   const demoPassed =
     demoInlinePassed +

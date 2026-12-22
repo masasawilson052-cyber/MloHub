@@ -15,6 +15,7 @@ export interface UseCartHydrationProps {
     restaurantName: string;
     branchId: string | null;
     branchName: string | null;
+    wantsUtensils?: boolean;
   }) => void;
   onNotice: (notice: string) => void;
 }
@@ -82,11 +83,12 @@ export function useCartHydration({ onHydrated, onNotice }: UseCartHydrationProps
             restaurantName: stored.restaurantName,
             branchId: stored.branchId || null,
             branchName: stored.branchName || null,
+            wantsUtensils: Boolean(stored.wantsUtensils),
           });
 
           if (hasUpdates) {
             onNoticeRef.current('Some items in your cart were updated to match current menu availability and prices.');
-            saveCartToStorage(stored.restaurantId, stored.restaurantName, stored.branchId, stored.branchName, validItems);
+            saveCartToStorage(stored.restaurantId, stored.restaurantName, stored.branchId, stored.branchName, validItems, Boolean(stored.wantsUtensils));
           }
         } else if (hasUpdates) {
           await clearCartStorage();

@@ -22,6 +22,7 @@ export const ICON_MAP = {
   error: 'AlertCircle',
   info: 'Info',
   close: 'X',
+  trash: 'Trash2',
   back: 'ArrowLeft',
   chevronRight: 'ChevronRight',
   chevronDown: 'ChevronDown',

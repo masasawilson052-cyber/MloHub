@@ -24,6 +24,7 @@ export interface PersistedCartPayload {
   restaurantName: string;
   branchId?: string | null;
   branchName?: string | null;
+  wantsUtensils?: boolean;
   items: PersistedCartLineItem[];
 }
 
@@ -39,6 +40,17 @@ function getStorage(): {
       getItem: async (key: string) => window.localStorage.getItem(key),
       setItem: async (key: string, val: string) => window.localStorage.setItem(key, val),
       removeItem: async (key: string) => window.localStorage.removeItem(key),
+    };
+  }
+  if (typeof window === 'undefined' && typeof process !== 'undefined' && Boolean(process.versions?.node)) {
+    return {
+      getItem: async (key: string) => memoryStore.get(key) || null,
+      setItem: async (key: string, val: string) => {
+        memoryStore.set(key, val);
+      },
+      removeItem: async (key: string) => {
+        memoryStore.delete(key);
+      },
     };
   }
   try {
@@ -83,7 +95,8 @@ export async function saveCartToStorage(
   restaurantName: string,
   branchId: string | null | undefined,
   branchName: string | null | undefined,
-  items: CartItem[]
+  items: CartItem[],
+  wantsUtensils = false
 ): Promise<void> {
   if (!restaurantId || items.length === 0) {
     await clearCartStorage();
@@ -97,6 +110,7 @@ export async function saveCartToStorage(
     restaurantName,
     branchId: branchId || null,
     branchName: branchName || null,
+    wantsUtensils: Boolean(wantsUtensils),
     items: sanitizeItemsForStorage(items),
   };
 
@@ -129,7 +143,10 @@ export async function loadCartFromStorage(): Promise<PersistedCartPayload | null
       return null;
     }
 
-    return parsed;
+    return {
+      ...parsed,
+      wantsUtensils: Boolean(parsed.wantsUtensils),
+    };
   } catch (err) {
     console.warn('[cartStorage] Failed to load cart from storage:', err);
     await clearCartStorage();

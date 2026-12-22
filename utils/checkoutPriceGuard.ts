@@ -65,6 +65,38 @@ export function buildPreviewOrderPricingParams(args: {
   };
 }
 
+export type CheckoutBlockCode =
+  | 'EMPTY'
+  | 'OFFLINE'
+  | 'SUBMITTING'
+  | 'BELOW_MINIMUM'
+  | 'CLOSED'
+  | 'ITEM_UNAVAILABLE'
+  | 'PREVIEW_LOADING'
+  | 'PREVIEW_ERROR';
+
+export function checkoutBlockReason(args: {
+  isEmpty?: boolean;
+  isOnline?: boolean;
+  isSubmitting?: boolean;
+  isClosed?: boolean;
+  hasUnavailableItems?: boolean;
+  isDeliveryUnderMinimum: boolean;
+  isPreviewLoading: boolean;
+  previewError: string | null;
+  serverPreview: ServerOrderPricingPreview | null;
+}): CheckoutBlockCode | null {
+  if (args.isEmpty) return 'EMPTY';
+  if (args.isOnline === false) return 'OFFLINE';
+  if (args.isSubmitting) return 'SUBMITTING';
+  if (args.isClosed) return 'CLOSED';
+  if (args.hasUnavailableItems) return 'ITEM_UNAVAILABLE';
+  if (args.isDeliveryUnderMinimum) return 'BELOW_MINIMUM';
+  if (args.isPreviewLoading) return 'PREVIEW_LOADING';
+  if (args.previewError || !args.serverPreview) return 'PREVIEW_ERROR';
+  return null;
+}
+
 export function canPlaceCheckoutOrder(args: {
   isOnline: boolean;
   isSubmitting: boolean;
@@ -73,14 +105,7 @@ export function canPlaceCheckoutOrder(args: {
   previewError: string | null;
   serverPreview: ServerOrderPricingPreview | null;
 }): boolean {
-  return (
-    args.isOnline &&
-    !args.isSubmitting &&
-    !args.isDeliveryUnderMinimum &&
-    !args.isPreviewLoading &&
-    !args.previewError &&
-    Boolean(args.serverPreview)
-  );
+  return checkoutBlockReason(args) === null;
 }
 
 export interface CheckoutGuardResult<TOrder> {

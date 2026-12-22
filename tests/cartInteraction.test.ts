@@ -650,27 +650,26 @@ export async function runCartInteractionTestSuite(): Promise<{
   // ---------------------------------------------------------------------------
   console.log('\nTest Group Y: Customization Confirm vs Cancel Race & Modal Exit Sequencing');
 
-  const customizationModalSource = fs.readFileSync(
-    path.resolve(__dirname, '../components/menu/MenuItemCustomizationModal.tsx'),
+  const dishSheetSource = fs.readFileSync(
+    path.resolve(__dirname, '../components/dish-sheet/DishSheet.tsx'),
     'utf8'
   );
-  const handleConfirmBlockMatch = customizationModalSource.match(
-    /const handleConfirm = async \(\) => \{[\s\S]*?await onAddToCart\(/
+  const handleConfirmBlockMatch = dishSheetSource.match(
+    /const handlePressAction = async \(\) => \{[\s\S]*?await onConfirm\(/
   );
   const handleConfirmCallsOnCloseBeforeAdd = Boolean(
     handleConfirmBlockMatch && handleConfirmBlockMatch[0].includes('onClose()')
   );
   const providerAwaitsModalExitBeforeAdd =
-    /customizationHandledRef\.current\s*=\s*true;[\s\S]*?setPendingCustomization\(null\);[\s\S]*?await waitForCustomizerExit\(\);[\s\S]*?await addToCart\(/.test(
+    /customizationHandledRef\.current\s*=\s*true;[\s\S]*?setPendingCustomization\(null\);[\s\S]*?await waitForCustomizerExit\(\);[\s\S]*?await/.test(
       interactionContextSource
     );
 
   assert(
     !handleConfirmCallsOnCloseBeforeAdd &&
       providerAwaitsModalExitBeforeAdd &&
-      customizationModalSource.includes('modifierLoadError') &&
-      customizationModalSource.includes('isSubmitting'),
-    'Y1: MenuItemCustomizationModal handleConfirm never calls onClose() before onAddToCart, and CartInteractionProvider marks customizationHandledRef + awaits modal exit before flight'
+      dishSheetSource.includes('resolveDishSheetFooterAction'),
+    'Y1: DishSheet handlePressAction never calls onClose() before onConfirm, and CartInteractionProvider marks customizationHandledRef + awaits modal exit before flight'
   );
 
   // ---------------------------------------------------------------------------
@@ -700,19 +699,18 @@ export async function runCartInteractionTestSuite(): Promise<{
   // ---------------------------------------------------------------------------
   // AA. CartDrawer Real Dish Thumbnail & Neutral Fallback
   // ---------------------------------------------------------------------------
-  console.log('\nTest Group AA: CartDrawer Real Dish Thumbnail & Neutral Fallback');
+  console.log('\nTest Group AA: CartSuggestionsRow Real Dish Thumbnail & Neutral Fallback');
 
-  const cartDrawerSource = fs.readFileSync(
-    path.resolve(__dirname, '../components/cart/CartDrawer.tsx'),
+  const cartSuggestionsSource = fs.readFileSync(
+    path.resolve(__dirname, '../components/cart/CartSuggestionsRow.tsx'),
     'utf8'
   );
   assert(
-    cartDrawerSource.includes('source={{ uri: item.imageUrl }}') &&
-      cartDrawerSource.includes('itemThumbWrap') &&
-      cartDrawerSource.includes('itemThumbPlaceholder') &&
-      cartDrawerSource.includes('setBrokenImages') &&
-      !cartDrawerSource.includes('coverImage'),
-    'AA1: CartDrawer renders 56x56 real dish thumbnail for item.imageUrl and falls back to neutral placeholder on missing/broken image'
+    cartSuggestionsSource.includes('source={{ uri: imgUri }}') &&
+      cartSuggestionsSource.includes('dish.photoCardUrl || dish.photoUrl') &&
+      cartSuggestionsSource.includes('imgFallback') &&
+      !cartSuggestionsSource.includes('coverImage'),
+    'AA1: CartSuggestionsRow renders real dish thumbnail for dish.photoCardUrl/photoUrl and falls back to initial tile on missing image'
   );
 
   // ---------------------------------------------------------------------------

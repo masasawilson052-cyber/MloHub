@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii, Spacing, Shadows } from '../../constants/theme';
 import { formatTzs } from '../../utils/formatters';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
-import { measureViewRect } from '../menu/MenuItemCustomizationModal';
+import { measureViewRect } from '../../utils/dishMeasure';
 import { useLanguage } from '../../context/LanguageContext';
 import { FoodImage } from '../ui/FoodImage';
 
