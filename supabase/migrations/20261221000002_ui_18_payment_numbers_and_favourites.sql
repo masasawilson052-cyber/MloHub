@@ -242,7 +242,7 @@ BEGIN
         SELECT 1
         FROM public.payments p
         WHERE p.user_id = v_uid
-          AND p.status IN ('PENDING', 'PROCESSING')
+          AND p.status::TEXT IN ('PENDING', 'PROCESSING')
           AND public.normalize_tz_msisdn(p.phone_number) = v_row.msisdn
     ) THEN
         RAISE EXCEPTION '409 Conflict: PAYMENT_PENDING_ON_NUMBER';
@@ -757,12 +757,12 @@ BEGIN
     SELECT COUNT(*)::INTEGER INTO v_active_orders
     FROM public.orders
     WHERE user_id = v_uid
-      AND status NOT IN ('COMPLETED', 'CANCELLED', 'REJECTED');
+      AND status NOT IN ('COMPLETED', 'CANCELLED');
 
     SELECT COUNT(*)::INTEGER INTO v_pending_payments
     FROM public.payments
     WHERE user_id = v_uid
-      AND status IN ('PENDING', 'PROCESSING');
+      AND status::TEXT IN ('PENDING', 'PROCESSING');
 
     SELECT COALESCE(
         jsonb_agg(
@@ -831,7 +831,7 @@ BEGIN
     SELECT COUNT(*)::INTEGER INTO v_active_orders
     FROM public.orders
     WHERE user_id = v_uid
-      AND status NOT IN ('COMPLETED', 'CANCELLED', 'REJECTED');
+      AND status NOT IN ('COMPLETED', 'CANCELLED');
 
     IF v_active_orders > 0 THEN
         RAISE EXCEPTION '409 Conflict: ACCOUNT_HAS_ACTIVE_ORDER';
@@ -840,7 +840,7 @@ BEGIN
     SELECT COUNT(*)::INTEGER INTO v_pending_payments
     FROM public.payments
     WHERE user_id = v_uid
-      AND status IN ('PENDING', 'PROCESSING');
+      AND status::TEXT IN ('PENDING', 'PROCESSING');
 
     IF v_pending_payments > 0 THEN
         RAISE EXCEPTION '409 Conflict: ACCOUNT_HAS_PENDING_PAYMENT';
