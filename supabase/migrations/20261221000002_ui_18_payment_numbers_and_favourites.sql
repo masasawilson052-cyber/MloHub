@@ -628,7 +628,6 @@ BEGIN
         ORDER BY b.created_at ASC
         LIMIT 1
     ) rb ON TRUE
-    LEFT JOIN public.branch_menu_items bmi ON bmi.branch_id = rb.id AND bmi.menu_item_id = mi.id
     WHERE fr.customer_id = v_uid
       AND r.is_active = TRUE
       AND r.is_published = TRUE;
