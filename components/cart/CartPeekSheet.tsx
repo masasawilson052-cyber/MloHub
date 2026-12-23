@@ -91,9 +91,7 @@ export const CartPeekSheet: React.FC<CartPeekSheetProps> = ({
     return target > 0 ? Math.min(1, Math.max(0.08, subtotalTzs / target)) : 0;
   }, [offerBanner, preview?.promotionWarning?.amountMissingTzs, subtotalTzs]);
 
-  const titleStr = t('cartPeekTitle')
-    .replace('{count}', formatItemCount(totalItems, language))
-    .replace('{total}', formatMoney(subtotalTzs));
+  const titleStr = t('cartPeekTitle', { count: formatItemCount(totalItems, language), total: formatMoney(subtotalTzs) });
 
   return (
     <BottomSheet
@@ -135,7 +133,7 @@ export const CartPeekSheet: React.FC<CartPeekSheetProps> = ({
           </View>
           <View style={styles.btnHalf}>
             <Button
-              title={t('cartPeekCheckout').replace('{total}', formatMoney(displayTotal))}
+              title={t('cartPeekCheckout', { total: formatMoney(displayTotal) })}
               onPress={onProceedToCheckout}
               variant="primary"
               disabled={items.length === 0}

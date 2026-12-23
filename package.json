@@ -52,7 +52,9 @@
     "test:p0-1:sql": "node scripts/run-local-sql-test.cjs supabase/tests/p0_1_safety.sql",
     "test:p0-2:sql": "node scripts/run-local-sql-test.cjs supabase/tests/p0_2_cron.sql",
     "visual:update": "node scripts/visual-regression.mjs --update",
-    "visual:check": "node scripts/visual-regression.mjs --compare"
+    "visual:check": "node scripts/visual-regression.mjs --compare",
+    "smoke:local": "node scripts/smoke-routes.mjs --serve dist-staging --base-url http://127.0.0.1:4173",
+    "smoke:staging": "node scripts/smoke-routes.mjs --base-url https://mlohub--staging.expo.app"
   },
   "dependencies": {
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",

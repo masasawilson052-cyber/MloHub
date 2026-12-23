@@ -18,7 +18,6 @@ import { formatTzs, formatDistance, formatFreshnessBadge } from '../utils/format
 import { useCart } from '../context/CartContext';
 import { useCartInteraction } from '../hooks/useCartInteraction';
 import { CustomerCartHost } from '../components/cart/CustomerCartHost';
-import { CustomerProviders } from '../components/providers/CustomerProviders';
 import { FreshnessBadge } from '../components/ui/FreshnessBadge';
 import { Badge } from '../components/ui/Badge';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -281,11 +280,7 @@ function CompareScreenInner() {
 }
 
 export default function CompareScreen() {
-  return (
-    <CustomerProviders>
-      <CompareScreenInner />
-    </CustomerProviders>
-  );
+  return <CompareScreenInner />;
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({

@@ -44,14 +44,12 @@ export const CheckoutFooter: React.FC<CheckoutFooterProps> = ({
   const hintLine = disabledReason
     ? disabledReason
     : isCash
-      ? t('checkoutPromptHintCash').replace('{total}', totalStr)
-      : t('checkoutPromptHintMobile')
-          .replace('{method}', methodLabel)
-          .replace('{phone}', phoneDisplay);
+      ? t('checkoutPromptHintCash', { total: totalStr })
+      : t('checkoutPromptHintMobile', { method: methodLabel, phone: phoneDisplay });
 
   const buttonLabel = isCash
     ? t('checkoutPlaceCashOrder')
-    : t('checkoutPayWithMethod').replace('{total}', totalStr).replace('{method}', methodLabel);
+    : t('checkoutPayWithMethod', { total: totalStr, method: methodLabel });
 
   return (
     <View style={[inlineCard ? styles.inlineWrap : styles.stickyWrap, !inlineCard && { paddingBottom: Math.max(bottomInset, Spacing.md) }]}>

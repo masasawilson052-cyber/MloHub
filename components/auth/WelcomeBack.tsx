@@ -58,7 +58,7 @@ export const WelcomeBack: React.FC<WelcomeBackProps> = ({
       <View style={styles.avatar}>
         <Text style={styles.avatarText}>{initials}</Text>
       </View>
-      <Text style={styles.greeting}>{t('authBackGreeting').replace('{name}', trimmed || 'rafiki')}</Text>
+      <Text style={styles.greeting}>{t('authBackGreeting', { name: trimmed || 'rafiki' })}</Text>
       <Text style={styles.sub}>{t('authBackTakingToCart')}</Text>
 
       {cartItemCount > 0 && cartRestaurantName ? (

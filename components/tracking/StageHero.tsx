@@ -50,13 +50,13 @@ export const StageHero: React.FC<StageHeroProps> = ({
   let aboutNow = '';
   let aboutNext = '';
   if (order.status === 'PENDING') {
-    aboutNow = t('trackingNowWaiting').replace('{restaurant}', restaurant).replace('{time}', nowTime || '—');
+    aboutNow = t('trackingNowWaiting', { restaurant: restaurant, time: nowTime || '—' });
     aboutNext = t('trackingNextWaitAccept');
   } else if (order.status === 'ACCEPTED') {
-    aboutNow = t('trackingNowAccepted').replace('{restaurant}', restaurant).replace('{time}', nowTime || '—');
+    aboutNow = t('trackingNowAccepted', { restaurant: restaurant, time: nowTime || '—' });
     aboutNext = state.isPickup ? t('trackingNextPickup') : state.requiresHandoffCode ? t('trackingNextRiderCode') : '';
   } else if (order.status === 'PREPARING') {
-    aboutNow = t('trackingNowCooking').replace('{restaurant}', restaurant).replace('{time}', nowTime || '—');
+    aboutNow = t('trackingNowCooking', { restaurant: restaurant, time: nowTime || '—' });
     aboutNext = state.isPickup ? t('trackingNextPickup') : state.requiresHandoffCode ? t('trackingNextRiderCode') : '';
   } else {
     aboutNow = t('trackingNowPacked');

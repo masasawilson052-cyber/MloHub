@@ -42,7 +42,7 @@ export const RestaurantCompactTopBar: React.FC<RestaurantCompactTopBarProps> = (
     deliveryFeeFromTzs === 0
       ? t('homeFreeDelivery')
       : deliveryFeeFromTzs != null
-        ? t('homeDeliveryFee').replace('{fee}', formatTzs(deliveryFeeFromTzs))
+        ? t('homeDeliveryFee', { fee: formatTzs(deliveryFeeFromTzs) })
         : null;
 
   return (

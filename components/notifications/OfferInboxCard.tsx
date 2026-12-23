@@ -41,7 +41,7 @@ export const OfferInboxCard: React.FC<OfferInboxCardProps> = ({
         ) : null}
         {endsText ? (
           <Text style={styles.endsText}>
-            {t('notifOffersEndsAt').replace('{time}', endsText)}
+            {t('notifOffersEndsAt', { time: endsText })}
           </Text>
         ) : null}
       </View>

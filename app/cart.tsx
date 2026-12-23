@@ -8,6 +8,9 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('cart');
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useCartInteractionContext } from '../context/CartInteractionContext';
@@ -181,9 +184,10 @@ export default function CartScreen() {
   const blockMessage = useMemo(() => {
     if (!blockCode || blockCode === 'PREVIEW_LOADING') return null;
     if (blockCode === 'BELOW_MINIMUM') {
-      return t('cartBlockBelowMin')
-        .replace('{amount}', formatMoney(shortfall))
-        .replace('{minimum}', formatMoney(feeRules.deliveryMinOrderTzs));
+      return t('cartBlockBelowMin', {
+        amount: formatMoney(shortfall),
+        minimum: formatMoney(feeRules.deliveryMinOrderTzs),
+      });
     }
     if (blockCode === 'CLOSED') return branchAvailability.unavailableMessage || t('cartBlockClosed');
     if (blockCode === 'ITEM_UNAVAILABLE') return t('cartBlockUnavailable');
@@ -201,7 +205,7 @@ export default function CartScreen() {
     removeFromCart(lineId);
     const name = lang === 'sw' && item.dishNameSwahili ? item.dishNameSwahili : item.dishName;
     showToast({
-      message: t('cartRemovedUndo').replace('{name}', name),
+      message: t('cartRemovedUndo', { name: name }),
       type: 'info',
       duration: 5000,
       actionText: t('cartUndo'),
@@ -307,7 +311,7 @@ export default function CartScreen() {
           <View style={styles.innerColumn}>
             {blockMessage ? <Text style={styles.blockMsg}>{blockMessage}</Text> : null}
             <Button
-              title={t('cartGoToCheckout').replace('{total}', formatMoney(displayTotal))}
+              title={t('cartGoToCheckout', { total: formatMoney(displayTotal) })}
               onPress={() => {
                 if (!user?.id) {
                   setSignInOpen(true);

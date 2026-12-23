@@ -5,6 +5,9 @@ import { useLanguage } from '../../context/LanguageContext';
 
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, lightColors } from '../../theme/palettes';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('auth');
 
 export default function AuthLayout() {
   const { colors } = useTheme();

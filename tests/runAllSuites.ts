@@ -142,6 +142,7 @@ import { runUi04NavigationTests } from './ui04Navigation.test';
 import { runUi06EtaAndContractsTests } from './ui06EtaAndContracts.test';
 import { runUi05HomeTests } from './ui05Home.test';
 import { runUi07RestaurantPageTests } from './ui07RestaurantPage.test';
+import { runFix3ProvidersAndI18nTests } from './fix3ProvidersAndI18n.test';
 import { ensureLanguageLoaded } from '../i18n/loader';
 
 
@@ -1293,6 +1294,10 @@ async function runMasterTestSuite() {
   const fix1Res = runFix1StagingDeployTests();
   passed += fix1Res.passed;
   failed += fix1Res.failed;
+
+  const fix3Res = await runFix3ProvidersAndI18nTests();
+  passed += fix3Res.passed;
+  failed += fix3Res.failed;
 
   const demoPassed =
     demoInlinePassed +

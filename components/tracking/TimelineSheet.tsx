@@ -41,8 +41,8 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({ order, state }
   const restaurant = order.restaurantShortName || order.restaurantName || 'Restaurant';
   const { windowText } = formatWindowDisplay(order, state.delayMinutes, state.late);
   const headerText = state.isPickup
-    ? t('trackingTimelineHeaderPickup').replace('{window}', windowText)
-    : t('trackingTimelineHeader').replace('{window}', windowText);
+    ? t('trackingTimelineHeaderPickup', { window: windowText })
+    : t('trackingTimelineHeader', { window: windowText });
 
   const pillLabel = state.late ? t('trackingPillRunningLate') : t('trackingPillOnTime');
   const pillBg = state.late ? colors.warningSoft : colors.successSoft;
@@ -51,14 +51,12 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({ order, state }
   const amountStr = formatTzs(order.totalTzs || 0);
   const payDetail =
     order.paymentStatus === 'SUCCESS'
-      ? t('trackingStepPaidWith')
-          .replace('{amount}', amountStr)
-          .replace('{method}', order.paymentMethod || 'Mobile Money')
-      : t('trackingStepPayCash').replace('{amount}', amountStr);
+      ? t('trackingStepPaidWith', { amount: amountStr, method: order.paymentMethod || 'Mobile Money' })
+      : t('trackingStepPayCash', { amount: amountStr });
 
   const prepMins = order.branchBasePrepMinutes || order.estimatedPrepMinutes;
   const prepDetail = prepMins
-    ? t('trackingStepPrepNote').replace('{minutes}', String(prepMins))
+    ? t('trackingStepPrepNote', { minutes: prepMins })
     : undefined;
 
   const estAccept = addMinutesDar(order.createdAt, 2);
@@ -76,15 +74,15 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({ order, state }
     },
     {
       key: 'accepted',
-      label: t('trackingStepAcceptedBy').replace('{restaurant}', restaurant),
-      timeText: order.acceptedAt ? formatDarTime(order.acceptedAt) : t('trackingAboutTime').replace('{time}', estAccept),
+      label: t('trackingStepAcceptedBy', { restaurant: restaurant }),
+      timeText: order.acceptedAt ? formatDarTime(order.acceptedAt) : t('trackingAboutTime', { time: estAccept }),
       done: Boolean(order.acceptedAt),
       active: order.status === 'ACCEPTED',
     },
     {
       key: 'cooking',
       label: t('trackingStepCooking'),
-      timeText: order.preparingAt ? formatDarTime(order.preparingAt) : t('trackingAboutTime').replace('{time}', estCook),
+      timeText: order.preparingAt ? formatDarTime(order.preparingAt) : t('trackingAboutTime', { time: estCook }),
       detailText: prepDetail,
       done: Boolean(order.preparingAt || order.status === 'READY' || order.status === 'OUT_FOR_DELIVERY' || order.status === 'COMPLETED'),
       active: order.status === 'PREPARING',
@@ -105,7 +103,7 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({ order, state }
       label: t('trackingStepOnTheWayDot'),
       timeText: order.outForDeliveryAt
         ? formatDarTime(order.outForDeliveryAt)
-        : t('trackingAboutTime').replace('{time}', estOnWay),
+        : t('trackingAboutTime', { time: estOnWay }),
       detailText: state.requiresHandoffCode ? t('trackingStepOnTheWayCode') : undefined,
       done: Boolean(order.outForDeliveryAt || order.status === 'COMPLETED'),
       active: order.status === 'OUT_FOR_DELIVERY',

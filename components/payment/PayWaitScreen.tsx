@@ -57,7 +57,7 @@ export const PayWaitScreen: React.FC<PayWaitScreenProps> = ({
           <Icon name="check" size={32} color={colors.onPrimary} />
         </View>
         <Text style={styles.successText}>
-          {t('payWaitPaidSuccess').replace('{name}', restaurantName)}
+          {t('payWaitPaidSuccess', { name: restaurantName })}
         </Text>
       </View>
     );
@@ -66,9 +66,7 @@ export const PayWaitScreen: React.FC<PayWaitScreenProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.topLine}>
-        {t('payWaitPayingTo')
-          .replace('{amount}', amountStr)
-          .replace('{name}', restaurantName)}
+        {t('payWaitPayingTo', { amount: amountStr, name: restaurantName })}
       </Text>
 
       <View style={styles.ringWrap}>
@@ -77,24 +75,22 @@ export const PayWaitScreen: React.FC<PayWaitScreenProps> = ({
           totalSeconds={PAYMENT_PROMPT_SECONDS}
         />
         <Text style={styles.leftText}>
-          {t('payWaitLeftToApprove').replace('{time}', formatCountdownMMSS(remainingSeconds))}
+          {t('payWaitLeftToApprove', { time: formatCountdownMMSS(remainingSeconds) })}
         </Text>
       </View>
 
       <Text style={styles.title}>{t('payWaitTitle')}</Text>
       <Text style={styles.sentTo}>
-        {t('payWaitSentTo')
-          .replace('{method}', method.displayName)
-          .replace('{phone}', maskedPhone)}
+        {t('payWaitSentTo', { method: method.displayName, phone: maskedPhone })}
       </Text>
 
       <View style={styles.stepsCard}>
         <Text style={styles.stepText}>1. {t('payWaitStep1')}</Text>
         <Text style={styles.stepText}>
-          2. {t('payWaitStep2').replace('{amount}', amountStr)}
+          2. {t('payWaitStep2', { amount: amountStr })}
         </Text>
         <Text style={styles.stepText}>
-          3. {t('payWaitStep3').replace('{method}', method.displayName)}
+          3. {t('payWaitStep3', { method: method.displayName })}
         </Text>
       </View>
 
@@ -113,7 +109,7 @@ export const PayWaitScreen: React.FC<PayWaitScreenProps> = ({
         <Text style={[styles.resendText, !canResend && styles.resendDisabled]}>
           {canResend
             ? t('payWaitResendNow')
-            : t('payWaitResendIn').replace('{time}', formatCountdownMMSS(resendWaitRemaining))}
+            : t('payWaitResendIn', { time: formatCountdownMMSS(resendWaitRemaining) })}
         </Text>
       </TouchableOpacity>
 

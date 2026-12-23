@@ -79,7 +79,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({
         <>
           <Text style={styles.windowText}>
             {isDesktop && windowStr && latestTime
-              ? t('checkoutByLatest').replace('{window}', windowStr).replace('{time}', latestTime)
+              ? t('checkoutByLatest', { window: windowStr, time: latestTime })
               : windowStr || etaStr}
           </Text>
 
@@ -99,7 +99,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({
             </View>
           ) : (
             <Text style={styles.subText}>
-              {t('checkoutFromRestaurant').replace('{eta}', etaStr).replace('{name}', restaurantName)}
+              {t('checkoutFromRestaurant', { eta: etaStr, name: restaurantName })}
             </Text>
           )}
         </>

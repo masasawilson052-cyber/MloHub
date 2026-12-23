@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { CustomerSavedAddress, ServiceCity, ServiceArea } from '../types/domain';
 import { CustomerAddressesRepository } from '../repositories/customerAddresses.repository';
+import { getAppPlatformVariant } from '../lib/appVariant';
 import { useAuth } from './AuthContext';
 import {
   CustomerLocationState,
@@ -43,7 +44,7 @@ interface CustomerLocationContextType {
 const CustomerLocationContext = createContext<CustomerLocationContextType | undefined>(undefined);
 
 export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, activeWorkspace } = useAuth();
   const [location, setLocation] = useState<CustomerLocationState>(DEFAULT_DAR_LOCATION);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
@@ -82,6 +83,18 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
   // CRITICAL: NEVER overwrite device-detected location (source === 'DEVICE')
   const refreshDefaultAddress = useCallback(async () => {
     if (!isAuthenticated || !user?.id) return;
+    const variant = getAppPlatformVariant();
+    const path = typeof window !== 'undefined' ? window.location?.pathname || '' : '';
+    if (
+      variant === 'partner' ||
+      variant === 'admin' ||
+      (activeWorkspace && activeWorkspace !== 'CUSTOMER') ||
+      path.startsWith('/admin') ||
+      path.startsWith('/restaurant-portal') ||
+      path.startsWith('/partner')
+    ) {
+      return;
+    }
     try {
       const addresses = await CustomerAddressesRepository.list(user.id);
       const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
@@ -108,7 +121,7 @@ export const CustomerLocationProvider: React.FC<{ children: React.ReactNode }> =
     } catch (err: any) {
       log.warn('[CustomerLocationContext] Could not load saved address:', err.message);
     }
-  }, [isAuthenticated, user?.id, saveLocationToStorage]);
+  }, [isAuthenticated, user?.id, activeWorkspace, saveLocationToStorage]);
 
   useEffect(() => {
     refreshDefaultAddress();

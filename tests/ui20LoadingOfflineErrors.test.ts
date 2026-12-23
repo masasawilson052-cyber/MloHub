@@ -15,7 +15,7 @@ import {
   isEntryExpired,
   selectLruKeysToEvict,
 } from '../services/offlineCacheLogic';
-import { buildTransformedImageUri } from '../utils/imagePresets';
+import { buildTransformedImageUri, resolveImageFallbackOnError } from '../utils/imagePresets';
 
 export function runUi20LoadingOfflineErrorsTests(): { passed: number; failed: number } {
   console.log('\n=== UI-20: Loading, Offline & Errors Suite ===');
@@ -91,9 +91,15 @@ export function runUi20LoadingOfflineErrorsTests(): { passed: number; failed: nu
   );
   assert(evict.includes('expired') && evict.includes('oldest') && !evict.includes('newest'), 'LRU eviction drops expired + oldest first');
 
-  // 5. Image transform & service worker checks
-  const tiny = buildTransformedImageUri('https://x.supabase.co/storage/v1/object/public/menu/a.jpg', 24, 30);
-  assert(tiny.includes('width=24&quality=30'), 'buildTransformedImageUri generates tiny blurred placeholder URL');
+  // 5. Image transform & fallback checks
+  const rawImg = 'https://x.supabase.co/storage/v1/object/public/menu/a.jpg';
+  assert(buildTransformedImageUri(rawImg, 24, 30) === rawImg, 'buildTransformedImageUri returns plain URL when flag is off');
+  const tiny = buildTransformedImageUri(rawImg, 24, 30, true);
+  assert(tiny.includes('width=24&quality=30'), 'buildTransformedImageUri generates tiny blurred placeholder URL when enabled');
+  const err1 = resolveImageFallbackOnError({ rawUri: rawImg, currentUri: tiny });
+  assert(err1.usedPlainFallback && err1.nextUri === rawImg && !err1.showPlaceholder, 'Transform error falls back to plain URL once');
+  const err2 = resolveImageFallbackOnError({ rawUri: rawImg, currentUri: rawImg });
+  assert(!err2.usedPlainFallback && err2.showPlaceholder, 'Plain URL error falls back to placeholder');
 
   const root = process.cwd();
   const swSrc = fs.readFileSync(path.resolve(root, 'public/sw.js'), 'utf8');

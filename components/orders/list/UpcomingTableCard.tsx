@@ -85,9 +85,7 @@ export const UpcomingTableCard: React.FC<UpcomingTableCardProps> = ({
           {booking.restaurantName || 'Restaurant'}
         </Text>
         <Text style={styles.meta}>
-          {t('ordersTableForPeople')
-            .replace('{count}', String(booking.partySize || 2))
-            .replace('{time}', (booking.reservationTime || '').slice(0, 5))}
+          {t('ordersTableForPeople', { count: booking.partySize || 2, time: (booking.reservationTime || '').slice(0, 5) })}
         </Text>
       </View>
 

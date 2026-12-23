@@ -109,7 +109,7 @@ export const CUSTOMER_PART2_SW: Record<string, string> = {
   "customer.refundTimeline.sentToProvider": "Imetumwa kwa mtoa huduma",
   "customer.refundTimeline.failedOurTeamIs": "Imeshindikana — timu yetu inashughulikia",
   "customer.refundTimeline.confirmedByProvider": "Imethibitishwa na mtoa huduma",
-  "customer.refundTimeline.yourMoneyHasBeen": "Pesa yako imethibitishwa na kutumwa.{v0}",
+  "customer.refundTimeline.yourMoneyHasBeen": "Pesa yako imethibitishwa na kutumwa.{v1}",
   "customer.refundTimeline.theRefundFailedTo": "Rejesho lilishindikana. Timu ya MloHub itawasiliana nawe kutuma pesa kwenye namba yako.",
   "customer.refundTimeline.usuallyArrivesWithinHours": "Kawaida pesa hufika ndani ya saa {v0}. Utapokea SMS ikithibitishwa.",
   "customer.refundTimeline.refundTracking": "Ufuatiliaji wa Rejesho",

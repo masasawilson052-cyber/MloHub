@@ -16,7 +16,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ShoppingBag } from 'lucide-react-native';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { Radii } from '../../theme/radius';
 import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
@@ -40,8 +40,7 @@ export default function OrdersScreen() {
   const params = useLocalSearchParams<{ bookingId?: string }>();
   const { colors } = useTheme();
   const { t } = useLanguage();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const isDesktop = useIsDesktop();
   const tabInset = useTabBarInset();
   const styles = useMemo(() => createStyles(colors), [colors]);
 

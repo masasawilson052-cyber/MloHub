@@ -3,6 +3,9 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('profile');
 import { TellUsFeedbackModal } from '../../components/common/TellUsFeedbackModal';
 import { ProfileGroup } from '../../components/profile/ProfileGroup';
 import { Icon } from '../../components/ui/Icon';

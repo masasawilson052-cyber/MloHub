@@ -38,6 +38,9 @@ export function validateDeployStagingWorkflow(root = process.cwd()) {
   if (!wf.includes('scripts/guards/required-function-secrets.txt')) {
     errors.push('deploy-staging.yml must verify scripts/guards/required-function-secrets.txt before deploying functions');
   }
+  if (!wf.includes('npm run smoke:staging')) {
+    errors.push('deploy-staging.yml must run npm run smoke:staging');
+  }
   if (prodRef && wf.includes(prodRef)) {
     errors.push('deploy-staging.yml must NEVER contain the production project ref');
   }

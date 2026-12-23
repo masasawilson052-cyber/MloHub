@@ -67,7 +67,7 @@ export const SoftAskSheet: React.FC = () => {
           <View style={styles.contextBanner}>
             {payload.amountTzs ? (
               <Text style={styles.paidText}>
-                {t('notifAskPaidLine').replace('{amount}', formatTzs(payload.amountTzs))}
+                {t('notifAskPaidLine', { amount: formatTzs(payload.amountTzs) })}
               </Text>
             ) : null}
             {payload.etaWindowText ? (
@@ -75,7 +75,7 @@ export const SoftAskSheet: React.FC = () => {
             ) : null}
             {payload.restaurantName ? (
               <Text style={styles.acceptingText}>
-                {t('notifAskAcceptingLine').replace('{restaurant}', payload.restaurantName)}
+                {t('notifAskAcceptingLine', { restaurant: payload.restaurantName })}
               </Text>
             ) : null}
           </View>

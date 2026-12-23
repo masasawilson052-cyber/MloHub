@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('profile');
 import { Icon } from '../../components/ui/Icon';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';

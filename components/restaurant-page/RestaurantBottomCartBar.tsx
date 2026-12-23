@@ -52,9 +52,7 @@ export const RestaurantBottomCartBar: React.FC<RestaurantBottomCartBarProps> = (
   if (itemCount <= 0) return null;
 
   const totalStr = formatTzs(subtotalTzs);
-  const label = t('restPageViewCartCompact')
-    .replace('{count}', String(itemCount))
-    .replace('{total}', totalStr);
+  const label = t('restPageViewCartCompact', { count: itemCount, total: totalStr });
 
   return (
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>

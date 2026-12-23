@@ -1,6 +1,7 @@
 import { RestaurantPageCategory, RestaurantPageData, RestaurantPageMostOrderedDish } from '../../types/restaurantPage';
 import { DiscoveryServiceMode } from '../../types/discoveryFeed';
 import { formatOpensAtEat } from '../../repositories/discoveryFeed.repository';
+import { isOpen24Hours } from '../../utils/openingStatus';
 
 export interface RestaurantAddGuard {
   openNow: boolean;
@@ -46,7 +47,7 @@ function isTomorrowInEat(nextOpenAtIso: string): boolean {
 export function buildRestaurantStatusLine(
   hours: RestaurantPageData['hours'],
   operationalMode: string | undefined,
-  t: (_key: any) => string
+  t: (_key: any, _params?: Record<string, string | number | null | undefined>) => string
 ): RestaurantStatusLineResult {
   if (hours.isPaused || operationalMode === 'PAUSED') {
     return { text: t('restPageStatusPaused'), tone: 'danger' };
@@ -55,13 +56,13 @@ export function buildRestaurantStatusLine(
     const timeStr = formatOpensAtEat(hours.nextOpenAt);
     if (timeStr && hours.nextOpenAt && isTomorrowInEat(hours.nextOpenAt)) {
       return {
-        text: t('restPageStatusClosedOpensTomorrow').replace('{time}', timeStr),
+        text: t('restPageStatusClosedOpensTomorrow', { time: timeStr }),
         tone: 'danger',
       };
     }
     if (timeStr) {
       return {
-        text: t('restPageStatusClosedOpensToday').replace('{time}', timeStr),
+        text: t('restPageStatusClosedOpensToday', { time: timeStr }),
         tone: 'danger',
       };
     }
@@ -70,10 +71,13 @@ export function buildRestaurantStatusLine(
   if (hours.isBusy || operationalMode === 'BUSY') {
     return { text: t('restPageStatusOpenBusy'), tone: 'warning' };
   }
+  if (isOpen24Hours(hours.today?.opensAt, hours.today?.closesAt)) {
+    return { text: t('restPageOpen24Hours'), tone: 'success' };
+  }
   const closesAt = hours.today?.closesAt;
   if (closesAt) {
     return {
-      text: t('restPageStatusOpenCloses').replace('{time}', closesAt),
+      text: t('restPageStatusOpenCloses', { time: closesAt }),
       tone: 'success',
     };
   }

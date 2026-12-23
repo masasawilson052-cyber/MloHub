@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type { Tabs } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useTheme } from '../../context/ThemeContext';
 import { useActiveOrders } from '../../hooks/useActiveOrders';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -37,7 +37,7 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
   descriptors,
   navigation,
 }) => {
-  const { width } = useWindowDimensions();
+  const isDesktop = useIsDesktop();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const reducedMotion = useReducedMotion();
@@ -45,7 +45,6 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
   const accessoryCtx = useOptionalTabBarAccessory();
   const { activeOrders } = useActiveOrders();
 
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
   const isHidden = isDesktop || Boolean(accessoryCtx?.tabBarHidden);
 
   const focusedRoute = state.routes[state.index];

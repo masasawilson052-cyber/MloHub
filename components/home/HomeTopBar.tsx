@@ -64,7 +64,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           onPress={() => router.push('/notifications' as any)}
           activeOpacity={0.75}
           accessibilityRole="button"
-          accessibilityLabel={t('discoveryHeaderNotifications').replace('{count}', String(unreadCount))}
+          accessibilityLabel={t('discoveryHeaderNotifications', { count: unreadCount })}
         >
           <Icon name="bell" size={20} color={colors.textPrimary} />
           {unreadCount > 0 ? <View style={styles.unreadDot} /> : null}

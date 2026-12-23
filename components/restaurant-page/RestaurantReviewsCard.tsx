@@ -34,7 +34,7 @@ export const RestaurantReviewsCard: React.FC<RestaurantReviewsCardProps> = ({ pa
               <Ionicons name="star" size={16} color={colors.warning} />
               <Text style={styles.avgText}>{average!.toFixed(1)}</Text>
               <Text style={styles.countText}>
-                {t('discoveryReviewsCount').replace('{count}', String(count))}
+                {t('discoveryReviewsCount', { count: count })}
               </Text>
             </View>
           ) : (

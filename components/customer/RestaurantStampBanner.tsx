@@ -30,15 +30,11 @@ export const RestaurantStampBanner: React.FC<RestaurantStampBannerProps> = ({ re
 
   if (!card) return null;
 
-  const progressText = t('loyaltyStampProgress')
-    .replace('{count}', String(card.stamps_count))
-    .replace('{target}', String(card.target_stamps));
+  const progressText = t('loyaltyStampProgress', { count: card.stamps_count, target: card.target_stamps });
 
   const detailText = card.reward_available
-    ? t('loyaltyStampRewardReady').replace('{pct}', String(card.discount_percent))
-    : t('loyaltyStampRewardHint')
-        .replace('{target}', String(card.target_stamps))
-        .replace('{pct}', String(card.discount_percent));
+    ? t('loyaltyStampRewardReady', { pct: card.discount_percent })
+    : t('loyaltyStampRewardHint', { target: card.target_stamps, pct: card.discount_percent });
 
   return (
     <View style={styles.banner}>

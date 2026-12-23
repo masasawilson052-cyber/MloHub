@@ -9,6 +9,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { RestaurantPageData } from '../../types/restaurantPage';
 import { formatTzs } from '../../utils/formatters';
+import { isOpen24Hours } from '../../utils/openingStatus';
 import { RestaurantLocationCard } from './RestaurantLocationCard';
 import { getShortWeekdayLabel } from './restaurantPageHelpers';
 
@@ -31,12 +32,14 @@ export const RestaurantAboutCard: React.FC<RestaurantAboutCardProps> = ({
   const todayStr = page.hours.today
     ? page.hours.today.isClosed
       ? t('restPageHoursClosedToday')
-      : `${page.hours.today.opensAt || '08:00'} – ${page.hours.today.closesAt || '22:00'}`
+      : isOpen24Hours(page.hours.today.opensAt, page.hours.today.closesAt)
+        ? t('restPageOpen24Hours')
+        : `${page.hours.today.opensAt || '08:00'} – ${page.hours.today.closesAt || '22:00'}`
     : t('restPageHoursClosedToday');
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{t('restPageAboutTitle').replace('{name}', rest.name)}</Text>
+      <Text style={styles.title}>{t('restPageAboutTitle', { name: rest.name })}</Text>
 
       <RestaurantLocationCard page={page} />
 
@@ -50,7 +53,11 @@ export const RestaurantAboutCard: React.FC<RestaurantAboutCardProps> = ({
         <View style={styles.weekWrap}>
           {page.hours.week.map((day) => {
             const dayName = getShortWeekdayLabel(day.dayOfWeek, language);
-            const val = day.isClosed ? t('restPageClosed') : `${day.opensAt || '08:00'} – ${day.closesAt || '22:00'}`;
+            const val = day.isClosed
+              ? t('restPageClosed')
+              : isOpen24Hours(day.opensAt, day.closesAt)
+                ? t('restPageOpen24Hours')
+                : `${day.opensAt || '08:00'} – ${day.closesAt || '22:00'}`;
             return (
               <View key={day.dayOfWeek} style={styles.weekRow}>
                 <Text style={styles.weekDay}>{dayName}</Text>
@@ -71,14 +78,14 @@ export const RestaurantAboutCard: React.FC<RestaurantAboutCardProps> = ({
       <View style={styles.row}>
         <Icon name="money" size={16} color={colors.textSecondary} />
         <Text style={styles.rowText}>
-          {t('restPageMinOrder').replace('{amount}', formatTzs(page.serviceFacts.minOrderTzs))}
+          {t('restPageMinOrder', { amount: formatTzs(page.serviceFacts.minOrderTzs) })}
         </Text>
       </View>
 
       <TouchableOpacity style={styles.reviewsRow} onPress={onPressReviews} accessibilityRole="button">
         <Icon name="star" size={16} color={colors.warning} />
         <Text style={styles.reviewsText}>
-          {`${page.reviews.average != null ? page.reviews.average.toFixed(1) : '—'} · ${t('restPageRatingsCount').replace('{count}', String(page.reviews.count))} — ${t('restPageReadReviews')}`}
+          {`${page.reviews.average != null ? page.reviews.average.toFixed(1) : '—'} · ${t('restPageRatingsCount', { count: page.reviews.count })} — ${t('restPageReadReviews')}`}
         </Text>
         <Icon name="chevronRight" size={16} color={colors.textMuted} />
       </TouchableOpacity>

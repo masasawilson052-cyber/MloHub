@@ -47,14 +47,12 @@ export const OfflinePayCard: React.FC<OfflinePayCardProps> = ({
   return (
     <View style={styles.card}>
       <Text style={styles.title}>
-        {t('payOffBackOnlineConfirm').replace('{amount}', formatMoney(amountTzs))}
+        {t('payOffBackOnlineConfirm', { amount: formatMoney(amountTzs) })}
       </Text>
       {onConfirmAfterReconnect ? (
         <View style={styles.btnWrap}>
           <Button
-            title={t('checkoutPayWithMethod')
-              .replace('{total}', formatMoney(amountTzs))
-              .replace('{method}', '')
+            title={t('checkoutPayWithMethod', { total: formatMoney(amountTzs), method: '' })
               .trim()}
             onPress={onConfirmAfterReconnect}
             variant="primary"

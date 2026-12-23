@@ -73,7 +73,7 @@ export const NotificationsOffCard: React.FC<NotificationsOffCardProps> = ({
   }
 
   const bodyText = maskedPhone
-    ? t('notifOffBody').replace('{phone}', maskedPhone)
+    ? t('notifOffBody', { phone: maskedPhone })
     : t('notifOffBodyNoPhone');
 
   return (

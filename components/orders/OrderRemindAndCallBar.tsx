@@ -41,14 +41,12 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
     try {
       const res = await OrderRepository.remindRestaurant(order.id);
       showToast(
-        t('remindRestaurantSent')
-          .replace('{restaurant}', order.restaurantName || 'Restaurant')
-          .replace('{count}', String(res.reminderCount)),
+        t('remindRestaurantSent', { restaurant: order.restaurantName || 'Restaurant', count: res.reminderCount }),
         'success'
       );
       await onReminded?.();
     } catch (err: any) {
-      showToast(err?.message || t('remindRestaurantCooldown').replace('{minutes}', '5'), 'error');
+      showToast(err?.message || t('remindRestaurantCooldown', { minutes: '5' }), 'error');
     } finally {
       setSendingRemind(false);
     }
@@ -94,7 +92,7 @@ export const OrderRemindAndCallBar: React.FC<OrderRemindAndCallBarProps> = ({
           </TouchableOpacity>
           {!eligibility.canSend && eligibility.reason === 'COOLDOWN' && (
             <Text style={styles.remindNote}>
-              {t('remindRestaurantCooldown').replace('{minutes}', String(eligibility.cooldownMinutes || 5))}
+              {t('remindRestaurantCooldown', { minutes: eligibility.cooldownMinutes || 5 })}
             </Text>
           )}
           {!eligibility.canSend && eligibility.reason === 'LIMIT_REACHED' && (

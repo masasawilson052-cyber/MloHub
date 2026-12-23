@@ -45,7 +45,7 @@ export const TrackingTopBar: React.FC<TrackingTopBarProps> = ({
 
       <View style={styles.titleWrap}>
         <Text style={styles.title} numberOfLines={1}>
-          {t('trackingOrderTitle').replace('{number}', order.orderNumber)}
+          {t('trackingOrderTitle', { number: order.orderNumber })}
         </Text>
         <Text style={styles.subtitle} numberOfLines={1}>
           {t(placedKey).replace('{time}', placedTime)}

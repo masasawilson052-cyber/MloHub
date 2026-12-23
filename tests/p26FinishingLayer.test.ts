@@ -61,13 +61,16 @@ export function runP26FinishingLayerSuite(): { passed: number; failed: number } 
     IMAGE_PRESET_CONFIG.logo.aspectRatio === 1 && IMAGE_PRESET_CONFIG.logo.widthPx === 160,
     'AppImage logo preset is 1:1 at 160 px'
   );
-  const transformed = buildTransformedImageUri(
-    'https://kjyclojgzeepxksjyzuq.supabase.co/storage/v1/object/public/dish-photos/pilau.jpg',
-    400
+  const rawImgUrl = 'https://kjyclojgzeepxksjyzuq.supabase.co/storage/v1/object/public/dish-photos/pilau.jpg';
+  const plainByDefault = buildTransformedImageUri(rawImgUrl, 400);
+  assert(
+    plainByDefault === rawImgUrl,
+    'buildTransformedImageUri returns plain URL when EXPO_PUBLIC_IMAGE_TRANSFORMS is off'
   );
+  const transformed = buildTransformedImageUri(rawImgUrl, 400, 75, true);
   assert(
     transformed.includes('/storage/v1/render/image/public/') && transformed.includes('width=400'),
-    'buildTransformedImageUri applies Supabase image transform width'
+    'buildTransformedImageUri applies Supabase image transform width when enabled'
   );
 
   // 3. Original empty-state & error illustrations wired into EmptyState & ErrorState

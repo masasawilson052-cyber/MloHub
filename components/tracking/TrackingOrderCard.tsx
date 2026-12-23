@@ -52,7 +52,7 @@ export const TrackingOrderCard: React.FC<TrackingOrderCardProps> = ({
           {ratedStars ? (
             <View style={styles.ratedBadge}>
               <Text style={styles.ratedText}>
-                {t('trackingYouRated').replace('{stars}', String(ratedStars))}
+                {t('trackingYouRated', { stars: ratedStars })}
               </Text>
             </View>
           ) : null}

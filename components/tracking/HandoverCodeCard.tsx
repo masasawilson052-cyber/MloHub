@@ -21,7 +21,7 @@ export const HandoverCodeCard: React.FC<HandoverCodeCardProps> = ({
   const styles = React.useMemo(() => createStyles(colors), [colors]);
 
   const hint = driverFirstName
-    ? t('trackingHandoverHint').replace('{name}', driverFirstName)
+    ? t('trackingHandoverHint', { name: driverFirstName })
     : t('trackingHandoverHintNoName');
 
   return (

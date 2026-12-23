@@ -230,7 +230,7 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
                   {estimatedMin != null ? (
                     <Text style={styles.timeTag}>
                       {' '}
-                      • {t('factsEstTime').replace('{min}', String(estimatedMin))}
+                      • {t('factsEstTime', { min: estimatedMin })}
                     </Text>
                   ) : null}
                 </Text>
@@ -244,7 +244,7 @@ export const RestaurantDecisionFacts: React.FC<RestaurantDecisionFactsProps> = (
             <View style={styles.minOrderRow}>
               <Text style={styles.minOrderText}>
                 {minOrderAmount > 0
-                  ? t('factsMinOrder').replace('{amount}', formatTzs(minOrderAmount))
+                  ? t('factsMinOrder', { amount: formatTzs(minOrderAmount) })
                   : t('factsNoMinOrder')}
               </Text>
             </View>

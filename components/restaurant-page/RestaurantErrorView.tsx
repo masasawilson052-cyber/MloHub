@@ -121,7 +121,7 @@ const createStyles = (colors: ThemeColors) =>
       height: 40,
     },
     topTitle: {
-      fontSize: Typography.body.fontSize,
+      ...Typography.body,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -142,14 +142,13 @@ const createStyles = (colors: ThemeColors) =>
       ...Shadows.sm,
     },
     title: {
-      fontSize: Typography.heading.fontSize,
-      fontWeight: '800',
+      ...Typography.heading,
       color: colors.textPrimary,
       marginBottom: 8,
       textAlign: 'center',
     },
     message: {
-      fontSize: Typography.bodySmall.fontSize,
+      ...Typography.bodySmall,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 20,

@@ -8,7 +8,16 @@ import {
 import { activeCategoryAt, jumpTargetY } from '../utils/menuScroll';
 import { DISCOVERY_EN } from '../i18n/discovery.en';
 
-const tEn = (k: string) => (DISCOVERY_EN as Record<string, string>)[k] || k;
+const tEn = (k: string, params?: Record<string, string | number | null | undefined>) => {
+  let text = (DISCOVERY_EN as Record<string, string>)[k] || k;
+  if (params) {
+    for (const [pk, pv] of Object.entries(params)) {
+      const val = pv == null ? '' : String(pv);
+      text = text.split(`{{${pk}}}`).join(val).split(`{${pk}}`).join(val);
+    }
+  }
+  return text;
+};
 
 export async function runUi07RestaurantPageTests(): Promise<{ passed: number; failed: number }> {
   let passed = 0;

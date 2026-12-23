@@ -39,7 +39,7 @@ export const HomeStatusLine: React.FC<HomeStatusLineProps> = ({
         <Banner
           variant="warning"
           icon="cloud-offline-outline"
-          message={t('homeOfflineBanner').replace('{time}', timeStr)}
+          message={t('homeOfflineBanner', { time: timeStr })}
         />
       </View>
     );

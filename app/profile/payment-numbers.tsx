@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('profile');
 import { AddPaymentNumberSheet } from '../../components/profile/AddPaymentNumberSheet';
 import { PaymentNumberCard } from '../../components/profile/PaymentNumberCard';
 import { Icon } from '../../components/ui/Icon';

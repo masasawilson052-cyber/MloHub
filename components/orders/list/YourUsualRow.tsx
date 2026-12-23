@@ -76,7 +76,7 @@ export const YourUsualRow: React.FC<YourUsualRowProps> = ({
                 {isClosed ? (
                   <Text style={styles.closedText}>
                     {cand.opensAt
-                      ? t('ordersUsualOpensAt').replace('{time}', cand.opensAt)
+                      ? t('ordersUsualOpensAt', { time: cand.opensAt })
                       : t('reorderClosedNoTime')}
                   </Text>
                 ) : (

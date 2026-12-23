@@ -20,13 +20,14 @@ import { AppState, BackHandler, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import { extractReferralCodeFromUrl } from '../utils/referralDeepLink';
 import { savePendingReferralCode } from '../utils/referralPendingCode';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ToastProvider, useToast } from '../context/ToastContext';
 import { ConnectionNotice } from '../components/ConnectionNotice';
 import { EnvironmentBanner } from '../components/common/EnvironmentBanner';
+import { RootProviders, WebGlobalStyles } from '../components/app/RootProviders';
 import { handleAndroidBackAction } from '../lib/androidBackHandler';
 
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
@@ -366,27 +367,22 @@ function RootNavigationLayout() {
 function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-    <SafeAreaProvider>
-      {Platform.OS === 'web' && (
-        <style
-          // @ts-ignore
-          dangerouslySetInnerHTML={{
-            __html: `
-              html, body, #root { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
-              html[data-theme="dark"] { color-scheme: dark; background-color: #101112; scrollbar-color: #303236 #101112; }
-              html[data-theme="light"] { color-scheme: light; background-color: #F7F7F5; scrollbar-color: #D6D9D5 #F7F7F5; }
-              input::-ms-reveal, input::-ms-clear { display: none !important; }
-              input:focus-visible, textarea:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #FF5A1F !important; outline-offset: 1px !important; }
-            `,
-          }}
-        />
-      )}
+    <SafeAreaProvider
+      initialMetrics={
+        Platform.OS === 'web'
+          ? { frame: { x: 0, y: 0, width: 0, height: 0 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }
+          : initialWindowMetrics
+      }
+    >
+      <WebGlobalStyles />
       <ThemeProvider>
         <AuthProvider>
           <LanguageProvider>
             <ToastProvider>
-              <EnvironmentBanner />
-              <RootNavigationLayout />
+              <RootProviders>
+                <EnvironmentBanner />
+                <RootNavigationLayout />
+              </RootProviders>
             </ToastProvider>
           </LanguageProvider>
         </AuthProvider>

@@ -52,7 +52,7 @@ export const ADMIN_PART1_SW: Record<string, string> = {
   "admin.reviewDecision.sendBackForChanges": "Rudisha kwa marekebisho?",
   "admin.reviewDecision.rejectThisApplication": "Kataa ombi hili?",
   "admin.reviewDecision.theOwnerWillReceive": "Mmiliki atapokea SMS na arifa, na akaunti ya mgahawa itafunguliwa kwa maandalizi.",
-  "admin.reviewDecision.onlyTheRejectedItems": "Vitu vilivyokataliwa pekee vitafunguliwa upya:\n{v0}",
+  "admin.reviewDecision.onlyTheRejectedItems": "Vitu vilivyokataliwa pekee vitafunguliwa upya:\n{v1}",
   "admin.reviewItems.live": "Moja kwa moja",
   "admin.reviewItems.notLive": "Si ya moja kwa moja",
   "admin.reviewItems.4DocumentsStoreEvidence": "4. Nyaraka na Ushahidi wa Duka",

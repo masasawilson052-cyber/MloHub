@@ -36,7 +36,7 @@ export const CancelledView: React.FC<CancelledViewProps> = ({
       ? t('trackingCancelledByYou')
       : source === 'SYSTEM' || order.cancellationReasonCode === 'ACCEPT_TIMEOUT'
       ? t('trackingCancelledAuto')
-      : t('trackingCancelledByRestaurant').replace('{restaurant}', restaurant);
+      : t('trackingCancelledByRestaurant', { restaurant: restaurant });
 
   const wasPaidOnline =
     order.paymentStatus === 'SUCCESS' ||

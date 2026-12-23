@@ -80,9 +80,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
     <View style={styles.container}>
       <Text style={styles.sectionHeading}>{t('paymentStepPhone')}</Text>
       <Text style={styles.sectionSubtitle}>
-        {t('paymentPhoneSub')
-          .replace('{amount}', formatNumber(totalBill))
-          .replace('{carrier}', selectedMethod.displayName)}
+        {t('paymentPhoneSub', { amount: formatNumber(totalBill), carrier: selectedMethod.displayName })}
       </Text>
 
       {/* Selected Method Pill & Change Link */}
@@ -107,7 +105,7 @@ export const PhoneField: React.FC<PhoneFieldProps> = ({
         >
           <Icon name="sparkles" size={14} color={colors.primary} />
           <Text style={styles.suggestionText}>
-            {t('paymentWalletSuggested').replace('{wallet}', detectedWalletConfig.displayName)}
+            {t('paymentWalletSuggested', { wallet: detectedWalletConfig.displayName })}
           </Text>
           <Text style={[styles.switchLink, { color: colors.primary }]}>
             {t('paymentChange')}

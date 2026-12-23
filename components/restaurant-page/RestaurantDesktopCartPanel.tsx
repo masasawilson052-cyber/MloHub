@@ -121,7 +121,7 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
           />
 
           {arrivalStr ? (
-            <Text style={styles.arrivalText}>{t('restPageArrivesWindow').replace('{window}', arrivalStr)}</Text>
+            <Text style={styles.arrivalText}>{t('restPageArrivesWindow', { window: arrivalStr })}</Text>
           ) : null}
 
           <Button title={t('restPageGoToCheckout')} onPress={onReviewOrder} variant="primary" size="lg" />

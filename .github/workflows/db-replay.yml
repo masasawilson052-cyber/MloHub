@@ -176,6 +176,20 @@ jobs:
           node scripts/check-bundle-modules.mjs dist-staging
           node scripts/scan-bundle-for-demo.cjs dist-staging --expect-text kjyclojgzeepxksjyzuq --forbid-text "$(tr -d '[:space:]' < scripts/guards/production-ref.txt)"
 
+      - name: Install Playwright Chromium & run smoke:local
+        run: |
+          npx playwright install --with-deps chromium
+          npm run smoke:local
+
+      - name: Upload smoke-output screenshots & summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-local-output
+          path: smoke-output/
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Upload web source maps to Sentry (when SENTRY_AUTH_TOKEN is set)
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

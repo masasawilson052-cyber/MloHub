@@ -137,7 +137,7 @@ export const FeeBreakdown: React.FC<FeeBreakdownProps> = ({
           <Text style={[styles.value, { color: colors.textPrimary }]}>
             {deliveryFeePending
               ? deliveryFromFeeTzs
-                ? t('deliveryFromX').replace('{amount}', formatTzs(deliveryFromFeeTzs))
+                ? t('deliveryFromX', { amount: formatTzs(deliveryFromFeeTzs) })
                 : t('deliveryFeeAtCheckout')
               : typeof deliveryFeeTzs === 'number'
               ? deliveryFeeTzs === 0

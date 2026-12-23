@@ -50,11 +50,8 @@ export const DeliveryMinimumNudge: React.FC<DeliveryMinimumNudgeProps> = ({
     return null;
   }
 
-  const nudgeTitle = t('checkoutNudgeAddMore').replace('{amount}', formatTzs(shortfallTzs));
-  const nudgeSub = t('checkoutNudgeMinimumProgress')
-    .replace('{min}', formatTzs(effectiveMinimum))
-    .replace('{current}', formatTzs(subtotalTzs))
-    .replace('{pct}', String(progressPct));
+  const nudgeTitle = t('checkoutNudgeAddMore', { amount: formatTzs(shortfallTzs) });
+  const nudgeSub = t('checkoutNudgeMinimumProgress', { min: formatTzs(effectiveMinimum), current: formatTzs(subtotalTzs), pct: progressPct });
 
   return (
     <View style={styles.card}>

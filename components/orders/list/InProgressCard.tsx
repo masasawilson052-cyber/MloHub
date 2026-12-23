@@ -87,7 +87,7 @@ export const InProgressCard: React.FC<InProgressCardProps> = ({
             accessibilityRole="button"
           >
             <Text style={styles.trackBtnText}>
-              {t('ordersPayAmountBtn').replace('{amount}', formatTzs(order.totalTzs || 0))}
+              {t('ordersPayAmountBtn', { amount: formatTzs(order.totalTzs || 0) })}
             </Text>
           </TouchableOpacity>
         ) : (

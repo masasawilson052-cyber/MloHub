@@ -166,7 +166,7 @@ export const PayMethodSection: React.FC<PayMethodSectionProps> = ({
           </View>
           {phoneInvalid ? (
             <Text style={styles.errorText}>
-              {t('checkoutBlockEnterPhone').replace('{method}', selectedMeta?.displayName || 'mobile')}
+              {t('checkoutBlockEnterPhone', { method: selectedMeta?.displayName || 'mobile' })}
             </Text>
           ) : (
             <Text style={styles.helperText}>{t('checkoutPhoneHelper')}</Text>

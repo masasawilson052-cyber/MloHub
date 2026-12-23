@@ -77,7 +77,7 @@ export const RestaurantFactsAndNotices: React.FC<RestaurantFactsAndNoticesProps>
             <Icon name="star" size={14} color={colors.warning} />
             <Text style={styles.factValue}>{page.reviews.average != null ? page.reviews.average.toFixed(1) : '—'}</Text>
           </View>
-          <Text style={styles.factLabel}>{t('restPageRatingsCount').replace('{count}', String(page.reviews.count))}</Text>
+          <Text style={styles.factLabel}>{t('restPageRatingsCount', { count: page.reviews.count })}</Text>
         </TouchableOpacity>
 
         <View style={styles.divider} />
@@ -109,7 +109,7 @@ export const RestaurantFactsAndNotices: React.FC<RestaurantFactsAndNoticesProps>
       {sf.busyExtraMinutes > 0 ? (
         <View style={styles.busyCard}>
           <Text style={styles.busyTitle}>{t('restPageBusyNoticeTitle')}</Text>
-          <Text style={styles.busyBody}>{t('restPageBusyNoticeBody').replace('{n}', String(sf.busyExtraMinutes))}</Text>
+          <Text style={styles.busyBody}>{t('restPageBusyNoticeBody', { n: sf.busyExtraMinutes })}</Text>
         </View>
       ) : null}
 
@@ -129,7 +129,7 @@ export const RestaurantFactsAndNotices: React.FC<RestaurantFactsAndNoticesProps>
           <Text style={styles.closedTitle}>
             {page.hours.isPaused
               ? t('restPageStatusPaused')
-              : t('restPageClosedBannerTitle').replace('{time}', opensAt || '')}
+              : t('restPageClosedBannerTitle', { time: opensAt || '' })}
           </Text>
           <Text style={styles.closedSub}>{t('restPageClosedBannerSub')}</Text>
           <View style={{ marginTop: Spacing.sm }}>
@@ -145,17 +145,14 @@ export const RestaurantFactsAndNotices: React.FC<RestaurantFactsAndNoticesProps>
 
       {isTooFar ? (
         <View style={styles.tooFarCard}>
-          <Text style={styles.tooFarTitle}>{t('restPageTooFarTitle').replace('{area}', customerAreaName || '')}</Text>
+          <Text style={styles.tooFarTitle}>{t('restPageTooFarTitle', { area: customerAreaName || '' })}</Text>
           <Text style={styles.tooFarBody}>
-            {t('restPageTooFarBody')
-              .replace('{radius}', sf.deliveryRadiusM != null ? (sf.deliveryRadiusM / 1000).toFixed(0) : '5')
-              .replace('{branchArea}', branch.areaLabel || '')
-              .replace('{distance}', sf.distanceM != null ? (sf.distanceM / 1000).toFixed(1) : '—')}
+            {t('restPageTooFarBody', { radius: sf.deliveryRadiusM != null ? (sf.deliveryRadiusM / 1000).toFixed(0) : '5', branchArea: branch.areaLabel || '', distance: sf.distanceM != null ? (sf.distanceM / 1000).toFixed(1) : '—' })}
           </Text>
           <View style={styles.tooFarActions}>
             {branch.pickupEnabled ? (
               <Button
-                title={t('restPagePickupInsteadDist').replace('{distance}', distStr || '')}
+                title={t('restPagePickupInsteadDist', { distance: distStr || '' })}
                 variant="primary"
                 size="sm"
                 onPress={() => onChangeService('PICKUP')}

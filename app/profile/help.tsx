@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('profile');
 import { SupportTicketForm } from '../../components/common/SupportTicketForm';
 import { ProfileGroup, ProfileGroupRowItem } from '../../components/profile/ProfileGroup';
 import { Icon } from '../../components/ui/Icon';

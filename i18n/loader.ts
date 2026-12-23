@@ -111,7 +111,9 @@ export function lookupLoadedTranslation(
   let text = dict[key] ?? loadedDicts.en[key] ?? key;
   if (params) {
     for (const [k, v] of Object.entries(params)) {
-      text = text.split(`{${k}}`).join(v == null ? '' : String(v));
+      const val = v == null ? '' : String(v);
+      text = text.split(`{{${k}}}`).join(val);
+      text = text.split(`{${k}}`).join(val);
     }
   }
   return text;

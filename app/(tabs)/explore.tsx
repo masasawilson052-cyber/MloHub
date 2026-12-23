@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Platform,
   ScrollView,
   StyleSheet,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -35,7 +35,7 @@ import { ErrorState, Skeleton } from '../../components/ui';
 import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
 import { useSavedFirst } from '../../hooks/useSavedFirst';
 import { CACHE_TTL_MS } from '../../services/offlineCacheLogic';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -57,8 +57,7 @@ export default function ExploreScreen() {
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const isDesktop = useIsDesktop();
   const tabBarInset = useTabBarInset();
 
   const params = useLocalSearchParams<Record<string, string | string[]>>();
@@ -74,9 +73,20 @@ export default function ExploreScreen() {
   const { favouriteDishIds, toggleFavouriteDish } = useFavouriteDishes();
 
   const [state, setState] = useState<SearchState>(() =>
-    parseSearchStateFromParams(params, service)
+    Platform.OS === 'web'
+      ? parseSearchStateFromParams({}, service)
+      : parseSearchStateFromParams(params, service)
   );
   const [inputText, setInputText] = useState(state.query);
+  const [webParamsSynced, setWebParamsSynced] = useState(Platform.OS !== 'web');
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || webParamsSynced) return;
+    const parsed = parseSearchStateFromParams(params, service);
+    setState(parsed);
+    setInputText(parsed.query);
+    setWebParamsSynced(true);
+  }, [params, service, webParamsSynced]);
   const [isTypingMode, setIsTypingMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -363,35 +373,12 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.sm,
-  },
-  inner: {
-    width: '100%',
-    gap: Spacing.md,
-  },
-  innerDesktop: {
-    maxWidth: DESKTOP_MAX_WIDTH,
-    alignSelf: 'center',
-  },
-  resultsLayout: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: Spacing.lg,
-  },
-  desktopSidebar: {
-    width: 280,
-  },
-  mainCol: {
-    flex: 1,
-    gap: Spacing.md,
-  },
-  loadingBox: {
-    gap: Spacing.sm,
-    paddingVertical: Spacing.sm,
-  },
+  safe: { flex: 1 },
+  scrollContent: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
+  inner: { width: '100%', gap: Spacing.md },
+  innerDesktop: { maxWidth: DESKTOP_MAX_WIDTH, alignSelf: 'center' },
+  resultsLayout: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.lg },
+  desktopSidebar: { width: 280 },
+  mainCol: { flex: 1, gap: Spacing.md },
+  loadingBox: { gap: Spacing.sm, paddingVertical: Spacing.sm },
 });
