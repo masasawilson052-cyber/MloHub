@@ -61,9 +61,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      onPress={() => onPress(dish)}
-      activeOpacity={0.85}
+    <View
       style={[
         styles.card,
         {
@@ -72,14 +70,21 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
           opacity: isClosed ? 0.62 : 1,
         },
       ]}
-      accessibilityRole="button"
     >
       <View ref={thumbRef} style={[styles.photoWrap, { backgroundColor: colors.surfaceMuted }]}>
-        {dish.imageUrl ? (
-          <AppImage source={dish.imageUrl} preset="dishCard" fallbackName={dish.nameEn || dish.nameSw} style={styles.photo} borderRadius={0} />
-        ) : (
-          <Icon name="food" size={26} color={colors.textMuted} />
-        )}
+        <TouchableOpacity
+          onPress={() => onPress(dish)}
+          activeOpacity={0.85}
+          style={styles.photo}
+          accessibilityRole="button"
+          accessibilityLabel={name}
+        >
+          {dish.imageUrl ? (
+            <AppImage source={dish.imageUrl} preset="dishCard" fallbackName={dish.nameEn || dish.nameSw} style={styles.photo} borderRadius={0} />
+          ) : (
+            <Icon name="food" size={26} color={colors.textMuted} />
+          )}
+        </TouchableOpacity>
         <View style={styles.heartOverlay}>
           <HeartButton
             saved
@@ -91,15 +96,17 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
       </View>
 
       <View style={styles.body}>
-        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={[styles.restaurant, { color: colors.textSecondary }]} numberOfLines={1}>
-          {dish.restaurantName}
-          {dish.isBusy ? (
-            <Text style={{ color: colors.warning }}>{` ${t('favouritesBusySuffix')}`}</Text>
-          ) : null}
-        </Text>
+        <TouchableOpacity onPress={() => onPress(dish)} activeOpacity={0.85} accessibilityRole="button">
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+            {name}
+          </Text>
+          <Text style={[styles.restaurant, { color: colors.textSecondary }]} numberOfLines={1}>
+            {dish.restaurantName}
+            {dish.isBusy ? (
+              <Text style={{ color: colors.warning }}>{` ${t('favouritesBusySuffix')}`}</Text>
+            ) : null}
+          </Text>
+        </TouchableOpacity>
 
         <View style={styles.footer}>
           <Text style={[styles.price, { color: colors.textPrimary }]}>
@@ -116,7 +123,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
           ) : qty > 0 ? (
             <View style={[styles.stepper, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <TouchableOpacity
-                onPress={() => handleDelta(-1)}
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(-1); }}
                 style={styles.stepBtn}
                 accessibilityRole="button"
                 accessibilityLabel={`Decrease ${name}`}
@@ -125,7 +132,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
               </TouchableOpacity>
               <Text style={[styles.stepQty, { color: colors.textPrimary }]}>{qty}</Text>
               <TouchableOpacity
-                onPress={() => handleDelta(1)}
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(1); }}
                 style={styles.stepBtn}
                 accessibilityRole="button"
                 accessibilityLabel={`Increase ${name}`}
@@ -135,7 +142,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
             </View>
           ) : (
             <TouchableOpacity
-              onPress={handleAdd}
+              onPress={(e) => { e?.stopPropagation?.(); handleAdd(); }}
               disabled={isPending}
               style={[
                 styles.addBtn,
@@ -150,7 +157,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
           )}
         </View>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 

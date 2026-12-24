@@ -95,7 +95,7 @@ async function main() {
     }
     record('1. Home feed', 'PASS', `Rendered (${homeText.trim().length} chars)`);
 
-    // Step 2: Restaurant page -> DishSheet -> Add to cart -> Cart bar
+    // Step 2: Row tap opens DishSheet ONLY (cart count must stay 0), then sheet Add -> cart = 1
     const restId = await resolveFirstRestaurantId();
     await page.goto(`${baseUrl}/restaurant/${encodeURIComponent(restId)}`, {
       waitUntil: 'commit',
@@ -107,25 +107,37 @@ async function main() {
     if (plusCount === 0) {
       throw new Error(`No dish Add button found on /restaurant/${restId}`);
     }
-    await plusBtn.click();
+
+    // Tap the dish row (e.g. Chicken Pilau) — NOT the + button
+    const dishRowBtn = page.locator('[role="button"]').filter({ hasText: /Pilau|TZS/i }).first();
+    await dishRowBtn.click();
     await page.waitForTimeout(1000);
 
-    // If DishSheet opened (required options), confirm add inside sheet
-    const sheetConfirm = page.locator('[role="button"]').filter({ hasText: /Add|Ongeza/i }).last();
-    if (await sheetConfirm.isVisible().catch(() => false)) {
-      const sheetText = await page.locator('body').innerText();
-      if (sheetText.includes('Required') || sheetText.includes('Lazima')) {
-        const firstRadio = page.locator('[role="radio"]').first();
-        if (await firstRadio.count()) await firstRadio.click();
-      }
-      await sheetConfirm.click().catch(() => {});
-      await page.waitForTimeout(1000);
-    }
-
     const cartBar = page.locator('[role="button"]').filter({ hasText: /View cart|Tazama kikapu/i }).first();
+    const cartBarAfterRowTap = await cartBar.isVisible().catch(() => false);
+    await page.screenshot({ path: path.join(OUT_DIR, 'flow_2_dish_sheet_row_tap.png') });
+    if (cartBarAfterRowTap) {
+      throw new Error('Row tap added to cart before pressing Add in DishSheet (cart count > 0)');
+    }
+    record('2a. Row tap opens sheet only', 'PASS', 'DishSheet open, cart count = 0');
+
+    const sheetConfirm = page.locator('[role="button"]').filter({ hasText: /Add|Ongeza/i }).last();
+    await sheetConfirm.waitFor({ state: 'visible', timeout: 8000 });
+    const sheetText = await page.locator('body').innerText();
+    if (sheetText.includes('Required') || sheetText.includes('Lazima')) {
+      const firstRadio = page.locator('[role="radio"]').first();
+      if (await firstRadio.count()) await firstRadio.click();
+    }
+    await sheetConfirm.click();
+    await page.waitForTimeout(1000);
+
     await cartBar.waitFor({ state: 'visible', timeout: 10000 });
+    const cartBarText = await cartBar.innerText();
+    if (!/\b1\b/.test(cartBarText)) {
+      throw new Error(`Expected cart count 1 after sheet Add, got: ${cartBarText}`);
+    }
     await page.screenshot({ path: path.join(OUT_DIR, 'flow_2_cart_bar.png') });
-    record('2. Add dish & cart bar', 'PASS', `Cart bar visible on /restaurant/${restId}`);
+    record('2b. Sheet Add -> cart = 1', 'PASS', `Cart bar visible on /restaurant/${restId}: ${cartBarText.replace(/\s+/g, ' ')}`);
 
     // Step 3: Tap cart bar -> CartPeekSheet visible -> Full cart
     await cartBar.click();

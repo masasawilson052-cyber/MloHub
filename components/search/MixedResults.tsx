@@ -26,6 +26,8 @@ export interface MixedResultsProps {
   onToggleFavourite: (_menuItemId: string) => void;
   onPressDish: (_dish: ExploreDishItem) => void;
   onPressRestaurant: (_restaurant: DiscoveryFeedItem) => void;
+  onSelectTerm?: (_term: string) => void;
+  onSearchOriginal?: (_origQuery: string) => void;
   isDesktop?: boolean;
 }
 
@@ -42,6 +44,8 @@ export const MixedResults: React.FC<MixedResultsProps> = ({
   onToggleFavourite,
   onPressDish,
   onPressRestaurant,
+  onSelectTerm,
+  onSearchOriginal,
   isDesktop = false,
 }) => {
   const { colors } = useTheme();
@@ -68,18 +72,37 @@ export const MixedResults: React.FC<MixedResultsProps> = ({
 
   return (
     <View style={styles.container}>
-      {(matchedVia === 'SYNONYM' || matchedVia === 'FUZZY') && matchedTerm ? (
+      {matchedVia === 'FUZZY' && matchedTerm ? (
+        <View style={styles.fuzzyInfoRow}>
+          <Text style={[styles.fuzzyText, { color: colors.textSecondary }]}>
+            {t('searchDidYouMeanPrefix')}
+            <Text
+              onPress={() => onSelectTerm?.(matchedTerm)}
+              style={[styles.fuzzyLink, { color: colors.primary }]}
+              accessibilityRole="link"
+            >
+              {matchedTerm}
+            </Text>
+            {'? '}
+            <Text
+              onPress={() => onSearchOriginal?.(query)}
+              style={[styles.fuzzyOrigLink, { color: colors.textSecondary }]}
+              accessibilityRole="link"
+            >
+              {t('searchInsteadFor', { term: query })}
+            </Text>
+          </Text>
+        </View>
+      ) : matchedVia === 'SYNONYM' && matchedTerm ? (
         <View
           style={[
             styles.synonymBanner,
-            { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+            { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
           ]}
         >
-          <Icon name="info" size={15} color={colors.primary} />
-          <Text style={[styles.synonymText, { color: colors.textPrimary }]}>
-            {matchedVia === 'FUZZY'
-              ? t('searchDidYouMean', { term: matchedTerm })
-              : t('searchMatchedSynonym', { term: matchedTerm })}
+          <Icon name="info" size={15} color={colors.textSecondary} />
+          <Text style={[styles.synonymText, { color: colors.textSecondary }]}>
+            {t('searchMatchedSynonym', { term: matchedTerm })}
           </Text>
         </View>
       ) : null}
@@ -182,6 +205,22 @@ const styles = StyleSheet.create({
   synonymText: {
     ...Typography.caption,
     flex: 1,
+  },
+  fuzzyInfoRow: {
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+  },
+  fuzzyText: {
+    ...Typography.bodySmall,
+  },
+  fuzzyLink: {
+    ...Typography.bodySmall,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+  fuzzyOrigLink: {
+    ...Typography.bodySmall,
+    textDecorationLine: 'underline',
   },
   section: {
     gap: Spacing.sm,

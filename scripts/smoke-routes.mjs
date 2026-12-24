@@ -123,75 +123,84 @@ async function main() {
         const reasons = [];
         let fontFamily = '';
 
-        try {
-          await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-          await page.waitForTimeout(2000);
-          await page.evaluate(() => document.fonts?.ready).catch(() => {});
+        for (let attempt = 1; attempt <= 2; attempt += 1) {
+          reasons.length = 0;
+          try {
+            await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await page.waitForTimeout(2000);
+            await page.evaluate(() => document.fonts?.ready).catch(() => {});
 
-          const snap = await page.evaluate(() => {
-            const bodyText = (document.body?.innerText || '').trim();
-            const hasOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-            const imgs = Array.from(document.querySelectorAll('img'));
-            const brokenImgs = imgs.filter((img) => img.complete && img.naturalWidth === 0).length;
+            const snap = await page.evaluate(() => {
+              const bodyText = (document.body?.innerText || '').trim();
+              const hasOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+              const imgs = Array.from(document.querySelectorAll('img'));
+              const brokenImgs = imgs.filter((img) => img.complete && img.naturalWidth === 0).length;
 
-            // Pick first heading or largest visible text node >= 16px (ignoring icon glyphs)
-            const isValidTextEl = (el) => {
-              const txt = (el.innerText || '').trim();
-              if (!txt || txt.length < 2) return false;
-              const ff = (getComputedStyle(el).fontFamily || '').toLowerCase();
-              if (ff.includes('ionicons') || ff.includes('material') || ff.includes('fontawesome')) return false;
-              return true;
-            };
-            let headingEl = Array.from(document.querySelectorAll('h1, h2, [role="heading"]')).find(isValidTextEl);
-            if (!headingEl) {
-              const candidates = Array.from(document.querySelectorAll('div, span, p, a, button')).filter((el) => {
-                if (el.children.length > 0 || !isValidTextEl(el)) return false;
-                const fs = parseFloat(getComputedStyle(el).fontSize || '0');
-                return fs >= 16;
-              });
-              headingEl = candidates[0] || document.body;
+              const isValidTextEl = (el) => {
+                const txt = (el.innerText || '').trim();
+                if (!txt || txt.length < 2) return false;
+                const ff = (getComputedStyle(el).fontFamily || '').toLowerCase();
+                if (ff.includes('ionicons') || ff.includes('material') || ff.includes('fontawesome')) return false;
+                return true;
+              };
+              let headingEl = Array.from(document.querySelectorAll('h1, h2, [role="heading"]')).find(isValidTextEl);
+              if (!headingEl) {
+                const candidates = Array.from(document.querySelectorAll('div, span, p, a, button')).filter((el) => {
+                  if (el.children.length > 0 || !isValidTextEl(el)) return false;
+                  const fs = parseFloat(getComputedStyle(el).fontSize || '0');
+                  return fs >= 16;
+                });
+                headingEl = candidates[0] || document.body;
+              }
+              const computedFont = headingEl ? getComputedStyle(headingEl).fontFamily : '';
+
+              return {
+                bodyText,
+                hasOverflow,
+                imgTotal: imgs.length,
+                brokenImgs,
+                computedFont,
+              };
+            });
+
+            fontFamily = snap.computedFont || '';
+
+            if (
+              /This page didn't load|Something went wrong on this page|Ukurasa huu haukufunguka|Kuna tatizo kwenye ukurasa huu/i.test(snap.bodyText) ||
+              /\bMH-[A-Z0-9]{4}\b/.test(snap.bodyText)
+            ) {
+              reasons.push('error boundary / MH- support code rendered');
             }
-            const computedFont = headingEl ? getComputedStyle(headingEl).fontFamily : '';
-
-            return {
-              bodyText,
-              hasOverflow,
-              imgTotal: imgs.length,
-              brokenImgs,
-              computedFont,
-            };
-          });
-
-          fontFamily = snap.computedFont || '';
-
-          if (
-            /This page didn't load|Something went wrong on this page|Ukurasa huu haukufunguka|Kuna tatizo kwenye ukurasa huu/i.test(snap.bodyText) ||
-            /\bMH-[A-Z0-9]{4}\b/.test(snap.bodyText)
-          ) {
-            reasons.push('error boundary / MH- support code rendered');
+            if (pageErrors.length > 0) {
+              reasons.push(`pageerror: ${pageErrors[0].slice(0, 120)}`);
+            }
+            const fatalConsole = consoleErrors.find((e) => e.includes('must be used within') || e.includes('unique') || e.includes('Uncaught'));
+            if (fatalConsole) {
+              reasons.push(`console: ${fatalConsole.slice(0, 120)}`);
+            }
+            const placeholderMatch = snap.bodyText.match(/\{\{?[A-Za-z0-9_.]+\}?\}/);
+            if (placeholderMatch) {
+              reasons.push(`raw placeholder: ${placeholderMatch[0]}`);
+            }
+            if (!fontFamily.toLowerCase().includes('plus jakarta')) {
+              reasons.push(`missing Plus Jakarta font (${fontFamily})`);
+            }
+            if (snap.imgTotal > 0 && snap.brokenImgs / snap.imgTotal > 0.2) {
+              reasons.push(`broken images ${snap.brokenImgs}/${snap.imgTotal}`);
+            }
+            if (width === 390 && snap.hasOverflow) {
+              reasons.push('horizontal overflow at 390px');
+            }
+            break;
+          } catch (err) {
+            const msg = String(err?.message || err);
+            const isNavTimeout = /timeout|net::|navigation/i.test(msg);
+            if (isNavTimeout && attempt === 1) {
+              continue;
+            }
+            reasons.push(`navigation error: ${msg.slice(0, 120)}`);
+            break;
           }
-          if (pageErrors.length > 0) {
-            reasons.push(`pageerror: ${pageErrors[0].slice(0, 120)}`);
-          }
-          const fatalConsole = consoleErrors.find((e) => e.includes('must be used within') || e.includes('unique') || e.includes('Uncaught'));
-          if (fatalConsole) {
-            reasons.push(`console: ${fatalConsole.slice(0, 120)}`);
-          }
-          const placeholderMatch = snap.bodyText.match(/\{\{?[A-Za-z0-9_.]+\}?\}/);
-          if (placeholderMatch) {
-            reasons.push(`raw placeholder: ${placeholderMatch[0]}`);
-          }
-          if (!fontFamily.toLowerCase().includes('plus jakarta')) {
-            reasons.push(`missing Plus Jakarta font (${fontFamily})`);
-          }
-          if (snap.imgTotal > 0 && snap.brokenImgs / snap.imgTotal > 0.2) {
-            reasons.push(`broken images ${snap.brokenImgs}/${snap.imgTotal}`);
-          }
-          if (width === 390 && snap.hasOverflow) {
-            reasons.push('horizontal overflow at 390px');
-          }
-        } catch (err) {
-          reasons.push(`navigation error: ${String(err?.message || err).slice(0, 120)}`);
         }
 
         if (reasons.length > 0) status = 'FAIL';

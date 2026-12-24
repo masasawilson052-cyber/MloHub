@@ -63,9 +63,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      onPress={() => onPress(dish)}
-      activeOpacity={0.85}
+    <View
       style={[
         styles.row,
         {
@@ -74,42 +72,49 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
           opacity: isClosed ? 0.62 : 1,
         },
       ]}
-      accessibilityRole="button"
     >
-      <View ref={thumbRef} style={[styles.thumbWrap, { backgroundColor: colors.surfaceMuted }]}>
-        {photoUri ? (
-          <AppImage source={photoUri} preset="dishCard" fallbackName={dishName} style={styles.thumb} />
-        ) : (
-          <Icon name="food" size={24} color={colors.textMuted} />
-        )}
-      </View>
+      <TouchableOpacity
+        onPress={() => onPress(dish)}
+        activeOpacity={0.85}
+        style={styles.mainTap}
+        accessibilityRole="button"
+        accessibilityLabel={dishName}
+      >
+        <View ref={thumbRef} style={[styles.thumbWrap, { backgroundColor: colors.surfaceMuted }]}>
+          {photoUri ? (
+            <AppImage source={photoUri} preset="dishCard" fallbackName={dishName} style={styles.thumb} />
+          ) : (
+            <Icon name="food" size={24} color={colors.textMuted} />
+          )}
+        </View>
 
-      <View style={styles.body}>
-        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-          {dishName}
-        </Text>
-        <Text style={[styles.price, { color: colors.textPrimary }]}>
-          {formatTzs(dish.priceTzs)}
-        </Text>
-        <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
-          {dish.restaurantName}
-          {!isClosed ? ` · ${dish.etaMin}–${dish.etaMax} min` : ''}
-        </Text>
+        <View style={styles.body}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+            {dishName}
+          </Text>
+          <Text style={[styles.price, { color: colors.textPrimary }]}>
+            {formatTzs(dish.priceTzs)}
+          </Text>
+          <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+            {dish.restaurantName}
+            {!isClosed ? ` · ${dish.etaMin}–${dish.etaMax} min` : ''}
+          </Text>
 
-        {isClosed && dish.nextOpenAt ? (
-          <Text style={[styles.closedText, { color: colors.warning }]}>
-            {t('searchOpensAt', { time: dish.nextOpenAt })}
-          </Text>
-        ) : isBusy ? (
-          <Text style={[styles.busyText, { color: colors.warning }]}>
-            {t('searchEtaBusyWarning', { min: dish.etaMin, max: dish.etaMax })}
-          </Text>
-        ) : null}
-      </View>
+          {isClosed && dish.nextOpenAt ? (
+            <Text style={[styles.closedText, { color: colors.warning }]}>
+              {t('searchOpensAt', { time: dish.nextOpenAt })}
+            </Text>
+          ) : isBusy ? (
+            <Text style={[styles.busyText, { color: colors.warning }]}>
+              {t('searchEtaBusyWarning', { min: dish.etaMin, max: dish.etaMax })}
+            </Text>
+          ) : null}
+        </View>
+      </TouchableOpacity>
 
       <View style={styles.actions}>
         <TouchableOpacity
-          onPress={() => onToggleFavourite(dish.menuItemId)}
+          onPress={(e) => { e?.stopPropagation?.(); onToggleFavourite(dish.menuItemId); }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t('savedFavorites')}
@@ -127,7 +132,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
           qty > 0 ? (
             <View style={[styles.stepper, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <TouchableOpacity
-                onPress={() => handleDelta(-1)}
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(-1); }}
                 style={styles.stepBtn}
                 accessibilityRole="button"
                 accessibilityLabel={`Decrease ${dishName}`}
@@ -136,7 +141,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
               </TouchableOpacity>
               <Text style={[styles.stepQty, { color: colors.textPrimary }]}>{qty}</Text>
               <TouchableOpacity
-                onPress={() => handleDelta(1)}
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(1); }}
                 style={styles.stepBtn}
                 accessibilityRole="button"
                 accessibilityLabel={`Increase ${dishName}`}
@@ -146,7 +151,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
             </View>
           ) : (
             <TouchableOpacity
-              onPress={handleAdd}
+              onPress={(e) => { e?.stopPropagation?.(); handleAdd(); }}
               disabled={isPending}
               style={[
                 styles.addBtn,
@@ -163,7 +168,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
           )
         ) : null}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
@@ -174,6 +179,12 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radii.md,
     borderWidth: 1,
+    gap: Spacing.md,
+  },
+  mainTap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.md,
   },
   thumbWrap: {

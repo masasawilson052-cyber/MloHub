@@ -62,13 +62,14 @@ export const OrderAgainDishCard: React.FC<OrderAgainDishCardProps> = ({
 
   return (
     <View ref={cardRef} style={[styles.card, fullWidth ? styles.cardFlex : styles.cardFixed]}>
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={() => onPressCard(dish)}
-        accessibilityRole="button"
-        accessibilityLabel={`${dish.itemName}, ${dish.restaurantName}, ${formatTzs(dish.priceTzs)}`}
-      >
-        <View style={styles.photoBox}>
+      <View style={styles.photoBox}>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => onPressCard(dish)}
+          accessibilityRole="button"
+          accessibilityLabel={`${dish.itemName}, ${dish.restaurantName}, ${formatTzs(dish.priceTzs)}`}
+          style={styles.photo}
+        >
           {dish.photoCardUrl ? (
             <Image
               source={{ uri: dish.photoCardUrl }}
@@ -82,48 +83,55 @@ export const OrderAgainDishCard: React.FC<OrderAgainDishCardProps> = ({
               <Text style={styles.placeholderLetter}>{initial}</Text>
             </View>
           )}
+        </TouchableOpacity>
 
-          {dish.isAvailable ? (
-            qty > 0 && onDelta ? (
-              <View style={[styles.plusWrap, styles.stepper]}>
-                <TouchableOpacity
-                  style={styles.stepBtn}
-                  onPress={() => onDelta(dish.menuItemId, -1)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Decrease ${dish.itemName}`}
-                >
-                  <Icon name="remove" size={14} color={colors.textPrimary} />
-                </TouchableOpacity>
-                <Text style={styles.stepQty}>{qty}</Text>
-                <TouchableOpacity
-                  style={styles.stepBtn}
-                  onPress={() => onDelta(dish.menuItemId, 1)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Increase ${dish.itemName}`}
-                >
-                  <Icon name="add" size={14} color={colors.textPrimary} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <Animated.View style={[styles.plusWrap, { transform: [{ scale: plusScale }] }]}>
-                <TouchableOpacity
-                  style={styles.plusBtn}
-                  onPress={handleAddPress}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t('restPageAddButton')} ${dish.itemName}`}
-                >
-                  <Icon name="add" size={18} color={colors.textPrimary} />
-                </TouchableOpacity>
-              </Animated.View>
-            )
-          ) : (
-            <View style={styles.notTodayBadge}>
-              <Text style={styles.notTodayText}>{t('homeNotToday')}</Text>
+        {dish.isAvailable ? (
+          qty > 0 && onDelta ? (
+            <View style={[styles.plusWrap, styles.stepper]}>
+              <TouchableOpacity
+                style={styles.stepBtn}
+                onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.menuItemId, -1); }}
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease ${dish.itemName}`}
+              >
+                <Icon name="remove" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={styles.stepQty}>{qty}</Text>
+              <TouchableOpacity
+                style={styles.stepBtn}
+                onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.menuItemId, 1); }}
+                accessibilityRole="button"
+                accessibilityLabel={`Increase ${dish.itemName}`}
+              >
+                <Icon name="add" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
             </View>
-          )}
-        </View>
+          ) : (
+            <Animated.View style={[styles.plusWrap, { transform: [{ scale: plusScale }] }]}>
+              <TouchableOpacity
+                style={styles.plusBtn}
+                onPress={(e) => { e?.stopPropagation?.(); handleAddPress(); }}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('restPageAddButton')} ${dish.itemName}`}
+              >
+                <Icon name="add" size={18} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </Animated.View>
+          )
+        ) : (
+          <View style={styles.notTodayBadge}>
+            <Text style={styles.notTodayText}>{t('homeNotToday')}</Text>
+          </View>
+        )}
+      </View>
 
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={() => onPressCard(dish)}
+        accessibilityRole="button"
+        accessibilityLabel={`${dish.itemName}, ${dish.restaurantName}, ${formatTzs(dish.priceTzs)}`}
+      >
         <Text style={styles.dishName} numberOfLines={1}>
           {dish.itemName}
         </Text>

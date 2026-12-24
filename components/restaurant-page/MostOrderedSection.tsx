@@ -40,8 +40,8 @@ const MostOrderedTile: React.FC<{
 
   return (
     <View ref={cardRef} style={styles.tile}>
-      <TouchableOpacity onPress={onPressDish} activeOpacity={0.9} accessibilityRole="button">
-        <View style={styles.photoBox}>
+      <View style={styles.photoBox}>
+        <TouchableOpacity onPress={onPressDish} activeOpacity={0.9} accessibilityRole="button" style={styles.photo}>
           {photo ? (
             <Image source={{ uri: photo }} style={styles.photo} contentFit="cover" cachePolicy="memory-disk" />
           ) : (
@@ -49,30 +49,32 @@ const MostOrderedTile: React.FC<{
               <Text style={styles.letter}>{name.slice(0, 1).toUpperCase()}</Text>
             </View>
           )}
-          {isFirst ? (
-            <View style={styles.rankBadge}>
-              <Text style={styles.rankText}>{t('restPageMostOrderedRank1')}</Text>
-            </View>
-          ) : null}
+        </TouchableOpacity>
+        {isFirst ? (
+          <View style={styles.rankBadge}>
+            <Text style={styles.rankText}>{t('restPageMostOrderedRank1')}</Text>
+          </View>
+        ) : null}
 
-          {canAdd && dish.isAvailable && !dish.isSoldOutToday ? (
-            qty > 0 ? (
-              <View style={styles.stepper}>
-                <TouchableOpacity style={styles.stepBtn} onPress={() => onDeltaDish(-1)} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
-                  <Icon name="remove" size={14} color={colors.textPrimary} />
-                </TouchableOpacity>
-                <Text style={styles.stepQty}>{qty}</Text>
-                <TouchableOpacity style={styles.stepBtn} onPress={() => onDeltaDish(1)} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
-                  <Icon name="add" size={14} color={colors.textPrimary} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity style={styles.plusBtn} onPress={() => onAddDish(cardRef)} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
-                <Icon name="add" size={18} color={colors.textPrimary} />
+        {canAdd && dish.isAvailable && !dish.isSoldOutToday ? (
+          qty > 0 ? (
+            <View style={styles.stepper}>
+              <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDeltaDish(-1); }} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
+                <Icon name="remove" size={14} color={colors.textPrimary} />
               </TouchableOpacity>
-            )
-          ) : null}
-        </View>
+              <Text style={styles.stepQty}>{qty}</Text>
+              <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDeltaDish(1); }} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
+                <Icon name="add" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity style={styles.plusBtn} onPress={(e) => { e?.stopPropagation?.(); onAddDish(cardRef); }} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
+              <Icon name="add" size={18} color={colors.textPrimary} />
+            </TouchableOpacity>
+          )
+        ) : null}
+      </View>
+      <TouchableOpacity onPress={onPressDish} activeOpacity={0.9} accessibilityRole="button">
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
         <Text style={styles.price}>{formatTzs(dish.priceTzs)}</Text>
       </TouchableOpacity>

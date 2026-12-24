@@ -447,9 +447,54 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
   );
 
   const openDishSheet = useCallback(
-    (item: CartInteractionItemInput) =>
-      requestAddToCart({ ...item, forceOpenSheet: true }),
-    [requestAddToCart]
+    async (item: CartInteractionItemInput): Promise<CartInteractionOutcome> => {
+      if (item.restaurantGuard) {
+        const guardCheck = canAddDishFromRestaurant(item.restaurantGuard);
+        if (!guardCheck.allowed) return 'CANCELLED';
+      }
+      const realImageUrl =
+        typeof item.imageUrl === 'string' && item.imageUrl.trim().length > 0
+          ? item.imageUrl.trim()
+          : undefined;
+      const normalizedQuantity = Math.max(1, Math.floor(Number(item.quantity ?? 1) || 1));
+      let modifierGroups: MenuModifierGroup[] = [];
+      try {
+        if (Array.isArray(item.prefetchedModifierGroups)) {
+          modifierGroups = item.prefetchedModifierGroups;
+          primeModifierLookupCache(item.dishId, modifierGroups);
+        } else {
+          modifierGroups = await getCachedModifiersForDish(item.dishId, (id) =>
+            MenuRepository.getModifiersForItem(id)
+          );
+        }
+      } catch (lookupErr: any) {
+        log.warn('[CartInteractionContext] Modifiers lookup unavailable for sheet:', lookupErr);
+        modifierGroups = [];
+      }
+      return await new Promise<CartInteractionOutcome>((resolve) => {
+        customizationHandledRef.current = false;
+        setPendingCustomization({
+          menuItem: {
+            id: item.dishId,
+            name: item.dishName,
+            nameSw: item.dishNameSwahili,
+            description: item.description,
+            price: item.basePriceTzs ?? item.priceTzs,
+            imageUrl: realImageUrl,
+            restaurantId: item.restaurantId,
+            restaurantName: item.restaurantName,
+            branchId: item.branchId,
+            branchName: item.branchName,
+            notes: item.notes,
+          },
+          modifierGroups,
+          initialSelectedOptionIds: item.initialSelectedOptionIds,
+          initialQuantity: normalizedQuantity,
+          resolveOutcome: resolve,
+        });
+      });
+    },
+    []
   );
 
   const openEditCartLine = useCallback((item: CartItem) => {

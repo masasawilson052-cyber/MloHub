@@ -138,13 +138,15 @@ export default function ExploreScreen() {
   });
 
   const runSearch = useCallback(
-    async (nextState: SearchState) => {
+    async (nextState: SearchState, skipTypoFallback = false) => {
       setLoading(true);
       setErrorMsg(null);
       try {
         const searchParams = buildExploreSearchParams(nextState, { lat, lng, ward, service });
         const rawRes = await DiscoveryRepository.searchExplore(searchParams);
-        const res = await retryExploreTypoIfNeeded(rawRes, searchParams, { lat, lng, service });
+        const res = skipTypoFallback
+          ? rawRes
+          : await retryExploreTypoIfNeeded(rawRes, searchParams, { lat, lng, service });
         setResults(res);
         AnalyticsService.trackEvent('SEARCH_COMPLETED', {
           query: nextState.query.trim(),
@@ -351,6 +353,8 @@ export default function ExploreScreen() {
                       onToggleFavourite={(id) => void toggleFavouriteDish(id)}
                       onPressDish={handlePressDish}
                       onPressRestaurant={handlePressRestaurant}
+                      onSelectTerm={commitQuery}
+                      onSearchOriginal={(orig) => { void runSearch({ ...state, query: orig }, true); }}
                       isDesktop={isDesktop}
                     />
                   )

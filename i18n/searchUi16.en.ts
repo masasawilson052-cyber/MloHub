@@ -29,6 +29,8 @@ export const SEARCH_UI16_EN: Record<string, string> = {
   searchFartherAwayDivider: 'Farther away — may take longer',
   searchMatchedSynonym: 'Showing results for "{{term}}" too',
   searchDidYouMean: 'Did you mean \'{{term}}\'? Showing results for {{term}}.',
+  searchDidYouMeanPrefix: 'Did you mean ',
+  searchInsteadFor: 'Search instead for "{{term}}"',
   searchMatchedWhy: 'Matches "{{term}}"',
   searchEtaBusyWarning: 'Busy kitchen — {{min}}–{{max}} min',
   searchOpensAt: 'Opens {{time}}',

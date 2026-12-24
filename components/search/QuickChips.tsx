@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Radii } from '../../theme/radius';
@@ -78,6 +78,13 @@ export const QuickChips: React.FC<QuickChipsProps> = ({
               onChangeState((prev) => ({ ...prev, scope: sc.key }))
             )
           )}
+          {renderChip(
+            'filters',
+            filterCount > 0 ? t('searchChipFiltersCount', { count: filterCount }) : t('searchChipFilters'),
+            filterCount > 0,
+            onOpenFilters,
+            'filter'
+          )}
         </View>
 
         {showViewToggle ? (
@@ -136,44 +143,6 @@ export const QuickChips: React.FC<QuickChipsProps> = ({
           </View>
         ) : null}
       </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipsScroll}
-      >
-        {renderChip(
-          'filters',
-          filterCount > 0 ? t('searchChipFiltersCount', { count: filterCount }) : t('searchChipFilters'),
-          filterCount > 0,
-          onOpenFilters,
-          'filter'
-        )}
-        {renderChip('under6k', t('searchChipUnderPrice'), state.maxPriceTzs === 6000, () =>
-          onChangeState((prev) => ({ ...prev, maxPriceTzs: prev.maxPriceTzs === 6000 ? null : 6000 }))
-        )}
-        {renderChip(
-          'fast',
-          t('searchChipFast'),
-          state.maxEtaMin === 35,
-          () => onChangeState((prev) => ({ ...prev, maxEtaMin: prev.maxEtaMin === 35 ? null : 35 })),
-          'clock'
-        )}
-        {renderChip(
-          'openNow',
-          t('searchChipOpenNow'),
-          state.openNow,
-          () => onChangeState((prev) => ({ ...prev, openNow: !prev.openNow })),
-          'checkFilled'
-        )}
-        {renderChip(
-          'offers',
-          t('searchChipOffers'),
-          state.hasOffers,
-          () => onChangeState((prev) => ({ ...prev, hasOffers: !prev.hasOffers })),
-          'sparkles'
-        )}
-      </ScrollView>
     </View>
   );
 };
@@ -186,11 +155,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.sm,
+    flexWrap: 'wrap',
+    gap: Spacing.xs,
   },
   scopeGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: Spacing.xs,
   },
   viewToggle: {
