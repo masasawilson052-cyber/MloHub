@@ -1,12 +1,12 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Line, Circle } from 'react-native-svg';
-import { MapPin, Store } from 'lucide-react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { getMapTilerStyleUrl } from '../../config/maps';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { log } from '../../lib/log';
 import { Radii } from '../../theme/radius';
-import { Spacing } from '../../theme/spacing';
 import { Typography } from '../../theme/typography';
+import { TrackingRouteCard } from './TrackingRouteCard';
 
 export interface TrackingMapProps {
   restaurantLat?: number;
@@ -14,121 +14,217 @@ export interface TrackingMapProps {
   customerLat?: number;
   customerLng?: number;
   restaurantName?: string;
+  customerLabel?: string;
   height?: number;
+}
+
+function createPinEl(label: string, bg: string, border: string, color: string): HTMLElement {
+  const el = document.createElement('div');
+  el.style.width = '34px';
+  el.style.height = '34px';
+  el.style.borderRadius = '17px';
+  el.style.backgroundColor = bg;
+  el.style.border = `2.5px solid ${border}`;
+  el.style.display = 'flex';
+  el.style.alignItems = 'center';
+  el.style.justifyContent = 'center';
+  el.style.fontWeight = '700';
+  el.style.color = color;
+  el.textContent = label;
+  return el;
 }
 
 export const TrackingMap: React.FC<TrackingMapProps> = ({
   restaurantLat,
-  restaurantLng: _restaurantLng,
+  restaurantLng,
   customerLat,
   customerLng,
   restaurantName = 'Restaurant',
-  height = 300,
+  customerLabel,
+  height = 280,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
+  const { width } = useWindowDimensions();
+  const isPhone = width < 768;
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [mapFailed, setMapFailed] = useState(false);
+  const warnedRef = useRef(false);
 
-  const bg = colors.surfaceMuted;
-  const grid = colors.border;
+  const styleUrl = getMapTilerStyleUrl(isDark);
+  const hasCoords =
+    Number.isFinite(restaurantLat) &&
+    Number.isFinite(restaurantLng) &&
+    Number.isFinite(customerLat) &&
+    Number.isFinite(customerLng);
+
+  useEffect(() => {
+    if (!styleUrl || !hasCoords || mapFailed) {
+      if (!warnedRef.current && (!styleUrl || mapFailed)) {
+        warnedRef.current = true;
+        log.warn('MH-MAP-LOAD', { reason: !styleUrl ? 'missing_key' : 'map_error' });
+      }
+      return;
+    }
+
+    let cancelled = false;
+    let mapInstance: any = null;
+
+    const timer = setTimeout(async () => {
+      try {
+        const maplibreglModule = await import('maplibre-gl');
+        await import('maplibre-gl/dist/maplibre-gl.css');
+        if (cancelled || !containerRef.current) return;
+
+        const maplibregl = (maplibreglModule as any).default ?? maplibreglModule;
+        const rLng = restaurantLng as number;
+        const rLat = restaurantLat as number;
+        const cLng = customerLng as number;
+        const cLat = customerLat as number;
+
+        mapInstance = new maplibregl.Map({
+          container: containerRef.current,
+          style: styleUrl,
+          center: [(rLng + cLng) / 2, (rLat + cLat) / 2],
+          zoom: 13,
+          cooperativeGestures: true,
+          scrollZoom: false,
+          attributionControl: false,
+        });
+
+        mapInstance.on('error', () => {
+          if (!cancelled) {
+            if (!warnedRef.current) {
+              warnedRef.current = true;
+              log.warn('MH-MAP-LOAD', { reason: 'maplibre_error' });
+            }
+            setMapFailed(true);
+          }
+        });
+
+        mapInstance.on('load', () => {
+          if (cancelled || !mapInstance) return;
+          if (!isPhone && maplibregl.NavigationControl) {
+            mapInstance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+          }
+
+          mapInstance.addSource('mlohub-route', {
+            type: 'geojson',
+            data: {
+              type: 'Feature',
+              geometry: {
+                type: 'LineString',
+                coordinates: [
+                  [rLng, rLat],
+                  [cLng, cLat],
+                ],
+              },
+            },
+          });
+
+          mapInstance.addLayer({
+            id: 'mlohub-route-line',
+            type: 'line',
+            source: 'mlohub-route',
+            paint: {
+              'line-color': colors.primary,
+              'line-width': 4,
+              'line-dasharray': [2, 1.5],
+            },
+          });
+
+          const restPin = createPinEl(
+            (restaurantName || 'M').slice(0, 1).toUpperCase(),
+            colors.white,
+            colors.primary,
+            colors.primary
+          );
+          const custPin = createPinEl('⌂', colors.white, colors.success, colors.success);
+
+          new maplibregl.Marker({ element: restPin }).setLngLat([rLng, rLat]).addTo(mapInstance);
+          new maplibregl.Marker({ element: custPin }).setLngLat([cLng, cLat]).addTo(mapInstance);
+
+          const minLng = Math.min(rLng, cLng);
+          const maxLng = Math.max(rLng, cLng);
+          const minLat = Math.min(rLat, cLat);
+          const maxLat = Math.max(rLat, cLat);
+          mapInstance.fitBounds(
+            [
+              [minLng, minLat],
+              [maxLng, maxLat],
+            ],
+            { padding: 48, maxZoom: 15, duration: 0 }
+          );
+        });
+      } catch (err) {
+        if (!warnedRef.current) {
+          warnedRef.current = true;
+          log.warn('MH-MAP-LOAD', { reason: String((err as Error)?.message || err) });
+        }
+        if (!cancelled) setMapFailed(true);
+      }
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (mapInstance && typeof mapInstance.remove === 'function') {
+        mapInstance.remove();
+      }
+    };
+  }, [styleUrl, hasCoords, mapFailed, restaurantLat, restaurantLng, customerLat, customerLng, restaurantName, colors.primary, colors.success, isPhone]);
+
+  if (!styleUrl || !hasCoords || mapFailed) {
+    return (
+      <TrackingRouteCard
+        restaurantName={restaurantName}
+        customerLabel={customerLabel}
+        restaurantLat={restaurantLat}
+        restaurantLng={restaurantLng}
+        customerLat={customerLat}
+        customerLng={customerLng}
+        height={height}
+      />
+    );
+  }
 
   return (
     <View
       style={[
-        styles.container,
-        { height, backgroundColor: bg, borderColor: colors.border },
+        styles.wrap,
+        { height, borderColor: colors.border, backgroundColor: colors.surfaceMuted },
       ]}
-      accessibilityLabel={`${restaurantName} route map`}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 360 220" preserveAspectRatio="none">
-        <Line x1="0" y1="60" x2="360" y2="60" stroke={grid} strokeWidth="1" />
-        <Line x1="0" y1="120" x2="360" y2="120" stroke={grid} strokeWidth="1" />
-        <Line x1="0" y1="180" x2="360" y2="180" stroke={grid} strokeWidth="1" />
-        <Line x1="90" y1="0" x2="90" y2="220" stroke={grid} strokeWidth="1" />
-        <Line x1="180" y1="0" x2="180" y2="220" stroke={grid} strokeWidth="1" />
-        <Line x1="270" y1="0" x2="270" y2="220" stroke={grid} strokeWidth="1" />
-        <Line
-          x1="84"
-          y1="144"
-          x2="276"
-          y2="76"
-          stroke={colors.primary}
-          strokeWidth="3.5"
-          strokeDasharray="7 7"
-          strokeLinecap="round"
-        />
-        <Circle cx="84" cy="144" r="6" fill={colors.primary} />
-        <Circle cx="276" cy="76" r="6" fill={colors.success} />
-      </Svg>
-
-      <View style={[styles.pinBadge, styles.restPin, { backgroundColor: colors.card, borderColor: colors.primary }]}>
-        <Store size={14} color={colors.primary} />
-        <Text style={[styles.pinText, { color: colors.textPrimary }]} numberOfLines={1}>
-          {restaurantName}
-        </Text>
+      <div
+        ref={containerRef}
+        style={{ width: '100%', height: '100%' }}
+        aria-label={`${restaurantName} delivery map`}
+      />
+      <View style={[styles.attribution, { backgroundColor: colors.card }]}>
+        <Text style={[styles.attributionText, { color: colors.textSecondary }]}>{t('trackingMapAttribution')}</Text>
       </View>
-
-      <View style={[styles.pinBadge, styles.youPin, { backgroundColor: colors.card, borderColor: colors.success }]}>
-        <MapPin size={14} color={colors.success} />
-        <Text style={[styles.pinText, { color: colors.textPrimary }]}>
-          {restaurantLat && customerLat
-            ? `${customerLat.toFixed(3)}, ${customerLng?.toFixed(3)}`
-            : t('trackingMapYouPin')}
-        </Text>
-      </View>
-
-      {__DEV__ ? (
-        <View style={[styles.devBadge, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.devText, { color: colors.textSecondary }]}>
-            {t('trackingDevLiveRiderNote')}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  wrap: {
     width: '100%',
     borderRadius: Radii.lg,
     overflow: 'hidden',
     borderWidth: 1,
     position: 'relative',
   },
-  pinBadge: {
+  attribution: {
     position: 'absolute',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
-    borderWidth: 1.5,
-    maxWidth: 160,
+    right: 6,
+    bottom: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: Radii.sm,
+    opacity: 0.9,
   },
-  restPin: {
-    left: '12%',
-    bottom: '22%',
-  },
-  youPin: {
-    right: '12%',
-    top: '22%',
-  },
-  pinText: {
+  attributionText: {
     ...Typography.caption,
-    fontWeight: '700',
-  },
-  devBadge: {
-    position: 'absolute',
-    top: Spacing.sm,
-    left: Spacing.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-  },
-  devText: {
-    ...Typography.labelSmall,
-    fontWeight: '600',
   },
 });

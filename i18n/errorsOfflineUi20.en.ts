@@ -15,6 +15,7 @@ export const ERRORS_OFFLINE_UI20_EN: Record<string, string> = {
   brandedLoaderArea: 'Finding food near {{area}}…',
   brandedLoaderGeneric: 'Finding food near you…',
   pageErrorTitle: 'Something went wrong on this page',
+  pageErrorGoHome: 'Go home',
   commonClose: 'Close dialog',
   commonDecrease: 'Decrease quantity',
   commonIncrease: 'Increase quantity',

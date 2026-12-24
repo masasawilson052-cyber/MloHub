@@ -124,6 +124,8 @@ export const TRACKING_EN: Record<string, string> = {
   // Home banner
   trackingBannerMore: '+{count} more',
   trackingMapYouPin: 'You',
+  trackingOpenInMaps: 'Open in Google Maps',
+  trackingMapAttribution: '\u00A9 MapTiler \u00A9 OpenStreetMap contributors',
   trackingBannerStageWaiting: 'Waiting',
   trackingBannerStageAccepted: 'Accepted',
   trackingBannerStageCooking: 'Cooking',

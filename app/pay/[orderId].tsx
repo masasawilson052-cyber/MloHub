@@ -6,6 +6,7 @@ import { createRouteErrorBoundary } from '../../components/errors/AppErrorBounda
 
 export const ErrorBoundary = createRouteErrorBoundary('pay');
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { PaymentScreenSkeleton } from '../../components/ui/ScreenSkeletons';
@@ -31,8 +32,14 @@ export default function PayOrderScreen() {
   const { orderId, method, phone } = useLocalSearchParams<{ orderId: string; method?: string; phone?: string }>();
   const { colors } = useTheme();
   const { t } = useLanguage();
+  const { user, loading: authLoading } = useAuth();
   const { clearCart } = useCart();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  useEffect(() => {
+    if (authLoading || !orderId || user) return;
+    router.replace(`/auth/phone?returnTo=${encodeURIComponent(`/pay/${String(orderId)}`)}` as any);
+  }, [authLoading, orderId, user, router]);
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loadingOrder, setLoadingOrder] = useState(true);

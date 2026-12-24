@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { getMapTilerStaticImageUrl } from '../../config/maps';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -78,6 +79,11 @@ export const WhereSection: React.FC<WhereSectionProps> = ({
   const { t } = useLanguage();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
   const [showPinPicker, setShowPinPicker] = useState(false);
+  const [staticMapErr, setStaticMapErr] = useState(false);
+  const staticMapUrl = useMemo(
+    () => getMapTilerStaticImageUrl(destinationCoords?.latitude, destinationCoords?.longitude, { width: 120, height: 120, isDark }),
+    [destinationCoords?.latitude, destinationCoords?.longitude, isDark]
+  );
 
   const dropoffLabels: Record<DropoffPreference, string> = {
     HAND_TO_ME: t('checkoutDropoffHandToMe'),
@@ -123,7 +129,20 @@ export const WhereSection: React.FC<WhereSectionProps> = ({
             {layoutMode === 'B' ? t('checkoutChangeAction') : t('checkoutEditAction')}
           </Text>
         </View>
-        <Text style={styles.collapsedText} numberOfLines={2}>{summary}</Text>
+        <View style={styles.collapsedBody}>
+          {staticMapUrl && !staticMapErr ? (
+            <Image
+              source={{ uri: staticMapUrl }}
+              style={styles.mapThumb}
+              onError={() => setStaticMapErr(true)}
+            />
+          ) : (
+            <View style={styles.mapThumbFallback}>
+              <Icon name="pin" size={18} color={colors.primary} />
+            </View>
+          )}
+          <Text style={[styles.collapsedText, { flex: 1 }]} numberOfLines={2}>{summary}</Text>
+        </View>
       </TouchableOpacity>
     );
   }
@@ -203,7 +222,8 @@ export const WhereSection: React.FC<WhereSectionProps> = ({
       <TextInput
         style={styles.input}
         value={landmark}
-        onChangeText={onChangeLandmark}
+        onChangeText={(txt) => onChangeLandmark(txt.slice(0, 120))}
+        maxLength={120}
         placeholder={t('checkoutLandmarkPlaceholder')}
         placeholderTextColor={colors.inputPlaceholder}
       />
@@ -253,6 +273,16 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
     headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.xs },
     title: { ...Typography.heading3, color: colors.textPrimary },
     actionText: { ...Typography.labelLarge, color: colors.primary },
+    collapsedBody: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: 4 },
+    mapThumb: { width: 52, height: 52, borderRadius: Radii.sm, backgroundColor: colors.surfaceMuted },
+    mapThumbFallback: {
+      width: 52,
+      height: 52,
+      borderRadius: Radii.sm,
+      backgroundColor: colors.surfaceMuted,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     collapsedText: { ...Typography.bodySmall, color: colors.textSecondary },
     pickupName: { ...Typography.bodySemiBold, color: colors.textPrimary, marginTop: 4 },
     pickupAddr: { ...Typography.bodySmall, color: colors.textSecondary, marginTop: 2 },

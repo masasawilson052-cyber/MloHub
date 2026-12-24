@@ -15,6 +15,7 @@ export const ERRORS_OFFLINE_UI20_SW: Record<string, string> = {
   brandedLoaderArea: 'Tunatafuta chakula karibu na {{area}}…',
   brandedLoaderGeneric: 'Tunatafuta chakula karibu nawe…',
   pageErrorTitle: 'Kuna tatizo kwenye ukurasa huu',
+  pageErrorGoHome: 'Rudi nyumbani',
   commonClose: 'Funga kidirisha',
   commonDecrease: 'Punguza idadi',
   commonIncrease: 'Ongeza idadi',

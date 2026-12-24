@@ -124,6 +124,8 @@ export const TRACKING_SW: Record<string, string> = {
   // Home banner
   trackingBannerMore: '+{count} nyingine',
   trackingMapYouPin: 'Wewe',
+  trackingOpenInMaps: 'Fungua kwenye Google Maps',
+  trackingMapAttribution: '\u00A9 MapTiler \u00A9 OpenStreetMap contributors',
   trackingBannerStageWaiting: 'Inasubiri',
   trackingBannerStageAccepted: 'Imekubaliwa',
   trackingBannerStageCooking: 'Inapikwa',

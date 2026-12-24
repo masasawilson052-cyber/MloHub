@@ -137,3 +137,17 @@ if (forbiddenHits.length > 0) {
 } else {
   console.log('✅ Module map check PASSED: 0 forbidden module paths in bundle.');
 }
+
+const entryMaps = mapFiles.filter((f) => f.startsWith('entry-'));
+for (const emf of entryMaps) {
+  const entryMap = JSON.parse(fs.readFileSync(path.join(jsDir, emf), 'utf8'));
+  const entrySources = Array.isArray(entryMap.sources) ? entryMap.sources : [];
+  const maplibreInEntry = entrySources.some((s) => String(s).toLowerCase().includes('maplibre-gl'));
+  if (maplibreInEntry) {
+    console.error(`❌ Entry chunk ${emf} bundles maplibre-gl (must be lazy-loaded on tracking only).`);
+    process.exit(1);
+  }
+}
+if (entryMaps.length > 0) {
+  console.log('✅ Entry chunk check PASSED: maplibre-gl is excluded from shared entry chunk.');
+}
