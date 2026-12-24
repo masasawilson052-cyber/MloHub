@@ -16,6 +16,7 @@ if (-not (Test-Path $ProdRefPath)) {
 }
 $ProdRef = (Get-Content $ProdRefPath -Raw).Trim()
 
+$StagingVars = @{}
 Get-Content $EnvFile | ForEach-Object {
   if ($_ -match '^\s*([^#=]+?)\s*=\s*(.*)$') {
     $k = $matches[1].Trim()
@@ -27,22 +28,20 @@ Get-Content $EnvFile | ForEach-Object {
       'STAGING_TEST_PHONE',
       'STAGING_TEST_OTP'
     )) {
-      [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+      $StagingVars[$k] = $v
     }
   }
 }
 
-if (-not $env:EXPO_PUBLIC_SUPABASE_URL -or $env:EXPO_PUBLIC_SUPABASE_URL.Contains($ProdRef)) {
+$StagingUrl = $StagingVars['EXPO_PUBLIC_SUPABASE_URL']
+if (-not $StagingUrl -or $StagingUrl.Contains($ProdRef)) {
   Write-Error "Refusing to run: EXPO_PUBLIC_SUPABASE_URL is missing or points to production ($ProdRef)."
   exit 1
 }
-if (-not $env:EXPO_PUBLIC_SUPABASE_URL.Contains('kjyclojgzeepxksjyzuq')) {
+if (-not $StagingUrl.Contains('kjyclojgzeepxksjyzuq')) {
   Write-Error "Refusing to run: EXPO_PUBLIC_SUPABASE_URL must point to staging (kjyclojgzeepxksjyzuq)."
   exit 1
 }
-
-$env:SMOKE_SUPABASE_URL = $env:EXPO_PUBLIC_SUPABASE_URL
-$env:SMOKE_SUPABASE_ANON_KEY = $env:EXPO_PUBLIC_SUPABASE_ANON_KEY
 
 function Invoke-Step {
   param([string]$Label, [scriptblock]$Cmd)
@@ -58,6 +57,12 @@ Invoke-Step 'npm ci --legacy-peer-deps' { npm ci --legacy-peer-deps }
 Invoke-Step 'npm run typecheck' { npm run typecheck }
 Invoke-Step 'npm run lint' { npm run lint }
 Invoke-Step 'npm test' { npm test }
+
+foreach ($kv in $StagingVars.GetEnumerator()) {
+  [Environment]::SetEnvironmentVariable($kv.Key, $kv.Value, 'Process')
+}
+$env:SMOKE_SUPABASE_URL = $env:EXPO_PUBLIC_SUPABASE_URL
+$env:SMOKE_SUPABASE_ANON_KEY = $env:EXPO_PUBLIC_SUPABASE_ANON_KEY
 Invoke-Step 'expo export dist-staging' { npx expo export --platform web --clear --output-dir dist-staging --source-maps }
 Invoke-Step 'ensure-static-route-aliases' { node scripts/ensure-static-route-aliases.cjs dist-staging }
 Invoke-Step 'check-bundle-modules' { node scripts/check-bundle-modules.mjs dist-staging }
