@@ -34,7 +34,7 @@ export default function LoginScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const router = useRouter();
-  const params = useLocalSearchParams<{ type?: string; returnTo?: string; mode?: string }>();
+  const params = useLocalSearchParams<{ type?: string; returnTo?: string; mode?: string; staff?: string }>();
   const { language, t } = useLanguage();
   const { login, logout, switchWorkspace } = useAuth();
   const { phoneLoginEnabled } = usePhoneLoginSwitch();
@@ -62,6 +62,20 @@ export default function LoginScreen() {
   useEffect(() => {
     if (params.mode === 'email') setForceEmailMode(true);
   }, [params.mode]);
+
+  useEffect(() => {
+    if (
+      appVariant === 'customer' &&
+      params.staff !== '1' &&
+      params.type !== 'admin' &&
+      params.type !== 'restaurant'
+    ) {
+      const target = params.returnTo
+        ? `/auth/phone?returnTo=${encodeURIComponent(params.returnTo)}`
+        : '/auth/phone';
+      router.replace(target as any);
+    }
+  }, [appVariant, params.staff, params.type, params.returnTo, router]);
 
   const isCustomerLogin = !isAdminLogin && !isRestaurantLogin;
   const showPhoneFirst = isCustomerLogin && phoneLoginEnabled && !forceEmailMode;

@@ -28,6 +28,7 @@ export const SEARCH_UI16_SW: Record<string, string> = {
   searchSectionMoreDishes: 'Vyakula vingine',
   searchFartherAwayDivider: 'Mbali kidogo — inaweza kuchukua muda zaidi',
   searchMatchedSynonym: 'Inaonyesha matokeo ya "{{term}}" pia',
+  searchDidYouMean: 'Je, ulimaanisha \'{{term}}\'? Inaonyesha matokeo ya {{term}}.',
   searchMatchedWhy: 'Inalingana na "{{term}}"',
   searchEtaBusyWarning: 'Jiko lina shughuli — dak {{min}}–{{max}}',
   searchOpensAt: 'Inafunguliwa {{time}}',

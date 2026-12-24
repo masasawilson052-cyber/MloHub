@@ -32,8 +32,8 @@ import {
   PAYMENT_SECURITY_PIN_NOTICE_EN,
   PAYMENT_SECURITY_PIN_NOTICE_SW,
 } from '../../constants/paymentMethods';
-import { PaymentMethodCard } from '../payments/PaymentMethodCard';
-import { generatePaymentAttemptId } from '../payments/paymentFlow';
+import { PaymentMethodCard } from '../payment/PaymentMethodCard';
+import { generatePaymentAttemptId } from '../payment/paymentFlow';
 import { translate } from '../../i18n/translate';
 import { Icon } from '../ui/Icon';
 

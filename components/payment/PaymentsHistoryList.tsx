@@ -17,7 +17,7 @@ interface Props {
   payments: CustomerPaymentHistoryItem[];
   refunds: CustomerRefundHistoryItem[];
   language: 'en' | 'sw';
-  onOpenReceipt: (payment: CustomerPaymentHistoryItem) => void;
+  onOpenReceipt: (_payment: CustomerPaymentHistoryItem) => void;
 }
 
 export const PaymentsHistoryList: React.FC<Props> = ({

@@ -13,6 +13,13 @@ import { SIGNUP_AREA_SW } from '../i18n/signupArea.sw';
 import { lookupLoadedTranslation, ensureLanguageLoaded } from '../i18n/loader';
 import { isOpen24Hours } from '../utils/openingStatus';
 import { mergeCartItemList } from '../services/cart/cartCore';
+import {
+  buildGuestCartEstimatePreview,
+  checkoutBlockReason,
+  extractOrderPricingErrorCode,
+  isOrderPricingError,
+  mapOrderPricingErrorToMessage,
+} from '../utils/checkoutPriceGuard';
 
 function extractPlaceholders(text: string): string[] {
   const names = new Set<string>();
@@ -143,6 +150,58 @@ export async function runFix3ProvidersAndI18nTests(): Promise<{ passed: number; 
     quantity: 2,
   });
   assert(cartAfterAdd.reduce((s, i) => s + i.quantity, 0) === 2, 'Single cart state accumulates item count across routes');
+
+  // 4. FIX-4 Task 0.2: Scan app/, components/, hooks/, context/, services/ for every t('key') call
+  const scanDirs = ['app', 'components', 'hooks', 'context', 'services'];
+  const usedKeys = new Set<string>();
+  const walkTs = (dir: string) => {
+    if (!fs.existsSync(dir)) return;
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) walkTs(full);
+      else if (/\.(ts|tsx)$/.test(ent.name)) {
+        const src = fs.readFileSync(full, 'utf8');
+        for (const m of src.matchAll(/\bt\(\s*['"]([A-Za-z0-9_.]+)['"]/g)) {
+          usedKeys.add(m[1]);
+        }
+      }
+    }
+  };
+  for (const d of scanDirs) walkTs(path.join(root, d));
+
+  const missingUsedEn: string[] = [];
+  const missingUsedSw: string[] = [];
+  for (const k of usedKeys) {
+    if (lookupLoadedTranslation(k, 'en') === k) missingUsedEn.push(k);
+    if (lookupLoadedTranslation(k, 'sw') === k) missingUsedSw.push(k);
+  }
+  assert(
+    missingUsedEn.length === 0 && missingUsedSw.length === 0,
+    `All ${usedKeys.size} t('key') calls exist in EN and SW (missing EN: ${missingUsedEn.join(',') || 'none'}; missing SW: ${missingUsedSw.join(',') || 'none'})`
+  );
+
+  // 5. FIX-4 Task 0.1: Guest cart estimate + specific server pricing error codes
+  const guestEst = buildGuestCartEstimatePreview({ subtotalTzs: 12000, serviceFeeTzs: 500, deliveryFeeTzs: 2000 });
+  assert(
+    guestEst.totalTzs === 14500 &&
+      checkoutBlockReason({
+        isEmpty: false,
+        isClosed: false,
+        isDeliveryUnderMinimum: false,
+        isPreviewLoading: false,
+        previewError: null,
+        serverPreview: guestEst,
+      }) === null,
+    'Guest cart estimate computes total and does not block sign-in CTA'
+  );
+  assert(
+    isOrderPricingError({ errorCode: 'PAUSED', message: 'Branch paused' }) &&
+      extractOrderPricingErrorCode('RESTAURANT_PAUSED') === 'PAUSED' &&
+      extractOrderPricingErrorCode('401 authentication required') === 'UNAUTHENTICATED' &&
+      mapOrderPricingErrorToMessage('PAUSED', (k) => lookupLoadedTranslation(k, 'en')) ===
+        'This restaurant has paused orders right now.',
+    'Order pricing error codes map to specific bilingual messages'
+  );
 
   return { passed, failed };
 }

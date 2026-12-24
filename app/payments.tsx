@@ -16,8 +16,8 @@ import {
   ReceiptsRepository,
 } from '../repositories/receipts.repository';
 import { CustomerReceiptRecord } from '../utils/receiptHtml';
-import { PaymentsHistoryList } from '../components/payments/PaymentsHistoryList';
-import { PaymentReceiptModal } from '../components/payments/PaymentReceiptModal';
+import { PaymentsHistoryList } from '../components/payment/PaymentsHistoryList';
+import { PaymentReceiptModal } from '../components/payment/PaymentReceiptModal';
 import { Icon } from '../components/ui/Icon';
 
 type FilterTab = 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED' | 'REFUNDS' | 'RECEIPTS';

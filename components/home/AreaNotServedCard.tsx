@@ -81,7 +81,7 @@ export const AreaNotServedCard: React.FC<AreaNotServedCardProps> = ({
         longitude,
       });
       if (res.needsSignIn) {
-        router.push('/auth/login');
+        router.push('/auth/phone?returnTo=/(tabs)' as any);
         return;
       }
       setJoined(true);

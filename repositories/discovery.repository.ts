@@ -291,20 +291,25 @@ export class DiscoveryRepository {
         p_service: service,
         p_limit: limit,
       });
-      if (error || !Array.isArray(data)) return [];
-      return data.map((r: any) => ({
-        suggestionType: (r.suggestion_type || 'DISH') as SearchSuggestionItem['suggestionType'],
-        id: r.id ? String(r.id) : null,
-        labelEn: String(r.label_en || ''),
-        labelSw: String(r.label_sw || r.label_en || ''),
-        subtitleEn: r.subtitle_en ?? null,
-        subtitleSw: r.subtitle_sw ?? r.subtitle_en ?? null,
-        priceTzs: r.price_tzs != null ? Number(r.price_tzs) : null,
-        restaurantId: r.restaurant_id ? String(r.restaurant_id) : null,
-        branchId: r.branch_id ? String(r.branch_id) : null,
-        matchedVia: (r.matched_via as 'EXACT' | 'SYNONYM' | 'FUZZY' | null) ?? null,
-        score: Number(r.score ?? 0),
-      }));
+      const rows = Array.isArray(data) ? data : Array.isArray((data as any)?.items) ? (data as any).items : null;
+      if (error || !rows) return [];
+      return rows.map((r: any) => {
+        const suggestionType = (r.suggestion_type || r.type || 'DISH') as SearchSuggestionItem['suggestionType'];
+        const labelEn = String(r.label_en || r.name_en || r.name || r.term || '');
+        return {
+          suggestionType,
+          id: r.id ? String(r.id) : null,
+          labelEn,
+          labelSw: String(r.label_sw || r.name_sw || labelEn),
+          subtitleEn: r.subtitle_en ?? null,
+          subtitleSw: r.subtitle_sw ?? r.subtitle_en ?? null,
+          priceTzs: r.price_tzs != null ? Number(r.price_tzs) : null,
+          restaurantId: r.restaurant_id ? String(r.restaurant_id) : (suggestionType === 'RESTAURANT' && r.id ? String(r.id) : null),
+          branchId: r.branch_id ? String(r.branch_id) : null,
+          matchedVia: (r.matched_via as 'EXACT' | 'SYNONYM' | 'FUZZY' | null) ?? null,
+          score: Number(r.score ?? 0),
+        };
+      });
     } catch {
       return [];
     }

@@ -28,6 +28,7 @@ export const SEARCH_UI16_EN: Record<string, string> = {
   searchSectionMoreDishes: 'More dishes',
   searchFartherAwayDivider: 'Farther away — may take longer',
   searchMatchedSynonym: 'Showing results for "{{term}}" too',
+  searchDidYouMean: 'Did you mean \'{{term}}\'? Showing results for {{term}}.',
   searchMatchedWhy: 'Matches "{{term}}"',
   searchEtaBusyWarning: 'Busy kitchen — {{min}}–{{max}} min',
   searchOpensAt: 'Opens {{time}}',

@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon';
 export interface PaymentMethodCardProps {
   method: MobileMoneyMethodConfig;
   selected: boolean;
-  onSelect: (method: MobileMoneyMethodConfig) => void;
+  onSelect: (_method: MobileMoneyMethodConfig) => void;
   disabled?: boolean;
 }
 

@@ -146,7 +146,7 @@ export const DesktopNavActions: React.FC<DesktopNavActionsProps> = ({ onOpenCart
       ) : (
         <TouchableOpacity
           style={[styles.signInBtn, { backgroundColor: BrandTokens.orange600 }]}
-          onPress={() => router.push('/auth/login?type=customer')}
+          onPress={() => router.push('/auth/phone' as any)}
           accessibilityRole="button"
         >
           <Text style={[styles.signInText, { color: colors.white }]}>

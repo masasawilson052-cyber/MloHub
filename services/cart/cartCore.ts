@@ -45,6 +45,7 @@ export interface CartItem {
 
 export type CartItemInput = Omit<CartItem, 'quantity'> & {
   quantity?: number;
+  forceOpenSheet?: boolean;
 };
 
 export interface CartStateSnapshot {
@@ -500,12 +501,19 @@ export type AddToCartCoordinatorRoute =
 
 export function resolveAddToCartDecision(
   itemOrModifierGroups: MenuModifierGroup[] | unknown,
-  maybeModifierGroups?: MenuModifierGroup[]
+  maybeModifierGroups?: MenuModifierGroup[],
+  options?: { forceOpenSheet?: boolean }
 ): AddToCartCoordinatorRoute {
+  if (options?.forceOpenSheet) {
+    return 'OPEN_CUSTOMIZATION_MODAL';
+  }
   const modifierGroups = Array.isArray(itemOrModifierGroups)
     ? itemOrModifierGroups
     : maybeModifierGroups;
-  if (Array.isArray(modifierGroups) && modifierGroups.length > 0) {
+  if (
+    Array.isArray(modifierGroups) &&
+    modifierGroups.some((g) => g.isRequired || (g.minSelections ?? 0) > 0)
+  ) {
     return 'OPEN_CUSTOMIZATION_MODAL';
   }
   return 'DIRECT_ADD';

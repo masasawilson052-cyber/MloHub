@@ -77,7 +77,9 @@ export const MixedResults: React.FC<MixedResultsProps> = ({
         >
           <Icon name="info" size={15} color={colors.primary} />
           <Text style={[styles.synonymText, { color: colors.textPrimary }]}>
-            {t('searchMatchedSynonym', { term: matchedTerm })}
+            {matchedVia === 'FUZZY'
+              ? t('searchDidYouMean', { term: matchedTerm })
+              : t('searchMatchedSynonym', { term: matchedTerm })}
           </Text>
         </View>
       ) : null}

@@ -23,15 +23,19 @@ import { FlattenedOrderAgainDish } from './orderAgainHelpers';
 
 export interface OrderAgainDishCardProps {
   dish: FlattenedOrderAgainDish;
+  qty?: number;
   onPressCard: (_dish: FlattenedOrderAgainDish) => void;
   onPressAdd: (_dish: FlattenedOrderAgainDish, _sourceRef: React.RefObject<View | null>) => void;
+  onDelta?: (_dishId: string, _delta: number) => void;
   fullWidth?: boolean;
 }
 
 export const OrderAgainDishCard: React.FC<OrderAgainDishCardProps> = ({
   dish,
+  qty = 0,
   onPressCard,
   onPressAdd,
+  onDelta,
   fullWidth = false,
 }) => {
   const { colors, isDark } = useTheme();
@@ -80,17 +84,39 @@ export const OrderAgainDishCard: React.FC<OrderAgainDishCardProps> = ({
           )}
 
           {dish.isAvailable ? (
-            <Animated.View style={[styles.plusWrap, { transform: [{ scale: plusScale }] }]}>
-              <TouchableOpacity
-                style={styles.plusBtn}
-                onPress={handleAddPress}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('restPageAddButton')} ${dish.itemName}`}
-              >
-                <Icon name="add" size={18} color={colors.textPrimary} />
-              </TouchableOpacity>
-            </Animated.View>
+            qty > 0 && onDelta ? (
+              <View style={[styles.plusWrap, styles.stepper]}>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() => onDelta(dish.menuItemId, -1)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Decrease ${dish.itemName}`}
+                >
+                  <Icon name="remove" size={14} color={colors.textPrimary} />
+                </TouchableOpacity>
+                <Text style={styles.stepQty}>{qty}</Text>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() => onDelta(dish.menuItemId, 1)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Increase ${dish.itemName}`}
+                >
+                  <Icon name="add" size={14} color={colors.textPrimary} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <Animated.View style={[styles.plusWrap, { transform: [{ scale: plusScale }] }]}>
+                <TouchableOpacity
+                  style={styles.plusBtn}
+                  onPress={handleAddPress}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('restPageAddButton')} ${dish.itemName}`}
+                >
+                  <Icon name="add" size={18} color={colors.textPrimary} />
+                </TouchableOpacity>
+              </Animated.View>
+            )
           ) : (
             <View style={styles.notTodayBadge}>
               <Text style={styles.notTodayText}>{t('homeNotToday')}</Text>
@@ -162,6 +188,18 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
       justifyContent: 'center',
       ...Shadows.floating,
     },
+    stepper: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.card,
+      borderRadius: Radii.full,
+      paddingHorizontal: 4,
+      paddingVertical: 2,
+      gap: 4,
+      ...Shadows.floating,
+    },
+    stepBtn: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
+    stepQty: { ...Typography.bodySmall, fontWeight: '800', color: colors.textPrimary, minWidth: 16, textAlign: 'center' },
     notTodayBadge: {
       position: 'absolute',
       left: 8,

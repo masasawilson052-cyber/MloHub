@@ -526,7 +526,7 @@ export async function runCartInteractionTestSuite(): Promise<{
   );
 
   const entryPointFiles = [
-    '../app/(tabs)/index.tsx',
+    '../components/home/OrderAgainRail.tsx',
     '../app/restaurant/[id].tsx',
     '../app/compare.tsx',
     '../components/orders/list/ReorderSheet.tsx',
@@ -808,6 +808,16 @@ export async function runCartInteractionTestSuite(): Promise<{
       !ordersScreenSource.includes('skipModifierLookup') &&
       (ordersScreenSource.includes('ReorderSheet') || ordersScreenSource.includes('executeOrderAgain') || ordersScreenSource.includes('prepareReorderItemWithCurrentMenu')),
     'AB3: Reordering a dish with modifiers routes through customization with reconciled historical options, blocks removed required choices until re-selected, and never uses skipModifierLookup'
+  );
+
+  // FIX-4 Task 1: row/tile tap forces sheet; + adds directly when only optional groups exist
+  const optionalOnlyGroups = sampleModifierGroups.filter((g) => !g.isRequired);
+  const routeOptionalPlus = resolveAddToCartDecision({}, optionalOnlyGroups);
+  const routeRowTapPlain = resolveAddToCartDecision({}, [], { forceOpenSheet: true });
+  assert(
+    routeOptionalPlus === 'DIRECT_ADD' &&
+      routeRowTapPlain === 'OPEN_CUSTOMIZATION_MODAL',
+    'FIX4-T1: + adds directly when only optional modifier groups exist, while row/tile tap (forceOpenSheet) always opens sheet'
   );
 
   console.log(

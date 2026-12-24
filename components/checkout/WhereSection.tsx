@@ -134,7 +134,7 @@ export const WhereSection: React.FC<WhereSectionProps> = ({
         <Text style={styles.title}>{titleText}</Text>
         {onDone && layoutMode === 'B' ? (
           <TouchableOpacity onPress={onToggleExpand} accessibilityRole="button">
-            <Text style={styles.actionText}>{t('commonDone') || 'Done'}</Text>
+            <Text style={styles.actionText}>{t('commonDone')}</Text>
           </TouchableOpacity>
         ) : null}
       </View>

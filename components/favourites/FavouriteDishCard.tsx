@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppImage } from '../ui/AppImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { FavouriteDishItem } from '../../repositories/favourites.repository';
 import { Radii } from '../../theme/radius';
@@ -27,6 +28,7 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
+  const { items, updateQuantity } = useCart();
   const thumbRef = useRef<View | null>(null);
 
   const name = pickLocalized(language, dish.nameEn, dish.nameSw);
@@ -34,6 +36,12 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
   const isSoldOut = dish.isSoldOutToday || !dish.isAvailable;
   const canAdd = !isClosed && !isSoldOut;
   const isPending = isDishAddPending(dish.id);
+  const qty = items.filter((i) => i.dishId === dish.id).reduce((sum, i) => sum + i.quantity, 0);
+
+  const handleDelta = (delta: number) => {
+    const line = items.find((i) => i.dishId === dish.id);
+    if (line) updateQuantity(line.cartLineId || line.dishId, line.quantity + delta);
+  };
 
   const handleAdd = () => {
     if (!canAdd || isPending) return;
@@ -105,6 +113,26 @@ export const FavouriteDishCard: React.FC<FavouriteDishCardProps> = ({
             <Text style={[styles.statusMuted, { color: colors.error }]}>
               {t('favouritesSoldOut')}
             </Text>
+          ) : qty > 0 ? (
+            <View style={[styles.stepper, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <TouchableOpacity
+                onPress={() => handleDelta(-1)}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease ${name}`}
+              >
+                <Icon name="remove" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={[styles.stepQty, { color: colors.textPrimary }]}>{qty}</Text>
+              <TouchableOpacity
+                onPress={() => handleDelta(1)}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Increase ${name}`}
+              >
+                <Icon name="add" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
           ) : (
             <TouchableOpacity
               onPress={handleAdd}
@@ -180,4 +208,15 @@ const styles = StyleSheet.create({
   addText: {
     ...Typography.caption,
   },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    gap: 2,
+  },
+  stepBtn: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  stepQty: { ...Typography.caption, fontWeight: '800', minWidth: 16, textAlign: 'center' },
 });

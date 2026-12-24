@@ -56,8 +56,8 @@ export const CartLineItemRow: React.FC<CartLineItemRowProps> = ({
             accessibilityRole="button"
             accessibilityLabel={
               item.quantity <= 1
-                ? `${t('commonRemove') || 'Remove'} ${name}`
-                : `${t('commonDecrease') || 'Decrease'} ${name}`
+                ? `${t('commonRemove')} ${name}`
+                : `${t('commonDecrease')} ${name}`
             }
           >
             <Icon
@@ -71,7 +71,7 @@ export const CartLineItemRow: React.FC<CartLineItemRowProps> = ({
             style={styles.stepBtn}
             onPress={() => onIncrement(item)}
             accessibilityRole="button"
-            accessibilityLabel={`${t('commonIncrease') || 'Increase'} ${name}`}
+            accessibilityLabel={`${t('commonIncrease')} ${name}`}
           >
             <Icon name="add" size={15} color={colors.primary} />
           </TouchableOpacity>

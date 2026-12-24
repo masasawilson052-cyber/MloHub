@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppImage } from '../ui/AppImage';
+import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -28,6 +29,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
+  const { items, updateQuantity } = useCart();
   const thumbRef = useRef<View | null>(null);
 
   const dishName = pickLocalized(language, dish.nameEn, dish.nameSw);
@@ -35,6 +37,12 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   const isClosed = !dish.isOpenNow;
   const isBusy = Boolean(dish.isBusy || dish.etaMax > 45);
   const isPending = isDishAddPending(dish.menuItemId);
+  const qty = items.filter((i) => i.dishId === dish.menuItemId).reduce((sum, i) => sum + i.quantity, 0);
+
+  const handleDelta = (delta: number) => {
+    const line = items.find((i) => i.dishId === dish.menuItemId);
+    if (line) updateQuantity(line.cartLineId || line.dishId, line.quantity + delta);
+  };
 
   const handleAdd = () => {
     if (isClosed || isPending) return;
@@ -116,21 +124,43 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
         </TouchableOpacity>
 
         {!isClosed ? (
-          <TouchableOpacity
-            onPress={handleAdd}
-            disabled={isPending}
-            style={[
-              styles.addBtn,
-              {
-                backgroundColor: colors.primary,
-                opacity: isPending ? 0.6 : 1,
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('searchAddToCartA11y', { name: dishName })}
-          >
-            <Icon name="add" size={18} color={colors.textInverse} />
-          </TouchableOpacity>
+          qty > 0 ? (
+            <View style={[styles.stepper, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <TouchableOpacity
+                onPress={() => handleDelta(-1)}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease ${dishName}`}
+              >
+                <Icon name="remove" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={[styles.stepQty, { color: colors.textPrimary }]}>{qty}</Text>
+              <TouchableOpacity
+                onPress={() => handleDelta(1)}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Increase ${dishName}`}
+              >
+                <Icon name="add" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={handleAdd}
+              disabled={isPending}
+              style={[
+                styles.addBtn,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: isPending ? 0.6 : 1,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={t('searchAddToCartA11y', { name: dishName })}
+            >
+              <Icon name="add" size={18} color={colors.textInverse} />
+            </TouchableOpacity>
+          )
         ) : null}
       </View>
     </TouchableOpacity>
@@ -192,4 +222,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    gap: 2,
+  },
+  stepBtn: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
+  stepQty: { ...Typography.bodySmall, fontWeight: '800', minWidth: 16, textAlign: 'center' },
 });

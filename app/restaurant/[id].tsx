@@ -5,6 +5,30 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
 
 export const ErrorBoundary = createRouteErrorBoundary('restaurant');
+
+export async function generateStaticParams(): Promise<Array<{ id: string }>> {
+  const url = (process.env.EXPO_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+  const appEnv = (process.env.EXPO_PUBLIC_APP_ENV || '').trim().toLowerCase();
+  if (!url || !key) return [];
+  if (appEnv === 'staging' && !url.includes('kjyclojgzeepxksjyzuq')) {
+    throw new Error('Refusing non-staging Supabase URL in staging generateStaticParams');
+  }
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/restaurants?select=id&is_active=eq.true&is_published=eq.true&order=created_at.asc&limit=500`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    );
+    if (!res.ok) return [];
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .map((r: any) => (r?.id ? { id: String(r.id) } : null))
+      .filter((x): x is { id: string } => Boolean(x));
+  } catch {
+    return [];
+  }
+}
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
 import { CategoryTabBar } from '../../components/restaurant-page/CategoryTabBar';
 import { MenuDishRow } from '../../components/restaurant-page/MenuDishRow';
@@ -60,7 +84,7 @@ export default function RestaurantDetailScreen() {
   const { favorites, toggleFavorite } = useMloHubDB();
   const { location: customerLocation, openLocationSelector } = useCustomerLocation();
   const { items, totalItems, subtotalTzs, setIsCartOpen, updateQuantity } = useCart();
-  const { requestAddToCart, isDishAddPending } = useCartInteractionContext();
+  const { requestAddToCart, openDishSheet, isDishAddPending } = useCartInteractionContext();
   const pageQuery = useRestaurantPage({ restaurantId: id, latitude: customerLocation.latitude, longitude: customerLocation.longitude, service, branchId: branchId || undefined });
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   const [showCompactBar, setShowCompactBar] = useState(false);
@@ -126,6 +150,19 @@ export default function RestaurantDetailScreen() {
     }, { sourceRef });
   };
 
+  const handleOpenDishSheet = (dish: RestaurantPageDish) => {
+    if (!page?.restaurant || !page?.branch?.id || isDishAddPending(dish.id)) return;
+    const guard = { openNow: page.hours.openNow, isPaused: page.hours.isPaused, isAvailable: dish.isAvailable, isSoldOutToday: dish.isSoldOutToday, service, canDeliver: page.serviceFacts.canDeliver };
+    if (!canAddDishFromRestaurant(guard).allowed) return;
+    const displayName = language === 'sw' && dish.nameSw ? dish.nameSw : dish.nameEn;
+    const displayDesc = language === 'sw' && dish.descriptionSw ? dish.descriptionSw : dish.descriptionEn || '';
+    void openDishSheet({
+      dishId: dish.id, dishName: displayName, dishNameSwahili: dish.nameSw, description: displayDesc,
+      restaurantId: page.restaurant.id, restaurantName: page.restaurant.name, branchId: page.branch.id, branchName: page.branch.name || page.restaurant.name,
+      priceTzs: dish.priceTzs, imageUrl: dish.photoUrl || undefined, restaurantGuard: guard,
+    });
+  };
+
   const handleDeltaDish = (dishId: string, delta: number) => {
     const line = items.find((i) => i.dishId === dishId);
     if (!line) return;
@@ -163,7 +200,7 @@ export default function RestaurantDetailScreen() {
         ) : null}
         {(page.mostOrdered?.length ?? 0) > 0 ? (
           <View onLayout={(e) => { categoryRelativeOffsetsRef.current[mostOrderedLabel] = e.nativeEvent.layout.y; }}>
-            <MostOrderedSection dishes={page.mostOrdered} canAdd={canAddOrders} getQty={getQty} onPressDish={(d) => handleAddDish(d)} onAddDish={handleAddDish} onDeltaDish={handleDeltaDish} />
+            <MostOrderedSection dishes={page.mostOrdered} canAdd={canAddOrders} getQty={getQty} onPressDish={handleOpenDishSheet} onAddDish={handleAddDish} onDeltaDish={handleDeltaDish} />
           </View>
         ) : null}
         {page.categories.map((cat) => {
@@ -174,7 +211,7 @@ export default function RestaurantDetailScreen() {
               <View style={isDesktop ? styles.desktopDishGrid : undefined}>
                 {cat.dishes.map((dish) => (
                   <View key={dish.id} style={isDesktop ? styles.desktopDishCell : undefined}>
-                    <MenuDishRow dish={dish} canAdd={canAddOrders} qty={getQty(dish.id)} onPress={(d) => handleAddDish(d)} onAdd={handleAddDish} onDelta={handleDeltaDish} />
+                    <MenuDishRow dish={dish} canAdd={canAddOrders} qty={getQty(dish.id)} onPress={handleOpenDishSheet} onAdd={handleAddDish} onDelta={handleDeltaDish} />
                   </View>
                 ))}
               </View>

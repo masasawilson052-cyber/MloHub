@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler } from 'react-native';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { resolveSheetDragEnd } from './sheetGestureMath';
+import { computeSnapOffsets, resolveSheetDragEnd } from './sheetGestureMath';
 
 export {
+  computeSnapOffsets,
   resolveSheetDragEnd,
   type SheetDragEndInput,
   type SheetDragEndResult,
@@ -13,6 +14,7 @@ export interface UseSheetGestureOptions {
   visible: boolean;
   onClose: () => void;
   maxHeight: number;
+  measuredHeight?: number;
   snapPoints?: number[];
   initialSnap?: number;
   onSnapChange?: (_index: number) => void;
@@ -22,22 +24,19 @@ export function useSheetGesture({
   visible,
   onClose,
   maxHeight,
+  measuredHeight = 0,
   snapPoints,
   initialSnap = 0,
   onSnapChange,
 }: UseSheetGestureOptions) {
   const reducedMotion = useReducedMotion();
   const translateY = useRef(new Animated.Value(0)).current;
+  const effectiveHeight = measuredHeight > 0 ? measuredHeight : maxHeight;
 
-  const snapOffsets = useMemo(() => {
-    if (!snapPoints || snapPoints.length === 0) return [0];
-    const sorted = [...snapPoints]
-      .filter((p) => Number.isFinite(p) && p > 0 && p <= 1)
-      .sort((a, b) => a - b);
-    if (sorted.length === 0) return [0];
-    const maxRatio = sorted[sorted.length - 1];
-    return sorted.map((ratio) => Math.max(0, Math.round(maxHeight * (maxRatio - ratio))));
-  }, [snapPoints, maxHeight]);
+  const snapOffsets = useMemo(
+    () => computeSnapOffsets(snapPoints, effectiveHeight),
+    [snapPoints, effectiveHeight]
+  );
 
   const clampedInitial = Math.min(Math.max(0, initialSnap), snapOffsets.length - 1);
   const [snapIndex, setSnapIndex] = useState(clampedInitial);
@@ -60,11 +59,11 @@ export function useSheetGesture({
   );
 
   useEffect(() => {
-    if (visible) {
+    if (visible && effectiveHeight > 0) {
       setSnapIndex(clampedInitial);
       translateY.setValue(snapOffsets[clampedInitial] ?? 0);
     }
-  }, [visible, clampedInitial, snapOffsets, translateY]);
+  }, [visible, effectiveHeight, clampedInitial, snapOffsets, translateY]);
 
   useEffect(() => {
     if (!visible) return undefined;

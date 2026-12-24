@@ -16,6 +16,7 @@ export interface DishOptionGroupProps {
   group: MenuModifierGroup;
   basePriceTzs: number;
   selectedIds: string[];
+  highlighted?: boolean;
   onChange: (_groupId: string, _nextSelected: string[]) => void;
   onLayoutY?: (_groupId: string, _y: number) => void;
 }
@@ -24,6 +25,7 @@ export const DishOptionGroup: React.FC<DishOptionGroupProps> = ({
   group,
   basePriceTzs,
   selectedIds,
+  highlighted = false,
   onChange,
   onLayoutY,
 }) => {
@@ -76,8 +78,8 @@ export const DishOptionGroup: React.FC<DishOptionGroupProps> = ({
           <Text style={styles.groupTitle}>{group.name}</Text>
           <Text style={styles.groupSub}>{subtitle}</Text>
         </View>
-        <View style={[styles.badge, required ? styles.badgeReq : styles.badgeOpt]}>
-          <Text style={[styles.badgeText, required ? styles.badgeReqText : styles.badgeOptText]}>
+        <View style={[styles.badge, required ? (highlighted ? styles.badgeReqError : styles.badgeReq) : styles.badgeOpt]}>
+          <Text style={[styles.badgeText, required ? (highlighted ? styles.badgeReqErrorText : styles.badgeReqText) : styles.badgeOptText]}>
             {required ? t('dishRequiredBadge') : t('dishOptionalBadge')}
           </Text>
         </View>
@@ -136,9 +138,11 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
     groupSub: { ...Typography.caption, color: colors.textSecondary, marginTop: 2 },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radii.pill },
     badgeReq: { backgroundColor: isDark ? DarkTokens.orangeTint : BrandTokens.orangeTint },
+    badgeReqError: { backgroundColor: colors.danger },
     badgeOpt: { backgroundColor: colors.surfaceMuted },
     badgeText: { ...Typography.caption, fontWeight: '700' },
     badgeReqText: { color: colors.primary },
+    badgeReqErrorText: { color: colors.textInverse },
     badgeOptText: { color: colors.textSecondary },
     maxWarn: { ...Typography.caption, color: colors.danger, fontWeight: '700', marginBottom: Spacing.xs },
     row: {

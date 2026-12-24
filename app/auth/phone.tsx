@@ -49,7 +49,7 @@ export default function PhoneSignInScreen() {
           style={styles.backBtn}
           onPress={() => (flow.step === 2 ? flow.setStep(1) : router.back())}
           accessibilityRole="button"
-          accessibilityLabel={t('commonBack') || 'Back'}
+          accessibilityLabel={t('commonBack')}
         >
           <Icon name="back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>

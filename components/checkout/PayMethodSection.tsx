@@ -11,7 +11,7 @@ import { MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { PaymentMethodCode } from '../../types/entities';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { CashEligibilityResult, CashOnDeliveryRepository } from '../../repositories/cashOnDelivery.repository';
-import { PaymentProviderLogo } from '../payments/PaymentProviderLogo';
+import { PaymentProviderLogo } from '../payment/PaymentProviderLogo';
 import { formatTanzaniaPhoneDisplay, isValidTanzaniaPhone } from '../../utils/phone';
 import { pickLocalized } from '../../i18n/translate';
 import { Button } from '../ui';
@@ -85,7 +85,7 @@ export const PayMethodSection: React.FC<PayMethodSectionProps> = ({
   const titleText = stepNumber ? `${stepNumber}. ${baseTitle}` : baseTitle;
 
   if (!expanded) {
-    const methodLabel = isCash ? (t('paymentMethodCash') || 'Cash') : (selectedMeta?.displayName || selectedMethod);
+    const methodLabel = isCash ? t('paymentMethodCash') : (selectedMeta?.displayName || selectedMethod);
     const phonePart = !isCash && payerPhone.trim() ? ` · ${formatTanzaniaPhoneDisplay(payerPhone.trim())}` : '';
     const lastPart = layoutMode === 'B' && usedLastTime ? ` · ${t('checkoutUsedLastTime')}` : '';
     return (
@@ -112,7 +112,7 @@ export const PayMethodSection: React.FC<PayMethodSectionProps> = ({
         <Text style={styles.title}>{titleText}</Text>
         {layoutMode === 'B' ? (
           <TouchableOpacity onPress={onToggleExpand} accessibilityRole="button">
-            <Text style={styles.actionText}>{t('commonDone') || 'Done'}</Text>
+            <Text style={styles.actionText}>{t('commonDone')}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -144,7 +144,7 @@ export const PayMethodSection: React.FC<PayMethodSectionProps> = ({
             accessibilityState={{ checked: isCash }}
           >
             <PaymentProviderLogo methodCode="CASH_ON_DELIVERY" size={28} />
-            <Text style={[styles.tileText, isCash && styles.tileTextActive]}>{t('paymentMethodCash') || 'Cash'}</Text>
+            <Text style={[styles.tileText, isCash && styles.tileTextActive]}>{t('paymentMethodCash')}</Text>
           </TouchableOpacity>
         ) : null}
       </View>

@@ -2,13 +2,12 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage, formatItemCount } from '../../context/LanguageContext';
 import { useCartInteractionContext } from '../../context/CartInteractionContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Icon } from '../ui';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { formatTzs } from '../../utils/formatters';
 
@@ -26,7 +25,7 @@ export const RestaurantBottomCartBar: React.FC<RestaurantBottomCartBarProps> = (
   onPress,
 }) => {
   const { colors } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const insets = useSafeAreaInsets();
   const { registerCartTarget, pulseVersion } = useCartInteractionContext();
   const reducedMotion = useReducedMotion();
@@ -52,7 +51,7 @@ export const RestaurantBottomCartBar: React.FC<RestaurantBottomCartBarProps> = (
   if (itemCount <= 0) return null;
 
   const totalStr = formatTzs(subtotalTzs);
-  const label = t('restPageViewCartCompact', { count: itemCount, total: totalStr });
+  const barLabel = t('cartViewCartBar', { count: formatItemCount(itemCount, language) });
 
   return (
     <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>
@@ -61,13 +60,13 @@ export const RestaurantBottomCartBar: React.FC<RestaurantBottomCartBarProps> = (
         onPress={onPress}
         activeOpacity={0.9}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={`${barLabel}, ${totalStr}`}
       >
         <Animated.View ref={targetRef} style={[styles.countCircle, { transform: [{ scale: bumpScale }] }]}>
           <Text style={styles.countText}>{itemCount}</Text>
         </Animated.View>
         <Text style={styles.barLabel} numberOfLines={1}>
-          {t('restPageViewCartCompact').split('·')[1]?.trim() || 'View cart'}
+          {barLabel}
         </Text>
         <View style={styles.rightWrap}>
           <Text style={styles.priceText}>{totalStr}</Text>
@@ -96,8 +95,8 @@ const createStyles = (colors: ThemeColors) =>
       maxWidth: 1200,
       width: '100%',
       alignSelf: 'center',
-      minHeight: 50,
-      borderRadius: Radii.full,
+      height: 56,
+      borderRadius: 16,
       backgroundColor: colors.primary,
       paddingHorizontal: Spacing.md,
       flexDirection: 'row',

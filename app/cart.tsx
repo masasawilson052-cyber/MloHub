@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -18,25 +18,28 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { useBranchAvailabilityCheck } from '../hooks/useBranchAvailabilityCheck';
+import { useCartScreenPreview } from '../hooks/useCartScreenPreview';
 import { useFeeRules } from '../hooks/useFeeRules';
-import { OrderRepository } from '../repositories/orders.repository';
-import { RestaurantPageRepository } from '../repositories/restaurantPage.repository';
 import { RestaurantPageDish } from '../types/restaurantPage';
 import { CartItem } from '../services/cart/cartCore';
-import { ServerOrderPricingPreview } from '../utils/cartOfferProgress';
-import { checkoutBlockReason, CheckoutBlockCode } from '../utils/checkoutPriceGuard';
+import {
+  buildGuestCartEstimatePreview,
+  checkoutBlockReason,
+  CheckoutBlockCode,
+  mapOrderPricingErrorToMessage,
+} from '../utils/checkoutPriceGuard';
 import { deliveryMinimumShortfall } from '../config/platformFees';
 import { formatMoney } from '../utils/format';
 import { ThemeColors } from '../theme/palettes';
 import { Spacing } from '../theme/spacing';
 import { Typography } from '../theme/typography';
-import { Button, Icon } from '../components/ui';
+import { Button, Icon, Skeleton } from '../components/ui';
 import { CartChangedNotice } from '../components/cart/CartChangedNotice';
 import { CartExtrasSection } from '../components/cart/CartExtrasSection';
 import { CartLineItemRow } from '../components/cart/CartLineItemRow';
 import { CartSuggestionsRow } from '../components/cart/CartSuggestionsRow';
 import { CartBillCard } from '../components/cart/CartBillCard';
-import { CartEmptyState, CartLastOrderSummary } from '../components/cart/CartEmptyState';
+import { CartEmptyState } from '../components/cart/CartEmptyState';
 import { ClearCartConfirmSheet } from '../components/cart/ClearCartConfirmSheet';
 import { NewCartConfirmSheet } from '../components/cart/NewCartConfirmSheet';
 import { SignInSheet } from '../components/auth/SignInSheet';
@@ -57,7 +60,10 @@ export default function CartScreen() {
     restaurantName,
     branchId,
     subtotalTzs,
+    serviceFeeTzs,
+    lowestDeliveryFeeTzs,
     estimatedTotalBillTzs,
+    isHydrated,
     updateQuantity,
     removeFromCart,
     restoreCartLine,
@@ -75,14 +81,8 @@ export default function CartScreen() {
   } = useCart();
   const { openEditCartLine, requestAddToCart } = useCartInteractionContext();
 
-  const [preview, setPreview] = useState<ServerOrderPricingPreview | null>(null);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<RestaurantPageDish[]>([]);
-  const [promoError, setPromoError] = useState<string | null>(null);
   const [clearSheetOpen, setClearSheetOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
-  const [lastOrder, setLastOrder] = useState<CartLastOrderSummary | null>(null);
 
   const effectiveBranchId = branchId || items[0]?.branchId || null;
   const lang = language === 'sw' ? 'sw' : 'en';
@@ -94,80 +94,36 @@ export default function CartScreen() {
     language: lang,
   });
 
-  useEffect(() => {
-    if (!effectiveBranchId || items.length === 0) {
-      setPreview(null);
-      setPreviewError(null);
-      return;
-    }
-    let active = true;
-    setPreviewLoading(true);
-    setPreviewError(null);
-    OrderRepository.previewOrderPricing({
-      branchId: effectiveBranchId,
-      items: items.map((i) => ({
-        menuItemId: i.dishId,
-        quantity: i.quantity,
-        selectedModifiers: i.selectedModifiers || null,
-      })),
-      fulfillmentType: selectedFulfillment,
-      promotionCode: appliedPromoCode,
-    })
-      .then((res) => {
-        if (!active) return;
-        setPreview(res);
-        if (appliedPromoCode && res?.promotionWarning?.message) {
-          setPromoError(res.promotionWarning.message);
-        } else {
-          setPromoError(null);
-        }
-      })
-      .catch((err: any) => {
-        if (active) {
-          setPreview(null);
-          setPreviewError(err?.message || t('cartBlockPreviewError'));
-        }
-      })
-      .finally(() => {
-        if (active) setPreviewLoading(false);
-      });
-    return () => { active = false; };
-  }, [effectiveBranchId, items, selectedFulfillment, appliedPromoCode, t]);
+  const {
+    preview,
+    previewLoading,
+    previewError,
+    previewErrorCode,
+    promoError,
+    setPromoError,
+    suggestions,
+    lastOrder,
+  } = useCartScreenPreview({
+    userId: user?.id,
+    branchId: effectiveBranchId,
+    items,
+    selectedFulfillment,
+    appliedPromoCode,
+    t,
+  });
 
-  useEffect(() => {
-    if (!effectiveBranchId || items.length === 0) {
-      setSuggestions([]);
-      return;
-    }
-    let active = true;
-    RestaurantPageRepository.getCartSuggestions(effectiveBranchId, items.map((i) => i.dishId))
-      .then((list) => { if (active) setSuggestions(list); })
-      .catch(() => { if (active) setSuggestions([]); });
-    return () => { active = false; };
-  }, [effectiveBranchId, items]);
-
-  useEffect(() => {
-    if (items.length > 0 || !user?.id) {
-      setLastOrder(null);
-      return;
-    }
-    let active = true;
-    OrderRepository.listOrdersForCustomer(user.id)
-      .then((orders) => {
-        if (!active || !Array.isArray(orders) || orders.length === 0) return;
-        const latest = orders[0];
-        const summary = (latest.items || []).map((it) => it.itemNameSnapshot).slice(0, 2).join(', ');
-        setLastOrder({
-          orderId: latest.id,
-          restaurantId: latest.restaurantId,
-          restaurantName: latest.restaurantName || '',
-          itemsSummary: summary,
-          totalTzs: latest.totalTzs,
-        });
-      })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [items.length, user?.id]);
+  const isGuest = !user?.id;
+  const guestEstimatePreview = useMemo(
+    () =>
+      isGuest && items.length > 0
+        ? buildGuestCartEstimatePreview({
+            subtotalTzs,
+            serviceFeeTzs,
+            deliveryFeeTzs: selectedFulfillment === 'Delivery' ? (lowestDeliveryFeeTzs ?? 0) : 0,
+          })
+        : null,
+    [isGuest, items.length, subtotalTzs, serviceFeeTzs, selectedFulfillment, lowestDeliveryFeeTzs]
+  );
 
   const shortfall = selectedFulfillment === 'Delivery'
     ? deliveryMinimumShortfall(subtotalTzs, feeRules)
@@ -176,9 +132,9 @@ export default function CartScreen() {
     isEmpty: items.length === 0,
     isClosed: branchAvailability.isUnavailable,
     isDeliveryUnderMinimum: shortfall > 0,
-    isPreviewLoading: previewLoading,
-    previewError,
-    serverPreview: preview,
+    isPreviewLoading: isGuest ? false : previewLoading,
+    previewError: isGuest ? null : previewError,
+    serverPreview: isGuest ? guestEstimatePreview : preview,
   });
 
   const blockMessage = useMemo(() => {
@@ -191,9 +147,11 @@ export default function CartScreen() {
     }
     if (blockCode === 'CLOSED') return branchAvailability.unavailableMessage || t('cartBlockClosed');
     if (blockCode === 'ITEM_UNAVAILABLE') return t('cartBlockUnavailable');
-    if (blockCode === 'PREVIEW_ERROR') return t('cartBlockPreviewError');
+    if (blockCode === 'PREVIEW_ERROR') {
+      return previewError || (previewErrorCode ? mapOrderPricingErrorToMessage(previewErrorCode, t) : t('cartBlockPreviewError'));
+    }
     return null;
-  }, [blockCode, shortfall, feeRules.deliveryMinOrderTzs, branchAvailability.unavailableMessage, t]);
+  }, [blockCode, shortfall, feeRules.deliveryMinOrderTzs, branchAvailability.unavailableMessage, previewError, previewErrorCode, t]);
 
   const handleDecrement = (item: CartItem) => {
     const lineId = item.cartLineId || item.dishId;
@@ -230,7 +188,8 @@ export default function CartScreen() {
     });
   };
 
-  const displayTotal = preview ? preview.totalTzs : estimatedTotalBillTzs;
+  const displayPreview = preview || guestEstimatePreview;
+  const displayTotal = displayPreview ? displayPreview.totalTzs : estimatedTotalBillTzs;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -239,7 +198,7 @@ export default function CartScreen() {
           style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
-          accessibilityLabel={t('commonBack') || 'Back'}
+          accessibilityLabel={t('commonBack')}
         >
           <Icon name="back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
@@ -253,7 +212,14 @@ export default function CartScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.innerColumn}>
-          {items.length === 0 ? (
+          {!isHydrated ? (
+            <View style={{ gap: 12, paddingTop: 12 }}>
+              <Skeleton width="60%" height={24} borderRadius={8} />
+              <Skeleton width="100%" height={84} borderRadius={12} />
+              <Skeleton width="100%" height={84} borderRadius={12} />
+              <Skeleton width="100%" height={120} borderRadius={12} />
+            </View>
+          ) : items.length === 0 ? (
             <CartEmptyState
               onFindFood={() => router.replace('/')}
               lastOrder={lastOrder}
@@ -300,21 +266,25 @@ export default function CartScreen() {
                 onClearPromoError={() => setPromoError(null)}
               />
 
-              <CartBillCard preview={preview} />
+              <CartBillCard preview={displayPreview} />
             </>
           )}
         </View>
       </ScrollView>
 
-      {items.length > 0 ? (
+      {isHydrated && items.length > 0 ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.md) }]}>
           <View style={styles.innerColumn}>
             {blockMessage ? <Text style={styles.blockMsg}>{blockMessage}</Text> : null}
             <Button
-              title={t('cartGoToCheckout', { total: formatMoney(displayTotal) })}
+              title={
+                isGuest
+                  ? t('cartSignInToCheckout', { total: formatMoney(displayTotal) })
+                  : t('cartGoToCheckout', { total: formatMoney(displayTotal) })
+              }
               onPress={() => {
-                if (!user?.id) {
-                  setSignInOpen(true);
+                if (isGuest) {
+                  router.push('/auth/phone?returnTo=/checkout' as any);
                 } else {
                   router.push('/checkout' as any);
                 }

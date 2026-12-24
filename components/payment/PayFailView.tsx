@@ -7,7 +7,7 @@ import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { MobileMoneyMethodConfig } from '../../constants/paymentMethods';
-import { ClassifiedPaymentFailure } from '../payments/paymentFlow';
+import { ClassifiedPaymentFailure } from './paymentFlow';
 import { shouldShowNoMoneyTaken } from '../../utils/paymentCountdown';
 import { Button, Icon } from '../ui';
 

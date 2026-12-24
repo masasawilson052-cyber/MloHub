@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DeliveryQuoteApi, DeliveryQuoteResult } from '../services/api/DeliveryQuoteApi';
-import { FulfillmentType } from '../components/checkout/FulfillmentSelector';
+
+export type FulfillmentType = 'Delivery' | 'Takeaway' | 'Dine-In';
 
 export interface UseOrderDeliveryQuoteParams {
   visible: boolean;

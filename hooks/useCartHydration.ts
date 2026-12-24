@@ -18,13 +18,16 @@ export interface UseCartHydrationProps {
     wantsUtensils?: boolean;
   }) => void;
   onNotice: (notice: string) => void;
+  onHydrationComplete?: () => void;
 }
 
-export function useCartHydration({ onHydrated, onNotice }: UseCartHydrationProps): void {
+export function useCartHydration({ onHydrated, onNotice, onHydrationComplete }: UseCartHydrationProps): void {
   const onHydratedRef = useRef(onHydrated);
   const onNoticeRef = useRef(onNotice);
+  const onHydrationCompleteRef = useRef(onHydrationComplete);
   onHydratedRef.current = onHydrated;
   onNoticeRef.current = onNotice;
+  onHydrationCompleteRef.current = onHydrationComplete;
 
   useEffect(() => {
     let isMounted = true;
@@ -96,6 +99,10 @@ export function useCartHydration({ onHydrated, onNotice }: UseCartHydrationProps
         }
       } catch (err) {
         log.warn('[CartContext] Failed to hydrate stored cart:', err);
+      } finally {
+        if (isMounted) {
+          onHydrationCompleteRef.current?.();
+        }
       }
     })();
 

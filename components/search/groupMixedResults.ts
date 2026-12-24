@@ -1,5 +1,6 @@
-import { DiscoveryFeedItem } from '../../types/discoveryFeed';
-import { ExploreDishItem } from '../../types/exploreSearch';
+import { DiscoveryRepository } from '../../repositories/discovery.repository';
+import { DiscoveryFeedItem, DiscoveryServiceMode } from '../../types/discoveryFeed';
+import { ExploreDishItem, ExploreSearchParams, ExploreSearchResult } from '../../types/exploreSearch';
 
 export interface GroupedMixedResults {
   primaryRestaurants: DiscoveryFeedItem[];
@@ -72,4 +73,63 @@ export function pickLocalized(language: string, en: string | null | undefined, s
     return sw;
   }
   return en || sw || '';
+}
+
+function editDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i += 1) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j += 1) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
+export function extractDidYouMeanTerm(
+  query: string,
+  suggestions: Array<{ suggestionType?: string; labelEn?: string; labelSw?: string; term?: string }>
+): string | null {
+  const q = query.trim().toLowerCase();
+  if (q.length < 3) return null;
+  const maxDist = Math.max(2, Math.floor(q.length / 2));
+  let bestWord: string | null = null;
+  let bestDist = maxDist + 1;
+
+  for (const s of suggestions) {
+    if (s.suggestionType === 'ALL') continue;
+    const text = `${s.labelEn || ''} ${s.labelSw || ''} ${s.term || ''}`.toLowerCase();
+    for (const raw of text.split(/[^a-z0-9]+/)) {
+      if (raw.length < 3 || raw === q) continue;
+      const d = editDistance(q, raw);
+      if (d < bestDist) {
+        bestDist = d;
+        bestWord = raw;
+      }
+    }
+  }
+  return bestWord;
+}
+
+export async function retryExploreTypoIfNeeded(
+  res: ExploreSearchResult,
+  params: ExploreSearchParams,
+  fallbackMeta: { lat: number | null; lng: number | null; service: DiscoveryServiceMode }
+): Promise<ExploreSearchResult> {
+  const q = (params.query || '').trim();
+  if (res.dishes.length > 0 || res.restaurants.length > 0 || q.length < 3) return res;
+  const suggestList = await DiscoveryRepository.suggestSearch(
+    q, fallbackMeta.lat, fallbackMeta.lng, fallbackMeta.service, 5
+  ).catch(() => []);
+  const corrected = extractDidYouMeanTerm(q, suggestList);
+  if (!corrected) return res;
+  const retried = await DiscoveryRepository.searchExplore({ ...params, query: corrected });
+  return retried.dishes.length > 0 || retried.restaurants.length > 0
+    ? { ...retried, matchedVia: 'FUZZY', matchedTerm: corrected }
+    : res;
 }

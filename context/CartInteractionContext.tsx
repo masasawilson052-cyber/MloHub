@@ -76,16 +76,17 @@ export type CartInteractionItemInput = CartItemInput & {
 
 export interface CartInteractionContextType {
   requestAddToCart: (
-    item: CartInteractionItemInput,
-    motionSource?: CartMotionSource
+    _item: CartInteractionItemInput,
+    _motionSource?: CartMotionSource
   ) => Promise<CartInteractionOutcome>;
-  openEditCartLine: (item: CartItem) => void;
-  registerCartTarget: (ref: React.RefObject<View | null>) => () => void;
+  openDishSheet: (_item: CartInteractionItemInput) => Promise<CartInteractionOutcome>;
+  openEditCartLine: (_item: CartItem) => void;
+  registerCartTarget: (_ref: React.RefObject<View | null>) => () => void;
   pulseVersion: number;
   triggerCartPulse: () => void;
   isCustomizationModalOpen: boolean;
   pendingDishIds: ReadonlySet<string>;
-  isDishAddPending: (dishId: string) => boolean;
+  isDishAddPending: (_dishId: string) => boolean;
 }
 
 export async function triggerLightCartHaptic(): Promise<void> {
@@ -139,7 +140,7 @@ interface PendingCustomizationState {
   initialSelectedOptionIds?: Record<string, string[]>;
   initialQuantity: number;
   editingCartLineId?: string;
-  resolveOutcome: (outcome: CartInteractionOutcome) => void;
+  resolveOutcome: (_outcome: CartInteractionOutcome) => void;
 }
 
 export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -337,7 +338,9 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
             }
           }
 
-          const route = resolveAddToCartDecision(item, modifierGroups);
+          const route = resolveAddToCartDecision(item, modifierGroups, {
+            forceOpenSheet: Boolean(item.forceOpenSheet),
+          });
 
           if (route === 'OPEN_CUSTOMIZATION_MODAL') {
             setDishPending(item.dishId, false);
@@ -443,6 +446,12 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
     [addToCart, replaceCartLine, triggerCartPulse, executeConfirmedFeedbackAndMotion, pendingCustomization]
   );
 
+  const openDishSheet = useCallback(
+    (item: CartInteractionItemInput) =>
+      requestAddToCart({ ...item, forceOpenSheet: true }),
+    [requestAddToCart]
+  );
+
   const openEditCartLine = useCallback((item: CartItem) => {
     const initialSelected: Record<string, string[]> = {};
     for (const mod of item.selectedModifiers || []) {
@@ -477,6 +486,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
   const contextValue = useMemo<CartInteractionContextType>(
     () => ({
       requestAddToCart,
+      openDishSheet,
       openEditCartLine,
       registerCartTarget,
       pulseVersion,
@@ -487,6 +497,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
     }),
     [
       requestAddToCart,
+      openDishSheet,
       openEditCartLine,
       registerCartTarget,
       pulseVersion,

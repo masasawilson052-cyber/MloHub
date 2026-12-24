@@ -16,15 +16,14 @@ import Animated, {
 import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { Spacing } from '../../theme/spacing';
-import { Radii } from '../../theme/radius';
 import { Shadows } from '../../theme/shadows';
 import { PriceText } from '../ui/PriceText';
 import { useTheme } from '../../context/ThemeContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage, formatItemCount } from '../../context/LanguageContext';
 import { ThemeColors } from '../../theme/palettes';
 import { Icon } from '../ui/Icon';
 
-export const CART_BAR_BASE_HEIGHT = 80;
+export const CART_BAR_BASE_HEIGHT = 56;
 
 export interface FloatingCartButtonProps {
   showWhenEmpty?: boolean;
@@ -33,12 +32,11 @@ export interface FloatingCartButtonProps {
 }
 
 export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
-  showWhenEmpty = true,
   bottomOffset,
   inlineInAccessory = false,
 }) => {
   const { colors } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const styles = useMemo(
     () => createStyles(colors, bottomOffset),
     [colors, bottomOffset]
@@ -50,7 +48,7 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
   const pulseScale = useSharedValue(1);
   const lastPulseRef = useRef(pulseVersion);
 
-  const isVisible = totalItems > 0 || showWhenEmpty;
+  const isVisible = totalItems > 0;
 
   useEffect(() => {
     if (!isVisible) return;
@@ -76,7 +74,7 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
     return null;
   }
 
-  const isEmpty = totalItems === 0;
+  const barLabel = t('cartViewCartBar', { count: formatItemCount(totalItems, language) });
 
   return (
     <View
@@ -84,59 +82,40 @@ export const FloatingCartButton: React.FC<FloatingCartButtonProps> = ({
       pointerEvents="box-none"
     >
       <View style={styles.dockRow} pointerEvents="box-none">
-        {!isEmpty && (
-          <TouchableOpacity
-            style={styles.summaryPanel}
-            onPress={() => setIsCartOpen(true)}
-            activeOpacity={0.88}
-            accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel={`View cart with ${totalItems} items totaling ${subtotalTzs} Tanzanian Shillings`}
-          >
-            <View style={styles.summaryLeft}>
-              <Text style={styles.viewCartText} numberOfLines={1}>
-                {t('cartViewOrder')}
-              </Text>
-            </View>
-
-            <View style={styles.summaryRight}>
-              <PriceText
-                amountTzs={subtotalTzs}
-                size="sm"
-                color={colors.onPrimary}
-                style={styles.price}
-              />
-              <Icon
-                name="arrowRight"
-                size={16}
-                color={colors.onPrimary}
-                style={styles.arrow}
-              />
-            </View>
-          </TouchableOpacity>
-        )}
-
-        <Animated.View style={animatedPulseStyle}>
-          <View ref={cartTargetRef} collapsable={false}>
-            {isEmpty && (
-              <TouchableOpacity
-                style={styles.cartIconAnchor}
-                onPress={() => setIsCartOpen(true)}
-                activeOpacity={0.86}
-                accessible={true}
-                accessibilityRole="button"
-                accessibilityLabel="Open empty meal cart"
-              >
-                <Icon
-                  name="cart"
-                  size={23}
-                  color={colors.onPrimary}
-                />
-                <View style={styles.emptyStatusDot} />
-              </TouchableOpacity>
-            )}
+        <TouchableOpacity
+          style={styles.summaryPanel}
+          onPress={() => setIsCartOpen(true)}
+          activeOpacity={0.9}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel={`${barLabel}, ${subtotalTzs} TZS`}
+        >
+          <View style={styles.summaryLeft}>
+            <Animated.View style={animatedPulseStyle}>
+              <View ref={cartTargetRef} collapsable={false} style={styles.countCircle}>
+                <Text style={styles.countCircleText}>{totalItems}</Text>
+              </View>
+            </Animated.View>
+            <Text style={styles.viewCartText} numberOfLines={1}>
+              {barLabel}
+            </Text>
           </View>
-        </Animated.View>
+
+          <View style={styles.summaryRight}>
+            <PriceText
+              amountTzs={subtotalTzs}
+              size="sm"
+              color={colors.onPrimary}
+              style={styles.price}
+            />
+            <Icon
+              name="chevronRight"
+              size={16}
+              color={colors.onPrimary}
+              style={styles.arrow}
+            />
+          </View>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -182,25 +161,35 @@ const createStylesBase = (colors: ThemeColors, bottomOffset?: number) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: colors.primaryDark,
-      borderRadius: Radii.xl,
-      paddingVertical: 12,
+      backgroundColor: colors.primary,
+      borderRadius: 16,
       paddingHorizontal: Spacing.md,
-      marginRight: 0,
-      minHeight: 52,
-      borderWidth: 1,
-      borderColor: colors.border,
+      height: 56,
       ...Shadows.md,
     },
     summaryLeft: {
       flexDirection: 'row',
       alignItems: 'center',
       flexShrink: 1,
-      marginRight: 0,
+      gap: Spacing.sm,
+    },
+    countCircle: {
+      minWidth: 26,
+      height: 26,
+      borderRadius: 13,
+      paddingHorizontal: 6,
+      backgroundColor: 'rgba(255,255,255,0.22)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    countCircleText: {
+      color: colors.onPrimary,
+      fontWeight: '800',
+      fontSize: Typography.caption.fontSize,
     },
     viewCartText: {
       color: colors.onPrimary,
-      fontWeight: '600',
+      fontWeight: '700',
       fontSize: Typography.body.fontSize,
     },
     summaryRight: {

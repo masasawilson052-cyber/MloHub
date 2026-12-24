@@ -82,7 +82,7 @@ export default function PayOrderScreen() {
           style={styles.backBtn}
           onPress={() => router.back()}
           accessibilityRole="button"
-          accessibilityLabel={t('commonBack') || 'Back'}
+          accessibilityLabel={t('commonBack')}
         >
           <Icon name="back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>

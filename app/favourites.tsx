@@ -23,6 +23,8 @@ import { useCustomerLocation } from '../context/CustomerLocationContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useSavedFirst } from '../hooks/useSavedFirst';
+import { useTabBarInset } from '../components/navigation/useTabBarInset';
+import { useCartInteraction } from '../hooks/useCartInteraction';
 import { CACHE_TTL_MS } from '../services/offlineCacheLogic';
 import {
   FavouriteDishItem,
@@ -41,7 +43,9 @@ export default function FavouritesScreen() {
   const { location } = useCustomerLocation();
   const { width } = useWindowDimensions();
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const tabBarInset = useTabBarInset();
   const router = useRouter();
+  const { openDishSheet } = useCartInteraction();
 
   const [localOverride, setLocalOverride] = useState<MyFavouritesResult | null>(null);
   const [showAllDishes, setShowAllDishes] = useState(false);
@@ -100,7 +104,7 @@ export default function FavouritesScreen() {
 
       <ConnectionNotice scope="browsing" savedAt={favQuery.savedAt} onRetry={() => { void favQuery.reload(); }} />
       <SavedFirstStatusBar isRefreshing={favQuery.isRefreshing} savedAt={favQuery.savedAt} />
-      <ScrollView contentContainerStyle={[styles.content, isDesktop ? styles.contentDesktop : null]}>
+      <ScrollView contentContainerStyle={[styles.content, isDesktop ? styles.contentDesktop : null, { paddingBottom: tabBarInset + Spacing.xl }]}>
         {!isAuthenticated ? (
           <Card variant="outlined" padding="lg" style={styles.emptyCard}>
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
@@ -110,7 +114,7 @@ export default function FavouritesScreen() {
               {t('profileSignedOutBody')}
             </Text>
             <TouchableOpacity
-              onPress={() => router.push('/auth/login')}
+              onPress={() => router.push('/auth/phone?returnTo=/favourites' as any)}
               style={[styles.ctaBtn, { backgroundColor: colors.primary }]}
               accessibilityRole="button"
             >
@@ -170,9 +174,15 @@ export default function FavouritesScreen() {
                         dish={dish}
                         onToggleHeart={(id) => void toggleDish(id)}
                         onPress={(d) =>
-                          router.push({
-                            pathname: '/restaurant/[id]',
-                            params: { id: d.restaurantId, dishId: d.id },
+                          void openDishSheet({
+                            dishId: d.id,
+                            dishName: d.nameEn,
+                            dishNameSwahili: d.nameSw,
+                            restaurantId: d.restaurantId,
+                            restaurantName: d.restaurantName,
+                            branchId: d.branchId || '',
+                            priceTzs: d.priceTzs,
+                            imageUrl: d.imageUrl,
                           })
                         }
                       />

@@ -7,7 +7,7 @@ import {
   getIconStrokeWidth,
   resolveIconName,
 } from '../theme/icons';
-import { resolveSheetDragEnd } from '../components/ui/sheetGestureMath';
+import { computeSnapOffsets, resolveSheetDragEnd } from '../components/ui/sheetGestureMath';
 import { assertIntegerTzs, formatStrictTzs } from '../utils/formatters';
 import { BASE_CUSTOMER_EN } from '../i18n/base.en';
 import { BASE_CUSTOMER_SW } from '../i18n/base.sw';
@@ -80,6 +80,17 @@ export async function runUi02CoreComponentsTests(): Promise<{ passed: number; fa
   assert(
     flickExpand.action === 'snap' && flickExpand.targetSnapIndex === 1,
     'BottomSheet expands to top snap point on upward flick'
+  );
+
+  const zeroOffsets = computeSnapOffsets([0.55, 0.92], 0);
+  const measuredOffsets = computeSnapOffsets([0.55, 0.92], 900);
+  assert(
+    zeroOffsets.length === 1 &&
+      zeroOffsets[0] === 0 &&
+      measuredOffsets.length === 2 &&
+      measuredOffsets[0] === 333 &&
+      measuredOffsets[1] === 0,
+    'computeSnapOffsets returns [0] when height is 0 and real offsets when height is measured'
   );
 
   // 3. Price formatting & non-integer rejection

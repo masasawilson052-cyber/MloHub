@@ -9,7 +9,7 @@ import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import { MOBILE_MONEY_METHODS } from '../../constants/paymentMethods';
 import { PaymentMethodCode } from '../../types/entities';
-import { PaymentProviderLogo } from '../payments/PaymentProviderLogo';
+import { PaymentProviderLogo } from './PaymentProviderLogo';
 import { Button } from '../ui';
 
 export interface ProviderDownListProps {
@@ -38,7 +38,7 @@ export const ProviderDownList: React.FC<ProviderDownListProps> = ({
   const selectedConfig = MOBILE_MONEY_METHODS.find((m) => m.id === selectedMethod);
   const selectedLabel =
     selectedMethod === 'CASH_ON_DELIVERY'
-      ? t('paymentMethodCash') || 'Cash'
+      ? t('paymentMethodCash')
       : selectedConfig?.displayName || selectedMethod;
 
   return (
@@ -79,7 +79,7 @@ export const ProviderDownList: React.FC<ProviderDownListProps> = ({
           >
             <PaymentProviderLogo methodCode="CASH_ON_DELIVERY" size={28} />
             <View style={styles.cashMeta}>
-              <Text style={styles.rowTitle}>{t('paymentMethodCash') || 'Cash'}</Text>
+              <Text style={styles.rowTitle}>{t('paymentMethodCash')}</Text>
               <Text style={styles.cashSub}>
                 {t('payDownCashAccepted', { name: restaurantName })}
               </Text>

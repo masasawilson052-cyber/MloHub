@@ -11,11 +11,10 @@ export interface CustomerCartHostProps {
   hideFloatingButton?: boolean;
   bottomOffset?: number;
   isVerifiedRestaurant?: boolean;
-  onOrderSuccess?: (orderId: string) => void;
+  onOrderSuccess?: (_orderId: string) => void;
 }
 
 export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
-  showWhenEmpty = true,
   hideFloatingButton = false,
   bottomOffset,
 }) => {
@@ -31,14 +30,14 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
   const setAccessory = accessoryCtx?.setAccessory;
 
   const useAccessorySlot = Boolean(setAccessory) && bottomOffset === undefined;
-  const shouldShowButton = !hideFloatingButton && (totalItems > 0 || showWhenEmpty);
+  const shouldShowButton = !hideFloatingButton && totalItems > 0;
 
   useEffect(() => {
     if (!useAccessorySlot || !setAccessory) return;
     if (shouldShowButton) {
       setAccessory(
-        <FloatingCartButton showWhenEmpty={showWhenEmpty} inlineInAccessory />,
-        64
+        <FloatingCartButton inlineInAccessory />,
+        56
       );
     } else {
       setAccessory(null, 0);
@@ -46,13 +45,12 @@ export const CustomerCartHost: React.FC<CustomerCartHostProps> = ({
     return () => {
       setAccessory(null, 0);
     };
-  }, [useAccessorySlot, setAccessory, shouldShowButton, showWhenEmpty]);
+  }, [useAccessorySlot, setAccessory, shouldShowButton]);
 
   return (
     <>
-      {!useAccessorySlot && !hideFloatingButton ? (
+      {!useAccessorySlot && shouldShowButton ? (
         <FloatingCartButton
-          showWhenEmpty={showWhenEmpty}
           bottomOffset={bottomOffset}
         />
       ) : null}

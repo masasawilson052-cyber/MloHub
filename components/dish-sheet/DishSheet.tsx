@@ -87,6 +87,7 @@ export const DishSheet: React.FC<DishSheetProps> = ({
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState('');
   const [showAllergyInfo, setShowAllergyInfo] = useState(false);
+  const [highlightedGroupId, setHighlightedGroupId] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
   const groupYRef = useRef<Record<string, number>>({});
   const heroRef = useRef<View>(null);
@@ -94,8 +95,9 @@ export const DishSheet: React.FC<DishSheetProps> = ({
   useEffect(() => {
     if (!visible || !menuItem) return;
     setQuantity(Math.max(1, Math.min(20, initialQuantity || 1)));
-    setNotes(menuItem.notes || '');
+    setNotes((menuItem.notes || '').slice(0, 120));
     setShowAllergyInfo(false);
+    setHighlightedGroupId(null);
 
     if (initialModifierGroups) {
       setGroups(initialModifierGroups);
@@ -155,6 +157,7 @@ export const DishSheet: React.FC<DishSheetProps> = ({
   const handlePressAction = async () => {
     if (footerAction.disabled) return;
     if (footerAction.isMissingRequired && validation.firstMissingGroupId) {
+      setHighlightedGroupId(validation.firstMissingGroupId);
       const y = groupYRef.current[validation.firstMissingGroupId] ?? 0;
       scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true });
       return;
@@ -218,7 +221,7 @@ export const DishSheet: React.FC<DishSheetProps> = ({
             style={styles.closeBtn}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel={t('commonClose') || 'Close'}
+            accessibilityLabel={t('commonClose')}
           >
             <Icon name="close" size={18} color={colors.textPrimary} />
           </TouchableOpacity>
@@ -226,6 +229,7 @@ export const DishSheet: React.FC<DishSheetProps> = ({
 
         <View style={styles.body}>
           <Text style={styles.dishName}>{displayName}</Text>
+          <Text style={styles.dishPrice}>{formatMoney(menuItem.price)}</Text>
           {displayDesc ? <Text style={styles.dishDesc}>{displayDesc}</Text> : null}
 
           <TouchableOpacity style={styles.allergyRow} onPress={handleAllergiesPress} accessibilityRole="button">
@@ -251,9 +255,13 @@ export const DishSheet: React.FC<DishSheetProps> = ({
                 group={group}
                 basePriceTzs={menuItem.price}
                 selectedIds={selectedByGroup[group.id] || []}
-                onChange={(groupId, nextIds) =>
-                  setSelectedByGroup((prev) => ({ ...prev, [groupId]: nextIds }))
-                }
+                highlighted={highlightedGroupId === group.id}
+                onChange={(groupId, nextIds) => {
+                  if (highlightedGroupId === groupId && nextIds.length > 0) {
+                    setHighlightedGroupId(null);
+                  }
+                  setSelectedByGroup((prev) => ({ ...prev, [groupId]: nextIds }));
+                }}
                 onLayoutY={(groupId, y) => {
                   groupYRef.current[groupId] = y;
                 }}
@@ -266,10 +274,10 @@ export const DishSheet: React.FC<DishSheetProps> = ({
             <TextInput
               style={styles.noteInput}
               value={notes}
-              onChangeText={(txt) => setNotes(txt.slice(0, 140))}
+              onChangeText={(txt) => setNotes(txt.slice(0, 120))}
               placeholder={t('dishNotePlaceholder')}
               placeholderTextColor={colors.inputPlaceholder}
-              maxLength={140}
+              maxLength={120}
               multiline
               accessibilityLabel={t('dishNoteLabel')}
             />
@@ -307,6 +315,7 @@ const createStyles = (colors: ThemeColors, isDark: boolean) =>
     },
     body: { paddingTop: Spacing.md, paddingBottom: Spacing.lg },
     dishName: { ...Typography.title, fontWeight: '800', color: colors.textPrimary },
+    dishPrice: { ...Typography.heading3, fontWeight: '700', color: colors.primary, marginTop: 4, fontVariant: ['tabular-nums'] },
     dishDesc: { ...Typography.body, color: colors.textSecondary, marginTop: Spacing.xs },
     allergyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: Spacing.sm, paddingVertical: 4 },
     allergyText: { ...Typography.bodySmall, color: colors.textSecondary },
