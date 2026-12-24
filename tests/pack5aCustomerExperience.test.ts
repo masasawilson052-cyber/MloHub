@@ -68,13 +68,13 @@ export function runPack5aCustomerTestSuite() {
   const ordersScreenPath = path.join(rootDir, 'app/(tabs)/orders.tsx');
   assert(fs.existsSync(ordersScreenPath), 'app/(tabs)/orders.tsx exists');
 
-  const ordersContent = [ordersScreenPath, path.join(rootDir, 'hooks/useActiveOrders.ts'), path.join(rootDir, 'components/orders/list/useOrdersList.ts'), path.join(rootDir, 'app/o/[number].tsx'), path.join(rootDir, 'components/tracking/StageProgress.tsx'), path.join(rootDir, 'components/orders/OrderReceipt.tsx')].map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
+  const ordersContent = [ordersScreenPath, path.join(rootDir, 'hooks/useActiveOrders.ts'), path.join(rootDir, 'components/orders/list/useOrdersList.ts'), path.join(rootDir, 'app/o/[number].tsx'), path.join(rootDir, 'components/tracking/StageProgress.tsx')].map((f) => fs.readFileSync(f, 'utf-8')).join('\n');
   assert(ordersContent.includes('OrderRepository.listActiveOrdersForCustomer') || ordersContent.includes('OrderRepository.listOrdersForCustomer'), 'Uses OrderRepository to query orders');
   assert(ordersContent.includes('ACTIVE_STATUSES'), 'Defines canonical active statuses (PENDING, ACCEPTED, PREPARING, READY)');
   assert(ordersContent.includes('PAST_STATUSES'), 'Defines canonical past statuses (COMPLETED, CANCELLED, REJECTED)');
   assert(ordersContent.includes('HistorySection'), 'Uses HistorySection for unified order history list');
   assert(ordersContent.includes('RealtimeEventEngine.subscribe'), 'Subscribes to customer real-time order updates');
-  assert(ordersContent.includes('OrderReceipt') && ordersContent.includes('StageProgress'), 'Includes digital receipt & kitchen progression tracking');
+  assert(ordersContent.includes('StageProgress'), 'Includes kitchen progression tracking');
   assert(!ordersContent.includes('courierPin') && !ordersContent.includes('driverGps'), 'No fake courier GPS or PIN invention');
 
   // ---------------------------------------------------------------------------

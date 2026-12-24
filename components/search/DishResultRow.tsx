@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppImage } from '../ui/AppImage';
+import { useCart } from '../../context/CartContext';
 import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -28,6 +29,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const { requestAddToCart, isDishAddPending } = useCartInteraction();
+  const { items, updateQuantity } = useCart();
   const thumbRef = useRef<View | null>(null);
 
   const dishName = pickLocalized(language, dish.nameEn, dish.nameSw);
@@ -35,6 +37,12 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   const isClosed = !dish.isOpenNow;
   const isBusy = Boolean(dish.isBusy || dish.etaMax > 45);
   const isPending = isDishAddPending(dish.menuItemId);
+  const qty = items.filter((i) => i.dishId === dish.menuItemId).reduce((sum, i) => sum + i.quantity, 0);
+
+  const handleDelta = (delta: number) => {
+    const line = items.find((i) => i.dishId === dish.menuItemId);
+    if (line) updateQuantity(line.cartLineId || line.dishId, line.quantity + delta);
+  };
 
   const handleAdd = () => {
     if (isClosed || isPending) return;
@@ -55,9 +63,7 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      onPress={() => onPress(dish)}
-      activeOpacity={0.85}
+    <View
       style={[
         styles.row,
         {
@@ -66,42 +72,49 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
           opacity: isClosed ? 0.62 : 1,
         },
       ]}
-      accessibilityRole="button"
     >
-      <View ref={thumbRef} style={[styles.thumbWrap, { backgroundColor: colors.surfaceMuted }]}>
-        {photoUri ? (
-          <AppImage source={photoUri} preset="dishCard" fallbackName={dishName} style={styles.thumb} />
-        ) : (
-          <Icon name="food" size={24} color={colors.textMuted} />
-        )}
-      </View>
+      <TouchableOpacity
+        onPress={() => onPress(dish)}
+        activeOpacity={0.85}
+        style={styles.mainTap}
+        accessibilityRole="button"
+        accessibilityLabel={dishName}
+      >
+        <View ref={thumbRef} style={[styles.thumbWrap, { backgroundColor: colors.surfaceMuted }]}>
+          {photoUri ? (
+            <AppImage source={photoUri} preset="dishCard" fallbackName={dishName} style={styles.thumb} />
+          ) : (
+            <Icon name="food" size={24} color={colors.textMuted} />
+          )}
+        </View>
 
-      <View style={styles.body}>
-        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-          {dishName}
-        </Text>
-        <Text style={[styles.price, { color: colors.textPrimary }]}>
-          {formatTzs(dish.priceTzs)}
-        </Text>
-        <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
-          {dish.restaurantName}
-          {!isClosed ? ` · ${dish.etaMin}–${dish.etaMax} min` : ''}
-        </Text>
+        <View style={styles.body}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+            {dishName}
+          </Text>
+          <Text style={[styles.price, { color: colors.textPrimary }]}>
+            {formatTzs(dish.priceTzs)}
+          </Text>
+          <Text style={[styles.meta, { color: colors.textSecondary }]} numberOfLines={1}>
+            {dish.restaurantName}
+            {!isClosed ? ` · ${dish.etaMin}–${dish.etaMax} min` : ''}
+          </Text>
 
-        {isClosed && dish.nextOpenAt ? (
-          <Text style={[styles.closedText, { color: colors.warning }]}>
-            {t('searchOpensAt', { time: dish.nextOpenAt })}
-          </Text>
-        ) : isBusy ? (
-          <Text style={[styles.busyText, { color: colors.warning }]}>
-            {t('searchEtaBusyWarning', { min: dish.etaMin, max: dish.etaMax })}
-          </Text>
-        ) : null}
-      </View>
+          {isClosed && dish.nextOpenAt ? (
+            <Text style={[styles.closedText, { color: colors.warning }]}>
+              {t('searchOpensAt', { time: dish.nextOpenAt })}
+            </Text>
+          ) : isBusy ? (
+            <Text style={[styles.busyText, { color: colors.warning }]}>
+              {t('searchEtaBusyWarning', { min: dish.etaMin, max: dish.etaMax })}
+            </Text>
+          ) : null}
+        </View>
+      </TouchableOpacity>
 
       <View style={styles.actions}>
         <TouchableOpacity
-          onPress={() => onToggleFavourite(dish.menuItemId)}
+          onPress={(e) => { e?.stopPropagation?.(); onToggleFavourite(dish.menuItemId); }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={t('savedFavorites')}
@@ -116,24 +129,46 @@ export const DishResultRow: React.FC<DishResultRowProps> = ({
         </TouchableOpacity>
 
         {!isClosed ? (
-          <TouchableOpacity
-            onPress={handleAdd}
-            disabled={isPending}
-            style={[
-              styles.addBtn,
-              {
-                backgroundColor: colors.primary,
-                opacity: isPending ? 0.6 : 1,
-              },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={t('searchAddToCartA11y', { name: dishName })}
-          >
-            <Icon name="add" size={18} color={colors.textInverse} />
-          </TouchableOpacity>
+          qty > 0 ? (
+            <View style={[styles.stepper, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <TouchableOpacity
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(-1); }}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Decrease ${dishName}`}
+              >
+                <Icon name="remove" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={[styles.stepQty, { color: colors.textPrimary }]}>{qty}</Text>
+              <TouchableOpacity
+                onPress={(e) => { e?.stopPropagation?.(); handleDelta(1); }}
+                style={styles.stepBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Increase ${dishName}`}
+              >
+                <Icon name="add" size={14} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={(e) => { e?.stopPropagation?.(); handleAdd(); }}
+              disabled={isPending}
+              style={[
+                styles.addBtn,
+                {
+                  backgroundColor: colors.primary,
+                  opacity: isPending ? 0.6 : 1,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={t('searchAddToCartA11y', { name: dishName })}
+            >
+              <Icon name="add" size={18} color={colors.textInverse} />
+            </TouchableOpacity>
+          )
         ) : null}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
@@ -144,6 +179,12 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
     borderRadius: Radii.md,
     borderWidth: 1,
+    gap: Spacing.md,
+  },
+  mainTap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Spacing.md,
   },
   thumbWrap: {
@@ -192,4 +233,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    gap: 2,
+  },
+  stepBtn: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
+  stepQty: { ...Typography.bodySmall, fontWeight: '800', minWidth: 16, textAlign: 'center' },
 });

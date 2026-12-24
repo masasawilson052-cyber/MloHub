@@ -13,6 +13,24 @@ export interface SheetDragEndResult {
 }
 
 /**
+ * Computes translateY snap offsets for a given sheet height.
+ * Returns [0] while height is unmeasured (<= 0) so the sheet never gets pushed off-screen.
+ */
+export function computeSnapOffsets(
+  snapPoints: number[] | undefined,
+  height: number
+): number[] {
+  if (!Number.isFinite(height) || height <= 0) return [0];
+  if (!snapPoints || snapPoints.length === 0) return [0];
+  const sorted = [...snapPoints]
+    .filter((p) => Number.isFinite(p) && p > 0 && p <= 1)
+    .sort((a, b) => a - b);
+  if (sorted.length === 0) return [0];
+  const maxRatio = sorted[sorted.length - 1];
+  return sorted.map((ratio) => Math.max(0, Math.round(height * (maxRatio - ratio))));
+}
+
+/**
  * Pure state transition for BottomSheet pan-end gesture.
  * Dismisses on >35% drag-down or fast downward flick (velocityY > 800),
  * otherwise snaps to the closest snap offset.

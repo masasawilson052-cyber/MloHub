@@ -91,7 +91,7 @@ export const PhoneNumberStep: React.FC<PhoneNumberStepProps> = ({
       {showEmailStaffLink ? (
         <TouchableOpacity
           style={styles.staffBtn}
-          onPress={() => router.push('/auth/login?mode=email' as any)}
+          onPress={() => router.push('/auth/login?mode=email&staff=1' as any)}
           accessibilityRole="button"
         >
           <Text style={styles.staffText}>{t('authStaffEmailLink')}</Text>

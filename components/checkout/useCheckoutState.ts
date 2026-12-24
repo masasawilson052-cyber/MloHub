@@ -29,11 +29,13 @@ import { translateCheckoutError } from '../../utils/branchOrderErrors';
 import {
   buildPreviewOrderPricingParams,
   checkoutBlockReason,
+  isOrderPricingError,
+  mapOrderPricingErrorToMessage,
   submitOrderWithPriceGuard,
 } from '../../utils/checkoutPriceGuard';
 import { formatMoney } from '../../utils/format';
 import { isValidTanzaniaPhone } from '../../utils/phone';
-import { generatePaymentAttemptId } from '../payments/paymentFlow';
+import { generatePaymentAttemptId } from '../payment/paymentFlow';
 import { chooseCheckoutLayout } from './chooseCheckoutLayout';
 import type { DropoffPreference } from './DropoffChoice';
 
@@ -176,7 +178,15 @@ export function useCheckoutState() {
     setIsPreviewLoading(true);
     setPreviewError(null);
     OrderRepository.previewOrderPricing(previewParams)
-      .then((res) => { if (active) setServerPreview(res); })
+      .then((res) => {
+        if (!active) return;
+        if (isOrderPricingError(res)) {
+          setServerPreview(null);
+          setPreviewError(mapOrderPricingErrorToMessage(res.errorCode, t));
+          return;
+        }
+        setServerPreview(res);
+      })
       .catch((err: any) => { if (active) { setServerPreview(null); setPreviewError(err?.message || t('cartBlockPreviewError')); } })
       .finally(() => { if (active) setIsPreviewLoading(false); });
     return () => { active = false; };
@@ -247,7 +257,8 @@ export function useCheckoutState() {
     }, { restaurantId: restaurantId || null });
 
     try {
-      const freshPreview = await OrderRepository.previewOrderPricing(previewParams);
+      const freshRaw = await OrderRepository.previewOrderPricing(previewParams);
+      const freshPreview = freshRaw && !isOrderPricingError(freshRaw) ? freshRaw : null;
       if (freshPreview && freshPreview.totalTzs !== serverPreview.totalTzs) {
         setServerPreview(freshPreview);
         setCheckoutError(t('checkoutPriceChangedNotice', { total: formatMoney(freshPreview.totalTzs) }));
@@ -285,7 +296,10 @@ export function useCheckoutState() {
         },
         previewParams,
         submitOrder: (dto) => OrderService.submitStandardMenuOrder(dto),
-        previewOrderPricing: (params) => OrderRepository.previewOrderPricing(params),
+        previewOrderPricing: async (params) => {
+          const r = await OrderRepository.previewOrderPricing(params);
+          return r && !isOrderPricingError(r) ? r : null;
+        },
       });
 
       if (guardResult.ok && guardResult.order) {

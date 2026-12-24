@@ -173,7 +173,7 @@ export default function ProfileScreen() {
                 onEdit={() => router.push('/profile/edit' as any)}
               />
             ) : (
-              <SignedOutProfileCard onContinue={() => router.push('/auth/login')} />
+              <SignedOutProfileCard onContinue={() => router.push('/auth/phone?returnTo=/(tabs)/profile' as any)} />
             )}
 
             {isAuthenticated ? (

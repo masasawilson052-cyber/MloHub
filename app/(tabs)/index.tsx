@@ -14,7 +14,6 @@ import { HomeSearchPill } from '../../components/home/HomeSearchPill';
 import { HomeStatusLine } from '../../components/home/HomeStatusLine';
 import { HomeTopBar } from '../../components/home/HomeTopBar';
 import { NearYouFeed } from '../../components/home/NearYouFeed';
-import { FlattenedOrderAgainDish } from '../../components/home/orderAgainHelpers';
 import { OrderAgainRail } from '../../components/home/OrderAgainRail';
 import { useTabBarInset } from '../../components/navigation/useTabBarInset';
 import { ActiveOrderBanner } from '../../components/orders/ActiveOrderBanner';
@@ -22,7 +21,6 @@ import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
 import { BrandedLoader } from '../../components/ui/BrandedLoader';
 import { useBrandedLoaderDelay } from '../../hooks/useBrandedLoaderDelay';
 import { useAuth } from '../../context/AuthContext';
-import { useCartInteractionContext } from '../../context/CartInteractionContext';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useMloHubDB } from '../../context/DbContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -46,7 +44,6 @@ export default function HomeScreen() {
   const router = useRouter();
   const { t, language } = useLanguage();
   const { isAuthenticated } = useAuth();
-  const { requestAddToCart } = useCartInteractionContext();
   const { isOnline } = useNetworkStatus();
   const { favorites, toggleFavorite, hasCompletedOnboarding, onboardingPrefLoaded, setOnboardingCompleted } = useMloHubDB();
   const { width } = useWindowDimensions();
@@ -113,15 +110,6 @@ export default function HomeScreen() {
     router.push({ pathname: '/(tabs)/explore', params: { service, ward: customerLocation.serviceAreaName || undefined, ...extraParams } });
   }, [router, service, customerLocation.serviceAreaName]);
 
-  const handleOrderAgainAdd = useCallback((dish: FlattenedOrderAgainDish, sourceRef: React.RefObject<View | null>) => {
-    analytics.track('home_order_again_add', { menu_item_id: dish.menuItemId, restaurant_id: dish.restaurantId });
-    void requestAddToCart({
-      branchId: dish.branchId, restaurantId: dish.restaurantId, restaurantName: dish.restaurantName,
-      dishId: dish.menuItemId, dishName: dish.itemName, priceTzs: dish.priceTzs, basePriceTzs: dish.priceTzs,
-      imageUrl: dish.photoCardUrl ?? undefined, quantity: 1,
-    }, { sourceRef });
-  }, [requestAddToCart]);
-
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!activeNextCursor || activeIsLoading || activeIsLoadingMore) return;
     const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
@@ -160,7 +148,7 @@ export default function HomeScreen() {
           <PlatformBanner />
           {Platform.OS === 'web' ? <PwaInstallBanner /> : null}
           {isAuthenticated ? (
-            <OrderAgainRail orderAgain={homeFeed.data?.orderAgain ?? []} onSeeAll={() => router.push('/(tabs)/orders' as any)} onPressCard={(d) => router.push(`/restaurant/${d.restaurantId}` as any)} onPressAdd={handleOrderAgainAdd} />
+            <OrderAgainRail orderAgain={homeFeed.data?.orderAgain ?? []} onSeeAll={() => router.push('/(tabs)/orders' as any)} />
           ) : null}
           <CravingRow onSelectCategory={(cat) => { AnalyticsService.trackEvent('FILTER_APPLIED', { filterName: 'category', filterValue: cat.id }); analytics.track('home_craving_tap', { category: cat.id }); navigateToExplore({ category: cat.id }); }} />
           {!activeIsLoading && shouldShowAreaNotServedCard({ areaName: customerLocation.serviceAreaName, zones: launchZones, feedItemCount: restaurants.length, browsingAnyway }) ? (

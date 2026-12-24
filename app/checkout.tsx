@@ -49,7 +49,7 @@ export default function CheckoutScreen() {
 
   const totalTzs = s.serverPreview?.totalTzs ?? s.items.reduce((acc, i) => acc + i.priceTzs * i.quantity, 0);
   const methodMeta = MOBILE_MONEY_METHODS.find((m) => m.id === s.selectedMethod);
-  const methodLabel = s.selectedMethod === 'CASH_ON_DELIVERY' ? (t('paymentMethodCash') || 'Cash') : (methodMeta?.displayName || s.selectedMethod);
+  const methodLabel = s.selectedMethod === 'CASH_ON_DELIVERY' ? t('paymentMethodCash') : (methodMeta?.displayName || s.selectedMethod);
 
   const onCashSuccess = (orderId: string) => {
     router.replace(`/(tabs)/orders?highlight=${encodeURIComponent(orderId)}` as any);
@@ -147,7 +147,7 @@ export default function CheckoutScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.topBar}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('commonBack') || 'Back'}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('commonBack')}>
           <Icon name="back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>{t('checkoutTitle')}</Text>

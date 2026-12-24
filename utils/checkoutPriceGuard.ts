@@ -71,9 +71,87 @@ export type CheckoutBlockCode =
   | 'SUBMITTING'
   | 'BELOW_MINIMUM'
   | 'CLOSED'
+  | 'PAUSED'
   | 'ITEM_UNAVAILABLE'
+  | 'OUT_OF_RANGE'
   | 'PREVIEW_LOADING'
   | 'PREVIEW_ERROR';
+
+export type OrderPricingErrorCode =
+  | 'CLOSED'
+  | 'PAUSED'
+  | 'ITEM_UNAVAILABLE'
+  | 'BELOW_MINIMUM'
+  | 'OUT_OF_RANGE'
+  | 'UNAUTHENTICATED'
+  | 'PREVIEW_ERROR';
+
+export interface OrderPricingErrorResult {
+  errorCode: OrderPricingErrorCode;
+  message?: string;
+}
+
+export function isOrderPricingError(
+  value: ServerOrderPricingPreview | OrderPricingErrorResult | null | undefined
+): value is OrderPricingErrorResult {
+  return Boolean(value && typeof value === 'object' && 'errorCode' in value);
+}
+
+export function extractOrderPricingErrorCode(message?: string | null): OrderPricingErrorCode {
+  const m = String(message || '').toUpperCase();
+  if (m.includes('401') || m.includes('AUTHENTICATION') || m.includes('UNAUTHORIZED')) return 'UNAUTHENTICATED';
+  if (m.includes('PAUSED')) return 'PAUSED';
+  if (m.includes('CLOSED') || m.includes('NOT_ACCEPTING') || m.includes('OUTSIDE_HOURS')) return 'CLOSED';
+  if (m.includes('UNAVAILABLE') || m.includes('SOLD_OUT') || m.includes('OUT_OF_STOCK')) return 'ITEM_UNAVAILABLE';
+  if (m.includes('MINIMUM')) return 'BELOW_MINIMUM';
+  if (m.includes('RADIUS') || m.includes('RANGE') || m.includes('ZONE')) return 'OUT_OF_RANGE';
+  return 'PREVIEW_ERROR';
+}
+
+export function mapOrderPricingErrorToMessage(
+  errorCode: OrderPricingErrorCode | string | null | undefined,
+  t: (_key: string) => string
+): string {
+  switch (errorCode) {
+    case 'PAUSED':
+      return t('cartBlockPaused');
+    case 'CLOSED':
+      return t('cartBlockClosed');
+    case 'ITEM_UNAVAILABLE':
+      return t('cartBlockUnavailable');
+    case 'OUT_OF_RANGE':
+      return t('deliveryRangeExceeded');
+    case 'BELOW_MINIMUM':
+      return t('deliveryMinimumNotMet');
+    default:
+      return t('cartBlockPreviewError');
+  }
+}
+
+export function buildGuestCartEstimatePreview(args: {
+  subtotalTzs: number;
+  serviceFeeTzs: number;
+  deliveryFeeTzs: number;
+}): ServerOrderPricingPreview {
+  const subtotal = Math.max(0, Math.round(args.subtotalTzs));
+  const serviceFee = Math.max(0, Math.round(args.serviceFeeTzs));
+  const deliveryFee = Math.max(0, Math.round(args.deliveryFeeTzs));
+  return {
+    subtotalTzs: subtotal,
+    serviceFeeTzs: serviceFee,
+    deliveryFeeTzs: deliveryFee,
+    discountTzs: 0,
+    vatTzs: 0,
+    totalTzs: subtotal + serviceFee + deliveryFee,
+    etaSource: 'DISTANCE',
+    promotionId: null,
+    promotionCode: null,
+    promotionKind: null,
+    promotionTitleEn: null,
+    promotionTitleSw: null,
+    promotionWarning: null,
+  };
+}
 
 export function checkoutBlockReason(args: {
   isEmpty?: boolean;

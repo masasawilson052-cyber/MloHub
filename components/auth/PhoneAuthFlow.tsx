@@ -14,9 +14,9 @@ import {
   requestPhoneLinkOtp,
   verifyPhoneLinkOtp,
 } from '../../services/phoneAuth.service';
-import { PhoneStepInput } from './PhoneStepInput';
-import { PhoneStepCode } from './PhoneStepCode';
-import { PhoneStepProfile } from './PhoneStepProfile';
+import { PhoneNumberStep } from './PhoneNumberStep';
+import { CodeStep } from './CodeStep';
+import { NameStep } from './NameStep';
 import { translate } from '../../i18n/translate';
 import { LegalConsentRepository } from '../../repositories/legalConsent.repository';
 
@@ -38,13 +38,13 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
   initialStep = 1,
   initialPhone = '',
   onSuccess,
-  onUseEmail,
+  onUseEmail: _onUseEmail,
   showEmailFallback = true,
-  step1Title,
-  step1Subtitle,
+  step1Title: _step1Title,
+  step1Subtitle: _step1Subtitle,
 }) => {
   const { language, t } = useLanguage();
-  const { colors } = useTheme();
+  useTheme();
   const { hydrateAuthenticatedSession, refreshProfile } = useAuth();
   const { showToast } = useToast();
   const styles = useThemedStyles(createStyles);
@@ -54,7 +54,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
   const [e164Phone, setE164Phone] = useState(initialPhone || '+255754000101');
   const [code, setCode] = useState('');
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -127,9 +127,10 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
     }
   };
 
-  const handleVerify = async () => {
+  const handleVerify = async (codeOverride?: string) => {
+    const activeCode = (codeOverride ?? code).replace(/\D/g, '').slice(0, 6);
     setError(null);
-    if (code.length !== 6) {
+    if (activeCode.length !== 6) {
       setError(t('phoneAuthCodeInvalid'));
       return;
     }
@@ -137,7 +138,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
     setLoading(true);
     try {
       if (mode === 'link') {
-        const res = await verifyPhoneLinkOtp(e164Phone, code);
+        const res = await verifyPhoneLinkOtp(e164Phone, activeCode);
         if (!res.ok) {
           setError(t('phoneAuthInvalidCode'));
           return;
@@ -148,7 +149,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
         return;
       }
 
-      const res = await verifyPhoneLoginOtp(e164Phone, code);
+      const res = await verifyPhoneLoginOtp(e164Phone, activeCode);
       if (!res.ok) {
         setError(t('phoneAuthInvalidCode'));
         return;
@@ -216,63 +217,56 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
       </View>
 
       {step === 1 && (
-        <PhoneStepInput
-          phone={phoneInput}
+        <PhoneNumberStep
+          phoneInput={phoneInput}
           onChangePhone={(val) => {
             setPhoneInput(val);
             if (error) setError(null);
             if (emailConflict) setEmailConflict(false);
           }}
           onSubmit={handleSendCode}
-          onUseEmail={onUseEmail}
-          onEmailConflictSignIn={onUseEmail}
-          loading={loading}
-          error={error}
-          emailConflict={emailConflict}
-          title={step1Title}
-          subtitle={step1Subtitle}
-          showEmailFallback={mode === 'signin' && showEmailFallback}
-          onTurnstileToken={setTurnstileToken}
+          isSending={loading}
+          errorMessage={error}
+          onCaptchaToken={setTurnstileToken}
+          turnstileResetKey={0}
+          showStaffEmailLink={mode === 'signin' && showEmailFallback}
         />
       )}
 
       {step === 2 && (
-        <PhoneStepCode
+        <CodeStep
           e164Phone={e164Phone}
           code={code}
           onChangeCode={(val) => {
-            setCode(val);
+            const cleaned = val.replace(/\D/g, '').slice(0, 6);
+            setCode(cleaned);
             if (error) setError(null);
+            if (cleaned.length === 6) {
+              void handleVerify(cleaned);
+            }
           }}
-          onVerify={handleVerify}
-          onResend={handleResend}
           onChangeNumber={() => {
             setStep(1);
             setCode('');
             setError(null);
           }}
+          isVerifying={loading || resending}
           cooldownSeconds={cooldown}
-          loading={loading}
-          resending={resending}
-          error={error}
+          errorCode={null}
+          errorMessage={error}
+          onResendSms={handleResend}
         />
       )}
 
       {step === 3 && (
-        <PhoneStepProfile
+        <NameStep
           fullName={fullName}
-          email={email}
-          onChangeFullName={(val) => {
+          onChangeName={(val) => {
             setFullName(val);
             if (error) setError(null);
           }}
-          onChangeEmail={(val) => {
-            setEmail(val);
-            if (error) setError(null);
-          }}
-          onSubmit={handleFinishProfile}
-          loading={loading}
-          error={error}
+          onContinue={handleFinishProfile}
+          isSaving={loading}
         />
       )}
     </View>

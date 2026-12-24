@@ -60,7 +60,7 @@ export const OpenAlertButton: React.FC<OpenAlertButtonProps> = ({
 
   const handleToggle = async () => {
     if (!isAuthenticated) {
-      router.push('/auth/login');
+      router.push('/auth/phone' as any);
       return;
     }
     if (busy) return;

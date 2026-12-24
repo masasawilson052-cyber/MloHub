@@ -84,7 +84,8 @@ export async function runP102LiveMoneyTests(): Promise<{ passed: number; failed:
       assert(addr && typeof addr === 'object');
       const baseUrl = `http://127.0.0.1:${addr.port}`;
 
-      const provider = new VfdApiProvider({ baseUrl, apiKey: 'vfd_test_secret', timeoutMs: 80 });
+      const provider = new VfdApiProvider({ baseUrl, apiKey: 'vfd_test_secret', timeoutMs: 2000 });
+      const timeoutProvider = new VfdApiProvider({ baseUrl, apiKey: 'vfd_test_secret', timeoutMs: 80 });
       const sampleReq = {
         id: 'fr-001',
         sourceType: 'PAYMENT_RECEIPT' as const,
@@ -101,7 +102,7 @@ export async function runP102LiveMoneyTests(): Promise<{ passed: number; failed:
       assert.equal(ok.qrPayload, 'https://verify.tra.go.tz/TRA998877');
 
       mode = 'timeout';
-      const timedOut = await provider.submit(sampleReq);
+      const timedOut = await timeoutProvider.submit(sampleReq);
       assert.equal(timedOut.status, 'FAILED');
       assert.equal(timedOut.retryable, true);
       assert.match(String(timedOut.errorMessage), /TIMEOUT/i);

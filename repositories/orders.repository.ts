@@ -5,6 +5,10 @@ import { Order, OrderItem, OrderStatus, PaymentStatus, OrderOperationalEvent } f
 import { NotificationService } from '../services/NotificationService';
 import { computeServiceFeeTzs, DEFAULT_FEE_RULES } from '../config/platformFees';
 import type { ServerOrderPricingPreview } from '../utils/cartOfferProgress';
+import {
+  extractOrderPricingErrorCode,
+  OrderPricingErrorResult,
+} from '../utils/checkoutPriceGuard';
 
 export const ORDER_HISTORY_PAGE_SIZE = 20;
 
@@ -199,7 +203,7 @@ export class OrderRepository {
     deliveryZoneId?: string | null;
     paymentMethod?: string | null;
     promotionCode?: string | null;
-  }): Promise<ServerOrderPricingPreview | null> {
+  }): Promise<ServerOrderPricingPreview | OrderPricingErrorResult | null> {
     if (!isSupabaseConfigured() || !params.branchId || params.items.length === 0) return null;
     const { data, error } = await supabase.rpc('preview_order_pricing_secure', {
       p_branch_id: params.branchId,
@@ -214,7 +218,15 @@ export class OrderRepository {
       p_payment_method: params.paymentMethod ?? null,
       p_promotion_code: params.promotionCode?.trim() || null,
     });
-    if (error || !data) return null;
+    if (error) {
+      return {
+        errorCode: extractOrderPricingErrorCode(error.message),
+        message: error.message,
+      };
+    }
+    if (!data) {
+      return { errorCode: 'PREVIEW_ERROR' };
+    }
     return {
       subtotalTzs: Number(data.subtotal_tzs ?? 0),
       serviceFeeTzs: Number(data.service_fee_tzs ?? 0),

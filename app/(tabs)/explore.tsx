@@ -21,6 +21,7 @@ import {
   saveRecentSearches,
 } from '../../components/search/recentSearchStorage';
 import { SearchBar } from '../../components/search/SearchBar';
+import { retryExploreTypoIfNeeded } from '../../components/search/groupMixedResults';
 import { SearchMapView } from '../../components/search/SearchMapView';
 import {
   SearchState,
@@ -36,6 +37,7 @@ import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
 import { useSavedFirst } from '../../hooks/useSavedFirst';
 import { CACHE_TTL_MS } from '../../services/offlineCacheLogic';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
+import { useCartInteraction } from '../../hooks/useCartInteraction';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -59,6 +61,7 @@ export default function ExploreScreen() {
   const router = useRouter();
   const isDesktop = useIsDesktop();
   const tabBarInset = useTabBarInset();
+  const { openDishSheet } = useCartInteraction();
 
   const params = useLocalSearchParams<Record<string, string | string[]>>();
   const service: DiscoveryServiceMode =
@@ -135,13 +138,15 @@ export default function ExploreScreen() {
   });
 
   const runSearch = useCallback(
-    async (nextState: SearchState) => {
+    async (nextState: SearchState, skipTypoFallback = false) => {
       setLoading(true);
       setErrorMsg(null);
       try {
-        const res = await DiscoveryRepository.searchExplore(
-          buildExploreSearchParams(nextState, { lat, lng, ward, service })
-        );
+        const searchParams = buildExploreSearchParams(nextState, { lat, lng, ward, service });
+        const rawRes = await DiscoveryRepository.searchExplore(searchParams);
+        const res = skipTypoFallback
+          ? rawRes
+          : await retryExploreTypoIfNeeded(rawRes, searchParams, { lat, lng, service });
         setResults(res);
         AnalyticsService.trackEvent('SEARCH_COMPLETED', {
           query: nextState.query.trim(),
@@ -194,9 +199,16 @@ export default function ExploreScreen() {
   };
 
   const handlePressDish = (dish: ExploreDishItem) => {
-    router.push({
-      pathname: '/restaurant/[id]',
-      params: { id: dish.restaurantId, dishId: dish.menuItemId },
+    void openDishSheet({
+      dishId: dish.menuItemId,
+      dishName: dish.nameEn,
+      dishNameSwahili: dish.nameSw,
+      description: dish.descriptionEn || undefined,
+      restaurantId: dish.restaurantId,
+      restaurantName: dish.restaurantName,
+      branchId: dish.branchId,
+      priceTzs: dish.priceTzs,
+      imageUrl: (dish.photoCardUrl || dish.imageUrl) || undefined,
     });
   };
 
@@ -341,6 +353,8 @@ export default function ExploreScreen() {
                       onToggleFavourite={(id) => void toggleFavouriteDish(id)}
                       onPressDish={handlePressDish}
                       onPressRestaurant={handlePressRestaurant}
+                      onSelectTerm={commitQuery}
+                      onSearchOriginal={(orig) => { void runSearch({ ...state, query: orig }, true); }}
                       isDesktop={isDesktop}
                     />
                   )

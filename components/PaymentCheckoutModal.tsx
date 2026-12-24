@@ -22,7 +22,7 @@ import { PaymentSummaryCard } from './payment/PaymentSummaryCard';
 import { createCheckoutModalStyles } from './payment/checkoutModalStyles';
 import { usePaymentFlow } from './payment/usePaymentFlow';
 import { PushNotificationService } from '../services/pushNotifications.service';
-import type { PaymentFlowStep } from './payments/paymentFlow';
+import type { PaymentFlowStep } from './payment/paymentFlow';
 import { Icon } from './ui/Icon';
 
 export interface PaymentCheckoutModalProps {

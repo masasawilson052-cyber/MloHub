@@ -13,7 +13,7 @@ import {
   classifyPaymentFailure,
   generatePaymentAttemptId,
   generatePaymentIdempotencyKey,
-} from '../payments/paymentFlow';
+} from './paymentFlow';
 import {
   formatAsYouTypeTanzaniaPhone,
   isValidLocalTanzaniaPhone,

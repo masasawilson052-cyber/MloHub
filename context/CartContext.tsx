@@ -64,6 +64,7 @@ export interface CartContextType {
   setWantsUtensils: (_val: boolean) => void;
   pendingNewCartPrompt: NewCartPromptData | null;
   resolveNewCartPrompt: (_confirmed: boolean) => void;
+  isHydrated: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -85,6 +86,7 @@ export const CartProvider: React.FC<{
   const [selectedFulfillment, setSelectedFulfillment] = useState<'Delivery' | 'Dine-In' | 'Takeaway'>('Delivery');
   const [wantsUtensils, setWantsUtensils] = useState(false);
   const [pendingNewCartPrompt, setPendingNewCartPrompt] = useState<NewCartPromptData | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   const { feeRules } = useFeeRules();
   const minimumOrderValueTzs = feeRules.minimumOrderValueTzs;
@@ -134,6 +136,7 @@ export const CartProvider: React.FC<{
   }, [user?.id]);
 
   useCartHydration({
+    onHydrationComplete: () => setIsHydrated(true),
     onHydrated: (stored) => {
       itemsRef.current = stored.items;
       restaurantIdRef.current = stored.restaurantId;
@@ -392,7 +395,7 @@ export const CartProvider: React.FC<{
         lowestDeliveryFeeTzs, deliveryPricingMode, supportsDelivery, estimatedTotalBillTzs,
         cartUpdatedNotice, clearCartUpdatedNotice, cartChanges, removedSoldOutItems, dismissCartChanges,
         appliedPromoCode, setAppliedPromoCode, selectedFulfillment, setSelectedFulfillment,
-        wantsUtensils, setWantsUtensils, pendingNewCartPrompt, resolveNewCartPrompt,
+        wantsUtensils, setWantsUtensils, pendingNewCartPrompt, resolveNewCartPrompt, isHydrated,
       }}
     >
       {children}

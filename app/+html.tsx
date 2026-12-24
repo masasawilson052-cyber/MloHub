@@ -43,7 +43,7 @@ export default function Root({ children }: PropsWithChildren) {
             z-index: 9999;
             overflow: hidden;
             padding: 20px 16px 40px;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'PlusJakartaSans_400Regular', system-ui, -apple-system, sans-serif;
             background: #F7F1E8;
             color: #14110F;
           }

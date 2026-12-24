@@ -11,6 +11,7 @@ import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
+import { isOrderPricingError } from '../../utils/checkoutPriceGuard';
 import { formatMoney } from '../../utils/format';
 import { formatArrivalWindow } from '../../utils/arrivalWindow';
 import { ServerOrderPricingPreview } from '../../utils/cartOfferProgress';
@@ -47,7 +48,7 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
       fulfillmentType: service === 'PICKUP' ? 'Takeaway' : 'Delivery',
     })
       .then((res) => {
-        if (active) setPreview(res);
+        if (active) setPreview(res && !isOrderPricingError(res) ? res : null);
       })
       .catch(() => {
         if (active) setPreview(null);
@@ -64,7 +65,7 @@ export const RestaurantDesktopCartPanel: React.FC<RestaurantDesktopCartPanelProp
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
-        <Text style={styles.title}>{t('commonOrder') || 'Your order'}</Text>
+        <Text style={styles.title}>{t('commonOrder')}</Text>
         {totalItems > 0 ? <Text style={styles.countBadge}>{formatItemCount(totalItems, language)}</Text> : null}
       </View>
 

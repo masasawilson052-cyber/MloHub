@@ -432,6 +432,7 @@ export interface Translations
   verifiedKitchen: string;
   fromAmount: string;
   cartViewOrder: string;
+  cartViewCartBar: string;
 
   // Guided Payment Journey
   paymentHeaderTag: string;

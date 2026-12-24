@@ -45,15 +45,17 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
   const photo = dish.photoCardUrl || dish.photoUrl;
 
   return (
-    <TouchableOpacity
+    <View
       ref={rowRef}
       style={[styles.row, unavailable && styles.rowDimmed]}
-      onPress={() => onPress(dish)}
-      activeOpacity={0.85}
-      accessibilityRole="button"
-      accessibilityLabel={name}
     >
-      <View style={styles.left}>
+      <TouchableOpacity
+        style={styles.left}
+        onPress={() => onPress(dish)}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={name}
+      >
         <Text style={styles.name} numberOfLines={2}>{name}</Text>
         {desc ? <Text style={styles.desc} numberOfLines={2}>{desc}</Text> : null}
         <View style={styles.priceRow}>
@@ -62,16 +64,18 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
             <Text style={styles.fewLeft}>{t('restPageOnlyLeft', { n: dish.remainingToday })}</Text>
           ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
 
       {photo ? (
         <View style={styles.photoBox}>
-          <AppImage
-            source={photo}
-            preset="dishCard"
-            fallbackName={name}
-            style={styles.photo}
-          />
+          <TouchableOpacity style={styles.photoTap} onPress={() => onPress(dish)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={name}>
+            <AppImage
+              source={photo}
+              preset="dishCard"
+              fallbackName={name}
+              style={styles.photo}
+            />
+          </TouchableOpacity>
           {unavailable ? (
             <View style={styles.soldPill}>
               <Text style={styles.soldText}>{t('restPageSoldOutPill')}</Text>
@@ -79,16 +83,16 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
           ) : canAdd ? (
             qty > 0 ? (
               <View style={styles.stepper}>
-                <TouchableOpacity style={styles.stepBtn} onPress={() => onDelta(dish.id, -1)} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
+                <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.id, -1); }} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
                   <Icon name="remove" size={14} color={colors.textPrimary} />
                 </TouchableOpacity>
                 <Text style={styles.stepQty}>{qty}</Text>
-                <TouchableOpacity style={styles.stepBtn} onPress={() => onDelta(dish.id, 1)} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
+                <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.id, 1); }} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
                   <Icon name="add" size={14} color={colors.textPrimary} />
                 </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity style={styles.plusBtn} onPress={() => onAdd(dish, rowRef)} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
+              <TouchableOpacity style={styles.plusBtn} onPress={(e) => { e?.stopPropagation?.(); onAdd(dish, rowRef); }} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
                 <Icon name="add" size={18} color={colors.textPrimary} />
               </TouchableOpacity>
             )
@@ -97,21 +101,21 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
       ) : canAdd && !unavailable ? (
         qty > 0 ? (
           <View style={styles.inlineStepper}>
-            <TouchableOpacity style={styles.stepBtn} onPress={() => onDelta(dish.id, -1)} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
+            <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.id, -1); }} accessibilityRole="button" accessibilityLabel={`Decrease ${name}`}>
               <Icon name="remove" size={14} color={colors.textPrimary} />
             </TouchableOpacity>
             <Text style={styles.stepQty}>{qty}</Text>
-            <TouchableOpacity style={styles.stepBtn} onPress={() => onDelta(dish.id, 1)} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
+            <TouchableOpacity style={styles.stepBtn} onPress={(e) => { e?.stopPropagation?.(); onDelta(dish.id, 1); }} accessibilityRole="button" accessibilityLabel={`Increase ${name}`}>
               <Icon name="add" size={14} color={colors.textPrimary} />
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity style={styles.inlinePlusBtn} onPress={() => onAdd(dish, rowRef)} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
+          <TouchableOpacity style={styles.inlinePlusBtn} onPress={(e) => { e?.stopPropagation?.(); onAdd(dish, rowRef); }} accessibilityRole="button" accessibilityLabel={`${t('restPageAddButton')} ${name}`}>
             <Icon name="add" size={18} color={colors.textPrimary} />
           </TouchableOpacity>
         )
       ) : null}
-    </TouchableOpacity>
+    </View>
   );
 };
 
@@ -135,6 +139,7 @@ const createStyles = (colors: ThemeColors) =>
     price: { ...Typography.body, fontWeight: '800', color: colors.textPrimary, fontVariant: ['tabular-nums'] },
     fewLeft: { ...Typography.caption, color: colors.warning, fontWeight: '700' },
     photoBox: { width: 96, height: 96, borderRadius: 14, overflow: 'hidden', position: 'relative', backgroundColor: colors.surfaceMuted },
+    photoTap: { width: '100%', height: '100%' },
     photo: { width: '100%', height: '100%' },
     soldPill: {
       position: 'absolute',

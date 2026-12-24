@@ -53,7 +53,7 @@ export const CartSuggestionsRow: React.FC<CartSuggestionsRowProps> = ({
                     style={styles.addBtn}
                     onPress={() => onAddSuggestion(dish)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${t('commonAdd') || 'Add'} ${name}`}
+                    accessibilityLabel={`${t('commonAdd')} ${name}`}
                   >
                     <Icon name="add" size={16} color={colors.onPrimary} />
                   </TouchableOpacity>

@@ -47,9 +47,10 @@ export async function runP15PhoneAuthSuite(): Promise<{ passed: number; failed: 
     'app/auth/index.tsx',
     'app/auth/login.tsx',
     'app/auth/register-customer.tsx',
-    'components/auth/PhoneStepInput.tsx',
-    'components/auth/PhoneStepCode.tsx',
-    'components/auth/PhoneStepProfile.tsx',
+    'components/auth/PhoneNumberStep.tsx',
+    'components/auth/CodeStep.tsx',
+    'components/auth/NameStep.tsx',
+    'components/auth/CodeBoxes.tsx',
     'components/auth/PhoneAuthFlow.tsx',
     'components/auth/LinkPhoneModal.tsx',
     'components/auth/EmailPasswordLoginCard.tsx',
@@ -78,10 +79,10 @@ export async function runP15PhoneAuthSuite(): Promise<{ passed: number; failed: 
     'register-customer.tsx redirects to /auth/phone using usePhoneSignIn with no confirmPassword form'
   );
 
-  const codeSrc = fs.readFileSync(path.join(process.cwd(), 'components/auth/PhoneStepCode.tsx'), 'utf8');
+  const codeSrc = fs.readFileSync(path.join(process.cwd(), 'components/auth/CodeBoxes.tsx'), 'utf8');
   assert(
-    codeSrc.includes('autoComplete="one-time-code"') && codeSrc.includes('textContentType="oneTimeCode"'),
-    'PhoneStepCode sets autocomplete="one-time-code" and iOS oneTimeCode'
+    codeSrc.includes('autoComplete="sms-otp"') && codeSrc.includes('textContentType="oneTimeCode"'),
+    'CodeBoxes sets autoComplete="sms-otp" and iOS oneTimeCode'
   );
 
   const switchSrc = fs.readFileSync(path.join(process.cwd(), 'hooks/usePhoneLoginSwitch.ts'), 'utf8');

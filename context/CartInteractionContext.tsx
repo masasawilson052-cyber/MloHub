@@ -76,16 +76,17 @@ export type CartInteractionItemInput = CartItemInput & {
 
 export interface CartInteractionContextType {
   requestAddToCart: (
-    item: CartInteractionItemInput,
-    motionSource?: CartMotionSource
+    _item: CartInteractionItemInput,
+    _motionSource?: CartMotionSource
   ) => Promise<CartInteractionOutcome>;
-  openEditCartLine: (item: CartItem) => void;
-  registerCartTarget: (ref: React.RefObject<View | null>) => () => void;
+  openDishSheet: (_item: CartInteractionItemInput) => Promise<CartInteractionOutcome>;
+  openEditCartLine: (_item: CartItem) => void;
+  registerCartTarget: (_ref: React.RefObject<View | null>) => () => void;
   pulseVersion: number;
   triggerCartPulse: () => void;
   isCustomizationModalOpen: boolean;
   pendingDishIds: ReadonlySet<string>;
-  isDishAddPending: (dishId: string) => boolean;
+  isDishAddPending: (_dishId: string) => boolean;
 }
 
 export async function triggerLightCartHaptic(): Promise<void> {
@@ -139,7 +140,7 @@ interface PendingCustomizationState {
   initialSelectedOptionIds?: Record<string, string[]>;
   initialQuantity: number;
   editingCartLineId?: string;
-  resolveOutcome: (outcome: CartInteractionOutcome) => void;
+  resolveOutcome: (_outcome: CartInteractionOutcome) => void;
 }
 
 export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -337,7 +338,9 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
             }
           }
 
-          const route = resolveAddToCartDecision(item, modifierGroups);
+          const route = resolveAddToCartDecision(item, modifierGroups, {
+            forceOpenSheet: Boolean(item.forceOpenSheet),
+          });
 
           if (route === 'OPEN_CUSTOMIZATION_MODAL') {
             setDishPending(item.dishId, false);
@@ -443,6 +446,57 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
     [addToCart, replaceCartLine, triggerCartPulse, executeConfirmedFeedbackAndMotion, pendingCustomization]
   );
 
+  const openDishSheet = useCallback(
+    async (item: CartInteractionItemInput): Promise<CartInteractionOutcome> => {
+      if (item.restaurantGuard) {
+        const guardCheck = canAddDishFromRestaurant(item.restaurantGuard);
+        if (!guardCheck.allowed) return 'CANCELLED';
+      }
+      const realImageUrl =
+        typeof item.imageUrl === 'string' && item.imageUrl.trim().length > 0
+          ? item.imageUrl.trim()
+          : undefined;
+      const normalizedQuantity = Math.max(1, Math.floor(Number(item.quantity ?? 1) || 1));
+      let modifierGroups: MenuModifierGroup[] = [];
+      try {
+        if (Array.isArray(item.prefetchedModifierGroups)) {
+          modifierGroups = item.prefetchedModifierGroups;
+          primeModifierLookupCache(item.dishId, modifierGroups);
+        } else {
+          modifierGroups = await getCachedModifiersForDish(item.dishId, (id) =>
+            MenuRepository.getModifiersForItem(id)
+          );
+        }
+      } catch (lookupErr: any) {
+        log.warn('[CartInteractionContext] Modifiers lookup unavailable for sheet:', lookupErr);
+        modifierGroups = [];
+      }
+      return await new Promise<CartInteractionOutcome>((resolve) => {
+        customizationHandledRef.current = false;
+        setPendingCustomization({
+          menuItem: {
+            id: item.dishId,
+            name: item.dishName,
+            nameSw: item.dishNameSwahili,
+            description: item.description,
+            price: item.basePriceTzs ?? item.priceTzs,
+            imageUrl: realImageUrl,
+            restaurantId: item.restaurantId,
+            restaurantName: item.restaurantName,
+            branchId: item.branchId,
+            branchName: item.branchName,
+            notes: item.notes,
+          },
+          modifierGroups,
+          initialSelectedOptionIds: item.initialSelectedOptionIds,
+          initialQuantity: normalizedQuantity,
+          resolveOutcome: resolve,
+        });
+      });
+    },
+    []
+  );
+
   const openEditCartLine = useCallback((item: CartItem) => {
     const initialSelected: Record<string, string[]> = {};
     for (const mod of item.selectedModifiers || []) {
@@ -477,6 +531,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
   const contextValue = useMemo<CartInteractionContextType>(
     () => ({
       requestAddToCart,
+      openDishSheet,
       openEditCartLine,
       registerCartTarget,
       pulseVersion,
@@ -487,6 +542,7 @@ export const CartInteractionProvider: React.FC<{ children: React.ReactNode }> = 
     }),
     [
       requestAddToCart,
+      openDishSheet,
       openEditCartLine,
       registerCartTarget,
       pulseVersion,

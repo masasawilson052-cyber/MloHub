@@ -10,7 +10,7 @@ import {
   MobileMoneyMethodConfig,
   MobileMoneyMethodCode,
 } from '../../constants/paymentMethods';
-import { PaymentMethodCard } from '../payments/PaymentMethodCard';
+import { PaymentMethodCard } from './PaymentMethodCard';
 import { PlatformSwitchesRepository } from '../../repositories/platformSwitches.repository';
 import { translate } from '../../i18n/translate';
 import { Icon } from '../ui/Icon';

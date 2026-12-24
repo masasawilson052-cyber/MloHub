@@ -526,7 +526,7 @@ export async function runCartInteractionTestSuite(): Promise<{
   );
 
   const entryPointFiles = [
-    '../app/(tabs)/index.tsx',
+    '../components/home/OrderAgainRail.tsx',
     '../app/restaurant/[id].tsx',
     '../app/compare.tsx',
     '../components/orders/list/ReorderSheet.tsx',
@@ -808,6 +808,40 @@ export async function runCartInteractionTestSuite(): Promise<{
       !ordersScreenSource.includes('skipModifierLookup') &&
       (ordersScreenSource.includes('ReorderSheet') || ordersScreenSource.includes('executeOrderAgain') || ordersScreenSource.includes('prepareReorderItemWithCurrentMenu')),
     'AB3: Reordering a dish with modifiers routes through customization with reconciled historical options, blocks removed required choices until re-selected, and never uses skipModifierLookup'
+  );
+
+  // FIX-4 Task 1: row/tile tap forces sheet; + adds directly when only optional groups exist
+  const optionalOnlyGroups = sampleModifierGroups.filter((g) => !g.isRequired);
+  const routeOptionalPlus = resolveAddToCartDecision({}, optionalOnlyGroups);
+  const routeRowTapPlain = resolveAddToCartDecision({}, [], { forceOpenSheet: true });
+  const interactionCtxSrc = fs.readFileSync(
+    path.resolve(__dirname, '../context/CartInteractionContext.tsx'),
+    'utf8'
+  );
+  const dishSurfaceFiles = [
+    '../components/restaurant-page/MenuDishRow.tsx',
+    '../components/restaurant-page/MostOrderedSection.tsx',
+    '../components/home/OrderAgainDishCard.tsx',
+    '../components/search/DishResultRow.tsx',
+    '../components/favourites/FavouriteDishCard.tsx',
+  ];
+  const allSurfacesStopPropagation = dishSurfaceFiles.every((rel) =>
+    fs.readFileSync(path.resolve(__dirname, rel), 'utf8').includes('stopPropagation')
+  );
+  const openSheetSlice = interactionCtxSrc.slice(
+    interactionCtxSrc.indexOf('const openDishSheet = useCallback('),
+    interactionCtxSrc.indexOf('const openEditCartLine = useCallback(')
+  );
+  const openSheetOnlyOpensModal =
+    openSheetSlice.includes('setPendingCustomization') &&
+    !openSheetSlice.includes('requestAddToCart') &&
+    !openSheetSlice.includes('addToCart');
+  assert(
+    routeOptionalPlus === 'DIRECT_ADD' &&
+      routeRowTapPlain === 'OPEN_CUSTOMIZATION_MODAL' &&
+      openSheetOnlyOpensModal &&
+      allSurfacesStopPropagation,
+    'FIX4-T1: row tap only opens sheet (cart count unchanged until sheet Add) and dish surfaces isolate +/stepper taps from row press'
   );
 
   console.log(

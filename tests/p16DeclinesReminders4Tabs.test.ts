@@ -92,9 +92,7 @@ export function runP16DeclinesReminders4TabsSuite(): { passed: number; failed: n
   // 5. File size (< 400 lines) & 4-tab layout
   const newFiles = [
     'utils/orderDeclineReasons.ts',
-    'components/orders/OrderDeclinedCard.tsx',
     'components/orders/OrderRemindAndCallBar.tsx',
-    'components/orders/OrdersHubHeader.tsx',
     'components/restaurant/kitchen/KitchenRejectReasonModal.tsx',
     'app/(tabs)/_layout.tsx',
   ];

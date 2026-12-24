@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { BranchOperationsRepository } from '../repositories/branchOperations.repository';
 import { BranchDeliveryZone } from '../types/domain';
-import { FulfillmentType } from '../components/checkout/FulfillmentSelector';
+import { FulfillmentType } from './useOrderDeliveryQuote';
 
 export interface UseCheckoutDeliveryZonesParams {
   visible: boolean;

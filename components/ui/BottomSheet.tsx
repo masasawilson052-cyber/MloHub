@@ -60,7 +60,9 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
 }) => {
   const { height, width } = useWindowDimensions();
   const isDesktopWeb = Platform.OS === 'web' && width >= DESKTOP_MIN_WIDTH;
-  const maxHeight = height * maxHeightRatio;
+  const effectiveWindowHeight = height > 0 ? height : 800;
+  const maxHeight = effectiveWindowHeight * maxHeightRatio;
+  const [measuredHeight, setMeasuredHeight] = React.useState(0);
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const reducedMotion = useReducedMotion();
@@ -71,6 +73,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     visible,
     onClose,
     maxHeight,
+    measuredHeight,
     snapPoints,
     initialSnap,
     onSnapChange,
@@ -105,13 +108,17 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
     <RNModal
       visible={visible}
       transparent
-      animationType={reducedMotion ? 'none' : 'slide'}
+      animationType={reducedMotion || Platform.OS === 'web' ? 'none' : 'slide'}
       onRequestClose={onClose}
     >
       <SheetBackdrop onPress={onClose} style={styles.mobileBackdrop}>
         <Pressable onPress={(e) => e.stopPropagation()} style={styles.sheetPressable}>
           <GestureDetector gesture={panGesture}>
             <Animated.View
+              onLayout={(e) => {
+                const h = e.nativeEvent.layout.height;
+                if (h > 0 && h !== measuredHeight) setMeasuredHeight(h);
+              }}
               style={[
                 styles.sheetContainer,
                 {

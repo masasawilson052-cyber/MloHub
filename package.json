@@ -54,7 +54,8 @@
     "visual:update": "node scripts/visual-regression.mjs --update",
     "visual:check": "node scripts/visual-regression.mjs --compare",
     "smoke:local": "node scripts/smoke-routes.mjs --serve dist-staging --base-url http://127.0.0.1:4173",
-    "smoke:staging": "node scripts/smoke-routes.mjs --base-url https://mlohub--staging.expo.app"
+    "smoke:staging": "node scripts/smoke-routes.mjs --base-url https://mlohub--staging.expo.app",
+    "smoke:flow": "node scripts/smoke-flow.mjs --base-url https://mlohub--staging.expo.app"
   },
   "dependencies": {
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",

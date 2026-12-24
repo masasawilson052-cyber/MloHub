@@ -129,7 +129,7 @@ export const RestaurantFeedCard: React.FC<RestaurantFeedCardProps> = ({
         </View>
 
         <View style={styles.headerRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {restaurant.restaurantName}
           </Text>
           {restaurant.rating != null ? (

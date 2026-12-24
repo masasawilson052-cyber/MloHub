@@ -35,7 +35,7 @@ import {
   classifyPaymentFailure,
   generatePaymentAttemptId,
   generatePaymentIdempotencyKey,
-} from '../components/payments/paymentFlow';
+} from '../components/payment/paymentFlow';
 
 let passed = 0;
 let failed = 0;
