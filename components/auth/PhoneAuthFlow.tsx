@@ -200,9 +200,7 @@ export const PhoneAuthFlow: React.FC<PhoneAuthFlowProps> = ({
     <View style={styles.wrapper}>
       <View style={styles.stepPillRow}>
         <Text style={styles.stepPillText}>
-          {t('phoneAuthStepIndicator')
-            .replace('{step}', String(step))
-            .replace('{total}', String(totalSteps))}
+          {t('phoneAuthStepIndicator', { step: step, total: totalSteps })}
         </Text>
         <View style={styles.dotsRow}>
           {Array.from({ length: totalSteps }).map((_, idx) => {

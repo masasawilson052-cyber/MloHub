@@ -1,15 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Image as ExpoImage } from 'expo-image';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { isImageTransformsEnabled } from '../../config/images';
 import { useTheme } from '../../context/ThemeContext';
 import { useConnection } from '../../hooks/useConnection';
+import { log } from '../../lib/log';
 import { Radii } from '../../theme/radius';
 import { Typography } from '../../theme/typography';
 import {
   AppImagePreset,
   IMAGE_PRESET_CONFIG,
   buildTransformedImageUri,
+  resolveImageFallbackOnError,
 } from '../../utils/imagePresets';
+import { Icon } from './Icon';
 
 export { AppImagePreset, IMAGE_PRESET_CONFIG, buildTransformedImageUri };
 
@@ -34,6 +38,8 @@ export function getInitialLetter(name?: string | null): string {
   return clean[0].toUpperCase();
 }
 
+let warnedTransformFailure = false;
+
 export const AppImage: React.FC<AppImageProps> = ({
   source,
   preset = 'dishCard',
@@ -51,22 +57,45 @@ export const AppImage: React.FC<AppImageProps> = ({
   const { colors } = useTheme();
   const { isSlow } = useConnection();
   const [hasError, setHasError] = useState(false);
+  const [forcePlain, setForcePlain] = useState(false);
 
   const presetCfg = IMAGE_PRESET_CONFIG[preset];
   const resolvedAspect = aspectRatio ?? presetCfg.aspectRatio;
   const resolvedWidth = Math.min(1080, transformWidthPx ?? presetCfg.widthPx);
   const rawUri = typeof source === 'string' ? source.trim() : '';
+  const transformsOn = isImageTransformsEnabled() && !forcePlain;
+
+  useEffect(() => {
+    setHasError(false);
+    setForcePlain(false);
+  }, [rawUri]);
 
   const { fullUri, tinyUri } = useMemo(() => {
     if (!rawUri) return { fullUri: null, tinyUri: null };
     return {
-      fullUri: buildTransformedImageUri(rawUri, resolvedWidth),
-      tinyUri: buildTransformedImageUri(rawUri, 24, 30),
+      fullUri: buildTransformedImageUri(rawUri, resolvedWidth, 75, transformsOn),
+      tinyUri: transformsOn ? buildTransformedImageUri(rawUri, 24, 30, true) : null,
     };
-  }, [rawUri, resolvedWidth]);
+  }, [rawUri, resolvedWidth, transformsOn]);
 
-  const effectiveUri = isSlow && belowFold ? tinyUri : fullUri;
+  const effectiveUri = isSlow && belowFold && tinyUri ? tinyUri : fullUri;
   const letter = getInitialLetter(fallbackName || accessibilityLabel);
+
+  const handleImageError = () => {
+    const next = resolveImageFallbackOnError({
+      rawUri,
+      currentUri: effectiveUri || '',
+    });
+    if (next.usedPlainFallback) {
+      if (!warnedTransformFailure) {
+        warnedTransformFailure = true;
+        log.warn('[MH-IMG-TRANSFORM] Image transform failed; falling back to plain object URL.');
+      }
+      setForcePlain(true);
+      return;
+    }
+    setHasError(true);
+  };
 
   if (!effectiveUri || hasError) {
     return (
@@ -76,14 +105,18 @@ export const AppImage: React.FC<AppImageProps> = ({
           {
             aspectRatio: resolvedAspect,
             borderRadius,
-            backgroundColor: colors.primarySoft,
+            backgroundColor: preset === 'logo' ? colors.primarySoft : colors.surfaceMuted,
           },
           style,
         ]}
         accessibilityElementsHidden={decorative}
         accessibilityLabel={decorative ? undefined : accessibilityLabel || fallbackName}
       >
-        <Text style={[styles.letterText, { color: colors.primary }]}>{letter}</Text>
+        {preset === 'logo' ? (
+          <Text style={[styles.letterText, { color: colors.primary }]}>{letter}</Text>
+        ) : (
+          <Icon name="food" size={24} color={colors.textMuted} />
+        )}
       </View>
     );
   }
@@ -104,12 +137,12 @@ export const AppImage: React.FC<AppImageProps> = ({
         source={{ uri: effectiveUri }}
         placeholder={tinyUri ? { uri: tinyUri } : undefined}
         placeholderContentFit={contentFit}
-        blurRadius={isSlow && belowFold ? 8 : 0}
+        blurRadius={isSlow && belowFold && tinyUri ? 8 : 0}
         transition={200}
         cachePolicy="memory-disk"
         recyclingKey={recyclingKey || rawUri}
         contentFit={contentFit}
-        onError={() => setHasError(true)}
+        onError={handleImageError}
         style={[StyleSheet.absoluteFill, { borderRadius }]}
         accessibilityLabel={decorative ? undefined : accessibilityLabel || fallbackName}
         accessible={!decorative}

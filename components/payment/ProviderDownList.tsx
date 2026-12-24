@@ -44,7 +44,7 @@ export const ProviderDownList: React.FC<ProviderDownListProps> = ({
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t('payDownTitle')}</Text>
-      <Text style={styles.note}>{t('payDownNote').replace('{method}', downMethodName)}</Text>
+      <Text style={styles.note}>{t('payDownNote', { method: downMethodName })}</Text>
 
       <View style={styles.list}>
         {MOBILE_MONEY_METHODS.map((m) => {
@@ -81,7 +81,7 @@ export const ProviderDownList: React.FC<ProviderDownListProps> = ({
             <View style={styles.cashMeta}>
               <Text style={styles.rowTitle}>{t('paymentMethodCash') || 'Cash'}</Text>
               <Text style={styles.cashSub}>
-                {t('payDownCashAccepted').replace('{name}', restaurantName)}
+                {t('payDownCashAccepted', { name: restaurantName })}
               </Text>
             </View>
           </TouchableOpacity>
@@ -90,7 +90,7 @@ export const ProviderDownList: React.FC<ProviderDownListProps> = ({
 
       <View style={styles.ctaWrap}>
         <Button
-          title={t('payDownPayWith').replace('{method}', selectedLabel)}
+          title={t('payDownPayWith', { method: selectedLabel })}
           onPress={onConfirmMethod}
           disabled={selectedMethod === downMethodCode}
           variant="primary"

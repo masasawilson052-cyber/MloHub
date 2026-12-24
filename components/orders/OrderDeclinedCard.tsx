@@ -76,16 +76,14 @@ export const OrderDeclinedCard: React.FC<OrderDeclinedCardProps> = ({
       ? order.cancellationReason.trim()
       : t(reasonKey);
 
-  const headline = t('orderDeclinedHeadline')
-    .replace('{restaurant}', order.restaurantName || 'Restaurant')
-    .replace('{reason}', reasonLabel);
+  const headline = t('orderDeclinedHeadline', { restaurant: order.restaurantName || 'Restaurant', reason: reasonLabel });
 
   const amountStr = formatNumber(Number(order.totalTzs || 0));
   const hasPaid = order.paymentStatus === 'SUCCESS' || order.paymentStatus === 'REFUNDED';
   const refundText =
     order.paymentStatus === 'REFUNDED'
-      ? t('orderDeclinedRefundConfirmed').replace('{amount}', amountStr)
-      : t('orderDeclinedRefundPending').replace('{amount}', amountStr);
+      ? t('orderDeclinedRefundConfirmed', { amount: amountStr })
+      : t('orderDeclinedRefundPending', { amount: amountStr });
 
   return (
     <View style={styles.container}>

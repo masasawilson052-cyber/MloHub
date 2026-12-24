@@ -24,7 +24,7 @@ import {
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet';
 import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
 import { useProfileSummary } from '../../hooks/useProfileSummary';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -38,8 +38,7 @@ export default function ProfileScreen() {
   const { colors } = useTheme();
   const { t } = useLanguage();
   const { user, isAuthenticated, logout } = useAuth();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const isDesktop = useIsDesktop();
   const tabBarInset = useTabBarInset();
   const router = useRouter();
 

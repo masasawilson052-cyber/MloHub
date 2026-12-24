@@ -120,7 +120,7 @@ export const AppErrorFallback: React.FC<AppErrorFallbackProps> = ({
         </View>
 
         <Text style={[styles.title, { color: colors.textPrimary }]}>
-          {translate('oopsTitle', lang)}
+          {translate(scope === 'root' ? 'oopsTitle' : 'pageErrorTitle', lang)}
         </Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           {translate('oopsBody', lang)}

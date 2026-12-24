@@ -179,7 +179,7 @@ export function usePaymentFlow({
 
       if (res.errorCode === 'PROMPT_STILL_ACTIVE') {
         setPromptActiveMessage(
-          t('payFailPromptActive').replace('{seconds}', String(res.retryAfterSeconds ?? 30))
+          t('payFailPromptActive', { seconds: res.retryAfterSeconds ?? 30 })
         );
         setStep('AWAITING_APPROVAL');
         return;

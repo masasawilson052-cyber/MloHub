@@ -2,7 +2,9 @@
  * Pure TypeScript font token definitions (Node/tsx-safe, zero react-native imports).
  * Native/Web font asset loading lives in lib/loadFonts.ts.
  */
-const IS_WEB = typeof document !== 'undefined';
+const IS_NATIVE =
+  typeof navigator !== 'undefined' && navigator.product === 'ReactNative';
+const IS_WEB = !IS_NATIVE;
 const WEB_FALLBACK = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 export const FontFamilies = {

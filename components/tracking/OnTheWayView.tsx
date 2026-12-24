@@ -51,14 +51,14 @@ export const OnTheWayView: React.FC<OnTheWayViewProps> = ({
   const { minutesLeft, isAnyMinuteNow } = formatCountdownMinutes(targetIso, nowMs);
   const etaSub = isAnyMinuteNow
     ? t('trackingAnyMinuteNow')
-    : t('trackingAboutMinutes').replace('{minutes}', String(minutesLeft));
+    : t('trackingAboutMinutes', { minutes: minutesLeft });
 
   const callPhone = state.driverPhoneMasked || order.restaurantContactPhone;
   const driverName = state.driverFirstName;
   const restaurant = order.restaurantShortName || order.restaurantName || 'Restaurant';
   const riderHeadline = driverName
-    ? t('trackingRiderBringing').replace('{name}', driverName)
-    : t('trackingRestaurantRider').replace('{restaurant}', restaurant);
+    ? t('trackingRiderBringing', { name: driverName })
+    : t('trackingRestaurantRider', { restaurant: restaurant });
   const initial = (driverName || restaurant).charAt(0).toUpperCase();
 
   const sheetBody = (
@@ -68,7 +68,7 @@ export const OnTheWayView: React.FC<OnTheWayViewProps> = ({
           <CheckCircle2 size={18} color={colors.success} />
           <Text style={styles.arrivedText}>
             {driverName
-              ? t('trackingRiderOutside').replace('{name}', driverName)
+              ? t('trackingRiderOutside', { name: driverName })
               : t('trackingRiderOutsideNoName')}
           </Text>
         </View>
@@ -82,7 +82,7 @@ export const OnTheWayView: React.FC<OnTheWayViewProps> = ({
       </View>
 
       <Text style={styles.arrivesBig}>
-        {t('trackingArrivesAt').replace('{time}', arrivesTime)}
+        {t('trackingArrivesAt', { time: arrivesTime })}
       </Text>
 
       <View style={styles.riderRow}>
@@ -92,7 +92,7 @@ export const OnTheWayView: React.FC<OnTheWayViewProps> = ({
         <View style={styles.riderInfo}>
           <Text style={styles.riderName}>{riderHeadline}</Text>
           <Text style={styles.riderSub}>
-            {t('trackingRestaurantRider').replace('{restaurant}', restaurant)}
+            {t('trackingRestaurantRider', { restaurant: restaurant })}
           </Text>
         </View>
         {callPhone ? (

@@ -57,7 +57,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
 
       <Text style={styles.title}>{t('phoneAuthStep2Title')}</Text>
       <Text style={styles.subtitle}>
-        {t('phoneAuthStep2Subtitle').replace('{phone}', e164Phone)}
+        {t('phoneAuthStep2Subtitle', { phone: e164Phone })}
       </Text>
 
       <Text style={styles.label}>{t('phoneAuthCodeLabel')}</Text>
@@ -113,7 +113,7 @@ export const PhoneStepCode: React.FC<PhoneStepCodeProps> = ({
             ]}
           >
             {cooldownSeconds > 0
-              ? t('phoneAuthResendIn').replace('{seconds}', String(cooldownSeconds))
+              ? t('phoneAuthResendIn', { seconds: cooldownSeconds })
               : t('phoneAuthResendNow')}
           </Text>
         </TouchableOpacity>

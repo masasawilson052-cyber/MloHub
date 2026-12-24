@@ -42,7 +42,7 @@ export const PayFailView: React.FC<PayFailViewProps> = ({
     return (
       <View style={styles.container}>
         <Text style={styles.title}>
-          {t('payFailStillChecking').replace('{method}', method.displayName)}
+          {t('payFailStillChecking', { method: method.displayName })}
         </Text>
         <Text style={styles.reason}>{t('payFailStillCheckingHint')}</Text>
         <View style={styles.actions}>
@@ -65,11 +65,11 @@ export const PayFailView: React.FC<PayFailViewProps> = ({
   }
 
   const reasonByCategory: Record<string, string> = {
-    EXPIRED: t('payFailReasonTimeout').replace('{method}', method.displayName),
+    EXPIRED: t('payFailReasonTimeout', { method: method.displayName }),
     CUSTOMER_CANCELLED: t('payFailReasonRejected'),
     INSUFFICIENT_FUNDS: t('payFailReasonInsufficient'),
-    PROVIDER_ERROR: t('payFailReasonProviderDown').replace('{method}', method.displayName),
-    NETWORK_ERROR: t('payFailReasonProviderDown').replace('{method}', method.displayName),
+    PROVIDER_ERROR: t('payFailReasonProviderDown', { method: method.displayName }),
+    NETWORK_ERROR: t('payFailReasonProviderDown', { method: method.displayName }),
   };
   const failureCode = classifiedFailure?.code || 'UNKNOWN';
   const plainReason = reasonByCategory[failureCode] || t('payFailReasonUnknown');
@@ -97,7 +97,7 @@ export const PayFailView: React.FC<PayFailViewProps> = ({
 
       <View style={styles.actions}>
         <Button
-          title={t('payFailTryAgain').replace('{method}', method.displayName)}
+          title={t('payFailTryAgain', { method: method.displayName })}
           onPress={onTryAgain}
           variant="primary"
           fullWidth

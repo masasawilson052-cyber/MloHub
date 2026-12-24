@@ -34,7 +34,7 @@ export const LateCard: React.FC<LateCardProps> = ({
   const { windowText, previousWindowText } = formatWindowDisplay(order, delayMinutes, true);
   const whyText =
     delayReason === 'KITCHEN'
-      ? t('trackingLateWhyKitchen').replace('{restaurant}', restaurant)
+      ? t('trackingLateWhyKitchen', { restaurant: restaurant })
       : t('trackingLateWhyAuto');
 
   return (
@@ -42,7 +42,7 @@ export const LateCard: React.FC<LateCardProps> = ({
       <View style={styles.headerRow}>
         <AlertTriangle size={18} color={colors.warning} />
         <Text style={styles.title}>
-          {t('trackingLateTitle').replace('{minutes}', String(delayMinutes))}
+          {t('trackingLateTitle', { minutes: delayMinutes })}
         </Text>
       </View>
 

@@ -183,6 +183,23 @@ jobs:
             -H "apikey: $ANON_KEY" -H "Content-Type: application/json" -d '{}'
           curl -fsSL -o /dev/null -w "Webhook health HTTP %{http_code}\n" "https://kjyclojgzeepxksjyzuq.supabase.co/functions/v1/payment-webhook/health"
 
+      - name: Run smoke:staging
+        env:
+          SMOKE_SUPABASE_URL: https://kjyclojgzeepxksjyzuq.supabase.co
+          SMOKE_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY_STAGING }}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run smoke:staging
+
+      - name: Upload staging smoke-output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-staging-output
+          path: smoke-output/
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Create Sentry release
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

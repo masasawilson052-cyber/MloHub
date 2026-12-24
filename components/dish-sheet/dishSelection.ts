@@ -172,7 +172,7 @@ export function resolveDishSheetFooterAction(args: {
   isEditing: boolean;
   totalPriceTzs: number;
   formatMoneyFn: (_amount: number) => string;
-  t: (_key: any) => string;
+  t: (_key: any, _params?: Record<string, string | number | null | undefined>) => string;
 }): {
   disabled: boolean;
   isMissingRequired: boolean;
@@ -191,7 +191,7 @@ export function resolveDishSheetFooterAction(args: {
     return {
       disabled: false,
       isMissingRequired: true,
-      label: args.t('dishChooseRequired').replace('{group}', args.validation.firstMissingGroupName),
+      label: args.t('dishChooseRequired', { group: args.validation.firstMissingGroupName }),
     };
   }
   const tpl = args.isEditing ? args.t('dishUpdateButton') : args.t('dishAddButton');

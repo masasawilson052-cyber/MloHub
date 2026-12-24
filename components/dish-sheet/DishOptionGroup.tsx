@@ -64,7 +64,7 @@ export const DishOptionGroup: React.FC<DishOptionGroupProps> = ({
 
   const subtitle = single
     ? t('dishChooseOne')
-    : t('dishChooseUpTo').replace('{max}', String(maxAllowed));
+    : t('dishChooseUpTo', { max: maxAllowed });
 
   return (
     <Animated.View
@@ -85,7 +85,7 @@ export const DishOptionGroup: React.FC<DishOptionGroupProps> = ({
 
       {maxWarning ? (
         <Text style={styles.maxWarn} accessibilityLiveRegion="polite">
-          {t('dishMaxReached').replace('{max}', String(maxAllowed))}
+          {t('dishMaxReached', { max: maxAllowed })}
         </Text>
       ) : null}
 

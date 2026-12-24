@@ -58,7 +58,7 @@ export const InAppBanner: React.FC<InAppBannerProps> = ({
             {event.title}
           </Text>
           <Text style={styles.sub} numberOfLines={1}>
-            {t('notifBannerTapToTrack').replace('{restaurant}', event.restaurantName)}
+            {t('notifBannerTapToTrack', { restaurant: event.restaurantName })}
           </Text>
         </View>
 

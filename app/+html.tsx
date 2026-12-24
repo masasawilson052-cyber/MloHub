@@ -24,20 +24,17 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
         <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
-          media="print"
-          // @ts-expect-error HTML string onload for non-blocking font CSS
-          onLoad="this.media='all'"
-        />
+        <style>{`
+          @font-face { font-family: 'PlusJakartaSans_400Regular'; src: url('/fonts/PlusJakartaSans_400Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'PlusJakartaSans_600SemiBold'; src: url('/fonts/PlusJakartaSans_600SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'PlusJakartaSans_700Bold'; src: url('/fonts/PlusJakartaSans_700Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'PlusJakartaSans_800ExtraBold'; src: url('/fonts/PlusJakartaSans_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/PlusJakartaSans_400Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/PlusJakartaSans_600SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/PlusJakartaSans_700Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+          @font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/PlusJakartaSans_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+          body { font-family: 'Plus Jakarta Sans', 'PlusJakartaSans_400Regular', system-ui, -apple-system, sans-serif; }
+        `}</style>
         <ScrollViewStyleReset />
         <style>{`
           #mlohub-static-shell {

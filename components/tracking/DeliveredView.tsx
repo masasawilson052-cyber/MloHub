@@ -92,16 +92,12 @@ export const DeliveredView: React.FC<DeliveredViewProps> = ({
 
   const timingLine =
     timing.status === 'EARLY'
-      ? t('trackingDeliveredEarly')
-          .replace('{time}', deliveredTime)
-          .replace('{minutes}', String(timing.minutes))
+      ? t('trackingDeliveredEarly', { time: deliveredTime, minutes: timing.minutes })
       : timing.status === 'LATE'
-      ? t('trackingDeliveredLate')
-          .replace('{time}', deliveredTime)
-          .replace('{minutes}', String(timing.minutes))
+      ? t('trackingDeliveredLate', { time: deliveredTime, minutes: timing.minutes })
       : order.etaWindowTo || order.promisedAt
-      ? t('trackingDeliveredOnTime').replace('{time}', deliveredTime)
-      : t('trackingDeliveredAt').replace('{time}', deliveredTime);
+      ? t('trackingDeliveredOnTime', { time: deliveredTime })
+      : t('trackingDeliveredAt', { time: deliveredTime });
 
   const toggleTag = (id: QuickRatingTagId) => {
     setSelectedTags((prev) =>
@@ -126,7 +122,7 @@ export const DeliveredView: React.FC<DeliveredViewProps> = ({
         tags: mapped.tags,
       });
       setSubmittedStars(selectedStars);
-      showToast(t('trackingThanksRated').replace('{restaurant}', restaurant), 'success');
+      showToast(t('trackingThanksRated', { restaurant: restaurant }), 'success');
     } catch (e: unknown) {
       setErrorMsg(e instanceof Error ? e.message : t('commonErrorDefault'));
     } finally {
@@ -155,13 +151,13 @@ export const DeliveredView: React.FC<DeliveredViewProps> = ({
       {submittedStars ? (
         <View style={styles.thankCard}>
           <Text style={styles.thankText}>
-            {t('trackingThanksRated').replace('{restaurant}', restaurant)}
+            {t('trackingThanksRated', { restaurant: restaurant })}
           </Text>
         </View>
       ) : (
         <View style={styles.rateCard}>
           <Text style={styles.rateTitle}>
-            {t('trackingHowWas').replace('{restaurant}', restaurant)}
+            {t('trackingHowWas', { restaurant: restaurant })}
           </Text>
 
           <View style={styles.starsRow}>

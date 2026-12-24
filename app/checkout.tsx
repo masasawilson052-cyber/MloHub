@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('checkout');
 import { DESKTOP_MIN_WIDTH } from '../constants/layout';
 import { MOBILE_MONEY_METHODS } from '../constants/paymentMethods';
 import { useLanguage } from '../context/LanguageContext';

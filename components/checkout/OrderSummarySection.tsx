@@ -44,9 +44,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
   const titleText = stepNumber ? `${stepNumber}. ${t('checkoutYourOrderTitle')}` : t('checkoutYourOrderTitle');
 
   if (!expanded) {
-    const collapsedLine = t('checkoutOrderSummaryCollapsed')
-      .replace('{count}', formatItemCount(totalQty, language))
-      .replace('{total}', formatMoney(totalTzs));
+    const collapsedLine = t('checkoutOrderSummaryCollapsed', { count: formatItemCount(totalQty, language), total: formatMoney(totalTzs) });
     return (
       <TouchableOpacity style={styles.card} onPress={onToggleExpand} accessibilityRole="button">
         <View style={styles.headerRow}>
@@ -93,7 +91,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
           {!isPickup ? (
             <View style={styles.billRow}>
               <Text style={styles.billLabel}>
-                {t('checkoutDeliveryToArea').replace('{area}', areaLabel || 'Tanzania')}
+                {t('checkoutDeliveryToArea', { area: areaLabel || 'Tanzania' })}
               </Text>
               <Text style={styles.billVal}>{formatMoney(preview.deliveryFeeTzs)}</Text>
             </View>

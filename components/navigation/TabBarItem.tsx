@@ -46,7 +46,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
 
   const a11yLabel =
     name === 'orders' && activeOrderCount > 0
-      ? t('tabOrdersActiveA11y').replace('{count}', String(activeOrderCount))
+      ? t('tabOrdersActiveA11y', { count: activeOrderCount })
       : title;
 
   const webKeyProps = Platform.OS === 'web' && onKeyDown ? ({ onKeyDown } as any) : {};

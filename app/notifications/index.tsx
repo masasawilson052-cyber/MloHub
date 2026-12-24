@@ -134,9 +134,9 @@ export default function NotificationsScreen() {
   };
 
   const pills: { id: InboxTab; label: string }[] = [
-    { id: 'all', label: t('notifTabAllCount').replace('{count}', String(nonOfferOrAll.length)) },
+    { id: 'all', label: t('notifTabAllCount', { count: nonOfferOrAll.length }) },
     { id: 'orders', label: t('notifTabOrdersOnly') },
-    { id: 'offers', label: t('notifTabOffersCount').replace('{count}', String(offerNotifications.length)) },
+    { id: 'offers', label: t('notifTabOffersCount', { count: offerNotifications.length }) },
   ];
 
   return (
@@ -215,7 +215,7 @@ export default function NotificationsScreen() {
           ) : (
             <View style={styles.listGap}>
               <Text style={styles.noteText}>
-                {t('notifOffersHeaderNote').replace('{area}', t('notifOffersHeaderDefaultArea'))}
+                {t('notifOffersHeaderNote', { area: t('notifOffersHeaderDefaultArea') })}
               </Text>
               {offerNotifications.map((n) => (
                 <OfferInboxCard key={n.id} notification={n} onUseOffer={handleUseOffer} />

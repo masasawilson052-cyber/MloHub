@@ -57,18 +57,10 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
   const itemsLine = computeItemsSummary(order);
 
   const metaLine = isCancelled && (order.paymentStatus === 'SUCCESS' || order.paymentStatus === 'REFUNDED')
-    ? t('ordersHistoryMetaRefunded')
-        .replace('{date}', dateText)
-        .replace('{amount}', amountText)
-        .replace('{method}', order.paymentMethod || 'Mobile Money')
+    ? t('ordersHistoryMetaRefunded', { date: dateText, amount: amountText, method: order.paymentMethod || 'Mobile Money' })
     : ratedStars
-    ? t('ordersHistoryMetaRated')
-        .replace('{date}', dateText)
-        .replace('{amount}', amountText)
-        .replace('{stars}', String(ratedStars))
-    : t('ordersHistoryMetaBase')
-        .replace('{date}', dateText)
-        .replace('{amount}', amountText);
+    ? t('ordersHistoryMetaRated', { date: dateText, amount: amountText, stars: ratedStars })
+    : t('ordersHistoryMetaBase', { date: dateText, amount: amountText });
 
   const actions = resolveHistoryActions(order, { isRated: Boolean(ratedStars) });
 

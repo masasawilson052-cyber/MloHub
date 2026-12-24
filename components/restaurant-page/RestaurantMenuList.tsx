@@ -138,7 +138,7 @@ export const RestaurantMenuList: React.FC<RestaurantMenuListProps> = ({
                               <Badge label={t('discoverySoldOutToday')} variant="error" size="sm" />
                             ) : showLowStock ? (
                               <Badge
-                                label={t('discoveryOnlyLeftToday').replace('{count}', String(dish.remainingToday))}
+                                label={t('discoveryOnlyLeftToday', { count: dish.remainingToday })}
                                 variant="warning"
                                 size="sm"
                               />

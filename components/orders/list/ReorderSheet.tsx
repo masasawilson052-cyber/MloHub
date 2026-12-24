@@ -119,7 +119,7 @@ export const ReorderSheet: React.FC<ReorderSheetProps> = ({
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title={t('reorderTitle').replace('{restaurant}', restaurant)}
+      title={t('reorderTitle', { restaurant: restaurant })}
       subtitle={t('reorderSubtitle')}
       snapPoints={[0.65, 0.85]}
     >
@@ -136,9 +136,7 @@ export const ReorderSheet: React.FC<ReorderSheetProps> = ({
               <View style={styles.closedBanner}>
                 <Text style={styles.closedText}>
                   {preview.opens_at
-                    ? t('reorderClosedNote')
-                        .replace('{restaurant}', restaurant)
-                        .replace('{time}', preview.opens_at)
+                    ? t('reorderClosedNote', { restaurant: restaurant, time: preview.opens_at })
                     : t('reorderClosedNoTime')}
                 </Text>
               </View>
@@ -158,10 +156,7 @@ export const ReorderSheet: React.FC<ReorderSheetProps> = ({
                 <View style={styles.itemLeft}>
                   <Text style={styles.itemName}>{`${it.quantity} × ${it.name}`}</Text>
                   <Text style={styles.wasPrice}>
-                    {t('reorderWasPrice').replace(
-                      '{amount}',
-                      formatTzs((it.historical_price_tzs || 0) * Math.max(1, it.quantity || 1))
-                    )}
+                    {t('reorderWasPrice', { amount: formatTzs((it.historical_price_tzs || 0) * Math.max(1, it.quantity || 1)) })}
                   </Text>
                 </View>
                 <Text style={styles.newPrice}>
@@ -184,7 +179,7 @@ export const ReorderSheet: React.FC<ReorderSheetProps> = ({
                   accessibilityRole="button"
                 >
                   <Text style={styles.swapLink}>
-                    {t('reorderSwapLink').replace('{item}', it.name)}
+                    {t('reorderSwapLink', { item: it.name })}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -193,13 +188,10 @@ export const ReorderSheet: React.FC<ReorderSheetProps> = ({
             {preview.restaurant_available && availableCount > 0 ? (
               <View style={styles.footer}>
                 <Text style={styles.summaryText}>
-                  {t('reorderSummaryCount')
-                    .replace('{available}', String(availableCount))
-                    .replace('{total}', String(totalCount))
-                    .replace('{amount}', formatTzs(totalTzs))}
+                  {t('reorderSummaryCount', { available: availableCount, total: totalCount, amount: formatTzs(totalTzs) })}
                 </Text>
                 <Button
-                  title={t('reorderAddToCart').replace('{amount}', formatTzs(totalTzs))}
+                  title={t('reorderAddToCart', { amount: formatTzs(totalTzs) })}
                   onPress={() => void handleConfirmAdd()}
                   loading={adding}
                   fullWidth

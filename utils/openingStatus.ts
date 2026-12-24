@@ -11,6 +11,11 @@
  * - Standard and overnight shifts (closes_at < opens_at)
  */
 
+export function isOpen24Hours(opensAt?: string | null, closesAt?: string | null): boolean {
+  if (!opensAt || !closesAt) return false;
+  return opensAt.trim().slice(0, 5) === '00:00' && closesAt.trim().slice(0, 5) === '23:59';
+}
+
 export interface OperatingHoursRow {
   dayOfWeek: number; // 0=Sunday, 1=Monday ... 6=Saturday
   serviceType?: string;

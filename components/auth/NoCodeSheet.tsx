@@ -37,7 +37,7 @@ export const NoCodeSheet: React.FC<NoCodeSheetProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('authNoCodeTitle')} maxHeightRatio={0.6}>
-      <Text style={styles.body}>{t('authNoCodeBody').replace('{phone}', maskedPhone)}</Text>
+      <Text style={styles.body}>{t('authNoCodeBody', { phone: maskedPhone })}</Text>
 
       <View style={styles.actions}>
         <View style={styles.sendWrap}>

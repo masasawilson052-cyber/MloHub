@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
           onPress={onOpenLocation}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={t('discoveryHeaderTapLocation').replace('{location}', locationLabel)}
+          accessibilityLabel={t('discoveryHeaderTapLocation', { location: locationLabel })}
         >
           <Icon name="pinFilled" size={14} color={colors.primary} style={styles.locIcon} />
           <Text style={styles.locationMain} numberOfLines={1}>
@@ -57,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
           onPress={() => router.push('/notifications')}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={t('discoveryHeaderNotifications').replace('{count}', String(unreadCount))}
+          accessibilityLabel={t('discoveryHeaderNotifications', { count: unreadCount })}
         >
           <Icon name="bell" size={18} color={colors.textPrimary} />
           {unreadCount > 0 ? (

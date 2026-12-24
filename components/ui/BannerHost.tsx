@@ -65,13 +65,13 @@ export const BannerHost: React.FC<BannerHostProps> = ({ banners }) => {
             accessibilityLabel={
               expanded
                 ? t('bannerShowLess')
-                : t('bannerMoreCount').replace('{count}', String(rest.length))
+                : t('bannerMoreCount', { count: rest.length })
             }
           >
             <Text style={styles.moreText}>
               {expanded
                 ? t('bannerShowLess')
-                : t('bannerMoreCount').replace('{count}', String(rest.length))}
+                : t('bannerMoreCount', { count: rest.length })}
             </Text>
             <Icon
               name={expanded ? 'chevronUp' : 'chevronDown'}

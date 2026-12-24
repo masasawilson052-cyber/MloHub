@@ -204,13 +204,13 @@ export function useCheckoutState() {
 
   const disabledReason = useMemo(() => {
     if (blockCode === 'OFFLINE') return t('checkoutBlockOffline');
-    if (blockCode === 'CLOSED') return t('checkoutBlockClosed').replace('{name}', restaurantName || '');
-    if (blockCode === 'BELOW_MINIMUM') return t('checkoutBlockMinOrder').replace('{amount}', formatMoney(shortfall));
+    if (blockCode === 'CLOSED') return t('checkoutBlockClosed', { name: restaurantName || '' });
+    if (blockCode === 'BELOW_MINIMUM') return t('checkoutBlockMinOrder', { amount: formatMoney(shortfall) });
     if (blockCode === 'PREVIEW_LOADING') return t('checkoutBlockUpdating');
     if (blockCode === 'PREVIEW_ERROR') return previewError || t('cartBlockPreviewError');
     if (!isPickup && !deliveryAddress.trim()) return t('checkoutBlockChooseAddress');
     if (selectedMethod !== 'CASH_ON_DELIVERY' && !isValidTanzaniaPhone(payerPhone.trim())) {
-      return t('checkoutBlockEnterPhone').replace('{method}', selectedMethod);
+      return t('checkoutBlockEnterPhone', { method: selectedMethod });
     }
     return null;
   }, [blockCode, t, restaurantName, shortfall, previewError, isPickup, deliveryAddress, selectedMethod, payerPhone]);
@@ -250,7 +250,7 @@ export function useCheckoutState() {
       const freshPreview = await OrderRepository.previewOrderPricing(previewParams);
       if (freshPreview && freshPreview.totalTzs !== serverPreview.totalTzs) {
         setServerPreview(freshPreview);
-        setCheckoutError(t('checkoutPriceChangedNotice').replace('{total}', formatMoney(freshPreview.totalTzs)));
+        setCheckoutError(t('checkoutPriceChangedNotice', { total: formatMoney(freshPreview.totalTzs) }));
         return;
       }
 
@@ -301,7 +301,7 @@ export function useCheckoutState() {
 
       if (guardResult.priceChangedNewTotal !== undefined) {
         if (guardResult.refreshedPreview) setServerPreview(guardResult.refreshedPreview);
-        setCheckoutError(t('checkoutPriceChangedNotice').replace('{total}', formatMoney(guardResult.priceChangedNewTotal)));
+        setCheckoutError(t('checkoutPriceChangedNotice', { total: formatMoney(guardResult.priceChangedNewTotal) }));
       } else {
         setCheckoutError(translateCheckoutError(guardResult.error, restaurantName || undefined, lang));
       }

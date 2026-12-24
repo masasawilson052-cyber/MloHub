@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { RestaurantPageData } from '../../types/restaurantPage';
 import { formatDistanceLabel, formatOpensAtEat } from '../../repositories/discoveryFeed.repository';
 import { directionsUrl } from '../../utils/directions';
+import { formatTzs } from '../../utils/formatters';
+import { isOpen24Hours } from '../../utils/openingStatus';
 import { Card, Badge, Button } from '../ui';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -24,9 +26,7 @@ export const RestaurantInfoCard: React.FC<RestaurantInfoCardProps> = ({ page }) 
   const { hours, serviceFacts, branch, restaurant } = page;
   const opensAt = !hours.openNow ? formatOpensAtEat(hours.nextOpenAt) : null;
   const distanceLabel = formatDistanceLabel(serviceFacts.distanceM);
-  const etaText = t('discoveryEtaWindow')
-    .replace('{min}', String(serviceFacts.etaMin))
-    .replace('{max}', String(serviceFacts.etaMax));
+  const etaText = t('discoveryEtaWindow', { min: serviceFacts.etaMin, max: serviceFacts.etaMax });
 
   const statusBadge = hours.openNow
     ? hours.isBusy
@@ -35,7 +35,7 @@ export const RestaurantInfoCard: React.FC<RestaurantInfoCardProps> = ({ page }) 
     : hours.isPaused
       ? { label: t('restPagePaused'), variant: 'warning' as const }
       : {
-          label: opensAt ? t('restPageOpensAt').replace('{time}', opensAt) : t('restPageClosed'),
+          label: opensAt ? t('restPageOpensAt', { time: opensAt }) : t('restPageClosed'),
           variant: 'neutral' as const,
         };
 
@@ -43,9 +43,9 @@ export const RestaurantInfoCard: React.FC<RestaurantInfoCardProps> = ({ page }) 
     ? hours.today.isClosed
       ? t('restPageHoursClosedToday')
       : hours.today.opensAt && hours.today.closesAt
-        ? t('restPageHoursToday')
-            .replace('{opens}', hours.today.opensAt)
-            .replace('{closes}', hours.today.closesAt)
+        ? isOpen24Hours(hours.today.opensAt, hours.today.closesAt)
+          ? t('restPageOpen24Hours')
+          : t('restPageHoursToday', { opens: hours.today.opensAt, closes: hours.today.closesAt })
         : null
     : null;
 
@@ -54,16 +54,16 @@ export const RestaurantInfoCard: React.FC<RestaurantInfoCardProps> = ({ page }) 
     serviceFacts.deliveryFeeFromTzs != null
       ? serviceFacts.deliveryFeeFromTzs === 0
         ? t('discoveryFreeDelivery')
-        : t('discoveryDeliveryFrom').replace('{amount}', formatNumber(serviceFacts.deliveryFeeFromTzs))
+        : t('discoveryDeliveryFrom', { amount: formatNumber(serviceFacts.deliveryFeeFromTzs) })
       : null;
 
   const minOrderText =
     serviceFacts.minOrderTzs > 0
-      ? t('restPageMinOrder').replace('{amount}', formatNumber(serviceFacts.minOrderTzs))
+      ? t('restPageMinOrder', { amount: formatTzs(serviceFacts.minOrderTzs) })
       : null;
 
   const takeawayLine = distanceLabel
-    ? t('restPageTakeawayOnlyDist').replace('{distance}', distanceLabel)
+    ? t('restPageTakeawayOnlyDist', { distance: distanceLabel })
     : t('restPageTakeawayOnly');
 
   const handleOpenDirections = () => {

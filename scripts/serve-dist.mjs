@@ -29,15 +29,26 @@ const server = http.createServer((req, res) => {
 
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
     const idx = path.join(filePath, 'index.html');
-    if (fs.existsSync(idx)) filePath = idx;
+    if (fs.existsSync(idx)) {
+      filePath = idx;
+    } else if (fs.existsSync(`${filePath}.html`)) {
+      filePath = `${filePath}.html`;
+    }
   } else if (!fs.existsSync(filePath) && fs.existsSync(`${filePath}.html`)) {
     filePath = `${filePath}.html`;
   }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    // Match Expo static dynamic routes like /restaurant/[id].html
-    if (safePath.startsWith('/restaurant/')) {
+    // Match Expo static dynamic routes like /restaurant/[id].html, /o/[number].html, /pay/[orderId].html
+    const normPath = safePath.replace(/\\/g, '/');
+    if (normPath.startsWith('/restaurant/')) {
       const dyn = path.join(distDir, 'restaurant', '[id].html');
+      if (fs.existsSync(dyn)) filePath = dyn;
+    } else if (normPath.startsWith('/o/')) {
+      const dyn = path.join(distDir, 'o', '[number].html');
+      if (fs.existsSync(dyn)) filePath = dyn;
+    } else if (normPath.startsWith('/pay/')) {
+      const dyn = path.join(distDir, 'pay', '[orderId].html');
       if (fs.existsSync(dyn)) filePath = dyn;
     }
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {

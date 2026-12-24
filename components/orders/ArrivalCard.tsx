@@ -179,7 +179,7 @@ export const ArrivalCard: React.FC<ArrivalCardProps> = ({ order, onOpenHelp }) =
     : null;
   const relativeText =
     diffMinutes > 0
-      ? t('trackingInMinutes').replace('{min}', String(diffMinutes))
+      ? t('trackingInMinutes', { min: diffMinutes })
       : diffMinutes === 0
       ? translate("customer.arrival.anyMoment", language)
       : '';

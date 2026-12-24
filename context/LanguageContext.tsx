@@ -84,7 +84,7 @@ export interface LanguageContextType {
   resetLanguageChoice: () => void;
   toggleLanguage: () => void;
   loadArea: (_area: DictionaryArea) => Promise<void>;
-  t: (_key: keyof Translations | (string & {}), _params?: Record<string, string | number>) => string;
+  t: (_key: keyof Translations | (string & {}), _params?: Record<string, string | number | null | undefined>) => string;
   getTrustBadgeLabel: (_code?: DishTrustBadgeCode | string | null) => string;
   getTrustBadgeExplanation: (_code?: DishTrustBadgeCode | string | null) => string;
 }
@@ -290,7 +290,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   );
 
   const t = useCallback(
-    (key: keyof Translations | (string & {}), params?: Record<string, string | number>): string => {
+    (key: keyof Translations | (string & {}), params?: Record<string, string | number | null | undefined>): string => {
       void dictRev;
       return lookupLoadedTranslation(String(key), language, params);
     },

@@ -32,11 +32,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   if (!booking) return null;
 
   const { dayIdx, dayNum, monthIdx } = parseBookingDateParts(booking.reservationDate);
-  const summaryText = t('bookingSummaryPeople')
-    .replace('{day}', t(`orderShortDay${dayIdx}`))
-    .replace('{date}', `${dayNum} ${t(`orderShortMonth${monthIdx}`)}`)
-    .replace('{time}', (booking.reservationTime || '').slice(0, 5))
-    .replace('{count}', String(booking.partySize || 2));
+  const summaryText = t('bookingSummaryPeople', { day: t(`orderShortDay${dayIdx}`), date: `${dayNum} ${t(`orderShortMonth${monthIdx}`)}`, time: (booking.reservationTime || '').slice(0, 5), count: booking.partySize || 2 });
 
   const hasPaidDeposit = Boolean(booking.isDepositPaid && (booking.depositAmountTzs || 0) > 0);
   const isConfirmed = (booking.status || '').toLowerCase() === 'confirmed';
@@ -73,9 +69,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
         {hasPaidDeposit ? (
           <View style={styles.depositBox}>
             <Text style={styles.depositText}>
-              {t('bookingDepositPaidLine')
-                .replace('{amount}', formatTzs(booking.depositAmountTzs || 0))
-                .replace('{method}', booking.depositPaymentMethod || 'M-Pesa')}
+              {t('bookingDepositPaidLine', { amount: formatTzs(booking.depositAmountTzs || 0), method: booking.depositPaymentMethod || 'M-Pesa' })}
             </Text>
           </View>
         ) : null}

@@ -174,7 +174,7 @@ export const KitchenOrderCard: React.FC<KitchenOrderCardProps> = ({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="notifications" size={16} color={colors.warning} />
             <Text style={{ fontWeight: '700', fontSize: Typography.bodySmall.fontSize, color: colors.text }}>
-              {t('kitchenRemindedBadge').replace('{count}', String(order.reminderCount))}
+              {t('kitchenRemindedBadge', { count: order.reminderCount })}
             </Text>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

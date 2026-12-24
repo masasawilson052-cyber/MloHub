@@ -46,7 +46,7 @@ export const CodeStep: React.FC<CodeStepProps> = ({
       <Text style={styles.title}>{t('authCodeTitle')}</Text>
 
       <View style={styles.sentRow}>
-        <Text style={styles.sentText}>{t('authCodeSentTo').replace('{phone}', masked)}</Text>
+        <Text style={styles.sentText}>{t('authCodeSentTo', { phone: masked })}</Text>
         <TouchableOpacity onPress={onChangeNumber} accessibilityRole="button">
           <Text style={styles.changeLink}>{t('authCodeChange')}</Text>
         </TouchableOpacity>
@@ -82,7 +82,7 @@ export const CodeStep: React.FC<CodeStepProps> = ({
       >
         <Text style={styles.resendText}>
           {cooldownSeconds > 0
-            ? t('authCodeResendIn').replace('{time}', formatCountdownMMSS(cooldownSeconds))
+            ? t('authCodeResendIn', { time: formatCountdownMMSS(cooldownSeconds) })
             : t('authCodeResendLink')}
         </Text>
       </TouchableOpacity>

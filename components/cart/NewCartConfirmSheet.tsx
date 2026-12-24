@@ -38,15 +38,9 @@ export const NewCartConfirmSheet: React.FC<NewCartConfirmSheetProps> = ({
   if (!prompt) return null;
 
   const itemSummary = prompt.oldItemNames.slice(0, 3).join(', ');
-  const summaryText = t('newCartSummaryLine')
-    .replace('{restaurant}', prompt.oldRestaurantName)
-    .replace('{count}', formatItemCount(prompt.oldItemCount, language))
-    .replace('{items}', itemSummary)
-    .replace('{total}', formatMoney(prompt.oldSubtotalTzs));
+  const summaryText = t('newCartSummaryLine', { restaurant: prompt.oldRestaurantName, count: formatItemCount(prompt.oldItemCount, language), items: itemSummary, total: formatMoney(prompt.oldSubtotalTzs) });
 
-  const bodyText = t('newCartBody')
-    .replace('{oldRestaurant}', prompt.oldRestaurantName)
-    .replace('{dish}', prompt.newDishName);
+  const bodyText = t('newCartBody', { oldRestaurant: prompt.oldRestaurantName, dish: prompt.newDishName });
 
   return (
     <BottomSheet
@@ -63,13 +57,13 @@ export const NewCartConfirmSheet: React.FC<NewCartConfirmSheetProps> = ({
 
       <View style={styles.actions}>
         <Button
-          title={t('newCartConfirm').replace('{newRestaurant}', prompt.newRestaurantName)}
+          title={t('newCartConfirm', { newRestaurant: prompt.newRestaurantName })}
           onPress={onConfirmNewCart}
           variant="primary"
           fullWidth
         />
         <Button
-          title={t('newCartKeep').replace('{oldRestaurant}', prompt.oldRestaurantName)}
+          title={t('newCartKeep', { oldRestaurant: prompt.oldRestaurantName })}
           onPress={onKeepCurrentCart}
           variant="secondary"
           fullWidth

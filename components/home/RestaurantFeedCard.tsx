@@ -62,7 +62,7 @@ export const RestaurantFeedCard: React.FC<RestaurantFeedCardProps> = ({
     restaurant.deliveryFeeFromTzs === 0
       ? t('homeFreeDelivery')
       : restaurant.deliveryFeeFromTzs != null
-        ? t('homeDeliveryFee').replace('{fee}', formatTzs(restaurant.deliveryFeeFromTzs))
+        ? t('homeDeliveryFee', { fee: formatTzs(restaurant.deliveryFeeFromTzs) })
         : null;
 
   return (
@@ -121,7 +121,7 @@ export const RestaurantFeedCard: React.FC<RestaurantFeedCardProps> = ({
             <View style={styles.closedOverlay}>
               <Text style={styles.closedText}>
                 {opensAt
-                  ? t('restPageOpensAt').replace('{time}', opensAt)
+                  ? t('restPageOpensAt', { time: opensAt })
                   : t('restPageClosed')}
               </Text>
             </View>
@@ -146,8 +146,8 @@ export const RestaurantFeedCard: React.FC<RestaurantFeedCardProps> = ({
           ) : service === 'PICKUP' ? (
             <Text style={[styles.metaText, restaurant.isBusy && styles.busyText]}>
               {distLabel
-                ? `${t('homeReadyIn').replace('{range}', etaRange)} · ${distLabel}`
-                : t('homeReadyIn').replace('{range}', etaRange)}
+                ? `${t('homeReadyIn', { range: etaRange })} · ${distLabel}`
+                : t('homeReadyIn', { range: etaRange })}
             </Text>
           ) : (
             <>

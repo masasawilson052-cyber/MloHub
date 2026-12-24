@@ -54,7 +54,7 @@ export default function PhoneSignInScreen() {
           <Icon name="back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
         {flow.step !== 'WELCOME_BACK' ? (
-          <Text style={styles.stepLabel}>{t('authStepOf').replace('{step}', String(stepNum))}</Text>
+          <Text style={styles.stepLabel}>{t('authStepOf', { step: stepNum })}</Text>
         ) : <View />}
         <View style={styles.spacer} />
       </View>

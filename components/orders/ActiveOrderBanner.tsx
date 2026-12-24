@@ -82,7 +82,7 @@ export const ActiveOrderBanner: React.FC = () => {
           accessibilityRole="button"
         >
           <Text style={styles.moreText}>
-            {t('trackingBannerMore').replace('{count}', String(extraCount))}
+            {t('trackingBannerMore', { count: extraCount })}
           </Text>
         </TouchableOpacity>
       ) : null}

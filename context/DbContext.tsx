@@ -15,6 +15,7 @@ import type {
   ReviewEntity,
 } from '../types/entities';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { getAppPlatformVariant } from '../lib/appVariant';
 import { runtimeConfig } from '../lib/runtimeConfig';
 import { RestaurantRepository } from '../repositories/restaurants.repository';
 import { ReservationRepository } from '../repositories/reservations.repository';
@@ -307,8 +308,16 @@ export const DbProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
           throw new Error('Supabase client is not configured in this environment.');
         }
 
-        // Skip heavy customer-marketplace preload when opening the Admin portal directly
-        if (typeof window !== 'undefined' && window.location?.pathname?.startsWith('/admin')) {
+        // Skip heavy customer-marketplace preload when opening Admin, Restaurant Portal, or Partner variant
+        const path = typeof window !== 'undefined' ? window.location?.pathname || '' : '';
+        const variant = getAppPlatformVariant();
+        if (
+          variant === 'partner' ||
+          variant === 'admin' ||
+          path.startsWith('/admin') ||
+          path.startsWith('/restaurant-portal') ||
+          path.startsWith('/partner')
+        ) {
           setOnboardingPrefLoaded(true);
           setIsReady(true);
           setLoading(false);

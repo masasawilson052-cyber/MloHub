@@ -1,7 +1,10 @@
 import React, { Suspense, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { createRouteErrorBoundary } from '../../components/errors/AppErrorBoundary';
+
+export const ErrorBoundary = createRouteErrorBoundary('restaurant');
 import { CustomerCartHost } from '../../components/cart/CustomerCartHost';
 import { CategoryTabBar } from '../../components/restaurant-page/CategoryTabBar';
 import { MenuDishRow } from '../../components/restaurant-page/MenuDishRow';
@@ -23,7 +26,7 @@ import { RestaurantSkeleton } from '../../components/restaurant-page/RestaurantS
 import { EmptyState, Icon } from '../../components/ui';
 import { ConnectionNotice } from '../../components/ConnectionNotice';
 import { SavedFirstStatusBar } from '../../components/ui/SavedFirstStatusBar';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useCart } from '../../context/CartContext';
 import { useCartInteractionContext } from '../../context/CartInteractionContext';
 import { useCustomerLocation } from '../../context/CustomerLocationContext';
@@ -50,8 +53,7 @@ export default function RestaurantDetailScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
   const { t, language } = useLanguage();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const isDesktop = useIsDesktop();
   const insets = useSafeAreaInsets();
   const { id, service: serviceParam, branchId } = useLocalSearchParams<{ id: string; service?: string; branchId?: string }>();
   const [service, setService] = useState<DiscoveryServiceMode>(serviceParam === 'PICKUP' ? 'PICKUP' : 'DELIVERY');
@@ -132,7 +134,7 @@ export default function RestaurantDetailScreen() {
 
   const getQty = (dishId: string) => items.filter((i) => i.dishId === dishId).reduce((sum, i) => sum + i.quantity, 0);
 
-  if (pageQuery.isLoading) return (<><RestaurantHeadMeta restaurant={{ id: String(id || '1'), name: 'MloHub Restaurant' }} lang={language === 'sw' ? 'sw' : 'en'} /><RestaurantSkeleton /></>);
+  if (!id || id === '[id]' || pageQuery.isLoading) return (<>{Platform.OS !== 'web' ? <RestaurantHeadMeta restaurant={{ id: String(id || '1'), name: 'MloHub Restaurant' }} lang={language === 'sw' ? 'sw' : 'en'} /> : null}<RestaurantSkeleton /></>);
   if (pageQuery.error) return <RestaurantErrorView message={pageQuery.error} onRetry={pageQuery.reload} />;
   if (!page || page.status === 'NOT_FOUND') return <RestaurantErrorView message={t('restPageNotFoundTitle')} onRetry={pageQuery.reload} />;
   if (page.status === 'NOT_AVAILABLE' || !page.restaurant || !page.branch) {

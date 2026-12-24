@@ -177,7 +177,7 @@ export default function NotificationSettingsScreen() {
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>{t('notifSettingsNewRestTitle')}</Text>
                 <Text style={styles.rowSub}>
-                  {t('notifSettingsNewRestSub').replace('{area}', t('notifOffersHeaderDefaultArea'))}
+                  {t('notifSettingsNewRestSub', { area: t('notifOffersHeaderDefaultArea') })}
                 </Text>
               </View>
               <Switch
@@ -208,9 +208,7 @@ export default function NotificationSettingsScreen() {
             <View style={styles.row}>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>
-                  {t('notifSettingsQuietRow')
-                    .replace('{start}', preferences.quietHoursStart.slice(0, 5))
-                    .replace('{end}', preferences.quietHoursEnd.slice(0, 5))}
+                  {t('notifSettingsQuietRow', { start: preferences.quietHoursStart.slice(0, 5), end: preferences.quietHoursEnd.slice(0, 5) })}
                 </Text>
                 <Text style={styles.rowSub}>{t('notifSettingsQuietNote')}</Text>
               </View>

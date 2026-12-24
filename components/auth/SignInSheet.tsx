@@ -44,10 +44,7 @@ export const SignInSheet: React.FC<SignInSheetProps> = ({
       {totalItems > 0 && restaurantName ? (
         <View style={styles.cartCard}>
           <Text style={styles.cartCardText}>
-            {t('authSheetCartSaved')
-              .replace('{restaurant}', restaurantName)
-              .replace('{count}', formatItemCount(totalItems, language))
-              .replace('{total}', formatMoney(displayTotal))}
+            {t('authSheetCartSaved', { restaurant: restaurantName, count: formatItemCount(totalItems, language), total: formatMoney(displayTotal) })}
           </Text>
         </View>
       ) : null}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Platform, useWindowDimensions } from 'react-native';
+import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useOptionalTabBarAccessory } from './TabBarAccessoryContext';
 import { computeTabBarInset } from './tabBarMath';
 
@@ -25,13 +25,13 @@ export function useTabBarKeyboardOpen(): boolean {
 }
 
 export function useTabBarInset(): number {
-  const { width } = useWindowDimensions();
+  const isDesktop = useIsDesktop();
   const insets = useSafeAreaInsets();
   const accessoryCtx = useOptionalTabBarAccessory();
   const keyboardOpen = useTabBarKeyboardOpen();
 
   return computeTabBarInset({
-    isDesktop: width >= DESKTOP_MIN_WIDTH,
+    isDesktop,
     keyboardOpen,
     bottomInset: insets.bottom,
     accessoryHeight: accessoryCtx?.accessoryHeight ?? 0,

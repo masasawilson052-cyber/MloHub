@@ -59,7 +59,7 @@ export const MenuDishRow: React.FC<MenuDishRowProps> = ({
         <View style={styles.priceRow}>
           <Text style={styles.price}>{formatTzs(dish.priceTzs)}</Text>
           {!unavailable && dish.remainingToday != null && dish.remainingToday > 0 && dish.remainingToday <= 3 ? (
-            <Text style={styles.fewLeft}>{t('restPageOnlyLeft').replace('{n}', String(dish.remainingToday))}</Text>
+            <Text style={styles.fewLeft}>{t('restPageOnlyLeft', { n: dish.remainingToday })}</Text>
           ) : null}
         </View>
       </View>

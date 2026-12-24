@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs, useSegments } from 'expo-router';
-import { DESKTOP_MIN_WIDTH } from '../../constants/layout';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../theme/palettes';
@@ -13,9 +13,7 @@ import { CustomerLegalNoticeHost } from '../../components/legal/CustomerLegalNot
 import { AdminPreviewBanner } from '../../components/navigation/AdminPreviewBanner';
 import { CustomerDesktopNav } from '../../components/navigation/CustomerDesktopNav';
 import { FloatingTabBar } from '../../components/navigation/FloatingTabBar';
-import { TabBarAccessoryProvider } from '../../components/navigation/TabBarAccessoryContext';
 import { CompletedOrderRatingHost } from '../../components/orders/CompletedOrderRatingHost';
-import { CustomerProviders } from '../../components/providers/CustomerProviders';
 
 export const ErrorBoundary = createRouteErrorBoundary('tabs');
 
@@ -23,9 +21,8 @@ function TabLayoutInner() {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { width } = useWindowDimensions();
   const segments = useSegments();
-  const isDesktop = width >= DESKTOP_MIN_WIDTH;
+  const isDesktop = useIsDesktop();
   const activeTab = (segments as readonly string[])[1] ?? 'index';
   const isCommerceTab =
     activeTab === 'index' || activeTab === 'explore' || activeTab === 'custom';
@@ -90,13 +87,7 @@ function TabLayoutInner() {
 }
 
 export default function TabLayout() {
-  return (
-    <CustomerProviders>
-      <TabBarAccessoryProvider>
-        <TabLayoutInner />
-      </TabBarAccessoryProvider>
-    </CustomerProviders>
-  );
+  return <TabLayoutInner />;
 }
 
 const createStyles = (_colors: ThemeColors) =>
