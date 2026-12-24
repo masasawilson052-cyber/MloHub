@@ -20,7 +20,7 @@ $StagingVars = @{}
 Get-Content $EnvFile | ForEach-Object {
   if ($_ -match '^\s*([^#=]+?)\s*=\s*(.*)$') {
     $k = $matches[1].Trim()
-    $v = $matches[2].Trim().Trim('"').Trim("'")
+    $v = $matches[2].Trim().Trim('"').Trim("'").Trim('<').Trim('>')
     if ($k -in @(
       'EXPO_PUBLIC_APP_ENV',
       'EXPO_PUBLIC_SUPABASE_URL',

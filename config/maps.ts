@@ -4,7 +4,7 @@
  * Never read EXPO_PUBLIC_MAPTILER_KEY anywhere outside this file.
  */
 export function getMapTilerKey(): string {
-  return (process.env.EXPO_PUBLIC_MAPTILER_KEY || '').trim();
+  return (process.env.EXPO_PUBLIC_MAPTILER_KEY || '').trim().replace(/^<|>$/g, '');
 }
 
 export function getMapTilerStyleUrl(isDark: boolean): string | null {
