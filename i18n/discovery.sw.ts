@@ -463,4 +463,5 @@ export const DISCOVERY_SW: DiscoveryTranslations = {
   authNoCodeWhatsapp: 'Tuma kwa WhatsApp',
   authNoCodeVoice: 'Nipigie simu na kodi',
   authRateLimitedMsg: 'Kodi nyingi mno kwa namba hii. Jaribu tena baada ya saa moja.',
+  authSmsProviderUnavailable: 'Hatuwezi kutuma misimbo sasa hivi. Tafadhali jaribu tena baada ya dakika chache.',
 };

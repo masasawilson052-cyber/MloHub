@@ -14,6 +14,12 @@ import {
   resolveThemeMode,
 } from '../theme/palettes';
 import { DarkTokens } from '../theme/tokens';
+import { DISCOVERY_EN } from '../i18n/discovery.en';
+import { DISCOVERY_SW } from '../i18n/discovery.sw';
+import {
+  formatTanzaniaLocalPhoneInput,
+  isSmsProviderConfigError,
+} from '../services/phoneAuth.service';
 
 export async function runFix5Tests(): Promise<{ passed: number; failed: number }> {
   let passed = 0;
@@ -133,6 +139,27 @@ export async function runFix5Tests(): Promise<{ passed: number; failed: number }
     resolveThemeMode('SYSTEM', 'light') === 'LIGHT' &&
       resolveThemeMode('SYSTEM', 'dark') === 'DARK',
     'SYSTEM theme mode follows OS light/dark scheme'
+  );
+
+  // Round 3: SMS provider error mapping (MH-AUTH-SMS-PROVIDER) and phone formatting
+  assert(
+    isSmsProviderConfigError('Unsupported phone provider') &&
+      isSmsProviderConfigError('phone_provider_disabled') &&
+      !isSmsProviderConfigError('Invalid phone number format'),
+    'isSmsProviderConfigError detects GoTrue provider/config errors without matching user input errors'
+  );
+  assert(
+    Boolean(DISCOVERY_EN.authSmsProviderUnavailable) &&
+      Boolean(DISCOVERY_SW.authSmsProviderUnavailable) &&
+      !DISCOVERY_EN.authSmsProviderUnavailable.includes('Unsupported') &&
+      !DISCOVERY_SW.authSmsProviderUnavailable.includes('Unsupported'),
+    'authSmsProviderUnavailable is friendly and bilingual in EN/SW'
+  );
+  assert(
+    formatTanzaniaLocalPhoneInput('700000001') === '700 000 001' &&
+      formatTanzaniaLocalPhoneInput('0712345678') === '712 345 678' &&
+      formatTanzaniaLocalPhoneInput('+255700000001') === '700 000 001',
+    'formatTanzaniaLocalPhoneInput formats local Tanzanian numbers as XXX XXX XXX'
   );
 
   return { passed, failed };

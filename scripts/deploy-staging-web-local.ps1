@@ -25,6 +25,7 @@ Get-Content $EnvFile | ForEach-Object {
       'EXPO_PUBLIC_APP_ENV',
       'EXPO_PUBLIC_SUPABASE_URL',
       'EXPO_PUBLIC_SUPABASE_ANON_KEY',
+      'EXPO_PUBLIC_MAPTILER_KEY',
       'STAGING_TEST_PHONE',
       'STAGING_TEST_OTP'
     )) {

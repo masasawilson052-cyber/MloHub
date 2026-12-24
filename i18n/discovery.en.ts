@@ -461,6 +461,7 @@ export const DISCOVERY_EN = {
   authNoCodeWhatsapp: 'Send on WhatsApp',
   authNoCodeVoice: 'Call me with the code',
   authRateLimitedMsg: 'Too many codes for this number. Try again in about an hour.',
+  authSmsProviderUnavailable: "We can't send codes right now. Please try again in a few minutes.",
 } as const;
 
 export type DiscoveryTranslations = Record<keyof typeof DISCOVERY_EN, string>;

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { isCustomerOnlyApp } from '../../lib/appVariant';
+import { formatTanzaniaLocalPhoneInput } from '../../services/phoneAuth.service';
 import { ThemeColors } from '../../theme/palettes';
 import { Spacing } from '../../theme/spacing';
 import { Radii } from '../../theme/radius';
@@ -48,7 +49,7 @@ export const PhoneNumberStep: React.FC<PhoneNumberStepProps> = ({
         <TextInput
           style={styles.input}
           value={phoneInput}
-          onChangeText={onChangePhone}
+          onChangeText={(txt) => onChangePhone(formatTanzaniaLocalPhoneInput(txt))}
           placeholder="754 123 321"
           placeholderTextColor={colors.inputPlaceholder}
           keyboardType="phone-pad"

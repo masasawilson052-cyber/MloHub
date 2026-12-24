@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { LegalConsentRepository } from '../../repositories/legalConsent.repository';
 import {
   completeCustomerPhoneProfile,
+  formatTanzaniaLocalPhoneInput,
   normalizeCustomerPhoneInput,
   sendPhoneLoginOtp,
   verifyPhoneLoginOtp,
@@ -17,6 +18,7 @@ export type PhoneSignInErrorCode =
   | 'CODE_MISMATCH'
   | 'CODE_EXPIRED'
   | 'RATE_LIMITED'
+  | 'PROVIDER_UNAVAILABLE'
   | 'CONFLICT_EMAIL'
   | 'UNKNOWN'
   | null;
@@ -37,7 +39,10 @@ export function usePhoneSignIn({
   const lang = language === 'sw' ? 'sw' : 'en';
 
   const [step, setStep] = useState<PhoneSignInStep>(initialStep);
-  const [phoneInput, setPhoneInput] = useState(initialPhone);
+  const [phoneInput, setPhoneInputState] = useState(() => formatTanzaniaLocalPhoneInput(initialPhone));
+  const setPhoneInput = useCallback((raw: string) => {
+    setPhoneInputState(formatTanzaniaLocalPhoneInput(raw));
+  }, []);
   const [e164Phone, setE164Phone] = useState(() => normalizeCustomerPhoneInput(initialPhone) || '');
   const [code, setCode] = useState('');
   const [fullName, setFullName] = useState('');
@@ -89,9 +94,14 @@ export function usePhoneSignIn({
         setErrorMessage(t('authRateLimitedMsg'));
         return false;
       }
+      if (res.providerUnavailable) {
+        setErrorCode('PROVIDER_UNAVAILABLE');
+        setErrorMessage(t('authSmsProviderUnavailable'));
+        return false;
+      }
       if (!res.ok) {
         setErrorCode('UNKNOWN');
-        setErrorMessage(res.error || t('orderFailed'));
+        setErrorMessage(t('authSmsProviderUnavailable'));
         return false;
       }
 

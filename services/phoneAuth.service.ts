@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { log } from '../lib/log';
 import { normalizeTanzaniaPhone, isValidTanzaniaPhone } from '../utils/phone';
 
 export interface SendPhoneOtpResult {
@@ -6,7 +7,31 @@ export interface SendPhoneOtpResult {
   e164Phone?: string;
   conflictWithEmailAccount?: boolean;
   rateLimited?: boolean;
+  providerUnavailable?: boolean;
   error?: string;
+}
+
+export function isSmsProviderConfigError(rawMessage?: string | null): boolean {
+  const msg = String(rawMessage || '').toLowerCase();
+  return /unsupported phone provider|phone_provider_disabled|sms provider|sms_send_failed|twilio|provider not configured|hook.*secret|unexpected_failure|supabase_not_configured/.test(
+    msg
+  );
+}
+
+/**
+ * Formats a Tanzanian local mobile number as you type: 700 000 001 / 712 345 678.
+ */
+export function formatTanzaniaLocalPhoneInput(raw: string): string {
+  let digits = (raw || '').replace(/[^0-9]/g, '');
+  if (digits.startsWith('255') && digits.length > 9) {
+    digits = digits.slice(3);
+  } else if (digits.startsWith('0') && digits.length > 1) {
+    digits = digits.slice(1);
+  }
+  digits = digits.slice(0, 9);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)} ${digits.slice(3)}`;
+  return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
 }
 
 export interface VerifyPhoneOtpResult {
@@ -78,7 +103,8 @@ export async function sendPhoneLoginOtp(
     return { ok: false, error: 'INVALID_PHONE' };
   }
   if (!isSupabaseConfigured()) {
-    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+    log.warn('MH-AUTH-SMS-PROVIDER', { reason: 'supabase_not_configured' });
+    return { ok: false, providerUnavailable: true, error: 'MH-AUTH-SMS-PROVIDER' };
   }
 
   const hasConflict = await checkPhoneEmailAccountConflict(e164Phone);
@@ -102,6 +128,10 @@ export async function sendPhoneLoginOtp(
     const msg = error.message || '';
     const rateLimited =
       error.status === 429 || /rate|too many|limit|hour/i.test(msg);
+    if (!rateLimited && isSmsProviderConfigError(msg)) {
+      log.warn('MH-AUTH-SMS-PROVIDER', { status: error.status ?? null, raw: msg });
+      return { ok: false, e164Phone, providerUnavailable: true, error: 'MH-AUTH-SMS-PROVIDER' };
+    }
     return { ok: false, e164Phone, rateLimited, error: msg };
   }
 
@@ -184,7 +214,8 @@ export async function requestPhoneLinkOtp(rawPhone: string): Promise<SendPhoneOt
     return { ok: false, error: 'INVALID_PHONE' };
   }
   if (!isSupabaseConfigured()) {
-    return { ok: false, error: 'SUPABASE_NOT_CONFIGURED' };
+    log.warn('MH-AUTH-SMS-PROVIDER', { reason: 'supabase_not_configured' });
+    return { ok: false, providerUnavailable: true, error: 'MH-AUTH-SMS-PROVIDER' };
   }
 
   const { error } = await supabase.auth.updateUser({ phone: e164Phone });
