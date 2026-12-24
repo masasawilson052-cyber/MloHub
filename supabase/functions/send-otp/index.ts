@@ -6,6 +6,7 @@ import { enforceRateLimit, getRequestIp } from '../_shared/security/rateLimit.ts
 import { verifyTurnstileToken } from '../_shared/security/turnstile.ts';
 import { recordSecurityEvent } from '../_shared/security/auditLog.ts';
 import { normalizePhone, sendSms } from '../_shared/sms.ts';
+import { DEFAULT_PRODUCTION_REF, resolveStagingTestOtp } from '../_shared/security/stagingTestOtp.ts';
 
 export const ALLOWED_OTP_PURPOSES = [
   'CUSTOMER_VERIFICATION',
@@ -205,10 +206,22 @@ Deno.serve(withObserve('send-otp', async (req: Request) => {
     }
 
     // @ts-ignore
+    const stagingTest = resolveStagingTestOtp({
+      phoneE164: norm.e164,
+      appEnv: Deno.env.get('APP_ENV'),
+      supabaseUrl: Deno.env.get('SUPABASE_URL'),
+      productionRef: DEFAULT_PRODUCTION_REF,
+      testPhonesRaw: Deno.env.get('STAGING_TEST_PHONES'),
+      testOtp: Deno.env.get('STAGING_TEST_OTP'),
+    });
+
+    // @ts-ignore
     const smsProvider = (Deno.env.get('SMS_PROVIDER') || '').toLowerCase();
-    if (!['beem', 'nextsms'].includes(smsProvider)) throw new Error('A real SMS_PROVIDER (beem or nextsms) must be configured.');
-    if (smsProvider === 'beem' && (!Deno.env.get('BEEM_API_KEY') || !Deno.env.get('BEEM_SECRET_KEY'))) throw new Error('SMS credentials are missing.');
-    if (smsProvider === 'nextsms' && (!Deno.env.get('NEXTSMS_USERNAME') || !Deno.env.get('NEXTSMS_PASSWORD'))) throw new Error('SMS credentials are missing.');
+    if (!stagingTest.enabled) {
+      if (!['beem', 'nextsms'].includes(smsProvider)) throw new Error('A real SMS_PROVIDER (beem or nextsms) must be configured.');
+      if (smsProvider === 'beem' && (!Deno.env.get('BEEM_API_KEY') || !Deno.env.get('BEEM_SECRET_KEY'))) throw new Error('SMS credentials are missing.');
+      if (smsProvider === 'nextsms' && (!Deno.env.get('NEXTSMS_USERNAME') || !Deno.env.get('NEXTSMS_PASSWORD'))) throw new Error('SMS credentials are missing.');
+    }
 
     // 5. Check 60s cooldown per phone
     const { data: recentChallenges } = await supabase
@@ -242,10 +255,15 @@ Deno.serve(withObserve('send-otp', async (req: Request) => {
       .eq('is_verified', false)
       .is('invalidated_at', null);
 
-    // 7. Generate Cryptographic 6-digit OTP
-    const array = new Uint32Array(1);
-    crypto.getRandomValues(array);
-    const rawOtp = (100000 + (array[0] % 900000)).toString();
+    // 7. Generate Cryptographic 6-digit OTP (or use staging test OTP for listed test phones on staging only)
+    let rawOtp: string;
+    if (stagingTest.enabled) {
+      rawOtp = stagingTest.otp;
+    } else {
+      const array = new Uint32Array(1);
+      crypto.getRandomValues(array);
+      rawOtp = (100000 + (array[0] % 900000)).toString();
+    }
 
     // 8. Compute Salted & Peppered HMAC-SHA256 Hash
     const otpHash = await hmacSha256(`${rawOtp}:${norm.e164}`, pepper);
@@ -271,31 +289,43 @@ Deno.serve(withObserve('send-otp', async (req: Request) => {
       );
     }
 
-    // 10. Deliver via configured SMS Gateway
-    const smsText =
-      language === 'sw'
-        ? `Habari! Namba yako ya uthibitisho ya MloHub (${purpose}) ni [ ${rawOtp} ]. Inatumika kwa dakika 5 tu. Usitoe kwa mtu yeyote.`
-        : `Hello! Your MloHub verification code (${purpose}) is [ ${rawOtp} ]. Valid for 5 minutes only. Do not share with anyone.`;
+    // 10. Deliver via configured SMS Gateway (skipped for staging test phones on staging only)
+    if (stagingTest.enabled) {
+      await supabase.from('sms_logs').insert({
+        id: `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
+        recipient: norm.e164,
+        carrier: norm.carrier,
+        template_id: `OTP_${purpose}`,
+        provider: 'staging_test',
+        provider_message_id: `staging-test-${challengeId}`,
+        status: 'SENT',
+      });
+    } else {
+      const smsText =
+        language === 'sw'
+          ? `Habari! Namba yako ya uthibitisho ya MloHub (${purpose}) ni [ ${rawOtp} ]. Inatumika kwa dakika 5 tu. Usitoe kwa mtu yeyote.`
+          : `Hello! Your MloHub verification code (${purpose}) is [ ${rawOtp} ]. Valid for 5 minutes only. Do not share with anyone.`;
 
-    const smsRes = await sendSms({
-      to: norm.e164,
-      text: smsText,
-    });
+      const smsRes = await sendSms({
+        to: norm.e164,
+        text: smsText,
+      });
 
-    if (!smsRes.success || !smsRes.messageId) {
-      throw new Error(smsRes.error || 'SMS was not accepted by the provider.');
+      if (!smsRes.success || !smsRes.messageId) {
+        throw new Error(smsRes.error || 'SMS was not accepted by the provider.');
+      }
+
+      // 11. Log to sms_logs
+      await supabase.from('sms_logs').insert({
+        id: `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
+        recipient: norm.e164,
+        carrier: norm.carrier,
+        template_id: `OTP_${purpose}`,
+        provider: smsRes.provider,
+        provider_message_id: smsRes.messageId,
+        status: 'SENT',
+      });
     }
-
-    // 11. Log to sms_logs
-    await supabase.from('sms_logs').insert({
-      id: `sms_log_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
-      recipient: norm.e164,
-      carrier: norm.carrier,
-      template_id: `OTP_${purpose}`,
-      provider: smsRes.provider,
-      provider_message_id: smsRes.messageId,
-      status: 'SENT',
-    });
 
     return new Response(
       JSON.stringify({

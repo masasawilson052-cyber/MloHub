@@ -7,6 +7,13 @@ import {
   getMapTilerStyleUrl,
 } from '../config/maps';
 import { resolveDynamicNotFoundTarget } from '../utils/dynamicNotFoundRoute';
+import {
+  THEME_STORAGE_KEY,
+  migrateAndLoadThemePreference,
+  resolveThemeColors,
+  resolveThemeMode,
+} from '../theme/palettes';
+import { DarkTokens } from '../theme/tokens';
 
 export async function runFix5Tests(): Promise<{ passed: number; failed: number }> {
   let passed = 0;
@@ -105,6 +112,27 @@ export async function runFix5Tests(): Promise<{ passed: number; failed: number }
       webMapSrc.includes('MH-MAP-LOAD') &&
       webMapSrc.includes('TrackingRouteCard'),
     'TrackingMap.web.tsx lazy-loads maplibre-gl + CSS, logs MH-MAP-LOAD, uses TrackingRouteCard fallback, and has no fake SVG grid'
+  );
+
+  // Dark mode preference (Profile -> Appearance -> Dark) wins over OS light scheme
+  const store = new Map<string, string>();
+  const mockStorage = {
+    async getItem(k: string) { return store.get(k) ?? null; },
+    async setItem(k: string, v: string) { store.set(k, v); },
+    async removeItem(k: string) { store.delete(k); },
+  };
+  await mockStorage.setItem(THEME_STORAGE_KEY, 'DARK');
+  const loadedTheme = await migrateAndLoadThemePreference(mockStorage);
+  assert(
+    loadedTheme === 'DARK' &&
+      resolveThemeMode(loadedTheme, 'light') === 'DARK' &&
+      resolveThemeColors(loadedTheme, 'light').appBackground === DarkTokens.bg,
+    'Profile Appearance Dark mode (THEME_STORAGE_KEY) wins over OS light scheme'
+  );
+  assert(
+    resolveThemeMode('SYSTEM', 'light') === 'LIGHT' &&
+      resolveThemeMode('SYSTEM', 'dark') === 'DARK',
+    'SYSTEM theme mode follows OS light/dark scheme'
   );
 
   return { passed, failed };
